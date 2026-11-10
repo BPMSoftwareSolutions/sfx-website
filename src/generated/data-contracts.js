@@ -520,8 +520,8 @@ validate53.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract1 = validate59;
-const schema23 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/changelog/v3.json","title":"Changelog","description":"src/content/changelog.json. Rendered at /changelog and published as the Atom feed at /changelog.xml. Newest first; slugs are the #anchors on /changelog.","$comment":"v2 validates the whole content file (including its $schema pointer, so the editor validates while you type). v1 validated the bare entries array.","type":"object","additionalProperties":false,"required":["$schema","entries"],"properties":{"$schema":{"const":"../../contracts/editor/content/changelog.schema.json"},"entries":{"$ref":"#/$defs/entries"}},"$defs":{"entries":{"type":"array","minItems":1,"x-uniqueBy":"slug","x-sortedBy":{"key":"date","order":"desc"},"items":{"type":"object","additionalProperties":false,"required":["slug","date","title","summary"],"properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":80},"date":{"type":"string","pattern":"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"},"title":{"type":"string","minLength":1,"maxLength":120},"summary":{"type":"string","minLength":1,"maxLength":400},"items":{"type":"array","items":{"type":"string","minLength":1,"maxLength":300}},"tags":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":30}}}}}}};
-const schema24 = {"type":"array","minItems":1,"x-uniqueBy":"slug","x-sortedBy":{"key":"date","order":"desc"},"items":{"type":"object","additionalProperties":false,"required":["slug","date","title","summary"],"properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":80},"date":{"type":"string","pattern":"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"},"title":{"type":"string","minLength":1,"maxLength":120},"summary":{"type":"string","minLength":1,"maxLength":400},"items":{"type":"array","items":{"type":"string","minLength":1,"maxLength":300}},"tags":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":30}}}}};
+const schema23 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/changelog/v4.json","title":"Changelog","description":"src/content/changelog.json. Rendered at /changelog and published as the Atom feed at /changelog.xml. Newest first; slugs are the #anchors on /changelog. May be empty: /changelog then shows its empty-state copy and the feed has no entries.","$comment":"v4 allows zero entries (v3 required at least one): an entry is published only with evidence that the release shipped, so an empty changelog is a valid, honest state. v2 validates the whole content file (including its $schema pointer, so the editor validates while you type). v1 validated the bare entries array.","type":"object","additionalProperties":false,"required":["$schema","entries"],"properties":{"$schema":{"const":"../../contracts/editor/content/changelog.schema.json"},"entries":{"$ref":"#/$defs/entries"}},"$defs":{"entries":{"type":"array","x-uniqueBy":"slug","x-sortedBy":{"key":"date","order":"desc"},"items":{"type":"object","additionalProperties":false,"required":["slug","date","title","summary"],"properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":80},"date":{"type":"string","pattern":"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"},"title":{"type":"string","minLength":1,"maxLength":120},"summary":{"type":"string","minLength":1,"maxLength":400},"items":{"type":"array","items":{"type":"string","minLength":1,"maxLength":300}},"tags":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":30}}}}}}};
+const schema24 = {"type":"array","x-uniqueBy":"slug","x-sortedBy":{"key":"date","order":"desc"},"items":{"type":"object","additionalProperties":false,"required":["slug","date","title","summary"],"properties":{"slug":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":80},"date":{"type":"string","pattern":"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"},"title":{"type":"string","minLength":1,"maxLength":120},"summary":{"type":"string","minLength":1,"maxLength":400},"items":{"type":"array","items":{"type":"string","minLength":1,"maxLength":300}},"tags":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":30}}}}};
 const pattern5 = new RegExp("^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$", "u");
 
 function validate60(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -535,8 +535,12 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(Array.isArray(data)){
-if(data.length < 1){
-const err0 = {instancePath,schemaPath:"#/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+const len0 = data.length;
+for(let i0=0; i0<len0; i0++){
+let data0 = data[i0];
+if(data0 && typeof data0 == "object" && !Array.isArray(data0)){
+if(data0.slug === undefined){
+const err0 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "slug"},message:"must have required property '"+"slug"+"'"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -545,12 +549,8 @@ vErrors.push(err0);
 }
 errors++;
 }
-const len0 = data.length;
-for(let i0=0; i0<len0; i0++){
-let data0 = data[i0];
-if(data0 && typeof data0 == "object" && !Array.isArray(data0)){
-if(data0.slug === undefined){
-const err1 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "slug"},message:"must have required property '"+"slug"+"'"};
+if(data0.date === undefined){
+const err1 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "date"},message:"must have required property '"+"date"+"'"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -559,8 +559,8 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(data0.date === undefined){
-const err2 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "date"},message:"must have required property '"+"date"+"'"};
+if(data0.title === undefined){
+const err2 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -569,8 +569,8 @@ vErrors.push(err2);
 }
 errors++;
 }
-if(data0.title === undefined){
-const err3 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
+if(data0.summary === undefined){
+const err3 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "summary"},message:"must have required property '"+"summary"+"'"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -579,8 +579,9 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(data0.summary === undefined){
-const err4 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "summary"},message:"must have required property '"+"summary"+"'"};
+for(const key0 in data0){
+if(!((((((key0 === "slug") || (key0 === "date")) || (key0 === "title")) || (key0 === "summary")) || (key0 === "items")) || (key0 === "tags"))){
+const err4 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -589,9 +590,12 @@ vErrors.push(err4);
 }
 errors++;
 }
-for(const key0 in data0){
-if(!((((((key0 === "slug") || (key0 === "date")) || (key0 === "title")) || (key0 === "summary")) || (key0 === "items")) || (key0 === "tags"))){
-const err5 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+}
+if(data0.slug !== undefined){
+let data1 = data0.slug;
+if(typeof data1 === "string"){
+if(func1(data1) > 80){
+const err5 = {instancePath:instancePath+"/" + i0+"/slug",schemaPath:"#/items/properties/slug/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -600,12 +604,8 @@ vErrors.push(err5);
 }
 errors++;
 }
-}
-if(data0.slug !== undefined){
-let data1 = data0.slug;
-if(typeof data1 === "string"){
-if(func1(data1) > 80){
-const err6 = {instancePath:instancePath+"/" + i0+"/slug",schemaPath:"#/items/properties/slug/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
+if(!pattern3.test(data1)){
+const err6 = {instancePath:instancePath+"/" + i0+"/slug",schemaPath:"#/items/properties/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -614,8 +614,9 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern3.test(data1)){
-const err7 = {instancePath:instancePath+"/" + i0+"/slug",schemaPath:"#/items/properties/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
+}
+else {
+const err7 = {instancePath:instancePath+"/" + i0+"/slug",schemaPath:"#/items/properties/slug/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -625,8 +626,11 @@ vErrors.push(err7);
 errors++;
 }
 }
-else {
-const err8 = {instancePath:instancePath+"/" + i0+"/slug",schemaPath:"#/items/properties/slug/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data0.date !== undefined){
+let data2 = data0.date;
+if(typeof data2 === "string"){
+if(!pattern5.test(data2)){
+const err8 = {instancePath:instancePath+"/" + i0+"/date",schemaPath:"#/items/properties/date/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"},message:"must match pattern \""+"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -636,11 +640,8 @@ vErrors.push(err8);
 errors++;
 }
 }
-if(data0.date !== undefined){
-let data2 = data0.date;
-if(typeof data2 === "string"){
-if(!pattern5.test(data2)){
-const err9 = {instancePath:instancePath+"/" + i0+"/date",schemaPath:"#/items/properties/date/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"},message:"must match pattern \""+"^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"+"\""};
+else {
+const err9 = {instancePath:instancePath+"/" + i0+"/date",schemaPath:"#/items/properties/date/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -650,8 +651,11 @@ vErrors.push(err9);
 errors++;
 }
 }
-else {
-const err10 = {instancePath:instancePath+"/" + i0+"/date",schemaPath:"#/items/properties/date/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data0.title !== undefined){
+let data3 = data0.title;
+if(typeof data3 === "string"){
+if(func1(data3) > 120){
+const err10 = {instancePath:instancePath+"/" + i0+"/title",schemaPath:"#/items/properties/title/maxLength",keyword:"maxLength",params:{limit: 120},message:"must NOT have more than 120 characters"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -660,12 +664,8 @@ vErrors.push(err10);
 }
 errors++;
 }
-}
-if(data0.title !== undefined){
-let data3 = data0.title;
-if(typeof data3 === "string"){
-if(func1(data3) > 120){
-const err11 = {instancePath:instancePath+"/" + i0+"/title",schemaPath:"#/items/properties/title/maxLength",keyword:"maxLength",params:{limit: 120},message:"must NOT have more than 120 characters"};
+if(func1(data3) < 1){
+const err11 = {instancePath:instancePath+"/" + i0+"/title",schemaPath:"#/items/properties/title/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -674,8 +674,9 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(func1(data3) < 1){
-const err12 = {instancePath:instancePath+"/" + i0+"/title",schemaPath:"#/items/properties/title/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+else {
+const err12 = {instancePath:instancePath+"/" + i0+"/title",schemaPath:"#/items/properties/title/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -685,8 +686,11 @@ vErrors.push(err12);
 errors++;
 }
 }
-else {
-const err13 = {instancePath:instancePath+"/" + i0+"/title",schemaPath:"#/items/properties/title/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data0.summary !== undefined){
+let data4 = data0.summary;
+if(typeof data4 === "string"){
+if(func1(data4) > 400){
+const err13 = {instancePath:instancePath+"/" + i0+"/summary",schemaPath:"#/items/properties/summary/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -695,12 +699,8 @@ vErrors.push(err13);
 }
 errors++;
 }
-}
-if(data0.summary !== undefined){
-let data4 = data0.summary;
-if(typeof data4 === "string"){
-if(func1(data4) > 400){
-const err14 = {instancePath:instancePath+"/" + i0+"/summary",schemaPath:"#/items/properties/summary/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
+if(func1(data4) < 1){
+const err14 = {instancePath:instancePath+"/" + i0+"/summary",schemaPath:"#/items/properties/summary/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -709,24 +709,14 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(func1(data4) < 1){
-const err15 = {instancePath:instancePath+"/" + i0+"/summary",schemaPath:"#/items/properties/summary/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+else {
+const err15 = {instancePath:instancePath+"/" + i0+"/summary",schemaPath:"#/items/properties/summary/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err15];
 }
 else {
 vErrors.push(err15);
-}
-errors++;
-}
-}
-else {
-const err16 = {instancePath:instancePath+"/" + i0+"/summary",schemaPath:"#/items/properties/summary/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err16];
-}
-else {
-vErrors.push(err16);
 }
 errors++;
 }
@@ -739,7 +729,17 @@ for(let i1=0; i1<len1; i1++){
 let data6 = data5[i1];
 if(typeof data6 === "string"){
 if(func1(data6) > 300){
-const err17 = {instancePath:instancePath+"/" + i0+"/items/" + i1,schemaPath:"#/items/properties/items/items/maxLength",keyword:"maxLength",params:{limit: 300},message:"must NOT have more than 300 characters"};
+const err16 = {instancePath:instancePath+"/" + i0+"/items/" + i1,schemaPath:"#/items/properties/items/items/maxLength",keyword:"maxLength",params:{limit: 300},message:"must NOT have more than 300 characters"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+if(func1(data6) < 1){
+const err17 = {instancePath:instancePath+"/" + i0+"/items/" + i1,schemaPath:"#/items/properties/items/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -748,8 +748,9 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(func1(data6) < 1){
-const err18 = {instancePath:instancePath+"/" + i0+"/items/" + i1,schemaPath:"#/items/properties/items/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+else {
+const err18 = {instancePath:instancePath+"/" + i0+"/items/" + i1,schemaPath:"#/items/properties/items/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -759,25 +760,14 @@ vErrors.push(err18);
 errors++;
 }
 }
+}
 else {
-const err19 = {instancePath:instancePath+"/" + i0+"/items/" + i1,schemaPath:"#/items/properties/items/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err19 = {instancePath:instancePath+"/" + i0+"/items",schemaPath:"#/items/properties/items/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err19];
 }
 else {
 vErrors.push(err19);
-}
-errors++;
-}
-}
-}
-else {
-const err20 = {instancePath:instancePath+"/" + i0+"/items",schemaPath:"#/items/properties/items/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err20];
-}
-else {
-vErrors.push(err20);
 }
 errors++;
 }
@@ -790,7 +780,17 @@ for(let i2=0; i2<len2; i2++){
 let data8 = data7[i2];
 if(typeof data8 === "string"){
 if(func1(data8) > 30){
-const err21 = {instancePath:instancePath+"/" + i0+"/tags/" + i2,schemaPath:"#/items/properties/tags/items/maxLength",keyword:"maxLength",params:{limit: 30},message:"must NOT have more than 30 characters"};
+const err20 = {instancePath:instancePath+"/" + i0+"/tags/" + i2,schemaPath:"#/items/properties/tags/items/maxLength",keyword:"maxLength",params:{limit: 30},message:"must NOT have more than 30 characters"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+if(func1(data8) < 1){
+const err21 = {instancePath:instancePath+"/" + i0+"/tags/" + i2,schemaPath:"#/items/properties/tags/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -799,24 +799,14 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(func1(data8) < 1){
-const err22 = {instancePath:instancePath+"/" + i0+"/tags/" + i2,schemaPath:"#/items/properties/tags/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+else {
+const err22 = {instancePath:instancePath+"/" + i0+"/tags/" + i2,schemaPath:"#/items/properties/tags/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err22];
 }
 else {
 vErrors.push(err22);
-}
-errors++;
-}
-}
-else {
-const err23 = {instancePath:instancePath+"/" + i0+"/tags/" + i2,schemaPath:"#/items/properties/tags/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err23];
-}
-else {
-vErrors.push(err23);
 }
 errors++;
 }
@@ -832,12 +822,12 @@ continue;
 }
 if(typeof indices0[item0] == "number"){
 j0 = indices0[item0];
-const err24 = {instancePath:instancePath+"/" + i0+"/tags",schemaPath:"#/items/properties/tags/uniqueItems",keyword:"uniqueItems",params:{i: i3, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i3+" are identical)"};
+const err23 = {instancePath:instancePath+"/" + i0+"/tags",schemaPath:"#/items/properties/tags/uniqueItems",keyword:"uniqueItems",params:{i: i3, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i3+" are identical)"};
 if(vErrors === null){
-vErrors = [err24];
+vErrors = [err23];
 }
 else {
-vErrors.push(err24);
+vErrors.push(err23);
 }
 errors++;
 break;
@@ -847,7 +837,19 @@ indices0[item0] = i3;
 }
 }
 else {
-const err25 = {instancePath:instancePath+"/" + i0+"/tags",schemaPath:"#/items/properties/tags/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err24 = {instancePath:instancePath+"/" + i0+"/tags",schemaPath:"#/items/properties/tags/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -857,9 +859,8 @@ vErrors.push(err25);
 errors++;
 }
 }
-}
-else {
-const err26 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(new Set(data.map((d) => d?.["slug"])).size !== data.length){
+const err26 = {instancePath,schemaPath:"#/x-uniqueBy",keyword:"x-uniqueBy",params:{},message:"items must have unique \"slug\""};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -868,9 +869,8 @@ vErrors.push(err26);
 }
 errors++;
 }
-}
-if(new Set(data.map((d) => d?.["slug"])).size !== data.length){
-const err27 = {instancePath,schemaPath:"#/x-uniqueBy",keyword:"x-uniqueBy",params:{},message:"items must have unique \"slug\""};
+if(data.some((d, i, a) => i > 0 && (a[i - 1]?.["date"] < d?.["date"]))){
+const err27 = {instancePath,schemaPath:"#/x-sortedBy",keyword:"x-sortedBy",params:{},message:"items must be sorted by \"date\" (desc)"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -879,24 +879,14 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(data.some((d, i, a) => i > 0 && (a[i - 1]?.["date"] < d?.["date"]))){
-const err28 = {instancePath,schemaPath:"#/x-sortedBy",keyword:"x-sortedBy",params:{},message:"items must be sorted by \"date\" (desc)"};
+}
+else {
+const err28 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err28];
 }
 else {
 vErrors.push(err28);
-}
-errors++;
-}
-}
-else {
-const err29 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err29];
-}
-else {
-vErrors.push(err29);
 }
 errors++;
 }
@@ -907,7 +897,7 @@ validate60.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 
 function validate59(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/content/changelog/v3.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/content/changelog/v4.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate59.evaluated;
@@ -8907,7 +8897,7 @@ return errors === 0;
 validate205.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema83 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/blocks/feature/v1.json","title":"Feature block","description":"A bespoke visual from src/views/features/registry.js. The name must be a registered feature with a props contract in contracts/content/features/<name>.schema.json; its props sit beside type and name.","type":"object","required":["type","name"],"properties":{"type":{"const":"feature"},"name":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/generated/feature-names.json"},{"$ref":"https://www.sidefx.io/contracts/generated/feature-schemas.json"}]}},"$ref":"https://www.sidefx.io/contracts/generated/feature-props.json","unevaluatedProperties":false};
-const schema84 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/feature-props.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"A feature block's `name` selects its props contract; one branch per file in contracts/content/features","allOf":[{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"activity-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/activity-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"agent-receipt-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/agent-receipt-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"agents-orbit"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/agents-orbit/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"agreements-split"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/agreements-split/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"asks-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/asks-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"banner"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/banner/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"bottleneck-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/bottleneck-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"capability-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/capability-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"change-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/change-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"changelog-list"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/changelog-list/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"code-figure"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/code-figure/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"compare"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/compare/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"contact-form"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/contact-form/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"contract-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/contract-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"dashboard-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/dashboard-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"digest-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/digest-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"evidence-split"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/evidence-split/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"flow-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/flow-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"flow-pipeline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/flow-pipeline/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"get-started-form"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/get-started-form/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"home-hero"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/home-hero/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"integration-catalog"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/integration-catalog/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"intent-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/intent-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"legal-document"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/legal-document/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"method-pipeline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/method-pipeline/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"note-checklist"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/note-checklist/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"principles"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/principles/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"receipt-split"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/receipt-split/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"roadmap-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/roadmap-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"roles-list"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/roles-list/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"scope-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/scope-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"stage-cards"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/stage-cards/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"stage-nav"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/stage-nav/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"stages-strip"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/stages-strip/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"stats"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/stats/v2.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"thanks"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/thanks/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"thread-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/thread-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"triage-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/triage-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"usecases"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/usecases/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"watcher-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/watcher-mock/v1.json"}}]};
+const schema84 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/feature-props.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"A feature block's `name` selects its props contract; one branch per file in contracts/content/features","allOf":[{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"activity-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/activity-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"agent-receipt-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/agent-receipt-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"agents-orbit"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/agents-orbit/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"agreements-split"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/agreements-split/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"asks-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/asks-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"banner"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/banner/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"bottleneck-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/bottleneck-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"capability-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/capability-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"change-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/change-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"changelog-list"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/changelog-list/v2.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"code-figure"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/code-figure/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"compare"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/compare/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"contact-form"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/contact-form/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"contract-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/contract-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"dashboard-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/dashboard-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"digest-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/digest-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"evidence-split"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/evidence-split/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"flow-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/flow-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"flow-pipeline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/flow-pipeline/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"get-started-form"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/get-started-form/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"home-hero"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/home-hero/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"integration-catalog"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/integration-catalog/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"intent-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/intent-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"legal-document"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/legal-document/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"method-pipeline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/method-pipeline/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"note-checklist"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/note-checklist/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"principles"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/principles/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"receipt-split"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/receipt-split/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"roadmap-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/roadmap-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"roles-list"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/roles-list/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"scope-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/scope-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"stage-cards"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/stage-cards/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"stage-nav"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/stage-nav/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"stages-strip"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/stages-strip/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"stats"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/stats/v2.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"thanks"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/thanks/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"thread-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/thread-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"triage-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/triage-mock/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"usecases"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/usecases/v1.json"}},{"if":{"type":"object","required":["name"],"properties":{"name":{"const":"watcher-mock"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/features/watcher-mock/v1.json"}}]};
 const schema85 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/features/activity-mock/v1.json","title":"Agent activity mock","description":"Decorative agent activity log; the last entry is the current step (src/views/features/mocks.js).","type":"object","additionalProperties":false,"required":["type","name","windowTitle","agent","chip","log","foot"],"properties":{"type":{"const":"feature"},"name":{"const":"activity-mock"},"windowTitle":{"type":"string","minLength":1,"maxLength":60},"agent":{"type":"string","minLength":1,"maxLength":40},"chip":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":1,"maxLength":80},"tone":{"enum":["ok","prog","pending","fail","warn"]}}},"log":{"type":"array","minItems":1,"maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["time","what","detail"],"properties":{"time":{"type":"string","minLength":1,"maxLength":8},"what":{"type":"string","minLength":1,"maxLength":40},"detail":{"type":"string","minLength":1,"maxLength":80}}}},"foot":{"type":"object","additionalProperties":false,"required":["chips"],"properties":{"chips":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":1,"maxLength":80},"tone":{"enum":["ok","prog","pending","fail","warn"]}}}},"text":{"type":"string","minLength":1,"maxLength":120}}}}};
 
 function validate215(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -14267,10 +14257,10 @@ return errors === 0;
 }
 validate245.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema99 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/features/changelog-list/v1.json","title":"Changelog list feature","description":"Release list on /changelog (src/views/features/changelog-list.js). Entries come from src/content/changelog.json; this holds its labels and month names.","type":"object","additionalProperties":false,"required":["type","name","label","feedLabel","tagsLabel","months"],"properties":{"type":{"const":"feature"},"name":{"const":"changelog-list"},"label":{"type":"string","minLength":1,"maxLength":60},"feedLabel":{"type":"string","minLength":1,"maxLength":60},"tagsLabel":{"type":"string","minLength":1,"maxLength":30},"months":{"type":"array","minItems":12,"maxItems":12,"items":{"type":"string","minLength":1,"maxLength":20}}}};
+const schema99 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/features/changelog-list/v2.json","title":"Changelog list feature","description":"Release list on /changelog (src/views/features/changelog-list.js). Entries come from src/content/changelog.json; this holds its labels, month names and the empty-state copy.","$comment":"v2 requires emptyText: the changelog contract allows zero entries, so the list always has copy to show instead of an empty element. v1 had no empty state.","type":"object","additionalProperties":false,"required":["type","name","label","feedLabel","tagsLabel","months","emptyText"],"properties":{"type":{"const":"feature"},"name":{"const":"changelog-list"},"label":{"type":"string","minLength":1,"maxLength":60},"feedLabel":{"type":"string","minLength":1,"maxLength":60},"tagsLabel":{"type":"string","minLength":1,"maxLength":30},"months":{"type":"array","minItems":12,"maxItems":12,"items":{"type":"string","minLength":1,"maxLength":20}},"emptyText":{"description":"Shown in place of the release list when src/content/changelog.json has no entries. Must not claim any release.","type":"string","minLength":1,"maxLength":200}}};
 
 function validate247(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/content/features/changelog-list/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/content/features/changelog-list/v2.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate247.evaluated;
@@ -14341,9 +14331,8 @@ vErrors.push(err5);
 }
 errors++;
 }
-for(const key0 in data){
-if(!((((((key0 === "type") || (key0 === "name")) || (key0 === "label")) || (key0 === "feedLabel")) || (key0 === "tagsLabel")) || (key0 === "months"))){
-const err6 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(data.emptyText === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "emptyText"},message:"must have required property '"+"emptyText"+"'"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -14352,10 +14341,9 @@ vErrors.push(err6);
 }
 errors++;
 }
-}
-if(data.type !== undefined){
-if("feature" !== data.type){
-const err7 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/const",keyword:"const",params:{allowedValue: "feature"},message:"must be equal to constant"};
+for(const key0 in data){
+if(!(((((((key0 === "type") || (key0 === "name")) || (key0 === "label")) || (key0 === "feedLabel")) || (key0 === "tagsLabel")) || (key0 === "months")) || (key0 === "emptyText"))){
+const err7 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -14365,9 +14353,9 @@ vErrors.push(err7);
 errors++;
 }
 }
-if(data.name !== undefined){
-if("changelog-list" !== data.name){
-const err8 = {instancePath:instancePath+"/name",schemaPath:"#/properties/name/const",keyword:"const",params:{allowedValue: "changelog-list"},message:"must be equal to constant"};
+if(data.type !== undefined){
+if("feature" !== data.type){
+const err8 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/const",keyword:"const",params:{allowedValue: "feature"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -14377,11 +14365,9 @@ vErrors.push(err8);
 errors++;
 }
 }
-if(data.label !== undefined){
-let data2 = data.label;
-if(typeof data2 === "string"){
-if(func1(data2) > 60){
-const err9 = {instancePath:instancePath+"/label",schemaPath:"#/properties/label/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
+if(data.name !== undefined){
+if("changelog-list" !== data.name){
+const err9 = {instancePath:instancePath+"/name",schemaPath:"#/properties/name/const",keyword:"const",params:{allowedValue: "changelog-list"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -14390,8 +14376,12 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(func1(data2) < 1){
-const err10 = {instancePath:instancePath+"/label",schemaPath:"#/properties/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data.label !== undefined){
+let data2 = data.label;
+if(typeof data2 === "string"){
+if(func1(data2) > 60){
+const err10 = {instancePath:instancePath+"/label",schemaPath:"#/properties/label/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -14400,9 +14390,8 @@ vErrors.push(err10);
 }
 errors++;
 }
-}
-else {
-const err11 = {instancePath:instancePath+"/label",schemaPath:"#/properties/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(func1(data2) < 1){
+const err11 = {instancePath:instancePath+"/label",schemaPath:"#/properties/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -14412,11 +14401,8 @@ vErrors.push(err11);
 errors++;
 }
 }
-if(data.feedLabel !== undefined){
-let data3 = data.feedLabel;
-if(typeof data3 === "string"){
-if(func1(data3) > 60){
-const err12 = {instancePath:instancePath+"/feedLabel",schemaPath:"#/properties/feedLabel/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
+else {
+const err12 = {instancePath:instancePath+"/label",schemaPath:"#/properties/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -14425,8 +14411,12 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(func1(data3) < 1){
-const err13 = {instancePath:instancePath+"/feedLabel",schemaPath:"#/properties/feedLabel/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data.feedLabel !== undefined){
+let data3 = data.feedLabel;
+if(typeof data3 === "string"){
+if(func1(data3) > 60){
+const err13 = {instancePath:instancePath+"/feedLabel",schemaPath:"#/properties/feedLabel/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -14435,9 +14425,8 @@ vErrors.push(err13);
 }
 errors++;
 }
-}
-else {
-const err14 = {instancePath:instancePath+"/feedLabel",schemaPath:"#/properties/feedLabel/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(func1(data3) < 1){
+const err14 = {instancePath:instancePath+"/feedLabel",schemaPath:"#/properties/feedLabel/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -14447,11 +14436,8 @@ vErrors.push(err14);
 errors++;
 }
 }
-if(data.tagsLabel !== undefined){
-let data4 = data.tagsLabel;
-if(typeof data4 === "string"){
-if(func1(data4) > 30){
-const err15 = {instancePath:instancePath+"/tagsLabel",schemaPath:"#/properties/tagsLabel/maxLength",keyword:"maxLength",params:{limit: 30},message:"must NOT have more than 30 characters"};
+else {
+const err15 = {instancePath:instancePath+"/feedLabel",schemaPath:"#/properties/feedLabel/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -14460,8 +14446,12 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(func1(data4) < 1){
-const err16 = {instancePath:instancePath+"/tagsLabel",schemaPath:"#/properties/tagsLabel/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data.tagsLabel !== undefined){
+let data4 = data.tagsLabel;
+if(typeof data4 === "string"){
+if(func1(data4) > 30){
+const err16 = {instancePath:instancePath+"/tagsLabel",schemaPath:"#/properties/tagsLabel/maxLength",keyword:"maxLength",params:{limit: 30},message:"must NOT have more than 30 characters"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -14470,9 +14460,8 @@ vErrors.push(err16);
 }
 errors++;
 }
-}
-else {
-const err17 = {instancePath:instancePath+"/tagsLabel",schemaPath:"#/properties/tagsLabel/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(func1(data4) < 1){
+const err17 = {instancePath:instancePath+"/tagsLabel",schemaPath:"#/properties/tagsLabel/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -14482,11 +14471,8 @@ vErrors.push(err17);
 errors++;
 }
 }
-if(data.months !== undefined){
-let data5 = data.months;
-if(Array.isArray(data5)){
-if(data5.length > 12){
-const err18 = {instancePath:instancePath+"/months",schemaPath:"#/properties/months/maxItems",keyword:"maxItems",params:{limit: 12},message:"must NOT have more than 12 items"};
+else {
+const err18 = {instancePath:instancePath+"/tagsLabel",schemaPath:"#/properties/tagsLabel/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -14495,8 +14481,12 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(data5.length < 12){
-const err19 = {instancePath:instancePath+"/months",schemaPath:"#/properties/months/minItems",keyword:"minItems",params:{limit: 12},message:"must NOT have fewer than 12 items"};
+}
+if(data.months !== undefined){
+let data5 = data.months;
+if(Array.isArray(data5)){
+if(data5.length > 12){
+const err19 = {instancePath:instancePath+"/months",schemaPath:"#/properties/months/maxItems",keyword:"maxItems",params:{limit: 12},message:"must NOT have more than 12 items"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -14505,12 +14495,8 @@ vErrors.push(err19);
 }
 errors++;
 }
-const len0 = data5.length;
-for(let i0=0; i0<len0; i0++){
-let data6 = data5[i0];
-if(typeof data6 === "string"){
-if(func1(data6) > 20){
-const err20 = {instancePath:instancePath+"/months/" + i0,schemaPath:"#/properties/months/items/maxLength",keyword:"maxLength",params:{limit: 20},message:"must NOT have more than 20 characters"};
+if(data5.length < 12){
+const err20 = {instancePath:instancePath+"/months",schemaPath:"#/properties/months/minItems",keyword:"minItems",params:{limit: 12},message:"must NOT have fewer than 12 items"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -14519,8 +14505,12 @@ vErrors.push(err20);
 }
 errors++;
 }
-if(func1(data6) < 1){
-const err21 = {instancePath:instancePath+"/months/" + i0,schemaPath:"#/properties/months/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const len0 = data5.length;
+for(let i0=0; i0<len0; i0++){
+let data6 = data5[i0];
+if(typeof data6 === "string"){
+if(func1(data6) > 20){
+const err21 = {instancePath:instancePath+"/months/" + i0,schemaPath:"#/properties/months/items/maxLength",keyword:"maxLength",params:{limit: 20},message:"must NOT have more than 20 characters"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -14529,9 +14519,8 @@ vErrors.push(err21);
 }
 errors++;
 }
-}
-else {
-const err22 = {instancePath:instancePath+"/months/" + i0,schemaPath:"#/properties/months/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(func1(data6) < 1){
+const err22 = {instancePath:instancePath+"/months/" + i0,schemaPath:"#/properties/months/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -14541,9 +14530,8 @@ vErrors.push(err22);
 errors++;
 }
 }
-}
 else {
-const err23 = {instancePath:instancePath+"/months",schemaPath:"#/properties/months/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err23 = {instancePath:instancePath+"/months/" + i0,schemaPath:"#/properties/months/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -14555,12 +14543,59 @@ errors++;
 }
 }
 else {
-const err24 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err24 = {instancePath:instancePath+"/months",schemaPath:"#/properties/months/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err24];
 }
 else {
 vErrors.push(err24);
+}
+errors++;
+}
+}
+if(data.emptyText !== undefined){
+let data7 = data.emptyText;
+if(typeof data7 === "string"){
+if(func1(data7) > 200){
+const err25 = {instancePath:instancePath+"/emptyText",schemaPath:"#/properties/emptyText/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+if(func1(data7) < 1){
+const err26 = {instancePath:instancePath+"/emptyText",schemaPath:"#/properties/emptyText/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+else {
+const err27 = {instancePath:instancePath+"/emptyText",schemaPath:"#/properties/emptyText/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+}
+else {
+const err28 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
 }
 errors++;
 }
@@ -45462,7 +45497,7 @@ validate498.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
  */
 export const dataContracts = Object.freeze({
   "src/content/careers.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/careers/v3.json", validate: contract0 })]),
-  "src/content/changelog.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/changelog/v3.json", validate: contract1 })]),
+  "src/content/changelog.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/changelog/v4.json", validate: contract1 })]),
   "src/content/demo.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/demo/v3.json", validate: contract2 })]),
   "src/content/footer.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/footer/v2.json", validate: contract3 })]),
   "src/content/form-copy.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/form-copy/v2.json", validate: contract4 })]),

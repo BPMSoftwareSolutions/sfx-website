@@ -83,21 +83,23 @@ export function sitemapXml(origin, pages, lastmod) {
  */
 
 /**
+ * The feed's `updated` is the newest entry's date. With no entries (a valid, empty Atom feed) it is
+ * `lastmod`, the same site date the sitemap uses, so the feed stays deterministic.
  * @param {string} origin
  * @param {import('../content/changelog.js').ChangelogEntry[]} entries
- * @param {{siteName: string}} opts
+ * @param {{siteName: string, lastmod: string}} opts  lastmod: YYYY-MM-DD
  * @returns {AtomModel}
  */
-export function atomModel(origin, entries, { siteName }) {
+export function atomModel(origin, entries, { siteName, lastmod }) {
   const sorted = [...entries].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const page = `${origin}/changelog`;
   return {
     title: `${siteName} changelog`,
-    subtitle: `New features, improvements and fixes shipped to ${siteName}.`,
+    subtitle: `Release notes for ${siteName}.`,
     id: page,
     alternate: page,
     self: `${origin}/changelog.xml`,
-    updated: sorted[0] ? `${sorted[0].date}T00:00:00Z` : new Date().toISOString(),
+    updated: `${sorted[0]?.date ?? lastmod}T00:00:00Z`,
     author: siteName,
     entries: sorted.map((e) => {
       const link = `${page}#${encodeURIComponent(e.slug)}`;
@@ -149,7 +151,7 @@ export function atomXmlFrom(model) {
 /**
  * @param {string} origin
  * @param {import('../content/changelog.js').ChangelogEntry[]} entries
- * @param {{siteName: string}} opts
+ * @param {{siteName: string, lastmod: string}} opts
  */
 export function changelogAtom(origin, entries, opts) {
   return atomXmlFrom(atomModel(origin, entries, opts));

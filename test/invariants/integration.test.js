@@ -169,13 +169,13 @@ test('sitemap.xml and changelog.xml are the serialization of models that satisfy
 
   const atom = await app.request({ path: endpoints.feed });
   assert.equal(atom.status, 200);
-  const atomData = atomModel(app.origin, changelogEntries, { siteName: site.name });
+  const atomData = atomModel(app.origin, changelogEntries, { siteName: site.name, lastmod });
   assertContract(ATOM_FEED, atomData, 'atom feed model');
   assert.equal(atom.text, atomXmlFrom(atomData), 'served feed = serialized model');
   assert.equal(atomData.entries.length, changelogEntries.length);
 
   // Hostile entries still produce a contract-valid model (escaping happens in the serializer).
-  const hostile = atomModel('https://x.test', [{ slug: 'a"b', date: '2026-01-01', title: '<script>&', summary: "it's <b>", items: ['<i>'], tags: ['"t"'] }], { siteName: 'SideFX' });
+  const hostile = atomModel('https://x.test', [{ slug: 'a"b', date: '2026-01-01', title: '<script>&', summary: "it's <b>", items: ['<i>'], tags: ['"t"'] }], { siteName: 'SideFX', lastmod });
   assertContract(ATOM_FEED, hostile, 'atom model of hostile entries');
 });
 

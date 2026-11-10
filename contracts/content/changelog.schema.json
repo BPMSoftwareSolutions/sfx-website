@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/changelog/v3.json",
+  "$id": "https://www.sidefx.io/contracts/content/changelog/v4.json",
   "title": "Changelog",
-  "description": "src/content/changelog.json. Rendered at /changelog and published as the Atom feed at /changelog.xml. Newest first; slugs are the #anchors on /changelog.",
-  "$comment": "v2 validates the whole content file (including its $schema pointer, so the editor validates while you type). v1 validated the bare entries array.",
+  "description": "src/content/changelog.json. Rendered at /changelog and published as the Atom feed at /changelog.xml. Newest first; slugs are the #anchors on /changelog. May be empty: /changelog then shows its empty-state copy and the feed has no entries.",
+  "$comment": "v4 allows zero entries (v3 required at least one): an entry is published only with evidence that the release shipped, so an empty changelog is a valid, honest state. v2 validates the whole content file (including its $schema pointer, so the editor validates while you type). v1 validated the bare entries array.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "entries"],
@@ -14,7 +14,6 @@
   "$defs": {
     "entries": {
       "type": "array",
-      "minItems": 1,
       "x-uniqueBy": "slug",
       "x-sortedBy": { "key": "date", "order": "desc" },
       "items": {

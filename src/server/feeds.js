@@ -30,7 +30,7 @@ export function createFeeds({ pages, changelogEntries, crawlers, sitemapPath, si
   const models = (o) => ({
     robots: robotsModel(o, crawlers, sitemapPath),
     sitemap: sitemapModel(o, pages, lastmod),
-    atom: atomModel(o, changelogEntries, { siteName }),
+    atom: atomModel(o, changelogEntries, { siteName, lastmod }),
   });
   return {
     models,

@@ -338,16 +338,15 @@ test('changelog.xml is a valid-looking Atom feed with escaped content', async (t
   assert.match(res.headers['content-type'] ?? '', /^application\/atom\+xml/);
   assert.match(res.text, /^<\?xml version="1\.0" encoding="utf-8"\?>\n<feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom">/);
   assert.match(res.text, /<link rel="self" type="application\/atom\+xml" href="https:\/\/sidefx\.example\/changelog\.xml"\/>/);
-  assert.match(res.text, /<entry>[\s\S]*<id>https:\/\/sidefx\.example\/changelog#[\w-]+<\/id>/);
-  // Embedded markup is double-escaped inside type="html" content.
-  assert.match(res.text, /<content type="html">&lt;p&gt;/);
   assert.doesNotMatch(res.text.replace(/<\/?(feed|entry|title|subtitle|link|id|updated|author|name|summary|content|category)\b[^>]*>/g, ''), /<[a-z]/);
 });
 
 test('changelogAtom escapes hostile entry fields', async () => {
   const { changelogAtom } = await import('../../src/lib/seo.js');
-  const xml = changelogAtom('https://x.test', [{ slug: 'a"b', date: '2026-01-01', title: '<script>&', summary: "it's <b>", items: ['<i>'], tags: ['"t"'] }], { siteName: 'SideFX' });
+  const xml = changelogAtom('https://x.test', [{ slug: 'a"b', date: '2026-01-01', title: '<script>&', summary: "it's <b>", items: ['<i>'], tags: ['"t"'] }], { siteName: 'SideFX', lastmod: '2026-01-01' });
   assert.match(xml, /<title>&lt;script&gt;&amp;<\/title>/);
+  // Embedded markup is double-escaped inside type="html" content.
+  assert.match(xml, /<content type="html">&lt;p&gt;/);
   assert.match(xml, /term="&quot;t&quot;"/);
   assert.doesNotMatch(xml, /<script>|<b>|<i>/);
 });

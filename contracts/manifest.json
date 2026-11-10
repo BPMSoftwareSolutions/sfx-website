@@ -27,7 +27,7 @@
       "description": "Web app manifest (generated from a design template); icons must exist in public/, start_url must be a page"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/changelog/v3.json",
+      "schema": "https://www.sidefx.io/contracts/content/changelog/v4.json",
       "file": "src/content/changelog.json",
       "description": "Changelog entries on /changelog and in the Atom feed"
     },

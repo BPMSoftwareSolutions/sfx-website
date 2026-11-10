@@ -5,8 +5,7 @@
     {
       "type": "hero",
       "kicker": "Changelog",
-      "title": "What’s new in SideFX",
-      "sub": "New features, improvements and fixes — shipped with evidence, like everything else."
+      "title": "What’s new in SideFX"
     },
     {
       "type": "feature",
@@ -14,12 +13,13 @@
       "label": "Releases",
       "feedLabel": "Subscribe via Atom feed",
       "tagsLabel": "Tags",
-      "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+      "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      "emptyText": "Release notes will appear here as SideFX ships."
     },
     {
       "type": "ctaBand",
       "title": "See it in your own workflow.",
-      "sub": "Every release lands in the same system your teams and agents already share.",
+      "sub": "Get started, or contact sales.",
       "primary": { "href": "/get-started", "label": "Get started" },
       "secondary": { "href": "/contact", "label": "Contact sales" }
     }
