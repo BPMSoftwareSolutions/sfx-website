@@ -17,6 +17,7 @@
     "notFoundFallback": { "text": "The page you were looking for doesn’t exist or has moved." },
     "errorFallback": { "text": "An unexpected error occurred. Please try again in a moment." }
   },
+  "illustrative": { "label": "Illustrative" },
   "admin": {
     "realm": "SideFX admin",
     "csvFilename": "sidefx-leads-{type}-{date}.csv",

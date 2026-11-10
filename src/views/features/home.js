@@ -5,7 +5,7 @@
  * Contracts: contracts/content/features/{home-hero,stages-strip,agents-orbit,evidence-split,stats}.schema.json
  */
 import { html, raw, cx } from '../../lib/html.js';
-import { issueRow, agentLine, mockWindow, button } from '../components.js';
+import { issueRow, agentLine, mockWindow, illustrativeLabel, button } from '../components.js';
 import { demoTabs } from '../../content/demo.js';
 import { stages } from '../../content/stages.js';
 import { tokens } from '../../generated/tokens.js';
@@ -55,10 +55,14 @@ function demoItem(item, copy) {
   }
 }
 
-/** Interactive product preview: sidebar tabs switch server-rendered panels. @param {PreviewCopy} copy */
+/**
+ * Interactive product preview: sidebar tabs switch server-rendered panels. Its chrome carries the
+ * same illustrative label as every mockWindow (the bar stays exposed, so the label is read as text).
+ * @param {PreviewCopy} copy
+ */
 function productPreview(copy) {
   return html`<div class="mock hero-mock reveal d4" role="region" aria-label="${copy.label}">
-  <div class="mock-bar"><i></i><i></i><i></i><span class="title" id="demo-title">${demoTabs[0].path}</span></div>
+  <div class="mock-bar"><i></i><i></i><i></i><span class="title" id="demo-title">${demoTabs[0].path}</span>${illustrativeLabel()}</div>
   <div class="mock-body">
     <div class="mock-side" role="tablist" aria-label="${copy.tabsLabel}" data-title-target="demo-title">
       ${demoTabs.map(
