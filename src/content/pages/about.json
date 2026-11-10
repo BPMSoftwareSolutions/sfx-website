@@ -29,7 +29,7 @@
       "head": {
         "kicker": "Why now",
         "title": "More hands on the work. Less shared context.",
-        "sub": "Agents can draft specs, triage requests and push changes end to end. But most teams bolt them onto tools that were built for a different era — and the result is more activity with less clarity. We think the system itself has to change."
+        "sub": "Agents can draft specs, triage requests and push changes end to end. But bolting them onto tools that were built for a different era can mean more activity with less clarity. We think the system itself has to change."
       },
       "content": [
         {
@@ -97,21 +97,8 @@
       ]
     },
     {
-      "type": "section",
-      "label": "Join us",
-      "content": [
-        {
-          "type": "feature",
-          "name": "banner",
-          "title": "Want to help build it?",
-          "text": "We’re a small team looking for people who care about craft and want to shape how products get built next.",
-          "action": { "href": "/careers", "label": "See open roles" }
-        }
-      ]
-    },
-    {
       "type": "ctaBand",
-      "title": "Built for the future. Available today.",
+      "title": "Built for the future.",
       "sub": "Bring your teams and your agents into one system.",
       "primary": { "href": "/get-started", "label": "Get started" },
       "secondary": { "href": "/contact", "label": "Contact sales" }

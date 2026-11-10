@@ -53,13 +53,13 @@
       "path": "/integrations",
       "key": "integrations",
       "title": "Integrations",
-      "description": "Connect SideFX to source control, chat, support and your own agents through the API, webhooks and MCP."
+      "description": "Tell us which tools and agents your team wants SideFX to connect to: source control, chat, support and more."
     },
     {
       "path": "/changelog",
       "key": "changelog",
       "title": "Changelog",
-      "description": "New features, improvements and fixes shipped to SideFX."
+      "description": "Features, improvements and fixes to SideFX, as they ship."
     },
     {
       "path": "/about",
@@ -70,14 +70,14 @@
     {
       "path": "/customers",
       "key": "customers",
-      "title": "Customers",
-      "description": "How product, platform and regulated teams use SideFX to ship with agents in the loop."
+      "title": "Use cases",
+      "description": "How product, platform and regulated teams can use SideFX to ship with agents in the loop."
     },
     {
       "path": "/careers",
       "key": "careers",
       "title": "Careers",
-      "description": "Help build the system that builds products. Open roles at SideFX."
+      "description": "Help build the system that builds products."
     },
     {
       "path": "/method",

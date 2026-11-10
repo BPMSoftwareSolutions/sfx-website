@@ -4,7 +4,7 @@
     {
       "type": "feature",
       "name": "home-hero",
-      "eyebrow": "Now with agent-native workflows",
+      "eyebrow": "Agent-native workflows",
       "title": ["The product development", { "br": true }, { "text": "system for teams and agents", "span": "grad" }],
       "sub": "Purpose-built for planning and building products. SideFX gives humans and agents one shared system — from intent to shipped outcome.",
       "actions": [
@@ -23,16 +23,15 @@
       "id": "system",
       "head": {
         "kicker": "The system",
-        "title": "One system, from intent to shipped outcome",
-        "sub": "SideFX is shaped by the practices of world-class product teams — and designed for workflows shared by humans and agents."
+        "title": "One system, from intent to shipped outcome"
       },
       "content": [
         {
           "type": "featureGrid",
           "items": [
-            { "icon": "lines", "fig": "Fig 0.1", "title": "Purpose-built", "text": "Opinionated structure for planning and building — shaped by the principles of teams that ship relentlessly." },
+            { "icon": "lines", "fig": "Fig 0.1", "title": "Purpose-built", "text": "Opinionated structure for planning and building." },
             { "icon": "orbit", "fig": "Fig 0.2", "title": "Powered by agents", "text": "Designed for workflows shared by humans and agents — from drafting specs to pushing changes end-to-end." },
-            { "icon": "bolt", "fig": "Fig 0.3", "title": "Designed for speed", "text": "Reduces noise and restores momentum, so teams and agents ship with high velocity and focus." }
+            { "icon": "bolt", "fig": "Fig 0.3", "title": "Designed for speed", "text": "Designed to reduce noise and restore momentum, so teams and agents can ship with focus." }
           ]
         },
         { "type": "feature", "name": "stages-strip", "label": "From intent to shipped outcome" }
@@ -89,35 +88,8 @@
       ]
     },
     {
-      "type": "section",
-      "id": "craft",
-      "content": [
-        {
-          "type": "feature",
-          "name": "stats",
-          "items": [
-            { "value": "50k+", "label": "product teams" },
-            { "value": "1", "label": "shared system" },
-            { "value": "∞", "label": "agents in the loop" },
-            { "value": "0", "label": "context lost" }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "section",
-      "id": "customers",
-      "content": [
-        {
-          "type": "quote",
-          "text": "You’ll probably build a better product, just because of the craft that using SideFX infuses on your brain.",
-          "who": "Staff Software Engineer, OpenAI"
-        }
-      ]
-    },
-    {
       "type": "ctaBand",
-      "title": "Built for the future. Available today.",
+      "title": "Built for the future.",
       "sub": "Bring your teams and your agents into one system.",
       "primary": { "href": "/get-started", "label": "Get started" },
       "secondary": { "href": "/contact", "label": "Contact sales" }
