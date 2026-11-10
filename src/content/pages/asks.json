@@ -104,7 +104,7 @@
     {
       "type": "ctaBand",
       "title": "Give the rest of the company a front door.",
-      "sub": "Connect one channel, and let SideFX answer, route and follow up.",
+      "sub": "Tell us where people in your company ask for things today.",
       "primary": { "href": "/get-started", "label": "Get started" },
       "secondary": { "href": "/contact", "label": "Contact sales" }
     }

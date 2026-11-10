@@ -49,7 +49,7 @@
           "items": [
             { "icon": "lines", "fig": "Fig 0.1", "title": "Purpose-built", "text": "Requests, intents, specs, issues and releases are first-class objects with real relationships — not custom fields bolted onto a generic tracker." },
             { "icon": "orbit", "fig": "Fig 0.2", "title": "Powered by agents", "text": "Agents triage, draft, build and verify inside declared scopes. People set direction and approve outcomes at the gates that matter." },
-            { "icon": "bolt", "fig": "Fig 0.3", "title": "Designed for speed", "text": "Keyboard-first, instant to load and quiet by default. Status updates itself from the work, so nobody spends Friday writing it." }
+            { "icon": "bolt", "fig": "Fig 0.3", "title": "Designed for speed", "text": "Keyboard-first and quiet by default. Status updates itself from the work, so nobody spends Friday writing it." }
           ]
         }
       ]
@@ -69,8 +69,8 @@
           "items": [
             { "icon": "message", "title": "Asks", "href": "/asks", "text": "Anyone can ask from chat, email or the web. Asks become routed, tracked work with the requester kept in the loop." },
             { "icon": "chart", "title": "Insights", "href": "/insights", "text": "Cycle time, throughput, agent contribution and evidence coverage — computed from receipts, not self-reported." },
-            { "icon": "plug", "title": "Integrations", "href": "/integrations", "text": "Source control, chat, support and your own agents, connected through the API, webhooks and MCP." },
-            { "icon": "receipt", "title": "Changelog", "href": "/changelog", "text": "What we shipped and why, assembled from the same evidence our own teams and agents produce." }
+            { "icon": "plug", "title": "Integrations", "href": "/integrations", "text": "Planned connections to source control, chat, support and your own agents. None are available yet." },
+            { "icon": "receipt", "title": "Changelog", "href": "/changelog", "text": "What changes in SideFX, and why." }
           ]
         }
       ]

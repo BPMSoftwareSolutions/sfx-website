@@ -116,13 +116,13 @@
             {
               "icon": "receipt",
               "title": "Release notes from evidence",
-              "text": ["Notes are assembled from the receipts of the work that shipped — what changed, why, and what proved it. Ours power the ", { "text": "changelog", "href": "/changelog" }, "."]
+              "text": "Notes are assembled from the receipts of the work that shipped — what changed, why, and what proved it."
             },
             { "icon": "shield", "title": "Gates before production", "text": "Declare which checks, reviews and evidence a release needs. Nothing reaches production with a gate still open." },
             {
               "icon": "plug",
-              "title": "Your pipeline, connected",
-              "text": ["Bring the source control and CI you already run. See ", { "text": "Integrations", "href": "/integrations" }, " for what connects today."]
+              "title": "Connecting your pipeline",
+              "text": ["Planned: connections to the source control and CI you already run. None are available yet — see ", { "text": "Integrations", "href": "/integrations" }, "."]
             }
           ]
         }
@@ -132,7 +132,7 @@
     {
       "type": "ctaBand",
       "title": "Ship with the evidence attached.",
-      "sub": "Connect a repository, delegate one issue, and review the receipt it comes back with.",
+      "sub": "Tell us how your team ships today.",
       "primary": { "href": "/get-started", "label": "Get started" },
       "secondary": { "href": "/contact", "label": "Contact sales" }
     }

@@ -131,17 +131,17 @@
       "type": "section",
       "id": "bring-your-own",
       "head": {
-        "kicker": "Open by design",
+        "kicker": "Planned",
         "title": "Bring your own agents",
-        "sub": "Use SideFX agents, your own, or both. They all follow the same scopes, receipts and gates."
+        "sub": "SideFX is designed so its own agents and yours follow the same scopes, receipts and gates. The interfaces for your own agents are planned, not available yet."
       },
       "content": [
         {
           "type": "featureGrid",
           "items": [
-            { "icon": "code", "title": "Agent API", "text": "Assign work, post progress and attach evidence from any agent runtime.", "href": "/integrations" },
-            { "icon": "flow", "title": "Webhooks", "text": "Subscribe to routed outcomes and react in your own systems as they happen.", "href": "/integrations" },
-            { "icon": "plug", "title": "MCP server", "text": "Give MCP-capable agents scoped access to issues, specs and receipts.", "href": "/integrations" }
+            { "icon": "code", "title": "Agent API", "text": "Planned: assign work, post progress and attach evidence from any agent runtime.", "href": "/integrations" },
+            { "icon": "flow", "title": "Webhooks", "text": "Planned: subscribe to routed outcomes and react in your own systems as they happen.", "href": "/integrations" },
+            { "icon": "plug", "title": "MCP server", "text": "Planned: give MCP-capable agents scoped access to issues, specs and receipts.", "href": "/integrations" }
           ]
         }
       ]

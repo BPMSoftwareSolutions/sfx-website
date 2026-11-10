@@ -1,8 +1,9 @@
 // @ts-check
 /**
  * Integrations shown on /integrations, grouped by category.
- * Tools named here are examples of where SideFX connects; keep descriptions factual and modest
- * (no partnership or certification claims). Edit freely — the page renders whatever is listed.
+ * Every integration listed here is planned; none is available yet, so describe each in planned
+ * wording (no availability, partnership or certification claims). Edit freely — the page renders
+ * whatever is listed.
  * DATA: src/content/integrations.json (contract: contracts/content/integrations.schema.json).
  *
  * @typedef {Object} Integration
