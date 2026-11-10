@@ -5,23 +5,23 @@
       "id": "source-control",
       "title": "Source control & CI",
       "icon": "branch",
-      "blurb": "Link branches, changes and checks to the issues and intents they implement.",
+      "blurb": "Planned, not available yet: linking branches, changes and checks to the issues and intents they implement.",
       "items": [
         {
           "name": "GitHub",
-          "text": "Link branches and pull requests to issues; bring check results into receipts."
+          "text": "Would link branches and pull requests to issues, and bring check results into receipts."
         },
         {
           "name": "GitLab",
-          "text": "Connect merge requests and pipelines so status moves with the work."
+          "text": "Would connect merge requests and pipelines so status moves with the work."
         },
         {
           "name": "Azure DevOps",
-          "text": "Track repos and pipeline runs alongside the issues they belong to."
+          "text": "Would track repos and pipeline runs alongside the issues they belong to."
         },
         {
           "name": "Bitbucket",
-          "text": "Link pull requests and build status to issues and review gates."
+          "text": "Would link pull requests and build status to issues and review gates."
         }
       ]
     },
@@ -29,19 +29,19 @@
       "id": "chat-email",
       "title": "Chat & email",
       "icon": "message",
-      "blurb": "Capture asks where people already work, and post updates back to the same thread.",
+      "blurb": "Planned, not available yet: capturing asks where people already work, and posting updates back to the same thread.",
       "items": [
         {
           "name": "Slack",
-          "text": "Turn messages into asks and get status updates in the original thread."
+          "text": "Would turn messages into asks and post status updates in the original thread."
         },
         {
           "name": "Microsoft Teams",
-          "text": "Ask from any channel and follow progress without leaving Teams."
+          "text": "Would let people ask from a channel and follow progress without leaving Teams."
         },
         {
           "name": "Email",
-          "text": "Forward requests to a team address; replies stay attached to the request."
+          "text": "Would let people forward requests to a team address, with replies kept on the request."
         }
       ]
     },
@@ -49,23 +49,23 @@
       "id": "agents-models",
       "title": "Agents & models",
       "icon": "agent",
-      "blurb": "Run SideFX agents, bring your own, or both — all under the same scopes, receipts and gates.",
+      "blurb": "Planned, not available yet: running SideFX agents, your own, or both under the same scopes, receipts and gates.",
       "items": [
         {
           "name": "Agent API",
-          "text": "Assign work, report progress and attach evidence from any agent runtime."
+          "text": "Would let any agent runtime take assignments, report progress and attach evidence."
         },
         {
           "name": "Webhooks",
-          "text": "Receive routed outcomes and issue events as they happen."
+          "text": "Would deliver routed outcomes and issue events as they happen."
         },
         {
           "name": "MCP server",
-          "text": "Give MCP-capable agents scoped access to issues, specs and receipts."
+          "text": "Would give MCP-capable agents scoped access to issues, specs and receipts."
         },
         {
           "name": "Model providers",
-          "text": "Choose the models your agents run on, per workspace or per scope."
+          "text": "Would let you choose the models your agents run on, per workspace or per scope."
         }
       ]
     },
@@ -73,23 +73,23 @@
       "id": "support-observability",
       "title": "Support & observability",
       "icon": "eye",
-      "blurb": "Bring customer reports and production signals into intake with their context intact.",
+      "blurb": "Planned, not available yet: bringing customer reports and production signals into intake with their context intact.",
       "items": [
         {
           "name": "Zendesk",
-          "text": "Escalate tickets into intake and notify the customer when the fix ships."
+          "text": "Would escalate tickets into intake and notify the customer when the fix ships."
         },
         {
           "name": "Intercom",
-          "text": "Send conversations to triage with the transcript attached."
+          "text": "Would send conversations to triage with the transcript attached."
         },
         {
           "name": "Sentry",
-          "text": "Turn recurring errors into findings that agents can triage."
+          "text": "Would turn recurring errors into findings that agents can triage."
         },
         {
           "name": "Azure Monitor",
-          "text": "Route alerts into intake with the query and timeline linked."
+          "text": "Would route alerts into intake with the query and timeline linked."
         }
       ]
     },
@@ -97,19 +97,19 @@
       "id": "identity-admin",
       "title": "Identity & admin",
       "icon": "lock",
-      "blurb": "Manage who — and which agents — can access what, with the controls security teams expect.",
+      "blurb": "Planned, not available yet: controls for who — and which agents — can access what.",
       "items": [
         {
           "name": "SAML SSO",
-          "text": "Sign in through your identity provider."
+          "text": "Would let members sign in through your identity provider."
         },
         {
           "name": "SCIM provisioning",
-          "text": "Create, update and remove members automatically."
+          "text": "Would create, update and remove members automatically."
         },
         {
           "name": "Audit log export",
-          "text": "Stream workspace and agent activity to your own storage."
+          "text": "Would stream workspace and agent activity to your own storage."
         }
       ]
     }

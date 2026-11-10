@@ -160,7 +160,7 @@
     {
       "type": "ctaBand",
       "title": "Give every request a next action.",
-      "sub": "Point SideFX at the places requests already arrive and let the first agent start triaging today.",
+      "sub": "Tell us where your team’s requests arrive, and what happens to them next.",
       "primary": { "href": "/get-started", "label": "Get started" },
       "secondary": { "href": "/contact", "label": "Contact sales" }
     }
