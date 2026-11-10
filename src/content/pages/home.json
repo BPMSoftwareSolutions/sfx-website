@@ -90,6 +90,13 @@
     },
     {
       "type": "ctaBand",
+      "title": "Close the Loop. Open the Mind.",
+      "sub": "A stable foundation for observation. An open field of architectural discovery.",
+      "primary": { "href": "/observe", "label": "Explore the Observational Lens" },
+      "secondary": { "href": "/observe/worksheet", "label": "Get the worksheet" }
+    },
+    {
+      "type": "ctaBand",
       "title": "Built for the future.",
       "sub": "Bring your teams and your agents into one system.",
       "primary": { "href": "/get-started", "label": "Get started" },

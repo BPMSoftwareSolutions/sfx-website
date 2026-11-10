@@ -7,7 +7,8 @@
       "type": "hero",
       "kicker": "Method",
       "title": "The SideFX Method",
-      "sub": "Principles for building products with people and agents — so that every outcome can be traced back to the intent that asked for it."
+      "sub": "Principles for building products with people and agents — so that every outcome can be traced back to the intent that asked for it.",
+      "actions": [{ "href": "/observe", "label": "Its foundation: the Observational Lens", "variant": "ghost" }]
     },
     {
       "type": "section",

@@ -2,7 +2,7 @@
   "$schema": "../../contracts/editor/content/lens.schema.json",
   "name": "The Observational Lens",
   "version": "1.0",
-  "status": "draft",
+  "status": "published",
   "author": "Sidney Jones",
   "signature": "Close the Loop. Open the Mind.",
   "tagline": "A stable foundation for observation. An open field of architectural discovery.",
@@ -194,6 +194,6 @@
     { "id": "optionality", "term": "Optionality", "definition": "The valuable future choices a decision keeps open." }
   ],
   "changelog": [
-    { "version": "1.0", "date": "2026-11-10", "summary": "First draft, written from the mission discussion for the owner’s review." }
+    { "version": "1.0", "date": "2026-11-10", "summary": "First published version, written from the mission discussion and approved by the owner." }
   ]
 }

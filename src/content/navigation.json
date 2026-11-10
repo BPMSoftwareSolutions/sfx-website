@@ -10,6 +10,10 @@
       "href": "/agents"
     },
     {
+      "label": "Lens",
+      "href": "/observe"
+    },
+    {
       "label": "Method",
       "href": "/method"
     },

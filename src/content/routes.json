@@ -89,17 +89,13 @@
       "path": "/observe",
       "key": "observe",
       "title": "The Observational Lens",
-      "description": "A disciplined way to see an unfamiliar system before deciding anything about it: its boundaries, contracts, invariants, variability and volatility.",
-      "sitemap": false,
-      "noindex": true
+      "description": "A disciplined way to see an unfamiliar system before deciding anything about it: its boundaries, contracts, invariants, variability and volatility."
     },
     {
       "path": "/observe/worksheet",
       "key": "observe-worksheet",
       "title": "Observation worksheet",
-      "description": "A printable worksheet for applying the Observational Lens to one system in a working session.",
-      "sitemap": false,
-      "noindex": true
+      "description": "A printable worksheet for applying the Observational Lens to one system in a working session."
     },
     {
       "path": "/get-started",
