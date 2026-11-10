@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/outbound-links.schema.json",
+  "$schema": "../../contracts/editor/content/outbound-links.schema.json",
   "links": [
     "https://www.toptal.com/developers/resume/sidney-jones#DaJrkD"
   ]

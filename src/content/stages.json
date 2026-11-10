@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/stages.schema.json",
+  "$schema": "../../contracts/editor/content/stages.schema.json",
   "start": {
     "href": "/product",
     "label": "Product overview"

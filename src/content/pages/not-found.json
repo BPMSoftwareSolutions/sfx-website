@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../contracts/content/pages/page.schema.json",
+  "$schema": "../../../contracts/editor/content/pages/page.schema.json",
   "meta": {
     "title": "Page not found",
     "description": "The page you were looking for does not exist.",

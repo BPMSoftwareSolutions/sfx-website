@@ -113,9 +113,9 @@ function orbit(label) {
   return html`<svg class="orbit-svg d2" data-reveal viewBox="0 0 400 400" role="img" aria-label="${label}">
   <defs>
     <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#b9bfff"/>
+      <stop offset="0%" stop-color="${tokens.accentLight}"/>
       <stop offset="60%" stop-color="${tokens.accent}"/>
-      <stop offset="100%" stop-color="#2a2f6b"/>
+      <stop offset="100%" stop-color="${tokens.accentDark}"/>
     </radialGradient>
   </defs>
   <circle class="ring" cx="200" cy="200" r="70"/>

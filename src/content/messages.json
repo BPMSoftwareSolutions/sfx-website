@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/messages.schema.json",
+  "$schema": "../../contracts/editor/content/messages.schema.json",
   "notices": {
     "rateLimited": { "kind": "error", "text": "Too many submissions from your network. Please wait a few minutes and try again." },
     "tooFast": { "kind": "info", "text": "That was quick! Please check your details and submit again." },

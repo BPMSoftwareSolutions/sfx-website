@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/changelog/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/changelog/v3.json",
   "title": "Changelog",
   "description": "src/content/changelog.json. Rendered at /changelog and published as the Atom feed at /changelog.xml. Newest first; slugs are the #anchors on /changelog.",
   "$comment": "v2 validates the whole content file (including its $schema pointer, so the editor validates while you type). v1 validated the bare entries array.",
@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "required": ["$schema", "entries"],
   "properties": {
-    "$schema": { "const": "../../contracts/content/changelog.schema.json" },
+    "$schema": { "const": "../../contracts/editor/content/changelog.schema.json" },
     "entries": { "$ref": "#/$defs/entries" }
   },
   "$defs": {

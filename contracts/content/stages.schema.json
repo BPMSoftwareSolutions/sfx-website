@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/stages/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/stages/v3.json",
   "title": "Product stage tour",
   "description": "src/content/stages.json: Intake → Plan → Agents → Build, bracketed by where the tour starts and ends. Rendered on the product hub, the home page strip and the stage pages' previous/next navigation.",
   "$comment": "v2 validates the whole content file (including its $schema pointer). v1 validated the bare stageTour object.",
@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "required": ["$schema", "start", "stages", "end"],
   "properties": {
-    "$schema": { "const": "../../contracts/content/stages.schema.json" },
+    "$schema": { "const": "../../contracts/editor/content/stages.schema.json" },
     "start": { "$ref": "#/$defs/stop" },
     "end": { "$ref": "#/$defs/stop" },
     "stages": {

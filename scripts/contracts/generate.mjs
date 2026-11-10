@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import standaloneImport from 'ajv/dist/standalone/index.js';
-import { ROOT, DRAFT, ID_BASE, GENERATED_BANNER, GENERATED_SCHEMA_DIR, createAjv, loadManifest, loadSource, rel } from './lib.mjs';
+import { ROOT, DRAFT, ID_BASE, GENERATED_BANNER, GENERATED_SCHEMA_DIR, EDITOR_DIR, createAjv, loadManifest, loadSchemaFiles, loadSource, rel } from './lib.mjs';
 
 /** @type {typeof import('ajv/dist/standalone/index.js').default} */
 // @ts-ignore - CJS default interop
@@ -114,11 +114,13 @@ export async function buildGenerated() {
     files.set(path.join(GENERATED_SCHEMA_DIR, `${d.name}.json`), `${JSON.stringify(schema, null, 2)}\n`);
   }
 
-  // Design tokens: one data file -> the :root region of a hand-authored stylesheet + JS constants.
+  // Design tokens: one data file -> the :root region of a hand-authored stylesheet, JS constants,
+  // and static assets rendered from templates ({{token:<name>}} placeholders).
   for (const t of manifest.tokens ?? []) {
-    const { cssPath, css, jsPath, js } = buildTokens(t);
+    const { cssPath, css, jsPath, js, templates } = buildTokens(t);
     files.set(cssPath, css);
     files.set(jsPath, js);
+    for (const [file, contents] of templates) files.set(file, contents);
   }
 
   // Fieldset schemas: an object keyed by each file's base name whose value must have EXACTLY the
@@ -154,8 +156,51 @@ export async function buildGenerated() {
     files.set(path.join(GENERATED_SCHEMA_DIR, `${fs_.name}.json`), `${JSON.stringify(schema, null, 2)}\n`);
   }
 
+  // Editor bundles: for every data file the manifest validates that points "$schema" at its contract,
+  // emit contracts/editor/<contract path> with all external refs inlined. Uses the generated schemas
+  // computed above (not stale copies on disk), so bundles always inline the current enums.
+  const byId = new Map(loadSchemaFiles().map((s) => [s.schema.$id, s.schema]));
+  /** @type {Map<string, string>} */
+  const relById = new Map(loadSchemaFiles().filter((s) => !s.generated).map((s) => [s.schema.$id, s.rel]));
+  for (const [file, contents] of files) {
+    if (file.startsWith(GENERATED_SCHEMA_DIR + path.sep)) {
+      const schema = JSON.parse(contents);
+      byId.set(schema.$id, schema);
+    }
+  }
+  for (const target of editorTargets(manifest, relById)) {
+    if (files.has(target.out)) continue;
+    files.set(target.out, `${JSON.stringify(bundleSchema(target.schemaId, byId), null, 2)}\n`);
+  }
+
   // Write generated schemas to disk before compiling validators (the Ajv instance loads schemas from disk).
   return { manifest, files };
+}
+
+/**
+ * Data files the manifest validates that carry a "$schema" editor pointer, with the bundle each one
+ * must point at: contracts/editor/<path of its contract under contracts/>.
+ * @param {import('./lib.mjs').Manifest} manifest
+ * @param {Map<string, string>} relById  authored schema $id -> repo-relative path
+ */
+export function editorTargets(manifest, relById) {
+  /** @type {{dataFile: string, schemaId: string, out: string, pointer: string}[]} */
+  const out = [];
+  for (const src of manifest.sources) {
+    if (!src.file) continue;
+    const dataFile = path.join(ROOT, src.file);
+    const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+    if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.$schema !== 'string') continue;
+    // An absolute $schema (e.g. the JSON Schema draft URI) marks a file that is itself a schema
+    // (contracts/lead-form/*.schema.json), not content: it keeps its meta-schema pointer.
+    if (/^[a-z][a-z0-9+.-]*:/i.test(data.$schema)) continue;
+    const contractRel = relById.get(src.schema);
+    if (!contractRel) throw new Error(`editor bundle: ${src.file} is validated by ${src.schema}, which is not an authored contract`);
+    const bundle = path.join(EDITOR_DIR, ...contractRel.replace(/^contracts\//, '').split('/'));
+    const pointer = path.relative(path.dirname(dataFile), bundle).split(path.sep).join('/');
+    out.push({ dataFile, schemaId: src.schema, out: bundle, pointer });
+  }
+  return out;
 }
 
 export const TOKENS_START = '/* @generated tokens:start */';
@@ -201,7 +246,79 @@ function buildTokens(t) {
     `// ${GENERATED_BANNER}\n// Source: ${t.source}\n\n` +
     `/** Design token values (the custom properties in ${t.css}), for JavaScript that needs them, e.g. inline SVG colors. */\n` +
     `export const tokens = Object.freeze({\n${entries.join('\n')}\n});\n`;
-  return { cssPath, css, jsPath: path.join(ROOT, t.js), js };
+
+  // Static assets that must use brand values (favicon, web manifest, ...): render each template by
+  // replacing {{token:<name>}} with the token's value. Unknown names fail generation.
+  const values = new Map(data.tokens.map((tok) => [tok.name, tok.value]));
+  /** @type {Map<string, string>} */
+  const templates = new Map();
+  for (const tpl of t.templates ?? []) {
+    const source = normalize(fs.readFileSync(path.join(ROOT, tpl.from), 'utf8'));
+    const rendered = source.replace(/\{\{token:([a-z0-9-]+)\}\}/g, (_, name) => {
+      if (!values.has(name)) throw new Error(`template ${tpl.from}: unknown token "${name}"`);
+      return /** @type {string} */ (values.get(name));
+    });
+    if (/\{\{/.test(rendered)) throw new Error(`template ${tpl.from}: unrecognized {{...}} placeholder`);
+    templates.set(path.join(ROOT, tpl.to), rendered);
+  }
+  return { cssPath, css, jsPath: path.join(ROOT, t.js), js, templates };
+}
+
+/**
+ * Editor bundle: a self-contained copy of one contract. Every $ref to another schema document is
+ * inlined under $defs (with that document's own internal refs re-pointed into its copy), so an editor
+ * can validate a content file fully without resolving https://www.sidefx.io/... ids. CI never uses
+ * bundles; the contract suite proves each bundle accepts what its contract accepts.
+ * @param {string} rootId
+ * @param {Map<string, Record<string, any>>} byId
+ */
+export function bundleSchema(rootId, byId) {
+  const root = byId.get(rootId);
+  if (!root) throw new Error(`editor bundle: unknown schema ${rootId}`);
+  /** @type {Map<string, string>} */
+  const keyFor = new Map();
+  /** @type {string[]} */
+  const queue = [];
+  /** @param {string} id */
+  const keyOf = (id) => {
+    if (!keyFor.has(id)) {
+      if (!byId.has(id)) throw new Error(`editor bundle for ${rootId}: unresolvable $ref target ${id}`);
+      keyFor.set(id, `bundled:${id.slice(ID_BASE.length).replace(/\.json$/, '').replace(/[^A-Za-z0-9-]+/g, '.')}`);
+      queue.push(id);
+    }
+    return /** @type {string} */ (keyFor.get(id));
+  };
+  /** @param {unknown} node @param {string} docId @param {boolean} isRoot @returns {any} */
+  const rewrite = (node, docId, isRoot) => {
+    if (Array.isArray(node)) return node.map((n) => rewrite(n, docId, isRoot));
+    if (!node || typeof node !== 'object') return node;
+    /** @type {Record<string, any>} */
+    const out = {};
+    for (const [k, v] of Object.entries(node)) {
+      if (k === '$ref' && typeof v === 'string') {
+        const [base, frag = ''] = new URL(v, docId).href.split('#');
+        const pointer = frag ? `/${frag.replace(/^\//, '')}` : '';
+        out.$ref = base === docId && isRoot ? `#${pointer}` : `#/$defs/${keyOf(base)}${pointer}`;
+      } else out[k] = rewrite(v, docId, isRoot);
+    }
+    return out;
+  };
+
+  const { $id: _ignored, ...rootRest } = root;
+  const bundled = rewrite(rootRest, rootId, true);
+  /** @type {Record<string, any>} */
+  const embedded = {};
+  while (queue.length) {
+    const id = /** @type {string} */ (queue.shift());
+    const { $id: _id, $schema: _s, ...doc } = /** @type {Record<string, any>} */ (byId.get(id));
+    embedded[/** @type {string} */ (keyFor.get(id))] = rewrite(doc, id, false);
+  }
+  return {
+    $schema: bundled.$schema,
+    $comment: `${GENERATED_BANNER} Editor bundle of ${rootId}: every external $ref is inlined under $defs. CI validates against the contract itself.`,
+    ...Object.fromEntries(Object.entries(bundled).filter(([k]) => k !== '$schema' && k !== '$comment')),
+    $defs: { ...(bundled.$defs ?? {}), ...embedded },
+  };
 }
 
 /** @param {import('./lib.mjs').Manifest} manifest */
@@ -280,18 +397,27 @@ export async function generate(opts = {}) {
     ...manifest.validators.map((v) => path.join(ROOT, v.out)),
     ...(manifest.bundles ?? []).map((b) => path.join(ROOT, b.out)),
   ]);
-  for (const dir of [GENERATED_SCHEMA_DIR, path.join(ROOT, 'src', 'generated', 'validators'), path.join(ROOT, 'src', 'generated')]) {
-    if (!fs.existsSync(dir)) continue;
+  /** @param {string} dir @param {boolean} recursive */
+  const sweep = (dir, recursive) => {
+    if (!fs.existsSync(dir)) return;
     for (const f of fs.readdirSync(dir)) {
       const file = path.join(dir, f);
-      if (expected.has(file) || fs.statSync(file).isDirectory()) continue;
+      if (fs.statSync(file).isDirectory()) {
+        if (recursive) sweep(file, true);
+        continue;
+      }
+      if (expected.has(file)) continue;
       stale.push(`${rel(file)} (orphaned)`);
       if (!opts.check) {
         fs.rmSync(file);
         written.push(`${rel(file)} (removed)`);
       }
     }
-  }
+  };
+  sweep(GENERATED_SCHEMA_DIR, false);
+  sweep(path.join(ROOT, 'src', 'generated', 'validators'), false);
+  sweep(path.join(ROOT, 'src', 'generated'), false);
+  sweep(EDITOR_DIR, true);
   return { stale, written };
 }
 

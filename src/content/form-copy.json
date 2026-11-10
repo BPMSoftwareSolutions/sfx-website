@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/form-copy.schema.json",
+  "$schema": "../../contracts/editor/content/form-copy.schema.json",
   "formLabels": {
     "getStarted": "Early access",
     "contact": "Contact"

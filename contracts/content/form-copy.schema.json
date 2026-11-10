@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/form-copy/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/form-copy/v2.json",
   "title": "Lead-form copy and presentation",
   "description": "src/content/form-copy.json: what a person reads on the lead forms, in admin and in the CSV export. Field names, limits and option VALUES are not declared here: they come from the lead-form contracts (contracts/lead-form). src/content/forms.js merges the two and refuses to load if the fields or option values here differ from a contract.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "formLabels", "presentation", "validationMessages"],
   "properties": {
-    "$schema": { "const": "../../contracts/content/form-copy.schema.json" },
+    "$schema": { "const": "../../contracts/editor/content/form-copy.schema.json" },
     "formLabels": {
       "description": "Display name of each lead form (admin filters, lead type labels). One entry per lead form (generated from contracts/lead-form).",
       "type": "object",

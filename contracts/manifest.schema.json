@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/manifest/v1.json",
+  "$id": "https://www.sidefx.io/contracts/manifest/v2.json",
   "title": "Contract manifest",
   "description": "Declares what is validated against which schema, what is generated from what, and which schemas compile into runtime validators. The generic contract suite (test/contracts) is driven entirely by this file.",
   "type": "object",
@@ -161,6 +161,19 @@
           "source": { "type": "string", "pattern": "^design/[a-z0-9._-]+\\.json$" },
           "css": { "type": "string", "pattern": "^public/css/[a-z0-9._-]+\\.css$" },
           "js": { "type": "string", "pattern": "^src/generated/[a-z0-9-]+\\.js$" },
+          "templates": {
+            "description": "Static assets rendered from templates with {{token:<name>}} placeholders (e.g. favicon, web manifest), so brand values in assets come from the tokens too.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "to"],
+              "properties": {
+                "from": { "type": "string", "pattern": "^design/templates/[a-z0-9._-]+$" },
+                "to": { "type": "string", "pattern": "^public/[a-z0-9._/-]+$" }
+              }
+            }
+          },
           "description": { "type": "string" }
         }
       }

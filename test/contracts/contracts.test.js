@@ -1,4 +1,4 @@
-// @ts-check
+﻿// @ts-check
 /**
  * The generic contract suite. Driven entirely by contracts/manifest.json: adding a contract means
  * adding a schema and a manifest entry, never a new test. Nothing here knows any specific shape.
@@ -8,11 +8,29 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DRAFT, ROOT, VERSIONED_ID, createAjv, formatErrors, loadManifest, loadSchemaFiles, loadSource } from '../../scripts/contracts/lib.mjs';
-import { generate } from '../../scripts/contracts/generate.mjs';
+import { generate, editorTargets } from '../../scripts/contracts/generate.mjs';
 
 const schemas = loadSchemaFiles();
 const manifest = loadManifest();
 const ajv = createAjv();
+const relById = new Map(schemas.filter((s) => !s.generated).map((s) => [s.schema.$id, s.rel]));
+
+// Editor bundles: every content file's "$schema" opens a self-contained copy of its contract, so the
+// editor validates fully and offline. These checks are generic over every content file.
+for (const target of editorTargets(manifest, relById)) {
+  const name = path.relative(ROOT, target.dataFile).split(path.sep).join('/');
+  test(`editor: ${name} points at a self-contained bundle of its contract`, () => {
+    const data = JSON.parse(fs.readFileSync(target.dataFile, 'utf8'));
+    assert.equal(data.$schema, target.pointer, `${name}: "$schema" must be "${target.pointer}"`);
+    const bundle = JSON.parse(fs.readFileSync(target.out, 'utf8'));
+    const external = JSON.stringify(bundle).match(/"\$ref":"(?!#)[^"]*"/g) ?? [];
+    assert.deepEqual(external, [], `${name}: bundle must not reference other documents`);
+    // Compiled with NO other schemas registered: proves the bundle stands alone, and that it accepts
+    // exactly what the contract accepted for this file.
+    const isolated = createAjv({ schemas: false }).compile(bundle);
+    assert.ok(isolated(data), `${name} violates its editor bundle:\n${formatErrors(isolated.errors)}`);
+  });
+}
 
 test('every contract schema compiles in strict mode and declares draft 2020-12', () => {
   for (const s of schemas) {
@@ -32,7 +50,7 @@ test('authored schemas have a versioned $id; generated schemas are marked genera
 });
 
 test('the manifest satisfies its own contract', () => {
-  const validate = ajv.getSchema('https://www.sidefx.io/contracts/manifest/v1.json');
+  const validate = ajv.getSchema('https://www.sidefx.io/contracts/manifest/v2.json');
   assert.ok(validate);
   assert.ok(validate(manifest), formatErrors(validate.errors));
 });

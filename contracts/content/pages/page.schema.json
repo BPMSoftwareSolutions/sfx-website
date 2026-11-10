@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/pages/page/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
   "title": "Page content",
   "description": "src/content/pages/<key>.json: the copy of one page as an ordered list of typed blocks. Block types are the files in contracts/content/blocks/; bespoke visuals are feature blocks (contracts/content/features/).",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "blocks"],
   "properties": {
-    "$schema": { "const": "../../../contracts/content/pages/page.schema.json" },
+    "$schema": { "const": "../../../contracts/editor/content/pages/page.schema.json" },
     "styles": {
       "description": "Extra stylesheets this page loads after site.css.",
       "type": "array",

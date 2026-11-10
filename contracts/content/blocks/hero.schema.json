@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/blocks/hero/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/hero/v2.json",
   "title": "Hero block",
   "description": "Interior page hero: kicker, h1 title, sub, actions and an optional feature visual.",
   "type": "object",
@@ -12,6 +12,6 @@
     "title": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" },
     "sub": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" },
     "actions": { "type": "array", "maxItems": 3, "items": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/action" } },
-    "visual": { "$ref": "https://www.sidefx.io/contracts/content/pages/page/v1.json#/$defs/feature" }
+    "visual": { "$ref": "https://www.sidefx.io/contracts/content/pages/page/v2.json#/$defs/feature" }
   }
 }

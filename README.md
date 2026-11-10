@@ -27,7 +27,7 @@ node scripts/contracts/generate.mjs --check   # what CI runs: fails if generated
 
 **Changing content or contracts:**
 - **Content** (`src/content/*`) is validated against its schema in `contracts/`, so a bad edit fails `npm test` and names the field.
-- **Schemas** are versioned (`$id` ends in `/vN.json`). A breaking change gets a new version.
+- **Schemas** are versioned (`$id` ends in `/vN.json`) and immutable per version. Any change to a contract's rules needs a version bump in its `$id`; description-only edits don't. `node scripts/contracts/compat.mjs` checks this against `origin/main`, and `npm test` and CI run the same check.
 - **Generated files** live in `contracts/generated/` and `src/generated/`. They're never hand-edited: run the generator.
 
 Locally, form submissions are written to `data/leads.jsonl`. To try the admin view:
@@ -65,7 +65,7 @@ docs/deploy.md            deployment guide
 
 ### Editing content
 
-All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` pointer, so VS Code validates and autocompletes as you type, and `npm test` validates every file against its contract in `contracts/`.
+All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` pointer to a self-contained editor bundle of its contract (`contracts/editor/`). VS Code validates and autocompletes as you type, offline, including links to registered pages and known icons. `npm test` validates every file against its contract in `contracts/`.
 
 - **Page copy:** edit `src/content/pages/<key>.json`. A page is an ordered list of typed blocks (`hero`, `section`, `featureGrid`, `steps`, `split`, `quote`, `ctaBand`, …). Reorder, add or remove blocks freely. Rich text is structured, with no raw HTML, and internal links must point to registered routes.
 - **Navigation, footer, SEO titles and descriptions:** `navigation.json`, `footer.json`, `routes.json`.

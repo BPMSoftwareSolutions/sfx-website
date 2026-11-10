@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/integrations/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/integrations/v3.json",
   "title": "Integration categories",
   "description": "src/content/integrations.json: categories and tiles on /integrations. Category ids are the page's #anchors; icons must exist in the icon registry.",
   "$comment": "v2 validates the whole content file (including its $schema pointer). v1 validated the bare categories array.",
@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "required": ["$schema", "categories"],
   "properties": {
-    "$schema": { "const": "../../contracts/content/integrations.schema.json" },
+    "$schema": { "const": "../../contracts/editor/content/integrations.schema.json" },
     "categories": { "$ref": "#/$defs/categories" }
   },
   "$defs": {

@@ -2,12 +2,12 @@
   "$schema": "./manifest.schema.json",
   "sources": [
     {
-      "schema": "https://www.sidefx.io/contracts/content/messages/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/messages/v2.json",
       "file": "src/content/messages.json",
       "description": "Server and admin copy: form notices, protocol pages, admin realm/CSV/view strings"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/changelog/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/changelog/v3.json",
       "file": "src/content/changelog.json",
       "description": "Changelog entries on /changelog and in the Atom feed"
     },
@@ -28,22 +28,22 @@
       "description": "The full route table the server routes from: routes.json plus the derived <path>/thanks pages (catches a declared page colliding with a derived one)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/routes/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/routes/v2.json",
       "file": "src/content/routes.json",
       "description": "Hand-authored page registry and error-page copy"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/site/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/site/v2.json",
       "file": "src/content/site.json",
       "description": "Brand metadata"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/footer/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/footer/v2.json",
       "file": "src/content/footer.json",
       "description": "Footer features (Toptal badge); every feature URL must be an allowed outbound link"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/form-copy/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/form-copy/v2.json",
       "file": "src/content/form-copy.json",
       "description": "Lead-form labels, controls, CSV columns, option labels, form names and validation messages"
     },
@@ -88,62 +88,62 @@
       "description": "/healthz/ready body used by the deploy-script tests"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/careers/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/careers/v3.json",
       "file": "src/content/careers.json",
       "description": "Open roles on /careers (slugs feed the role-slugs enum)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/integrations/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/integrations/v3.json",
       "file": "src/content/integrations.json",
       "description": "Integration categories and tiles on /integrations"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/demo/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/demo/v3.json",
       "file": "src/content/demo.json",
       "description": "Home page product preview tabs and rows"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/navigation/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/navigation/v3.json",
       "file": "src/content/navigation.json",
       "description": "Header navigation, footer link columns and legal links"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/outbound-links/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/outbound-links/v3.json",
       "file": "src/content/outbound-links.json",
       "description": "The only external URLs the site may link to (literal list)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/stages/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/stages/v3.json",
       "file": "src/content/stages.json",
       "description": "Product stage tour (hub cards, home strip, stage-page navigation)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/design/tokens/v1.json",
+      "schema": "https://www.sidefx.io/contracts/design/tokens/v2.json",
       "file": "design/tokens.json",
       "description": "Design tokens: the single source of the :root custom properties and JS color constants"
     },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/not-found.json", "description": "404 page copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/error.json", "description": "500 page copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/contact-thanks.json", "description": "/contact/thanks copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/get-started-thanks.json", "description": "/get-started/thanks copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/changelog.json", "description": "/changelog copy (entries live in src/content/changelog.json)" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/get-started.json", "description": "/get-started copy around the form" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/contact.json", "description": "/contact copy: per-topic heroes, hints and asides" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/integrations.json", "description": "/integrations copy (categories live in src/content/integrations.json)" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/careers.json", "description": "/careers copy (roles live in src/content/careers.json)" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/customers.json", "description": "/customers copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/about.json", "description": "/about copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/terms.json", "description": "/terms copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/privacy.json", "description": "/privacy copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/asks.json", "description": "/asks copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/method.json", "description": "/method copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/product.json", "description": "/product copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/intake.json", "description": "/intake copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/plan.json", "description": "/plan copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/agents.json", "description": "/agents copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/build.json", "description": "/build copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/insights.json", "description": "/insights copy and illustrative chart data" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v1.json", "file": "src/content/pages/home.json", "description": "Home page copy (demo rows live in src/content/demo.json)" }
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/not-found.json", "description": "404 page copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/error.json", "description": "500 page copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/contact-thanks.json", "description": "/contact/thanks copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/get-started-thanks.json", "description": "/get-started/thanks copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/changelog.json", "description": "/changelog copy (entries live in src/content/changelog.json)" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/get-started.json", "description": "/get-started copy around the form" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/contact.json", "description": "/contact copy: per-topic heroes, hints and asides" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/integrations.json", "description": "/integrations copy (categories live in src/content/integrations.json)" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/careers.json", "description": "/careers copy (roles live in src/content/careers.json)" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/customers.json", "description": "/customers copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/about.json", "description": "/about copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/terms.json", "description": "/terms copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/privacy.json", "description": "/privacy copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/asks.json", "description": "/asks copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/method.json", "description": "/method copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/product.json", "description": "/product copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/intake.json", "description": "/intake copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/plan.json", "description": "/plan copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/agents.json", "description": "/agents copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/build.json", "description": "/build copy" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/insights.json", "description": "/insights copy and illustrative chart data" },
+    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/home.json", "description": "Home page copy (demo rows live in src/content/demo.json)" }
   ],
   "enums": [
     {
@@ -277,6 +277,10 @@
       "source": "design/tokens.json",
       "css": "public/css/site.css",
       "js": "src/generated/tokens.js",
+      "templates": [
+        { "from": "design/templates/favicon.svg", "to": "public/favicon.svg" },
+        { "from": "design/templates/site.webmanifest", "to": "public/site.webmanifest" }
+      ],
       "description": "The :root region of site.css and the JS color constants are generated from design/tokens.json"
     }
   ]

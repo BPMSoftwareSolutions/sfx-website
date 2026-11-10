@@ -19,6 +19,14 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $public = Join-Path $root 'public'
 New-Item -ItemType Directory -Force (Join-Path $public 'img') | Out-Null
 
+# Brand colors come from the design tokens (design/tokens.json): the single source for every brand color.
+$tokenValues = @{}
+foreach ($tok in (Get-Content (Join-Path $root 'design\tokens.json') -Raw -Encoding UTF8 | ConvertFrom-Json).tokens) { $tokenValues[$tok.name] = $tok.value }
+function Token([string]$name) {
+  if (-not $tokenValues.ContainsKey($name)) { throw "Unknown design token '$name' (design/tokens.json)" }
+  return [string]$tokenValues[$name]
+}
+
 function New-Color([int]$a, [string]$hex) {
   $h = $hex.TrimStart('#')
   return [System.Drawing.Color]::FromArgb($a, [Convert]::ToInt32($h.Substring(0, 2), 16), [Convert]::ToInt32($h.Substring(2, 2), 16), [Convert]::ToInt32($h.Substring(4, 2), 16))
@@ -37,11 +45,11 @@ function New-Canvas([int]$w, [int]$h) {
 # Brand mark in a 24-unit box: ring r=9 (stroke 1.6), core r=3.4, satellite r=1.6 at (12,3).
 function Draw-Mark($g, [float]$x, [float]$y, [float]$size) {
   $s = $size / 24.0
-  $ringPen = New-Object System.Drawing.Pen((New-Color 255 '#8b93f0'), [float](1.6 * $s))
+  $ringPen = New-Object System.Drawing.Pen((New-Color 255 (Token 'accent-2')), [float](1.6 * $s))
   $g.DrawEllipse($ringPen, [float]($x + 3 * $s), [float]($y + 3 * $s), [float](18 * $s), [float](18 * $s))
-  $core = New-Object System.Drawing.SolidBrush((New-Color 255 '#8b93f0'))
+  $core = New-Object System.Drawing.SolidBrush((New-Color 255 (Token 'accent-2')))
   $g.FillEllipse($core, [float]($x + 8.6 * $s), [float]($y + 8.6 * $s), [float](6.8 * $s), [float](6.8 * $s))
-  $sat = New-Object System.Drawing.SolidBrush((New-Color 255 '#e2b53e'))
+  $sat = New-Object System.Drawing.SolidBrush((New-Color 255 (Token 'gold')))
   $g.FillEllipse($sat, [float]($x + 10.4 * $s), [float]($y + 1.4 * $s), [float](3.2 * $s), [float](3.2 * $s))
   $ringPen.Dispose(); $core.Dispose(); $sat.Dispose()
 }
@@ -60,9 +68,9 @@ function Fill-Glow($g, [float]$cx, [float]$cy, [float]$rx, [float]$ry, [int]$alp
 $W = 1200; $H = 630
 $c = New-Canvas $W $H
 $g = $c.Graphics
-$g.Clear((New-Color 255 '#08090a'))
-Fill-Glow $g 600 -40 760 430 92 '#5e6ad2'
-Fill-Glow $g 1030 140 420 260 34 '#8b93f0'
+$g.Clear((New-Color 255 (Token 'bg')))
+Fill-Glow $g 600 -40 760 430 92 (Token 'accent')
+Fill-Glow $g 1030 140 420 260 34 (Token 'accent-2')
 
 # Faint 64px grid that fades out away from the top-centre (mirrors the site background).
 $cell = 64
@@ -81,17 +89,17 @@ for ($gx = 0; $gx -le $W; $gx += $cell) {
 
 Draw-Mark $g 96 96 72
 $fontBrand = New-Object System.Drawing.Font('Segoe UI Semibold', 40, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-$white = New-Object System.Drawing.SolidBrush((New-Color 255 '#f7f8f8'))
+$white = New-Object System.Drawing.SolidBrush((New-Color 255 (Token 'text')))
 $g.DrawString('SideFX', $fontBrand, $white, 186, 107)
 
 $fontTitle = New-Object System.Drawing.Font('Segoe UI Semibold', 66, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
 $g.DrawString('The product development', $fontTitle, $white, 88, 300)
 $rect2 = New-Object System.Drawing.RectangleF(88, 384, 1040, 92)
-$grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect2, (New-Color 255 '#ffffff'), (New-Color 255 '#9aa0ff'), [System.Drawing.Drawing2D.LinearGradientMode]::Vertical)
+$grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect2, (New-Color 255 '#ffffff'), (New-Color 255 (Token 'accent-3')), [System.Drawing.Drawing2D.LinearGradientMode]::Vertical)
 $g.DrawString('system for teams and agents', $fontTitle, $grad, 88, 384)
 
 $fontSub = New-Object System.Drawing.Font('Segoe UI', 26, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-$muted = New-Object System.Drawing.SolidBrush((New-Color 255 '#8a8f98'))
+$muted = New-Object System.Drawing.SolidBrush((New-Color 255 (Token 'muted')))
 $g.DrawString('From intent to shipped outcome.', $fontSub, $muted, 94, 512)
 
 $line = New-Object System.Drawing.Pen((New-Color 40 '#ffffff'), 1)
@@ -102,8 +110,8 @@ $g.Dispose(); $c.Bitmap.Dispose()
 # ------------------------------------------------------ apple-touch-icon.png
 $c = New-Canvas 180 180
 $g = $c.Graphics
-$g.Clear((New-Color 255 '#08090a'))
-Fill-Glow $g 90 40 150 120 80 '#5e6ad2'
+$g.Clear((New-Color 255 (Token 'bg')))
+Fill-Glow $g 90 40 150 120 80 (Token 'accent')
 Draw-Mark $g 30 30 120
 $c.Bitmap.Save((Join-Path $public 'apple-touch-icon.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose(); $c.Bitmap.Dispose()

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/careers/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/careers/v3.json",
   "title": "Open roles",
   "description": "src/content/careers.json: roles listed on /careers. Slugs feed the generated role-slugs enum, which is the only set of values the contact form's `position` field accepts (via /contact?topic=careers&role=<slug>).",
   "$comment": "v2 validates the whole content file (including its $schema pointer). v1 validated the bare roles array.",
@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "required": ["$schema", "roles"],
   "properties": {
-    "$schema": { "const": "../../contracts/content/careers.schema.json" },
+    "$schema": { "const": "../../contracts/editor/content/careers.schema.json" },
     "roles": { "$ref": "#/$defs/roles" }
   },
   "$defs": {

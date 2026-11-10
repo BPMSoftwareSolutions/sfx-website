@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/demo/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/demo/v3.json",
   "title": "Home page product preview",
   "description": "src/content/demo.json: tabs and rows of the interactive product preview on the home page. Illustrative data only. `state`, `tone` and `avatar` values are CSS modifier classes (public/css/site.css), so they are closed enums.",
   "$comment": "v2 validates the whole content file (including its $schema pointer). v1 validated the bare tabs array.",
@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "required": ["$schema", "tabs"],
   "properties": {
-    "$schema": { "const": "../../contracts/content/demo.schema.json" },
+    "$schema": { "const": "../../contracts/editor/content/demo.schema.json" },
     "tabs": { "$ref": "#/$defs/tabs" }
   },
   "$defs": {

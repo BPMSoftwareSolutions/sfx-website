@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/messages/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/messages/v2.json",
   "title": "Server and admin messages",
   "description": "Every user-facing string the server produces (form notices, protocol pages, admin) plus the admin view's copy. Loaded by src/app.js and injected into src/server/*; the admin view reads its section directly. Placeholders in braces are filled at runtime and must be present where the code supplies them.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "notices", "protocol", "admin"],
   "properties": {
-    "$schema": { "const": "../../contracts/content/messages.schema.json" },
+    "$schema": { "const": "../../contracts/editor/content/messages.schema.json" },
     "notices": {
       "description": "Form-level messages rendered as ctx.form.notice (contracts/form-state.schema.json).",
       "type": "object",

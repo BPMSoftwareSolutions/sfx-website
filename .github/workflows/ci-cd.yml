@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: the schema version gate compares contracts against the base commit.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -35,6 +38,25 @@ jobs:
 
       - name: Type check (JSDoc, dev-time only)
         run: npm run typecheck
+
+      # Authored contracts are immutable per $id: any non-annotation change must bump .../vN.json
+      # (docs/architecture.md section 7.6). Base = the PR's target branch, or the commit before a push.
+      - name: Contract changes bump their schema version
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE="origin/$PR_BASE"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            BASE="$PUSH_BEFORE"
+          else
+            echo "No base commit for this event; skipping the schema version gate."
+            exit 0
+          fi
+          node scripts/contracts/compat.mjs --base "$BASE" --require-base
 
       - name: Run tests (contracts + behavior)
         run: npm test

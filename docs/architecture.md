@@ -366,13 +366,22 @@ test/
 - **Design tokens:** data that generates the CSS variables and JS colors.
 - **Derived rules:** the form copy ↔ form contract coverage and the footer feature names now come from generated schemas.
 
-**Known limits:**
-- **Editor cross-references:** VS Code may not resolve cross-references to generated schemas, because they use `https://www.sidefx.io/...` IDs. CI resolves them.
-- **Hard-coded colors that remain:**
-  - static assets: `favicon.svg`, `site.webmanifest`, and the image-generation script
-  - two gradient stops in the home orbit SVG
-  - the Toptal badge's own brand colors, kept as Toptal's
-- **Schema versions:** contracts changed in the same commit as their data have kept their versions. Version discipline starts with the Phase 3 breaking-change gate.
+**Former limits, now resolved:**
+- **Editor validation is complete and offline.**
+  - Each content file's `$schema` points at a generated, self-contained editor bundle of its contract in `contracts/editor/`, with every reference to another document inlined.
+  - The contract suite proves each bundle compiles with no other schemas loaded and accepts its file. Spot checks confirm a bundle and its contract reject the same broken content.
+  - `editorTargets()` derives the pointers from the manifest, and a test fails if a file points anywhere else.
+- **Brand colors have a single source.**
+  - `public/favicon.svg` and `public/site.webmanifest` are generated from `design/templates/*` with `{{token:name}}` placeholders.
+  - `scripts/assets/generate-images.ps1` reads `design/tokens.json`; the regenerated PNGs are byte-identical.
+  - The orbit gradient uses the new `accent-light` and `accent-dark` tokens.
+  - The only remaining literals are neutral white in the image script and Toptal's own badge colors, which belong to Toptal.
+- **Schema versions are enforced (section 7.6).**
+  - `scripts/contracts/compat.mjs` compares every authored contract with the base branch. A same-`$id` change to anything other than annotations, or a non-increasing version move, fails.
+  - It runs in `npm test` (`test/contracts/versions.test.js`, against `origin/main`) and in CI (against the PR base or the previous push).
+  - Its first run caught three block contracts that had silently changed a reference; they are now bumped.
+
+**Remaining governance (needs repository admin):** a `CODEOWNERS` file naming the GitHub users or teams that must review `contracts/**`, `src/server/**`, `src/lib/**` and `design/tokens.json`, plus branch protection on `main` requiring the CI checks. Both need decisions and permissions outside this repo's files.
 
 - **What's enforced by schemas today:**
   - Contracts: lead forms (plus a meta-contract over the form schemas themselves), stored leads, routes, settings and their drift across `.env.example`, Dockerfile, deploy script and Bicep, health and readiness, page data and form state (observed across a full crawl).
@@ -382,7 +391,7 @@ test/
   - Rules: the lead type → form-fields mapping.
   - Code: dependency-free runtime validators.
 - **What remains hand-written:** behavior checks in `test/invariants/` (import direction, the security policy on every rendered state, stylesheet coverage, page structure, assets, the security pipeline, the store, admin, health).
-- **Not yet done:** Phase 3 governance (CODEOWNERS, branch protection, and a gate that blocks breaking schema changes unless the version is bumped).
+- **Not yet done:** the repository-admin half of Phase 3 (CODEOWNERS and branch protection; see below). The breaking-change gate is implemented.
 
 **Phase 0: fix the defects** (small; do now)
 1. CI: pass `--build-arg BUILD_ID=<tag>` and poll `/healthz` until `build` matches (D1).

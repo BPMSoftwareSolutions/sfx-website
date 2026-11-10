@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/changelog.schema.json",
+  "$schema": "../../contracts/editor/content/changelog.schema.json",
   "entries": [
     {
       "slug": "artifact-digests-on-write",

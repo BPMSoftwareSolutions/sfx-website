@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/integrations.schema.json",
+  "$schema": "../../contracts/editor/content/integrations.schema.json",
   "categories": [
     {
       "id": "source-control",

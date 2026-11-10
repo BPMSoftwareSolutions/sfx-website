@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/routes.schema.json",
+  "$schema": "../../contracts/editor/content/routes.schema.json",
   "routes": [
     {
       "path": "/",

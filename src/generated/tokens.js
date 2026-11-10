@@ -15,6 +15,8 @@ export const tokens = Object.freeze({
   accent: "#5e6ad2",
   accent2: "#8b93f0",
   accent3: "#9aa0ff",
+  accentLight: "#b9bfff",
+  accentDark: "#2a2f6b",
   glow: "rgba(94,106,210,0.35)",
   gold: "#e2b53e",
   green: "#4ec9a0",

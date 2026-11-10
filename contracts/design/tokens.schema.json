@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/design/tokens/v1.json",
+  "$id": "https://www.sidefx.io/contracts/design/tokens/v2.json",
   "title": "Design tokens",
   "description": "Single source for the :root custom properties in public/css/site.css (generated region) and the constants in src/generated/tokens.js. Order is preserved in the generated CSS.",
   "$comment": "Tokens flagged rgb:true also emit --<name>-rgb (comma-separated channels derived from the hex value) so stylesheets can write rgba(var(--<name>-rgb), alpha) instead of repeating raw channel literals.",
@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "required": ["$schema", "colorScheme", "tokens"],
   "properties": {
-    "$schema": { "const": "../contracts/design/tokens.schema.json", "description": "Editor validation pointer; pinned so moving the file can't silently disable it." },
+    "$schema": { "const": "../contracts/editor/design/tokens.schema.json", "description": "Editor validation pointer; pinned so moving the file can't silently disable it." },
     "colorScheme": { "enum": ["dark", "light", "light dark"] },
     "tokens": {
       "type": "array",

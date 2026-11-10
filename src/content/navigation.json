@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/navigation.schema.json",
+  "$schema": "../../contracts/editor/content/navigation.schema.json",
   "main": [
     {
       "label": "Product",

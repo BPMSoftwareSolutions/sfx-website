@@ -1,5 +1,5 @@
 {
-  "$schema": "../../contracts/content/careers.schema.json",
+  "$schema": "../../contracts/editor/content/careers.schema.json",
   "roles": [
     {
       "slug": "founding-product-engineer",
