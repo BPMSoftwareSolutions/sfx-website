@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/query/articles/v1.json",
+  "title": "Query parameters of the articles listing",
+  "description": "What the articles listing accepts in its query string: ?q=<search words>, ?tag=<topic>, ?category=<category id> and ?page=<n>. Declared by the route registry (src/content/routes.json `query`); the server reads only these parameters, validates them with the generated validator (src/generated/query.js) and ignores any value that violates this contract, so a bad value shows the unfiltered listing instead of an error.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "q": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[^\\u0000-\\u001f\\u007f<>]*\\S[^\\u0000-\\u001f\\u007f<>]*$",
+      "$comment": "Search words: one line, not blank, no angle brackets, bounded so a query stays cheap (the service also caps the number of words: src/policy/cms.json listing.searchMaxTerms).",
+      "examples": ["observability"]
+    },
+    "tag": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug",
+      "maxLength": 40,
+      "$comment": "A topic, in the article tag format (contracts/cms/article.schema.json)."
+    },
+    "category": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug",
+      "maxLength": 40,
+      "$comment": "A category id, in the category id format (contracts/cms/category.schema.json)."
+    },
+    "page": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,3}$",
+      "$comment": "A page number from 1; past the last page the service shows the last page."
+    }
+  }
+}

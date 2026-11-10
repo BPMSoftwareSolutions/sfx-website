@@ -110,15 +110,268 @@ return errors === 0;
 validate50.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_asset = validate51;
-const schema122 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/asset/v1.json","title":"Static asset query","description":"Query parameters a static asset request reads. `v` is the content fingerprint that templates append (src/lib/static.js url()); a matching fingerprint is served with the policy's immutable cache class, anything else as unversioned.","type":"object","additionalProperties":false,"properties":{"v":{"type":"string","pattern":"^[0-9a-f]{8}$","$comment":"First 8 hex characters of the asset's SHA-256."}}};
-const pattern95 = new RegExp("^[0-9a-f]{8}$", "u");
+export const validate_articles = validate51;
+const schema122 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/articles/v1.json","title":"Query parameters of the articles listing","description":"What the articles listing accepts in its query string: ?q=<search words>, ?tag=<topic>, ?category=<category id> and ?page=<n>. Declared by the route registry (src/content/routes.json `query`); the server reads only these parameters, validates them with the generated validator (src/generated/query.js) and ignores any value that violates this contract, so a bad value shows the unfiltered listing instead of an error.","type":"object","additionalProperties":false,"properties":{"q":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f<>]*\\S[^\\u0000-\\u001f\\u007f<>]*$","$comment":"Search words: one line, not blank, no angle brackets, bounded so a query stays cheap (the service also caps the number of words: src/policy/cms.json listing.searchMaxTerms).","examples":["observability"]},"tag":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug","maxLength":40,"$comment":"A topic, in the article tag format (contracts/cms/article.schema.json)."},"category":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug","maxLength":40,"$comment":"A category id, in the category id format (contracts/cms/category.schema.json)."},"page":{"type":"string","pattern":"^[1-9][0-9]{0,3}$","$comment":"A page number from 1; past the last page the service shows the last page."}}};
+const schema57 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":80,"$comment":"Lowercase words joined by single hyphens. Used in permanent public URLs, so it never carries characters that need escaping."};
+const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
+const pattern95 = new RegExp("^[^\\u0000-\\u001f\\u007f<>]*\\S[^\\u0000-\\u001f\\u007f<>]*$", "u");
+const pattern20 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
+const pattern98 = new RegExp("^[1-9][0-9]{0,3}$", "u");
 
 function validate51(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/query/asset/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/query/articles/v1.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate51.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+for(const key0 in data){
+if(!((((key0 === "q") || (key0 === "tag")) || (key0 === "category")) || (key0 === "page"))){
+const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+}
+if(data.q !== undefined){
+let data0 = data.q;
+if(typeof data0 === "string"){
+if(func1(data0) > 100){
+const err1 = {instancePath:instancePath+"/q",schemaPath:"#/properties/q/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(func1(data0) < 1){
+const err2 = {instancePath:instancePath+"/q",schemaPath:"#/properties/q/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(!pattern95.test(data0)){
+const err3 = {instancePath:instancePath+"/q",schemaPath:"#/properties/q/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f<>]*\\S[^\\u0000-\\u001f\\u007f<>]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f<>]*\\S[^\\u0000-\\u001f\\u007f<>]*$"+"\""};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+else {
+const err4 = {instancePath:instancePath+"/q",schemaPath:"#/properties/q/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+if(data.tag !== undefined){
+let data1 = data.tag;
+if(typeof data1 === "string"){
+if(func1(data1) > 80){
+const err5 = {instancePath:instancePath+"/tag",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(func1(data1) < 1){
+const err6 = {instancePath:instancePath+"/tag",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(!pattern20.test(data1)){
+const err7 = {instancePath:instancePath+"/tag",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+else {
+const err8 = {instancePath:instancePath+"/tag",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if(typeof data1 === "string"){
+if(func1(data1) > 40){
+const err9 = {instancePath:instancePath+"/tag",schemaPath:"#/properties/tag/maxLength",keyword:"maxLength",params:{limit: 40},message:"must NOT have more than 40 characters"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+}
+else {
+const err10 = {instancePath:instancePath+"/tag",schemaPath:"#/properties/tag/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+if(data.category !== undefined){
+let data2 = data.category;
+if(typeof data2 === "string"){
+if(func1(data2) > 80){
+const err11 = {instancePath:instancePath+"/category",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+if(func1(data2) < 1){
+const err12 = {instancePath:instancePath+"/category",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+if(!pattern20.test(data2)){
+const err13 = {instancePath:instancePath+"/category",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+else {
+const err14 = {instancePath:instancePath+"/category",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if(typeof data2 === "string"){
+if(func1(data2) > 40){
+const err15 = {instancePath:instancePath+"/category",schemaPath:"#/properties/category/maxLength",keyword:"maxLength",params:{limit: 40},message:"must NOT have more than 40 characters"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+else {
+const err16 = {instancePath:instancePath+"/category",schemaPath:"#/properties/category/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+}
+if(data.page !== undefined){
+let data3 = data.page;
+if(typeof data3 === "string"){
+if(!pattern98.test(data3)){
+const err17 = {instancePath:instancePath+"/page",schemaPath:"#/properties/page/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,3}$"},message:"must match pattern \""+"^[1-9][0-9]{0,3}$"+"\""};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+else {
+const err18 = {instancePath:instancePath+"/page",schemaPath:"#/properties/page/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+}
+else {
+const err19 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+validate51.errors = vErrors;
+return errors === 0;
+}
+validate51.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_asset = validate52;
+const schema125 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/asset/v1.json","title":"Static asset query","description":"Query parameters a static asset request reads. `v` is the content fingerprint that templates append (src/lib/static.js url()); a matching fingerprint is served with the policy's immutable cache class, anything else as unversioned.","type":"object","additionalProperties":false,"properties":{"v":{"type":"string","pattern":"^[0-9a-f]{8}$","$comment":"First 8 hex characters of the asset's SHA-256."}}};
+const pattern99 = new RegExp("^[0-9a-f]{8}$", "u");
+
+function validate52(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/query/asset/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate52.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -141,7 +394,7 @@ errors++;
 if(data.v !== undefined){
 let data0 = data.v;
 if(typeof data0 === "string"){
-if(!pattern95.test(data0)){
+if(!pattern99.test(data0)){
 const err1 = {instancePath:instancePath+"/v",schemaPath:"#/properties/v/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}$"},message:"must match pattern \""+"^[0-9a-f]{8}$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -174,22 +427,22 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate51.errors = vErrors;
+validate52.errors = vErrors;
 return errors === 0;
 }
-validate51.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate52.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_contact = validate52;
-const schema123 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/contact/v2.json","title":"Query parameters of /contact","description":"What /contact accepts in its query string: ?role=<careers slug> (the /careers apply links) and ?topic=<contact topic>. Declared by the route registry (src/content/routes.json `query`); the server reads ONLY these parameters, validates them with the generated validator (src/generated/query.js) and ignores any that violate this contract.","$comment":"Values reuse the contact lead-form contract and the generated careers role slugs (open roles only: this is an input boundary), so a prefill can never carry a value a new submission would reject. v2 follows lead-form/contact v2.","type":"object","additionalProperties":false,"properties":{"topic":{"$ref":"https://www.sidefx.io/contracts/lead-form/contact/v2.json#/$defs/fields/properties/topic"},"role":{"$ref":"https://www.sidefx.io/contracts/generated/role-slugs.json"}}};
-const schema124 = {"type":"string","enum":["sales","partnerships","careers","press","support","other"]};
+export const validate_contact = validate53;
+const schema126 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/contact/v2.json","title":"Query parameters of /contact","description":"What /contact accepts in its query string: ?role=<careers slug> (the /careers apply links) and ?topic=<contact topic>. Declared by the route registry (src/content/routes.json `query`); the server reads ONLY these parameters, validates them with the generated validator (src/generated/query.js) and ignores any that violate this contract.","$comment":"Values reuse the contact lead-form contract and the generated careers role slugs (open roles only: this is an input boundary), so a prefill can never carry a value a new submission would reject. v2 follows lead-form/contact v2.","type":"object","additionalProperties":false,"properties":{"topic":{"$ref":"https://www.sidefx.io/contracts/lead-form/contact/v2.json#/$defs/fields/properties/topic"},"role":{"$ref":"https://www.sidefx.io/contracts/generated/role-slugs.json"}}};
+const schema127 = {"type":"string","enum":["sales","partnerships","careers","press","support","other"]};
 const schema39 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/role-slugs.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs The source currently yields no values, so this schema accepts no value: Ajv refuses an empty \"enum\", and \"not\": {} is the schema that matches nothing.","description":"Open careers roles; the only accepted values for the contact form's position field","type":"string","not":{}};
 
-function validate52(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate53(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/query/contact/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate52.evaluated;
+const evaluated0 = validate53.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -222,7 +475,7 @@ vErrors.push(err1);
 errors++;
 }
 if(!((((((data0 === "sales") || (data0 === "partnerships")) || (data0 === "careers")) || (data0 === "press")) || (data0 === "support")) || (data0 === "other"))){
-const err2 = {instancePath:instancePath+"/topic",schemaPath:"https://www.sidefx.io/contracts/lead-form/contact/v2.json#/$defs/fields/properties/topic/enum",keyword:"enum",params:{allowedValues: schema124.enum},message:"must be equal to one of the allowed values"};
+const err2 = {instancePath:instancePath+"/topic",schemaPath:"https://www.sidefx.io/contracts/lead-form/contact/v2.json#/$defs/fields/properties/topic/enum",keyword:"enum",params:{allowedValues: schema127.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -263,10 +516,10 @@ vErrors.push(err5);
 }
 errors++;
 }
-validate52.errors = vErrors;
+validate53.errors = vErrors;
 return errors === 0;
 }
-validate52.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate53.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/query). */
 export const schemas = {
@@ -287,6 +540,43 @@ export const schemas = {
             "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json"
           }
         ]
+      }
+    }
+  },
+  "articles": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/query/articles/v1.json",
+    "title": "Query parameters of the articles listing",
+    "description": "What the articles listing accepts in its query string: ?q=<search words>, ?tag=<topic>, ?category=<category id> and ?page=<n>. Declared by the route registry (src/content/routes.json `query`); the server reads only these parameters, validates them with the generated validator (src/generated/query.js) and ignores any value that violates this contract, so a bad value shows the unfiltered listing instead of an error.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "q": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^[^\\u0000-\\u001f\\u007f<>]*\\S[^\\u0000-\\u001f\\u007f<>]*$",
+        "$comment": "Search words: one line, not blank, no angle brackets, bounded so a query stays cheap (the service also caps the number of words: src/policy/cms.json listing.searchMaxTerms).",
+        "examples": [
+          "observability"
+        ]
+      },
+      "tag": {
+        "type": "string",
+        "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug",
+        "maxLength": 40,
+        "$comment": "A topic, in the article tag format (contracts/cms/article.schema.json)."
+      },
+      "category": {
+        "type": "string",
+        "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug",
+        "maxLength": 40,
+        "$comment": "A category id, in the category id format (contracts/cms/category.schema.json)."
+      },
+      "page": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,3}$",
+        "$comment": "A page number from 1; past the last page the service shows the last page."
       }
     }
   },
@@ -325,4 +615,4 @@ export const schemas = {
 };
 
 /** Compiled validators by name. */
-export const validators = { "admin": validate_admin, "asset": validate_asset, "contact": validate_contact };
+export const validators = { "admin": validate_admin, "articles": validate_articles, "asset": validate_asset, "contact": validate_contact };

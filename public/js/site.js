@@ -214,12 +214,31 @@
     }
   }
 
+  /* ------------------------------------------------------------- copy link */
+  // Share controls for channels without a share URL (Slack, community channels): copy the permanent link.
+  // The control is rendered hidden and only shown where the clipboard is available.
+  function initCopy() {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        navigator.clipboard.writeText(btn.getAttribute('data-copy')).then(function () {
+          btn.classList.add('is-copied');
+          window.setTimeout(function () {
+            btn.classList.remove('is-copied');
+          }, 2500);
+        });
+      });
+    });
+  }
+
   function init() {
     initNav();
     initReveal();
     initGlow();
     initTabs();
     initForms();
+    initCopy();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

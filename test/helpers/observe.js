@@ -185,7 +185,8 @@ export async function observeSite(t) {
   add('observed/robots.schema.json', endpoints.robots, robots);
   const sitemapRes = await app.request({ path: endpoints.sitemap });
   const lastmod = sitemapRes.text.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] ?? '';
-  const sitemap = sitemapModel(app.origin, pages, lastmod);
+  // Registered pages, then every listed article the content store publishes (seeded by the CMS observations above).
+  const sitemap = sitemapModel(app.origin, pages, lastmod, await app.app.cmsPublic.contentUrls());
   assert.equal(sitemapRes.text, sitemapXmlFrom(sitemap), `${endpoints.sitemap} is the serialization of its model`);
   add('observed/sitemap.schema.json', endpoints.sitemap, sitemap);
   const feedRes = await app.request({ path: endpoints.feed });

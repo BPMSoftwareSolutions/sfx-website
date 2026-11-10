@@ -62,6 +62,21 @@
       "description": "Features, improvements and fixes to SideFX, as they ship."
     },
     {
+      "path": "/articles",
+      "key": "articles",
+      "title": "Articles",
+      "description": "Articles and posts on building products with people and agents: closing the loop from intent to evidence. Search by topic, read, share.",
+      "collection": "articles",
+      "query": "articles"
+    },
+    {
+      "path": "/videos",
+      "key": "videos",
+      "title": "Videos",
+      "description": "Walkthroughs and talks on closing the loop between intent and evidence, each linked to the articles that go deeper.",
+      "collection": "videos"
+    },
+    {
       "path": "/about",
       "key": "about",
       "title": "About",

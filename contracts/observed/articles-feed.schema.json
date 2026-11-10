@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/articles-feed/v1.json",
+  "title": "Articles Atom feed model",
+  "description": "The structured data the articles feed (endpoints articlesFeed) is serialized from (src/server/cms/public.js feedModel -> src/lib/seo.js atomXmlFrom). Only listed articles appear (drafts, future schedules and archived articles never do), newest publication first, each at its permanent URL. Observed in the tests over seeded content of every status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "subtitle", "id", "alternate", "self", "updated", "author", "entries"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string", "minLength": 1 },
+    "id": { "$ref": "#/$defs/url", "$comment": "The articles listing URL." },
+    "alternate": { "$ref": "#/$defs/url" },
+    "self": { "type": "string", "pattern": "^https?://[^\\s/]+/[a-z0-9-]+\\.xml$" },
+    "updated": { "$ref": "#/$defs/timestamp", "$comment": "The newest entry's update time; with no entries, the site date." },
+    "author": { "type": "string", "minLength": 1 },
+    "entries": {
+      "type": "array",
+      "x-uniqueBy": "id",
+      "x-sortedBy": { "key": "published", "order": "desc" },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "link", "published", "updated", "summary", "contentHtml", "categories", "authors"],
+        "properties": {
+          "id": { "$ref": "#/$defs/articleUrl", "$comment": "The permanent URL: it never changes once published (the slug is frozen), so feed readers never see a republished entry as new." },
+          "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+          "link": { "$ref": "#/$defs/articleUrl" },
+          "published": { "$ref": "#/$defs/timestamp" },
+          "updated": { "$ref": "#/$defs/timestamp" },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "contentHtml": {
+            "type": "string",
+            "minLength": 1,
+            "not": { "type": "string", "pattern": "<(?:script|iframe|style|object|embed)\\b" },
+            "$comment": "The rendered body. Feed readers never get scripts, frames or styles: videos become links."
+          },
+          "categories": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } },
+          "authors": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "url": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+    "articleUrl": { "type": "string", "pattern": "^https?://[^\\s/?#]+/[a-z0-9-]+/[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "timestamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$" }
+  }
+}

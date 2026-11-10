@@ -7,6 +7,7 @@
   "enum": [
     "/apple-touch-icon.png",
     "/contracts/method/observation-record/v1.json",
+    "/css/articles.css",
     "/css/company.css",
     "/css/observe.css",
     "/css/product.css",
