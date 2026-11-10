@@ -110,7 +110,8 @@ jobs:
   deploy:
     needs: [test, deploy-script-tests]
     # Skipped until the repo variables/secrets for Azure are configured (see docs/deploy.md, Path C).
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ACR_NAME != ''
+    # Every push to main deploys; "Run workflow" on main redeploys without a new commit.
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.ACR_NAME != ''
     runs-on: ubuntu-latest
     environment:
       name: production
