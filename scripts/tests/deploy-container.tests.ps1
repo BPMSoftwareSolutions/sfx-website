@@ -29,7 +29,7 @@ function New-State {
   $roles = New-Object System.Collections.ArrayList
   $names = New-Object System.Collections.ArrayList
   if ($Deployed) {
-    [void]$roles.AddRange(@('Storage Table Data Contributor', 'Storage Blob Data Contributor', 'AcrPull'))
+    [void]$roles.AddRange(@('Storage Table Data Contributor', 'AcrPull'))
     [void]$names.AddRange(@('NODE_ENV', 'FORM_SECRET', 'SITE_URL', 'WEBSITES_PORT'))
   } else {
     [void]$names.AddRange(@('DOCKER_REGISTRY_SERVER_URL', 'DOCKER_REGISTRY_SERVER_USERNAME', 'DOCKER_REGISTRY_SERVER_PASSWORD', 'WEBSITES_ENABLE_APP_SERVICE_STORAGE'))
@@ -108,8 +108,8 @@ function global:az {
       if (-not (($a -join ' ') -match "BUILD_ID=$tag")) { throw "acr build did not pass --build-arg BUILD_ID=$tag" }
       return "Run ID: mock was successful"
     }
-    'storage account show*' { if ($S.storageExists) { return (@{ id = $STORAGE_ID; primaryEndpoints = @{ table = 'https://sfxweb878efc24.table.core.windows.net/'; blob = 'https://sfxweb878efc24.blob.core.windows.net/' } } | ConvertTo-Json) } else { return (fail 'ResourceNotFound') } }
-    'storage account create*' { $S.storageExists = $true; return (@{ id = $STORAGE_ID; primaryEndpoints = @{ table = 'https://sfxweb878efc24.table.core.windows.net/'; blob = 'https://sfxweb878efc24.blob.core.windows.net/' } } | ConvertTo-Json) }
+    'storage account show*' { if ($S.storageExists) { return (@{ id = $STORAGE_ID; primaryEndpoints = @{ table = 'https://sfxweb878efc24.table.core.windows.net/' } } | ConvertTo-Json) } else { return (fail 'ResourceNotFound') } }
+    'storage account create*' { $S.storageExists = $true; return (@{ id = $STORAGE_ID; primaryEndpoints = @{ table = 'https://sfxweb878efc24.table.core.windows.net/' } } | ConvertTo-Json) }
     'webapp identity assign*' { $S.principalId = 'pid-new'; return 'pid-new' }
     'role assignment list*' { if ($S.roles -contains (arg '--role')) { return '/roleAssignments/x' } else { return '' } }
     'role assignment create*' { [void]$S.roles.Add((arg '--role')); return '' }
@@ -190,7 +190,7 @@ Run 'first deploy: creates storage, identity, roles; generates FORM_SECRET; remo
   Check ($null -eq $err) "no error (got: $err) $(if ($err) { $err.ScriptStackTrace })"
   Check ((Calls 'storage account create*').Count -eq 1) 'storage created once'
   Check ((Calls 'webapp identity assign*').Count -eq 1) 'identity enabled'
-  Check ((Calls 'role assignment create*').Count -eq 3) 'three role assignments (Table, Blob, AcrPull)'
+  Check ((Calls 'role assignment create*').Count -eq 2) 'two role assignments'
   Check ((Calls 'acr build*').Count -eq 1) 'image built'
   Check (@($MockState.settingsWritten | Where-Object { $_ -and $_.name -eq 'FORM_SECRET' }).Count -eq 1) 'FORM_SECRET generated'
   Check ($MockState.settingNames -notcontains 'DOCKER_REGISTRY_SERVER_PASSWORD') 'registry password removed'
@@ -198,7 +198,9 @@ Run 'first deploy: creates storage, identity, roles; generates FORM_SECRET; remo
   Check ($MockState.liveBuild -eq $MockState.deployedTag) 'smoke test waited for the new build'
   Check ((Calls 'node scripts/contracts/generate.mjs --check').Count -eq 1) 'release gate checked generated contracts'
   Check ((Calls 'node --test').Count -eq 1) 'release gate ran the test suite'
-  Check ((Calls 'npm *').Count -eq 0) 'no npm ci when dev dependencies are installed'
+  # The script looks at the real checkout, and a clean CI runner has no node_modules: expect what this checkout implies.
+  $depsInstalled = Test-Path (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'node_modules/ajv/package.json')
+  Check ((Calls 'npm ci*').Count -eq $(if ($depsInstalled) { 0 } else { 1 })) "npm ci runs exactly when dev dependencies are missing (installed here: $depsInstalled)"
 }
 
 Run 're-deploy (the state that crashed): nothing stale, everything exists' @{} { New-State -Deployed } {
@@ -239,7 +241,7 @@ Run '-SkipBuild with a tag missing from ACR: refuses before changing anything' @
   foreach ($m in $MUTATIONS) { Check ((Calls $m).Count -eq 0) "no '$m'" }
 }
 
-Run '-SkipBuild with an existing tag (rollback to an older image): deploys it without building' @{ SkipInfra = $true; SkipBuild = $true; ImageTag = '20261110-123217'; NoBuildCheck = $true } { $s = New-State -Deployed; $s.liveBuild = $null; $s.readyReportsStore = $false; $s } {
+Run '-SkipBuild with an existing tag (rollback to an older image): deploys it without building' @{ SkipInfra = $true; SkipBuild = $true; ImageTag = '20261110-123217'; NoBuildCheck = $true; HealthTimeoutSeconds = 1 } { $s = New-State -Deployed; $s.liveBuild = $null; $s.readyReportsStore = $false; $s } {
   param($err)
   Check ($null -eq $err) "no error (got: $err) $(if ($err) { $err.ScriptStackTrace })"
   Check ((Calls 'acr build*').Count -eq 0) 'no build'

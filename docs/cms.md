@@ -2,7 +2,7 @@
 
 The site's publishing system: editors create, preview, publish, schedule, update, unpublish and archive articles in an authenticated interface, and readers find them under Articles and Videos, in search, in the Atom feed and through shared links. Content is **data in a store**, never in the image: a routine edit needs no code change and no deploy.
 
-Requirements: the owner's "SideFX — Content Management & Distribution Requirements" (2026-11-10). Architecture rules: [README](../README.md#architecture-rules) and [architecture.md](architecture.md). Operations (storage account, container, role): [deploy.md](deploy.md).
+Requirements: the owner's "SideFX — Content Management & Distribution Requirements" (2026-11-10). Architecture rules: [README](../README.md#architecture-rules) and [architecture.md](architecture.md). Production storage: [Content storage (one-time setup)](#content-storage-one-time-setup).
 
 ## Rings
 
@@ -31,6 +31,28 @@ Shared definitions (slug, id, timestamp, single-line text, YouTube id, media id,
 ## The content store (Ring 0)
 
 `ContentStore` (`src/store/content/documents.js`): `get`, `list` (by collection, optional id prefix), `put` (conditional: `ifMatch` etag, or `null` for create-only), `remove`, `getBinary`, `putBinary`, `check`, `init`. Every implementation validates each document against its collection's contract **before writing** (`ContentContractError`, nothing written) and **after reading** (violators excluded and counted, ids only). Implementations: memory (tests), file (development, `DATA_DIR/content`), Azure Blob (production: one container, `<collection>/<id>.json` and `binary/<id>`, managed identity).
+
+## Content storage (one-time setup)
+
+Production content lives in Azure Blob storage. It was set up once, directly in Azure, on 2026-11-10. The deployment neither creates nor checks it ([deploy.md](deploy.md#what-changes-the-deployment)).
+
+| What | Production |
+|---|---|
+| Container | `content` in storage account `sfxweb878efc24`, private (no public access) |
+| Access | the web app's system-assigned identity has Storage Blob Data Contributor on the storage account (no keys) |
+| App setting | `AZURE_STORAGE_BLOB_ENDPOINT` = `https://sfxweb878efc24.blob.core.windows.net` (production slot). `CONTENT_CONTAINER` is unset, so the container is `content` |
+
+The app refuses to start in production without the endpoint (`contracts/env.schema.json`), so content can never land on the container's ephemeral disk. A new environment needs the same setup, once. Changing an app setting restarts the app, and `-o none` keeps the other settings (secrets) out of the output:
+
+```powershell
+$rg = '<resource group>'; $app = '<web app>'; $acct = '<storage account>'
+az storage container-rm create -g $rg --storage-account $acct -n content --public-access off -o none
+$principal = az webapp identity show -g $rg -n $app --query principalId -o tsv
+$storageId = az storage account show -g $rg -n $acct --query id -o tsv
+az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal --role 'Storage Blob Data Contributor' --scope $storageId -o none
+$blob = (az storage account show -g $rg -n $acct --query primaryEndpoints.blob -o tsv).TrimEnd('/')
+az webapp config appsettings set -g $rg -n $app --settings "AZURE_STORAGE_BLOB_ENDPOINT=$blob" -o none
+```
 
 ## Lifecycle (src/server/cms/service.js)
 

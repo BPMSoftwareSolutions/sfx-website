@@ -169,6 +169,8 @@ Production is the existing App Service `sidefx` in `sidefx_group` (www.sidefx.io
 
 See [docs/deploy.md](docs/deploy.md) for details, CI/CD, and the Bicep templates for standing up a fresh environment.
 
+A feature's one-time setup (a role, a container, an app setting) is done directly in Azure and recorded in the feature's doc. It never changes the deployment: see [What changes the deployment](docs/deploy.md#what-changes-the-deployment).
+
 ## Before going public
 
 Phase 0 of [docs/mission-plan.md](docs/mission-plan.md) tracks every public claim and its decision (appendix A there).

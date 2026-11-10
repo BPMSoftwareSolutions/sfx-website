@@ -7,15 +7,14 @@
     0. Release gate: dev dependencies, generated contract files up to date, full test suite.
        Nothing in Azure is touched unless this passes (-SkipTests bypasses it).
     1. Preflight: Azure CLI login, subscription, web app exists.
-    2. Storage: storage account (shared keys disabled) + 'leads' table + 'content' blob container (CMS).
-    3. Managed identity on the web app + role assignments (Storage Table Data Contributor and
-       Storage Blob Data Contributor on the storage account, AcrPull on the registry).
+    2. Lead storage: storage account (shared keys disabled) + 'leads' table.
+    3. Managed identity on the web app + role assignments
+       (Storage Table Data Contributor on the storage account, AcrPull on the registry).
     4. Build the image in ACR (az acr build - no local Docker needed).
     5. App settings (FORM_SECRET is generated once and then preserved).
     6. Site config: container image, managed-identity ACR pull, /healthz health check.
     7. Restart; wait until /healthz reports the new build; require /healthz/ready to report
-       Azure Table storage for leads and Azure Blob storage for CMS content (neither may land on the
-       container's ephemeral disk).
+       Azure Table storage (leads must never land on the container's ephemeral disk).
 
   Only the production slot is touched; deployment slots (e.g. 'staging') are left alone.
   Use -WhatIf to print what would change without changing anything.
@@ -35,7 +34,6 @@ param(
   [string] $ImageRepository = 'sidefx/website',
   [string] $StorageAccount = 'sfxweb878efc24',
   [string] $TableName = 'leads',
-  [string] $ContentContainer = 'content',
   [string] $SiteUrl = 'https://www.sidefx.io',
   [string] $CanonicalHost = '',
   [string] $AppInsightsName = '',
@@ -194,7 +192,6 @@ if ($SkipBuild) {
 
 # --------------------------------------------------------- 2-3. infrastructure
 $tableEndpoint = ''
-$blobEndpoint = ''
 if (-not $SkipInfra) {
   Write-Step "Lead storage ($StorageAccount / $TableName)"
   $storageJson = Invoke-Az @('storage', 'account', 'show', '-g', $ResourceGroup, '-n', $StorageAccount, '-o', 'json') -AllowFailure
@@ -217,17 +214,8 @@ if (-not $SkipInfra) {
       finally { Remove-Item $body -ErrorAction SilentlyContinue }
       Write-Host "    table '$TableName' ready"
     }
-    $blobEndpoint = $storage.primaryEndpoints.blob.TrimEnd('/')
-    $containerUrl = "https://management.azure.com$($storage.id)/blobServices/default/containers/${ContentContainer}?api-version=2023-05-01"
-    if ($PSCmdlet.ShouldProcess($ContentContainer, 'Create private blob container for CMS content (no-op if it exists)')) {
-      $body = Write-JsonTemp @{ properties = @{ publicAccess = 'None' } }
-      try { Invoke-Az @('rest', '--method', 'put', '--url', $containerUrl, '--body', "@$body", '-o', 'none') | Out-Null }
-      finally { Remove-Item $body -ErrorAction SilentlyContinue }
-      Write-Host "    container '$ContentContainer' ready"
-    }
   } else {
     $tableEndpoint = "https://$StorageAccount.table.core.windows.net"
-    $blobEndpoint = "https://$StorageAccount.blob.core.windows.net"
   }
 
   Write-Step 'Managed identity + role assignments'
@@ -243,16 +231,11 @@ if (-not $SkipInfra) {
     Write-Host "    identity exists ($principalId)"
   }
   if ($principalId) {
-    if ($storageJson) {
-      $storageId = ($storageJson | ConvertFrom-Json).id
-      Add-RoleAssignmentIfMissing $principalId 'Storage Table Data Contributor' $storageId
-      Add-RoleAssignmentIfMissing $principalId 'Storage Blob Data Contributor' $storageId
-    }
+    if ($storageJson) { Add-RoleAssignmentIfMissing $principalId 'Storage Table Data Contributor' ($storageJson | ConvertFrom-Json).id }
     Add-RoleAssignmentIfMissing $principalId 'AcrPull' $acr.id
   }
 } else {
   $tableEndpoint = "https://$StorageAccount.table.core.windows.net"
-  $blobEndpoint = "https://$StorageAccount.blob.core.windows.net"
 }
 
 # ---------------------------------------------------------------- 4. build
@@ -278,8 +261,6 @@ $settings = [ordered]@{
   SITE_URL                            = $SiteUrl
   AZURE_STORAGE_TABLE_ENDPOINT        = $tableEndpoint
   LEADS_TABLE_NAME                    = $TableName
-  AZURE_STORAGE_BLOB_ENDPOINT         = $blobEndpoint
-  CONTENT_CONTAINER                   = $ContentContainer
   TRUST_PROXY_HOPS                    = '1'
   LOG_LEVEL                           = 'info'
 }
@@ -367,17 +348,13 @@ if ($PSCmdlet.ShouldProcess($WebApp, 'Restart and smoke-test')) {
   # The readiness body reports the store kind even when it answers 503 (storage unreachable).
   $readyDeadline = (Get-Date).AddSeconds([Math]::Min(120, $HealthTimeoutSeconds))
   $storeKind = $null
-  $contentKind = $null
   $readyStatus = $null
-  $readyChecks = $null
   while ($true) {
     $ready = Get-JsonEndpoint "$hostUrl/healthz/ready"
     if ($ready -and $ready.body -and ($ready.body.PSObject.Properties.Name -contains 'store')) {
       $storeKind = [string]$ready.body.store
-      $contentKind = if ($ready.body.PSObject.Properties.Name -contains 'content') { [string]$ready.body.content } else { $null }
       $readyStatus = [string]$ready.body.status
-      $readyChecks = $ready.body.checks
-      if ($storeKind -ne 'azure-table' -or ($contentKind -and $contentKind -ne 'azure-blob') -or $readyStatus -eq 'ok') { break }
+      if ($storeKind -ne 'azure-table' -or $readyStatus -eq 'ok') { break }
     }
     if ((Get-Date) -ge $readyDeadline) { break }
     Start-Sleep -Seconds 10
@@ -390,15 +367,10 @@ if ($PSCmdlet.ShouldProcess($WebApp, 'Restart and smoke-test')) {
     }
   } elseif ($storeKind -ne 'azure-table') {
     throw "Leads are going to '$storeKind' storage, not Azure Table: they would be lost on restart. Check AZURE_STORAGE_TABLE_ENDPOINT. Build $ImageTag is live; roll back with -SkipInfra -SkipBuild -ImageTag <previous tag>."
-  } elseif (-not $contentKind -and -not $NoBuildCheck) {
-    throw "/healthz/ready did not report a content store kind for build $ImageTag. Check: az webapp log tail -g $ResourceGroup -n $WebApp"
-  } elseif ($contentKind -and $contentKind -ne 'azure-blob') {
-    throw "CMS content is going to '$contentKind' storage, not Azure Blob: it would be lost on restart. Check AZURE_STORAGE_BLOB_ENDPOINT. Build $ImageTag is live; roll back with -SkipInfra -SkipBuild -ImageTag <previous tag>."
   } elseif ($readyStatus -ne 'ok') {
-    $failing = if ($readyChecks) { @($readyChecks.PSObject.Properties | Where-Object { $_.Value -ne 'ok' } | ForEach-Object { $_.Name }) -join ', ' } else { 'unknown' }
-    Write-Warning "/healthz/ready: storage is configured but not reachable yet (failing: $failing). Role assignments can take a few minutes to propagate; a missing Storage Blob Data Contributor role keeps 'content' failing."
+    Write-Warning '/healthz/ready: Azure Table storage is configured but not reachable yet (role assignments can take a few minutes to propagate).'
   } else {
-    Write-Host "    /healthz/ready OK (store: azure-table, content: $(if ($contentKind) { $contentKind } else { 'not reported' }))"
+    Write-Host '    /healthz/ready OK (store: azure-table)'
   }
   Write-Host "`nDeployed $image" -ForegroundColor Green
   Write-Host "  $hostUrl"

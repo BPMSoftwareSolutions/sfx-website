@@ -3,7 +3,7 @@
 //   Browser ──HTTPS──▶ App Service (Linux, Node 24, system-assigned identity)
 //                         │  Entra ID token (no keys)
 //                         ▼
-//                      Storage account ─ Table "leads", Blob container "content" (CMS)
+//                      Storage account ─ Table "leads"
 //   App Service ──▶ Application Insights (agent) + Log Analytics (diagnostic logs)
 
 @description('Environment name; part of the resource token.')
@@ -15,7 +15,7 @@ param location string = resourceGroup().location
 @description('Tags applied to every resource.')
 param tags object = {}
 
-@description('Optional principal to grant Storage Table Data Contributor and Storage Blob Data Contributor (local development).')
+@description('Optional principal to grant Storage Table Data Contributor (local development).')
 param principalId string = ''
 
 @allowed([
@@ -48,9 +48,6 @@ param adminPassword string = ''
 
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
 var leadsTableName = 'leads'
-var contentContainerName = 'content'
-// Built-in role: Storage Blob Data Contributor
-var storageBlobDataContributorRoleId = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 // Built-in role: Storage Table Data Contributor
 var storageTableDataContributorRoleId = '0a9a7e1f-b9d0-4cc4-a60d-0319b160aaa3'
 
@@ -124,23 +121,6 @@ resource leadsTable 'Microsoft.Storage/storageAccounts/tableServices/tables@2023
 // Environment-agnostic Table endpoint (no trailing slash), e.g. https://stsfxabc.table.core.windows.net
 var tableEndpoint = 'https://${storage.name}.table.${environment().suffixes.storage}'
 
-resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
-  parent: storage
-  name: 'default'
-}
-
-// CMS content: articles, revisions, authors, categories, videos, media and settings (private).
-resource contentContainer 'Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01' = {
-  parent: blobService
-  name: contentContainerName
-  properties: {
-    publicAccess: 'None'
-  }
-}
-
-// Environment-agnostic Blob endpoint (no trailing slash), e.g. https://stsfxabc.blob.core.windows.net
-var blobEndpoint = 'https://${storage.name}.blob.${environment().suffixes.storage}'
-
 /* ----------------------------------------------------------- app service */
 
 resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
@@ -193,8 +173,6 @@ var baseAppSettings = {
   FORM_SECRET: formSecret
   AZURE_STORAGE_TABLE_ENDPOINT: tableEndpoint
   LEADS_TABLE_NAME: leadsTableName
-  AZURE_STORAGE_BLOB_ENDPOINT: blobEndpoint
-  CONTENT_CONTAINER: contentContainerName
   ADMIN_USER: 'admin'
   TRUST_PROXY_HOPS: '1'
   LOG_LEVEL: 'info'
@@ -281,26 +259,6 @@ resource principalTableRole 'Microsoft.Authorization/roleAssignments@2022-04-01'
   }
 }
 
-resource webBlobRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(storage.id, web.id, storageBlobDataContributorRoleId)
-  scope: storage
-  properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', storageBlobDataContributorRoleId)
-    principalId: web.identity.principalId
-    principalType: 'ServicePrincipal'
-  }
-}
-
-resource principalBlobRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(principalId)) {
-  name: guid(storage.id, principalId, storageBlobDataContributorRoleId)
-  scope: storage
-  properties: {
-    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', storageBlobDataContributorRoleId)
-    principalId: principalId
-    principalType: principalType
-  }
-}
-
 /* ----------------------------------------------------------- diagnostics */
 
 resource webDiagnostics 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
@@ -335,5 +293,3 @@ output webAppName string = web.name
 output webUri string = 'https://${web.properties.defaultHostName}'
 output storageAccountName string = storage.name
 output tableEndpoint string = tableEndpoint
-output blobEndpoint string = blobEndpoint
-output contentContainer string = contentContainer.name
