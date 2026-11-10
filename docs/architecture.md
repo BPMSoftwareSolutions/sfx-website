@@ -288,30 +288,35 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 |---|---|---|---|
 | **Inputs** ||||
 | Form submissions | `lead-form/contact`, `lead-form/getStarted`, meta-contract `lead-form-definition` | Field types, `maxLength`, option `enum`s, `required`, `additionalProperties: false`; reserved names (`id`, `type`, `createdAt`, `source`, `userAgent`, `website`, `_token`) are refused by the meta-contract | runtime-validator, manifest-source |
-| Query parameters | `query/contact`, `query/admin`, `query/asset` | Only declared parameters are read; role slugs and topics are generated enums; `?v` is an 8-hex fingerprint. Views never receive the raw query string | runtime-validator, observed |
+| Query parameters | `query/contact`, `query/admin`, `query/asset`, `query/articles`, `query/editor` | Only declared parameters are read; role slugs and topics are generated enums; `?v` is an 8-hex fingerprint. Views never receive the raw query string | runtime-validator, observed |
 | Request headers | `request/headers` | Every header server code interprets, with its bounds (hosts, forwarding headers, origin, referer, content type and length, credentials, conditional and encoding headers, user agent). The edge removes a violating value before any code reads it; undeclared headers are never read | runtime-validator (the observation crawl proves the edge applies it) |
 | Environment and settings | `env`, `env-settings`, `env-ports` | Every variable's type, pattern and production requirement; setting names and ports agree across `.env.example`, Dockerfile, deploy script and Bicep | runtime-validator (startup), manifest-source |
+| Editor input | `cms/input/*` (article, restore, delete, author, category, video, settings, upload) | Every form post of the content-management interface, read only after the same-origin check, the content-type and body limits and a signed token bound to the editor | runtime-validator, observed |
 | **Policy** (data, never literals in code) ||||
 | HTTP policy | `policy/http` | CSP may never contain `'unsafe-inline'` and must include `frame-ancestors 'none'`; HSTS minimum; cache classes; body, rate, token and admin limits with bounded ranges; health readiness timeout | runtime-data, manifest-source, editor-bundle |
 | System endpoints | `policy/endpoints` | `/healthz`, `/healthz/ready`, `/robots.txt` and `/admin` are `const` (deployment and crawler contracts); every other endpoint may never shadow a registered page; `adminCsv` must stay under `/admin`; aliases must target registered pages | runtime-data, manifest-source, editor-bundle |
 | Crawler policy | `policy/crawlers` | `robots.txt` rules must contain a `*` rule that disallows `/admin` | runtime-data, manifest-source, editor-bundle |
 | Storage client policy | `policy/storage` | Azure API versions and the token resource are `const`; page size ≤ 1000 (Azure's limit); retryable statuses limited to 408, 429 and 5xx, so a conflict or precondition failure is never retried | runtime-data, manifest-source, editor-bundle |
+| Publishing policy | `policy/cms`, `policy/youtube-csp` | Listing, search and feed bounds; the public read cache is at most 300 s, so an unpublish takes effect everywhere within it; the media limit sits below the media contract's ceiling and every accepted type has exactly one extension; the YouTube origins are `const`, and the CSP must frame only the embed origin and allow the thumbnail origin | runtime-data, manifest-source, editor-bundle |
 | **Outputs we produce** ||||
-| Rendered pages | `route`, `page-context`, `form-state` | Route paths, keys, unique titles, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives | manifest-source, observed (full crawl) |
+| Rendered pages | `route`, `page-context`, `form-state`, `cms/editor-view` | Route paths, keys, unique titles, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives | manifest-source, observed (full crawl) |
 | Response headers | `observed/response-headers` | Security headers and cache classes on every response, as the HTTP policy defines them; no response sets a cookie | observed |
-| Health | `health`, `health-ready` | `/healthz` carries `build`; readiness carries the store kind | observed, manifest-source (deploy-script fixture) |
-| Feeds | `observed/robots`, `observed/sitemap`, `observed/atom-feed` | Each feed is served as the exact serialization of a contracted model | observed |
+| Health | `health`, `health-ready` | `/healthz` carries `build`; readiness carries the lead and content store kinds and both checks | observed, manifest-source (deploy-script fixture) |
+| Feeds | `observed/robots`, `observed/sitemap`, `observed/atom-feed`, `observed/articles-feed` | Each feed is served as the exact serialization of a contracted model; the sitemap lists every listed article | observed |
+| Articles: structured data and media | `observed/article-jsonld`, `observed/media-response` | The JSON-LD each article page emits (Article, VideoObject, BreadcrumbList); media served with immutable caching, `nosniff` and a sandbox CSP | observed |
 | CSV export, logs | `observed/csv-export`, `observed/log-record` | Column set derived from the lead forms; structured log record shape | observed |
 | Web manifest | `assets/webmanifest` | Generated from design tokens | manifest-source |
 | Classes and client hooks | `ui/hooks`, `observed/rendered-classes` | The hooks the client script depends on; every class a page renders, or the script adds, is styled (generated `css-classes`) or is a declared hook (generated `ui-hook-classes`); the script uses exactly the declared hooks | manifest-source, editor-bundle, observed |
 | **Storage** ||||
 | Writes | `lead`, `external/table-entity` | Stored record: system fields plus exactly one form's fields | runtime-validator, observed |
 | Reads | `lead`, `migrations/lead`, `observed/lead-check-report` | Older records are upgraded only through declared migrations; anything else is reported, never silently dropped | runtime-validator, runtime-data, observed |
+| Content writes and reads | `cms/article`, `cms/revision`, `cms/author`, `cms/category`, `cms/video`, `cms/media`, `cms/settings` (shared definitions `cms/defs`) | Every content store validates each document before writing it and after reading it. Scheduled and published articles have a body and an author; anything that has been public has a publication date. The publishing service adds what one document can't show: unique slugs that freeze on publication, references that exist, allowed transitions, stale edits refused | runtime-validator, observed |
 | **External services** ||||
 | Azure identity | `external/msi-token`, `external/azure-cli-token` | Token responses; errors never echo the token | runtime-validator |
 | Azure Table | `external/table-query` | Query response shape; a violating response is rejected | runtime-validator |
+| Azure Blob | `external/blob-list` | List Blobs pages as the content store parses them, continuation included; a violating response is rejected | runtime-validator, observed |
 | **Content and design** ||||
-| Site content | `content/*` (site, routes, navigation, footer, outbound links, form copy, messages, changelog, careers, integrations, demo, stages), `content/pages/page`, `content/blocks/*`, `content/features/*` | Every link targets a registered route or an allowlisted outbound URL; icons, block types and feature names are generated enums; form copy covers exactly each form's fields | runtime-data, editor-bundle |
+| Site content | `content/*` (site, routes, navigation, footer, outbound links, form copy, messages, changelog, careers, integrations, demo, stages, articles, cms-admin), `content/pages/page`, `content/blocks/*`, `content/features/*` | Every link targets a registered route or an allowlisted outbound URL; icons, block types and feature names are generated enums; form copy covers exactly each form's fields | runtime-data, editor-bundle |
 | Design tokens | `design/tokens` | The single source of brand colors for CSS, JS, favicon and web manifest | manifest-source, editor-bundle |
 | The Observational Lens | `content/lens`, `content/pages/method-page`, `content/blocks/embodiment` | The method as data (each definition stated once). Method pages may link only within the lens; SideFX appears only inside one labeled embodiment block (mission invariant M1) | runtime-data, editor-bundle |
 | **Published** |||
@@ -395,6 +400,9 @@ contracts/                        Ring 1: JSON Schemas only (versioned $id)
   content/evidence.schema.json    evidence that quote blocks and stats items must carry (permission or public
                                   source, opaque ref, date); validated, never rendered (mission invariant M2)
   design/tokens.schema.json
+  cms/*.schema.json               one per content collection (article, revision, author, category, video, media, settings),
+                                  shared definitions (defs), editor view data (editor-view)
+  cms/input/*.schema.json         one per editor form post
   generated/                      GENERATED: enums (route paths, form ids, role slugs, icons, block types,
                                   feature names, footer features, outbound links, env names), dispatches
                                   (lead type -> fields, block type -> block, feature -> props), fieldsets
@@ -405,11 +413,15 @@ src/
                                   and policy into every server module
   policy/                         contracted policy DATA: http.json (CSP, headers, caching, limits), endpoints.json,
                                   crawlers.json, storage.json; no policy literals anywhere in code
-  server/                         Ring 0 server modules (router, render, forms pipeline, admin, health, feeds,
+  server/                         Ring 0 server modules (router, render, forms pipeline, admin, admin-auth, health, feeds,
                                   respond, views, url, text); may not reach content/ or views/ (tested, transitively)
+  server/cms/                     publishing service (lifecycle, visibility, revisions), public delivery, editor
   lib/                            Ring 0 primitives: html escaping, http, static, security, validation engine, tokens,
+                                  markdown (safe subset), image (type from bytes), multipart, editor-paths,
                                   data.js (the contract-validating data loader); never reaches policy/ (tested)
   store/                          LeadStore implementations (memory, file, Azure Table); LEAD_TYPES derived from contracts
+  store/content/                  ContentStore implementations (memory, file, Azure Blob); documents.js validates every
+                                  document against its collection's contract before writing and after reading
   config.js                       env validated at startup by the generated env validator
   generated/                      GENERATED: lead-forms.js (schemas + validators), validators/env.js, tokens.js
   content/                        Ring 2 DATA (each file starts with "$schema" for editor validation)
@@ -425,8 +437,12 @@ src/
     blocks/                       block renderer, safe rich-text renderer, renderContentPage()
     features/                     named bespoke visuals (mocks, charts, forms, stage nav, Toptal badge); registry.js
     forms.js                      form fields rendered from the lead-form contracts + form copy
-    pages/admin.js                the only page module; a page made only of blocks is just its content file (A1)
-public/css/                       site.css (tokens region generated), product.css, company.css
+    pages/                        page modules only where behavior blocks can't express: admin, the editor
+                                  (admin-content*), and the CMS views (articles, article, videos); a page made only of
+                                  blocks is just its content file (A1)
+    cms/  admin/                  shared pieces of the CMS views and of the editor views
+public/css/                       site.css (tokens region generated), product.css, company.css, observe.css, articles.css,
+                                  admin-content.css
 scripts/contracts/                lib.mjs (contract engine), generate.mjs (all generated outputs, --check), sources/
 test/                             policy and register: docs/testing.md
   contracts/                      AUTHORITY: generic manifest- and registry-driven suite, and every observed contract
@@ -442,6 +458,7 @@ test/                             policy and register: docs/testing.md
 - **A new block type:** a schema file in `contracts/content/blocks/` plus a renderer entry. It is registered automatically through the generated dispatch.
 - **A new form:** a schema file in `contracts/lead-form/` plus its copy in `form-copy.json`. Storage, admin, CSV, the lead contract and the form-copy contract all derive from it.
 - **A brand color:** `design/tokens.json`, then run the generator.
+- **An article, blog post, video, author, category or image:** the editor at `/admin/content`. It is stored content, not code: no commit, no deploy ([cms.md](cms.md)).
 
 ## 9. Roadmap
 
@@ -479,7 +496,7 @@ test/                             policy and register: docs/testing.md
 **Remaining governance (needs repository admin):** a `CODEOWNERS` file naming the GitHub users or teams that must review `contracts/**`, `src/server/**`, `src/lib/**` and `design/tokens.json`, plus branch protection on `main` requiring the CI checks. Both need decisions and permissions outside this repo's files.
 
 **Every boundary contracted (the mandatory rule in section 3):**
-- **Coverage:** 22 boundaries in `contracts/boundaries.json`, 116 authored contracts, 57 manifest sources, 17 observed contracts, 1 published contract (2026-11-10, after the Observational Lens). Section 7.2 lists them.
+- **Coverage:** 27 boundaries in `contracts/boundaries.json`, 143 authored contracts, 61 manifest sources, 38 observed contracts, 1 published contract (2026-11-10, after the content-management system). Section 7.2 lists them.
 - **Policy is data.** The literals that were left in code are now contracted policy files under `src/policy/`, injected by the composition root:
   - `http.json`: CSP, headers, caching, limits, form tokens, admin bounds, readiness timeout.
   - `endpoints.json`: system endpoint paths, the base stylesheet, aliases.

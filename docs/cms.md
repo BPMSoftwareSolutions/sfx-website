@@ -2,14 +2,14 @@
 
 The site's publishing system: editors create, preview, publish, schedule, update, unpublish and archive articles in an authenticated interface, and readers find them under Articles and Videos, in search, in the Atom feed and through shared links. Content is **data in a store**, never in the image: a routine edit needs no code change and no deploy.
 
-Requirements: `docs/# SideFX — Content Management & Distribu.md` (owner's document). Architecture rules: [README](../README.md#architecture-rules) and [architecture.md](architecture.md).
+Requirements: the owner's "SideFX — Content Management & Distribution Requirements" (2026-11-10). Architecture rules: [README](../README.md#architecture-rules) and [architecture.md](architecture.md). Operations (storage account, container, role): [deploy.md](deploy.md).
 
 ## Rings
 
 | Ring | What | Where |
 |---|---|---|
-| 0 Invariants | content store boundary (validate before write, after read), lifecycle service, visibility, image sniffing, Markdown renderer | `src/store/content/`, `src/server/cms/service.js`, `src/lib/image.js`, `src/lib/markdown.js` |
-| 1 Contracts | one contract per collection, editor input, policy, endpoints, routes, observed outputs | `contracts/cms/`, `contracts/policy/cms.schema.json`, `contracts/policy/endpoints.schema.json` v2, `contracts/route.schema.json` v4 |
+| 0 Invariants | content store boundary (validate before write, after read), lifecycle service, visibility, image sniffing, Markdown renderer, multipart parser, editor URL space | `src/store/content/`, `src/server/cms/service.js`, `src/lib/image.js`, `src/lib/markdown.js`, `src/lib/multipart.js`, `src/lib/editor-paths.js` |
+| 1 Contracts | one per collection (`cms/*`), editor input (`cms/input/*`), editor view data (`cms/editor-view`), policy (`policy/cms`, `policy/youtube-csp`), copy (`content/articles`, `content/cms-admin`), queries (`query/articles`, `query/editor`), observed outputs (`observed/articles-feed`, `observed/article-jsonld`, `observed/media-response`), Blob responses (`external/blob-list`); bumped `policy/endpoints` v2, `route` v4, `page-context` v5, `health-ready` v2, `env` v2, `policy/storage` v2 | `contracts/` |
 | 2 Variability | the articles, authors, categories, videos, media and settings themselves | the content store (Azure Blob in production) |
 
 The routes `/articles` and `/videos` are ordinary registered pages (`src/content/routes.json`) that declare `"collection"`. That makes them navigable, linkable and in the sitemap like any page, while their content comes from the store.
@@ -56,6 +56,22 @@ Public reads use an in-memory snapshot no older than `cache.publicTtlSeconds` (s
 
 Refusals come back as `FieldError {field, rule, keyword?, params?}`; the editor's copy maps each `rule` (and contract `keyword`) to a message.
 
+## Writing an article
+
+The body is Markdown, a deliberate subset rendered by `src/lib/markdown.js`. Raw HTML is never passed through.
+
+| Write | Get |
+|---|---|
+| `# Heading` | a section heading with an anchor (`#` renders as h2, `##` as h3, ...: the title is the page's only h1) |
+| `*em*`, `**strong**`, backticked code | emphasis, strong, inline code |
+| `[text](/path)`, `[text](https://...)` | links; external ones get `rel="noopener noreferrer"`; any other scheme is plain text |
+| `![alt](media:<id>)` | an uploaded image (diagrams are PNG or SVG uploads); the media library shows each item's snippet |
+| fenced code blocks with a language | code examples (the language is shown; no highlighting) |
+| `> quote`, lists (nested by indentation), GFM tables, `---` | the usual blocks |
+| `::video[<YouTube id>]` on its own line | that associated video, embedded right there; associated videos not placed inline follow the body |
+
+A video is added once under Videos (paste its YouTube link or id) and then associated with any number of articles.
+
 ## Public delivery (src/server/cms/public.js)
 
 | Path | What |
@@ -71,8 +87,28 @@ YouTube embeds use `https://www.youtube-nocookie.com/embed/<id>` (CSP `frame-src
 
 ## Editor (src/server/cms/admin.js)
 
-Under `/admin/content`, behind the same Basic authentication and lockout as `/admin`, `X-Robots-Tag: noindex`, private caching. No JavaScript is required. Every POST carries a signed form token and must be same-origin. Article editor: create, save, preview (the public view of the current draft, noindex), publish, schedule, unpublish, archive, revisions and restore. Also authors, categories, videos, media upload (multipart; type from the bytes) and publishing settings.
+Under `/admin/content`, behind the same Basic authentication as `/admin` (one gate, `src/server/admin-auth.js`, with a shared lockout), `X-Robots-Tag: noindex`, private caching. No JavaScript is required.
+
+| Path (below `/admin/content`) | What |
+|---|---|
+| the endpoint itself | dashboard: every article with its status and visibility, filtered by status (`query/editor`) |
+| `/articles/new`, `/articles/<id>` | the article form: Save, plus Publish, Schedule, Unpublish and Archive where the current status allows them (one rule, `allowedTransitions` in the service). Once published, the permanent public URL is shown and the slug is read-only |
+| `/articles/<id>/preview` | the public article view of the latest save, noindex, with a preview banner |
+| `/articles/<id>/revisions`, `.../revisions/<n>` | history (revision, action, who, when), each revision's content, and restore |
+| `/authors`, `/categories`, `/videos` (with `/new`, `/<id>`) | referenced documents; deleting one still in use is refused and names the articles |
+| `/media` | upload (multipart, type decided from the bytes, size limit from policy), the `media:<id>` snippet, delete when unused |
+| `/settings` | the YouTube channel linked from the Videos page and every video |
+
+Every POST, in order: same-origin (Origin, else Referer, present and matching), content type, body limit (`policy/cms`), a signed token bound to the signed-in editor, then the post's input contract (`contracts/cms/input/`). Refusals appear next to their fields with the typed values kept; a stale save (someone saved in between) is refused with a reload link. Successful writes redirect (303) with a notice.
 
 ## Distribution
 
-Each article page has share links (LinkedIn, X, email) and a copy-link control for Slack, Toptal community channels and anywhere else. Posting to those channels is manual; automated publishing integrations can be added later.
+Each article page has share links (LinkedIn, X, email; the targets are data in `src/content/articles.json`) and a copy-link button for Slack, Toptal community channels and anywhere else. Shared links unfurl from the page's Open Graph and Twitter tags: title, description, image (the SEO image, else the hero image, else the site image) and the canonical URL. Posting to those channels is manual; automated publishing integrations can be added later.
+
+## Known gaps
+
+- No syntax highlighting in code blocks; table column alignment is not rendered (it would need style attributes).
+- No video detail pages: `/videos` lists every video with links to YouTube and to the articles that feature it.
+- Filtered listings (`/articles?tag=...`) canonicalize to `/articles`.
+- Byline order follows the order of the authors selected in the form; there is no drag-to-reorder.
+- Mission invariant M6 (every lesson ends with a discussion link) is not yet a field of the article contract; it waits for the community venue (D9).

@@ -9,10 +9,11 @@ Development does need dev dependencies (Ajv, the JSON Schema validator behind th
 Every environment variable the app reads is defined in [`contracts/env.schema.json`](../contracts/env.schema.json):
 
 - **At startup:** the app validates its environment against it and refuses to start on any violation.
-- **In production** (`NODE_ENV=production`), three settings are required, so leads can never fall back to the container's ephemeral disk:
+- **In production** (`NODE_ENV=production`), four settings are required, so leads and published content can never fall back to the container's ephemeral disk:
   - `FORM_SECRET`, 32 or more characters
   - `SITE_URL`
-  - `AZURE_STORAGE_TABLE_ENDPOINT`
+  - `AZURE_STORAGE_TABLE_ENDPOINT` (leads)
+  - `AZURE_STORAGE_BLOB_ENDPOINT` (CMS content and media; container `CONTENT_CONTAINER`, default `content`)
 - **In CI:** the same schema validates the settings in `.env.example`, the `Dockerfile`, `scripts/deploy-container.ps1` and `infra/resources.bicep`. A misspelled, stale or invalid setting fails CI. The container port must also agree: `Dockerfile` `PORT` and `EXPOSE` must equal `WEBSITES_PORT`, per `contracts/env-ports.schema.json`.
 - **Adding or renaming a setting:** edit the schema first, then the files that set it.
 
@@ -31,7 +32,8 @@ Every environment variable the app reads is defined in [`contracts/env.schema.js
 Browser ──HTTPS──▶ www.sidefx.io ─▶ App Service "sidefx" (container: node:24-alpine + app)
                                       │ system-assigned managed identity
                                       ├─ AcrPull ─────────────▶ bpmaiengineacr (image pulls, no registry password)
-                                      └─ Table Data Contributor ▶ storage "sfxweb878efc24", table "leads" (no keys)
+                                      ├─ Table Data Contributor ▶ storage "sfxweb878efc24", table "leads" (no keys)
+                                      └─ Blob Data Contributor ─▶ storage "sfxweb878efc24", container "content" (CMS, no keys)
 ```
 
 Deploy (and later redeploy) with one idempotent script. Preview the changes first:
@@ -50,7 +52,17 @@ az acr repository show-tags -n bpmaiengineacr --repository sidefx/website -o tsv
 
 **Build identity.** Each image has its tag baked in as `BUILD_ID`, and `/healthz` reports it as `build`. The script only reports success once `/healthz` returns the build it just deployed. A plain 200 doesn't count, because the old container keeps answering while the new one starts. The Node base image is pinned by digest in the `Dockerfile`, so the same commit always builds the same image.
 
-**Durable storage.** After the new build is serving, `/healthz/ready` must report `"store": "azure-table"`; any other store fails the deploy. A `degraded` status on Azure Table only produces a warning, because new role assignments can take minutes to propagate. Images built before readiness reported its store need `-NoBuildCheck` to roll back to.
+**Durable storage.** After the new build is serving, `/healthz/ready` must report `"store": "azure-table"` and `"content": "azure-blob"`; any other store fails the deploy. A `degraded` status on Azure Table only produces a warning, because new role assignments can take minutes to propagate. Images built before readiness reported its store need `-NoBuildCheck` to roll back to.
+
+**Content storage (the CMS).** Articles, revisions, authors, categories, videos, media and settings live in the private blob container `content` of the same storage account, written by the app's system-assigned identity with **Storage Blob Data Contributor** on the account. The full script (without `-SkipInfra`) creates the container, grants the role and sets `AZURE_STORAGE_BLOB_ENDPOINT` and `CONTENT_CONTAINER`. To grant it by hand once instead:
+
+```powershell
+$principal = az webapp identity show -g sidefx_group -n sidefx --query principalId -o tsv
+$storageId = az storage account show -g sidefx_group -n sfxweb878efc24 --query id -o tsv
+az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal --role "Storage Blob Data Contributor" --scope $storageId
+```
+
+Once the role is in place the app creates the container itself. Until it is, the site and lead capture keep working, but every content read and write fails and `/healthz/ready` reports `checks.content: "error"`; granting the role recovers without a redeploy. Content is never part of a deploy: editors publish at `/admin/content` ([cms.md](cms.md)).
 
 **Before changing the script,** run its offline tests. They mock `az`, `node` and `npm` and cover:
 - first deploy, re-deploy, `-SkipInfra` and `-WhatIf`

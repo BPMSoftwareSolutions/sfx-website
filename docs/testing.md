@@ -41,6 +41,7 @@ Decided 2026-11-10. This file is the decision record: it resolves every open poi
 3. **Examples are part of the contract.** Every `examples` value must satisfy the schema it annotates; the contract suite checks this. A contract whose field a generator can't build (e.g. a pattern) declares `examples`.
 4. **An observed contract needs an observation.**
    - `test/helpers/observe.js` must observe at least one value for every contract the manifest lists under `observed`, or the suite fails.
+   - The content system's observations are split by concern and called from that one crawl: `helpers/cms-storage.js` (what the file and Blob stores write and read back, against a fake Blob service that verifies Shared Key signatures), `helpers/cms-public.js` and `helpers/cms-admin.js` (every public and editor page state, which also feed G2 and the rendered-classes contract through `helpers/real-app.js`).
    - Where a contract governs a serialization (feeds) or declares what another component uses (client-script hooks), the observation also proves the served bytes or the script match it.
 5. **New checks need the owner's approval.** A new outage-critical check or Ring 0 guard is added to the register below, with the date, before it is written.
 6. **Every check runs once.** No check is duplicated across CI steps, tests or files.
@@ -67,8 +68,8 @@ Each guard is behavior no schema can express, whose failure is **silent** (nothi
 | ID | Guard | File |
 |---|---|---|
 | G1 | Import direction: Ring 0 and server modules never reach content or views, even transitively; `lib` never reaches `policy`; pages never import pages; `src/` never imports `scripts/` or `test/` | `deps.test.js` |
-| G2 | Every page the server can render is CSP-safe, and static scripts and styles load nothing external | `security.test.js` |
-| G3 | Admin is closed: disabled without a password, refuses missing or wrong credentials, and locks out repeated failures (limits from policy) | `security.test.js` |
+| G2 | Every page the server can render is CSP-safe, and static scripts and styles load nothing external. **Pending owner approval (2026-11-10, CMS):** the helper now accepts exactly what the CSP grants: an `<iframe>` from a `frame-src` origin (the YouTube embed), an `<img>` from an https `img-src` origin (YouTube thumbnails), a `<script type="application/ld+json">` data block, and an external https link carrying `rel="noopener"` | `security.test.js`, `helpers/csp.js` |
+| G3 | Admin is closed: disabled without a password, refuses missing or wrong credentials, and locks out repeated failures (limits from policy). **Pending owner approval (2026-11-10, CMS):** the same checks cover `/admin/content`; the lockout is shared between `/admin` and `/admin/content`; and the editor refuses (403, nothing written) a cross-origin post, a cross-site Referer, a post with neither Origin nor Referer, a tokenless post and a forged token | `security.test.js` |
 | G4 | The form pipeline stores nothing from cross-origin, tokenless, forged, expired, oversized, non-form or over-rate submissions; a spoofed forwarding entry doesn't evade the rate limit | `security.test.js` |
 | G5 | Visitor-supplied values are escaped wherever they render, and can't inject formulas into the CSV export | `security.test.js` |
 | G6 | Static files never escape `public/` or expose dotfiles, and no redirect leaves the site | `security.test.js` |
@@ -76,6 +77,8 @@ Each guard is behavior no schema can express, whose failure is **silent** (nothi
 | G8 | Every store refuses a lead that violates the lead contract, writes nothing, and reports no lead content | `storage.test.js` |
 | G9 | Legacy records migrate on read without being rewritten; violating and corrupt records are excluded and counted | `storage.test.js` |
 | G10 | The Table store keeps working when its token expires: refreshed before expiry, and once after a 401, outside the retry budget | `storage.test.js` |
+
+**Proposed, not written (needs the owner's approval):** the content-store counterparts of G8–G10. Every content store refuses a document that violates its collection's contract and writes nothing; stale and create-only writes never overwrite; the Blob store keeps working when its token expires. Today the contract suite observes the stores' round trips (`helpers/cms-storage.js`), and the publishing service refuses stale edits, but nothing checks these failure paths directly.
 
 G10 found a real defect when it was written. The refresh after a 401 consumed a transient-retry attempt, so with `retryDelaysMs: []` (valid under the storage contract) an expired token broke every lead write. It is fixed in `src/store/table.js`.
 

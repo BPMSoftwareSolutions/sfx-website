@@ -36,10 +36,10 @@ node --test scripts/contracts/compat.selftest.mjs                               
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/deploy-container.tests.ps1   # changed the deploy script
 ```
 
-Locally, form submissions are written to `data/leads.jsonl`. To try the admin view:
+Locally, form submissions are written to `data/leads.jsonl` and published content to `data/content/`. To try the admin view and the content editor:
 
 ```powershell
-$env:ADMIN_PASSWORD = 'change-me'; node server.js   # then open http://localhost:3000/admin (user: admin)
+$env:ADMIN_PASSWORD = 'change-me'; node server.js   # then open http://localhost:3000/admin (leads) or /admin/content (CMS); user: admin
 ```
 
 All configuration is via environment variables. See [.env.example](.env.example). A `.env` file is optional.
@@ -97,17 +97,23 @@ src/app.js                composition root: wires config, store, policy, content
 src/server/               router, rendering, form pipeline, admin, health, feeds (never reach content/views)
 src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage
 src/config.js             environment configuration, validated at startup against contracts/env.schema.json
-src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens;
+src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens,
+                          markdown (safe subset), image (type from bytes), multipart, editor paths;
                           data.js loads every JSON data file and validates it against its contract
 src/store/                lead storage: memory (tests), file (dev), Azure Table Storage (prod);
                           records.js + migrations/ validate records written and read back
+src/store/content/        CMS content storage: memory (tests), file (dev), Azure Blob (prod); documents.js validates
+                          every document against its collection's contract before writing and after reading
+src/server/cms/           publishing service (lifecycle, visibility, revisions), public delivery, editor (/admin/content)
 src/content/*.json        content as data: site, routes, navigation, footer, forms copy, messages, changelog …
 src/content/pages/*.json  every page's copy as an ordered list of typed blocks
-src/views/                layout, primitives, icons, blocks (renderer), features (bespoke visuals), pages
+src/views/                layout, primitives, icons, blocks (renderer), features (bespoke visuals), pages,
+                          cms/ (article, listing and video pieces), admin/ (editor pieces)
 src/generated/            GENERATED: runtime validators (forms, queries, env, records, external responses,
                           every data file), lead-form bundle, design tokens
-contracts/                JSON Schema contracts (Ring 1), by area: lead-form, content, policy, query, external,
-                          observed, migrations, design, ui, assets
+contracts/                JSON Schema contracts (Ring 1), by area: lead-form, content, cms (one per content
+                          collection, cms/input per editor form), policy, query, external, observed, migrations,
+                          design, ui, assets
 contracts/manifest.json   what validates what, and what is generated from what
 contracts/boundaries.json every boundary, its contracts and how each is enforced
 contracts/editor/         GENERATED: self-contained bundles that data files' "$schema" points at
@@ -125,6 +131,7 @@ scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.i
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/architecture.md      architecture model: rings, boundaries, contract catalog
 docs/mission-plan.md      mission implementation plan: phases, invariants, decisions, status
+docs/cms.md               content management and distribution: collections, lifecycle, visibility, editor, delivery
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide
 ```
@@ -136,6 +143,7 @@ All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` poi
 - **Page copy:** edit `src/content/pages/<key>.json`. A page is an ordered list of typed blocks (`hero`, `section`, `featureGrid`, `steps`, `split`, `quote`, `ctaBand`, …). Reorder, add or remove blocks freely. Rich text is structured, with no raw HTML, and internal links must point to registered routes.
 - **Navigation, footer, SEO titles and descriptions:** `navigation.json`, `footer.json`, `routes.json`.
 - **Changelog, roles, integrations, form labels and messages:** `changelog.json`, `careers.json`, `integrations.json`, `form-copy.json`, `messages.json`.
+- **Articles, blog posts, videos, authors, categories, images:** not files. Editors manage them at `/admin/content`, and they are stored content: create, preview, publish, schedule, update, unpublish and archive with no commit and no deploy. See [docs/cms.md](docs/cms.md). The copy around them is data as usual: `articles.json` (public pages, share targets) and `cms-admin.json` (the editor).
 
 ### Adding a page
 

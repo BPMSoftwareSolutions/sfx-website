@@ -73,7 +73,7 @@ Each decision blocks the items listed. Record outcomes in the decision log (sect
 | D1 | **Name and home of the method.** `/method` today is "The SideFX Method": product principles with "In SideFX" asides and product calls to action. That conflicts with M1. | A new section with its own name (working path `/observe`). Keep `/method` as the product's principles, pointing to the lens as its foundation. Give the section its own path, feed and license, so it can move to its own domain later without rework | P1.1, Phase 2 |
 | D2 | **License** for the method text, worksheet and record format. | CC BY 4.0, so practitioners can use the material with clients, with attribution | P1.8 |
 | D3 | **The system for the Article 2 demonstration.** | An open-source system the author doesn't already know, so readers can check every observation. Use this website as a companion case. That needs excerpts of [architecture.md](architecture.md) published, because the repository is private | A2 |
-| D4 | **Video on the site.** Embedding YouTube needs a CSP `frame-src` change, which is a policy-contract change. | Link out instead, with a poster image hosted on the site. The CSP stays as it is | P2.2 |
+| D4 | **Video on the site.** Embedding YouTube needs a CSP `frame-src` change, which is a policy-contract change. | **Decided 2026-11-10 by the owner's CMS requirements: embed.** Privacy-enhanced embeds (`youtube-nocookie.com`), with a link to the original video and the channel. The CSP gains exactly `frame-src https://www.youtube-nocookie.com` and `img-src https://i.ytimg.com`, explicit origins the HTTP policy contract permits; `policy/youtube-csp` keeps them tied to the publishing policy Partly superseded: figures are media images in Markdown (`![alt](media:<id>)`, alt text required), videos are embeds (D4). `discussion` and the glossary-term mark are not started; `embodiment` was done in Phase 1 |
 | D5 | **The "50k+ product teams" stat and the quote attributed to an OpenAI staff engineer.** | Remove both now. Reinstate only with evidence that meets M2: the data behind the number, and written permission for the quote and its attribution | P0.1, P0.2 |
 | D6 | **Illustrative content shown as fact** (appendix A). | Decide each item in the P0.3 audit. Default: remove or label | P0.3 |
 | D7 | **Homepage positioning.** | Stay product-first, with a signature band that leads to the method. Revisit at the first quarterly loop review, once the signals show where demand comes from | P1.7 |
@@ -160,18 +160,18 @@ Then review the two pages, `/observe` and `/observe/worksheet`. Publishing is da
 
 ### 5.2 Phase 2: Publishing system
 
-**Articles are ordinary pages** in the existing block model: one route entry and one `pages/<key>.json` each. There is no new routing mechanism until the volume justifies one, and the loop review decides when.
+**Superseded 2026-11-10 by the owner's "Content Management & Distribution Requirements": the publishing system is a CMS** ([cms.md](cms.md)). Articles, blog posts, videos, authors and images are content in a store, managed in an authenticated editor at `/admin/content`, and published, updated or unpublished with no code change and no deploy. The plan below (articles as pages in the repository) is kept for its intent; each item's status says where the CMS covers it.
 
 | ID | Work item | Done when | Status |
 |---|---|---|---|
-| P2.1 | **[site]** **Article index**: `src/content/articles.json`, contract `content/articles`. Each entry gives:<br/>• the page path (a registered route), series and part;<br/>• the published and updated dates, and the method version;<br/>• the diagram (a public asset, with required alt text);<br/>• the video and discussion links, both from the outbound-link allowlist. The discussion link is required once an article is published (M6).<br/>Title and description come from the route entry and are not repeated. | An entry that names an unregistered page, an unlisted outbound URL or a missing asset fails CI and startup | Not started |
+| P2.1 | **[site]** **Article index**: `src/content/articles.json`, contract `content/articles`. Each entry gives:<br/>• the page path (a registered route), series and part;<br/>• the published and updated dates, and the method version;<br/>• the diagram (a public asset, with required alt text);<br/>• the video and discussion links, both from the outbound-link allowlist. The discussion link is required once an article is published (M6).<br/>Title and description come from the route entry and are not repeated. | An entry that names an unregistered page, an unlisted outbound URL or a missing asset fails CI and startup | Superseded: the CMS article contract `cms/article` (path = permanent URL, dates, authors, topics, hero image, videos, SEO). Series and the M6 discussion link are not fields yet (they wait for D9) |
 | P2.2 | **[site]** **New block types**, each a schema in `contracts/content/blocks/` plus a renderer (dispatch is generated):<br/>• `figure`: a public asset, with alt text and a caption required.<br/>• `video`: a link-out card with a local poster image (D4).<br/>• `discussion`: a prompt, the venue link and a confidentiality reminder.<br/>• `embodiment`: the one labeled place SideFX may appear on a method page.<br/>Rich text also gains a glossary-term mark. | Each renders CSP-safe and passes the class-coverage test | Not started |
-| P2.3 | **[site]** **Article listing** at `/observe/articles`, built from the index and grouped by series. | Live | Not started |
-| P2.4 | **[site]** **Articles feed** (Atom): a new endpoint in `policy/endpoints` v2. The feed is the serialization of a model that `observed/atom-feed` validates, and article pages link to it. | The feed validates in tests | Not started |
-| P2.5 | **[site]** **Social image per page**: `route` v3 adds an optional `ogImage` (a public asset). An article's diagram doubles as its social card. | Article pages emit their own `og:image` | Not started |
+| P2.3 | **[site]** **Article listing** at `/observe/articles`, built from the index and grouped by series. | Live | Done, as `/articles` (CMS listing: search, topics, categories, pagination) rather than `/observe/articles` |
+| P2.4 | **[site]** **Articles feed** (Atom): a new endpoint in `policy/endpoints` v2. The feed is the serialization of a model that `observed/atom-feed` validates, and article pages link to it. | The feed validates in tests | Done: `/articles.xml`, `policy/endpoints` v2, its own contract `observed/articles-feed` |
+| P2.5 | **[site]** **Social image per page**: `route` v3 adds an optional `ogImage` (a public asset). An article's diagram doubles as its social card. | Article pages emit their own `og:image` | Done in the CMS: each article's SEO image, else its hero image, is its `og:image` (no `route` change needed) |
 | P2.6 | **[site]** **Diagrams from design tokens**: SVG templates in `design/templates/` with `{{token:name}}` placeholders, generated into `public/img/` the same way the favicon is. | `generate.mjs --check` covers the diagrams | Not started |
-| P2.7 | **[site]** **Navigation and footer** entries for the method section. | They validate against the route list | Not started |
-| P2.8 | **[site]** **Docs**: list the new contracts in the README layout and in [architecture.md](architecture.md) section 7.2. | Current | Not started |
+| P2.7 | **[site]** **Navigation and footer** entries for the method section. | They validate against the route list | Done: Articles in the main navigation, Articles and Videos in the footer |
+| P2.8 | **[site]** **Docs**: list the new contracts in the README layout and in [architecture.md](architecture.md) section 7.2. | Current | Done: README layout, architecture.md 7.2 and 8, cms.md |
 
 ### 5.3 Phase 3: The first series
 
@@ -246,12 +246,12 @@ The mandatory rule applies to everything this plan builds. Each change below is 
 | site-content | `content/lens` | new (done): the lens, including its glossary | runtime-data, editor-bundle | P1.2, P1.3 |
 | method-record (new boundary: server → browser) | `method/observation-record` | new (done); published at its `$id` (manifest `published`) | manifest-source (the worked example) | P1.4 |
 | site-content | `content/blocks/embodiment` | new (done) | runtime-data, editor-bundle | P1.1 |
-| site-content | `content/articles` | new | runtime-data, manifest-source, editor-bundle | P2.1 |
+| site-content | `content/articles` | new (done): copy and share targets of the public CMS pages; the articles themselves are CMS content (`cms/article` and the other `cms/*` contracts, boundaries `content-storage-write` and `content-storage-read`) | runtime-data, manifest-source, editor-bundle | P2.1 |
 | site-content | `content/blocks/`: figure, video, discussion, embodiment | new | runtime-data, editor-bundle | P2.2 |
 | site-content | `content/pages/rich-text` | next version: glossary-term mark | runtime-data, editor-bundle | P2.2 |
-| system-endpoints | `policy/endpoints` | v2: articles feed endpoint | runtime-data, manifest-source, editor-bundle | P2.4 |
-| feeds | `observed/atom-feed` | unchanged; now also observed on the articles feed | observed | P2.4 |
-| rendered-pages | `route` | v3: optional `ogImage` | manifest-source | P2.5 |
+| system-endpoints | `policy/endpoints` | v2 (done): articles feed, media and editor endpoints | runtime-data, manifest-source, editor-bundle | P2.4 |
+| feeds | `observed/articles-feed` | new (done): the articles feed has its own contract; `observed/atom-feed` stays the changelog's | observed | P2.4 |
+| rendered-pages | `route` | v4 (done): `collection` (a page that lists CMS content); no `ogImage` needed, since articles carry their own social image | manifest-source | P2.5 |
 | site-content | field reports | `method/observation-record` plus publication metadata | runtime-data, manifest-source | P4.3 |
 | lead-form-submission | `lead-form/engagement` | new form | runtime-validator | P5.2 |
 | query-parameters | `query/campaign` | new | runtime-validator, observed | L1 |
@@ -297,6 +297,7 @@ The mandatory rule applies to everything this plan builds. Each change below is 
 | 2026-11-10 | **D7:** the homepage stays **product-first**, with a "Close the Loop. Open the Mind." signature band leading to the lens. Revisit at the first quarterly loop review. | Owner decision |
 | 2026-11-10 | **P1.2:** Claude drafts the method reference v1.0 from the mission discussion; it stays unlisted (noindex, not in navigation or the sitemap) until the owner approves it. | Owner decision |
 | 2026-11-10 | **Facts are variability** (architecture rule 9). A change in the facts must be a data edit, and removing content never removes the capability to publish it again: the room for optionality must persist. | Owner observation: removing claims needed code and contract changes in places, which showed a misplaced boundary. See [architecture.md](architecture.md), "Facts are variability" |
+| 2026-11-10 | **Publishing system = CMS** (owner requirements "SideFX — Content Management & Distribution"): content is data in a store (Azure Blob), managed in an authenticated editor, published with no deploy. Phase 2 as written (articles as repository pages) is superseded; see [cms.md](cms.md). **D4 decided: embed** videos (privacy-enhanced) and link to the original and the channel. | Owner requirements |
 
 ---
 
