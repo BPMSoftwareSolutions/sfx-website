@@ -1,0 +1,91 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never cancel an in-flight production deploy; only supersede PR runs.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Zero runtime dependencies: no install step needed.
+      - name: Run tests
+        run: npm test
+
+  deploy:
+    needs: test
+    # Skipped until the repo variables/secrets for Azure are configured (see docs/deploy.md, Path C).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ACR_NAME != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.smoke.outputs.url }}
+    permissions:
+      id-token: write
+      contents: read
+    # One-time setup (identity, storage, app settings) is done by scripts/deploy-container.ps1.
+    # This job only builds a new image in ACR and points the web app at it.
+    # Repository variables: ACR_NAME, AZURE_RESOURCE_GROUP, AZURE_WEBAPP_NAME, SITE_URL.
+    # The OIDC identity needs AcrPush on the registry and Website Contributor on the web app.
+    env:
+      IMAGE_REPOSITORY: sidefx/website
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build image in ACR
+        id: build
+        run: |
+          tag="${GITHUB_SHA::12}"
+          az acr build --registry "${{ vars.ACR_NAME }}" \
+            --image "$IMAGE_REPOSITORY:$tag" --image "$IMAGE_REPOSITORY:latest" \
+            --platform linux/amd64 .
+          login_server=$(az acr show -n "${{ vars.ACR_NAME }}" --query loginServer -o tsv)
+          echo "image=$login_server/$IMAGE_REPOSITORY:$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy image to App Service
+        run: |
+          az webapp config set -g "${{ vars.AZURE_RESOURCE_GROUP }}" -n "${{ vars.AZURE_WEBAPP_NAME }}" \
+            --linux-fx-version "DOCKER|${{ steps.build.outputs.image }}" -o none
+          az webapp restart -g "${{ vars.AZURE_RESOURCE_GROUP }}" -n "${{ vars.AZURE_WEBAPP_NAME }}"
+
+      - name: Smoke test /healthz
+        id: smoke
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          base="${SITE_URL%/}"
+          echo "url=$base" >> "$GITHUB_OUTPUT"
+          for attempt in $(seq 1 18); do
+            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$base/healthz" || true)
+            if [ "$status" = "200" ]; then
+              echo "Healthy: $base/healthz"
+              exit 0
+            fi
+            echo "Attempt $attempt: /healthz returned $status, retrying in 10s..."
+            sleep 10
+          done
+          echo "::error::Health check failed for $base/healthz"
+          exit 1

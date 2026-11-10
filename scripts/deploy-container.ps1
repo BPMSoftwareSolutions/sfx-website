@@ -1,0 +1,279 @@
+<#
+.SYNOPSIS
+  Build the SideFX website container in ACR and deploy it to the existing App Service (www.sidefx.io).
+
+.DESCRIPTION
+  Idempotent. Safe to re-run for every release. Steps:
+    1. Preflight: Azure CLI login, subscription, web app exists.
+    2. Lead storage: storage account (shared keys disabled) + 'leads' table.
+    3. Managed identity on the web app + role assignments
+       (Storage Table Data Contributor on the storage account, AcrPull on the registry).
+    4. Build the image in ACR (az acr build - no local Docker needed).
+    5. App settings (FORM_SECRET is generated once and then preserved).
+    6. Site config: container image, managed-identity ACR pull, /healthz health check.
+    7. Restart and smoke-test /healthz and /healthz/ready.
+
+  Only the production slot is touched; deployment slots (e.g. 'staging') are left alone.
+  Use -WhatIf to print what would change without changing anything.
+
+.EXAMPLE
+  ./scripts/deploy-container.ps1 -WhatIf
+  ./scripts/deploy-container.ps1
+  ./scripts/deploy-container.ps1 -AdminPassword (Read-Host -AsSecureString 'Admin password')
+  ./scripts/deploy-container.ps1 -SkipInfra          # code-only release: build + deploy
+#>
+[CmdletBinding(SupportsShouldProcess = $true)]
+param(
+  [string] $SubscriptionId = '878efc24-f06f-4255-83c0-2d38e71dc51c',
+  [string] $ResourceGroup = 'sidefx_group',
+  [string] $WebApp = 'sidefx',
+  [string] $Registry = 'bpmaiengineacr',
+  [string] $ImageRepository = 'sidefx/website',
+  [string] $StorageAccount = 'sfxweb878efc24',
+  [string] $TableName = 'leads',
+  [string] $SiteUrl = 'https://www.sidefx.io',
+  [string] $CanonicalHost = '',
+  [string] $AppInsightsName = '',
+  [securestring] $AdminPassword,
+  [switch] $SkipInfra,
+  [switch] $SkipBuild,
+  [string] $ImageTag = '',
+  [int] $HealthTimeoutSeconds = 300,
+  # For images built before /healthz reported its build: accept any healthy response.
+  [switch] $NoBuildCheck
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+
+function Invoke-Az {
+  # Run az, fail loudly on non-zero exit, return stdout text.
+  param([Parameter(Mandatory)] [string[]] $Arguments, [switch] $AllowFailure)
+  # PowerShell 5.1 turns native stderr into terminating errors under 'Stop'; rely on the exit code instead.
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { $out = & az @Arguments 2>&1; $code = $LASTEXITCODE }
+  finally { $ErrorActionPreference = $previous }
+  if ($code -ne 0 -and -not $AllowFailure) {
+    throw "az $($Arguments -join ' ') failed (exit $code):`n$($out | Out-String)"
+  }
+  if ($code -ne 0) { return $null }
+  return (($out | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }) -join "`n")
+}
+
+function Write-Step([string] $text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
+
+function Write-JsonTemp([object] $value) {
+  $path = Join-Path ([System.IO.Path]::GetTempPath()) ("sfx-" + [guid]::NewGuid().ToString('N') + '.json')
+  $json = ConvertTo-Json -InputObject $value -Depth 10
+  [System.IO.File]::WriteAllText($path, $json, (New-Object System.Text.UTF8Encoding($false)))
+  return $path
+}
+
+function Add-RoleAssignmentIfMissing {
+  [CmdletBinding(SupportsShouldProcess = $true)]
+  param([string] $principalId, [string] $role, [string] $scope)
+  # Note: no parentheses in --query values. az is a .cmd on Windows and cmd.exe mis-parses them.
+  $existing = Invoke-Az @('role', 'assignment', 'list', '--assignee', $principalId, '--role', $role, '--scope', $scope, '--query', '[].id', '-o', 'tsv')
+  if ($existing -and $existing.Trim()) { Write-Host "    $role already assigned"; return }
+  if ($PSCmdlet.ShouldProcess($scope, "Assign '$role' to $principalId")) {
+    Invoke-Az @('role', 'assignment', 'create', '--assignee-object-id', $principalId, '--assignee-principal-type', 'ServicePrincipal', '--role', $role, '--scope', $scope, '-o', 'none') | Out-Null
+    Write-Host "    $role assigned"
+  }
+}
+
+# ---------------------------------------------------------------- 1. preflight
+Write-Step 'Preflight'
+$account = Invoke-Az @('account', 'show', '--query', 'id', '-o', 'tsv') -AllowFailure
+if (-not $account) { throw 'Not logged in. Run: az login' }
+if ($account.Trim() -ne $SubscriptionId) {
+  Write-Host "    switching subscription to $SubscriptionId"
+  Invoke-Az @('account', 'set', '--subscription', $SubscriptionId) | Out-Null
+}
+$siteJson = Invoke-Az @('webapp', 'show', '-g', $ResourceGroup, '-n', $WebApp, '-o', 'json') -AllowFailure
+if (-not $siteJson) { throw "Web app '$WebApp' not found in resource group '$ResourceGroup'." }
+$site = $siteJson | ConvertFrom-Json
+$location = $site.location
+$siteId = $site.id
+Write-Host "    web app: $WebApp ($($site.defaultHostName)) in $location"
+$acrJson = Invoke-Az @('acr', 'show', '-n', $Registry, '-o', 'json')
+$acr = $acrJson | ConvertFrom-Json
+$loginServer = $acr.loginServer
+Write-Host "    registry: $loginServer"
+
+if ($SkipBuild -and -not $ImageTag) {
+  throw '-SkipBuild needs -ImageTag <existing tag> (list them: az acr repository show-tags -n ' + $Registry + ' --repository ' + $ImageRepository + ')'
+}
+if (-not $ImageTag) { $ImageTag = (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss') }
+$image = "$loginServer/${ImageRepository}:$ImageTag"
+if ($SkipBuild) {
+  # Never point production at an image that doesn't exist: App Service would fail to pull and the site goes down.
+  $found = Invoke-Az @('acr', 'repository', 'show', '--name', $Registry, '--image', "${ImageRepository}:$ImageTag", '-o', 'json') -AllowFailure
+  if (-not $found) { throw "Image ${ImageRepository}:$ImageTag not found in $Registry. Nothing was changed." }
+  Write-Host "    image: $image (exists)"
+}
+
+# --------------------------------------------------------- 2-3. infrastructure
+$tableEndpoint = ''
+if (-not $SkipInfra) {
+  Write-Step "Lead storage ($StorageAccount / $TableName)"
+  $storageJson = Invoke-Az @('storage', 'account', 'show', '-g', $ResourceGroup, '-n', $StorageAccount, '-o', 'json') -AllowFailure
+  if (-not $storageJson) {
+    if ($PSCmdlet.ShouldProcess($StorageAccount, 'Create storage account (Standard_LRS, shared keys disabled)')) {
+      $storageJson = Invoke-Az @('storage', 'account', 'create', '-g', $ResourceGroup, '-n', $StorageAccount, '-l', $location,
+        '--sku', 'Standard_LRS', '--kind', 'StorageV2', '--min-tls-version', 'TLS1_2', '--https-only', 'true',
+        '--allow-blob-public-access', 'false', '--allow-shared-key-access', 'false', '-o', 'json')
+      Write-Host '    created'
+    }
+  } else { Write-Host '    storage account exists' }
+
+  if ($storageJson) {
+    $storage = $storageJson | ConvertFrom-Json
+    $tableEndpoint = $storage.primaryEndpoints.table.TrimEnd('/')
+    $tableUrl = "https://management.azure.com$($storage.id)/tableServices/default/tables/${TableName}?api-version=2023-05-01"
+    if ($PSCmdlet.ShouldProcess($TableName, 'Create table (no-op if it exists)')) {
+      $body = Write-JsonTemp @{ properties = @{} }
+      try { Invoke-Az @('rest', '--method', 'put', '--url', $tableUrl, '--body', "@$body", '-o', 'none') | Out-Null }
+      finally { Remove-Item $body -ErrorAction SilentlyContinue }
+      Write-Host "    table '$TableName' ready"
+    }
+  } else {
+    $tableEndpoint = "https://$StorageAccount.table.core.windows.net"
+  }
+
+  Write-Step 'Managed identity + role assignments'
+  $principalId = $null
+  if (-not $site.identity -or -not $site.identity.principalId) {
+    if ($PSCmdlet.ShouldProcess($WebApp, 'Enable system-assigned managed identity')) {
+      $principalId = Invoke-Az @('webapp', 'identity', 'assign', '-g', $ResourceGroup, '-n', $WebApp, '--query', 'principalId', '-o', 'tsv')
+      $principalId = $principalId.Trim()
+      Write-Host "    identity enabled ($principalId)"
+    }
+  } else {
+    $principalId = $site.identity.principalId
+    Write-Host "    identity exists ($principalId)"
+  }
+  if ($principalId) {
+    if ($storageJson) { Add-RoleAssignmentIfMissing $principalId 'Storage Table Data Contributor' ($storageJson | ConvertFrom-Json).id }
+    Add-RoleAssignmentIfMissing $principalId 'AcrPull' $acr.id
+  }
+} else {
+  $tableEndpoint = "https://$StorageAccount.table.core.windows.net"
+}
+
+# ---------------------------------------------------------------- 4. build
+if (-not $SkipBuild) {
+  Write-Step "Build $image in ACR"
+  if ($PSCmdlet.ShouldProcess($image, 'az acr build')) {
+    Push-Location $repoRoot
+    try {
+      & az acr build --registry $Registry --image "${ImageRepository}:$ImageTag" --image "${ImageRepository}:latest" --platform linux/amd64 --build-arg "BUILD_ID=$ImageTag" .
+      if ($LASTEXITCODE -ne 0) { throw "az acr build failed (exit $LASTEXITCODE)" }
+    } finally { Pop-Location }
+  }
+}
+
+# ---------------------------------------------------------------- 5. settings
+Write-Step 'App settings'
+$currentNames = @((Invoke-Az @('webapp', 'config', 'appsettings', 'list', '-g', $ResourceGroup, '-n', $WebApp, '--query', '[].name', '-o', 'json')) | ConvertFrom-Json | ForEach-Object { $_ })
+$settings = [ordered]@{
+  NODE_ENV                            = 'production'
+  WEBSITES_PORT                       = '8080'
+  WEBSITES_ENABLE_APP_SERVICE_STORAGE = 'false'
+  DOCKER_REGISTRY_SERVER_URL          = "https://$loginServer"
+  SITE_URL                            = $SiteUrl
+  AZURE_STORAGE_TABLE_ENDPOINT        = $tableEndpoint
+  LEADS_TABLE_NAME                    = $TableName
+  TRUST_PROXY_HOPS                    = '1'
+  LOG_LEVEL                           = 'info'
+}
+if ($CanonicalHost) { $settings['CANONICAL_HOST'] = $CanonicalHost }
+if ($currentNames -notcontains 'FORM_SECRET') {
+  $bytes = New-Object byte[] 32
+  [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+  $settings['FORM_SECRET'] = ([System.BitConverter]::ToString($bytes) -replace '-', '').ToLowerInvariant()
+  Write-Host '    generating FORM_SECRET (first deploy)'
+}
+if ($AdminPassword) {
+  $plain = [System.Runtime.InteropServices.Marshal]::PtrToStringBSTR([System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($AdminPassword))
+  $settings['ADMIN_USER'] = 'admin'
+  $settings['ADMIN_PASSWORD'] = $plain
+}
+if ($AppInsightsName) {
+  $conn = Invoke-Az @('resource', 'show', '-g', $ResourceGroup, '-n', $AppInsightsName, '--resource-type', 'Microsoft.Insights/components', '--query', 'properties.ConnectionString', '-o', 'tsv')
+  $settings['APPLICATIONINSIGHTS_CONNECTION_STRING'] = $conn.Trim()
+  $settings['ApplicationInsightsAgent_EXTENSION_VERSION'] = '~3'
+}
+# @(...) keeps this an array when nothing matches (re-deploys); a bare $null has no .Count under strict mode.
+$stale = @(@('DOCKER_REGISTRY_SERVER_USERNAME', 'DOCKER_REGISTRY_SERVER_PASSWORD') | Where-Object { $currentNames -contains $_ })
+
+foreach ($k in $settings.Keys) {
+  $shown = if ($k -in @('FORM_SECRET', 'ADMIN_PASSWORD', 'APPLICATIONINSIGHTS_CONNECTION_STRING')) { '********' } else { $settings[$k] }
+  Write-Host ("    {0} = {1}" -f $k, $shown)
+}
+if ($PSCmdlet.ShouldProcess($WebApp, "Set $($settings.Count) app settings")) {
+  $list = @($settings.Keys | ForEach-Object { @{ name = $_; value = [string]$settings[$_]; slotSetting = $false } })
+  $file = Write-JsonTemp $list
+  try { Invoke-Az @('webapp', 'config', 'appsettings', 'set', '-g', $ResourceGroup, '-n', $WebApp, '--settings', "@$file", '-o', 'none') | Out-Null }
+  finally { Remove-Item $file -ErrorAction SilentlyContinue }
+}
+if ($stale.Count -gt 0 -and $PSCmdlet.ShouldProcess($WebApp, "Remove registry credentials ($($stale -join ', ')); pulls use managed identity")) {
+  Invoke-Az (@('webapp', 'config', 'appsettings', 'delete', '-g', $ResourceGroup, '-n', $WebApp, '--setting-names') + $stale + @('-o', 'none')) | Out-Null
+}
+
+# ---------------------------------------------------------------- 6. site config
+Write-Step "Site config -> $image"
+$config = @{
+  properties = @{
+    linuxFxVersion             = "DOCKER|$image"
+    acrUseManagedIdentityCreds = $true
+    healthCheckPath            = '/healthz'
+    alwaysOn                   = $true
+    http20Enabled              = $true
+    ftpsState                  = 'Disabled'
+    minTlsVersion              = '1.2'
+  }
+}
+if ($PSCmdlet.ShouldProcess($WebApp, "Point production slot at $image")) {
+  $file = Write-JsonTemp $config
+  try { Invoke-Az @('rest', '--method', 'patch', '--url', "https://management.azure.com$siteId/config/web?api-version=2023-12-01", '--body', "@$file", '-o', 'none') | Out-Null }
+  finally { Remove-Item $file -ErrorAction SilentlyContinue }
+}
+
+# ---------------------------------------------------------------- 7. restart + smoke test
+if ($PSCmdlet.ShouldProcess($WebApp, 'Restart and smoke-test')) {
+  Write-Step 'Restart + smoke test'
+  Invoke-Az @('webapp', 'restart', '-g', $ResourceGroup, '-n', $WebApp) | Out-Null
+  $hostUrl = "https://$($site.defaultHostName)"
+  # A 200 alone proves nothing: the old container keeps answering until the new one takes over.
+  # Wait until /healthz reports the build we just deployed.
+  $deadline = (Get-Date).AddSeconds($HealthTimeoutSeconds)
+  $healthy = $false
+  $lastSeen = 'no response'
+  while ((Get-Date) -lt $deadline) {
+    try {
+      $r = Invoke-WebRequest -Uri "$hostUrl/healthz" -UseBasicParsing -TimeoutSec 15 -MaximumRedirection 0
+      $health = $r.Content | ConvertFrom-Json
+      $build = if ($health.PSObject.Properties.Name -contains 'build') { [string]$health.build } else { '(not reported)' }
+      if ($r.StatusCode -eq 200 -and $health.status -eq 'ok' -and ($NoBuildCheck -or $build -eq $ImageTag)) { $healthy = $true; break }
+      if ($build -ne $lastSeen) { Write-Host "    waiting: /healthz reports build $build (expecting $ImageTag)"; $lastSeen = $build }
+    } catch {
+      if ($lastSeen -ne 'no response') { Write-Host '    waiting: no response (container restarting)'; $lastSeen = 'no response' }
+    }
+    Start-Sleep -Seconds 10
+  }
+  if (-not $healthy) {
+    throw "Build $ImageTag did not come up within $HealthTimeoutSeconds s (last seen: $lastSeen). Check: az webapp log tail -g $ResourceGroup -n $WebApp"
+  }
+  Write-Host "    /healthz OK (build $ImageTag is serving)"
+  try {
+    $ready = Invoke-WebRequest -Uri "$hostUrl/healthz/ready" -UseBasicParsing -TimeoutSec 15
+    Write-Host "    /healthz/ready $($ready.StatusCode)"
+  } catch {
+    Write-Warning "/healthz/ready is not ready yet (role assignments can take a few minutes to propagate): $($_.Exception.Message)"
+  }
+  Write-Host "`nDeployed $image" -ForegroundColor Green
+  Write-Host "  $hostUrl"
+  Write-Host "  $SiteUrl"
+}

@@ -1,0 +1,24 @@
+# Dependencies (none at runtime, but keep tooling out of the repo)
+node_modules/
+
+# Local configuration and data — leads contain personal data
+.env
+.env.*
+!.env.example
+data/
+
+# Azure Developer CLI environments
+.azure/
+
+# Build / deploy artifacts
+*.zip
+dist/
+coverage/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
