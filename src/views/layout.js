@@ -1,7 +1,35 @@
 // @ts-check
 import { html, raw, cx } from '../lib/html.js';
-import { site, mainNav, footerNav, legalNav, toptal } from '../content/site.js';
-import { brandMark, toptalBadge } from './components.js';
+import { site, mainNav, footerNav, legalNav, footerFeatures } from '../content/site.js';
+import { brandMark } from './primitives.js';
+import { toptalBadge } from './features/toptal-badge.js';
+
+/**
+ * Footer feature slot: content (src/content/site.js `footerFeatures`) decides WHICH named features
+ * appear and with what props; this map owns HOW each one renders. Unknown names throw, so a typo in
+ * content fails every page render (and CI) instead of silently dropping the feature.
+ * @type {Record<string, (props: Record<string, string>) => unknown>}
+ */
+const FOOTER_FEATURES = {
+  'toptal-badge': (props) => toptalBadge({ url: required(props, 'url', 'toptal-badge'), name: required(props, 'name', 'toptal-badge') }),
+};
+
+/** Names of the footer features this layout can render (feeds the generated footer-features enum). */
+export const footerFeatureNames = Object.keys(FOOTER_FEATURES);
+
+/** @param {Record<string, string>} props @param {string} key @param {string} feature */
+function required(props, key, feature) {
+  const value = props?.[key];
+  if (typeof value !== 'string' || !value) throw new Error(`Footer feature "${feature}" needs a "${key}" prop`);
+  return value;
+}
+
+/** @param {{feature: string, props: Record<string, string>}} f */
+function footerFeature(f) {
+  const render = FOOTER_FEATURES[f.feature];
+  if (!render) throw new Error(`Unknown footer feature "${f.feature}". Known features: ${Object.keys(FOOTER_FEATURES).join(', ')}`);
+  return render(f.props);
+}
 
 /**
  * Context every page view receives from the server.
@@ -109,7 +137,7 @@ function siteFooter() {
       <div>
         <a class="brand" href="/">${brandMark()}<span>${site.name}</span></a>
         <p class="footer-tagline">${site.tagline}.</p>
-        ${toptalBadge(toptal)}
+        ${footerFeatures.map(footerFeature)}
       </div>
       ${footerNav.map(
         (col) => html`<div><h2 class="footer-heading">${col.heading}</h2>${col.links.map((l) => html`<a href="${l.href}">${l.label}</a>`)}</div>`

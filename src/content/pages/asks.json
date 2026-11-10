@@ -1,0 +1,112 @@
+{
+  "$schema": "../../../contracts/content/pages/page.schema.json",
+  "styles": ["/css/product.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Asks",
+      "title": "Ask once. Get an answer, not a ticket number.",
+      "sub": "Anyone in the company can ask from chat, email or the web. SideFX answers what it can with sources, turns the rest into routed, tracked work — and keeps the person who asked in the loop.",
+      "actions": [
+        { "href": "/get-started", "label": "Get started" },
+        { "href": "#how-it-works", "label": "How asks work", "variant": "ghost" }
+      ],
+      "visual": {
+        "type": "feature",
+        "name": "thread-mock",
+        "windowTitle": "chat · #ask-product",
+        "question": {
+          "initials": "AT",
+          "who": "Account team",
+          "time": "2:14 PM",
+          "text": "Can we export the Q4 roadmap for a customer review next week? Ideally as a PDF."
+        },
+        "answer": {
+          "who": "SideFX Agent",
+          "time": "2:14 PM",
+          "text": "Yes — roadmap exports are available for any initiative you can view (Roadmap → Export). PDF isn’t supported yet, so I’ve opened a request for it and routed it to Planning.",
+          "refs": [
+            { "text": "Source · intents/roadmap-export.md" },
+            { "text": "Opened SFX-8907", "tone": "ok" }
+          ]
+        },
+        "system": ["SFX-8907 moved to ", { "text": "In progress", "strong": true }, " · You’ll get an update here when it ships."]
+      }
+    },
+    {
+      "type": "section",
+      "id": "anyone",
+      "head": {
+        "kicker": "For the whole company",
+        "title": "The front door to your product team",
+        "sub": "Sales, support, finance and leadership ask where they already work. Your team sees one queue."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "message", "fig": "Fig 6.1", "title": "Ask from anywhere", "text": "Post in a chat channel, forward an email or use a simple web form. No accounts, no fields to decode, no tool to learn." },
+            { "icon": "doc", "fig": "Fig 6.2", "title": "Answers with sources", "text": "Agents answer common questions from your declared documents and past decisions, and cite exactly where each answer came from." },
+            {
+              "icon": "route",
+              "fig": "Fig 6.3",
+              "title": "Routed like any request",
+              "text": ["Anything that needs real work flows into ", { "text": "Intake", "href": "/intake" }, ", where watcher profiles route it to the right owner."]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "loop",
+      "head": { "kicker": "Close the loop", "title": "Requesters never have to chase" },
+      "content": [
+        {
+          "type": "split",
+          "title": "Every ask has a visible status and an owner",
+          "text": "Asks stay linked to the work they create. When the issue moves, the person who asked hears about it in the same thread — and when it ships, they’re the first to know.",
+          "bullets": [
+            "Status updates posted back to the original channel",
+            "Answered asks are searchable, so the next person finds the answer first",
+            "Unanswered asks escalate on a schedule you set"
+          ],
+          "visual": {
+            "type": "feature",
+            "name": "asks-mock",
+            "windowTitle": "sidefx / asks",
+            "rows": [
+              { "from": "Chat", "ask": "PDF roadmap export", "state": "prog", "status": "In progress", "owner": "Planning" },
+              { "from": "Email", "ask": "Data retention for EU workspaces", "state": "ok", "status": "Answered", "owner": "SideFX Agent" },
+              { "from": "Web", "ask": "Seat count for the design team", "state": "ok", "status": "Answered", "owner": "SideFX Agent" },
+              { "from": "Chat", "ask": "SSO for the contractor domain", "state": "pending", "status": "Needs decision", "owner": "Identity" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "how-it-works",
+      "head": { "kicker": "How it works", "title": "From question to closed loop" },
+      "content": [
+        {
+          "type": "steps",
+          "items": [
+            { "title": "Ask", "text": "Someone asks in chat, email or the web form — in their own words." },
+            { "title": "Answer or route", "text": "An agent answers with sources, or turns the ask into a request and routes it through Intake." },
+            { "title": "Track", "text": "The ask is linked to the issue it created, with a status anyone can check." },
+            { "title": "Close the loop", "text": "When the work ships, the requester is told where they asked — with what changed." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ctaBand",
+      "title": "Give the rest of the company a front door.",
+      "sub": "Connect one channel, and let SideFX answer, route and follow up.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

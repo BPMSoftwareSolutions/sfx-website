@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/activity-mock/v1.json",
+  "title": "Agent activity mock",
+  "description": "Decorative agent activity log; the last entry is the current step (src/views/features/mocks.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "windowTitle",
+    "agent",
+    "chip",
+    "log",
+    "foot"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "activity-mock"
+    },
+    "windowTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "chip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "tone": {
+          "enum": [
+            "ok",
+            "prog",
+            "pending",
+            "fail",
+            "warn"
+          ]
+        }
+      }
+    },
+    "log": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "time",
+          "what",
+          "detail"
+        ],
+        "properties": {
+          "time": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "foot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chips"
+      ],
+      "properties": {
+        "chips": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "tone": {
+                "enum": [
+                  "ok",
+                  "prog",
+                  "pending",
+                  "fail",
+                  "warn"
+                ]
+              }
+            }
+          }
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    }
+  }
+}

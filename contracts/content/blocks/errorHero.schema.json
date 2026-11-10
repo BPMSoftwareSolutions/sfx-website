@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/error-hero/v1.json",
+  "title": "Error hero block",
+  "description": "Hero for 404/500 pages. {status} in code is replaced by the HTTP status; an action with retry:true links back to the current path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "defaultStatus", "code", "title", "sub", "actions", "links"],
+  "properties": {
+    "type": { "const": "errorHero" },
+    "defaultStatus": { "enum": [404, 500] },
+    "code": { "type": "string", "pattern": "\\{status\\}", "maxLength": 60 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "sub": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label"],
+        "oneOf": [{ "required": ["href"] }, { "required": ["retry"] }],
+        "properties": { "href": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/href" }, "retry": { "const": true }, "label": { "type": "string", "minLength": 1, "maxLength": 60 }, "variant": { "enum": ["primary", "ghost"] } }
+      }
+    },
+    "links": { "type": "array", "maxItems": 5, "items": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/link" } }
+  }
+}

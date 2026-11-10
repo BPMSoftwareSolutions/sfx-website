@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/code-figure/v1.json",
+  "title": "Code figure feature",
+  "description": "An illustrative code sample with a caption (src/views/features/integrations.js). Lines are joined with newlines inside <pre>.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "lines",
+    "caption"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "code-figure"
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      }
+    },
+    "caption": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  }
+}

@@ -3,6 +3,9 @@
  * Ring 0 behavior: dependency direction. Foundations never depend on variability:
  *   - src/lib/**, src/store/**, src/generated/** never import src/content/** or src/views/** at runtime
  *     (JSDoc type-only imports live in comments and are allowed)
+ *   - src/server/** never imports src/content/** or src/views/**: content is injected by the
+ *     composition root (src/app.js) and views are loaded by path
+ *   - src/lib/**, src/store/**, src/generated/** never import src/server/** (lower rings don't reach up)
  *   - page modules never import other page modules (shared pieces live in views/ or content/)
  *   - nothing under src/ imports scripts/ or test/ (the production image ships src/ only)
  */
@@ -63,6 +66,17 @@ test('foundations (lib, store, generated) never import content or views', () => 
   const foundation = /^src\/(lib|store|generated)\//;
   const variable = /^src\/(content|views)\//;
   assert.deepEqual(violations((from, to) => foundation.test(from) && variable.test(to)), []);
+});
+
+test('server modules never import content or views (the composition root injects them)', () => {
+  const server = /^src\/server\//;
+  const variable = /^src\/(content|views)\//;
+  assert.deepEqual(violations((from, to) => server.test(from) && variable.test(to)), []);
+});
+
+test('foundations never import server modules', () => {
+  const foundation = /^src\/(lib|store|generated)\//;
+  assert.deepEqual(violations((from, to) => foundation.test(from) && /^src\/server\//.test(to)), []);
 });
 
 test('page modules never import other page modules', () => {

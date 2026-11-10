@@ -1,89 +1,51 @@
 // @ts-check
 /**
- * Lead-form COPY and PRESENTATION.
+ * Lead-form COPY and PRESENTATION, merged with the lead-form CONTRACTS.
  *
  * Constraints (which fields exist, required, lengths, option values) are NOT declared here: they come
  * from the JSON Schema contracts in contracts/lead-form/ through the generated bundle
- * (src/generated/lead-forms.js). This module adds what a person reads: labels, which control renders a
- * field, CSV column names and validation messages. `forms` merges the two and fails loudly at load if
- * they disagree, so presentation can never describe a field the contract doesn't have.
+ * (src/generated/lead-forms.js). What a person reads (labels, which control renders a field, CSV
+ * column names, option labels, form names, validation messages) is DATA in src/content/form-copy.json
+ * (contract: contracts/content/form-copy.schema.json). `forms` merges the two and fails loudly at load
+ * if they disagree, so presentation can never describe a field the contract doesn't have.
  *
  * Every form also carries two anti-abuse fields that are not part of any lead-form contract:
  *   _token  – signed timestamp issued by the server (anti-bot time trap)
  *   website – honeypot; must be left empty (hidden from humans via CSS class "hp")
  */
 import { schemas } from '../generated/lead-forms.js';
-
-/** Topic option labels (the values are the contact contract's `topic` enum). */
-export const topics = /** @type {const} */ ({
-  sales: 'Sales',
-  partnerships: 'Partnerships',
-  careers: 'Careers',
-  press: 'Press',
-  support: 'Support',
-  other: 'Something else',
-});
-
-/** Display name of each lead form (admin filters, lead type labels). */
-export const formLabels = /** @type {Record<string, string>} */ ({
-  getStarted: 'Early access',
-  contact: 'Contact',
-});
+import { loadContent } from './load.js';
 
 /**
  * @typedef {'text'|'email'|'select'|'textarea'|'checkbox'|'hidden'} Control
  * @typedef {{control: Control, label: string, column: string, optionLabels?: Record<string, string>}} Presentation
  */
 
+/**
+ * @type {{
+ *   formLabels: Record<string, string>,
+ *   presentation: Record<string, Record<string, Presentation>>,
+ *   validationMessages: {fields: Record<string, Record<string, string>>, keywords: Record<string, string>, fallback: string},
+ * }}
+ */
+const copy = loadContent('form-copy.json');
+
 /** How each contract field is presented, in render order. `column` is the CSV header. */
-const presentation = /** @type {Record<string, Record<string, Presentation>>} */ ({
-  getStarted: {
-    name: { control: 'text', label: 'Full name', column: 'Name' },
-    email: { control: 'email', label: 'Work email', column: 'Email' },
-    company: { control: 'text', label: 'Company', column: 'Company' },
-    role: { control: 'select', label: 'Your role', column: 'Role' },
-    teamSize: { control: 'select', label: 'Team size', column: 'Team size' },
-    useCase: { control: 'textarea', label: 'What would you hand to an agent first?', column: 'First agent task' },
-    updates: { control: 'checkbox', label: 'Send me occasional product updates', column: 'Product updates' },
-  },
-  contact: {
-    name: { control: 'text', label: 'Full name', column: 'Name' },
-    email: { control: 'email', label: 'Work email', column: 'Email' },
-    company: { control: 'text', label: 'Company', column: 'Company' },
-    topic: { control: 'select', label: 'Topic', column: 'Topic', optionLabels: topics },
-    teamSize: { control: 'select', label: 'Team size', column: 'Team size' },
-    position: { control: 'hidden', label: 'Role you are applying for', column: 'Applying for' },
-    message: { control: 'textarea', label: 'How can we help?', column: 'Message' },
-  },
-});
+const presentation = copy.presentation;
+
+/** Topic option labels (the values are the contact contract's `topic` enum). */
+export const topics = /** @type {Record<string, string>} */ (presentation.contact?.topic?.optionLabels);
+if (!topics) throw new Error('form-copy.json: presentation.contact.topic.optionLabels is required (topic labels)');
+
+/** Display name of each lead form (admin filters, lead type labels). */
+export const formLabels = copy.formLabels;
 
 /**
  * Validation messages (copy). Lookup order: field + keyword, then keyword, then fallback.
  * Keywords are JSON Schema keywords reported by the generated validators.
  * Placeholders: {label} (field label), {limit} (formatted number from the schema).
  */
-export const validationMessages = {
-  fields: /** @type {Record<string, Record<string, string>>} */ ({
-    name: { required: 'Enter your full name.' },
-    email: {
-      required: 'Enter your work email address.',
-      minLength: 'Enter a valid email address, like name@company.com.',
-      pattern: 'Enter a valid email address, like name@company.com.',
-    },
-    company: { required: 'Enter your company name.' },
-    topic: { required: 'Choose a topic.' },
-    message: { required: 'Tell us how we can help.' },
-  }),
-  keywords: /** @type {Record<string, string>} */ ({
-    required: '{label} is required.',
-    minLength: '{label} is required.',
-    maxLength: '{label} must be {limit} characters or fewer.',
-    enum: 'Choose one of the listed options.',
-    const: 'Choose one of the listed options.',
-    pattern: '{label} isn’t in the expected format.',
-  }),
-  fallback: 'Check {label}.',
-};
+export const validationMessages = copy.validationMessages;
 
 /**
  * A field as views and the form pipeline see it: contract constraints + presentation.
@@ -100,7 +62,7 @@ export const validationMessages = {
 function deriveForm(id) {
   const fields = /** @type {any} */ (schemas)[id]?.$defs?.fields;
   const pres = presentation[id];
-  if (!fields || !pres) throw new Error(`lead form "${id}": no ${fields ? 'presentation in src/content/forms.js' : 'contract in contracts/lead-form'}`);
+  if (!fields || !pres) throw new Error(`lead form "${id}": no ${fields ? 'presentation in src/content/form-copy.json' : 'contract in contracts/lead-form'}`);
   const contractNames = Object.keys(fields.properties).sort();
   const presentedNames = Object.keys(pres).sort();
   if (contractNames.join() !== presentedNames.join()) {
@@ -130,7 +92,7 @@ export const forms = /** @type {Record<string, Record<string, FieldDef>>} */ (Ob
 /** Lead form ids (= lead types = storage partitions), derived from contracts/lead-form. */
 export const formIds = Object.freeze(Object.keys(forms));
 
-for (const id of formIds) if (!formLabels[id]) throw new Error(`lead form "${id}": add a display name to formLabels`);
+for (const id of formIds) if (!formLabels[id]) throw new Error(`lead form "${id}": add a display name to formLabels in src/content/form-copy.json`);
 
 /**
  * User-facing message for one validation issue.

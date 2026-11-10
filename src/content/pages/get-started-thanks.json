@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../contracts/content/pages/page.schema.json",
+  "styles": ["/css/company.css"],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "thanks",
+      "title": "You’re on the list",
+      "text": "Thanks for requesting early access. A person on our team will review your request and reach out with next steps. We bring teams on in waves, so we can give each one a proper onboarding.",
+      "home": { "href": "/", "label": "Back to home" },
+      "nextTitle": "In the meantime",
+      "next": [
+        { "href": "/method", "icon": "doc", "title": "Read the SideFX Method", "text": "The principles behind building with people and agents." },
+        { "href": "/agents", "icon": "agent", "title": "See agents in the loop", "text": "How agents work as scoped teammates in SideFX." },
+        { "href": "/changelog", "icon": "spark", "title": "Follow the changelog", "text": "What we’ve shipped lately, and what’s coming." }
+      ]
+    }
+  ]
+}

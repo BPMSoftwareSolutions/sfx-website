@@ -1,0 +1,135 @@
+{
+  "$schema": "../../contracts/content/routes.schema.json",
+  "routes": [
+    {
+      "path": "/",
+      "key": "home",
+      "title": "SideFX — The product development system for teams and agents",
+      "description": "Purpose-built for planning and building products. SideFX gives humans and agents one shared system — from intent to shipped outcome."
+    },
+    {
+      "path": "/product",
+      "key": "product",
+      "title": "Product",
+      "description": "Intake, Plan, Agents and Build — every stage of product development in one system that people and agents share."
+    },
+    {
+      "path": "/intake",
+      "key": "intake",
+      "title": "Intake",
+      "description": "Capture every request in one triage inbox. Agents de-duplicate, group by next action and route work to the right owner."
+    },
+    {
+      "path": "/plan",
+      "key": "plan",
+      "title": "Plan",
+      "description": "Plan initiatives, projects and cycles from declared intent. Specs are drafted by agents and approved by people."
+    },
+    {
+      "path": "/agents",
+      "key": "agents",
+      "title": "Agents",
+      "description": "Agents work alongside your team as scoped teammates. Delegate whole issues; every outcome is routed, evidenced and retained."
+    },
+    {
+      "path": "/build",
+      "key": "build",
+      "title": "Build",
+      "description": "From issue to merged change. Branches, reviews and checks stay linked to intent, with evidence retained on every write."
+    },
+    {
+      "path": "/asks",
+      "key": "asks",
+      "title": "Asks",
+      "description": "Anyone in your company can ask. SideFX turns asks into tracked, routed work and keeps requesters updated automatically."
+    },
+    {
+      "path": "/insights",
+      "key": "insights",
+      "title": "Insights",
+      "description": "See how work actually flows: cycle time, throughput, agent contribution and evidence coverage, in real time."
+    },
+    {
+      "path": "/integrations",
+      "key": "integrations",
+      "title": "Integrations",
+      "description": "Connect SideFX to source control, chat, support and your own agents through the API, webhooks and MCP."
+    },
+    {
+      "path": "/changelog",
+      "key": "changelog",
+      "title": "Changelog",
+      "description": "New features, improvements and fixes shipped to SideFX."
+    },
+    {
+      "path": "/about",
+      "key": "about",
+      "title": "About",
+      "description": "SideFX is building the system that keeps product development coherent as people and agents work side by side."
+    },
+    {
+      "path": "/customers",
+      "key": "customers",
+      "title": "Customers",
+      "description": "How product, platform and regulated teams use SideFX to ship with agents in the loop."
+    },
+    {
+      "path": "/careers",
+      "key": "careers",
+      "title": "Careers",
+      "description": "Help build the system that builds products. Open roles at SideFX."
+    },
+    {
+      "path": "/method",
+      "key": "method",
+      "title": "Method",
+      "description": "The SideFX Method: principles for building products with humans and agents — from intent to evidence."
+    },
+    {
+      "path": "/get-started",
+      "key": "get-started",
+      "title": "Get started",
+      "description": "Request early access to SideFX for your team.",
+      "form": "getStarted",
+      "thanks": {
+        "title": "You’re on the list",
+        "description": "Thanks for requesting early access to SideFX."
+      }
+    },
+    {
+      "path": "/contact",
+      "key": "contact",
+      "title": "Contact sales",
+      "description": "Talk to the SideFX team about bringing your teams and agents into one system.",
+      "form": "contact",
+      "thanks": {
+        "title": "Message received",
+        "description": "Thanks for contacting SideFX."
+      }
+    },
+    {
+      "path": "/privacy",
+      "key": "privacy",
+      "title": "Privacy policy",
+      "description": "How SideFX collects, uses and protects information submitted through this website."
+    },
+    {
+      "path": "/terms",
+      "key": "terms",
+      "title": "Terms of use",
+      "description": "Terms that govern your use of the SideFX website."
+    }
+  ],
+  "errorPages": {
+    "notFound": {
+      "key": "not-found",
+      "title": "Page not found",
+      "description": "The page you were looking for does not exist."
+    },
+    "error": {
+      "key": "error",
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred."
+    }
+  }
+}

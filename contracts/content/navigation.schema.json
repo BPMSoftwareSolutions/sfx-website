@@ -1,9 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/navigation/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/navigation/v2.json",
   "title": "Site navigation",
-  "description": "Header nav, footer columns and legal links (src/content/site.js). Every href must be a registered route, so a renamed or removed page breaks the build, not the site.",
-  "$comment": "Definitions only: each export is validated through #/$defs/<name> (see contracts/manifest.json).",
+  "description": "src/content/navigation.json: header nav, footer columns and legal links. Every href must be a registered route, so a renamed or removed page breaks the build, not the site.",
+  "$comment": "v2 validates the whole content file (including its $schema pointer). v1 held definitions only, applied to three separate module exports.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "main", "footer", "legal"],
+  "properties": {
+    "$schema": { "const": "../../contracts/content/navigation.schema.json" },
+    "main": { "$ref": "#/$defs/mainNav" },
+    "footer": { "$ref": "#/$defs/footerNav" },
+    "legal": { "$ref": "#/$defs/legalNav" }
+  },
   "$defs": {
     "link": {
       "type": "object",

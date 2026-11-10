@@ -1,0 +1,124 @@
+{
+  "$schema": "../../../contracts/content/pages/page.schema.json",
+  "styles": ["/css/product.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Insights",
+      "title": "See how work actually flows",
+      "sub": "Cycle time, throughput, agent contribution and evidence coverage — computed from what really happened, not from what someone remembered to update.",
+      "actions": [
+        { "href": "/get-started", "label": "Get started" },
+        { "href": "#metrics", "label": "Explore the metrics", "variant": "ghost" }
+      ],
+      "visual": {
+        "type": "feature",
+        "name": "dashboard-mock",
+        "windowTitle": "sidefx / insights (illustrative data)",
+        "tiles": [
+          { "label": "Cycle time (median)", "value": "3.2 days", "delta": "↓ 0.4 vs last cycle" },
+          { "label": "Throughput", "value": "46 / week", "delta": "↑ 6 vs last cycle" },
+          { "label": "Agent contribution", "value": "41%", "delta": "of closed issues" },
+          { "label": "Evidence coverage", "value": "94%", "delta": "of merged changes" }
+        ],
+        "throughput": {
+          "title": "Issues closed per week",
+          "peopleLabel": "People",
+          "agentsLabel": "Agents",
+          "weeks": ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"],
+          "people": [22, 24, 23, 25, 24, 26, 25, 27],
+          "agents": [6, 8, 10, 12, 14, 15, 18, 19]
+        },
+        "cycle": {
+          "title": "Cycle time, median days",
+          "days": [5.1, 4.8, 4.6, 4.2, 3.9, 3.6, 3.4, 3.2],
+          "unit": "d"
+        },
+        "note": "Illustrative data. Your dashboards are computed from your own receipts."
+      }
+    },
+    {
+      "type": "section",
+      "id": "metrics",
+      "head": {
+        "kicker": "Metrics that matter",
+        "title": "Four numbers that tell you how the system is doing",
+        "sub": "Each one drills down to the issues, receipts and decisions behind it."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "cols": 4,
+          "items": [
+            { "icon": "clock", "title": "Cycle time", "text": "From accepted to shipped, per team, project and agent — with the slowest stage called out." },
+            { "icon": "chart", "title": "Throughput", "text": "Issues closed per cycle, split by who did the work, so capacity planning reflects reality." },
+            { "icon": "agent", "title": "Agent contribution", "text": "What your agents delivered, how often their work passed review first time, and where they needed help." },
+            { "icon": "shield", "title": "Evidence coverage", "text": "The share of merged changes with complete receipts — and a list of the ones that are missing evidence." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "bottlenecks",
+      "head": { "kicker": "Flow", "title": "Find the bottleneck before it finds you" },
+      "content": [
+        {
+          "type": "split",
+          "title": "See where work waits, not just where it is",
+          "text": "SideFX measures the time work spends waiting between stages — for triage, for a spec, for a reviewer. When one stage starts to dominate, you see it while there is still time to rebalance the cycle.",
+          "bullets": [
+            "Waiting time by stage, team and reviewer",
+            "Alerts when a stage exceeds the target you set",
+            ["Routing changes you can trial in ", { "text": "Intake", "href": "/intake" }, " and measure here"]
+          ],
+          "visual": {
+            "type": "feature",
+            "name": "bottleneck-mock",
+            "windowTitle": "sidefx / insights / flow (illustrative data)",
+            "title": "Median wait before each stage",
+            "rows": [
+              { "label": "Triage", "value": 0.4 },
+              { "label": "Spec", "value": 1.1 },
+              { "label": "Build", "value": 1.6 },
+              { "label": "Review", "value": 2.3 }
+            ],
+            "unit": "d",
+            "lastNote": "longest wait",
+            "foot": { "chips": [{ "text": "Review is the constraint this cycle", "tone": "warn" }], "text": "3 changes waiting on one reviewer" }
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "trust",
+      "head": {
+        "kicker": "Built on receipts",
+        "title": "Numbers you can defend",
+        "sub": "Every metric is derived from the same receipts that record the work itself."
+      },
+      "content": [
+        {
+          "type": "featureGrid",
+          "items": [
+            { "icon": "receipt", "title": "Observed, not reported", "text": "No status meetings feeding a spreadsheet. Metrics come from the events and evidence the work produced." },
+            {
+              "icon": "users",
+              "title": "People and agents, side by side",
+              "text": ["Compare like with like: the same contracts and gates apply to everyone. Learn more about ", { "text": "agents in SideFX", "href": "/agents" }, "."]
+            },
+            { "icon": "eye", "title": "Views for every audience", "text": "Save views for a team, an initiative or the leadership review, and share them without exporting a thing." }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ctaBand",
+      "title": "Measure the system, not the people in it.",
+      "sub": "Connect your first team and get a baseline from your own history.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

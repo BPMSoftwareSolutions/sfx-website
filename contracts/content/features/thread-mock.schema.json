@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/thread-mock/v1.json",
+  "title": "Chat thread mock feature",
+  "description": "Decorative chat thread: a question, an agent answer with reference chips, and a system update (src/views/features/mocks.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "windowTitle",
+    "question",
+    "answer",
+    "system"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "thread-mock"
+    },
+    "windowTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initials",
+        "who",
+        "time",
+        "text"
+      ],
+      "properties": {
+        "initials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3
+        },
+        "who": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "who",
+        "time",
+        "text",
+        "refs"
+      ],
+      "properties": {
+        "who": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "tone": {
+                "enum": [
+                  "ok",
+                  "prog",
+                  "pending",
+                  "fail",
+                  "warn"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "system": {
+      "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich"
+    }
+  }
+}

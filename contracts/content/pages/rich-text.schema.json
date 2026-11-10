@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json",
+  "title": "Rich text",
+  "description": "Inline copy without raw HTML: a string, or a list of nodes (text, links, emphasis, highlights, line breaks, dates, site variables). Rendered with escaping by src/views/blocks/rich.js.",
+  "$defs": {
+    "rich": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/node" } }
+      ]
+    },
+    "node": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "href"],
+          "properties": {
+            "text": { "type": "string", "minLength": 1 },
+            "href": { "$ref": "#/$defs/href" },
+            "class": { "enum": ["c-text-link", "text-link"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "strong"],
+          "properties": { "text": { "type": "string", "minLength": 1 }, "strong": { "const": true } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "span"],
+          "properties": { "text": { "type": "string", "minLength": 1 }, "span": { "enum": ["grad", "c-hl"] } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["br"],
+          "properties": { "br": { "const": true } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "time"],
+          "properties": {
+            "text": { "type": "string", "minLength": 1 },
+            "time": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["var"],
+          "properties": { "var": { "enum": ["siteName", "legalName"] } }
+        }
+      ]
+    },
+    "href": {
+      "description": "Internal links only: a registered route, an in-page anchor, a contact topic, or the changelog feed.",
+      "anyOf": [
+        { "$ref": "https://www.sidefx.io/contracts/generated/route-paths.json" },
+        { "type": "string", "pattern": "^#[a-z0-9-]+$" },
+        { "type": "string", "pattern": "^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$" },
+        { "const": "/changelog.xml" }
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["href", "label"],
+      "properties": {
+        "href": { "$ref": "#/$defs/href" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "variant": { "enum": ["primary", "ghost"] }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["href", "label"],
+      "properties": {
+        "href": { "$ref": "#/$defs/href" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 }
+      }
+    },
+    "icon": { "$ref": "https://www.sidefx.io/contracts/generated/icon-names.json" }
+  }
+}

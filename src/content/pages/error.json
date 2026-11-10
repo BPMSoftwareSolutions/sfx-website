@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../contracts/content/pages/page.schema.json",
+  "meta": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred.",
+    "noindex": true
+  },
+  "blocks": [
+    {
+      "type": "errorHero",
+      "defaultStatus": 500,
+      "code": "{status} · unexpected error",
+      "title": "Something went wrong on our side",
+      "sub": "We hit an unexpected error while loading this page. It’s been logged — please try again in a moment.",
+      "actions": [
+        { "retry": true, "label": "Try again", "variant": "primary" },
+        { "href": "/", "label": "Back to home", "variant": "ghost" }
+      ],
+      "links": [
+        { "href": "/product", "label": "Product" },
+        { "href": "/changelog", "label": "Changelog" },
+        { "href": "/contact", "label": "Contact us" }
+      ]
+    }
+  ]
+}

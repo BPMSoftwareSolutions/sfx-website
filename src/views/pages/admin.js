@@ -15,9 +15,18 @@ import { layout } from '../layout.js';
 import { brandMark } from '../components.js';
 import { topics, formLabels, formIds } from '../../content/forms.js';
 import { findRole } from '../../content/careers.js';
+import { site } from '../../content/site.js';
+import { loadContent } from '../../content/load.js';
+
+/** Admin copy (contracts/content/messages.schema.json `admin`). */
+const copy = loadContent('messages.json').admin;
+const t = copy.view;
+
+/** @param {string} template @param {string | number} value */
+const fill = (template, value) => template.replace(/\{(?:value|limit)\}/g, String(value));
 
 /** One filter per lead form, derived from the contracts (src/content/forms.js formIds). */
-const FILTERS = [{ value: 'all', label: 'All' }, ...formIds.map((id) => ({ value: id, label: formLabels[id] }))];
+const FILTERS = [{ value: 'all', label: t.allFilter }, ...formIds.map((id) => ({ value: id, label: formLabels[id] }))];
 
 const TYPE_LABELS = formLabels;
 
@@ -31,11 +40,12 @@ function formatDate(iso) {
 /** @param {Record<string, string>} lead */
 function details(lead) {
   const parts = [];
-  if (lead.topic) parts.push(`Topic: ${topics[/** @type {keyof typeof topics} */ (lead.topic)] ?? lead.topic}`);
-  if (lead.role) parts.push(`Role: ${lead.role}`);
-  if (lead.position) parts.push(`Applying for: ${findRole(lead.position)?.title ?? lead.position}`);
-  if (lead.teamSize) parts.push(`Team: ${lead.teamSize}`);
-  if (lead.updates === 'yes') parts.push('Opted in to updates');
+  const d = t.details;
+  if (lead.topic) parts.push(fill(d.topic, topics[/** @type {keyof typeof topics} */ (lead.topic)] ?? lead.topic));
+  if (lead.role) parts.push(fill(d.role, lead.role));
+  if (lead.position) parts.push(fill(d.position, findRole(lead.position)?.title ?? lead.position));
+  if (lead.teamSize) parts.push(fill(d.teamSize, lead.teamSize));
+  if (lead.updates === 'yes') parts.push(d.updates);
   return parts;
 }
 
@@ -45,9 +55,9 @@ export default function render(ctx) {
 
   const table = html`<div class="table-scroll">
   <table class="data-table">
-    <caption class="visually-hidden">Leads, newest first</caption>
+    <caption class="visually-hidden">${t.caption}</caption>
     <thead>
-      <tr><th scope="col">Received</th><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Company</th><th scope="col">Details</th><th scope="col">Message</th></tr>
+      <tr>${t.columns.map((/** @type {string} */ c) => html`<th scope="col">${c}</th>`)}</tr>
     </thead>
     <tbody>
       ${leads.map(
@@ -67,20 +77,20 @@ export default function render(ctx) {
 
   const body = html`<div class="admin wrap">
   <header class="admin-head">
-    <a class="brand" href="/">${brandMark()}<span>SideFX</span></a>
-    <h1>Leads</h1>
-    <a class="btn ghost" href="${`/admin/leads.csv?type=${encodeURIComponent(type)}`}">Download CSV</a>
+    <a class="brand" href="/">${brandMark()}<span>${site.name}</span></a>
+    <h1>${copy.page.title}</h1>
+    <a class="btn ghost" href="${`/admin/leads.csv?type=${encodeURIComponent(type)}`}">${t.downloadCsv}</a>
   </header>
-  <nav class="admin-filters" aria-label="Filter leads">
+  <nav class="admin-filters" aria-label="${t.filtersLabel}">
     ${FILTERS.map(
       (f) => html`<a href="${`/admin?type=${f.value}`}"${f.value === type ? raw(' aria-current="page"') : ''}>${f.label} <span class="count">${counts[f.value] ?? 0}</span></a>`
     )}
   </nav>
   ${error ? html`<p class="admin-error" role="alert">${error}</p>` : ''}
-  ${leads.length === 0 && !error ? html`<p class="admin-empty">No leads yet. Submissions from /get-started and /contact appear here.</p>` : ''}
+  ${leads.length === 0 && !error ? html`<p class="admin-empty">${t.empty}</p>` : ''}
   ${leads.length > 0 ? table : ''}
-  ${limit && leads.length >= limit ? html`<p class="admin-note">Showing the ${limit} most recent. Download the CSV for the full export.</p>` : ''}
+  ${limit && leads.length >= limit ? html`<p class="admin-note">${fill(t.limitNote, limit)}</p>` : ''}
 </div>`;
 
-  return layout(ctx, { body, bare: true, noindex: true, title: 'Leads' });
+  return layout(ctx, { body, bare: true, noindex: true, title: copy.page.title });
 }

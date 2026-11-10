@@ -6,6 +6,8 @@
  *                                          so cross-references are plain $refs instead of hand-written checks
  *   src/generated/validators/<name>.js     dependency-free ESM validators compiled from schemas
  *                                          (manifest "validators") for runtime use
+ *   design tokens (manifest "tokens")      the :root region of a stylesheet (between the
+ *                                          @generated tokens:start/end markers) and src/generated/tokens.js
  *
  * Usage:
  *   node scripts/contracts/generate.mjs           write generated files
@@ -112,8 +114,94 @@ export async function buildGenerated() {
     files.set(path.join(GENERATED_SCHEMA_DIR, `${d.name}.json`), `${JSON.stringify(schema, null, 2)}\n`);
   }
 
+  // Design tokens: one data file -> the :root region of a hand-authored stylesheet + JS constants.
+  for (const t of manifest.tokens ?? []) {
+    const { cssPath, css, jsPath, js } = buildTokens(t);
+    files.set(cssPath, css);
+    files.set(jsPath, js);
+  }
+
+  // Fieldset schemas: an object keyed by each file's base name whose value must have EXACTLY the
+  // property names found at `pointer` in that file. Lets copy/presentation files be checked against the
+  // contracts they describe (e.g. form copy must cover exactly each lead form's fields), plus
+  // `$defs.everyKey` for objects that only need one entry per file.
+  for (const fs_ of manifest.fieldsets ?? []) {
+    const dir = path.join(ROOT, fs_.from.dir);
+    /** @type {Record<string, unknown>} */
+    const properties = {};
+    const ids = [];
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(fs_.from.suffix)).sort()) {
+      const id = f.slice(0, f.length - fs_.from.suffix.length);
+      const doc = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      const target = fs_.pointer.split('/').slice(1).reduce((node, key) => node?.[key.replace(/~1/g, '/').replace(/~0/g, '~')], doc);
+      if (!target || typeof target !== 'object') throw new Error(`fieldset ${fs_.name}: ${f} has nothing at ${fs_.pointer}`);
+      const names = Object.keys(target);
+      ids.push(id);
+      properties[id] = { type: 'object', required: names, propertyNames: { enum: names } };
+    }
+    if (!ids.length) throw new Error(`fieldset ${fs_.name}: no files in ${fs_.from.dir}`);
+    const schema = {
+      $schema: DRAFT,
+      $id: `${ID_BASE}generated/${fs_.name}.json`,
+      $comment: GENERATED_BANNER,
+      ...(fs_.description ? { description: fs_.description } : {}),
+      type: 'object',
+      required: ids,
+      additionalProperties: false,
+      properties,
+      $defs: { everyKey: { type: 'object', required: ids } },
+    };
+    files.set(path.join(GENERATED_SCHEMA_DIR, `${fs_.name}.json`), `${JSON.stringify(schema, null, 2)}\n`);
+  }
+
   // Write generated schemas to disk before compiling validators (the Ajv instance loads schemas from disk).
   return { manifest, files };
+}
+
+export const TOKENS_START = '/* @generated tokens:start */';
+export const TOKENS_END = '/* @generated tokens:end */';
+
+/** @param {string} name kebab-case token name -> camelCase JS key */
+const camel = (name) => name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+
+/**
+ * The token data's shape is enforced by its contract (contracts/design/tokens.schema.json, a manifest
+ * source); this only re-checks what generation itself depends on.
+ * @param {import('./lib.mjs').TokensEntry} t
+ */
+function buildTokens(t) {
+  /** @type {{colorScheme: string, tokens: {name: string, value: string, rgb?: true}[]}} */
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, t.source), 'utf8'));
+  const names = new Set(data.tokens.map((tok) => tok.name));
+  const lines = [`  color-scheme:${data.colorScheme};`];
+  for (const tok of data.tokens) {
+    if (/[;{}<>\n]/.test(tok.value)) throw new Error(`tokens ${t.source}: "${tok.name}" value would break out of its declaration`);
+    lines.push(`  --${tok.name}:${tok.value};`);
+    if (tok.rgb) {
+      const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(tok.value);
+      if (!m) throw new Error(`tokens ${t.source}: "${tok.name}" has rgb:true but is not a 6-digit lowercase hex color`);
+      const rgbName = `${tok.name}-rgb`;
+      if (names.has(rgbName)) throw new Error(`tokens ${t.source}: "${rgbName}" is derived from "${tok.name}" and cannot also be declared`);
+      lines.push(`  --${rgbName}:${[m[1], m[2], m[3]].map((h) => parseInt(h, 16)).join(',')};`);
+    }
+  }
+  const region = `${TOKENS_START}\n/* ${GENERATED_BANNER} Source: ${t.source} */\n:root{\n${lines.join('\n')}\n}\n${TOKENS_END}`;
+
+  const cssPath = path.join(ROOT, t.css);
+  const current = normalize(fs.readFileSync(cssPath, 'utf8'));
+  const start = current.indexOf(TOKENS_START);
+  const end = current.indexOf(TOKENS_END);
+  if (start < 0 || end < start || current.indexOf(TOKENS_START, start + 1) >= 0 || current.indexOf(TOKENS_END, end + 1) >= 0) {
+    throw new Error(`tokens: ${t.css} must contain exactly one "${TOKENS_START}" ... "${TOKENS_END}" region`);
+  }
+  const css = current.slice(0, start) + region + current.slice(end + TOKENS_END.length);
+
+  const entries = data.tokens.map((tok) => `  ${camel(tok.name)}: ${JSON.stringify(tok.value)},`);
+  const js =
+    `// ${GENERATED_BANNER}\n// Source: ${t.source}\n\n` +
+    `/** Design token values (the custom properties in ${t.css}), for JavaScript that needs them, e.g. inline SVG colors. */\n` +
+    `export const tokens = Object.freeze({\n${entries.join('\n')}\n});\n`;
+  return { cssPath, css, jsPath: path.join(ROOT, t.js), js };
 }
 
 /** @param {import('./lib.mjs').Manifest} manifest */

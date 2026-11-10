@@ -300,52 +300,79 @@ These are the only hand-authored checks that remain. Each guards a Ring 0 **beha
 
 ---
 
-## 8. Proposed layout
+## 8. Layout (as built)
+
+Runtime data lives under `src/`, because the production image copies only `package.json`, `server.js`, `src/` and `public/`. Content JSON is therefore in `src/content/`, not a top-level `content/` folder.
 
 ```
-contracts/                   Ring 1: JSON Schemas only (versioned $id, CODEOWNERS)
-  manifest.json              data file / payload  ->  schema  (drives the generic suite)
-  route.schema.json  lead.schema.json  lead-form/{getStarted,contact}.schema.json
-  page-context.schema.json  form-state.schema.json  health.schema.json  health-ready.schema.json
-  env.schema.json  tokens.schema.json  content/*.schema.json
-  generated/                 enums emitted from sources of truth (route paths, form ids, icons, role slugs)
-routes.json                  route registry (validated by route.schema.json)
-design/tokens.json           design tokens -> generates public/css/tokens.css and JS color constants
-content/                     Ring 2: data only, each file declares "$schema" (editor validation)
-  seo.json  nav.json  footer.json  messages.json  form-copy.json  stages.json
-  changelog.json  careers.json  integrations.json  demo.json  testimonials.json  outbound-links.json
+contracts/                        Ring 1: JSON Schemas only (versioned $id)
+  manifest.json                   what is validated against what, and what is generated from what
+  lead-form/*.schema.json         one per form (fields, limits, options); the set of files IS the set of forms
+  lead.schema.json  route.schema.json  page-context.schema.json  form-state.schema.json
+  health.schema.json  health-ready.schema.json  env*.schema.json  lead-form-definition.schema.json
+  content/*.schema.json           whole-file contracts for every content JSON file
+  content/blocks/*.schema.json    one per page block type (hero, section, steps, ctaBand, quote, ...)
+  content/features/*.schema.json  props contract per named feature
+  design/tokens.schema.json
+  generated/                      GENERATED: enums (route paths, form ids, role slugs, icons, block types,
+                                  feature names, footer features, outbound links, env names), dispatches
+                                  (lead type -> fields, block type -> block, feature -> props), fieldsets
+                                  (form copy must cover exactly each form's fields)
+design/tokens.json                design tokens: generates the :root region of public/css/site.css and src/generated/tokens.js
 src/
-  core/                      Ring 0: review-gated; imports nothing from content/ or views/pages
-    html.js                  escaping (+ svg tag)
-    http/                    http, static, security, client-ip
-    forms/pipeline.js        anti-abuse order; validation = generated validator per form
-    health.js                /healthz, /healthz/ready (+ store kind)
-    config.js                env validated by the generated env validator at startup
-  generated/                 GENERATED, never hand-edited (CI regenerates and diffs)
-    validators/*.js          Ajv standalone ESM, dependency-free
-    types.d.ts               JSDoc/TS types generated from the schemas
-  store/                     implements the LeadStore contract; LEAD_TYPES derived from form schemas
-  admin/                     auth, list, CSV (columns derived from lead-form schemas)
-  app.js                     thin router: wires core + contracts + views
+  app.js                          composition root: the only server module that imports content; injects it
+  server/                         Ring 0 server modules (router, render, forms pipeline, admin, health, feeds,
+                                  respond, views, url, text); may not import content/ or views/ (tested)
+  lib/                            Ring 0 primitives: html escaping, http, static, security, validation engine, tokens ...
+  store/                          LeadStore implementations (memory, file, Azure Table); LEAD_TYPES derived from contracts
+  config.js                       env validated at startup by the generated env validator
+  generated/                      GENERATED: lead-forms.js (schemas + validators), validators/env.js, tokens.js
+  content/                        Ring 2 DATA (each file starts with "$schema" for editor validation)
+    site.json routes.json navigation.json footer.json outbound-links.json form-copy.json messages.json
+    changelog.json careers.json integrations.json demo.json stages.json
+    pages/<key>.json              each page = ordered list of typed blocks; no raw HTML (structured rich text)
+    *.js                          thin loaders/derivations with stable exports (pages, forms, findRole, ...)
+    load.js                       loadContent(): read + parse only (validation happens in CI)
   views/
-    layout.js                shell with slots (footer extras injected)
-    primitives.js  icons.js  forms.js   (fields rendered from schema + form-copy.json)
-    features/                toptal-badge, stage-nav, product mocks
-    pages/                   one module per page; copy read from content/; pages never import pages
-public/css/
-  tokens.css (generated)  base.css  pages/*.css  features/*.css
-scripts/contracts/
-  generate.mjs               generated enums, validators, types, tokens.css
+    layout.js                     document shell; footer features rendered from content via a name -> renderer map
+    primitives.js  icons.js       stable building blocks; icon() throws on unknown names
+    components.js                 barrel re-exporting primitives, icons and shared features
+    blocks/                       block renderer, safe rich-text renderer, renderContentPage()
+    features/                     named bespoke visuals (mocks, charts, forms, stage nav, Toptal badge); registry.js
+    forms.js                      form fields rendered from the lead-form contracts + form copy
+    pages/<key>.js                ~400-byte modules: load pages/<key>.json and render it (admin.js stays code)
+public/css/                       site.css (tokens region generated), product.css, company.css
+scripts/contracts/                lib.mjs (contract engine), generate.mjs (all generated outputs, --check), sources/
 test/
-  contracts/                 ONE generic suite: manifest-driven schema validation + observed payloads
-  invariants/                Ring 0 behavior only (section 7.4)
+  contracts/                      generic manifest-driven suite + observed payloads (crawl)
+  invariants/                     Ring 0 behavior only (deps, CSP, styles, pages, views, assets, server, forms, ...)
 ```
 
----
+**Change paths, as built:**
+- **Copy, sections, nav, changelog, roles, testimonials, SEO, form labels:** edit `src/content/**/*.json`.
+- **A new page:** an entry in `routes.json`, a `pages/<key>.json` file, and a 3-line page module.
+- **A new block type:** a schema file in `contracts/content/blocks/` plus a renderer entry. It is registered automatically through the generated dispatch.
+- **A new form:** a schema file in `contracts/lead-form/` plus its copy in `form-copy.json`. Storage, admin, CSV, the lead contract and the form-copy contract all derive from it.
+- **A brand color:** `design/tokens.json`, then run the generator.
 
 ## 9. Roadmap
 
-**Status (2026-11-10):** Phase 0 and Phase 1 are implemented. All defects D1–D5 are fixed.
+**Status (2026-11-10):** Phases 0, 1 and 2 are implemented. All defects D1–D5 are fixed. Phase 2 was a pure refactor: all 44 rendered page states are identical to the pre-refactor baseline, and no behavior test changed except for import paths.
+
+**Phase 2 delivered:**
+- **Content:** all copy and structured content is schema-validated JSON in `src/content/`, including every marketing page as a block list.
+- **Server:** `app.js` is decomposed into `src/server/*`, behind an import rule.
+- **Design system:** components split into primitives, icons and features, and the footer features are content-driven.
+- **Design tokens:** data that generates the CSS variables and JS colors.
+- **Derived rules:** the form copy ↔ form contract coverage and the footer feature names now come from generated schemas.
+
+**Known limits:**
+- **Editor cross-references:** VS Code may not resolve cross-references to generated schemas, because they use `https://www.sidefx.io/...` IDs. CI resolves them.
+- **Hard-coded colors that remain:**
+  - static assets: `favicon.svg`, `site.webmanifest`, and the image-generation script
+  - two gradient stops in the home orbit SVG
+  - the Toptal badge's own brand colors, kept as Toptal's
+- **Schema versions:** contracts changed in the same commit as their data have kept their versions. Version discipline starts with the Phase 3 breaking-change gate.
 
 - **What's enforced by schemas today:**
   - Contracts: lead forms (plus a meta-contract over the form schemas themselves), stored leads, routes, settings and their drift across `.env.example`, Dockerfile, deploy script and Bicep, health and readiness, page data and form state (observed across a full crawl).
@@ -355,7 +382,7 @@ test/
   - Rules: the lead type → form-fields mapping.
   - Code: dependency-free runtime validators.
 - **What remains hand-written:** behavior checks in `test/invariants/` (import direction, the security policy on every rendered state, stylesheet coverage, page structure, assets, the security pipeline, the store, admin, health).
-- **Not yet done:** the Phase 2 structural moves (content to JSON files, the `app.js` split, design tokens as data) and the Phase 3 governance (CODEOWNERS, a gate that blocks breaking schema changes).
+- **Not yet done:** Phase 3 governance (CODEOWNERS, branch protection, and a gate that blocks breaking schema changes unless the version is bumped).
 
 **Phase 0: fix the defects** (small; do now)
 1. CI: pass `--build-arg BUILD_ID=<tag>` and poll `/healthz` until `build` matches (D1).

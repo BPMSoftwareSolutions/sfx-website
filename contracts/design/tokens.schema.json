@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/design/tokens/v1.json",
+  "title": "Design tokens",
+  "description": "Single source for the :root custom properties in public/css/site.css (generated region) and the constants in src/generated/tokens.js. Order is preserved in the generated CSS.",
+  "$comment": "Tokens flagged rgb:true also emit --<name>-rgb (comma-separated channels derived from the hex value) so stylesheets can write rgba(var(--<name>-rgb), alpha) instead of repeating raw channel literals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "colorScheme", "tokens"],
+  "properties": {
+    "$schema": { "const": "../contracts/design/tokens.schema.json", "description": "Editor validation pointer; pinned so moving the file can't silently disable it." },
+    "colorScheme": { "enum": ["dark", "light", "light dark"] },
+    "tokens": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "name",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "value"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "not": { "pattern": "-rgb$" },
+            "description": "Custom property name without the leading --. Names ending in -rgb are reserved for derived channel tokens."
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^;{}<>\\n]+$",
+            "description": "Literal CSS value. Never contains ; { } < > or newlines, so it cannot break out of its declaration."
+          },
+          "rgb": { "const": true, "description": "Also emit --<name>-rgb from this 6-digit lowercase hex value." },
+          "description": { "type": "string", "maxLength": 200 }
+        },
+        "if": { "type": "object", "required": ["rgb"] },
+        "then": { "type": "object", "properties": { "value": { "type": "string", "pattern": "^#[0-9a-f]{6}$" } } }
+      }
+    }
+  }
+}

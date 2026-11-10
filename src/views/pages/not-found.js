@@ -1,29 +1,11 @@
 // @ts-check
-import { html } from '../../lib/html.js';
-import { layout } from '../layout.js';
-import { errorHero } from '../components.js';
+// Copy: src/content/pages/not-found.json (contract: contracts/content/pages/page.schema.json).
+import { loadContent } from '../../content/load.js';
+import { renderContentPage } from '../blocks/page.js';
+
+const content = loadContent('pages/not-found.json');
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
-  const status = ctx.status ?? 404;
-  const body = errorHero({
-    code: `${status} · not found`,
-    title: 'This page drifted out of orbit',
-    sub: 'The page you were looking for doesn’t exist or has moved. Let’s get you back to the system.',
-    actions: [
-      { href: '/', label: 'Back to home', variant: 'primary' },
-      { href: '/product', label: 'Explore the product', variant: 'ghost' },
-    ],
-    links: [
-      { href: '/method', label: 'Method' },
-      { href: '/changelog', label: 'Changelog' },
-      { href: '/contact', label: 'Contact us' },
-    ],
-  });
-  return layout(ctx, {
-    title: 'Page not found',
-    description: 'The page you were looking for does not exist.',
-    noindex: true,
-    body: html`${body}`,
-  });
+  return renderContentPage(ctx, content);
 }

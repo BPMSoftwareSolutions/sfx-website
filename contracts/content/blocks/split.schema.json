@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/split/v1.json",
+  "title": "Split block",
+  "description": "Two columns: copy (kicker, title, text, bullets) and a feature visual.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "title", "visual"],
+  "properties": {
+    "type": { "const": "split" },
+    "kicker": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "title": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" },
+    "text": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" },
+    "bullets": { "type": "array", "minItems": 1, "items": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" } },
+    "visual": { "$ref": "https://www.sidefx.io/contracts/content/pages/page/v1.json#/$defs/feature" },
+    "reverse": { "type": "boolean" }
+  }
+}

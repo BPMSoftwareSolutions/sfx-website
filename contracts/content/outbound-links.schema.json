@@ -1,9 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/outbound-links/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/outbound-links/v2.json",
   "title": "Outbound link allowlist",
-  "description": "The only external URLs the site may link to (`outboundLinks` in src/content/site.js). Navigation links only; the CSP still forbids loading any resource from another origin.",
-  "type": "array",
-  "uniqueItems": true,
-  "items": { "type": "string", "maxLength": 500, "pattern": "^https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^\\s\"'<>]*)?$" }
+  "description": "src/content/outbound-links.json: the only external URLs the site may link to, as a literal list. Navigation links only; the CSP still forbids loading any resource from another origin. The generated outbound-links enum is derived from this list, and the footer contract requires every footer-feature URL to be in it.",
+  "$comment": "v2 validates the whole content file (including its $schema pointer). v1 validated the bare list, which was computed from the Toptal profile.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "links"],
+  "properties": {
+    "$schema": { "const": "../../contracts/content/outbound-links.schema.json" },
+    "links": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "maxLength": 500, "pattern": "^https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^\\s\"'<>]*)?$" }
+    }
+  }
 }

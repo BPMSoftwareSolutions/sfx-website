@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/changelog-list/v1.json",
+  "title": "Changelog list feature",
+  "description": "Release list on /changelog (src/views/features/changelog-list.js). Entries come from src/content/changelog.json; this holds its labels and month names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "label",
+    "feedLabel",
+    "tagsLabel",
+    "months"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "changelog-list"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "feedLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "tagsLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30
+    },
+    "months": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20
+      }
+    }
+  }
+}

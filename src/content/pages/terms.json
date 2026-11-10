@@ -1,0 +1,112 @@
+{
+  "$schema": "../../../contracts/content/pages/page.schema.json",
+  "styles": ["/css/company.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Legal",
+      "title": "Terms of use",
+      "sub": [
+        "The terms that govern your use of the ",
+        { "var": "siteName" },
+        " website. Effective ",
+        { "text": "November 10, 2026", "time": "2026-11-10" },
+        "."
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "legal-document",
+      "label": "Terms of use",
+      "toc": { "label": "On this page", "title": "On this page" },
+      "sections": [
+        {
+          "id": "acceptance",
+          "title": "Acceptance of these terms",
+          "content": [
+            { "p": ["This website is operated by ", { "var": "legalName" }, " (“", { "var": "legalName" }, "”, “we”, “us”). By accessing or using the website you agree to these terms. If you do not agree, please do not use the website. Use of the ", { "var": "siteName" }, " product is governed by separate agreements that you enter into with us."] }
+          ]
+        },
+        {
+          "id": "use",
+          "title": "Using the website",
+          "content": [
+            { "p": "You may use the website for lawful purposes only. You agree not to:" },
+            {
+              "ul": [
+                "use the website in any way that breaks applicable laws or regulations;",
+                "attempt to gain unauthorised access to the website, its infrastructure or any related systems;",
+                "interfere with or disrupt the website, including by introducing malicious code or placing an unreasonable load on it;",
+                "submit forms automatically, in bulk, or with false or misleading information; or",
+                "copy, scrape or reproduce the website’s content for commercial purposes without our written permission."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "submissions",
+          "title": "Information you submit",
+          "content": [
+            { "p": ["When you submit a form, you confirm that the information is accurate and that you are entitled to share it. You give us permission to use it to respond to you and as described in our ", { "text": "Privacy policy", "href": "/privacy" }, ". If you share ideas or feedback with us, you agree that we may use them without any obligation to you."] }
+          ]
+        },
+        {
+          "id": "ip",
+          "title": "Intellectual property",
+          "content": [
+            { "p": ["The website and its content — including text, graphics, logos, illustrations and code — are owned by ", { "var": "legalName" }, " or its licensors and are protected by intellectual property laws. You may view and share links to the website for personal or internal business purposes. No other rights are granted, and the ", { "var": "siteName" }, " name and logo may not be used without our prior written permission."] }
+          ]
+        },
+        {
+          "id": "product-info",
+          "title": "Product information",
+          "content": [
+            { "p": ["Descriptions of the ", { "var": "siteName" }, " product on this website are provided for general information. Features, availability and roadmap items may change without notice, and early access is offered at our discretion. Nothing on the website is an offer or commitment to provide any product, feature or service; any such commitment is made only in a signed agreement."] }
+          ]
+        },
+        {
+          "id": "third-party",
+          "title": "Third-party links",
+          "content": [
+            { "p": "The website may reference or link to third-party websites and services. We do not control them and are not responsible for their content, policies or practices." }
+          ]
+        },
+        {
+          "id": "disclaimer",
+          "title": "Disclaimer",
+          "content": [
+            { "p": ["The website is provided “as is” and “as available”. To the fullest extent permitted by law, ", { "var": "legalName" }, " disclaims all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, non-infringement and that the website will be uninterrupted, secure or error-free."] }
+          ]
+        },
+        {
+          "id": "liability",
+          "title": "Limitation of liability",
+          "content": [
+            { "p": ["To the fullest extent permitted by law, ", { "var": "legalName" }, " will not be liable for any indirect, incidental, special, consequential or punitive damages, or for any loss of profits, data or goodwill, arising from or relating to your use of the website. Nothing in these terms limits liability that cannot be limited under applicable law."] }
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes",
+          "content": [
+            { "p": "We may update these terms from time to time. The effective date at the top of this page shows when they were last changed. Continuing to use the website after an update means you accept the revised terms." }
+          ]
+        },
+        {
+          "id": "law",
+          "title": "Governing law",
+          "content": [
+            { "p": ["These terms are governed by the laws of the jurisdiction in which ", { "var": "legalName" }, " is organized, without regard to its conflict-of-law rules. Disputes relating to these terms or the website will be resolved in the courts of that jurisdiction, unless applicable law requires otherwise."] }
+          ]
+        },
+        {
+          "id": "contact",
+          "title": "Contact",
+          "content": [
+            { "p": ["Questions about these terms? ", { "text": "Contact us", "href": "/contact?topic=other" }, "."] }
+          ]
+        }
+      ]
+    }
+  ]
+}

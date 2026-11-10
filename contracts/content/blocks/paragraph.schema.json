@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/paragraph/v1.json",
+  "title": "Paragraph block",
+  "description": "A revealed paragraph of rich text with a style class.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "className", "text"],
+  "properties": {
+    "type": { "const": "paragraph" },
+    "className": { "enum": ["p-inline-links", "c-mission-text"] },
+    "text": { "$ref": "https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich" }
+  }
+}

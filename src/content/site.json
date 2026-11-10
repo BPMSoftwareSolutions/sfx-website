@@ -1,0 +1,8 @@
+{
+  "$schema": "../../contracts/content/site.schema.json",
+  "name": "SideFX",
+  "tagline": "The product development system for teams and agents",
+  "description": "SideFX gives humans and agents one shared system for planning and building products — from intent to shipped outcome.",
+  "legalName": "SideFX",
+  "ogImage": "/img/og.png"
+}

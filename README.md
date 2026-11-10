@@ -42,16 +42,20 @@ All configuration is via environment variables. See [.env.example](.env.example)
 
 ```
 server.js                 entry point (App Service runs `node server.js`)
-src/app.js                request handling: routing, static files, forms, admin, health, feeds
-src/config.js             environment configuration
-src/lib/                  html templating, security headers, tokens, rate limiting, logging …
+src/app.js                composition root: wires config, store, content and views into src/server/*
+src/server/               router, rendering, form pipeline, admin, health, feeds (never import content/views)
+src/config.js             environment configuration, validated at startup against contracts/env.schema.json
+src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens …
 src/store/                lead storage: memory (tests), file (dev), Azure Table Storage (prod)
-src/content/              site registry + navigation, form definitions, changelog, careers, integrations
-src/views/layout.js       document shell (head, nav, footer)
-src/views/components.js   shared UI components
-src/views/pages/<key>.js  one module per page (default export render(ctx))
+src/content/*.json        content as data: site, routes, navigation, footer, forms copy, messages, changelog …
+src/content/pages/*.json  every page's copy as an ordered list of typed blocks
+src/views/                layout, primitives, icons, blocks (renderer), features (bespoke visuals), pages
+src/generated/            GENERATED from contracts: validators, lead-form bundle, design tokens
+contracts/                JSON Schema contracts + manifest (what validates what, what is generated)
+design/tokens.json        design tokens (generate the CSS variables and JS colors)
 public/                   CSS, JS, icons, social image
-test/                     node:test suites
+test/contracts/           generic, manifest-driven contract suite
+test/invariants/          behavior tests (security, routing, forms, styles, structure …)
 Dockerfile                production container (node:24-alpine + app files)
 infra/                    Bicep for a fresh environment (App Service, Storage, App Insights, Log Analytics)
 scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.io app
@@ -59,17 +63,21 @@ scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/deploy.md            deployment guide
 ```
 
-### Adding or editing a page
-
-1. Register it in `src/content/site.js` (`path`, `key`, `title`, `description`). Routing and the sitemap pick it up automatically.
-2. Create `src/views/pages/<key>.js` exporting `render(ctx)` that returns `layout(ctx, { body })`.
-3. Build the body from `src/views/components.js`. Interpolations in `html\`\`` are escaped automatically. Use `raw()` only for trusted markup.
-
-No inline `style=` attributes or inline `<script>`: the Content-Security-Policy blocks them. Put styles in `public/css/` and behavior in `public/js/site.js`.
-
 ### Editing content
 
-Changelog entries, open roles and integrations are plain data in `src/content/`. Edit and redeploy.
+All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` pointer, so VS Code validates and autocompletes as you type, and `npm test` validates every file against its contract in `contracts/`.
+
+- **Page copy:** edit `src/content/pages/<key>.json`. A page is an ordered list of typed blocks (`hero`, `section`, `featureGrid`, `steps`, `split`, `quote`, `ctaBand`, …). Reorder, add or remove blocks freely. Rich text is structured, with no raw HTML, and internal links must point to registered routes.
+- **Navigation, footer, SEO titles and descriptions:** `navigation.json`, `footer.json`, `routes.json`.
+- **Changelog, roles, integrations, form labels and messages:** `changelog.json`, `careers.json`, `integrations.json`, `form-copy.json`, `messages.json`.
+
+### Adding a page
+
+1. Add it to `src/content/routes.json`. Routing, the sitemap and the link contracts pick it up.
+2. Create `src/content/pages/<key>.json` (blocks) and a 3-line `src/views/pages/<key>.js` that renders it. Copy any existing page module.
+3. If you need a new block type or a bespoke visual, add a block schema in `contracts/content/blocks/` (or a feature in `src/views/features/` with its props schema in `contracts/content/features/`), then run `node scripts/contracts/generate.mjs`.
+
+No inline `style=` attributes or inline `<script>`: the Content-Security-Policy blocks them. Put styles in `public/css/` and behavior in `public/js/site.js`. Brand colors are design tokens (`design/tokens.json`).
 
 ## Deploy to Azure
 

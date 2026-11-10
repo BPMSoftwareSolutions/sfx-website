@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/quote/v1.json",
+  "title": "Quote block",
+  "description": "A pull quote with attribution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "text", "who"],
+  "properties": {
+    "type": { "const": "quote" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "who": { "type": "string", "minLength": 1, "maxLength": 60 }
+  }
+}

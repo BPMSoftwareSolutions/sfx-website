@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/messages/v1.json",
+  "title": "Server and admin messages",
+  "description": "Every user-facing string the server produces (form notices, protocol pages, admin) plus the admin view's copy. Loaded by src/app.js and injected into src/server/*; the admin view reads its section directly. Placeholders in braces are filled at runtime and must be present where the code supplies them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "notices", "protocol", "admin"],
+  "properties": {
+    "$schema": { "const": "../../contracts/content/messages.schema.json" },
+    "notices": {
+      "description": "Form-level messages rendered as ctx.form.notice (contracts/form-state.schema.json).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rateLimited", "tooFast", "expired", "storeFailed"],
+      "properties": {
+        "rateLimited": { "$ref": "#/$defs/notice" },
+        "tooFast": { "$ref": "#/$defs/notice" },
+        "expired": { "$ref": "#/$defs/notice" },
+        "storeFailed": { "$ref": "#/$defs/notice" }
+      }
+    },
+    "protocol": {
+      "description": "Plain self-contained pages for protocol responses and view fallbacks.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["backTo", "badRequest", "methodNotAllowed", "requestTooLarge", "requestError", "forbidden", "unsupportedEncoding", "notFoundFallback", "errorFallback"],
+      "properties": {
+        "backTo": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "\\{site\\}" },
+        "badRequest": { "$ref": "#/$defs/titled" },
+        "methodNotAllowed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "text"],
+          "properties": {
+            "title": { "$ref": "#/$defs/title" },
+            "text": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\{methods\\}" }
+          }
+        },
+        "requestTooLarge": { "$ref": "#/$defs/titleOnly" },
+        "requestError": { "$ref": "#/$defs/titleOnly" },
+        "forbidden": { "$ref": "#/$defs/titled" },
+        "unsupportedEncoding": { "$ref": "#/$defs/titled" },
+        "notFoundFallback": { "$ref": "#/$defs/textOnly" },
+        "errorFallback": { "$ref": "#/$defs/textOnly" }
+      }
+    },
+    "admin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["realm", "csvFilename", "storageError", "page", "csvColumns", "tooManyAttempts", "signIn", "view"],
+      "properties": {
+        "realm": {
+          "description": "HTTP Basic realm. Goes into a quoted header value, so quotes, backslashes and control characters are forbidden.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[A-Za-z0-9 ._-]+$"
+        },
+        "csvFilename": {
+          "description": "Content-Disposition filename. Restricted to header-safe characters; must contain {type} and {date}.",
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$"
+        },
+        "storageError": { "$ref": "#/$defs/text" },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "description"],
+          "properties": { "title": { "$ref": "#/$defs/title" }, "description": { "$ref": "#/$defs/text" } }
+        },
+        "csvColumns": {
+          "description": "Headers of the system columns around the lead-form columns (lead-form column headers come from src/content/forms.js).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["createdAt", "type", "source", "id"],
+          "properties": {
+            "createdAt": { "$ref": "#/$defs/label" },
+            "type": { "$ref": "#/$defs/label" },
+            "source": { "$ref": "#/$defs/label" },
+            "id": { "$ref": "#/$defs/label" }
+          }
+        },
+        "tooManyAttempts": { "$ref": "#/$defs/titled" },
+        "signIn": { "$ref": "#/$defs/titled" },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["downloadCsv", "filtersLabel", "allFilter", "caption", "columns", "empty", "limitNote", "details"],
+          "properties": {
+            "downloadCsv": { "$ref": "#/$defs/label" },
+            "filtersLabel": { "$ref": "#/$defs/label" },
+            "allFilter": { "$ref": "#/$defs/label" },
+            "caption": { "$ref": "#/$defs/label" },
+            "columns": {
+              "description": "Table headers: received, type, name, email, company, details, message (in that order).",
+              "type": "array",
+              "minItems": 7,
+              "maxItems": 7,
+              "items": { "$ref": "#/$defs/label" }
+            },
+            "empty": { "$ref": "#/$defs/text" },
+            "limitNote": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\{limit\\}" },
+            "details": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["topic", "role", "position", "teamSize", "updates"],
+              "properties": {
+                "topic": { "$ref": "#/$defs/valueTemplate" },
+                "role": { "$ref": "#/$defs/valueTemplate" },
+                "position": { "$ref": "#/$defs/valueTemplate" },
+                "teamSize": { "$ref": "#/$defs/valueTemplate" },
+                "updates": { "$ref": "#/$defs/label" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "valueTemplate": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "\\{value\\}" },
+    "notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "text"],
+      "properties": {
+        "kind": { "enum": ["error", "info"] },
+        "text": { "$ref": "#/$defs/text" }
+      }
+    },
+    "titled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "text"],
+      "properties": { "title": { "$ref": "#/$defs/title" }, "text": { "$ref": "#/$defs/text" } }
+    },
+    "titleOnly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": { "title": { "$ref": "#/$defs/title" } }
+    },
+    "textOnly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": { "text": { "$ref": "#/$defs/text" } }
+    }
+  }
+}

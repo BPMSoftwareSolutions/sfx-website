@@ -1,0 +1,104 @@
+{
+  "$schema": "../../contracts/content/navigation.schema.json",
+  "main": [
+    {
+      "label": "Product",
+      "href": "/product"
+    },
+    {
+      "label": "Agents",
+      "href": "/agents"
+    },
+    {
+      "label": "Method",
+      "href": "/method"
+    },
+    {
+      "label": "Customers",
+      "href": "/customers"
+    },
+    {
+      "label": "Changelog",
+      "href": "/changelog"
+    }
+  ],
+  "footer": [
+    {
+      "heading": "Product",
+      "links": [
+        {
+          "label": "Intake",
+          "href": "/intake"
+        },
+        {
+          "label": "Plan",
+          "href": "/plan"
+        },
+        {
+          "label": "Agents",
+          "href": "/agents"
+        },
+        {
+          "label": "Build",
+          "href": "/build"
+        }
+      ]
+    },
+    {
+      "heading": "Features",
+      "links": [
+        {
+          "label": "Asks",
+          "href": "/asks"
+        },
+        {
+          "label": "Insights",
+          "href": "/insights"
+        },
+        {
+          "label": "Integrations",
+          "href": "/integrations"
+        },
+        {
+          "label": "Changelog",
+          "href": "/changelog"
+        }
+      ]
+    },
+    {
+      "heading": "Company",
+      "links": [
+        {
+          "label": "About",
+          "href": "/about"
+        },
+        {
+          "label": "Customers",
+          "href": "/customers"
+        },
+        {
+          "label": "Careers",
+          "href": "/careers"
+        },
+        {
+          "label": "Method",
+          "href": "/method"
+        }
+      ]
+    }
+  ],
+  "legal": [
+    {
+      "label": "Privacy",
+      "href": "/privacy"
+    },
+    {
+      "label": "Terms",
+      "href": "/terms"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact"
+    }
+  ]
+}

@@ -105,6 +105,29 @@
         }
       }
     },
+    "fieldsets": {
+      "description": "Generated schemas keyed by each file's base name whose values must carry EXACTLY the property names found at `pointer` in that file (e.g. form copy must cover exactly each lead form's fields). `$defs.everyKey` requires one entry per file.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "from", "pointer"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Output: contracts/generated/<name>.json" },
+          "from": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dir", "suffix"],
+            "properties": {
+              "dir": { "type": "string", "pattern": "^contracts/[a-z0-9._/-]+$" },
+              "suffix": { "type": "string" }
+            }
+          },
+          "pointer": { "type": "string", "pattern": "^/", "description": "JSON pointer (RFC 6901) to the object whose keys are the field names" },
+          "description": { "type": "string" }
+        }
+      }
+    },
     "bundles": {
       "description": "Every schema in a directory compiled into ONE runtime module exporting `schemas` (name -> schema JSON) and `validators` (name -> validate function). Names are file base names, so the set itself is derived from the directory: adding a schema file adds an entry.",
       "type": "array",
@@ -123,6 +146,21 @@
             }
           },
           "out": { "type": "string", "pattern": "^src/generated/[a-z0-9-]+\\.js$" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "tokens": {
+      "description": "Design tokens as data: the source file generates the :root region (between /* @generated tokens:start */ and /* @generated tokens:end */) of a hand-authored stylesheet, and a JS constants module.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "css", "js"],
+        "properties": {
+          "source": { "type": "string", "pattern": "^design/[a-z0-9._-]+\\.json$" },
+          "css": { "type": "string", "pattern": "^public/css/[a-z0-9._-]+\\.css$" },
+          "js": { "type": "string", "pattern": "^src/generated/[a-z0-9-]+\\.js$" },
           "description": { "type": "string" }
         }
       }

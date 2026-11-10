@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../contracts/content/pages/page.schema.json",
+  "styles": ["/css/company.css"],
+  "blocks": [
+    {
+      "type": "hero",
+      "kicker": "Changelog",
+      "title": "What’s new in SideFX",
+      "sub": "New features, improvements and fixes — shipped with evidence, like everything else."
+    },
+    {
+      "type": "feature",
+      "name": "changelog-list",
+      "label": "Releases",
+      "feedLabel": "Subscribe via Atom feed",
+      "tagsLabel": "Tags",
+      "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    },
+    {
+      "type": "ctaBand",
+      "title": "See it in your own workflow.",
+      "sub": "Every release lands in the same system your teams and agents already share.",
+      "primary": { "href": "/get-started", "label": "Get started" },
+      "secondary": { "href": "/contact", "label": "Contact sales" }
+    }
+  ]
+}

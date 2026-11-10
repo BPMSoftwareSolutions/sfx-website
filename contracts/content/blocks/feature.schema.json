@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/feature/v1.json",
+  "title": "Feature block",
+  "description": "A bespoke visual from src/views/features/registry.js. The name must be a registered feature with a props contract in contracts/content/features/<name>.schema.json; its props sit beside type and name.",
+  "type": "object",
+  "required": ["type", "name"],
+  "properties": {
+    "type": { "const": "feature" },
+    "name": {
+      "allOf": [
+        { "$ref": "https://www.sidefx.io/contracts/generated/feature-names.json" },
+        { "$ref": "https://www.sidefx.io/contracts/generated/feature-schemas.json" }
+      ]
+    }
+  },
+  "$ref": "https://www.sidefx.io/contracts/generated/feature-props.json",
+  "unevaluatedProperties": false
+}
