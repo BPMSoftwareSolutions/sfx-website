@@ -1,14 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/blocks/quote/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/blocks/quote/v2.json",
   "title": "Quote block",
-  "description": "A pull quote with attribution.",
+  "description": "A pull quote with attribution, and the evidence that it may be published (validated, never rendered).",
+  "$comment": "Mission invariant M2: every public quote needs recorded permission or a public source, so `evidence` is required (contracts/content/evidence.schema.json $defs.quote). v1 accepted a quote with no evidence.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["type", "text", "who"],
+  "required": ["type", "text", "who", "evidence"],
   "properties": {
     "type": { "const": "quote" },
     "text": { "type": "string", "minLength": 1, "maxLength": 300 },
-    "who": { "type": "string", "minLength": 1, "maxLength": 60 }
+    "who": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "evidence": { "$ref": "https://www.sidefx.io/contracts/content/evidence/v1.json#/$defs/quote" }
   }
 }

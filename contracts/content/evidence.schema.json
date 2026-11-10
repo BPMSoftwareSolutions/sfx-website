@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/evidence/v1.json",
+  "title": "Evidence for public claims",
+  "description": "Evidence records that back public claims in page content: quotes (contracts/content/blocks/quote.schema.json) and headline numbers (contracts/content/features/stats.schema.json). Evidence is content metadata: it is validated, never rendered.",
+  "$comment": "Mission invariant M2: every public quote needs recorded permission or a public source, and every public number needs a dated source. A claim without evidence cannot be published, because the block contracts require one of these records. The evidence itself (a permission email, a spreadsheet) is kept OUTSIDE the repository and is named here only by an opaque, non-identifying `ref`, so the repository can be public without exposing personal data. Dates are a strict YYYY-MM-DD pattern rather than `format: date`, which would need Ajv runtime helpers in the dependency-free generated validators.",
+  "$defs": {
+    "ref": {
+      "description": "Opaque reference to evidence held outside the repository, e.g. ev-2026-001 (year, then a sequence number).",
+      "$comment": "Deliberately non-identifying: no names, emails, companies or file paths, only a year and a sequence number.",
+      "type": "string",
+      "pattern": "^ev-[0-9]{4}-[0-9]{3}$"
+    },
+    "date": {
+      "description": "A calendar date, YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+    },
+    "publicUrl": {
+      "description": "A public source. It must be on the outbound-link allowlist (src/content/outbound-links.json, via the generated outbound-links enum), so every cited source is reviewed like any other external link.",
+      "$ref": "https://www.sidefx.io/contracts/generated/outbound-links.json"
+    },
+    "quote": {
+      "description": "Why a quote may be published: the quoted person's written permission, or a public statement they made.",
+      "$comment": "kind written-permission: `ref` names the recorded permission, kept outside the repository; a `url` is not allowed. kind public-statement: `url` is the public source, which must be on the outbound-link allowlist. `verifiedOn` is the date someone last checked the permission or the source.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref", "verifiedOn"],
+      "properties": {
+        "kind": { "enum": ["written-permission", "public-statement"] },
+        "ref": { "$ref": "#/$defs/ref" },
+        "verifiedOn": { "$ref": "#/$defs/date" },
+        "url": { "$ref": "#/$defs/publicUrl" }
+      },
+      "if": { "properties": { "kind": { "const": "public-statement" } } },
+      "then": { "required": ["url"] },
+      "else": { "not": { "required": ["url"] } }
+    },
+    "stat": {
+      "description": "Where a published number comes from and the date it was true.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asOf", "source"],
+      "properties": {
+        "asOf": { "$ref": "#/$defs/date" },
+        "source": { "$ref": "#/$defs/statSource" }
+      }
+    },
+    "statSource": {
+      "description": "Exactly one source: an opaque `ref` to evidence kept outside the repository, or a public `url` on the outbound-link allowlist.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "$ref": "#/$defs/ref" },
+        "url": { "$ref": "#/$defs/publicUrl" }
+      },
+      "oneOf": [{ "required": ["ref"] }, { "required": ["url"] }]
+    }
+  }
+}
