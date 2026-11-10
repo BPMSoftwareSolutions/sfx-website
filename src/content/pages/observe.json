@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../contracts/editor/content/pages/method-page.schema.json",
+  "styles": ["/css/observe.css"],
+  "blocks": [
+    { "type": "feature", "name": "lens-header", "draftLabel": "Draft for review", "versionLabel": "Version {version} · {date}" },
+    {
+      "type": "section",
+      "id": "loop",
+      "head": { "kicker": "The loop", "title": "Close the loop", "sub": "Every time, in this order. What you learn after acting is the evidence for the next observation." },
+      "content": [{ "type": "feature", "name": "lens-loop" }]
+    },
+    {
+      "type": "section",
+      "id": "discipline",
+      "head": { "kicker": "The discipline", "title": "Observe before you characterize", "sub": "Five habits keep the lens honest." },
+      "content": [{ "type": "feature", "name": "lens-discipline", "notItTitle": "What the lens is not" }]
+    },
+    {
+      "type": "section",
+      "id": "facets",
+      "head": { "kicker": "What to look for", "title": "Six facets, and the gaps between them", "sub": "Look at the system through each facet in turn. Record what you can point to, and leave the conclusions for later." },
+      "content": [{ "type": "feature", "name": "lens-facets", "askLabel": "Questions to ask", "evidenceLabel": "Evidence to look for", "trapsLabel": "Characterization traps" }]
+    },
+    {
+      "type": "section",
+      "id": "record",
+      "head": { "kicker": "Record what you see", "title": "One record per system" },
+      "content": [
+        {
+          "type": "feature",
+          "name": "lens-record",
+          "text": "Use the worksheet in a working session, then write the record: observations with their evidence, characterizations that cite them, decisions that cite those. The record format is an open JSON Schema, so any validator can check that every conclusion points back to evidence.",
+          "worksheet": { "href": "/observe/worksheet", "label": "Open the worksheet" },
+          "schema": { "href": "/contracts/method/observation-record/v1.json", "label": "Record format (JSON Schema)" }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "glossary",
+      "head": { "kicker": "Glossary", "title": "The words the lens uses" },
+      "content": [{ "type": "feature", "name": "lens-glossary" }]
+    },
+    {
+      "type": "embodiment",
+      "label": "Embodiment",
+      "title": "How SideFX applies the lens",
+      "text": "SideFX, the product this site is about, is one embodiment of these principles: declared intent, contracts that make work checkable, and evidence that is observed, not assumed. You don’t need it to use the lens.",
+      "link": { "href": "/method", "label": "Read the SideFX Method" }
+    },
+    {
+      "type": "feature",
+      "name": "lens-footer",
+      "label": "License and versions",
+      "licenseText": "Use, share and adapt the lens, its worksheet and its record format, including with clients, under",
+      "creditText": "Credit: “{name}” by {author}, sidefx.io/observe.",
+      "historyLabel": "Versions"
+    }
+  ]
+}

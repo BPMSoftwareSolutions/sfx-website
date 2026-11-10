@@ -7,12 +7,13 @@
   "additionalProperties": false,
   "required": ["$schema", "blocks"],
   "properties": {
-    "$schema": { "const": "../../../contracts/editor/content/pages/page.schema.json" },
+    "$schema": { "type": "string", "pattern": "^\\.\\./\\.\\./\\.\\./contracts/editor/content/pages/[a-z-]+\\.schema\\.json$", "$comment": "The editor bundle of this file's contract: this one, or a stricter page contract such as method-page. The contract suite checks the exact pointer per file." },
     "styles": {
       "description": "Extra stylesheets this page loads after site.css.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["/css/product.css", "/css/company.css"] }
+      "items": { "allOf": [{ "$ref": "https://www.sidefx.io/contracts/generated/public-assets.json" }, { "type": "string", "pattern": "^/css/[a-z0-9-]+\\.css$" }] },
+      "$comment": "v3: any stylesheet in public/css (a generated list), so a page stylesheet is a file, not a contract change"
     },
     "headSpacing": {
       "description": "Whitespace around a section body that starts with a section head: none (product pages), a leading newline (company pages) or leading and trailing (home). Formatting only; defaults to none.",

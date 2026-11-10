@@ -85,6 +85,17 @@ const RENDERERS = {
       links: b.links,
     }),
 
+  embodiment: (b) => html`<aside class="section embodiment" aria-label="${b.label}">
+  <div class="wrap">
+    <div class="embodiment-card" data-reveal>
+      <p class="embodiment-label">${b.label}</p>
+      <h2>${b.title}</h2>
+      <p>${rich(b.text)}</p>
+      <p><a class="text-link" href="${b.link.href}">${b.link.label}</a></p>
+    </div>
+  </div>
+</aside>`,
+
   feature: (b, env) => {
     const render = features[b.name];
     if (!render) throw new Error(`unknown feature "${b.name}" (src/views/features/registry.js)`);

@@ -44,6 +44,22 @@
         ],
         "properties": {
           "type": {
+            "const": "embodiment"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/blocks/embodiment/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
             "const": "errorHero"
           }
         }

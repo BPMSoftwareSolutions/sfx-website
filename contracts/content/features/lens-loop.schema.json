@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/lens-loop/v1.json",
+  "title": "lens-loop feature",
+  "description": "The loop (observe, characterize, decide, act, look again), from src/content/lens.json. Renderer: src/views/features/lens.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "lens-loop"
+    }
+  }
+}

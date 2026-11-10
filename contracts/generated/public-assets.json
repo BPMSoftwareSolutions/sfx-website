@@ -6,7 +6,9 @@
   "type": "string",
   "enum": [
     "/apple-touch-icon.png",
+    "/contracts/method/observation-record/v1.json",
     "/css/company.css",
+    "/css/observe.css",
     "/css/product.css",
     "/css/site.css",
     "/favicon.ico",

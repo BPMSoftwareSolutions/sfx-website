@@ -32,6 +32,7 @@ import { stageNav } from './stage-nav.js';
 import { flowPipeline, stageCards } from './product.js';
 import { dashboardMock, bottleneckMock } from './insights.js';
 import { homeHero, stagesStrip, agentsOrbit, evidenceSplit, stats } from './home.js';
+import { lensHeader, lensLoop, lensDiscipline, lensFacets, lensRecord, lensGlossary, lensWorksheet, lensFooter } from './lens.js';
 
 /** @typedef {(props: any, env: import('../blocks/index.js').Env) => unknown} Feature */
 
@@ -77,6 +78,14 @@ export const features = {
   'agents-orbit': agentsOrbit,
   'evidence-split': evidenceSplit,
   stats,
+  'lens-header': lensHeader,
+  'lens-loop': lensLoop,
+  'lens-discipline': lensDiscipline,
+  'lens-facets': lensFacets,
+  'lens-record': lensRecord,
+  'lens-glossary': lensGlossary,
+  'lens-worksheet': lensWorksheet,
+  'lens-footer': lensFooter,
 };
 
 export const featureNames = Object.keys(features);

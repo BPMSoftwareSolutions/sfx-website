@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/manifest/v3.json",
+  "$id": "https://www.sidefx.io/contracts/manifest/v4.json",
   "title": "Contract manifest",
   "description": "Declares what is validated against which schema, what is generated from what, and which schemas compile into runtime validators. The generic contract suite (test/contracts) is driven entirely by this file.",
   "type": "object",
@@ -127,6 +127,12 @@
           "description": { "type": "string" }
         }
       }
+    },
+    "published": {
+      "description": "Contracts served from public/ at their own $id URL, as a self-contained bundle, so anyone can validate their own data against them with any JSON Schema validator (e.g. the Observational Lens record format). v4.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^https://www\\.sidefx\\.io/contracts/[a-z0-9-/]+/v[1-9][0-9]*\\.json$" }
     },
     "bundles": {
       "description": "Every schema in a directory compiled into ONE runtime module exporting `schemas` (name -> schema JSON) and `validators` (name -> validate function). Names are file base names, so the set itself is derived from the directory: adding a schema file adds an entry.",

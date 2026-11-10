@@ -584,6 +584,14 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
   .error-hero{padding:88px 0 72px}
 }
 
+/* ------------------------------------------------------------ embodiment */
+/* A labeled aside about how SideFX applies an idea (block "embodiment"); on method pages, the only place SideFX appears. */
+.embodiment-card{border:1px solid var(--line-2);border-left:3px solid var(--accent);border-radius:var(--radius);background:var(--panel);padding:22px 24px;max-width:760px}
+.embodiment-card h2{font-size:20px;margin:6px 0 8px}
+.embodiment-card p{color:var(--muted);font-size:15px;line-height:1.6}
+.embodiment-card p+p{margin-top:10px}
+.embodiment-label{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);font-weight:600}
+
 /* ------------------------------------------------------------ motion / print */
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

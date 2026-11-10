@@ -1,0 +1,57 @@
+/* The Observational Lens pages (/observe, /observe/worksheet). Classes: o- prefix. */
+
+.o-status{display:inline-block;margin-left:10px;padding:2px 9px;border:1px solid var(--gold);border-radius:999px;color:var(--gold);font-size:11px;letter-spacing:.08em}
+.o-summary{padding-top:0}
+.o-lead{font-size:18px;line-height:1.7;color:var(--text);max-width:760px}
+.o-version{margin-top:14px;color:var(--muted-2);font-family:var(--mono);font-size:13px}
+.o-subhead{font-size:17px;margin:36px 0 4px}
+
+.o-facets{display:grid;grid-template-columns:1fr;gap:18px;margin-top:8px}
+.o-facet{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:22px 24px}
+.o-facet h3{font-size:19px;margin-bottom:8px}
+.o-facet>p{color:var(--muted);line-height:1.65;max-width:820px}
+.o-facet-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}
+.o-facet-lists h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-2);margin-bottom:8px}
+.o-facet-lists ul{list-style:none}
+.o-facet-lists li{color:var(--muted);font-size:14px;line-height:1.55;padding:4px 0;border-top:1px solid var(--line)}
+@media(max-width:860px){.o-facet-lists{grid-template-columns:1fr}}
+
+.o-record{max-width:760px}
+.o-record p{color:var(--muted);line-height:1.65;margin-bottom:18px}
+
+.o-glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}
+.o-term{padding:12px 0;border-top:1px solid var(--line)}
+.o-term dt{font-weight:600;margin-bottom:4px}
+.o-term dd{color:var(--muted);font-size:14.5px;line-height:1.6}
+@media(max-width:760px){.o-glossary{grid-template-columns:1fr}}
+
+.o-footer{padding-top:24px}
+.o-license{color:var(--muted);font-size:14px;line-height:1.6;max-width:760px}
+.o-license+.o-license{margin-top:6px}
+.o-history{list-style:none;margin-top:8px}
+.o-history li{color:var(--muted);font-size:13.5px;padding:4px 0}
+
+/* Worksheet: readable on screen, made to be printed. */
+.o-worksheet{padding-top:8px}
+.o-print-hint{color:var(--muted);font-size:14px;margin-bottom:18px}
+.o-sheet{max-width:820px}
+.o-sheet h2{font-size:18px;margin:28px 0 6px}
+.o-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+.o-fields dt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.o-blank{min-height:28px;border-bottom:1px solid var(--line-2)}
+.o-sheet-facet{break-inside:avoid}
+.o-def{color:var(--muted);font-size:14px;line-height:1.55}
+.o-prompts{margin:8px 0 0 18px;color:var(--text);font-size:14px;line-height:1.6}
+.o-notes-label{margin-top:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.o-lines{height:110px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line-2) 27px,var(--line-2) 28px)}
+.o-lines-tall{height:220px}
+.o-sheet-foot{margin-top:28px;color:var(--muted-2);font-size:12px}
+
+@media print{
+  .site-footer,.o-print-hint,.embodiment{display:none}
+  .page-hero{padding:0 0 12px}
+  .o-sheet h2{color:#000}
+  .o-def,.o-prompts,.o-fields dt,.o-notes-label,.o-sheet-foot{color:#333}
+  .o-blank{border-bottom-color:#999}
+  .o-lines{background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#bbb 27px,#bbb 28px)}
+}

@@ -44,6 +44,14 @@
     "stages-strip",
     "agents-orbit",
     "evidence-split",
-    "stats"
+    "stats",
+    "lens-header",
+    "lens-loop",
+    "lens-discipline",
+    "lens-facets",
+    "lens-record",
+    "lens-glossary",
+    "lens-worksheet",
+    "lens-footer"
   ]
 }

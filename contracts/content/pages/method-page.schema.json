@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/pages/method-page/v1.json",
+  "title": "Method page",
+  "description": "A page of the Observational Lens (src/content/pages/observe*.json): a content page (content/pages/page) whose every link stays within the lens (its pages, its published record format, in-page anchors and allowlisted outbound links). SideFX appears only inside one labeled embodiment block, so the method can be learned and applied without the product (mission invariant M1).",
+  "$comment": "A product call to action, or any link to a page that hosts a lead form, anywhere on a method page outside its embodiment block, fails in the editor, in CI and at startup. The site's header and footer are the host site's chrome, not method content.",
+  "allOf": [
+    { "$ref": "https://www.sidefx.io/contracts/content/pages/page/v3.json" },
+    {
+      "type": "object",
+      "required": ["$schema"],
+      "properties": {
+        "$schema": { "const": "../../../contracts/editor/content/pages/method-page.schema.json" },
+        "blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lensNode" },
+          "contains": { "type": "object", "required": ["type"], "properties": { "type": { "const": "embodiment" } } },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "lensHref": {
+      "anyOf": [
+        { "type": "string", "pattern": "^/observe(?:/[a-z0-9-]+)*(?:#[a-z0-9-]+)?$" },
+        { "type": "string", "pattern": "^/contracts/method/[a-z0-9/-]+\\.json$" },
+        { "type": "string", "pattern": "^#[a-z0-9-]+$" },
+        { "$ref": "https://www.sidefx.io/contracts/generated/outbound-links.json" }
+      ]
+    },
+    "lensNode": {
+      "$comment": "Every value in a block, at any depth: an embodiment block is exempt; any other object's href must be a lens link.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/lensNode" } },
+        { "type": "object", "required": ["type"], "properties": { "type": { "const": "embodiment" } } },
+        { "type": "object", "properties": { "href": { "$ref": "#/$defs/lensHref" } }, "additionalProperties": { "$ref": "#/$defs/lensNode" } }
+      ]
+    }
+  }
+}

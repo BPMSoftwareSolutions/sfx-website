@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/lens-header/v1.json",
+  "title": "lens-header feature",
+  "description": "Hero and summary of the Observational Lens: name, signature, tagline, summary, version and draft status, all from src/content/lens.json. Renderer: src/views/features/lens.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "draftLabel",
+    "versionLabel"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "lens-header"
+    },
+    "draftLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "Shown beside the name while the lens status is draft."
+    },
+    "versionLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Version line; {version} and {date} are filled from src/content/lens.json."
+    }
+  }
+}

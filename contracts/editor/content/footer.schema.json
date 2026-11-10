@@ -86,7 +86,8 @@
       "description": "Allowed external URLs (src/content/outbound-links.json); every URL a footer feature links to must be one of these",
       "type": "string",
       "enum": [
-        "https://www.toptal.com/developers/resume/sidney-jones#DaJrkD"
+        "https://www.toptal.com/developers/resume/sidney-jones#DaJrkD",
+        "https://creativecommons.org/licenses/by/4.0/"
       ]
     }
   }

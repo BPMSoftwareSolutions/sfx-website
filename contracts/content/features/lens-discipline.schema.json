@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/features/lens-discipline/v1.json",
+  "title": "lens-discipline feature",
+  "description": "The lens discipline and what the lens is not, from src/content/lens.json. Renderer: src/views/features/lens.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "name",
+    "notItTitle"
+  ],
+  "properties": {
+    "type": {
+      "const": "feature"
+    },
+    "name": {
+      "const": "lens-discipline"
+    },
+    "notItTitle": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    }
+  }
+}

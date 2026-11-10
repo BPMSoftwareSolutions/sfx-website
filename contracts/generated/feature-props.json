@@ -396,6 +396,134 @@
         ],
         "properties": {
           "name": {
+            "const": "lens-discipline"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/features/lens-discipline/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "const": "lens-facets"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/features/lens-facets/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "const": "lens-footer"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/features/lens-footer/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "const": "lens-glossary"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/features/lens-glossary/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "const": "lens-header"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/features/lens-header/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "const": "lens-loop"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/features/lens-loop/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "const": "lens-record"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/features/lens-record/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "const": "lens-worksheet"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/content/features/lens-worksheet/v1.json"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
             "const": "method-pipeline"
           }
         }

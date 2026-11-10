@@ -313,6 +313,9 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 | **Content and design** ||||
 | Site content | `content/*` (site, routes, navigation, footer, outbound links, form copy, messages, changelog, careers, integrations, demo, stages), `content/pages/page`, `content/blocks/*`, `content/features/*` | Every link targets a registered route or an allowlisted outbound URL; icons, block types and feature names are generated enums; form copy covers exactly each form's fields | runtime-data, editor-bundle |
 | Design tokens | `design/tokens` | The single source of brand colors for CSS, JS, favicon and web manifest | manifest-source, editor-bundle |
+| The Observational Lens | `content/lens`, `content/pages/method-page`, `content/blocks/embodiment` | The method as data (each definition stated once). Method pages may link only within the lens; SideFX appears only inside one labeled embodiment block (mission invariant M1) | runtime-data, editor-bundle |
+| **Published** |||
+| Lens record format | `method/observation-record` | Served at its own `$id` URL as a self-contained bundle (manifest `published`). Every characterization cites existing observations and every decision cites existing characterizations (`x-refersTo`, M4); no client identifiers, and a permission basis is required (M3) | manifest-source (the worked example) |
 | **The contract system itself** ||||
 | Manifest, registry | `manifest`, `boundaries` | What is validated against what; every boundary and its enforcement | suite, manifest-source, editor-bundle |
 
@@ -476,7 +479,7 @@ test/                             policy and register: docs/testing.md
 **Remaining governance (needs repository admin):** a `CODEOWNERS` file naming the GitHub users or teams that must review `contracts/**`, `src/server/**`, `src/lib/**` and `design/tokens.json`, plus branch protection on `main` requiring the CI checks. Both need decisions and permissions outside this repo's files.
 
 **Every boundary contracted (the mandatory rule in section 3):**
-- **Coverage:** 21 boundaries in `contracts/boundaries.json`, 104 authored contracts, 53 manifest sources, 17 observed contracts (2026-11-10, after the test cleanup added `request/headers` and `observed/rendered-classes`). Section 7.2 lists them.
+- **Coverage:** 22 boundaries in `contracts/boundaries.json`, 116 authored contracts, 57 manifest sources, 17 observed contracts, 1 published contract (2026-11-10, after the Observational Lens). Section 7.2 lists them.
 - **Policy is data.** The literals that were left in code are now contracted policy files under `src/policy/`, injected by the composition root:
   - `http.json`: CSP, headers, caching, limits, form tokens, admin bounds, readiness timeout.
   - `endpoints.json`: system endpoint paths, the base stylesheet, aliases.

@@ -194,6 +194,22 @@ export async function buildGenerated() {
     files.set(target.out, `${JSON.stringify(bundleSchema(target.schemaId, byId), null, 2)}\n`);
   }
 
+  // Published contracts (manifest `published`): a self-contained bundle served from public/ at the contract's
+  // own $id URL, so anyone can validate their own data against it, e.g. the Observational Lens record format.
+  for (const id of manifest.published ?? []) {
+    const out = path.join(ROOT, 'public', ...new URL(id).pathname.split('/').filter(Boolean));
+    // The editor bundle drops $id and carries an editor note; a published contract keeps its identity and its own $comment.
+    const { $schema, $comment: _editorNote, ...rest } = bundleSchema(id, byId);
+    const own = byId.get(id)?.$comment;
+    const published = {
+      $schema,
+      $id: id,
+      $comment: `Published by sidefx.io; self-contained (every external $ref is inlined under $defs). GENERATED from contracts/ by scripts/contracts/generate.mjs.${own ? ` ${own}` : ''}`,
+      ...rest,
+    };
+    files.set(out, `${JSON.stringify(published, null, 2)}\n`);
+  }
+
   // Write generated schemas to disk before compiling validators (the Ajv instance loads schemas from disk).
   return { manifest, files };
 }

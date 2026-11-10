@@ -271,6 +271,26 @@
       "schema": "https://www.sidefx.io/contracts/policy/storage/v1.json",
       "file": "src/policy/storage.json",
       "description": "Storage client policy: Azure API versions, timeouts, retry delays and retryable statuses, page size, token refresh, listing defaults"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/lens/v1.json",
+      "file": "src/content/lens.json",
+      "description": "The Observational Lens itself: version, loop, discipline, facets, glossary, license (mission plan P1.2, P1.3)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/method-page/v1.json",
+      "file": "src/content/pages/observe.json",
+      "description": "The lens reference page: every link stays within the lens; SideFX only in its embodiment block (M1)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/method-page/v1.json",
+      "file": "src/content/pages/observe-worksheet.json",
+      "description": "The printable observation worksheet (method page)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/method/observation-record/v1.json",
+      "file": "contracts/method/observation-record.example.json",
+      "description": "A worked observation record: shows practitioners how to point a record at the published format"
     }
   ],
   "enums": [
@@ -587,5 +607,8 @@
       ],
       "description": "The :root region of site.css and the JS color constants are generated from design/tokens.json"
     }
+  ],
+  "published": [
+    "https://www.sidefx.io/contracts/method/observation-record/v1.json"
   ]
 }

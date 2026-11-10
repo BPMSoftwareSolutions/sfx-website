@@ -2,7 +2,7 @@
 
 **Mission implementation plan**
 
-**Status:** Active. Phase 0 not started.
+**Status:** Active. Phase 0 done except the owner items (P0.4 legal review, P0.6 deploy). Phase 1 built; the lens v1.0 draft awaits the owner’s review.
 **Created:** 2026-11-10. **Owner:** Sidney Jones.
 **Source:** the product-mission discussion of 2026-11-10. It is kept locally in `data/`, which git ignores, so this plan restates everything it relies on.
 **Rules:** site work follows the [README architecture rules](../README.md#architecture-rules). Section 9 says how to keep this plan current.
@@ -137,14 +137,26 @@ flowchart LR
 
 | ID | Work item | Done when | Status |
 |---|---|---|---|
-| P1.1 | **[site]** **A home for the method** (D1), at the working path `/observe`. Its pages (keys `observe-*`) are bound to a new page contract, `content/pages/method-page`. Method pages may not link to a page that hosts a lead form, except inside one labeled `embodiment` block (M1). The list of form pages is generated, so the rule tracks new forms automatically. | A product call to action on a method page fails CI and startup | Not started |
-| P1.2 | **[owner]** **Method reference v1.0**, one page that states the lens:<br/>• The six facets (boundaries, relationships, contracts, invariants, variability, volatility) and contractual gaps.<br/>• The discipline of observation before characterization.<br/>• The loop: observe, characterize, decide, act, observe the evidence.<br/>• What the method is not: a pattern, a preferred architecture or a stack.<br/>• For each facet: a definition, the questions to ask, the evidence to look for, and the characterization traps.<br/>**[site]** Publish it with a method changelog. A published version never changes. | At least two practitioners have applied v1.0 to a system using only this page, before A1 is published | Not started |
-| P1.3 | **[site]** **Glossary**: `src/content/glossary.json` with contract `content/glossary` (term, definition, related terms; every term unique). A generated term list means articles can only link to defined terms. **[owner]** Writes the definitions. | Every term P1.2 uses is defined | Not started |
-| P1.4 | **[site]** **Observation record format v1**, `contracts/method/observation-record/v1.json`. It is the method's working artifact:<br/>• Context without client identifiers: domain, kind of system, scale, constraints, and a permission basis (own system, public system or client-approved).<br/>• Observations, each tagged with a facet and its evidence, plus contractual gaps.<br/>• Characterizations, each with a `basis` of observation IDs.<br/>• Decisions, each with a `basis` of characterization IDs and the options they preserve or rule out.<br/>• Open questions, and the method version used.<br/>A custom keyword, like `x-uniqueBy`, checks that every `basis` ID exists. The schema is served at its `$id` URL, so practitioners can validate their own records. | A sample record validates and the schema is reachable at its `$id`. A characterization that cites nothing fails | Not started |
-| P1.5 | **[site]** **Practitioner worksheet**: a printable page that mirrors the record format, for use in a client session. | It prints cleanly on A4 and Letter, and the reference links to it | Not started |
+| P1.1 | **[site]** **A home for the method** (D1), at the working path `/observe`. Its pages (keys `observe-*`) are bound to a new page contract, `content/pages/method-page`. Method pages may not link to a page that hosts a lead form, except inside one labeled `embodiment` block (M1). The list of form pages is generated, so the rule tracks new forms automatically. | A product call to action on a method page fails CI and startup | Done: `/observe` and `/observe/worksheet` validate against `content/pages/method-page` v1. A product call to action, or a second embodiment block, fails CI and startup (mutation-tested) |
+| P1.2 | **[owner]** **Method reference v1.0**, one page that states the lens:<br/>• The six facets (boundaries, relationships, contracts, invariants, variability, volatility) and contractual gaps.<br/>• The discipline of observation before characterization.<br/>• The loop: observe, characterize, decide, act, observe the evidence.<br/>• What the method is not: a pattern, a preferred architecture or a stack.<br/>• For each facet: a definition, the questions to ask, the evidence to look for, and the characterization traps.<br/>**[site]** Publish it with a method changelog. A published version never changes. | At least two practitioners have applied v1.0 to a system using only this page, before A1 is published | In progress: v1.0 drafted in `src/content/lens.json`, unlisted; owner review next (see "Approving v1.0" below) |
+| P1.3 | **[site]** **Glossary**: `src/content/glossary.json` with contract `content/glossary` (term, definition, related terms; every term unique). A generated term list means articles can only link to defined terms. **[owner]** Writes the definitions. | Every term P1.2 uses is defined | Done: the glossary is part of `content/lens` (facet definitions plus terms, one source). The generated term list for articles comes with the rich-text term mark (P2.2) |
+| P1.4 | **[site]** **Observation record format v1**, `contracts/method/observation-record/v1.json`. It is the method's working artifact:<br/>• Context without client identifiers: domain, kind of system, scale, constraints, and a permission basis (own system, public system or client-approved).<br/>• Observations, each tagged with a facet and its evidence, plus contractual gaps.<br/>• Characterizations, each with a `basis` of observation IDs.<br/>• Decisions, each with a `basis` of characterization IDs and the options they preserve or rule out.<br/>• Open questions, and the method version used.<br/>A custom keyword, like `x-uniqueBy`, checks that every `basis` ID exists. The schema is served at its `$id` URL, so practitioners can validate their own records. | A sample record validates and the schema is reachable at its `$id`. A characterization that cites nothing fails | Done: published at `/contracts/method/observation-record/v1.json`. The worked example validates against the standalone copy, and `x-refersTo` rejects a basis that cites a missing id |
+| P1.5 | **[site]** **Practitioner worksheet**: a printable page that mirrors the record format, for use in a client session. | It prints cleanly on A4 and Letter, and the reference links to it | Done: `/observe/worksheet`, with print styles. Owner: check a printout on A4 and Letter |
 | P1.6 | **[owner]** **Lineage**: credit prior work honestly; the contribution is teachability and operationalization. Candidates to read and cite: Parnas (1972) on decomposing by likely change; Conway (1968) on organizational and system boundaries; Meyer's Design by Contract; Löwy's volatility-based decomposition; Wiener on cybernetic feedback. **[site]** Publish it. | Every citation is checked against its source | Not started |
-| P1.7 | **[site]** **Signature**: "Close the Loop. Open the Mind." as the section's hero, and a homepage band that leads to the method (D7). The band replaces the stats band if P0.1 removes it. | Live | Not started |
-| P1.8 | **[site]** **License** (D2) on every method page and in the record format's description. | Live | Not started |
+| P1.7 | **[site]** **Signature**: "Close the Loop. Open the Mind." as the section's hero, and a homepage band that leads to the method (D7). The band replaces the stats band if P0.1 removes it. | Live | Ready: a data edit once v1.0 is approved (see "Approving v1.0") |
+| P1.8 | **[site]** **License** (D2) on every method page and in the record format's description. | Live | Done: the lens footer, and the record format’s description |
+
+**Approving v1.0 (P1.2).** Review `src/content/lens.json`:
+- the five principles, the loop, and each facet’s definition, questions, evidence and traps;
+- the glossary;
+- the author credit ("Sidney Jones").
+
+Then review the two pages, `/observe` and `/observe/worksheet`. Publishing is data edits only:
+1. `src/content/lens.json`: `"status": "published"`.
+2. `src/content/routes.json`: remove `"sitemap": false` and `"noindex": true` from both lens routes.
+3. `src/content/navigation.json`: add the lens to the navigation.
+4. `src/content/pages/home.json`: add the signature band (P1.7).
+5. `src/content/pages/method.json`: point to the lens as the product method’s foundation (D1).
 
 ### 5.2 Phase 2: Publishing system
 
@@ -230,9 +242,10 @@ The mandatory rule applies to everything this plan builds. Each change below is 
 | site-content | `content/blocks/quote` | v2: `evidence` required | runtime-data, editor-bundle | P0.5 |
 | site-content | `content/features/stats` | v2: `evidence` per value | runtime-data, editor-bundle | P0.5 |
 | site-content | numeric mocks (`content/features/dashboard-mock` and similar) | next version: visible illustrative label required | runtime-data, editor-bundle | P0.5 |
-| site-content | `content/pages/method-page` | new: method independence (M1) | runtime-data, editor-bundle | P1.1 |
-| site-content | `content/glossary` | new | runtime-data, manifest-source, editor-bundle | P1.3 |
-| method-publication (new boundary: site → practitioners) | `method/observation-record` | new; served at its `$id` | manifest-source, observed | P1.4 |
+| site-content | `content/pages/method-page` | new (done): method independence (M1) | runtime-data, editor-bundle | P1.1 |
+| site-content | `content/lens` | new (done): the lens, including its glossary | runtime-data, editor-bundle | P1.2, P1.3 |
+| method-record (new boundary: server → browser) | `method/observation-record` | new (done); published at its `$id` (manifest `published`) | manifest-source (the worked example) | P1.4 |
+| site-content | `content/blocks/embodiment` | new (done) | runtime-data, editor-bundle | P1.1 |
 | site-content | `content/articles` | new | runtime-data, manifest-source, editor-bundle | P2.1 |
 | site-content | `content/blocks/`: figure, video, discussion, embodiment | new | runtime-data, editor-bundle | P2.2 |
 | site-content | `content/pages/rich-text` | next version: glossary-term mark | runtime-data, editor-bundle | P2.2 |

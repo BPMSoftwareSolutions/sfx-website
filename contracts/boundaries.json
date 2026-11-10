@@ -423,6 +423,20 @@
             "runtime-data",
             "editor-bundle"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/lens/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/pages/method-page/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
         }
       ]
     },
@@ -483,7 +497,7 @@
       "carries": "The contract manifest that drives generation, runtime validators and the generic suite",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/manifest/v3.json",
+          "schema": "https://www.sidefx.io/contracts/manifest/v4.json",
           "enforcedBy": [
             "suite"
           ]
@@ -517,6 +531,20 @@
             "runtime-data",
             "manifest-source",
             "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "method-record",
+      "from": "server",
+      "to": "browser",
+      "carries": "The Observational Lens record format, served at its own $id URL so practitioners can validate their own observation records with any JSON Schema validator",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/method/observation-record/v1.json",
+          "enforcedBy": [
+            "manifest-source"
           ]
         }
       ]

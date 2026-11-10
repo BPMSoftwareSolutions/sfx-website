@@ -102,9 +102,24 @@ export function rel(file) {
  * They are part of the contract language: schemas declare them, this engine implements them once.
  *   "x-uniqueBy": "slug"                              -> no two items share item.slug
  *   "x-sortedBy": {"key": "date", "order": "desc"}    -> items ordered by item.date
+ *   "x-refersTo": "/observations"                     -> every string is the `id` of an item in the array at
+ *                                                        that JSON pointer from the instance root
  * @param {import('ajv').default} ajv
  */
 function addContractKeywords(ajv) {
+  // x-refersTo needs the whole instance (rootData), so it is a validate-function keyword. Only contracts
+  // validated in CI use it (the published method contracts); a standalone runtime validator never compiles it.
+  ajv.addKeyword({
+    keyword: 'x-refersTo',
+    type: 'array',
+    schemaType: 'string',
+    validate: (/** @type {string} */ pointer, /** @type {unknown[]} */ data, /** @type {unknown} */ _parent, /** @type {any} */ cxt) => {
+      let target = cxt?.rootData;
+      for (const part of pointer.split('/').filter(Boolean)) target = target?.[part.replace(/~1/g, '/').replace(/~0/g, '~')];
+      const ids = new Set(Array.isArray(target) ? target.map((t) => t?.id) : []);
+      return data.every((id) => ids.has(id));
+    },
+  });
   // Code-generating keywords (not `validate` functions), so standalone runtime validators
   // (src/generated/**) carry them with no dependency on this engine.
   ajv.addKeyword({
