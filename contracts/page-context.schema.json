@@ -1,97 +1,779 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v4.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v5.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["path", "asset", "origin", "page"],
+  "required": [
+    "path",
+    "asset",
+    "origin",
+    "page"
+  ],
   "properties": {
-    "path": { "type": "string", "pattern": "^/", "$comment": "Request path; for 404/500 pages it can be any path." },
-    "asset": { "$comment": "Function(publicPath) -> fingerprinted URL. Not JSON, so only its presence is part of the contract." },
-    "origin": { "type": "string", "pattern": "^https?://[^/\\s]+$", "$comment": "Absolute origin without a trailing slash." },
+    "path": {
+      "type": "string",
+      "pattern": "^/",
+      "$comment": "Request path; for 404/500 pages it can be any path."
+    },
+    "asset": {
+      "$comment": "Function(publicPath) -> fingerprinted URL. Not JSON, so only its presence is part of the contract."
+    },
+    "origin": {
+      "type": "string",
+      "pattern": "^https?://[^/\\s]+$",
+      "$comment": "Absolute origin without a trailing slash."
+    },
     "page": {
       "anyOf": [
-        { "$ref": "#/$defs/registeredPage" },
-        { "$ref": "#/$defs/adminPage" },
-        { "$ref": "#/$defs/errorPage" }
+        {
+          "$ref": "#/$defs/registeredPage"
+        },
+        {
+          "$ref": "#/$defs/adminPage"
+        },
+        {
+          "$ref": "#/$defs/errorPage"
+        },
+        {
+          "$ref": "#/$defs/articlePage"
+        }
       ]
     },
-    "form": { "$ref": "https://www.sidefx.io/contracts/form-state/v1.json" },
-    "data": { "$comment": "View-specific data; its shape is fixed per view below." },
-    "status": { "enum": [404, 500] }
+    "form": {
+      "$ref": "https://www.sidefx.io/contracts/form-state/v1.json"
+    },
+    "data": {
+      "$comment": "View-specific data; its shape is fixed per view below."
+    },
+    "status": {
+      "enum": [
+        404,
+        500
+      ]
+    }
   },
   "allOf": [
     {
       "$comment": "A form page always gets form state; no other page does.",
-      "if": { "type": "object", "required": ["page"], "properties": { "page": { "type": "object", "required": ["form"] } } },
-      "then": { "required": ["form"] },
-      "else": { "not": { "required": ["form"] } }
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "form"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "form"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "form"
+          ]
+        }
+      }
     },
     {
-      "$comment": "Only the admin view receives `data`, and always in this shape.",
-      "if": { "type": "object", "required": ["page"], "properties": { "page": { "type": "object", "required": ["key"], "properties": { "key": { "const": "admin" } } } } },
-      "then": { "required": ["data"], "properties": { "data": { "$ref": "#/$defs/adminData" } } },
-      "else": { "not": { "required": ["data"] } }
+      "$comment": "The admin view always receives its data, in this shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "admin"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/adminData"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v5: the article view (public delivery and the editor preview) always receives the resolved article, in this shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "article"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/articleData"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v5: the articles listing always receives the search results, in this shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "collection"
+            ],
+            "properties": {
+              "collection": {
+                "const": "articles"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/articlesData"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v5: the videos page always receives the videos, in this shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "collection"
+            ],
+            "properties": {
+              "collection": {
+                "const": "videos"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/videosData"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v5: no other view receives `data`.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "key"
+                  ],
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "admin",
+                        "article"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "collection"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "data"
+          ]
+        }
+      }
     },
     {
       "$comment": "Error views always get the HTTP status they render; no other view does.",
-      "if": { "type": "object", "required": ["page"], "properties": { "page": { "type": "object", "required": ["key"], "properties": { "key": { "enum": ["not-found", "error"] } } } } },
-      "then": { "required": ["status"] },
-      "else": { "not": { "required": ["status"] } }
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "enum": [
+                  "not-found",
+                  "error"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "status"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "status"
+          ]
+        }
+      }
     }
   ],
   "$defs": {
     "registeredPage": {
       "$comment": "An entry of the route table, including derived <path>/thanks pages.",
       "allOf": [
-        { "$ref": "https://www.sidefx.io/contracts/route/v4.json#/$defs/page" },
-        { "type": "object", "properties": { "path": { "$ref": "https://www.sidefx.io/contracts/generated/route-paths.json" } } }
+        {
+          "$ref": "https://www.sidefx.io/contracts/route/v4.json#/$defs/page"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "$ref": "https://www.sidefx.io/contracts/generated/route-paths.json"
+            }
+          }
+        }
       ]
     },
     "adminPage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "key", "title", "description", "sitemap", "noindex"],
+      "required": [
+        "path",
+        "key",
+        "title",
+        "description",
+        "sitemap",
+        "noindex"
+      ],
       "properties": {
-        "path": { "const": "/admin" },
-        "key": { "const": "admin" },
-        "title": { "type": "string", "minLength": 1 },
-        "description": { "type": "string", "minLength": 1 },
-        "sitemap": { "const": false },
-        "noindex": { "const": true }
+        "path": {
+          "const": "/admin"
+        },
+        "key": {
+          "const": "admin"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sitemap": {
+          "const": false
+        },
+        "noindex": {
+          "const": true
+        }
       }
     },
     "errorPage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "key", "title", "description", "sitemap", "noindex"],
+      "required": [
+        "path",
+        "key",
+        "title",
+        "description",
+        "sitemap",
+        "noindex"
+      ],
       "properties": {
-        "path": { "type": "string", "pattern": "^/" },
-        "key": { "enum": ["not-found", "error"] },
-        "title": { "type": "string", "minLength": 1 },
-        "description": { "type": "string", "minLength": 1 },
-        "sitemap": { "const": false },
-        "noindex": { "const": true }
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "key": {
+          "enum": [
+            "not-found",
+            "error"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sitemap": {
+          "const": false
+        },
+        "noindex": {
+          "const": true
+        }
       }
     },
     "adminData": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["leads", "type", "counts", "limit"],
+      "required": [
+        "leads",
+        "type",
+        "counts",
+        "limit"
+      ],
       "properties": {
-        "leads": { "type": "array", "items": { "$ref": "https://www.sidefx.io/contracts/lead/v1.json" }, "$comment": "Newest first, already filtered by `type`." },
-        "type": { "anyOf": [{ "const": "all" }, { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" }] },
+        "leads": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/lead/v1.json"
+          },
+          "$comment": "Newest first, already filtered by `type`."
+        },
+        "type": {
+          "anyOf": [
+            {
+              "const": "all"
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json"
+            }
+          ]
+        },
         "counts": {
           "type": "object",
-          "required": ["all"],
-          "propertyNames": { "anyOf": [{ "const": "all" }, { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" }] },
-          "additionalProperties": { "type": "integer", "minimum": 0 },
+          "required": [
+            "all"
+          ],
+          "propertyNames": {
+            "anyOf": [
+              {
+                "const": "all"
+              },
+              {
+                "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json"
+              }
+            ]
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
           "$comment": "Counts within the most recent `limit` leads, not all-time totals."
         },
-        "limit": { "type": "integer", "minimum": 1 },
-        "unreadable": { "type": "integer", "minimum": 0, "$comment": "Stored records excluded from the listing because they violate the lead contract even after the declared migrations." },
-        "error": { "type": "string", "minLength": 1 }
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unreadable": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "Stored records excluded from the listing because they violate the lead contract even after the declared migrations."
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "articlePage": {
+      "$comment": "v5: an article at its permanent URL (<articles route>/<slug>), or the editor preview of one. Synthesized per request from the article, never registered.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "key",
+        "title",
+        "description",
+        "sitemap",
+        "noindex"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^/[a-z0-9-]+(?:/[a-z0-9-]+)+$"
+        },
+        "key": {
+          "const": "article"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "sitemap": {
+          "const": false,
+          "$comment": "Articles reach the sitemap from the content store, not as registered pages."
+        },
+        "noindex": {
+          "type": "boolean",
+          "$comment": "True for archived articles, previews and articles the editor marked noindex."
+        }
+      }
+    },
+    "mediaView": {
+      "$comment": "v5: a media item (contracts/cms/media.schema.json) with the URL it is served at.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "contentType",
+        "bytes",
+        "filename",
+        "alt",
+        "createdAt",
+        "updatedBy",
+        "url"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/id"
+        },
+        "contentType": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/contentType"
+        },
+        "bytes": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/bytes"
+        },
+        "width": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/width"
+        },
+        "height": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/height"
+        },
+        "filename": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/filename"
+        },
+        "alt": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/alt"
+        },
+        "createdAt": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/createdAt"
+        },
+        "updatedBy": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/updatedBy"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^/[a-z0-9-]+/[a-f0-9]{24}\\.[a-z0-9]{2,5}$"
+        }
+      }
+    },
+    "mediaMap": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/mediaId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/mediaView"
+      },
+      "$comment": "v5: the media the view references, by id."
+    },
+    "channel": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/cms/settings/v1.json#/properties/youtubeChannel"
+        }
+      ],
+      "$comment": "v5: the YouTube channel from the publishing settings, or null when none is set."
+    },
+    "articleData": {
+      "$comment": "v5: src/server/cms/service.js articleView(): the article and its resolved references.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "article",
+        "visibility",
+        "preview",
+        "authors",
+        "category",
+        "videos",
+        "media",
+        "related",
+        "channel"
+      ],
+      "properties": {
+        "article": {
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+        },
+        "visibility": {
+          "enum": [
+            "listed",
+            "unlisted",
+            "hidden"
+          ],
+          "$comment": "hidden only in a preview: the public never receives a hidden article."
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/cms/author/v1.json"
+          }
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/cms/category/v1.json"
+            }
+          ]
+        },
+        "videos": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/cms/video/v1.json"
+          }
+        },
+        "media": {
+          "$ref": "#/$defs/mediaMap"
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+          }
+        },
+        "channel": {
+          "$ref": "#/$defs/channel"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "preview"
+            ],
+            "properties": {
+              "preview": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "visibility": {
+                "enum": [
+                  "listed",
+                  "unlisted"
+                ]
+              }
+            }
+          },
+          "$comment": "Outside a preview, only an article the public may see is rendered."
+        }
+      ]
+    },
+    "articlesData": {
+      "$comment": "v5: the articles listing: the validated query, one page of listed articles, the topics and categories to filter by, and the media the cards show.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query",
+        "results",
+        "topics",
+        "categories",
+        "media"
+      ],
+      "properties": {
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "q": {
+              "$ref": "https://www.sidefx.io/contracts/query/articles/v1.json#/properties/q"
+            },
+            "tag": {
+              "$ref": "https://www.sidefx.io/contracts/query/articles/v1.json#/properties/tag"
+            },
+            "category": {
+              "$ref": "https://www.sidefx.io/contracts/query/articles/v1.json#/properties/category"
+            }
+          },
+          "$comment": "Only what the query contract accepted (contracts/query/articles.schema.json); the page number lives in results."
+        },
+        "results": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "total",
+            "page",
+            "pages"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+              }
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pages": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tag",
+              "count"
+            ],
+            "properties": {
+              "tag": {
+                "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json#/properties/tags/items"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/cms/category/v1.json"
+          }
+        },
+        "media": {
+          "$ref": "#/$defs/mediaMap"
+        }
+      }
+    },
+    "videosData": {
+      "$comment": "v5: every video with the listed articles that feature it, the channel, and thumbnail overrides.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "videos",
+        "channel",
+        "media"
+      ],
+      "properties": {
+        "videos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "video",
+              "articles"
+            ],
+            "properties": {
+              "video": {
+                "$ref": "https://www.sidefx.io/contracts/cms/video/v1.json"
+              },
+              "articles": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+                }
+              }
+            }
+          }
+        },
+        "channel": {
+          "$ref": "#/$defs/channel"
+        },
+        "media": {
+          "$ref": "#/$defs/mediaMap"
+        }
       }
     }
   }

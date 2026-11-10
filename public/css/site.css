@@ -449,6 +449,11 @@ progress::-moz-progress-bar{background:linear-gradient(90deg,var(--accent),var(-
 .hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 
 /* ------------------------------------------------------------------ prose */
+/* Copy-link control after the link was copied (public/js/site.js toggles is-copied; layout in articles.css). */
+.share-copy.is-copied .share-copy-label{display:none}
+.share-copy.is-copied .share-copy-done{display:inline}
+.share-copy.is-copied{border-color:var(--green);color:var(--green)}
+
 .prose{max-width:720px;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.7}
 .prose > * + *{margin-top:16px}
 .prose h2{color:var(--text);font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.25;margin-top:44px}

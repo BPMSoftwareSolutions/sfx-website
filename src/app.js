@@ -34,6 +34,7 @@ import { pages, errorPages, findPage, thanksPath, site } from './content/site.js
 import { forms, formIds, validationMessage } from './content/forms.js';
 import { entries as changelogEntries } from './content/changelog.js';
 import { loadContent } from './content/load.js';
+import { articlesCopy } from './content/articles.js';
 import { validators } from './generated/lead-forms.js';
 import { schemas as querySchemas } from './generated/query.js';
 import { httpPolicy } from './policy/http.js';
@@ -151,7 +152,19 @@ export function createApp(opts) {
   });
 
   const cms = createCms({ store: content, policy: cmsPolicy, mediaPath: endpoints.media, logger, now });
-  const cmsPublic = createCmsPublic({ cms, http, renderer, respond, logger });
+  // The site date: the sitemap's lastmod for registered pages, and the feeds' date when they are empty.
+  const lastmod = new Date(startedAt).toISOString().slice(0, 10);
+  const cmsPublic = createCmsPublic({
+    cms,
+    http,
+    renderer,
+    policy: cmsPolicy,
+    endpoints,
+    articlesPath: pages.find((p) => p.collection === 'articles')?.path ?? null,
+    siteName: site.name,
+    feedCopy: articlesCopy.feed,
+    lastmod,
+  });
   const cmsAdmin = createCmsAdmin({ cms, renderer });
 
   const handler = createHandler({
@@ -175,12 +188,13 @@ export function createApp(opts) {
       crawlers: crawlerPolicy,
       sitemapPath: endpoints.sitemap,
       siteName: site.name,
-      lastmod: new Date(startedAt).toISOString().slice(0, 10),
+      lastmod,
       origin: renderer.origin,
       http,
+      contentUrls: cmsPublic.contentUrls,
     }),
-    cms: { ...cmsPublic, admin: cmsAdmin },
+    cms: { listing: cmsPublic.listing, item: cmsPublic.item, media: cmsPublic.media, feed: cmsPublic.feed, admin: cmsAdmin },
   });
 
-  return { handler, assets, store, content, cms, config };
+  return { handler, assets, store, content, cms, cmsPublic, config };
 }

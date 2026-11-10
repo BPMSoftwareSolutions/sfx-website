@@ -296,6 +296,17 @@
       "schema": "https://www.sidefx.io/contracts/method/observation-record/v1.json",
       "file": "contracts/method/observation-record.example.json",
       "description": "A worked observation record: shows practitioners how to point a record at the published format"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/articles/v1.json",
+      "file": "src/content/articles.json",
+      "description": "Copy of the public CMS pages (articles listing, article, videos, feed) and the share targets under every article"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/youtube-csp/v1.json",
+      "module": "scripts/contracts/sources/csp.mjs",
+      "export": "youtubeCsp",
+      "description": "The CSP in src/policy/http.json frames only the YouTube embed origin and allows the YouTube thumbnail origin of the publishing policy"
     }
   ],
   "enums": [
@@ -511,7 +522,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v4.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v5.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -561,6 +572,22 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/rendered-classes/v1.json",
       "description": "The class names of every page the server renders, and the classes public/js/site.js adds at runtime (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/query/articles/v1.json",
+      "description": "What the articles listing reads from every search, topic, category and page link the CMS pages render, plus a hostile value for each declared parameter (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/articles-feed/v1.json",
+      "description": "The articles feed model over seeded content of every status, proven to be what the feed endpoint serves (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/article-jsonld/v1.json",
+      "description": "The JSON-LD block of real article pages, parsed from the served HTML (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/media-response/v1.json",
+      "description": "GET and HEAD responses of the media endpoint for every seeded media item (test/contracts/observed.test.js)"
     }
   ],
   "dispatches": [

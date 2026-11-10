@@ -53,6 +53,13 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/articles/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -83,13 +90,19 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v4.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v5.json",
           "enforcedBy": [
             "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/form-state/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/article-jsonld/v1.json",
           "enforcedBy": [
             "observed"
           ]
@@ -112,6 +125,18 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/observed/response-headers/v2.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/youtube-csp/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/media-response/v1.json",
           "enforcedBy": [
             "observed"
           ]
@@ -168,6 +193,12 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/observed/robots/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/articles-feed/v1.json",
           "enforcedBy": [
             "observed"
           ]
@@ -549,6 +580,13 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/content/pages/method-page/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/articles/v1.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

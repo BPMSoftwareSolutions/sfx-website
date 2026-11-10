@@ -13,6 +13,8 @@ import { atomModel, atomXmlFrom, robotsModel, robotsTxtFrom, sitemapModel, sitem
 /**
  * `crawlers` is the robots policy (contracts/policy/crawlers.schema.json), `sitemapPath` the system
  * endpoint advertised in robots.txt, and every feed uses the HTTP policy's `cache.feed` class via `http`.
+ * `contentUrls` lists the pages the content store publishes (listed articles), which the sitemap adds
+ * after the registered pages.
  * @param {{
  *   pages: import('../content/site.js').PageDef[],
  *   changelogEntries: import('../content/changelog.js').ChangelogEntry[],
@@ -22,14 +24,14 @@ import { atomModel, atomXmlFrom, robotsModel, robotsTxtFrom, sitemapModel, sitem
  *   lastmod: string,
  *   origin: (req: Req) => string,
  *   http: import('../lib/http.js').Http,
+ *   contentUrls: () => Promise<{path: string, lastmod: string}[]>,
  * }} deps
  */
-export function createFeeds({ pages, changelogEntries, crawlers, sitemapPath, siteName, lastmod, origin, http }) {
+export function createFeeds({ pages, changelogEntries, crawlers, sitemapPath, siteName, lastmod, origin, http, contentUrls }) {
   const cacheControl = http.cacheControl.feed;
   /** @param {string} o */
   const models = (o) => ({
     robots: robotsModel(o, crawlers, sitemapPath),
-    sitemap: sitemapModel(o, pages, lastmod),
     atom: atomModel(o, changelogEntries, { siteName, lastmod }),
   });
   return {
@@ -37,8 +39,8 @@ export function createFeeds({ pages, changelogEntries, crawlers, sitemapPath, si
     /** @param {Req} req @param {Res} res */
     robots: (req, res) => http.send(req, res, { body: robotsTxtFrom(models(origin(req)).robots), contentType: 'text/plain; charset=utf-8', cacheControl }),
     /** @param {Req} req @param {Res} res */
-    sitemap: (req, res) =>
-      http.send(req, res, { body: sitemapXmlFrom(models(origin(req)).sitemap), contentType: 'application/xml; charset=utf-8', cacheControl }),
+    sitemap: async (req, res) =>
+      http.send(req, res, { body: sitemapXmlFrom(sitemapModel(origin(req), pages, lastmod, await contentUrls())), contentType: 'application/xml; charset=utf-8', cacheControl }),
     /** @param {Req} req @param {Res} res */
     atom: (req, res) =>
       http.send(req, res, { body: atomXmlFrom(models(origin(req)).atom), contentType: 'application/atom+xml; charset=utf-8', cacheControl }),

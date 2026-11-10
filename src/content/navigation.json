@@ -22,6 +22,10 @@
       "href": "/customers"
     },
     {
+      "label": "Articles",
+      "href": "/articles"
+    },
+    {
       "label": "Changelog",
       "href": "/changelog"
     }
@@ -87,6 +91,14 @@
         {
           "label": "Method",
           "href": "/method"
+        },
+        {
+          "label": "Articles",
+          "href": "/articles"
+        },
+        {
+          "label": "Videos",
+          "href": "/videos"
         }
       ]
     }

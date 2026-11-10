@@ -51,13 +51,21 @@ export function robotsTxtFrom(model) {
  */
 
 /**
+ * Registered pages (at the site date), then the content pages the content store publishes (each at its
+ * own date, e.g. every listed article at its permanent URL).
  * @param {string} origin
  * @param {import('../content/site.js').PageDef[]} pages
  * @param {string} lastmod  YYYY-MM-DD
+ * @param {{path: string, lastmod: string}[]} [content]  published content pages; lastmod YYYY-MM-DD
  * @returns {SitemapModel}
  */
-export function sitemapModel(origin, pages, lastmod) {
-  return { urls: pages.filter((p) => p.sitemap !== false && !p.noindex).map((p) => ({ loc: origin + p.path, lastmod })) };
+export function sitemapModel(origin, pages, lastmod, content = []) {
+  return {
+    urls: [
+      ...pages.filter((p) => p.sitemap !== false && !p.noindex).map((p) => ({ loc: origin + p.path, lastmod })),
+      ...content.map((c) => ({ loc: origin + c.path, lastmod: c.lastmod })),
+    ],
+  };
 }
 
 /** @param {SitemapModel} model */
@@ -78,7 +86,8 @@ export function sitemapXml(origin, pages, lastmod) {
 }
 
 /**
- * @typedef {{id: string, title: string, link: string, updated: string, summary: string, contentHtml: string, categories: string[]}} AtomEntry
+ * `published` and `authors` are optional: the changelog feed has neither, the articles feed both.
+ * @typedef {{id: string, title: string, link: string, published?: string, updated: string, summary: string, contentHtml: string, categories: string[], authors?: string[]}} AtomEntry
  * @typedef {{title: string, subtitle: string, id: string, alternate: string, self: string, updated: string, author: string, entries: AtomEntry[]}} AtomModel
  */
 
@@ -125,7 +134,9 @@ export function atomXmlFrom(model) {
       `    <title>${escapeXml(e.title)}</title>`,
       `    <link rel="alternate" type="text/html" href="${escapeXml(e.link)}"/>`,
       `    <id>${escapeXml(e.id)}</id>`,
+      ...(e.published ? [`    <published>${escapeXml(e.published)}</published>`] : []),
       `    <updated>${escapeXml(e.updated)}</updated>`,
+      ...(e.authors ?? []).map((a) => `    <author><name>${escapeXml(a)}</name></author>`),
       `    <summary>${escapeXml(e.summary)}</summary>`,
       `    <content type="html">${escapeXml(e.contentHtml)}</content>`,
       ...e.categories.map((t) => `    <category term="${escapeXml(t)}"/>`),

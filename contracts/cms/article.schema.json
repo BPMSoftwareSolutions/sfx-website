@@ -226,7 +226,7 @@
       "status": "published",
       "title": "Close the loop",
       "summary": "Why every delivery decision should be observable from the outcome back to the intent.",
-      "body": "## The loop\n\nIntent, change, evidence, decision.\n\n```js\nconst loop = ['intent', 'change', 'evidence'];\n```\n\n::video[dQw4w9WgXcQ]\n",
+      "body": "# The loop\n\nIntent, change, **evidence**, *decision*. Start with [the lens](/observe), or read the [Atom format](https://www.rfc-editor.org/rfc/rfc4287).\n\n![A loop diagram](media:0123456789abcdef01234567)\n\n## Steps\n\n1. Declare the intent\n2. Make the change\n   - keep it small\n   - keep it observable\n3. Read the evidence\n\n> Close the loop. Open the mind.\n\n| Step | Evidence |\n|---|---|\n| Intent | A spec |\n| Change | A diff with `checks` |\n\n```js\nconst loop = ['intent', 'change', 'evidence'];\n```\n\n---\n\n::video[dQw4w9WgXcQ]\n",
       "category": "method",
       "tags": [
         "observability",
