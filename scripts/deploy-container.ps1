@@ -82,6 +82,13 @@ function Invoke-Native {
 function Get-JsonEndpoint([string] $Uri) {
   # GET a JSON endpoint. Returns @{ status; body } for any HTTP status (5.1 throws on 4xx/5xx), $null if unreachable.
   $content = ''
+  if ($PSVersionTable.PSVersion.Major -ge 7) {
+    # PowerShell 7 (CI on Linux): read any status directly; its error responses have no GetResponseStream().
+    try { $r = Invoke-WebRequest -Uri $Uri -TimeoutSec 15 -MaximumRedirection 0 -SkipHttpErrorCheck } catch { return $null }
+    $body = $null
+    try { $body = [string]$r.Content | ConvertFrom-Json } catch { $body = $null }
+    return @{ status = [int]$r.StatusCode; body = $body }
+  }
   try {
     $r = Invoke-WebRequest -Uri $Uri -UseBasicParsing -TimeoutSec 15 -MaximumRedirection 0
     $status = [int]$r.StatusCode

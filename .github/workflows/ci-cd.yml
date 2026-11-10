@@ -114,7 +114,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ steps.smoke.outputs.url }}
+      url: https://www.sidefx.io
     permissions:
       id-token: write
       contents: read
@@ -122,8 +122,6 @@ jobs:
     # This job only builds a new image in ACR and points the web app at it.
     # Repository variables: ACR_NAME, AZURE_RESOURCE_GROUP, AZURE_WEBAPP_NAME, SITE_URL.
     # The OIDC identity needs AcrPush on the registry and Website Contributor on the web app.
-    env:
-      IMAGE_REPOSITORY: sidefx/website
     steps:
       - uses: actions/checkout@v4
 
@@ -134,47 +132,9 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Build image in ACR
-        id: build
-        run: |
-          tag="${GITHUB_SHA::12}"
-          # BUILD_ID is baked into the image and reported by /healthz, so the smoke test can tell the
-          # new container from the old one that keeps answering during the swap.
-          az acr build --registry "${{ vars.ACR_NAME }}" \
-            --image "$IMAGE_REPOSITORY:$tag" --image "$IMAGE_REPOSITORY:latest" \
-            --platform linux/amd64 --build-arg "BUILD_ID=$tag" .
-          login_server=$(az acr show -n "${{ vars.ACR_NAME }}" --query loginServer -o tsv)
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "image=$login_server/$IMAGE_REPOSITORY:$tag" >> "$GITHUB_OUTPUT"
-
-      - name: Deploy image to App Service
-        run: |
-          az webapp config set -g "${{ vars.AZURE_RESOURCE_GROUP }}" -n "${{ vars.AZURE_WEBAPP_NAME }}" \
-            --linux-fx-version "DOCKER|${{ steps.build.outputs.image }}" -o none
-          az webapp restart -g "${{ vars.AZURE_RESOURCE_GROUP }}" -n "${{ vars.AZURE_WEBAPP_NAME }}"
-
-      - name: Smoke test (new build serving, durable lead storage)
-        id: smoke
-        env:
-          SITE_URL: ${{ vars.SITE_URL }}
-          TAG: ${{ steps.build.outputs.tag }}
-        run: |
-          base="${SITE_URL%/}"
-          echo "url=$base" >> "$GITHUB_OUTPUT"
-          # A 200 alone proves nothing: wait until /healthz reports the build just deployed.
-          build=""
-          for attempt in $(seq 1 30); do
-            build=$(curl -fsS --max-time 10 "$base/healthz" | jq -r '.build // empty' 2>/dev/null || true)
-            if [ "$build" = "$TAG" ]; then echo "Build $TAG is serving"; break; fi
-            echo "Attempt $attempt: serving build '${build:-none}', waiting for $TAG..."
-            sleep 10
-          done
-          if [ "$build" != "$TAG" ]; then echo "::error::Build $TAG did not come up at $base/healthz"; exit 1; fi
-          # Leads must go to Azure Table storage, never the container's ephemeral disk.
-          # The readiness body reports the store kind even when it answers 503.
-          ready=$(curl -sS --max-time 10 "$base/healthz/ready" || true)
-          store=$(printf '%s' "$ready" | jq -r '.store // empty' 2>/dev/null || true)
-          status=$(printf '%s' "$ready" | jq -r '.status // empty' 2>/dev/null || true)
-          if [ "$store" != "azure-table" ]; then echo "::error::Lead storage is '${store:-unknown}', expected azure-table"; exit 1; fi
-          if [ "$status" != "ok" ]; then echo "::warning::Azure Table storage not reachable yet (status: ${status:-unknown}); role assignments can take minutes to propagate"; fi
-          echo "Readiness: store=$store status=$status"
+      # The same script as a manual release: build in ACR, point the app at the image, wait for /healthz to
+      # report this commit, require Azure Table storage. -SkipTests: the test job already ran the gate on
+      # this commit.
+      - name: Deploy (scripts/deploy-container.ps1 -SkipInfra)
+        shell: pwsh
+        run: ./scripts/deploy-container.ps1 -SkipInfra -SkipTests -ImageTag $env:GITHUB_SHA.Substring(0, 12)
