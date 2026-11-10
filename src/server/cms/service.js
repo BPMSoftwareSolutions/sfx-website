@@ -286,6 +286,35 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
       .map((video) => ({ video, articles: live.filter((a) => a.videos.includes(video.id)) }));
   }
 
+  /**
+   * Everything the article view renders (src/views/pages/article.js receives it as ctx.data, from public
+   * delivery and from the editor's preview alike), resolved from the article's references. Missing
+   * references are left out rather than rendered broken.
+   * @param {Article} article
+   * @param {{visibility: Visibility, preview?: boolean}} opts  preview reads fresh content (the editor's latest save)
+   */
+  async function articleView(article, { visibility: v, preview = false }) {
+    const s = preview ? await load() : await current();
+    const mediaIds = new Set([article.heroImage?.mediaId, article.seo.image?.mediaId, ...(article.body.match(/\b[a-f0-9]{24}\b/g) ?? [])].filter(Boolean));
+    /** @type {Record<string, any>} */
+    const media = {};
+    for (const id of mediaIds) {
+      const doc = s.media.get(id);
+      if (doc) media[doc.id] = { ...doc, url: mediaUrl(doc) };
+    }
+    return {
+      article,
+      visibility: v,
+      preview,
+      authors: article.authors.map((id) => s.authors.get(id)).filter(Boolean),
+      category: (article.category && s.categories.get(article.category)) || null,
+      videos: article.videos.map((id) => s.videos.get(id)).filter(Boolean),
+      media,
+      related: preview ? [] : await related(article),
+      channel: s.settings?.youtubeChannel ?? null,
+    };
+  }
+
   /** Authors, categories, videos, media and settings, for rendering references. */
   async function taxonomy() {
     const { authors, categories, videos: v, media, settings } = await current();
@@ -601,6 +630,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
     topics,
     related,
     videos,
+    articleView,
     taxonomy,
     mediaFile,
     // editor
