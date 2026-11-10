@@ -13,7 +13,8 @@
  *   server/render.js    PageContext, view rendering, 404/500
  *   server/respond.js   protocol pages and the method guard
  *   server/forms.js     lead-form pipeline (anti-abuse order is a security invariant)
- *   server/admin.js     Basic-auth admin, lead listing, CSV export
+ *   server/admin-auth.js the admin gate: Basic auth and the lockout shared by everything under /admin
+ *   server/admin.js     lead listing, CSV export
  *   server/health.js    /healthz, /healthz/ready
  *   server/feeds.js     robots.txt, sitemap.xml, Atom changelog
  *   server/cms/         publishing service (lifecycle, visibility), public delivery, editor interface
@@ -51,6 +52,7 @@ import { createResponder } from './server/respond.js';
 import { createRenderer } from './server/render.js';
 import { assertPrefillRules, createFormPipeline } from './server/forms.js';
 import { createAdmin } from './server/admin.js';
+import { createAdminGate } from './server/admin-auth.js';
 import { createHealth } from './server/health.js';
 import { createFeeds } from './server/feeds.js';
 import { createHandler } from './server/router.js';
@@ -84,12 +86,18 @@ export function defaultViewLoader() {
  *     forbidden: {title: string, text: string},
  *     unsupportedEncoding: {title: string, text: string},
  *   },
- *   admin: import('./server/admin.js').AdminCopy,
+ *   admin: import('./server/admin.js').AdminCopy & import('./server/admin-auth.js').GateCopy,
  * }} Messages
  */
 
 /** @type {Messages} */
 const messages = loadContent('messages.json');
+
+/** Content-management interface copy (contracts/content/cms-admin.schema.json); the server uses the page titles. */
+const cmsAdminCopy = loadContent('cms-admin.json');
+
+/** The registered page that lists the articles collection; articles live at <its path>/<slug>. */
+const articlesPath = pages.find((p) => p.collection === 'articles')?.path ?? null;
 
 // Cross-contract check (route prefill rules vs lead-form and query contracts): fail fast at startup.
 assertPrefillRules(pages, forms, /** @type {any} */ (querySchemas));
@@ -152,7 +160,30 @@ export function createApp(opts) {
 
   const cms = createCms({ store: content, policy: cmsPolicy, mediaPath: endpoints.media, logger, now });
   const cmsPublic = createCmsPublic({ cms, http, renderer, respond, logger });
-  const cmsAdmin = createCmsAdmin({ cms, renderer });
+  const gate = createAdminGate({ config, logger, policy: httpPolicy, now, copy: messages.admin, respond });
+  const cmsAdmin = createCmsAdmin({
+    config,
+    gate,
+    cms,
+    http,
+    renderer,
+    respond,
+    logger,
+    // Editor forms: signed like lead forms, bound to the signed-in editor, no minimum fill time.
+    tokens: createFormTokens({
+      secret: config.formSecret,
+      minSeconds: 0,
+      maxAgeSeconds: httpPolicy.formTokens.maxAgeSeconds,
+      maxClockSkewSeconds: httpPolicy.formTokens.maxClockSkewSeconds,
+      now,
+    }),
+    policy: cmsPolicy,
+    endpoints,
+    articlesPath,
+    copy: cmsAdminCopy,
+    protocol: copy,
+    now,
+  });
 
   const handler = createHandler({
     config,
@@ -167,7 +198,7 @@ export function createApp(opts) {
     respond,
     renderer,
     forms: formPipeline,
-    admin: createAdmin({ config, store, logger, http, policy: httpPolicy, endpoints, now, formIds, forms, copy: messages.admin, renderer, respond }),
+    admin: createAdmin({ config, gate, store, logger, http, policy: httpPolicy, endpoints, now, formIds, forms, copy: messages.admin, renderer, respond }),
     health: createHealth({ config, store, logger, http, policy: httpPolicy.health, endpoints, now, startedAt }),
     feeds: createFeeds({
       pages,

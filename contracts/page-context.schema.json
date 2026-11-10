@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v4.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v5.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -14,7 +14,8 @@
       "anyOf": [
         { "$ref": "#/$defs/registeredPage" },
         { "$ref": "#/$defs/adminPage" },
-        { "$ref": "#/$defs/errorPage" }
+        { "$ref": "#/$defs/errorPage" },
+        { "$ref": "#/$defs/editorPage" }
       ]
     },
     "form": { "$ref": "https://www.sidefx.io/contracts/form-state/v1.json" },
@@ -29,10 +30,54 @@
       "else": { "not": { "required": ["form"] } }
     },
     {
-      "$comment": "Only the admin view receives `data`, and always in this shape.",
+      "$comment": "The admin view receives `data`, always in this shape.",
       "if": { "type": "object", "required": ["page"], "properties": { "page": { "type": "object", "required": ["key"], "properties": { "key": { "const": "admin" } } } } },
-      "then": { "required": ["data"], "properties": { "data": { "$ref": "#/$defs/adminData" } } },
-      "else": { "not": { "required": ["data"] } }
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "#/$defs/adminData" } } }
+    },
+    {
+      "$comment": "v5: the content-management view admin-content receives `data` in its own shape.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"const":"admin-content"}}}}},
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/dashboard" } } }
+    },
+    {
+      "$comment": "v5: the content-management view admin-content-article receives `data` in its own shape.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"const":"admin-content-article"}}}}},
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/articleEditor" } } }
+    },
+    {
+      "$comment": "v5: the content-management view admin-content-revisions receives `data` in its own shape.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"const":"admin-content-revisions"}}}}},
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/revisions" } } }
+    },
+    {
+      "$comment": "v5: the content-management view admin-content-revision receives `data` in its own shape.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"const":"admin-content-revision"}}}}},
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/revision" } } }
+    },
+    {
+      "$comment": "v5: the content-management view admin-content-entities receives `data` in its own shape.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"const":"admin-content-entities"}}}}},
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/entities" } } }
+    },
+    {
+      "$comment": "v5: the content-management view admin-content-entity receives `data` in its own shape.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"const":"admin-content-entity"}}}}},
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/entity" } } }
+    },
+    {
+      "$comment": "v5: the content-management view admin-content-media receives `data` in its own shape.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"const":"admin-content-media"}}}}},
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/media" } } }
+    },
+    {
+      "$comment": "v5: the content-management view admin-content-settings receives `data` in its own shape.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"const":"admin-content-settings"}}}}},
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/settings" } } }
+    },
+    {
+      "$comment": "v5: no other view receives `data`. The article view (key article) receives the publishing service's articleView data, from public delivery and from the editor's preview.",
+      "if": {"type":"object","required":["page"],"properties":{"page":{"type":"object","required":["key"],"properties":{"key":{"not":{"enum":["admin","admin-content","admin-content-article","admin-content-revisions","admin-content-revision","admin-content-entities","admin-content-entity","admin-content-media","admin-content-settings","article"]}}}}}},
+      "then": { "not": { "required": ["data"] } }
     },
     {
       "$comment": "Error views always get the HTTP status they render; no other view does.",
@@ -71,6 +116,20 @@
         "key": { "enum": ["not-found", "error"] },
         "title": { "type": "string", "minLength": 1 },
         "description": { "type": "string", "minLength": 1 },
+        "sitemap": { "const": false },
+        "noindex": { "const": true }
+      }
+    },
+    "editorPage": {
+      "$comment": "v5: a page of the content-management interface (src/server/cms/admin.js), under the adminContent endpoint, which the endpoints contract keeps under /admin. Its preview renders the public article view (key article).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "key", "title", "description", "sitemap", "noindex"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/admin/[a-z0-9-]+(?:/[A-Za-z0-9_-]+)*$" },
+        "key": { "enum": ["admin-content","admin-content-article","admin-content-revisions","admin-content-revision","admin-content-entities","admin-content-entity","admin-content-media","admin-content-settings","article"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
         "sitemap": { "const": false },
         "noindex": { "const": true }
       }

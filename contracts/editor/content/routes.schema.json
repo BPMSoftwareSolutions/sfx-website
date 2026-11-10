@@ -278,7 +278,8 @@
       "enum": [
         "admin",
         "asset",
-        "contact"
+        "contact",
+        "editor"
       ]
     }
   }

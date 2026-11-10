@@ -16,6 +16,8 @@ import { assertCspSafe } from '../helpers/csp.js';
 import { parseCsvExport } from '../helpers/csv.js';
 import { fieldNames, formIds, freeTextFields, submissionFor } from '../helpers/leads.js';
 import { FORM_HEADERS, formBody, startApp } from '../helpers/server-harness.js';
+import { contractId, exampleOf } from '../helpers/contracts.js';
+import { editorPaths } from '../../src/lib/editor-paths.js';
 
 const formPages = pages.filter((p) => p.form);
 const HOSTILE = '"><script>alert(1)</script>';
@@ -54,12 +56,12 @@ test('G2: every page the server can render is CSP-safe, and static scripts and s
 
 test('G3: admin is closed: disabled without a password, refuses missing or wrong credentials, and locks out repeated failures', async (t) => {
   const off = await startApp(t);
-  for (const p of [endpoints.admin, endpoints.adminCsv]) assert.equal((await off.request({ path: p })).status, 404, `${p} without ADMIN_PASSWORD`);
+  for (const p of [endpoints.admin, endpoints.adminCsv, endpoints.adminContent]) assert.equal((await off.request({ path: p })).status, 404, `${p} without ADMIN_PASSWORD`);
 
   const password = `guard-${Date.now()}`;
   const app = await startApp(t, { env: { ADMIN_PASSWORD: password } });
   const user = app.config.adminUser;
-  for (const p of [endpoints.admin, endpoints.adminCsv]) {
+  for (const p of [endpoints.admin, endpoints.adminCsv, endpoints.adminContent]) {
     assert.equal((await app.request({ path: p })).status, 401, `${p} without credentials`);
     assert.equal((await app.request({ path: p, headers: basic(user, `not-${password}`) })).status, 401, `${p} with a wrong password`);
     assert.equal((await app.request({ path: p, headers: basic(`not-${user}`, password) })).status, 401, `${p} with a wrong user`);
@@ -72,6 +74,35 @@ test('G3: admin is closed: disabled without a password, refuses missing or wrong
   const blocked = await locked.request({ path: endpoints.admin, headers: basic(user, password) });
   assert.equal(blocked.status, 429, 'locked out after the policy number of failures, even with the right password');
   assert.equal(blocked.headers['retry-after'], String(windowSeconds));
+
+  // One lockout for everything under /admin: failures on the content-management interface count too.
+  const shared = await startApp(t, { env: { ADMIN_PASSWORD: password } });
+  for (let i = 0; i < max; i++) assert.equal((await shared.request({ path: endpoints.adminContent, headers: basic(user, `wrong-${i}`) })).status, 401);
+  for (const p of [endpoints.admin, endpoints.adminContent]) {
+    assert.equal((await shared.request({ path: p, headers: basic(user, password) })).status, 429, `${p} locked out by failures on ${endpoints.adminContent}`);
+  }
+
+  // The editor writes nothing from a cross-origin, origin-less, tokenless or forged post, even with valid credentials.
+  const editor = await startApp(t, { env: { ADMIN_PASSWORD: password } });
+  const auth = basic(user, password);
+  const create = editorPaths(endpoints.adminContent).articleNew();
+  await editor.request({ path: create, headers: auth });
+  const token = editor.views.last().ctx.data?.token;
+  assert.ok(token, `${create} renders a form token`);
+  const article = exampleOf(contractId('cms/article.schema.json'));
+  const fields = { intent: 'save', slug: article.slug, kind: article.kind, title: article.title, summary: article.summary, body: article.body };
+  const attempts = [
+    { label: 'cross-origin', headers: { Origin: FOREIGN }, body: { ...fields, _token: token } },
+    { label: 'cross-site referer', headers: { Referer: `${FOREIGN}/page` }, body: { ...fields, _token: token } },
+    { label: 'no origin or referer', headers: {}, body: { ...fields, _token: token } },
+    { label: 'tokenless', headers: { Origin: editor.origin }, body: fields },
+    { label: 'forged token', headers: { Origin: editor.origin }, body: { ...fields, _token: `${Date.now()}.${'A'.repeat(43)}` } },
+  ];
+  for (const a of attempts) {
+    const res = await editor.request({ method: 'POST', path: create, headers: { ...auth, ...FORM_HEADERS, ...a.headers }, body: formBody(a.body) });
+    assert.equal(res.status, 403, `${create} refuses a ${a.label} post`);
+  }
+  assert.deepEqual(await editor.content.list('articles'), [], 'no refused editor post wrote anything');
 });
 
 test('G4: the form pipeline stores nothing from cross-origin, tokenless, forged, expired, oversized, non-form or over-rate submissions', async (t) => {
