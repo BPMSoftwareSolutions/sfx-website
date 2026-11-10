@@ -26,8 +26,14 @@ npm ci                                                    # once: dev tooling (A
 node scripts/contracts/generate.mjs --check               # generated files match their sources
 npm run typecheck                                         # JSDoc types (tsc, no emit)
 node scripts/contracts/compat.mjs                         # every contract change bumps its schema version
-npm test                                                  # contract suite + behavior invariants
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/deploy-container.tests.ps1
+npm test                                                  # contract suite, outage-critical checks, Ring 0 guards
+```
+
+Tool self-tests run only when you change the tool (CI does the same):
+
+```powershell
+node --test scripts/contracts/compat.selftest.mjs                                    # changed scripts/contracts/
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/deploy-container.tests.ps1   # changed the deploy script
 ```
 
 Locally, form submissions are written to `data/leads.jsonl`. To try the admin view:
@@ -62,7 +68,14 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
    - `src/` never imports `scripts/` or `test/`.
 6. **Generated, never hand-written.** Validators, enums, dispatches, editor bundles and token outputs come from `scripts/contracts/generate.mjs`. Don't edit `contracts/generated/`, `contracts/editor/` or `src/generated/` by hand.
 7. **Schemas are versioned and immutable.** The `$id` ends in `/vN.json`. Any rule change publishes `vN+1`; only annotation edits (`description`, `$comment`) keep the version. `compat.mjs` enforces this against `origin/main`.
-8. **Tests validate against schemas; they don't restate them.** Contract tests hand data or observed payloads to the validator (`assertContract`). Behavior tests in `test/invariants/` check that code *acts on* a contract, and read expected values from the contracted data. Never copy shapes, limits or copy text into a test.
+8. **Contracts are the authority; tests are not.** See [docs/testing.md](docs/testing.md), the policy and the register of every check.
+   - **No test restates a contract.** A rule a schema can state goes in the schema.
+   - **Only three kinds of test exist:**
+     - the generic contract suite, which checks every observed contract against one crawl of the running site;
+     - the five owner-approved outage-critical checks;
+     - Ring 0 guards for silent, severe failures no schema can express.
+   - **Inputs are never typed by hand.** Fixtures are generated from contract `examples` (`exampleOf`), paths come from the registry and policy, and values from policy.
+   - **A new check needs the owner's approval.**
 9. **A change in the facts is a data edit, so the room for optionality persists.** Releases, roles, integrations, customers, quotes and numbers record the state of the world.
    - Their collections are 0..n, with an empty state as data.
    - Their status and provenance (evidence, availability, illustrative) are contracted fields from shared definitions, rendered generically.
@@ -101,8 +114,10 @@ contracts/editor/         GENERATED: self-contained bundles that data files' "$s
 contracts/generated/      GENERATED: enums and dispatches derived from sources of truth (routes, forms, icons …)
 design/tokens.json        design tokens (generate the CSS variables, JS colors, favicon and web manifest)
 public/                   CSS, JS, icons, social image
-test/contracts/           generic, manifest- and registry-driven contract suite
-test/invariants/          behavior tests (security, routing, forms, styles, dependency direction …)
+test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
+                          is checked against one crawl of the running site (test/helpers/observe.js)
+test/critical/            the five owner-approved outage-critical checks
+test/invariants/          Ring 0 guards: import direction, security, privacy, durable lead storage
 Dockerfile                production container (node:24-alpine + app files)
 infra/                    Bicep for a fresh environment only (see infra/README.md)
 scripts/contracts/        generate.mjs (all generated outputs, --check), compat.mjs (version gate), lib.mjs
@@ -110,6 +125,7 @@ scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.i
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/architecture.md      architecture model: rings, boundaries, contract catalog
 docs/mission-plan.md      mission implementation plan: phases, invariants, decisions, status
+docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide
 ```
 

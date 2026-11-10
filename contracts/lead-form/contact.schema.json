@@ -23,7 +23,8 @@
           "type": "string",
           "minLength": 3,
           "maxLength": 254,
-          "pattern": "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"
+          "pattern": "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$",
+          "examples": ["grace@example.com"]
         },
         "company": { "type": "string", "minLength": 1, "maxLength": 120 },
         "topic": { "type": "string", "enum": ["sales", "partnerships", "careers", "press", "support", "other"] },
@@ -32,6 +33,7 @@
           "type": "string",
           "maxLength": 80,
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "examples": ["product-designer"],
           "$comment": "Stored-record rule: a well-formed careers role slug (the same pattern as contracts/content/careers.schema.json). Whether the role is currently open is checked only at submission (root `properties.position`)."
         },
         "message": { "type": "string", "minLength": 1, "maxLength": 5000 }

@@ -57,19 +57,33 @@
       ]
     },
     {
+      "id": "request-headers",
+      "from": "browser",
+      "to": "server",
+      "carries": "The request headers server code interprets: hosts and forwarding headers, origin and referer, content type and length, credentials, conditional and encoding headers, user agent",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/request/headers/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
       "id": "rendered-pages",
       "from": "server",
       "to": "browser",
       "carries": "Rendered HTML: the routes served, the context every view receives, and form state",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/route/v2.json",
+          "schema": "https://www.sidefx.io/contracts/route/v3.json",
           "enforcedBy": [
             "manifest-source"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v2.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v3.json",
           "enforcedBy": [
             "observed"
           ]
@@ -97,7 +111,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v2.json",
           "enforcedBy": [
             "observed"
           ]
@@ -327,7 +341,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/routes/v3.json",
+          "schema": "https://www.sidefx.io/contracts/content/routes/v4.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -445,13 +459,19 @@
       "id": "ui-hooks",
       "from": "server",
       "to": "client-script",
-      "carries": "The DOM hooks public/js/site.js depends on in rendered markup and stylesheets",
+      "carries": "The classes and DOM hooks rendered markup, the stylesheets and public/js/site.js share",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/ui/hooks/v1.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/rendered-classes/v1.json",
+          "enforcedBy": [
+            "observed"
           ]
         }
       ]

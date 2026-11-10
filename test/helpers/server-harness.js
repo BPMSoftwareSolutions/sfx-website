@@ -62,20 +62,24 @@ export function publicFixture() {
  *   loadView?: import('../../src/app.js').ViewLoader,
  *   publicDir?: string,
  *   now?: () => number,
- * }} [opts]
+ *   captureLogs?: boolean,
+ * }} [opts]  captureLogs: keep every JSON line the server writes (debug level), exposed as logs()
  */
 export async function startApp(t, opts = {}) {
   const config = loadConfig({
     NODE_ENV: 'test',
     FORM_SECRET: 'test-secret',
     FORM_MIN_SECONDS: '0',
-    LOG_LEVEL: 'silent',
+    LOG_LEVEL: opts.captureLogs ? 'debug' : 'silent',
     ...opts.env,
   });
+  /** @type {string[]} */
+  const lines = [];
+  const logger = opts.captureLogs ? createLogger({ level: 'debug', write: (line) => lines.push(line) }) : silentLogger;
   const store = opts.store ?? createMemoryStore();
   const views = opts.views ?? stubViews();
   const publicDir = opts.publicDir ?? publicFixture();
-  const app = createApp({ config, store, logger: silentLogger, loadView: opts.loadView ?? views.loadView, publicDir, now: opts.now });
+  const app = createApp({ config, store, logger, loadView: opts.loadView ?? views.loadView, publicDir, now: opts.now });
   const server = http.createServer(app.handler);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
   const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
@@ -93,6 +97,8 @@ export async function startApp(t, opts = {}) {
     /** @param {RequestOptions} [r] */
     request: (r) => request(port, r),
     origin: `http://127.0.0.1:${port}`,
+    /** Parsed log records written so far (captureLogs only). @returns {Record<string, any>[]} */
+    logs: () => lines.map((line) => JSON.parse(line)),
   };
 }
 

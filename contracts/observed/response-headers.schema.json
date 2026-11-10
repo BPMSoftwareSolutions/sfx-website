@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/response-headers/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/response-headers/v2.json",
   "title": "Observed response headers",
   "description": "What a real response must carry, per response class. Tests capture actual responses from the running app (every route, assets, health, feeds, admin, protocol and error pages, redirects; development, HTTPS and production modes) and validate {class, production, https, headers} against this contract. Header names are lower-case (as Node reports them).",
-  "$comment": "Independent of the policy DATA: these are the invariants any policy within contracts/policy/http.schema.json must produce on the wire. Tests additionally check the exact values equal what src/policy/http.json serializes to.",
+  "$comment": "Independent of the policy DATA: these are the invariants any policy within contracts/policy/http.schema.json must produce on the wire. v2: no response ever sets a cookie (the privacy policy promises this; previously a hand-written test).",
   "type": "object",
   "additionalProperties": false,
   "required": ["class", "production", "https", "headers"],
@@ -25,7 +25,10 @@
         "cross-origin-opener-policy",
         "cross-origin-resource-policy"
       ],
-      "not": { "required": ["x-powered-by"], "$comment": "No server fingerprinting." },
+      "allOf": [
+        { "not": { "required": ["x-powered-by"] }, "$comment": "No server fingerprinting." },
+        { "not": { "required": ["set-cookie"] }, "$comment": "The site sets no cookies: the privacy policy promises this." }
+      ],
       "properties": {
         "content-security-policy": {
           "type": "string",

@@ -17,7 +17,8 @@
           "type": "string",
           "minLength": 3,
           "maxLength": 254,
-          "pattern": "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"
+          "pattern": "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$",
+          "examples": ["ada@example.com"]
         },
         "company": { "type": "string", "minLength": 1, "maxLength": 120 },
         "role": { "type": "string", "enum": ["Engineering", "Product", "Design", "Leadership", "Operations", "Other"] },

@@ -108,9 +108,12 @@ export function createTableStore({ endpoint, tableName, auth, logger, fetchImpl 
         continue;
       }
       if (res.status === 401 && auth.invalidate && !refreshedAuth) {
+        // A rejected token is refreshed ONCE, outside the transient-retry budget: lead writes must survive a
+        // token expiry even when the storage policy configures no retries (retryDelaysMs may be empty).
         refreshedAuth = true;
         auth.invalidate();
         lastError = await tableError(res);
+        attempt--;
         continue;
       }
       if (TRANSIENT.has(res.status) && attempt < retryDelaysMs.length) {

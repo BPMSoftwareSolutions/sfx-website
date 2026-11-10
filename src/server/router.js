@@ -5,8 +5,9 @@
  * The ORDER of routing decisions is behavior; keep it.
  */
 import { parseUrl } from './url.js';
-import { readQuery } from '../lib/validate.js';
+import { enforceHeaderContract, readQuery } from '../lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../generated/query.js';
+import { schemas as requestSchemas, validators as requestValidators } from '../generated/request.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -111,6 +112,10 @@ export function createHandler(deps) {
       });
     });
     try {
+      // contracts/request/headers.schema.json: nothing below this line reads a header value that
+      // violates the contract (violating values are removed; only their names are logged).
+      const dropped = enforceHeaderContract(req.headers, requestSchemas.headers, /** @type {any} */ (requestValidators.headers));
+      if (dropped.length) logger.debug('request headers dropped by contract', { headers: dropped });
       applySecurityHeaders(req, res);
       await route(req, res);
     } catch (err) {

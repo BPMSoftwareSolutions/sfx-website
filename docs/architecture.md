@@ -128,6 +128,8 @@ flowchart LR
 | LeadStore interface, record shape, PartitionKey/RowKey scheme | 0 | Persisted data outlives code. Changing it is a migration |
 | Design tokens (`:root` custom properties) | 0 | Every stylesheet derives from them |
 | Route registry *schema* (path, key, form id, sitemap, noindex) | 1 | Drives routing and sitemap. Entries change; the shape must not |
+| Content meta-rules: every block and feature has a closed props contract; rich text is safe; links resolve to registered routes or the outbound allowlist; assets exist; claims carry evidence; fact collections are 0..n | 1 | Every page and feature depends on them. They change only through a reviewed decision |
+| Per-feature and per-block props contracts (`contracts/content/features/*`, `contracts/content/blocks/*`), including their layout limits | 2 | Feature-owned. They version like every contract, and a bump is a feature change made by whoever changes the feature (decided 2026-11-10, [test-analysis.md](test-analysis.md) section 3) |
 | Lead-form schema: form ids, field names, types, `max`, option *values* | 1 | Shared by validation, storage, CSV and admin. Field names are stored data |
 | PageContext, FormState | 1 | Server ↔ view boundary |
 | Env manifest, `/healthz` payload incl. `build`, `BUILD_ID` | 1 | App ↔ platform, deploy script and CI |
@@ -269,7 +271,7 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 |---|---|---|
 | **Editor** | Content files (`content/*.json`) | Each file declares `"$schema"`, and VS Code validates and autocompletes while it's being edited. Mistakes appear before any commit |
 | **Runtime** | Everything that crosses a trust or process boundary: form submissions, query parameters, the environment, every policy and content file at load, lead records written and read back, and responses from Azure | Generated validators run on each crossing. `config.js` validates the environment at startup and fails fast. `src/lib/data.js` validates every data file as it loads and refuses a file with no contract |
-| **CI / tests** | Everything else: every content file, generated artifacts, and payloads observed during the test run (PageContext, FormState, saved lead records, `/healthz` bodies) | One generic suite iterates `contracts/manifest.json` (data file → schema). Integration tests call `assertContract(name, value)` on what they observe. Adding a contract means adding a schema and a manifest line, not a test |
+| **CI / tests** | Everything else: every content file, generated artifacts, and every observed contract (page context, form state, leads, health, headers, feeds, CSV, logs, Table entities, rendered classes) | One generic suite iterates `contracts/manifest.json` (data file → schema). One crawl (`test/helpers/observe.js`) produces the values of every observed contract, and the suite validates them. Adding a contract means adding a schema and a manifest line, not a test ([testing.md](testing.md)) |
 
 ### 7.2 Contract catalog
 
@@ -287,6 +289,7 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 | **Inputs** ||||
 | Form submissions | `lead-form/contact`, `lead-form/getStarted`, meta-contract `lead-form-definition` | Field types, `maxLength`, option `enum`s, `required`, `additionalProperties: false`; reserved names (`id`, `type`, `createdAt`, `source`, `userAgent`, `website`, `_token`) are refused by the meta-contract | runtime-validator, manifest-source |
 | Query parameters | `query/contact`, `query/admin`, `query/asset` | Only declared parameters are read; role slugs and topics are generated enums; `?v` is an 8-hex fingerprint. Views never receive the raw query string | runtime-validator, observed |
+| Request headers | `request/headers` | Every header server code interprets, with its bounds (hosts, forwarding headers, origin, referer, content type and length, credentials, conditional and encoding headers, user agent). The edge removes a violating value before any code reads it; undeclared headers are never read | runtime-validator (the observation crawl proves the edge applies it) |
 | Environment and settings | `env`, `env-settings`, `env-ports` | Every variable's type, pattern and production requirement; setting names and ports agree across `.env.example`, Dockerfile, deploy script and Bicep | runtime-validator (startup), manifest-source |
 | **Policy** (data, never literals in code) ||||
 | HTTP policy | `policy/http` | CSP may never contain `'unsafe-inline'` and must include `frame-ancestors 'none'`; HSTS minimum; cache classes; body, rate, token and admin limits with bounded ranges; health readiness timeout | runtime-data, manifest-source, editor-bundle |
@@ -294,13 +297,13 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 | Crawler policy | `policy/crawlers` | `robots.txt` rules must contain a `*` rule that disallows `/admin` | runtime-data, manifest-source, editor-bundle |
 | Storage client policy | `policy/storage` | Azure API versions and the token resource are `const`; page size ≤ 1000 (Azure's limit); retryable statuses limited to 408, 429 and 5xx, so a conflict or precondition failure is never retried | runtime-data, manifest-source, editor-bundle |
 | **Outputs we produce** ||||
-| Rendered pages | `route`, `page-context`, `form-state` | Route paths, keys, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives | manifest-source, observed (full crawl) |
-| Response headers | `observed/response-headers` | Security headers and cache classes on every response, as the HTTP policy defines them | observed |
+| Rendered pages | `route`, `page-context`, `form-state` | Route paths, keys, unique titles, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives | manifest-source, observed (full crawl) |
+| Response headers | `observed/response-headers` | Security headers and cache classes on every response, as the HTTP policy defines them; no response sets a cookie | observed |
 | Health | `health`, `health-ready` | `/healthz` carries `build`; readiness carries the store kind | observed, manifest-source (deploy-script fixture) |
 | Feeds | `observed/robots`, `observed/sitemap`, `observed/atom-feed` | Each feed is served as the exact serialization of a contracted model | observed |
 | CSV export, logs | `observed/csv-export`, `observed/log-record` | Column set derived from the lead forms; structured log record shape | observed |
 | Web manifest | `assets/webmanifest` | Generated from design tokens | manifest-source |
-| Client hooks | `ui/hooks` | `data-*` hooks the client script depends on | manifest-source, editor-bundle |
+| Classes and client hooks | `ui/hooks`, `observed/rendered-classes` | The hooks the client script depends on; every class a page renders, or the script adds, is styled (generated `css-classes`) or is a declared hook (generated `ui-hook-classes`); the script uses exactly the declared hooks | manifest-source, editor-bundle, observed |
 | **Storage** ||||
 | Writes | `lead`, `external/table-entity` | Stored record: system fields plus exactly one form's fields | runtime-validator, observed |
 | Reads | `lead`, `migrations/lead`, `observed/lead-check-report` | Older records are upgraded only through declared migrations; anything else is reported, never silently dropped | runtime-validator, runtime-data, observed |
@@ -332,18 +335,22 @@ Duplicated lists disappear because they are **derived**, not declared:
 
 Referential integrity then reduces to ordinary schema validation. CI regenerates and runs `git diff --exit-code`, so a stale generated file fails the build.
 
-### 7.4 Behavior tests: verifying that code honors its contracts
+### 7.4 Tests: the contracts are the authority
 
-This is **not an exemption list**: every item below also has contracted data (section 3). A behavior test checks that code *acts on* a contract correctly, for example that the server actually emits the headers the HTTP policy contract defines. It never replaces the contract or re-types its values. Expected values are read from the contracted data, never written into the test. Content changes never touch these tests:
+[testing.md](testing.md) is the policy and the register of every check that exists. In short:
 
-- **Escaping semantics** of `html`/`raw`. Unit tests plus a lint rule on `raw()` arguments.
-- **Security pipeline behavior**: origin, type, size, rate limit, honeypot, token, validate, save, PRG. The limits and thresholds involved are policy data (`src/policy/http.json`, contract `policy/http`). Also CSP safety of rendered markup: one `assertCspSafe` helper run over every route plus admin, 404, 500 and fallback pages. The CSP itself comes from the policy contract, and the response headers are checked against the `observed/response-headers` contract.
-- **Structure**:
-  - Dependency direction, as one import-graph test (`test/invariants/deps.test.js`). Ring 0 and server modules never reach content or views, directly or transitively. `lib` never reaches `policy`, because policy values are injected by the composition root. Pages never import pages.
-  - View ↔ stylesheet class coverage, as one scan.
-- **Delivery**:
-  - Every image build passes `BUILD_ID`, and every smoke test compares `/healthz.build`.
-  - The release script runs the test suite before building.
+- **The contract suite** (`test/contracts/`) is generic over the manifest and the boundary registry.
+  - It validates every data file and editor bundle.
+  - It validates every **observed** contract against what one crawl of the running site emits (`test/helpers/observe.js`).
+  - A contract that is never observed fails, so an `observed` claim can't be empty.
+- **Outage-critical checks** C1–C5: approved by the owner, and the only ones.
+- **Ring 0 guards** G1–G10: behavior no schema can express, whose failure is silent and severe.
+  - The guards cover security, privacy, durable lead storage and import direction.
+  - They are written generically: paths from the registry and policy, fixtures generated from the contracts (`exampleOf`), values from policy.
+  - No UX change touches them.
+- **Tool self-tests** (the version gate and the deploy script) run only when their tool changes. Every gate runs once in CI.
+
+A test never restates a contract. A rule a schema can state goes into the schema. Adding a check needs the owner's approval, recorded in the register.
 
 ### 7.5 Validator choice: keep zero runtime dependencies
 
@@ -418,9 +425,12 @@ src/
     pages/<key>.js                ~400-byte modules: load pages/<key>.json and render it (admin.js stays code)
 public/css/                       site.css (tokens region generated), product.css, company.css
 scripts/contracts/                lib.mjs (contract engine), generate.mjs (all generated outputs, --check), sources/
-test/
-  contracts/                      generic manifest-driven suite + observed payloads (crawl)
-  invariants/                     Ring 0 behavior only (deps, CSP, styles, pages, views, assets, server, forms, ...)
+test/                             policy and register: docs/testing.md
+  contracts/                      AUTHORITY: generic manifest- and registry-driven suite, and every observed contract
+                                  checked against one crawl of the running site (helpers/observe.js)
+  critical/                       the five owner-approved outage-critical checks (C1–C5)
+  invariants/                     Ring 0 guards G1–G10: import direction, security, privacy, durable storage
+  helpers/                        crawls, contract-generated fixtures (exampleOf), fake Table service
 ```
 
 **Change paths, as built:**
@@ -456,10 +466,17 @@ test/
   - It runs in `npm test` (`test/contracts/versions.test.js`, against `origin/main`) and in CI (against the PR base or the previous push).
   - Its first run caught three block contracts that had silently changed a reference; they are now bumped.
 
+**Decided next change (A1, 2026-11-10): a page made only of blocks needs only data.**
+- 22 of the 23 modules in `src/views/pages/` only load `pages/<key>.json` and pass render options in code (e.g. `headSpacing`).
+- Those options move into the page contract, a new `content/pages/page` version.
+- A route whose key has no module renders its block page.
+- The boilerplate modules are deleted; `admin.js` stays code.
+- Done when adding a page is a route entry plus a page file, with no code.
+
 **Remaining governance (needs repository admin):** a `CODEOWNERS` file naming the GitHub users or teams that must review `contracts/**`, `src/server/**`, `src/lib/**` and `design/tokens.json`, plus branch protection on `main` requiring the CI checks. Both need decisions and permissions outside this repo's files.
 
 **Every boundary contracted (the mandatory rule in section 3):**
-- **Coverage:** 20 boundaries in `contracts/boundaries.json`, 101 authored contracts, 53 manifest sources, 16 observed contracts. Section 7.2 lists them.
+- **Coverage:** 21 boundaries in `contracts/boundaries.json`, 104 authored contracts, 53 manifest sources, 17 observed contracts (2026-11-10, after the test cleanup added `request/headers` and `observed/rendered-classes`). Section 7.2 lists them.
 - **Policy is data.** The literals that were left in code are now contracted policy files under `src/policy/`, injected by the composition root:
   - `http.json`: CSP, headers, caching, limits, form tokens, admin bounds, readiness timeout.
   - `endpoints.json`: system endpoint paths, the base stylesheet, aliases.

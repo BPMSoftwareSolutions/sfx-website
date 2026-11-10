@@ -1,13 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/route/v2.json",
+  "$id": "https://www.sidefx.io/contracts/route/v3.json",
   "title": "Page registry",
   "description": "The route table (`pages` in src/content/site.js): the hand-authored registry plus one derived `<path>/thanks` confirmation page per form page. The server routes, renders and builds the sitemap from it; each `key` names the view module src/views/pages/<key>.js.",
   "type": "array",
   "minItems": 1,
   "allOf": [
     { "type": "array", "x-uniqueBy": "path" },
-    { "type": "array", "x-uniqueBy": "key" }
+    { "type": "array", "x-uniqueBy": "key" },
+    { "type": "array", "x-uniqueBy": "title", "$comment": "v3: every page, derived confirmation pages included, has its own title (browser tabs, search results, history). Previously a hand-written test." }
   ],
   "items": { "$ref": "#/$defs/page" },
   "$defs": {

@@ -150,6 +150,37 @@ export function readQuery(schema, validate, params) {
 }
 
 /**
+ * Enforce the request-header contract (contracts/request/headers.schema.json, compiled into
+ * src/generated/request.js) at the edge: every declared header whose value violates the contract is
+ * REMOVED from `headers`, so no code below the edge ever reads it. Undeclared headers are left alone
+ * (no code reads them). Returns the names of the removed headers (never their values).
+ * @param {Record<string, string | string[] | undefined>} headers  req.headers (mutated)
+ * @param {{properties?: Record<string, unknown>}} schema              the header contract document
+ * @param {Validator} validate                                         its generated validator
+ * @returns {string[]}
+ */
+export function enforceHeaderContract(headers, schema, validate) {
+  /** @type {Record<string, string>} */
+  const declared = {};
+  for (const name of Object.keys(schema.properties ?? {})) {
+    const value = headers[name];
+    if (value !== undefined) declared[name] = Array.isArray(value) ? value.join(', ') : value;
+  }
+  /** @type {string[]} */
+  const dropped = [];
+  for (let pass = 0; pass <= Object.keys(declared).length && !validate(declared); pass++) {
+    const names = [...new Set((validate.errors ?? []).map((e) => e.instancePath.split('/')[1]).filter(Boolean))];
+    // A violation without a property path can't be pinned to one header: drop them all.
+    for (const name of names.length ? names : Object.keys(declared)) {
+      delete declared[name];
+      delete headers[name];
+      dropped.push(name);
+    }
+  }
+  return dropped;
+}
+
+/**
  * Value-free description of validation errors: instance path, rule, and the property NAME for
  * missing/unexpected properties. Never includes the data itself (safe for logs and error messages
  * about personal data or credentials).

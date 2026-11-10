@@ -1,11 +1,12 @@
 // @ts-check
 /**
- * Behavior of the schema version gate (scripts/contracts/compat.mjs) on synthetic schema sets.
- * No git, no files: compareSchemaSets() is pure.
+ * Self-test of the schema version gate (scripts/contracts/compat.mjs) on synthetic schema sets.
+ * No git, no files: compareSchemaSets() is pure. Not part of npm test: CI runs it only when scripts/contracts/
+ * changes (docs/testing.md, tool self-tests).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareSchemaSets, stripAnnotations } from '../../scripts/contracts/compat.mjs';
+import { compareSchemaSets, stripAnnotations } from './compat.mjs';
 
 const BASE = 'https://www.sidefx.io/contracts/';
 const FILE = 'contracts/content/thing.schema.json';

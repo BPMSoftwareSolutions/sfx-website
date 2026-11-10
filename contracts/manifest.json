@@ -42,13 +42,13 @@
       "description": "Lead-form documents follow the shared shape and use no reserved field names"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/route/v2.json",
+      "schema": "https://www.sidefx.io/contracts/route/v3.json",
       "module": "src/content/site.js",
       "export": "pages",
       "description": "The full route table the server routes from: routes.json plus the derived <path>/thanks pages (catches a declared page colliding with a derived one)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/routes/v3.json",
+      "schema": "https://www.sidefx.io/contracts/content/routes/v4.json",
       "file": "src/content/routes.json",
       "description": "Hand-authored page registry (incl. each page's query-string contract) and error-page copy"
     },
@@ -390,6 +390,15 @@
       },
       "pick": "basename",
       "description": "Query-string contracts (contracts/query); a route's `query` must name one of these"
+    },
+    {
+      "name": "css-classes",
+      "from": {
+        "module": "scripts/contracts/sources/css.mjs",
+        "export": "cssClassNames"
+      },
+      "pick": "self",
+      "description": "Every class the stylesheets in public/css define a rule for; rendered pages and the client script may only use styled classes (or declared script hooks)"
     }
   ],
   "validators": [
@@ -426,68 +435,72 @@
   ],
   "observed": [
     {
-      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v1.json",
-      "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages) in development, HTTPS and production modes (test/invariants/server.test.js)"
+      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v2.json",
+      "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages) in development, HTTPS and production modes (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/lead/v1.json",
-      "description": "Every lead saved by the form pipeline (test/invariants/forms.test.js, test/invariants/integration.test.js)"
+      "description": "Every lead the form pipeline saves (one per form, generated from its contract) and every lead read back from the memory, file and Table stores (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/health/v1.json",
-      "description": "GET /healthz responses (test/invariants/server.test.js)"
+      "description": "GET /healthz responses (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/health-ready/v1.json",
-      "description": "GET /healthz/ready responses, healthy and degraded (test/invariants/server.test.js)"
+      "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v2.json",
-      "description": "Every ctx the server passes to a view while the site is crawled: all routes, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
+      "schema": "https://www.sidefx.io/contracts/page-context/v3.json",
+      "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/form-state/v1.json",
-      "description": "Every ctx.form passed to the form views (test/contracts/observed.test.js)"
+      "description": "Every ctx.form passed to the form views during the crawl (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/query/contact/v2.json",
-      "description": "Query parameters /contact reads (declared by its route; runtime-validated via src/generated/query.js; observed in test/invariants/forms.test.js)"
+      "description": "What /contact reads from every query string the site links to, plus a hostile value for each declared parameter (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/query/admin/v1.json",
-      "description": "Query parameters /admin and /admin/leads.csv read (runtime-validated via src/generated/query.js; observed in test/invariants/admin.test.js)"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/external/table-entity/v1.json",
-      "description": "Every entity the Table store writes (captured by the fake Table service in test/invariants/store.test.js)"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/observed/log-record/v1.json",
-      "description": "Every log line emitted while forms, admin and storage are exercised (test/invariants/forms.test.js, test/invariants/admin.test.js)"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/observed/csv-export/v1.json",
-      "description": "The parsed /admin/leads.csv export (test/invariants/admin.test.js)"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/observed/sitemap/v1.json",
-      "description": "The model /sitemap.xml is serialized from, for the real route table (test/invariants/integration.test.js)"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/observed/atom-feed/v1.json",
-      "description": "The model /changelog.xml is serialized from, for the real changelog (test/invariants/integration.test.js)"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/observed/lead-check-report/v1.json",
-      "description": "The report scripts/data/check-leads.mjs produces for a file store holding valid, legacy and corrupt records (test/invariants/store.test.js)"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/observed/robots/v1.json",
-      "description": "The robots.txt model; /robots.txt is exactly its serialization (test/invariants/integration.test.js)"
+      "description": "What /admin and the CSV export read from every filter link admin renders, plus a hostile value for each declared parameter (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/query/asset/v1.json",
-      "description": "Static asset query (?v fingerprint): runtime-validated via src/generated/query.js; every fingerprint the pages emit is observed in test/invariants/integration.test.js"
+      "description": "Every asset fingerprint the rendered pages emit (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/table-entity/v1.json",
+      "description": "Every entity the Table store writes (captured by a fake Table service) (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/log-record/v1.json",
+      "description": "Every log line the server writes while the site is crawled, forms are submitted and admin is used (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/csv-export/v1.json",
+      "description": "The parsed /admin/leads.csv export, unfiltered and per form (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/sitemap/v1.json",
+      "description": "The model /sitemap.xml is served from (the served text must be exactly its serialization) (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/atom-feed/v1.json",
+      "description": "The model the changelog feed is served from (the served text must be exactly its serialization) (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/robots/v1.json",
+      "description": "The model /robots.txt is served from (the served text must be exactly its serialization) (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/lead-check-report/v1.json",
+      "description": "The report scripts/data/check-leads.mjs produces for a file store holding valid, legacy (per declared migration) and corrupt records (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/rendered-classes/v1.json",
+      "description": "The class names of every page the server renders, and the classes public/js/site.js adds at runtime (test/contracts/observed.test.js)"
     }
   ],
   "dispatches": [
@@ -547,6 +560,14 @@
       },
       "out": "src/generated/query.js",
       "description": "Query-string contracts and compiled validators; routes (and admin) read only declared parameters and ignore invalid ones"
+    },
+    {
+      "from": {
+        "dir": "contracts/request",
+        "suffix": ".schema.json"
+      },
+      "out": "src/generated/request.js",
+      "description": "Request-header contract and compiled validator; the router removes every declared header whose value violates it before any code reads it"
     }
   ],
   "tokens": [

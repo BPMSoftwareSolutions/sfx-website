@@ -11,7 +11,9 @@ import { defaultViewLoader, ViewNotFoundError } from '../../src/app.js';
 import { ROOT_DIR } from '../../src/config.js';
 import { createMemoryStore } from '../../src/store/memory.js';
 import { httpPolicy } from '../../src/policy/http.js';
+import { endpoints } from '../../src/policy/endpoints.js';
 import { startApp, formBody, FORM_HEADERS } from './server-harness.js';
+import { formIds, storedLead } from './leads.js';
 
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const ADMIN_PASSWORD = 'invariants-admin-pw';
@@ -35,11 +37,10 @@ export function formToken(html) {
   return decodeEntities(m?.[1] ?? m?.[2] ?? '');
 }
 
-/** A store holding one lead of each form type, with hostile content to exercise escaping. */
+/** A store holding one lead of each form type, generated from the lead-form contracts. */
 async function seededStore() {
   const store = createMemoryStore();
-  await store.save({ type: 'getStarted', createdAt: '2026-11-01T10:00:00.000Z', name: '<b>Ada</b>', email: 'ada@example.com', company: 'AE', teamSize: '11–50', updates: 'yes', source: '/get-started', userAgent: 'x' });
-  await store.save({ type: 'contact', createdAt: '2026-11-02T10:00:00.000Z', name: '=HYPERLINK("x")', email: 'x@example.com', company: 'Co', topic: 'sales', message: 'line1\nline2', source: '/contact', userAgent: 'x' });
+  for (const formId of formIds) await store.save(storedLead(formId));
   return store;
 }
 
@@ -80,7 +81,7 @@ export async function renderAllPages(t) {
   for (const page of pages.filter((p) => p.form)) {
     const get = await app.request({ path: page.path });
     const token = formToken(get.text);
-    await grab(app, `${page.path} (validation errors)`, { method: 'POST', path: page.path, headers: FORM_HEADERS, body: formBody({ email: 'not-an-email', _token: token }) });
+    await grab(app, `${page.path} (validation errors)`, { method: 'POST', path: page.path, headers: FORM_HEADERS, body: formBody({ _token: token }) });
     await grab(app, `${page.path} (expired token notice)`, { method: 'POST', path: page.path, headers: FORM_HEADERS, body: formBody({ _token: 'expired' }) });
   }
 
@@ -95,13 +96,17 @@ export async function renderAllPages(t) {
   }
 
   // Admin: list, filtered, empty, storage error.
-  await grab(app, '/admin', { path: '/admin', headers: admin });
-  await grab(app, '/admin?type=contact', { path: '/admin?type=contact', headers: admin });
+  const list = await grab(app, endpoints.admin, { path: endpoints.admin, headers: admin });
+  // Filtered views: the filter links admin itself renders.
+  for (const m of list.text.matchAll(/\shref="([^"#]*\?[^"#]+)"/g)) {
+    const link = decodeEntities(m[1]);
+    if (link.startsWith(`?`)) await grab(app, link, { path: link, headers: admin });
+  }
   const empty = await bootReal(t, { env: { ADMIN_PASSWORD } });
-  await grab(empty, '/admin (empty)', { path: '/admin', headers: admin });
+  await grab(empty, ` (empty)`, { path: endpoints.admin, headers: admin });
   const broken = { kind: /** @type {const} */ ('memory'), init: async () => {}, save: async () => ({ id: 'x' }), check: async () => {}, list: async () => { throw new Error('down'); } };
   const failing = await bootReal(t, { env: { ADMIN_PASSWORD }, store: broken });
-  await grab(failing, '/admin (storage error)', { path: '/admin', headers: admin });
+  await grab(failing, ` (storage error)`, { path: endpoints.admin, headers: admin });
   // A store that always returns a full page: admin shows its "most recent N" note.
   const fullLead = (await (await seededStore()).list({ limit: 1 }))[0];
   const full = {
@@ -109,20 +114,20 @@ export async function renderAllPages(t) {
     list: async (/** @type {{limit?: number}} */ q = {}) => Array.from({ length: q.limit ?? 1 }, (_, i) => ({ ...fullLead, id: `${fullLead.id}-${i}` })),
   };
   const busy = await bootReal(t, { env: { ADMIN_PASSWORD }, store: full });
-  await grab(busy, '/admin (limit reached)', { path: '/admin', headers: admin });
+  await grab(busy, ` (limit reached)`, { path: endpoints.admin, headers: admin });
 
   // 404 and 500 views.
   await grab(app, '404', { path: '/definitely-not-a-page' });
   const throwing = await bootReal(t, {
     loadView: async (key) => {
-      if (key === 'about') return { default: () => { throw new Error('boom'); } };
+      if (key === pages[0].key) return { default: () => { throw new Error('boom'); } };
       return realViews(key);
     },
   });
-  await grab(throwing, '500', { path: '/about' });
+  await grab(throwing, '500', { path: pages[0].path });
 
   // Plain fallback pages produced by the server itself.
-  await grab(app, '405', { method: 'DELETE', path: '/about' });
+  await grab(app, '405', { method: 'DELETE', path: pages[0].path });
   if (formPage) {
     await grab(app, '413', { method: 'POST', path: formPage.path, headers: FORM_HEADERS, body: 'x=' + 'y'.repeat(httpPolicy.limits.formBodyBytes + 1) });
     await grab(app, '415', { method: 'POST', path: formPage.path, headers: { 'Content-Type': 'application/json' }, body: '{}' });

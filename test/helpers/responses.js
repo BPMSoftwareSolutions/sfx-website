@@ -9,6 +9,7 @@
  */
 import { pages } from '../../src/content/site.js';
 import { httpPolicy } from '../../src/policy/http.js';
+import { endpoints } from '../../src/policy/endpoints.js';
 import { bootReal, ADMIN_PASSWORD, formToken } from './real-app.js';
 import { formBody, FORM_HEADERS } from './server-harness.js';
 
@@ -18,7 +19,7 @@ import { formBody, FORM_HEADERS } from './server-harness.js';
  */
 
 /** Settings production requires (contracts/env.schema.json). */
-const PRODUCTION_ENV = {
+export const PRODUCTION_ENV = {
   NODE_ENV: 'production',
   FORM_SECRET: 'p'.repeat(32),
   SITE_URL: 'https://sidefx.test',
@@ -59,21 +60,22 @@ export async function crawlResponses(t) {
 
     for (const page of pages) await grab(page.path, page.form ? 'private' : 'page', { path: page.path });
     await grab('404', 'page', { path: '/definitely-not-a-page' });
-    await grab('/about/ (normalization)', 'redirect', { path: '/about/' });
+    const [first] = pages.filter((p) => p.path !== '/');
+    await grab(`/ (normalization)`, 'redirect', { path: `/` });
 
-    const asset = '/css/site.css';
+    const asset = endpoints.stylesheet;
     await grab(`${asset} (fingerprinted)`, 'versionedAsset', { path: app.app.assets.url(asset) });
     await grab(`${asset} (unversioned)`, 'unversionedAsset', { path: asset });
     await grab(`${asset} (stale fingerprint)`, 'unversionedAsset', { path: `${asset}?v=00000000` });
 
-    for (const feed of ['/robots.txt', '/sitemap.xml', '/changelog.xml']) await grab(feed, 'feed', { path: feed });
-    for (const probe of ['/healthz', '/healthz/ready']) await grab(probe, 'private', { path: probe });
+    for (const feed of [endpoints.robots, endpoints.sitemap, endpoints.feed]) await grab(feed, 'feed', { path: feed });
+    for (const probe of [endpoints.health, endpoints.ready]) await grab(probe, 'private', { path: probe });
 
-    await grab('/admin', 'admin', { path: '/admin', headers: basic });
-    await grab('/admin/leads.csv', 'admin', { path: '/admin/leads.csv', headers: basic });
-    await grab('/admin (no credentials)', 'admin', { path: '/admin' });
+    await grab(endpoints.admin, 'admin', { path: endpoints.admin, headers: basic });
+    await grab(endpoints.adminCsv, 'admin', { path: endpoints.adminCsv, headers: basic });
+    await grab(` (no credentials)`, 'admin', { path: endpoints.admin });
 
-    await grab('405', 'private', { method: 'DELETE', path: '/about' });
+    await grab('405', 'private', { method: 'DELETE', path: first.path });
     const formPage = pages.find((p) => p.form);
     if (formPage) {
       const token = formToken((await app.request({ path: formPage.path, headers: mode.headers })).text);
@@ -91,11 +93,11 @@ export async function crawlResponses(t) {
     const app = await bootReal(t, {
       env: mode.env,
       loadView: async (key) => {
-        if (key === 'about') return { default: () => { throw new Error('boom'); } };
+        if (key === pages[0].key) return { default: () => { throw new Error('boom'); } };
         return realViews(key);
       },
     });
-    const res = await app.request({ path: '/about', headers: mode.headers });
+    const res = await app.request({ path: pages[0].path, headers: mode.headers });
     out.push({ label: `${mode.name} 500 [${res.status}]`, class: 'private', production: mode.production, https: mode.https, status: res.status, headers: flatten(res.headers) });
   }
   return out;

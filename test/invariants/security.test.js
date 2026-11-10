@@ -1,0 +1,188 @@
+// @ts-check
+/**
+ * Ring 0 guards: security and privacy behavior no schema can express, whose failure would be silent and severe
+ * (docs/testing.md, G2–G7). Generic: pages come from the registry, endpoints and limits from policy, field
+ * names and valid values from the lead-form contracts. No page, copy or policy value is typed here.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pages } from '../../src/content/site.js';
+import { endpoints } from '../../src/policy/endpoints.js';
+import { httpPolicy } from '../../src/policy/http.js';
+import { renderAllPages, bootReal, formToken, PUBLIC_DIR } from '../helpers/real-app.js';
+import { assertCspSafe } from '../helpers/csp.js';
+import { parseCsvExport } from '../helpers/csv.js';
+import { fieldNames, formIds, freeTextFields, submissionFor } from '../helpers/leads.js';
+import { FORM_HEADERS, formBody, startApp } from '../helpers/server-harness.js';
+
+const formPages = pages.filter((p) => p.form);
+const HOSTILE = '"><script>alert(1)</script>';
+const FOREIGN = 'https://elsewhere.example';
+
+/** @param {string} user @param {string} pass */
+const basic = (user, pass) => ({ Authorization: `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}` });
+
+/** A fresh form token from a stub-view app (the view context carries it). @param {Awaited<ReturnType<typeof startApp>>} app @param {string} path */
+async function tokenFrom(app, path) {
+  await app.request({ path });
+  const token = app.views.last().ctx.form?.token;
+  assert.ok(token, `${path} renders a form token`);
+  return token;
+}
+
+test('G2: every page the server can render is CSP-safe, and static scripts and styles load nothing external', async (t) => {
+  const rendered = await renderAllPages(t);
+  assert.ok(rendered.length > 0);
+  for (const page of rendered) assertCspSafe(page.html, page.origin, `${page.label} (${page.status})`);
+
+  /** @param {string} dir @returns {string[]} */
+  const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  for (const file of files(PUBLIC_DIR).filter((f) => /\.(css|js)$/.test(f))) {
+    const name = path.relative(PUBLIC_DIR, file);
+    const src = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(src, /https?:\/\/|url\(\s*['"]?\/\//, `${name} must not reference external URLs`);
+    assert.doesNotMatch(src, /@import/, `${name} must not @import`);
+    if (file.endsWith('.js')) {
+      assert.doesNotMatch(src, /\beval\(|new Function\(|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write/, `${name}: no string-to-code or HTML injection sinks`);
+      assert.doesNotMatch(src, /setAttribute\(\s*['"](?:style|on[a-z]+)['"]/, `${name}: no inline style or handler attributes`);
+      assert.doesNotMatch(src, /\.style\.(?!setProperty|removeProperty)/, `${name}: styles only through CSSOM setProperty`);
+    }
+  }
+});
+
+test('G3: admin is closed: disabled without a password, refuses missing or wrong credentials, and locks out repeated failures', async (t) => {
+  const off = await startApp(t);
+  for (const p of [endpoints.admin, endpoints.adminCsv]) assert.equal((await off.request({ path: p })).status, 404, `${p} without ADMIN_PASSWORD`);
+
+  const password = `guard-${Date.now()}`;
+  const app = await startApp(t, { env: { ADMIN_PASSWORD: password } });
+  const user = app.config.adminUser;
+  for (const p of [endpoints.admin, endpoints.adminCsv]) {
+    assert.equal((await app.request({ path: p })).status, 401, `${p} without credentials`);
+    assert.equal((await app.request({ path: p, headers: basic(user, `not-${password}`) })).status, 401, `${p} with a wrong password`);
+    assert.equal((await app.request({ path: p, headers: basic(`not-${user}`, password) })).status, 401, `${p} with a wrong user`);
+    assert.equal((await app.request({ path: p, headers: basic(user, password) })).status, 200, `${p} with the right credentials`);
+  }
+
+  const { max, windowSeconds } = httpPolicy.admin.authFailures;
+  const locked = await startApp(t, { env: { ADMIN_PASSWORD: password } });
+  for (let i = 0; i < max; i++) assert.equal((await locked.request({ path: endpoints.admin, headers: basic(user, `wrong-${i}`) })).status, 401);
+  const blocked = await locked.request({ path: endpoints.admin, headers: basic(user, password) });
+  assert.equal(blocked.status, 429, 'locked out after the policy number of failures, even with the right password');
+  assert.equal(blocked.headers['retry-after'], String(windowSeconds));
+});
+
+test('G4: the form pipeline stores nothing from cross-origin, tokenless, forged, expired, oversized, non-form or over-rate submissions', async (t) => {
+  for (const page of formPages) {
+    const formId = /** @type {string} */ (page.form);
+    const valid = submissionFor(formId);
+
+    let clock = Date.now();
+    const app = await startApp(t, { now: () => clock, env: { RATE_LIMIT_MAX: '1000' } });
+    /** @param {Record<string, string>} fields @param {Record<string, string>} [headers] */
+    const post = (fields, headers = {}) => app.request({ method: 'POST', path: page.path, headers: { ...FORM_HEADERS, ...headers }, body: formBody(fields) });
+
+    for (const headers of [{ Origin: FOREIGN }, { Origin: 'null' }, { Referer: `${FOREIGN}/form` }]) {
+      assert.equal((await post({ ...valid, _token: await tokenFrom(app, page.path) }, headers)).status, 403, `${page.path}: ${JSON.stringify(headers)}`);
+    }
+    const otherForm = formPages.find((p) => p.form !== formId);
+    const foreignToken = otherForm ? [await tokenFrom(app, otherForm.path)] : [];
+    for (const token of ['', 'forged', `${clock}.${'A'.repeat(43)}`, ...foreignToken]) {
+      assert.equal((await post({ ...valid, _token: token })).status, 422, `${page.path}: token "${token.slice(0, 12)}"`);
+    }
+    const old = await tokenFrom(app, page.path);
+    clock += (httpPolicy.formTokens.maxAgeSeconds + 1) * 1000;
+    assert.equal((await post({ ...valid, _token: old })).status, 422, `${page.path}: expired token`);
+    assert.equal((await post({ x: 'y'.repeat(httpPolicy.limits.formBodyBytes + 1) })).status, 413, `${page.path}: oversized body`);
+    assert.equal((await app.request({ method: 'POST', path: page.path, headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 415, `${page.path}: non-form body`);
+    assert.deepEqual(await app.store.list(), [], `${page.path}: nothing stored`);
+
+    // Over-rate, keyed on the real client behind one proxy hop: a spoofed left-most entry changes nothing.
+    const limited = await startApp(t, { env: { RATE_LIMIT_MAX: '1', TRUST_PROXY_HOPS: '1' } });
+    /** @param {string} xff */
+    const viaProxy = async (xff) => limited.request({ method: 'POST', path: page.path, headers: { ...FORM_HEADERS, 'X-Forwarded-For': xff }, body: formBody({ ...valid, _token: await tokenFrom(limited, page.path) }) });
+    assert.equal((await viaProxy('198.51.100.1:5000')).status, 303, `${page.path}: first submission`);
+    assert.equal((await viaProxy('203.0.113.9, 198.51.100.1:6000')).status, 429, `${page.path}: same client, spoofed forwarding entry`);
+    assert.equal((await limited.store.list()).length, 1, `${page.path}: only the accepted submission is stored`);
+  }
+});
+
+test('G5: visitor-supplied values are escaped wherever they render, and cannot inject formulas into the export', async (t) => {
+  const password = `guard-${Date.now()}`;
+  const app = await bootReal(t, { env: { ADMIN_PASSWORD: password } });
+  const auth = basic(app.config.adminUser, password);
+  const FORMULA = '=HYPERLINK("http://elsewhere.example")';
+  for (const page of formPages) {
+    const formId = /** @type {string} */ (page.form);
+    // Every field hostile: the submission fails validation and the page re-renders every value.
+    const hostile = Object.fromEntries(fieldNames(formId).map((n) => [n, HOSTILE]));
+    const token = formToken((await app.request({ path: page.path })).text);
+    const rerender = await app.request({ method: 'POST', path: page.path, headers: FORM_HEADERS, body: formBody({ ...hostile, _token: token }) });
+    assert.equal(rerender.status, 422);
+    assert.doesNotMatch(rerender.text, /<script>alert/, `${page.path}: re-rendered values are escaped`);
+
+    // Hostile free text that IS valid gets stored, then shown in admin and exported.
+    const accepted = { ...submissionFor(formId), ...Object.fromEntries(freeTextFields(formId).map((n, i) => [n, i % 2 ? FORMULA : HOSTILE])) };
+    const ok = await app.request({ method: 'POST', path: page.path, headers: FORM_HEADERS, body: formBody({ ...accepted, _token: formToken((await app.request({ path: page.path })).text) }) });
+    assert.equal(ok.status, 303);
+  }
+  const admin = await app.request({ path: endpoints.admin, headers: auth });
+  assert.equal(admin.status, 200);
+  assert.doesNotMatch(admin.text, /<script>alert/, 'admin escapes lead content');
+  const csv = parseCsvExport((await app.request({ path: endpoints.adminCsv, headers: auth })).text);
+  for (const row of csv.rows) {
+    for (const [column, cell] of Object.entries(row)) assert.doesNotMatch(String(cell ?? ''), /^[=+\-@]/, `export cell ${column} starts a formula`);
+  }
+});
+
+test('G6: static files never escape public/ or expose dotfiles, and no redirect leaves the site', async (t) => {
+  const app = await startApp(t);
+  for (const p of ['/.hidden', '/../package.json', '/%2e%2e/package.json', '/css/..%2f..%2fpackage.json', '/%E0%A4%A']) {
+    assert.equal((await app.request({ path: p })).status, 404, p);
+  }
+  for (const p of ['//elsewhere.example/', '/\\elsewhere.example/', '///elsewhere.example//']) {
+    const location = (await app.request({ path: p })).headers.location ?? '';
+    assert.ok(location === '' || (/^\/[^/\\]/.test(location) && !/^https?:/i.test(location)), `${p} redirected to ${location}`);
+  }
+});
+
+test('G7: failures never leak: error pages and readiness hide details, and logs never carry lead content', async (t) => {
+  const SECRET = `secret-detail-${Date.now()}`;
+  const [first] = pages;
+  const failingView = await startApp(t, {
+    loadView: async (key) => ({ default: () => { throw new Error(`${SECRET} in ${key}`); } }),
+  });
+  const error = await failingView.request({ path: first.path });
+  assert.equal(error.status, 500);
+  assert.ok(!error.text.includes(SECRET), 'the 500 page carries no error detail');
+
+  const failingStore = { kind: /** @type {const} */ ('memory'), init: async () => {}, save: async () => { throw new Error(SECRET); }, list: async () => [], check: async () => { throw new Error(SECRET); } };
+  const degraded = await startApp(t, { store: failingStore, captureLogs: true });
+  const ready = await degraded.request({ path: endpoints.ready });
+  assert.equal(ready.status, 503);
+  assert.ok(!ready.text.includes(SECRET), 'readiness carries no storage error detail');
+
+  // Every outcome of the pipeline, with distinctive lead content; none of it may reach the logs.
+  const app = await startApp(t, { captureLogs: true, env: { RATE_LIMIT_MAX: '3' } });
+  /** @type {string[]} */
+  const content = [];
+  for (const page of formPages) {
+    const formId = /** @type {string} */ (page.form);
+    const submission = { ...submissionFor(formId), ...Object.fromEntries(freeTextFields(formId).map((n) => [n, `lead-content-${n}-${Date.now()}`])) };
+    content.push(...Object.values(submission).filter((v) => v.length >= 8));
+    for (const on of [app, degraded]) {
+      /** @param {Record<string, string>} extra @param {Record<string, string>} [headers] */
+      const post = async (extra, headers = {}) =>
+        on.request({ method: 'POST', path: page.path, headers: { ...FORM_HEADERS, ...headers }, body: formBody({ ...submission, _token: await tokenFrom(on, page.path), ...extra }) });
+      await post({});
+      await post({ _token: 'forged' });
+      await post({ website: 'filled' });
+      await post({}, { Origin: FOREIGN });
+    }
+  }
+  const text = JSON.stringify([...app.logs(), ...degraded.logs()]);
+  assert.ok(text.length > 2, 'the pipeline logged its outcomes');
+  for (const value of content) assert.ok(!text.includes(value), `lead content reached the logs: ${value}`);
+});

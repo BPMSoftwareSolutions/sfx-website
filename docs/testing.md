@@ -1,0 +1,104 @@
+# Testing policy
+
+**Contract schemas are the authority. Tests are not.**
+
+A rule that a JSON Schema can state lives in a schema and is enforced by the generic contract suite. No test restates it. Hand-written tests carry maintenance cost and can drift, so they are kept to the minimum below. Every check that exists is listed in this file. One that isn't listed doesn't belong.
+
+Decided 2026-11-10. This file is the decision record: it resolves every open point in [test-analysis.md](test-analysis.md).
+
+---
+
+## 1. What runs
+
+| Class | Where | What it is | Who decides what's in it |
+|---|---|---|---|
+| **Contract suite** | `test/contracts/` | Generic over `contracts/manifest.json` and `contracts/boundaries.json`. It validates every data file, editor bundle and registry claim, and every **observed** contract against what the running site actually emits | Grows only with contracts; never names a file, field, path or value |
+| **Outage-critical checks** | `test/critical/outage.test.js` | C1–C5 below | The owner (approved 2026-11-10) |
+| **Ring 0 guards** | `test/invariants/` | G1–G10 below | The owner's approval for every addition |
+| **Tool self-tests** | `scripts/contracts/compat.selftest.mjs`, `scripts/tests/deploy-container.tests.ps1` | Tests of the version gate and of the deploy script | Run in CI **only when that tool changes** |
+| **Production smoke** | CI deploy job, `scripts/deploy-container.ps1` | C2 and C3 against production at deploy time | The owner (approved 2026-11-10) |
+
+**Gates. Each runs once in CI.**
+
+| Gate | Where it runs |
+|---|---|
+| `node scripts/contracts/generate.mjs --check` | CI step and release gate |
+| `npm run typecheck` | CI step |
+| `node scripts/contracts/compat.mjs` | CI step (base: the PR's target, or the previous push) |
+| `npm test` (the three classes above) | CI step and release gate |
+
+---
+
+## 2. Rules for every test
+
+1. **Never restate a contract.**
+   - If a schema can state the rule, the rule goes in the schema, and the generic suite enforces it.
+   - Testing that a schema rejects bad data is testing Ajv. Don't.
+2. **No typed paths, copy, field names, options or policy values.**
+   - Paths come from the route registry (`src/content/site.js`) and the endpoints policy (`src/policy/endpoints.json`).
+   - Fixtures come from contract `examples`, through `exampleOf()` (`test/helpers/contracts.js`, `test/helpers/leads.js`).
+   - Expected values come from the policy files.
+3. **Examples are part of the contract.** Every `examples` value must satisfy the schema it annotates; the contract suite checks this. A contract whose field a generator can't build (e.g. a pattern) declares `examples`.
+4. **An observed contract needs an observation.**
+   - `test/helpers/observe.js` must observe at least one value for every contract the manifest lists under `observed`, or the suite fails.
+   - Where a contract governs a serialization (feeds) or declares what another component uses (client-script hooks), the observation also proves the served bytes or the script match it.
+5. **New checks need the owner's approval.** A new outage-critical check or Ring 0 guard is added to the register below, with the date, before it is written.
+6. **Every check runs once.** No check is duplicated across CI steps, tests or files.
+7. **Tool self-tests run only when their tool changes.**
+
+---
+
+## 3. Register
+
+### Outage-critical checks (approved by the owner, 2026-11-10)
+
+| ID | Check | In `npm test` | Against production |
+|---|---|---|---|
+| C1 | The app boots with production settings. Data and policy files passing their contracts is the contract suite's job | `outage.test.js` | Deploy smoke: `/healthz` answers |
+| C2 | `/healthz` serves the build the image was built with | `outage.test.js` | CI deploy job and deploy script wait for the new build |
+| C3 | Production settings select durable Azure Table storage, and readiness reports the store in use | `outage.test.js` | CI deploy job and deploy script require `store: azure-table` |
+| C4 | Every registered page returns 200 | `outage.test.js` | |
+| C5 | One lead per form, generated from its contract, is stored end to end | `outage.test.js` | |
+
+### Ring 0 guards (decided 2026-11-10 under the owner's delegation)
+
+Each guard is behavior no schema can express, whose failure is **silent** (nothing visible on the site) and **severe** (security, privacy or lost leads). Each is written generically, so no UX change touches it.
+
+| ID | Guard | File |
+|---|---|---|
+| G1 | Import direction: Ring 0 and server modules never reach content or views, even transitively; `lib` never reaches `policy`; pages never import pages; `src/` never imports `scripts/` or `test/` | `deps.test.js` |
+| G2 | Every page the server can render is CSP-safe, and static scripts and styles load nothing external | `security.test.js` |
+| G3 | Admin is closed: disabled without a password, refuses missing or wrong credentials, and locks out repeated failures (limits from policy) | `security.test.js` |
+| G4 | The form pipeline stores nothing from cross-origin, tokenless, forged, expired, oversized, non-form or over-rate submissions; a spoofed forwarding entry doesn't evade the rate limit | `security.test.js` |
+| G5 | Visitor-supplied values are escaped wherever they render, and can't inject formulas into the CSV export | `security.test.js` |
+| G6 | Static files never escape `public/` or expose dotfiles, and no redirect leaves the site | `security.test.js` |
+| G7 | Failures never leak: error pages and readiness hide details, and logs never carry lead content | `security.test.js` |
+| G8 | Every store refuses a lead that violates the lead contract, writes nothing, and reports no lead content | `storage.test.js` |
+| G9 | Legacy records migrate on read without being rewritten; violating and corrupt records are excluded and counted | `storage.test.js` |
+| G10 | The Table store keeps working when its token expires: refreshed before expiry, and once after a 401, outside the retry budget | `storage.test.js` |
+
+G10 found a real defect when it was written. The refresh after a 401 consumed a transient-retry attempt, so with `retryDelaysMs: []` (valid under the storage contract) an expired token broke every lead write. It is fixed in `src/store/table.js`.
+
+---
+
+## 4. Where the removed tests' rules live now
+
+The 2026-11-10 cleanup removed about 130 hand-written tests, and 281 tests per run became 160. Nothing they protected was dropped silently. Every rule moved into a contract, an observation or a guard, or was dropped for the reason given.
+
+| Removed | Now |
+|---|---|
+| Tests that a schema rejects bad data (31 HTTP-policy mutations, admin/contact query strings, invalid Azure responses, invalid leads) | The schemas themselves. Runtime validation at startup, and the generic suite |
+| `robots.txt`, `sitemap.xml` and feed regex tests | `observed/robots`, `observed/sitemap`, `observed/atom-feed`: the served bytes must equal the serialization of a contract-valid model |
+| "The site sets no cookies" | `observed/response-headers` v2 (no `set-cookie` on any response) |
+| "Registry pages have unique titles" | `route` v3 (`x-uniqueBy: title`) |
+| "Manifest icons exist" | Already `assets/webmanifest` (icons reference the generated public-asset list) |
+| Class coverage, `site.js` hooks, selectors match markup | `observed/rendered-classes` (generated `css-classes` + `ui-hook-classes`), observed over every rendered page; the observation proves `site.js` uses exactly the declared hooks |
+| Proxy-header parsing (`X-Forwarded-*`, Origin, Referer, Host) | `request/headers` v1, enforced at the edge (`enforceHeaderContract`); the observation proves the edge removes every violating header. Spoofed forwarding: G4 |
+| Health payloads, CSV export, log records, page context, form state, leads, Table entities, check-leads report | Their observed contracts, all produced by one crawl (`test/helpers/observe.js`) |
+| Version-gate unit tests | `scripts/contracts/compat.selftest.mjs`, run only when `scripts/contracts/` changes |
+| `generate --check` and the version gate inside `npm test` | Their CI steps only (they ran twice) |
+| HTTP mechanics (compression, ETag/304, HEAD, 405, trailing slash, static types, dev reload, canonical host) | Dropped: protocol behavior in stable Ring 0 code, visible if broken; not outage-critical |
+| Helper unit tests (dotenv, CSV cells, basic-auth parsing, rate limiter, form tokens, validation engine, encoding negotiation, client IP) | Dropped as unit tests. The security-relevant behaviors are covered end to end by G3–G5 |
+| Markup, accessibility and style conventions (exact form markup, heading levels, ids, product-preview tabs, reduced motion, page-stylesheet prefixes, custom properties, image sizes, changelog anchors) | Dropped: UX-coupled, so every UX change would have edited them |
+| Store internals (signing, retries, connection strings, paging, store selection) | Dropped; store selection in production is C3 |
+| Hand-typed fixtures in the shared helpers | Generated from the contracts (`test/helpers/leads.js`) |

@@ -2,13 +2,15 @@
 /**
  * The generic contract suite. Driven entirely by contracts/manifest.json: adding a contract means
  * adding a schema and a manifest entry, never a new test. Nothing here knows any specific shape.
+ * Generated files being current (`generate.mjs --check`) and contract versions (`compat.mjs`) are CI steps
+ * of their own, not repeated here (docs/testing.md: every check runs once).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DRAFT, ROOT, VERSIONED_ID, createAjv, formatErrors, loadManifest, loadSchemaFiles, loadSource } from '../../scripts/contracts/lib.mjs';
-import { generate, editorTargets } from '../../scripts/contracts/generate.mjs';
+import { editorTargets } from '../../scripts/contracts/generate.mjs';
 
 const schemas = loadSchemaFiles();
 const manifest = loadManifest();
@@ -57,12 +59,24 @@ test('the manifest satisfies its own contract', () => {
   assert.ok(validate(manifest), formatErrors(validate.errors));
 });
 
-test('every authored schema is used: by the manifest or by another schema', () => {
-  const text = JSON.stringify(manifest) + schemas.map((s) => JSON.stringify(s.schema.$defs ?? {}) + JSON.stringify({ ...s.schema, $id: undefined })).join('');
-  for (const s of schemas) {
-    if (s.generated || s.rel === 'contracts/manifest.schema.json') continue;
-    assert.ok(text.includes(s.schema.$id), `${s.rel} is not referenced anywhere (orphaned contract)`);
-  }
+// Tests build their fixtures from contract `examples` (test/helpers/contracts.js exampleOf), so an example
+// is part of the contract: it must satisfy the very schema it annotates.
+test('every example a contract declares satisfies the schema it annotates', () => {
+  /** @type {string[]} */
+  const invalid = [];
+  /** @param {unknown} node @param {string} id @param {string} pointer */
+  const walk = (node, id, pointer) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) return node.forEach((n, i) => walk(n, id, `${pointer}/${i}`));
+    const schema = /** @type {Record<string, unknown>} */ (node);
+    if (Array.isArray(schema.examples)) {
+      const validate = ajv.getSchema(`${id}#${pointer}`);
+      for (const example of schema.examples) if (!validate?.(example)) invalid.push(`${id}#${pointer}: ${JSON.stringify(example)}`);
+    }
+    for (const [key, value] of Object.entries(schema)) if (key !== 'examples' && key !== 'enum' && key !== 'const') walk(value, id, `${pointer}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`);
+  };
+  for (const s of schemas) if (!s.generated) walk(s.schema, s.schema.$id, '');
+  assert.deepEqual(invalid, []);
 });
 
 for (const src of manifest.sources) {
@@ -74,11 +88,6 @@ for (const src of manifest.sources) {
     assert.ok(validate(value), `${name} violates ${src.schema}:\n${formatErrors(validate.errors)}`);
   });
 }
-
-test('generated contract files are up to date', async () => {
-  const { stale } = await generate({ check: true });
-  assert.deepEqual(stale, [], 'run: node scripts/contracts/generate.mjs');
-});
 
 test('runtime validators and bundles are dependency-free', () => {
   for (const out of [...manifest.validators.map((v) => v.out), ...(manifest.bundles ?? []).map((b) => b.out)]) {
