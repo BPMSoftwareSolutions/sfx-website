@@ -10,6 +10,7 @@ import { pages } from '../../src/content/site.js';
 import { defaultViewLoader, ViewNotFoundError } from '../../src/app.js';
 import { ROOT_DIR } from '../../src/config.js';
 import { createMemoryStore } from '../../src/store/memory.js';
+import { httpPolicy } from '../../src/policy/http.js';
 import { startApp, formBody, FORM_HEADERS } from './server-harness.js';
 
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -123,7 +124,7 @@ export async function renderAllPages(t) {
   // Plain fallback pages produced by the server itself.
   await grab(app, '405', { method: 'DELETE', path: '/about' });
   if (formPage) {
-    await grab(app, '413', { method: 'POST', path: formPage.path, headers: FORM_HEADERS, body: 'x=' + 'y'.repeat(64 * 1024) });
+    await grab(app, '413', { method: 'POST', path: formPage.path, headers: FORM_HEADERS, body: 'x=' + 'y'.repeat(httpPolicy.limits.formBodyBytes + 1) });
     await grab(app, '415', { method: 'POST', path: formPage.path, headers: { 'Content-Type': 'application/json' }, body: '{}' });
     await grab(app, '403', { method: 'POST', path: formPage.path, headers: { ...FORM_HEADERS, Origin: 'https://evil.example' }, body: 'a=1' });
   }

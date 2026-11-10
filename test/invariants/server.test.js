@@ -9,10 +9,23 @@ import { pages } from '../../src/content/site.js';
 import { loadConfig } from '../../src/config.js';
 import { parseUrl } from '../../src/app.js';
 import { clientIp, stripPort } from '../../src/lib/client-ip.js';
-import { negotiateEncoding, etagMatches } from '../../src/lib/http.js';
+import { negotiateEncoding, etagMatches, cacheControlHeader } from '../../src/lib/http.js';
+import { securityHeaders } from '../../src/lib/security.js';
 import { createRateLimiter } from '../../src/lib/rate-limit.js';
 import { parseDotEnv } from '../../src/lib/dotenv.js';
-import { assertContract } from '../helpers/contracts.js';
+import { httpPolicy } from '../../src/policy/http.js';
+import { assertContract, contractId } from '../helpers/contracts.js';
+import { crawlResponses } from '../helpers/responses.js';
+
+// Header VALUES are policy (src/policy/http.json); tests never re-type them.
+const CACHE = {
+  page: cacheControlHeader(httpPolicy.cache.page),
+  private: cacheControlHeader(httpPolicy.cache.private),
+  versionedAsset: cacheControlHeader(httpPolicy.cache.versionedAsset),
+  unversionedAsset: cacheControlHeader(httpPolicy.cache.unversionedAsset),
+  feed: cacheControlHeader(httpPolicy.cache.feed),
+};
+const RESPONSE_HEADERS = contractId('observed/response-headers.schema.json');
 
 /* ------------------------------------------------------------- routing */
 
@@ -34,10 +47,10 @@ test('every registry page renders its own view, with form state only on form pag
   }
 });
 
-test('query parameters are passed to views (first value wins)', async (t) => {
+test('views never receive the raw query string (only route query contracts reach forms)', async (t) => {
   const app = await startApp(t);
   await app.request({ path: '/changelog?tag=Agents&tag=Core&x=1' });
-  assert.deepEqual(app.views.last().ctx.query, { tag: 'Agents', x: '1' });
+  assert.equal(Object.hasOwn(app.views.last().ctx, 'query'), false);
 });
 
 test('unknown paths render the not-found view with 404', async (t) => {
@@ -66,7 +79,7 @@ test('view errors render the error view with 500 and never leak details', async 
   assert.equal(app.views.last().key, 'error');
   assert.equal(app.views.last().ctx.status, 500);
   assert.doesNotMatch(res.text, /boom/);
-  assert.equal(res.headers['cache-control'], 'no-store');
+  assert.equal(res.headers['cache-control'], CACHE.private);
 });
 
 test('error view failing too still yields a safe 500 page', async (t) => {
@@ -145,59 +158,53 @@ test('origin derives from forwarded proto/host and rejects malformed hosts', asy
 
 /* ------------------------------------------------------------- headers */
 
-test('security headers are present on every response', async (t) => {
-  const app = await startApp(t);
-  for (const p of ['/', '/css/site.css', '/missing', '/healthz', '/robots.txt']) {
-    const res = await app.request({ path: p });
-    const csp = res.headers['content-security-policy'] ?? '';
-    assert.match(csp, /default-src 'self'/, p);
-    assert.match(csp, /frame-ancestors 'none'/, p);
-    assert.match(csp, /object-src 'none'/, p);
-    assert.doesNotMatch(csp, /unsafe-inline/, p);
-    assert.equal(res.headers['x-content-type-options'], 'nosniff', p);
-    assert.equal(res.headers['referrer-policy'], 'strict-origin-when-cross-origin', p);
-    assert.equal(res.headers['x-frame-options'], 'DENY', p);
-    assert.match(res.headers['permissions-policy'] ?? '', /camera=\(\).*browsing-topics=\(\)/, p);
-    assert.equal(res.headers['cross-origin-opener-policy'], 'same-origin', p);
-    assert.equal(res.headers['cross-origin-resource-policy'], 'same-origin', p);
-    assert.equal(res.headers['x-powered-by'], undefined, p);
+// Every response class, in plain-HTTP development, HTTPS and production: (a) the wire satisfies the
+// observed-headers contract (security invariants independent of the policy data) and (b) every value
+// is exactly what src/policy/http.json serializes to.
+test('every response class carries the contracted headers with the policy values', async (t) => {
+  const observed = await crawlResponses(t);
+  const classes = new Set(observed.map((o) => o.class));
+  for (const c of /** @type {const} */ (['page', 'private', 'admin', 'versionedAsset', 'unversionedAsset', 'feed', 'redirect'])) {
+    assert.ok(classes.has(c), `crawl observed a "${c}" response`);
   }
-});
-
-test('HSTS only over HTTPS (or in production) and upgrade-insecure-requests only in production', async (t) => {
-  const dev = await startApp(t);
-  assert.equal((await dev.request({ path: '/' })).headers['strict-transport-security'], undefined);
-  const https = await dev.request({ path: '/', headers: { 'X-Forwarded-Proto': 'https' } });
-  assert.equal(https.headers['strict-transport-security'], 'max-age=31536000');
-  assert.doesNotMatch(https.headers['content-security-policy'] ?? '', /upgrade-insecure-requests/);
-
-  // Production requires these settings (contracts/env.schema.json).
-  const prod = await startApp(t, {
-    env: { NODE_ENV: 'production', FORM_SECRET: 'p'.repeat(32), SITE_URL: 'https://sidefx.test', AZURE_STORAGE_TABLE_ENDPOINT: 'https://acct.table.core.windows.net' },
-  });
-  const res = await prod.request({ path: '/' });
-  assert.equal(res.headers['strict-transport-security'], 'max-age=31536000');
-  assert.match(res.headers['content-security-policy'] ?? '', /upgrade-insecure-requests/);
+  for (const o of observed) {
+    assertContract(RESPONSE_HEADERS, { class: o.class, production: o.production, https: o.https, headers: o.headers }, o.label);
+    const expected = securityHeaders(httpPolicy, { isProduction: o.production, https: o.https });
+    for (const [name, value] of expected) assert.equal(o.headers[name.toLowerCase()], value, `${o.label}: ${name}`);
+    if (!expected.some(([name]) => name === 'Strict-Transport-Security')) assert.equal(o.headers['strict-transport-security'], undefined, `${o.label}: no HSTS`);
+    if (o.class === 'redirect') continue;
+    assert.equal(o.headers['cache-control'], o.class === 'admin' ? CACHE.private : CACHE[o.class], `${o.label}: Cache-Control`);
+    if (o.class === 'admin') assert.equal(o.headers['x-robots-tag'], httpPolicy.headers.privateRobots, `${o.label}: X-Robots-Tag`);
+  }
 });
 
 /* -------------------------------------------------------------- html */
 
-test('HTML is compressed when accepted, with ETag/304 and no-cache', async (t) => {
+/** @param {string} enc @param {Buffer} body */
+const decode = (enc, body) => (enc === 'br' ? zlib.brotliDecompressSync(body) : zlib.gunzipSync(body)).toString();
+
+test('HTML is compressed when accepted (policy codings, in preference order), with ETag/304', async (t) => {
   const app = await startApp(t);
+  const { encodings } = httpPolicy.compression;
   const plain = await app.request({ path: '/about' });
+  assert.ok(plain.body.length > httpPolicy.compression.dynamic.compressAboveBytes, 'page is above the compression threshold');
   assert.equal(plain.headers['content-encoding'], undefined);
-  assert.equal(plain.headers['cache-control'], 'no-cache');
+  assert.equal(plain.headers['cache-control'], CACHE.page);
   assert.match(plain.headers.vary ?? '', /Accept-Encoding/);
   assert.match(plain.headers.etag ?? '', /^W\/"/);
 
-  const br = await app.request({ path: '/about', headers: { 'Accept-Encoding': 'gzip, br' } });
-  assert.equal(br.headers['content-encoding'], 'br');
-  assert.equal(zlib.brotliDecompressSync(br.body).toString(), plain.text);
-  assert.equal(Number(br.headers['content-length']), br.body.length);
+  // Client accepts everything offered: the policy's first choice wins.
+  const preferred = await app.request({ path: '/about', headers: { 'Accept-Encoding': [...encodings].reverse().join(', ') } });
+  assert.equal(preferred.headers['content-encoding'], encodings[0]);
+  assert.equal(decode(encodings[0], preferred.body), plain.text);
+  assert.equal(Number(preferred.headers['content-length']), preferred.body.length);
 
-  const gz = await app.request({ path: '/about', headers: { 'Accept-Encoding': 'gzip, br;q=0' } });
-  assert.equal(gz.headers['content-encoding'], 'gzip');
-  assert.equal(zlib.gunzipSync(gz.body).toString(), plain.text);
+  // Each offered coding is used when it is the only acceptable one.
+  for (const enc of encodings) {
+    const only = await app.request({ path: '/about', headers: { 'Accept-Encoding': [enc, ...encodings.filter((e) => e !== enc).map((e) => `${e};q=0`)].join(', ') } });
+    assert.equal(only.headers['content-encoding'], enc);
+    assert.equal(decode(enc, only.body), plain.text);
+  }
 
   const notModified = await app.request({ path: '/about', headers: { 'If-None-Match': String(plain.headers.etag) } });
   assert.equal(notModified.status, 304);
@@ -212,30 +219,34 @@ test('static assets: types, fingerprinting, caching, compression and 304', async
   assert.match(url, /^\/css\/site\.css\?v=[0-9a-f]{8}$/);
   assert.equal(app.app.assets.url('/nope.css'), '/nope.css');
 
+  const { contentTypes } = httpPolicy.static;
   const versioned = await app.request({ path: url });
   assert.equal(versioned.status, 200);
-  assert.equal(versioned.headers['content-type'], 'text/css; charset=utf-8');
-  assert.equal(versioned.headers['cache-control'], 'public, max-age=31536000, immutable');
+  assert.equal(versioned.headers['content-type'], contentTypes['.css']);
+  assert.equal(versioned.headers['cache-control'], CACHE.versionedAsset);
 
   const stale = await app.request({ path: '/css/site.css?v=deadbeef' });
-  assert.equal(stale.headers['cache-control'], 'public, max-age=300');
+  assert.equal(stale.headers['cache-control'], CACHE.unversionedAsset);
   const unversioned = await app.request({ path: '/css/site.css' });
-  assert.equal(unversioned.headers['cache-control'], 'public, max-age=300');
+  assert.equal(unversioned.headers['cache-control'], CACHE.unversionedAsset);
 
-  const br = await app.request({ path: url, headers: { 'Accept-Encoding': 'br' } });
-  assert.equal(br.headers['content-encoding'], 'br');
-  assert.equal(zlib.brotliDecompressSync(br.body).toString(), versioned.text);
-  const gz = await app.request({ path: url, headers: { 'Accept-Encoding': 'gzip' } });
-  assert.equal(gz.headers['content-encoding'], 'gzip');
+  // Precompressed with every policy coding (the fixture stylesheet is above the static threshold).
+  for (const enc of httpPolicy.compression.encodings) {
+    const res = await app.request({ path: url, headers: { 'Accept-Encoding': enc } });
+    assert.equal(res.headers['content-encoding'], enc);
+    assert.equal(decode(enc, res.body), versioned.text);
+  }
 
   const cached = await app.request({ path: url, headers: { 'If-None-Match': String(versioned.headers.etag) } });
   assert.equal(cached.status, 304);
 
-  const png = await app.request({ path: '/img/og.png', headers: { 'Accept-Encoding': 'br, gzip' } });
-  assert.equal(png.headers['content-type'], 'image/png');
+  // Types for the fixture's other files come from the policy; non-compressible types are never encoded.
+  const png = await app.request({ path: '/img/og.png', headers: { 'Accept-Encoding': httpPolicy.compression.encodings.join(', ') } });
+  assert.equal(png.headers['content-type'], contentTypes['.png']);
+  assert.ok(!httpPolicy.static.compressibleExtensions.includes('.png'));
   assert.equal(png.headers['content-encoding'], undefined);
-  assert.equal((await app.request({ path: '/favicon.svg' })).headers['content-type'], 'image/svg+xml');
-  assert.equal((await app.request({ path: '/js/site.js' })).headers['content-type'], 'text/javascript; charset=utf-8');
+  assert.equal((await app.request({ path: '/favicon.svg' })).headers['content-type'], contentTypes['.svg']);
+  assert.equal((await app.request({ path: '/js/site.js' })).headers['content-type'], contentTypes['.js']);
 });
 
 test('static lookup never escapes /public and hides dotfiles', async (t) => {
@@ -266,7 +277,7 @@ test('/healthz is a dependency-free liveness probe', async (t) => {
   const app = await startApp(t, { store: failing });
   const res = await app.request({ path: '/healthz' });
   assert.equal(res.status, 200);
-  assert.equal(res.headers['cache-control'], 'no-store');
+  assert.equal(res.headers['cache-control'], CACHE.private);
   const json = JSON.parse(res.text);
   assertContract('https://www.sidefx.io/contracts/health/v1.json', json, '/healthz');
   assert.equal(json.build, 'dev', 'build defaults to "dev" outside an image');
@@ -356,12 +367,15 @@ test('stripPort / clientIp handle App Service X-Forwarded-For formats', () => {
 });
 
 test('negotiateEncoding and etagMatches follow the HTTP rules', () => {
-  assert.equal(negotiateEncoding('gzip, deflate, br'), 'br');
-  assert.equal(negotiateEncoding('br;q=0, gzip'), 'gzip');
-  assert.equal(negotiateEncoding('identity'), null);
-  assert.equal(negotiateEncoding('*'), 'br');
-  assert.equal(negotiateEncoding('*;q=0'), null);
-  assert.equal(negotiateEncoding(undefined), null);
+  // Pure function under test: the offered list is an input here, not the site policy.
+  const offered = ['br', 'gzip'];
+  assert.equal(negotiateEncoding('gzip, deflate, br', offered), 'br');
+  assert.equal(negotiateEncoding('br;q=0, gzip', offered), 'gzip');
+  assert.equal(negotiateEncoding('gzip, br', ['gzip', 'br']), 'gzip', 'server preference order wins');
+  assert.equal(negotiateEncoding('identity', offered), null);
+  assert.equal(negotiateEncoding('*', offered), 'br');
+  assert.equal(negotiateEncoding('*;q=0', offered), null);
+  assert.equal(negotiateEncoding(undefined, offered), null);
   assert.ok(etagMatches('W/"abc", "def"', '"def"'));
   assert.ok(etagMatches('*', 'W/"x"'));
   assert.ok(!etagMatches('"abc"', 'W/"abd"'));

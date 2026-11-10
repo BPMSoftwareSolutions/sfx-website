@@ -3,37 +3,40 @@
  * /healthz (liveness: no dependencies) and /healthz/ready (storage reachable).
  * Payloads are contracts: contracts/health.schema.json and contracts/health-ready.schema.json.
  */
-import { sendJson } from '../lib/http.js';
 import { errorFields } from '../lib/logger.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 
-const READY_TIMEOUT_MS = 5000;
-
 /**
+ * `policy` is the HTTP policy's `health` section and `endpoints` the system endpoints, both contracted
+ * data (contracts/policy/http.schema.json, contracts/policy/endpoints.schema.json).
  * @param {{
  *   config: {version: string, build: string},
  *   store: import('../store/keys.js').LeadStore,
  *   logger: import('../lib/logger.js').Logger,
+ *   http: import('../lib/http.js').Http,
+ *   policy: {readinessTimeoutSeconds: number},
+ *   endpoints: {health: string},
  *   now: () => number,
  *   startedAt: number,
  * }} deps
  */
-export function createHealth({ config, store, logger, now, startedAt }) {
+export function createHealth({ config, store, logger, http, policy, endpoints, now, startedAt }) {
+  const readyTimeoutMs = policy.readinessTimeoutSeconds * 1000;
   /** @param {Req} req @param {Res} res @param {string} pathname */
   return async function health(req, res, pathname) {
-    if (pathname === '/healthz') {
+    if (pathname === endpoints.health) {
       // `build` lets deploys confirm the NEW container is serving, not the old one still draining.
-      return sendJson(req, res, 200, { status: 'ok', version: config.version, build: config.build, uptimeSeconds: Math.round((now() - startedAt) / 1000) });
+      return http.sendJson(req, res, 200, { status: 'ok', version: config.version, build: config.build, uptimeSeconds: Math.round((now() - startedAt) / 1000) });
     }
     // `store` lets a deploy refuse an instance that fell back to the local file store; error details stay in the logs.
     try {
-      await withTimeout(store.check(), READY_TIMEOUT_MS);
-      sendJson(req, res, 200, { status: 'ok', store: store.kind, checks: { storage: 'ok' } });
+      await withTimeout(store.check(), readyTimeoutMs);
+      http.sendJson(req, res, 200, { status: 'ok', store: store.kind, checks: { storage: 'ok' } });
     } catch (err) {
       logger.warn('readiness check failed', { store: store.kind, ...errorFields(err) });
-      sendJson(req, res, 503, { status: 'degraded', store: store.kind, checks: { storage: 'error' } });
+      http.sendJson(req, res, 503, { status: 'degraded', store: store.kind, checks: { storage: 'error' } });
     }
   };
 }

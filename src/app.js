@@ -19,15 +19,26 @@
  *
  * Views are loaded lazily through `loadView(key)` (default: import src/views/pages/<key>.js),
  * which tests replace with stubs.
+ *
+ * Policy: every security header, CSP directive, cache class, compression level, static content type,
+ * request/limiter bound, admin limit and timeout comes from src/policy/http.json; system endpoint paths
+ * from src/policy/endpoints.json; robots rules from src/policy/crawlers.json. Each is validated against
+ * its contract (contracts/policy/*.schema.json, which encode the invariants) when imported, so an
+ * invalid policy stops the server at startup; this root injects them. No module below holds a policy
+ * literal.
  */
 import path from 'node:path';
 import { ROOT_DIR } from './config.js';
 import { pages, errorPages, findPage, thanksPath, site } from './content/site.js';
 import { forms, formIds, validationMessage } from './content/forms.js';
-import { findRole } from './content/careers.js';
 import { entries as changelogEntries } from './content/changelog.js';
 import { loadContent } from './content/load.js';
 import { validators } from './generated/lead-forms.js';
+import { schemas as querySchemas } from './generated/query.js';
+import { httpPolicy } from './policy/http.js';
+import { endpoints } from './policy/endpoints.js';
+import { crawlerPolicy } from './policy/crawlers.js';
+import { createHttp } from './lib/http.js';
 import { createStaticAssets } from './lib/static.js';
 import { createSecurityHeaders } from './lib/security.js';
 import { createRateLimiter } from './lib/rate-limit.js';
@@ -36,7 +47,7 @@ import { ViewNotFoundError, defaultViewLoader } from './server/views.js';
 import { parseUrl } from './server/url.js';
 import { createResponder } from './server/respond.js';
 import { createRenderer } from './server/render.js';
-import { createFormPipeline } from './server/forms.js';
+import { assertPrefillRules, createFormPipeline } from './server/forms.js';
 import { createAdmin } from './server/admin.js';
 import { createHealth } from './server/health.js';
 import { createFeeds } from './server/feeds.js';
@@ -63,6 +74,9 @@ export { ViewNotFoundError, defaultViewLoader, parseUrl };
 /** @type {Messages} */
 const messages = loadContent('messages.json');
 
+// Cross-contract check (route prefill rules vs lead-form and query contracts): fail fast at startup.
+assertPrefillRules(pages, forms, /** @type {any} */ (querySchemas));
+
 /** Form-level messages rendered by the form views as `ctx.form.notice` (copy: src/content/messages.json). */
 export const NOTICES = messages.notices;
 
@@ -80,22 +94,35 @@ export function createApp(opts) {
   const { config, store, logger } = opts;
   const now = opts.now ?? Date.now;
   const loadView = opts.loadView ?? defaultViewLoader();
-  const assets = createStaticAssets(opts.publicDir ?? path.join(ROOT_DIR, 'public'), { dev: !config.isProduction });
+  const http = createHttp(httpPolicy);
+  const assets = createStaticAssets(opts.publicDir ?? path.join(ROOT_DIR, 'public'), { dev: !config.isProduction, policy: httpPolicy });
   const startedAt = now();
   const copy = messages.protocol;
 
-  const respond = createResponder({ assetUrl: assets.url, siteName: site.name, copy });
-  const renderer = createRenderer({ loadView, assetUrl: assets.url, siteUrl: config.siteUrl, logger, errorPages, respond, copy });
+  const respond = createResponder({ http, assetUrl: assets.url, stylesheet: endpoints.stylesheet, siteName: site.name, copy });
+  const renderer = createRenderer({ http, loadView, assetUrl: assets.url, siteUrl: config.siteUrl, logger, errorPages, respond, copy });
 
   const formPipeline = createFormPipeline({
     config,
+    http,
+    policy: httpPolicy.limits,
     forms,
     validators,
     validationMessage,
-    isOpenRole: (slug) => Boolean(findRole(slug)),
     thanksPath,
-    tokens: createFormTokens({ secret: config.formSecret, minSeconds: config.formMinSeconds, now }),
-    limiter: createRateLimiter({ max: config.rateLimitMax, windowMs: config.rateLimitWindowSeconds * 1000, now }),
+    tokens: createFormTokens({
+      secret: config.formSecret,
+      minSeconds: config.formMinSeconds,
+      maxAgeSeconds: httpPolicy.formTokens.maxAgeSeconds,
+      maxClockSkewSeconds: httpPolicy.formTokens.maxClockSkewSeconds,
+      now,
+    }),
+    limiter: createRateLimiter({
+      max: config.rateLimitMax,
+      windowMs: config.rateLimitWindowSeconds * 1000,
+      maxKeys: httpPolicy.limits.rateLimiterMaxKeys,
+      now,
+    }),
     store,
     logger,
     now,
@@ -107,23 +134,28 @@ export function createApp(opts) {
 
   const handler = createHandler({
     config,
+    endpoints,
+    http,
     logger,
     assets,
-    applySecurityHeaders: createSecurityHeaders({ isProduction: config.isProduction }),
+    applySecurityHeaders: createSecurityHeaders({ isProduction: config.isProduction, policy: httpPolicy }),
     findPage,
     hasForm: (formId) => Object.hasOwn(forms, formId),
     copy,
     respond,
     renderer,
     forms: formPipeline,
-    admin: createAdmin({ config, store, logger, now, formIds, forms, copy: messages.admin, renderer, respond }),
-    health: createHealth({ config, store, logger, now, startedAt }),
+    admin: createAdmin({ config, store, logger, http, policy: httpPolicy, endpoints, now, formIds, forms, copy: messages.admin, renderer, respond }),
+    health: createHealth({ config, store, logger, http, policy: httpPolicy.health, endpoints, now, startedAt }),
     feeds: createFeeds({
       pages,
       changelogEntries,
+      crawlers: crawlerPolicy,
+      sitemapPath: endpoints.sitemap,
       siteName: site.name,
       lastmod: new Date(startedAt).toISOString().slice(0, 10),
       origin: renderer.origin,
+      http,
     }),
   });
 

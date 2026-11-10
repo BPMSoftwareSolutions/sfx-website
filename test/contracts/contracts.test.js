@@ -50,7 +50,9 @@ test('authored schemas have a versioned $id; generated schemas are marked genera
 });
 
 test('the manifest satisfies its own contract', () => {
-  const validate = ajv.getSchema('https://www.sidefx.io/contracts/manifest/v2.json');
+  // The manifest's own contract, whatever its current version.
+  const manifestSchemaId = JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts', 'manifest.schema.json'), 'utf8')).$id;
+  const validate = ajv.getSchema(manifestSchemaId);
   assert.ok(validate);
   assert.ok(validate(manifest), formatErrors(validate.errors));
 });

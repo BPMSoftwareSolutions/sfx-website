@@ -14,11 +14,11 @@ import { forms } from '../../src/content/forms.js';
 import { roles } from '../../src/content/careers.js';
 import { ViewNotFoundError } from '../../src/app.js';
 import { startApp, formBody, FORM_HEADERS } from '../helpers/server-harness.js';
-import { assertContract } from '../helpers/contracts.js';
+import { assertContract, contractId } from '../helpers/contracts.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PAGE_CONTEXT = 'https://www.sidefx.io/contracts/page-context/v1.json';
-const FORM_STATE = 'https://www.sidefx.io/contracts/form-state/v1.json';
+const PAGE_CONTEXT = contractId('page-context.schema.json');
+const FORM_STATE = contractId('form-state.schema.json');
 const ADMIN_PASSWORD = 'observed-admin-password';
 
 /** Real views, wrapped to record every context and to fail one render on demand (500 path). */

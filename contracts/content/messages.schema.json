@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/messages/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/messages/v3.json",
   "title": "Server and admin messages",
   "description": "Every user-facing string the server produces (form notices, protocol pages, admin) plus the admin view's copy. Loaded by src/app.js and injected into src/server/*; the admin view reads its section directly. Placeholders in braces are filled at runtime and must be present where the code supplies them.",
   "type": "object",
@@ -87,7 +87,7 @@
         "view": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["downloadCsv", "filtersLabel", "allFilter", "caption", "columns", "empty", "limitNote", "details"],
+          "required": ["downloadCsv", "filtersLabel", "allFilter", "caption", "columns", "empty", "limitNote", "unreadableNote", "details"],
           "properties": {
             "downloadCsv": { "$ref": "#/$defs/label" },
             "filtersLabel": { "$ref": "#/$defs/label" },
@@ -102,6 +102,13 @@
             },
             "empty": { "$ref": "#/$defs/text" },
             "limitNote": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\{limit\\}" },
+            "unreadableNote": {
+              "description": "Shown when stored records were excluded because they violate the lead contract even after the declared migrations. {count} = how many.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "\\{count\\}"
+            },
             "details": {
               "type": "object",
               "additionalProperties": false,

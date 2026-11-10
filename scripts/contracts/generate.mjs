@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import standaloneImport from 'ajv/dist/standalone/index.js';
-import { ROOT, DRAFT, ID_BASE, GENERATED_BANNER, GENERATED_SCHEMA_DIR, EDITOR_DIR, createAjv, loadManifest, loadSchemaFiles, loadSource, rel } from './lib.mjs';
+import { ROOT, DRAFT, ID_BASE, GENERATED_BANNER, GENERATED_SCHEMA_DIR, EDITOR_DIR, RUNTIME_DATA_OUT, GENERATING, createAjv, loadManifest, loadSchemaFiles, loadSource, rel } from './lib.mjs';
 
 /** @type {typeof import('ajv/dist/standalone/index.js').default} */
 // @ts-ignore - CJS default interop
@@ -31,7 +31,23 @@ const INLINE_HELPERS = {
   // Counts Unicode code points (surrogate pairs count once), matching how users perceive length.
   'ajv/dist/runtime/ucs2length':
     'function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;}',
+  // Structural equality for uniqueItems/const/enum on objects (same algorithm as fast-deep-equal).
+  'ajv/dist/runtime/equal':
+    'function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;}',
 };
+
+/** JSDoc type for every generated validator export: a predicate that records `errors` like Ajv's. */
+const VALIDATOR_TYPE =
+  '((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}';
+
+/**
+ * Give each exported validator an explicit type, so code reading `validate.errors` type-checks
+ * (Ajv assigns `errors` inside the function body, which type inference can't see).
+ * @param {string} code
+ */
+function typeExports(code) {
+  return code.replace(/^export const (\w+) = (\w+);$/gm, `/** @type {${VALIDATOR_TYPE}} */\nexport const $1 = $2;`);
+}
 
 /** @param {string} code */
 function inlineHelpers(code) {
@@ -41,7 +57,7 @@ function inlineHelpers(code) {
     return `(${helper})`;
   });
   if (/\brequire\(|^\s*import\s/m.test(out)) throw new Error('Generated validator still imports something; runtime validators must be dependency-free.');
-  return out;
+  return typeExports(out);
 }
 
 /** @param {import('./lib.mjs').EnumEntry} entry */
@@ -321,13 +337,52 @@ export function bundleSchema(rootId, byId) {
   };
 }
 
+/**
+ * Data files the image ships (manifest sources whose `file` is under src/), grouped by file.
+ * @param {import('./lib.mjs').Manifest} manifest
+ */
+export function runtimeDataSources(manifest) {
+  /** @type {Map<string, string[]>} */
+  const byFile = new Map();
+  for (const s of manifest.sources) {
+    if (!s.file || !s.file.startsWith('src/')) continue;
+    byFile.set(s.file, [...(byFile.get(s.file) ?? []), s.schema]);
+  }
+  return byFile;
+}
+
 /** @param {import('./lib.mjs').Manifest} manifest */
 function buildValidators(manifest) {
   /** @type {Map<string, string>} */
   const files = new Map();
   const bundles = manifest.bundles ?? [];
-  if (!manifest.validators.length && !bundles.length) return files;
   const ajv = createAjv({ code: { source: true, esm: true, lines: true } });
+
+  // Runtime data contracts: one module, one compiled validator per schema, mapped per shipped data
+  // file. Derived entirely from the manifest; src/content/load.js validates every load against it.
+  // Compiled with inlineRefs:false so each shared $ref target (enums, blocks, rich text) is emitted once.
+  const dataAjv = createAjv({ code: { source: true, esm: true, lines: true }, inlineRefs: false });
+  const dataFiles = runtimeDataSources(manifest);
+  const dataSchemas = [...new Set([...dataFiles.values()].flat())].sort();
+  /** @type {Map<string, string>} */
+  const exportName = new Map(dataSchemas.map((id, i) => [id, `contract${i}`]));
+  for (const id of dataSchemas) if (!dataAjv.getSchema(id)) throw new Error(`runtime data contract: unknown schema ${id}`);
+  let dataCode = dataSchemas.length ? inlineHelpers(standaloneCode(dataAjv, Object.fromEntries([...exportName].map(([id, n]) => [n, id])))) : '';
+  if (dataCode && !dataCode.endsWith('\n')) dataCode += '\n';
+  const table = [...dataFiles.keys()]
+    .sort()
+    .map((file) => `  ${JSON.stringify(file)}: Object.freeze([${(dataFiles.get(file) ?? []).map((id) => `Object.freeze({ schema: ${JSON.stringify(id)}, validate: ${exportName.get(id)} })`).join(', ')}]),`)
+    .join('\n');
+  files.set(
+    path.join(ROOT, RUNTIME_DATA_OUT),
+    `// ${GENERATED_BANNER}\n// Source: contracts/manifest.json "sources" whose file ships in the image (src/**).\n/* eslint-disable */\n` +
+      dataCode +
+      `\n/**\n * Contract validators for every data file the image ships, keyed by repo-relative path.\n` +
+      ` * @type {Readonly<Record<string, ReadonlyArray<{schema: string, validate: ((data: unknown) => boolean) & {errors?: Array<{instancePath: string, message?: string, params?: Record<string, unknown>}> | null}}>>>}\n */\n` +
+      `export const dataContracts = Object.freeze({\n${table}\n});\n`
+  );
+
+  if (!manifest.validators.length && !bundles.length) return files;
   for (const v of manifest.validators) {
     if (!ajv.getSchema(v.schema)) throw new Error(`validator ${v.out}: unknown schema ${v.schema}`);
     const code = inlineHelpers(standaloneCode(ajv, { validate: v.schema }));
@@ -369,7 +424,24 @@ const normalize = (s) => s.replace(/\r\n/g, '\n');
  * @returns {Promise<{stale: string[], written: string[]}>}
  */
 export async function generate(opts = {}) {
-  const { manifest, files } = await buildGenerated();
+  // Source modules load their data through src/content/load.js, which validates against the runtime
+  // data contracts. Those may be stale or absent while we regenerate them, so validation is paused
+  // for imports made during generation (and the module is bootstrapped if it doesn't exist yet).
+  const runtimeOut = path.join(ROOT, RUNTIME_DATA_OUT);
+  if (!opts.check && !fs.existsSync(runtimeOut)) {
+    fs.mkdirSync(path.dirname(runtimeOut), { recursive: true });
+    fs.writeFileSync(runtimeOut, `// ${GENERATED_BANNER}\nexport const dataContracts = Object.freeze({});\n`);
+  }
+  const g = /** @type {any} */ (globalThis);
+  const previous = g[GENERATING];
+  g[GENERATING] = true;
+  let built;
+  try {
+    built = await buildGenerated();
+  } finally {
+    g[GENERATING] = previous;
+  }
+  const { manifest, files } = built;
   const stale = [];
   const written = [];
 
@@ -396,6 +468,7 @@ export async function generate(opts = {}) {
     ...files.keys(),
     ...manifest.validators.map((v) => path.join(ROOT, v.out)),
     ...(manifest.bundles ?? []).map((b) => path.join(ROOT, b.out)),
+    path.join(ROOT, RUNTIME_DATA_OUT),
   ]);
   /** @param {string} dir @param {boolean} recursive */
   const sweep = (dir, recursive) => {

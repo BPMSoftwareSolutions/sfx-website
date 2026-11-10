@@ -3,11 +3,11 @@
  * Page rendering: PageContext building, view rendering through the injected loader, and the
  * 404 / 500 pages (with self-contained fallbacks when those views can't render).
  */
-import { HttpError, sendHtml } from '../lib/http.js';
+import { HttpError } from '../lib/http.js';
 import { requestOrigin } from '../lib/security.js';
 import { errorFields } from '../lib/logger.js';
 import { ViewNotFoundError } from './views.js';
-import { parseUrl, queryObject } from './url.js';
+import { parseUrl } from './url.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -25,6 +25,7 @@ import { parseUrl, queryObject } from './url.js';
 
 /**
  * @param {{
+ *   http: import('../lib/http.js').Http,
  *   loadView: import('./views.js').ViewLoader,
  *   assetUrl: (p: string) => string,
  *   siteUrl: string | null,
@@ -34,7 +35,8 @@ import { parseUrl, queryObject } from './url.js';
  *   copy: RenderCopy,
  * }} deps
  */
-export function createRenderer({ loadView, assetUrl, siteUrl, logger, errorPages, respond, copy }) {
+export function createRenderer({ http, loadView, assetUrl, siteUrl, logger, errorPages, respond, copy }) {
+  const { sendHtml } = http;
   /** @param {Req} req */
   function origin(req) {
     return requestOrigin(req, siteUrl);
@@ -45,7 +47,9 @@ export function createRenderer({ loadView, assetUrl, siteUrl, logger, errorPages
    * @returns {PageContext}
    */
   function buildCtx(req, url, page, extra) {
-    return { path: page.path, asset: assetUrl, origin: origin(req), query: queryObject(url), page, ...extra };
+    // Views never receive the raw query string: query parameters reach a page only through its route's
+    // query contract and declared prefill rules (form state), never as unvalidated input.
+    return { path: page.path, asset: assetUrl, origin: origin(req), page, ...extra };
   }
 
   /** @param {string} key @param {PageContext} ctx */
@@ -113,7 +117,7 @@ export function createRenderer({ loadView, assetUrl, siteUrl, logger, errorPages
       if (!(viewErr instanceof ViewNotFoundError)) logger.error('error view failed', errorFields(viewErr));
       body = respond.simplePage(def.title, copy.errorFallback.text);
     }
-    sendHtml(req, res, 500, body, { 'Cache-Control': 'no-store' });
+    sendHtml(req, res, 500, body, { 'Cache-Control': http.cacheControl.private });
   }
 
   return { origin, renderPage, notFound, handleError };

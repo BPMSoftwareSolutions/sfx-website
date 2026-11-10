@@ -102,6 +102,13 @@
       "title": "Contact sales",
       "description": "Talk to the SideFX team about bringing your teams and agents into one system.",
       "form": "contact",
+      "query": "contact",
+      "prefill": [
+        { "field": "topic", "value": "sales" },
+        { "field": "topic", "fromQuery": "topic" },
+        { "field": "position", "fromQuery": "role" },
+        { "field": "topic", "value": "careers", "whenQuery": "role" }
+      ],
       "thanks": {
         "title": "Message received",
         "description": "Thanks for contacting SideFX."

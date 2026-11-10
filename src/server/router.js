@@ -4,17 +4,20 @@
  * trailing slash, feeds, admin, registry pages and forms, static assets, 404) and error handling.
  * The ORDER of routing decisions is behavior; keep it.
  */
-import { redirect } from '../lib/http.js';
-import { serveAsset } from '../lib/static.js';
 import { parseUrl } from './url.js';
+import { readQuery } from '../lib/validate.js';
+import { schemas as querySchemas, validators as queryValidators } from '../generated/query.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('../content/site.js').PageDef} PageDef */
 
 /**
+ * `endpoints` are the system endpoint paths and aliases (contracts/policy/endpoints.schema.json).
  * @param {{
  *   config: {canonicalHost: string | null},
+ *   endpoints: import('../policy/endpoints.js').Endpoints,
+ *   http: import('../lib/http.js').Http,
  *   logger: import('../lib/logger.js').Logger,
  *   assets: ReturnType<typeof import('../lib/static.js').createStaticAssets>,
  *   applySecurityHeaders: (req: Req, res: Res) => void,
@@ -30,8 +33,18 @@ import { parseUrl } from './url.js';
  * }} deps
  */
 export function createHandler(deps) {
-  const { config, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds } = deps;
+  const { config, endpoints, http, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds } = deps;
   const { allow } = respond;
+  const { redirect } = http;
+  /** @typedef {(req: Req, res: Res, url: URL) => unknown} SystemRoute */
+  /** Endpoint path -> handler, built from the system endpoints contract (no paths in code). @type {Map<string, SystemRoute>} */
+  const systemRoutes = new Map();
+  systemRoutes.set(endpoints.robots, (req, res) => allow(req, res, ['GET', 'HEAD']) && feeds.robots(req, res));
+  systemRoutes.set(endpoints.sitemap, (req, res) => allow(req, res, ['GET', 'HEAD']) && feeds.sitemap(req, res));
+  systemRoutes.set(endpoints.feed, (req, res) => allow(req, res, ['GET', 'HEAD']) && feeds.atom(req, res));
+  systemRoutes.set(endpoints.admin, (req, res, url) => admin(req, res, url, 'page'));
+  systemRoutes.set(endpoints.adminCsv, (req, res, url) => admin(req, res, url, 'csv'));
+  const healthPaths = new Set([endpoints.health, endpoints.ready]);
 
   /** @param {Req} req @param {Res} res */
   async function route(req, res) {
@@ -40,7 +53,7 @@ export function createHandler(deps) {
     const { pathname } = url;
 
     // Platform health probes reach instances directly, so they bypass host redirects.
-    if (pathname === '/healthz' || pathname === '/healthz/ready') {
+    if (healthPaths.has(pathname)) {
       if (!allow(req, res, ['GET', 'HEAD'])) return;
       return health(req, res, pathname);
     }
@@ -56,30 +69,18 @@ export function createHandler(deps) {
       const trimmed = '/' + pathname.replace(/^\/+|\/+$/g, '');
       return redirect(res, 301, trimmed + url.search);
     }
-    if (pathname === '/index.html') return redirect(res, 301, '/' + url.search);
+    if (Object.hasOwn(endpoints.aliases, pathname)) return redirect(res, 301, endpoints.aliases[pathname] + url.search);
 
-    switch (pathname) {
-      case '/robots.txt':
-        if (!allow(req, res, ['GET', 'HEAD'])) return;
-        return feeds.robots(req, res);
-      case '/sitemap.xml':
-        if (!allow(req, res, ['GET', 'HEAD'])) return;
-        return feeds.sitemap(req, res);
-      case '/changelog.xml':
-        if (!allow(req, res, ['GET', 'HEAD'])) return;
-        return feeds.atom(req, res);
-      case '/admin':
-        return admin(req, res, url, 'page');
-      case '/admin/leads.csv':
-        return admin(req, res, url, 'csv');
-    }
+    const system = systemRoutes.get(pathname);
+    if (system) return system(req, res, url);
 
     const page = findPage(pathname);
     if (page) {
       const formId = page.form && hasForm(page.form) ? page.form : undefined;
       if (req.method === 'POST' && formId) return forms.handlePost(req, res, url, page, formId);
       if (!allow(req, res, formId ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD'])) return;
-      return renderer.renderPage(req, res, url, page, formId ? { form: forms.freshForm(formId, url) } : {}, 200, formId ? { 'Cache-Control': 'no-store' } : {});
+      // Form pages carry a fresh signed token: never stored (policy cache.private).
+      return renderer.renderPage(req, res, url, page, formId ? { form: forms.freshForm(formId, url, page) } : {}, 200, formId ? { 'Cache-Control': http.cacheControl.private } : {});
     }
 
     let decoded;
@@ -91,7 +92,8 @@ export function createHandler(deps) {
     const asset = assets.get(decoded);
     if (asset) {
       if (!allow(req, res, ['GET', 'HEAD'])) return;
-      return serveAsset(req, res, asset, url.searchParams.get('v'));
+      // contracts/query/asset.schema.json: ?v is an 8-hex fingerprint; anything else is ignored (served as unversioned).
+      return assets.serve(req, res, asset, readQuery(querySchemas.asset, /** @type {any} */ (queryValidators.asset), url.searchParams).v ?? null);
     }
 
     return renderer.notFound(req, res, url);

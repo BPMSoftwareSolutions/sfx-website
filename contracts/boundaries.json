@@ -1,0 +1,505 @@
+{
+  "$schema": "editor/boundaries.schema.json",
+  "boundaries": [
+    {
+      "id": "lead-form-submission",
+      "from": "browser",
+      "to": "server",
+      "carries": "POST bodies of the lead forms (get started, contact), after normalization",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/lead-form/get-started/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/lead-form/contact/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/lead-form-definition/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query-parameters",
+      "from": "browser",
+      "to": "server",
+      "carries": "Query strings the server reads: contact prefill (topic, role), admin filters and static asset fingerprints (v). Views never receive the raw query string.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/query/contact/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/admin/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/asset/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rendered-pages",
+      "from": "server",
+      "to": "browser",
+      "carries": "Rendered HTML: the routes served, the context every view receives, and form state",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/route/v2.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/page-context/v2.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/form-state/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "http-response-policy",
+      "from": "server",
+      "to": "browser",
+      "carries": "Security headers (CSP, HSTS, framing), cache classes, compression and limits on every response",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/http/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "health-endpoints",
+      "from": "server",
+      "to": "deploy",
+      "carries": "/healthz liveness (with build identity) and /healthz/ready (store kind, storage check) read by the deploy script, CI and App Service",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/health/v1.json",
+          "enforcedBy": [
+            "observed",
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/health-ready/v1.json",
+          "enforcedBy": [
+            "observed",
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feeds",
+      "from": "server",
+      "to": "crawler",
+      "carries": "robots.txt (from the crawler policy), sitemap.xml and the Atom changelog: each served as the serialization of a contracted model",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/sitemap/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/atom-feed/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/crawlers/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/robots/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "csv-export",
+      "from": "server",
+      "to": "admin",
+      "carries": "The admin CSV export of stored leads",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/csv-export/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "structured-logs",
+      "from": "server",
+      "to": "log-analytics",
+      "carries": "JSON log records written to stdout (App Service console logs)",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/log-record/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lead-storage-write",
+      "from": "server",
+      "to": "storage",
+      "carries": "Lead records saved by the form pipeline, and the Azure Table entities they become",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/lead/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/table-entity/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lead-storage-read",
+      "from": "storage",
+      "to": "server",
+      "carries": "Stored leads read back for admin and CSV, migrated forward from older record versions",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/migrations/lead/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "runtime-data"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/lead/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/lead-check-report/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "azure-identity",
+      "from": "azure-platform",
+      "to": "server",
+      "carries": "Access tokens from the App Service managed-identity endpoint, or from the Azure CLI locally",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/msi-token/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/azure-cli-token/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/storage/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "azure-table-responses",
+      "from": "azure-table",
+      "to": "server",
+      "carries": "Azure Table Storage query responses (entities and continuation)",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/table-query/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/storage/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "environment",
+      "from": "operator",
+      "to": "server",
+      "carries": "Process environment / App Service app settings, and every place that declares them (.env.example, Dockerfile, deploy script, Bicep)",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/env/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/env-ports/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "site-content",
+      "from": "content",
+      "to": "server",
+      "carries": "Every content data file shipped in the image: site, routes, navigation, footer, links, copy, messages, changelog, careers, integrations, demo, stages and page blocks",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/content/site/v2.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/routes/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/navigation/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/footer/v2.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/outbound-links/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/form-copy/v2.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/messages/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/changelog/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/careers/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/integrations/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/demo/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/stages/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-tokens",
+      "from": "design",
+      "to": "generator",
+      "carries": "Design tokens that generate the CSS custom properties, JS color constants and token-templated assets",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/design/tokens/v2.json",
+          "enforcedBy": [
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-manifest",
+      "from": "server",
+      "to": "browser",
+      "carries": "public/site.webmanifest (install metadata, theme colors, icons)",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/assets/webmanifest/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ui-hooks",
+      "from": "server",
+      "to": "client-script",
+      "carries": "The DOM hooks public/js/site.js depends on in rendered markup and stylesheets",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/ui/hooks/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract-manifest",
+      "from": "generator",
+      "to": "ci",
+      "carries": "The contract manifest that drives generation, runtime validators and the generic suite",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/manifest/v3.json",
+          "enforcedBy": [
+            "suite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boundary-registry",
+      "from": "generator",
+      "to": "ci",
+      "carries": "This registry: every boundary, its contracts and their enforcement",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/boundaries/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system-endpoints",
+      "from": "server",
+      "to": "deploy",
+      "carries": "Paths of the health, feed and admin endpoints and the alias redirects; App Service health checks, the deploy script, CI, crawlers and the page layout depend on them",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    }
+  ]
+}

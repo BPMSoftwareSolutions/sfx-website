@@ -3,15 +3,17 @@
  * Signed form tokens: "<issuedAtMs>.<hmac>". They carry no session state; they prove the
  * form was rendered by this site (shared FORM_SECRET across instances) and let us reject
  * submissions that arrive implausibly fast (bots) or long after rendering.
+ * Lifetime and allowed clock skew are injected from the HTTP policy (`formTokens`); there are no
+ * defaults in code.
  */
 import crypto from 'node:crypto';
 
 /** @typedef {{ok: true, reason?: undefined} | {ok: false, reason: 'missing'|'invalid'|'expired'|'too-fast'}} TokenCheck */
 
 /**
- * @param {{secret: string, minSeconds: number, maxAgeSeconds?: number, now?: () => number}} opts
+ * @param {{secret: string, minSeconds: number, maxAgeSeconds: number, maxClockSkewSeconds: number, now?: () => number}} opts
  */
-export function createFormTokens({ secret, minSeconds, maxAgeSeconds = 24 * 60 * 60, now = Date.now }) {
+export function createFormTokens({ secret, minSeconds, maxAgeSeconds, maxClockSkewSeconds, now = Date.now }) {
   /** @param {string} formId @param {string} issuedAt */
   const sign = (formId, issuedAt) =>
     crypto.createHmac('sha256', secret).update(`sfx-form.v1|${formId}|${issuedAt}`).digest('base64url');
@@ -38,7 +40,7 @@ export function createFormTokens({ secret, minSeconds, maxAgeSeconds = 24 * 60 *
         return { ok: false, reason: 'invalid' };
       }
       const age = now() - Number(m[1]);
-      if (age < -60_000) return { ok: false, reason: 'invalid' }; // issued in the future
+      if (age < -maxClockSkewSeconds * 1000) return { ok: false, reason: 'invalid' }; // issued in the future
       if (age > maxAgeSeconds * 1000) return { ok: false, reason: 'expired' };
       if (age < minSeconds * 1000) return { ok: false, reason: 'too-fast' };
       return { ok: true };

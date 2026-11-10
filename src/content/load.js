@@ -1,24 +1,16 @@
 // @ts-check
 /**
- * Content loader. Content is DATA: JSON files under src/content/ (they ship with src/), each starting
- * with a "$schema" pointer to its contract in contracts/ so the editor validates while someone types.
- * CI validates every content file against its schema (contracts/manifest.json "sources"), so this
- * loader only reads and parses; it never re-checks shapes.
- *
- * Files are read synchronously at import time (fs, not JSON import attributes: no experimental
- * warnings on Node 20, identical behavior on Node 24).
+ * Content loader: reads src/content/<relPath> through the contract-validating data loader
+ * (src/lib/data.js). Every content file is validated against its contract when it is loaded.
  */
-import fs from 'node:fs';
+import { loadData } from '../lib/data.js';
+
+export { loadData, assertDataContract } from '../lib/data.js';
 
 /**
  * @param {string} relPath path relative to src/content/, e.g. 'changelog.json' or 'pages/intake.json'
  * @returns {any}
  */
 export function loadContent(relPath) {
-  const url = new URL(relPath, import.meta.url);
-  try {
-    return JSON.parse(fs.readFileSync(url, 'utf8'));
-  } catch (err) {
-    throw new Error(`content ${relPath}: ${/** @type {Error} */ (err).message}`);
-  }
+  return loadData(`content/${relPath}`);
 }

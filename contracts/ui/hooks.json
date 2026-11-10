@@ -1,0 +1,45 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/site.js",
+  "selectors": [
+    { "selector": ".site-nav", "purpose": "Navigation container whose menu opens and closes on small screens" },
+    { "selector": ".nav-toggle", "purpose": "Menu button; its aria-controls names the menu element" },
+    { "selector": "a", "purpose": "First link in the opened menu receives focus; clicking a menu link closes the menu" },
+    { "selector": "[data-reveal]", "purpose": "Below-the-fold elements revealed as they scroll into view" },
+    { "selector": ".card", "purpose": "Cards whose glow follows the pointer (sets --mx)" },
+    { "selector": "[role=\"tablist\"]", "purpose": "Accessible tab sets (home product preview)" },
+    { "selector": "[role=\"tab\"]", "purpose": "Tabs inside a tablist; aria-controls names each panel" },
+    { "selector": "form[data-submitting]", "purpose": "Forms mid-submission, restored when shown from the back/forward cache" },
+    { "selector": ".is-loading", "purpose": "Submit button showing the sending state" },
+    { "selector": "form", "purpose": "POST forms get the double-submit guard" },
+    { "selector": "button[type=\"submit\"], button:not([type])", "purpose": "Fallback submit button when the event has no submitter" },
+    { "selector": ".error-summary", "purpose": "Validation summary that receives focus after a failed submission" }
+  ],
+  "toggledClasses": [
+    { "class": "is-open", "styledIn": "/css/site.css", "purpose": "Mobile menu open state on .site-nav" },
+    { "class": "is-visible", "styledIn": "/css/site.css", "purpose": "A [data-reveal] element that has been revealed" },
+    { "class": "reveal-ready", "styledIn": "/css/site.css", "purpose": "On <html>: scroll reveal is active, so unrevealed elements may be hidden" },
+    { "class": "is-loading", "styledIn": "/css/site.css", "purpose": "Submit button sending state" }
+  ],
+  "checkedClasses": [],
+  "readAttributes": [
+    { "attribute": "aria-controls", "purpose": "Menu button and tabs name the element they control" },
+    { "attribute": "aria-expanded", "purpose": "Whether the mobile menu is open" },
+    { "attribute": "data-label", "purpose": "Submit button label saved while sending (set by the script)" },
+    { "attribute": "data-submitting", "purpose": "Form is mid-submission (set by the script)" },
+    { "attribute": "data-title", "purpose": "Title a tab shows in its tablist's title target" },
+    { "attribute": "data-title-target", "purpose": "Id of the element a tablist updates with the selected tab's title" },
+    { "attribute": "method", "purpose": "Only POST forms get the double-submit guard" },
+    { "attribute": "tabindex", "purpose": "Error summary is made focusable if it isn't already" }
+  ],
+  "setAttributes": [
+    { "attribute": "aria-busy", "purpose": "Submit button is busy while sending" },
+    { "attribute": "aria-expanded", "purpose": "Mobile menu open state" },
+    { "attribute": "aria-label", "purpose": "Menu button label switches between open and close" },
+    { "attribute": "aria-selected", "purpose": "Selected tab" },
+    { "attribute": "data-label", "purpose": "Original submit button label, restored later" },
+    { "attribute": "data-submitting", "purpose": "Form is mid-submission" },
+    { "attribute": "tabindex", "purpose": "Makes the error summary focusable" }
+  ],
+  "customProperties": [{ "name": "--mx", "purpose": "Horizontal pointer position over a card, used by its glow gradient" }]
+}

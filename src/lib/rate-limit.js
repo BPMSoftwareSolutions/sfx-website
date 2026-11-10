@@ -2,7 +2,8 @@
 /**
  * Fixed-window, in-memory rate limiter. State is per process: with several App Service
  * instances each instance enforces its own window, which is fine for spam damping.
- * Memory is bounded by `maxKeys`; expired windows are swept lazily (no timers).
+ * Memory is bounded by `maxKeys` (HTTP policy `limits.rateLimiterMaxKeys`); expired windows are swept
+ * lazily (no timers).
  */
 
 /**
@@ -14,9 +15,10 @@
  */
 
 /**
- * @param {{max: number, windowMs: number, maxKeys?: number, now?: () => number}} opts
+ * @param {{max: number, windowMs: number, maxKeys: number, now?: () => number}} opts
+ *   every limit is injected from contracted data (HTTP policy / env); there are no defaults in code
  */
-export function createRateLimiter({ max, windowMs, maxKeys = 10_000, now = Date.now }) {
+export function createRateLimiter({ max, windowMs, maxKeys, now = Date.now }) {
   /** @type {Map<string, {count: number, resetAt: number}>} */
   const windows = new Map();
 

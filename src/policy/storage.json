@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/editor/policy/storage.schema.json",
+  "listing": { "defaultLimit": 100 },
+  "table": {
+    "apiVersion": "2019-02-02",
+    "requestTimeoutSeconds": 10,
+    "retryDelaysMs": [200, 800],
+    "retryStatuses": [408, 429, 500, 502, 503, 504],
+    "maxPageSize": 1000
+  },
+  "managedIdentity": {
+    "apiVersion": "2019-08-01",
+    "resource": "https://storage.azure.com/",
+    "requestTimeoutSeconds": 10
+  },
+  "azureCli": { "timeoutSeconds": 30 },
+  "tokens": { "refreshMarginSeconds": 300 }
+}

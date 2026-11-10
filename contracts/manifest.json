@@ -2,9 +2,29 @@
   "$schema": "./manifest.schema.json",
   "sources": [
     {
-      "schema": "https://www.sidefx.io/contracts/content/messages/v2.json",
+      "schema": "https://www.sidefx.io/contracts/policy/http/v1.json",
+      "file": "src/policy/http.json",
+      "description": "HTTP policy: CSP, security headers, HSTS, cache classes, compression, static types, limits, form tokens, admin brute-force bounds. The contract encodes the security invariants; validated at load (src/policy/http.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/messages/v3.json",
       "file": "src/content/messages.json",
       "description": "Server and admin copy: form notices, protocol pages, admin realm/CSV/view strings"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/boundaries/v1.json",
+      "file": "contracts/boundaries.json",
+      "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v1.json",
+      "file": "contracts/ui/hooks.json",
+      "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/assets/webmanifest/v1.json",
+      "file": "public/site.webmanifest",
+      "description": "Web app manifest (generated from a design template); icons must exist in public/, start_url must be a page"
     },
     {
       "schema": "https://www.sidefx.io/contracts/content/changelog/v3.json",
@@ -22,15 +42,20 @@
       "description": "Lead-form documents follow the shared shape and use no reserved field names"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/route/v1.json",
+      "schema": "https://www.sidefx.io/contracts/route/v2.json",
       "module": "src/content/site.js",
       "export": "pages",
       "description": "The full route table the server routes from: routes.json plus the derived <path>/thanks pages (catches a declared page colliding with a derived one)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/routes/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/routes/v3.json",
       "file": "src/content/routes.json",
-      "description": "Hand-authored page registry and error-page copy"
+      "description": "Hand-authored page registry (incl. each page's query-string contract) and error-page copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/migrations/lead/v1.json",
+      "file": "src/store/migrations/lead.json",
+      "description": "Declared upgrades for leads stored under earlier lead-form contract versions; applied on read by every store"
     },
     {
       "schema": "https://www.sidefx.io/contracts/content/site/v2.json",
@@ -122,89 +147,249 @@
       "file": "design/tokens.json",
       "description": "Design tokens: the single source of the :root custom properties and JS color constants"
     },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/not-found.json", "description": "404 page copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/error.json", "description": "500 page copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/contact-thanks.json", "description": "/contact/thanks copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/get-started-thanks.json", "description": "/get-started/thanks copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/changelog.json", "description": "/changelog copy (entries live in src/content/changelog.json)" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/get-started.json", "description": "/get-started copy around the form" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/contact.json", "description": "/contact copy: per-topic heroes, hints and asides" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/integrations.json", "description": "/integrations copy (categories live in src/content/integrations.json)" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/careers.json", "description": "/careers copy (roles live in src/content/careers.json)" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/customers.json", "description": "/customers copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/about.json", "description": "/about copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/terms.json", "description": "/terms copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/privacy.json", "description": "/privacy copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/asks.json", "description": "/asks copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/method.json", "description": "/method copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/product.json", "description": "/product copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/intake.json", "description": "/intake copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/plan.json", "description": "/plan copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/agents.json", "description": "/agents copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/build.json", "description": "/build copy" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/insights.json", "description": "/insights copy and illustrative chart data" },
-    { "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json", "file": "src/content/pages/home.json", "description": "Home page copy (demo rows live in src/content/demo.json)" }
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/not-found.json",
+      "description": "404 page copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/error.json",
+      "description": "500 page copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/contact-thanks.json",
+      "description": "/contact/thanks copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/get-started-thanks.json",
+      "description": "/get-started/thanks copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/changelog.json",
+      "description": "/changelog copy (entries live in src/content/changelog.json)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/get-started.json",
+      "description": "/get-started copy around the form"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/contact.json",
+      "description": "/contact copy: per-topic heroes, hints and asides"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/integrations.json",
+      "description": "/integrations copy (categories live in src/content/integrations.json)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/careers.json",
+      "description": "/careers copy (roles live in src/content/careers.json)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/customers.json",
+      "description": "/customers copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/about.json",
+      "description": "/about copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/terms.json",
+      "description": "/terms copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/privacy.json",
+      "description": "/privacy copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/asks.json",
+      "description": "/asks copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/method.json",
+      "description": "/method copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/product.json",
+      "description": "/product copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/intake.json",
+      "description": "/intake copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/plan.json",
+      "description": "/plan copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/agents.json",
+      "description": "/agents copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/build.json",
+      "description": "/build copy"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/insights.json",
+      "description": "/insights copy and illustrative chart data"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+      "file": "src/content/pages/home.json",
+      "description": "Home page copy (demo rows live in src/content/demo.json)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/endpoints/v1.json",
+      "file": "src/policy/endpoints.json",
+      "description": "System endpoint paths (health, readiness, robots, sitemap, feed, admin, CSV), the base stylesheet and alias redirects"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/crawlers/v1.json",
+      "file": "src/policy/crawlers.json",
+      "description": "robots.txt rules"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/storage/v1.json",
+      "file": "src/policy/storage.json",
+      "description": "Storage client policy: Azure API versions, timeouts, retry delays and retryable statuses, page size, token refresh, listing defaults"
+    }
   ],
   "enums": [
     {
       "name": "form-ids",
-      "from": { "dir": "contracts/lead-form", "suffix": ".schema.json" },
+      "from": {
+        "dir": "contracts/lead-form",
+        "suffix": ".schema.json"
+      },
       "pick": "basename",
       "description": "Lead form ids = lead types = Azure Table partitions, derived from the files in contracts/lead-form"
     },
     {
       "name": "role-slugs",
-      "from": { "module": "src/content/careers.js", "export": "roles" },
+      "from": {
+        "module": "src/content/careers.js",
+        "export": "roles"
+      },
       "pick": "slug",
       "description": "Open careers roles; the only accepted values for the contact form's position field"
     },
     {
       "name": "route-paths",
-      "from": { "module": "src/content/site.js", "export": "pages" },
+      "from": {
+        "module": "src/content/site.js",
+        "export": "pages"
+      },
       "pick": "path",
       "description": "Every registered page path (for links and CTAs in content)"
     },
     {
       "name": "outbound-links",
-      "from": { "module": "src/content/site.js", "export": "outboundLinks" },
+      "from": {
+        "module": "src/content/site.js",
+        "export": "outboundLinks"
+      },
       "pick": "self",
       "description": "Allowed external URLs (src/content/outbound-links.json); every URL a footer feature links to must be one of these"
     },
     {
+      "name": "ui-hook-classes",
+      "from": {
+        "module": "scripts/contracts/sources/ui.mjs",
+        "export": "hookClasses"
+      },
+      "pick": "self",
+      "description": "Class names public/js/site.js toggles, checks or queries (from contracts/ui/hooks.json)"
+    },
+    {
+      "name": "public-assets",
+      "from": {
+        "module": "scripts/contracts/sources/assets.mjs",
+        "export": "publicAssetPaths"
+      },
+      "pick": "self",
+      "description": "Every file served from public/, by URL path; references to static assets must use one of these"
+    },
+    {
       "name": "icon-names",
-      "from": { "module": "src/views/icons.js", "export": "iconNames" },
+      "from": {
+        "module": "src/views/icons.js",
+        "export": "iconNames"
+      },
       "pick": "self",
       "description": "Icons in the registry (src/views/icons.js); every content icon field must use one of these"
     },
     {
       "name": "env-names",
-      "from": { "module": "scripts/contracts/sources/env.mjs", "export": "envNames" },
+      "from": {
+        "module": "scripts/contracts/sources/env.mjs",
+        "export": "envNames"
+      },
       "pick": "self",
       "description": "App variables operators may set (contracts/env.schema.json $defs.appVars)"
     },
     {
       "name": "block-types",
-      "from": { "dir": "contracts/content/blocks", "suffix": ".schema.json" },
+      "from": {
+        "dir": "contracts/content/blocks",
+        "suffix": ".schema.json"
+      },
       "pick": "basename",
       "description": "Page block types = the block contracts in contracts/content/blocks"
     },
     {
       "name": "feature-names",
-      "from": { "module": "src/views/features/registry.js", "export": "featureNames" },
+      "from": {
+        "module": "src/views/features/registry.js",
+        "export": "featureNames"
+      },
       "pick": "self",
       "description": "Features registered in src/views/features/registry.js"
     },
     {
       "name": "footer-features",
-      "from": { "module": "src/views/layout.js", "export": "footerFeatureNames" },
+      "from": {
+        "module": "src/views/layout.js",
+        "export": "footerFeatureNames"
+      },
       "pick": "self",
       "description": "Footer features the layout can render (src/views/layout.js); src/content/footer.json may only use these"
     },
     {
       "name": "feature-schemas",
-      "from": { "dir": "contracts/content/features", "suffix": ".schema.json" },
+      "from": {
+        "dir": "contracts/content/features",
+        "suffix": ".schema.json"
+      },
       "pick": "basename",
       "description": "Features that have a props contract in contracts/content/features; a feature block's name must be in both this list and feature-names"
+    },
+    {
+      "name": "query-names",
+      "from": {
+        "dir": "contracts/query",
+        "suffix": ".schema.json"
+      },
+      "pick": "basename",
+      "description": "Query-string contracts (contracts/query); a route's `query` must name one of these"
     }
   ],
   "validators": [
@@ -212,9 +397,38 @@
       "schema": "https://www.sidefx.io/contracts/env/v1.json",
       "out": "src/generated/validators/env.js",
       "description": "Startup validation of the process environment (src/config.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/lead/v1.json",
+      "out": "src/generated/validators/lead.js",
+      "description": "Every lead is validated before it is saved and after it is read, by every store (src/store/records.js) and by the form pipeline"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/migrations/lead/v1.json",
+      "out": "src/generated/validators/lead-migrations.js",
+      "description": "The declared lead migrations are validated when the stores load them"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/msi-token/v1.json",
+      "out": "src/generated/validators/msi-token.js",
+      "description": "App Service managed identity token responses (src/store/azure-auth.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/azure-cli-token/v1.json",
+      "out": "src/generated/validators/azure-cli-token.js",
+      "description": "Azure CLI token output for local development (src/store/azure-auth.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/table-query/v1.json",
+      "out": "src/generated/validators/table-query.js",
+      "description": "Every Azure Table query response page (src/store/table.js)"
     }
   ],
   "observed": [
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v1.json",
+      "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages) in development, HTTPS and production modes (test/invariants/server.test.js)"
+    },
     {
       "schema": "https://www.sidefx.io/contracts/lead/v1.json",
       "description": "Every lead saved by the form pipeline (test/invariants/forms.test.js, test/invariants/integration.test.js)"
@@ -228,31 +442,80 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/invariants/server.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v1.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v2.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/form-state/v1.json",
       "description": "Every ctx.form passed to the form views (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/query/contact/v1.json",
+      "description": "Query parameters /contact reads (declared by its route; runtime-validated via src/generated/query.js; observed in test/invariants/forms.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/query/admin/v1.json",
+      "description": "Query parameters /admin and /admin/leads.csv read (runtime-validated via src/generated/query.js; observed in test/invariants/admin.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/table-entity/v1.json",
+      "description": "Every entity the Table store writes (captured by the fake Table service in test/invariants/store.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/log-record/v1.json",
+      "description": "Every log line emitted while forms, admin and storage are exercised (test/invariants/forms.test.js, test/invariants/admin.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/csv-export/v1.json",
+      "description": "The parsed /admin/leads.csv export (test/invariants/admin.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/sitemap/v1.json",
+      "description": "The model /sitemap.xml is serialized from, for the real route table (test/invariants/integration.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/atom-feed/v1.json",
+      "description": "The model /changelog.xml is serialized from, for the real changelog (test/invariants/integration.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/lead-check-report/v1.json",
+      "description": "The report scripts/data/check-leads.mjs produces for a file store holding valid, legacy and corrupt records (test/invariants/store.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/robots/v1.json",
+      "description": "The robots.txt model; /robots.txt is exactly its serialization (test/invariants/integration.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/query/asset/v1.json",
+      "description": "Static asset query (?v fingerprint): runtime-validated via src/generated/query.js; every fingerprint the pages emit is observed in test/invariants/integration.test.js"
     }
   ],
   "dispatches": [
     {
       "name": "lead-fields-by-type",
-      "from": { "dir": "contracts/lead-form", "suffix": ".schema.json" },
+      "from": {
+        "dir": "contracts/lead-form",
+        "suffix": ".schema.json"
+      },
       "discriminator": "type",
       "pointer": "#/$defs/fields",
       "description": "A stored lead's `type` selects exactly that lead form's fields; one branch per file in contracts/lead-form"
     },
     {
       "name": "page-blocks",
-      "from": { "dir": "contracts/content/blocks", "suffix": ".schema.json" },
+      "from": {
+        "dir": "contracts/content/blocks",
+        "suffix": ".schema.json"
+      },
       "discriminator": "type",
       "description": "A page block's `type` selects its block contract; one branch per file in contracts/content/blocks"
     },
     {
       "name": "feature-props",
-      "from": { "dir": "contracts/content/features", "suffix": ".schema.json" },
+      "from": {
+        "dir": "contracts/content/features",
+        "suffix": ".schema.json"
+      },
       "discriminator": "name",
       "description": "A feature block's `name` selects its props contract; one branch per file in contracts/content/features"
     }
@@ -260,16 +523,30 @@
   "fieldsets": [
     {
       "name": "lead-form-fields",
-      "from": { "dir": "contracts/lead-form", "suffix": ".schema.json" },
+      "from": {
+        "dir": "contracts/lead-form",
+        "suffix": ".schema.json"
+      },
       "pointer": "/$defs/fields/properties",
       "description": "Per lead form, exactly its contract's field names: form copy must present every field and nothing else"
     }
   ],
   "bundles": [
     {
-      "from": { "dir": "contracts/lead-form", "suffix": ".schema.json" },
+      "from": {
+        "dir": "contracts/lead-form",
+        "suffix": ".schema.json"
+      },
       "out": "src/generated/lead-forms.js",
       "description": "Lead-form schemas and compiled validators for the form pipeline; its keys are the set of lead forms"
+    },
+    {
+      "from": {
+        "dir": "contracts/query",
+        "suffix": ".schema.json"
+      },
+      "out": "src/generated/query.js",
+      "description": "Query-string contracts and compiled validators; routes (and admin) read only declared parameters and ignore invalid ones"
     }
   ],
   "tokens": [
@@ -278,8 +555,14 @@
       "css": "public/css/site.css",
       "js": "src/generated/tokens.js",
       "templates": [
-        { "from": "design/templates/favicon.svg", "to": "public/favicon.svg" },
-        { "from": "design/templates/site.webmanifest", "to": "public/site.webmanifest" }
+        {
+          "from": "design/templates/favicon.svg",
+          "to": "public/favicon.svg"
+        },
+        {
+          "from": "design/templates/site.webmanifest",
+          "to": "public/site.webmanifest"
+        }
       ],
       "description": "The :root region of site.css and the JS color constants are generated from design/tokens.json"
     }

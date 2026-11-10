@@ -83,7 +83,26 @@ export function scriptContract(js) {
     ...[...src.matchAll(/setAttribute\(\s*['"]([\w:-]+)['"]/g)].map((m) => m[1].toLowerCase()),
     ...[...src.matchAll(/\.dataset\.([a-zA-Z]+)\s*=/g)].map((m) => `data-${m[1].replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`),
   ]);
-  return { toggled, selectors, containsChecks, setVars, setAttrs };
+  /** Attributes the script reads (from server markup, or from attributes it set itself). */
+  const readAttrs = new Set([...src.matchAll(/(?:getAttribute|hasAttribute)\(\s*['"]([\w:-]+)['"]/g)].map((m) => m[1].toLowerCase()));
+  return { toggled, selectors, containsChecks, setVars, setAttrs, readAttrs };
+}
+
+/**
+ * The DECLARED client-hook contract (contracts/ui/hooks.json, validated by contracts/ui/hooks.schema.json),
+ * as sets. Tests use this data; a separate check proves public/js/site.js uses exactly these hooks.
+ */
+export function declaredHooks() {
+  const data = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, '..', 'contracts', 'ui', 'hooks.json'), 'utf8'));
+  return {
+    script: /** @type {string} */ (data.script),
+    selectors: /** @type {string[]} */ (data.selectors.map((/** @type {{selector: string}} */ s) => s.selector)),
+    toggled: new Set(data.toggledClasses.map((/** @type {{class: string}} */ t) => t.class)),
+    containsChecks: new Set(data.checkedClasses.map((/** @type {{class: string}} */ t) => t.class)),
+    readAttrs: new Set(data.readAttributes.map((/** @type {{attribute: string}} */ a) => a.attribute)),
+    setAttrs: new Set(data.setAttributes.map((/** @type {{attribute: string}} */ a) => a.attribute)),
+    setVars: new Set(data.customProperties.map((/** @type {{name: string}} */ p) => p.name)),
+  };
 }
 
 /**

@@ -123,3 +123,42 @@ export function validateSubmission(fields, validate, input) {
 export function emptyValues(fields) {
   return Object.fromEntries(Object.keys(fields).map((k) => [k, '']));
 }
+
+/**
+ * Read a request's query string through its query contract (contracts/query/<name>.schema.json,
+ * compiled into src/generated/query.js). Only the parameters the contract declares are read (first
+ * value wins); every declared parameter whose value violates the contract is dropped. Invalid query
+ * parameters are ignored, never an error.
+ * @param {{properties?: Record<string, unknown>}} schema   the query contract document
+ * @param {Validator} validate                             its generated validator
+ * @param {URLSearchParams} params
+ * @returns {Record<string, string>}
+ */
+export function readQuery(schema, validate, params) {
+  /** @type {Record<string, string>} */
+  const query = {};
+  for (const name of Object.keys(schema.properties ?? {})) {
+    const value = params.get(name);
+    if (value !== null) query[name] = value;
+  }
+  if (validate(query)) return query;
+  for (const e of validate.errors ?? []) {
+    const name = e.instancePath.split('/')[1];
+    if (name) delete query[name];
+  }
+  return validate(query) ? query : {};
+}
+
+/**
+ * Value-free description of validation errors: instance path, rule, and the property NAME for
+ * missing/unexpected properties. Never includes the data itself (safe for logs and error messages
+ * about personal data or credentials).
+ * @param {{instancePath: string, keyword: string, message?: string, params?: Record<string, any>}[] | null | undefined} errors
+ * @returns {string[]}
+ */
+export function describeErrors(errors) {
+  return (errors ?? []).map((e) => {
+    const name = e.params?.missingProperty ?? e.params?.additionalProperty ?? e.params?.unevaluatedProperty;
+    return `${e.instancePath || '(root)'} ${e.message ?? e.keyword}${typeof name === 'string' ? ` (${name})` : ''}`;
+  });
+}

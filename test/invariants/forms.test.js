@@ -2,15 +2,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { startApp, formBody, FORM_HEADERS } from '../helpers/server-harness.js';
+import { startLoggedApp } from '../helpers/logged-app.js';
 import { NOTICES } from '../../src/app.js';
 import { createFormTokens } from '../../src/lib/form-token.js';
-import { validateSubmission } from '../../src/lib/validate.js';
+import { httpPolicy } from '../../src/policy/http.js';
+import { readQuery, validateSubmission } from '../../src/lib/validate.js';
+import { LeadContractError } from '../../src/store/records.js';
+import { createMemoryStore } from '../../src/store/memory.js';
 import { forms, validationMessage } from '../../src/content/forms.js';
 import { validators } from '../../src/generated/lead-forms.js';
+import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
 import { roles } from '../../src/content/careers.js';
-import { assertContract } from '../helpers/contracts.js';
+import { findPage } from '../../src/content/site.js';
+import { assertContract, contractId } from '../helpers/contracts.js';
 
-const LEAD = 'https://www.sidefx.io/contracts/lead/v1.json';
+const LEAD = contractId('lead.schema.json');
+const CONTACT_QUERY = contractId('query/contact.schema.json');
 
 /**
  * The engine + copy, as the server wires them. Tests assert on `issues` (JSON Schema keywords, which
@@ -267,6 +274,69 @@ test('contact prefill: ?role= must be an open careers role slug; ?topic= must be
   assert.equal(plain.position, '');
 });
 
+test('/contact declares its query contract, and what it reads always satisfies it', () => {
+  assert.equal(findPage('/contact')?.query, 'contact', 'the route registry names the query contract');
+  const slug = roles[0].slug;
+  const cases = [
+    '', '?topic=partnerships', `?topic=careers&role=${slug}`, `?role=${slug}`, '?topic=evil&role=not-a-role',
+    `?role=${encodeURIComponent(roles[0].title)}`, `?role=${encodeURIComponent('x'.repeat(200) + '\n<script>')}`, '?topic=sales&utm_source=x', '?topic=',
+  ];
+  for (const qs of cases) {
+    const query = readQuery(querySchemas.contact, /** @type {any} */ (queryValidators.contact), new URLSearchParams(qs));
+    assertContract(CONTACT_QUERY, query, `contact query "${qs}"`);
+  }
+  // Invalid parameters are dropped one by one; valid ones survive.
+  assert.deepEqual(readQuery(querySchemas.contact, /** @type {any} */ (queryValidators.contact), new URLSearchParams(`?topic=evil&role=${slug}`)), { role: slug });
+});
+
+test('a lead that violates the lead contract is never saved: 500 and a value-free error log', async (t) => {
+  // Year 10000: createdAt can no longer satisfy the contract's timestamp pattern, a server-side bug.
+  const app = await startLoggedApp(t, { now: () => Date.UTC(10000, 0, 1) });
+  const token = await tokenFor(/** @type {any} */ (app), '/contact');
+  const res = await app.request({ method: 'POST', path: '/contact', headers: FORM_HEADERS, body: formBody({ ...validContact, _token: token }) });
+  assert.equal(res.status, 500);
+  assert.deepEqual(await app.store.list(), []);
+  const logs = app.assertLogs('lead contract violation');
+  const entry = logs.find((l) => l.msg === 'lead violates its contract; not saved');
+  assert.ok(entry, 'the violation is logged');
+  assert.ok(entry.problems.some((/** @type {string} */ p) => p.startsWith('/createdAt')), JSON.stringify(entry.problems));
+  assert.ok(!JSON.stringify(logs).includes(validContact.email), 'no lead content in the logs');
+});
+
+test('a store that rejects a lead as a contract violation is a server error (500), not an outage (503)', async (t) => {
+  const store = { ...createMemoryStore(), kind: /** @type {const} */ ('memory'), save: async () => { throw new LeadContractError(['/topic must be equal to one of the allowed values']); } };
+  const app = await startLoggedApp(t, { store });
+  const token = await tokenFor(/** @type {any} */ (app), '/contact');
+  const res = await app.request({ method: 'POST', path: '/contact', headers: FORM_HEADERS, body: formBody({ ...validContact, _token: token }) });
+  assert.equal(res.status, 500);
+  const logs = app.assertLogs('store-side contract violation');
+  assert.ok(logs.some((l) => l.msg === 'store rejected a lead that violates its contract'));
+});
+
+test('every log line the form pipeline writes satisfies the log-record contract and carries no lead content', async (t) => {
+  let saves = 0;
+  const memory = createMemoryStore();
+  const flaky = { ...memory, kind: /** @type {const} */ ('memory'), save: async (/** @type {any} */ lead) => (++saves === 2 ? Promise.reject(new Error('table down')) : memory.save(lead)) };
+  const app = await startLoggedApp(t, { store: flaky, env: { RATE_LIMIT_MAX: '4' } });
+  const token = await tokenFor(/** @type {any} */ (app));
+  const post = (/** @type {Record<string, string>} */ fields, /** @type {Record<string, string>} */ headers = {}) =>
+    app.request({ method: 'POST', path: '/get-started', headers: { ...FORM_HEADERS, ...headers }, body: formBody({ ...validGetStarted, ...fields }) });
+
+  assert.equal((await post({ _token: token })).status, 303); // lead saved
+  assert.equal((await post({ _token: token })).status, 503); // store failure
+  assert.equal((await post({ _token: 'forged' })).status, 422); // token rejected
+  assert.equal((await post({ _token: token, website: 'http://spam.example' })).status, 303); // honeypot
+  assert.equal((await post({ _token: token }, { Origin: 'https://evil.example' })).status, 403); // cross-origin
+  assert.equal((await post({ _token: token })).status, 429); // rate limited
+
+  const logs = app.assertLogs('form pipeline');
+  for (const msg of ['lead saved', 'lead save failed', 'form token rejected', 'form honeypot triggered', 'form rejected: cross-origin request', 'form rate limited']) {
+    assert.ok(logs.some((l) => l.msg === msg), `logged: ${msg}`);
+  }
+  const text = JSON.stringify(logs);
+  for (const value of ['Ada', 'ada@example.com', 'Analytical Engines', 'Triage']) assert.ok(!text.includes(value), `no lead content (${value}) in the logs`);
+});
+
 test('a forged hidden position is dropped, not stored and not reported', async (t) => {
   const app = await startApp(t);
   const token = await tokenFor(app, '/contact');
@@ -279,15 +349,16 @@ test('a forged hidden position is dropped, not stored and not reported', async (
 
 test('form tokens: issue/verify unit behaviour', () => {
   let now = 1_800_000_000_000;
-  const tokens = createFormTokens({ secret: 's', minSeconds: 2, now: () => now });
+  const { maxAgeSeconds, maxClockSkewSeconds } = httpPolicy.formTokens;
+  const tokens = createFormTokens({ secret: 's', minSeconds: 2, maxAgeSeconds, maxClockSkewSeconds, now: () => now });
   const tok = tokens.issue('contact');
   assert.deepEqual(tokens.verify(tok, 'contact'), { ok: false, reason: 'too-fast' });
   now += 2500;
   assert.deepEqual(tokens.verify(tok, 'contact'), { ok: true });
   assert.deepEqual(tokens.verify(tok, 'getStarted'), { ok: false, reason: 'invalid' });
-  const other = createFormTokens({ secret: 'different', minSeconds: 0, now: () => now });
+  const other = createFormTokens({ secret: 'different', minSeconds: 0, maxAgeSeconds, maxClockSkewSeconds, now: () => now });
   assert.deepEqual(other.verify(tok, 'contact'), { ok: false, reason: 'invalid' });
-  now += 24 * 60 * 60 * 1000 + 1;
+  now += maxAgeSeconds * 1000 + 1;
   assert.deepEqual(tokens.verify(tok, 'contact'), { ok: false, reason: 'expired' });
   assert.deepEqual(tokens.verify('', 'contact'), { ok: false, reason: 'missing' });
 });

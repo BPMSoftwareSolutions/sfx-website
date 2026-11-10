@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/table-entity/v1.json",
+  "title": "Azure Table entity written for a lead",
+  "description": "The JSON body src/store/table.js POSTs to /<table> for each lead: PartitionKey = lead type, RowKey = lead id, every other lead field as a string property. Observed in the store tests (the fake Table service captures every entity and validates it here).",
+  "type": "object",
+  "required": ["PartitionKey", "RowKey", "createdAt"],
+  "properties": {
+    "PartitionKey": { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" },
+    "RowKey": { "type": "string", "pattern": "^[0-9]{13}-[0-9a-f]{8}$" }
+  },
+  "propertyNames": {
+    "pattern": "^(?:PartitionKey|RowKey|[a-z][A-Za-z0-9]{0,39})$",
+    "not": { "enum": ["type", "id", "Timestamp"] },
+    "$comment": "`type` and `id` are stored as PartitionKey/RowKey, never twice; Timestamp is the service's."
+  },
+  "additionalProperties": { "type": "string", "maxLength": 32000, "$comment": "Table string properties hold up to 64 KiB (32K UTF-16 units)." }
+}

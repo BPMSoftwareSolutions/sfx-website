@@ -2,12 +2,19 @@
 /**
  * JSON-lines file store for local development (and single-instance fallback).
  * Appends are serialized within the process; the file is created with 0600 permissions
- * because it contains personal data.
+ * because it contains personal data. Records are validated against the lead contract before they
+ * are appended and after they are read (src/store/records.js); a torn or corrupt line is a record
+ * that violates the contract: excluded and counted like any other.
  */
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { newLeadId, newestFirst } from './keys.js';
+import { assertNewLead, readLeads } from './records.js';
+import { storagePolicy } from '../policy/storage.js';
+
+/** Sort key for records without a usable id: after every real one. */
+const NO_ID = '￿';
 
 /**
  * @param {{dir: string}} opts
@@ -18,6 +25,34 @@ export function createFileStore({ dir }) {
   /** @type {Promise<unknown>} */
   let queue = Promise.resolve();
 
+  /** @param {{type?: string, limit?: number}} [opts] @returns {Promise<Record<string, unknown>[]>} */
+  async function listRaw({ type, limit = storagePolicy.listing.defaultLimit } = {}) {
+    let text;
+    try {
+      text = await fsp.readFile(file, 'utf8');
+    } catch (err) {
+      if (/** @type {NodeJS.ErrnoException} */ (err).code === 'ENOENT') return [];
+      throw err;
+    }
+    /** @type {Record<string, unknown>[]} */
+    const records = [];
+    for (const line of text.split('\n')) {
+      if (!line.trim()) continue;
+      /** @type {Record<string, unknown>} */
+      let record;
+      try {
+        const parsed = JSON.parse(line);
+        record = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch {
+        record = {}; // unparsable line: kept as an empty record so the reader counts it as unreadable
+      }
+      if (!type || record.type === type) records.push(record);
+    }
+    /** @param {Record<string, unknown>} r */
+    const key = (r) => ({ id: typeof r.id === 'string' && r.id ? r.id : NO_ID });
+    return records.sort((a, b) => newestFirst(key(a), key(b))).slice(0, limit);
+  }
+
   return {
     kind: 'file',
     file,
@@ -25,6 +60,7 @@ export function createFileStore({ dir }) {
       await fsp.mkdir(dir, { recursive: true });
     },
     async save(lead) {
+      assertNewLead(lead);
       const id = newLeadId();
       const line = JSON.stringify({ ...lead, id }) + '\n';
       const write = queue.then(async () => {
@@ -35,26 +71,9 @@ export function createFileStore({ dir }) {
       await write;
       return { id };
     },
-    async list({ type, limit = 100 } = {}) {
-      let text;
-      try {
-        text = await fsp.readFile(file, 'utf8');
-      } catch (err) {
-        if (/** @type {NodeJS.ErrnoException} */ (err).code === 'ENOENT') return [];
-        throw err;
-      }
-      /** @type {import('./keys.js').Lead[]} */
-      const leads = [];
-      for (const line of text.split('\n')) {
-        if (!line.trim()) continue;
-        try {
-          const lead = JSON.parse(line);
-          if (lead && typeof lead.id === 'string' && (!type || lead.type === type)) leads.push(lead);
-        } catch {
-          // skip a torn/corrupt line rather than failing the whole listing
-        }
-      }
-      return leads.sort(newestFirst).slice(0, limit);
+    listRaw,
+    async list({ type, limit = storagePolicy.listing.defaultLimit, report } = {}) {
+      return readLeads(await listRaw({ type, limit }), report);
     },
     async check() {
       await fsp.mkdir(dir, { recursive: true });

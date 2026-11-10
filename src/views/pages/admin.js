@@ -7,8 +7,10 @@
  *   type: 'all' | <lead form id>,
  *   counts: {all: number, [formId]: number},   within the most recent `limit` leads
  *   limit: number,                       max rows fetched
+ *   unreadable?: number                  stored records excluded because they violate the lead contract
  *   error?: string                       storage problem message
  * }
+ * (contracts/page-context.schema.json $defs.adminData)
  */
 import { html, raw } from '../../lib/html.js';
 import { layout } from '../layout.js';
@@ -23,7 +25,7 @@ const copy = loadContent('messages.json').admin;
 const t = copy.view;
 
 /** @param {string} template @param {string | number} value */
-const fill = (template, value) => template.replace(/\{(?:value|limit)\}/g, String(value));
+const fill = (template, value) => template.replace(/\{(?:value|limit|count)\}/g, String(value));
 
 /** One filter per lead form, derived from the contracts (src/content/forms.js formIds). */
 const FILTERS = [{ value: 'all', label: t.allFilter }, ...formIds.map((id) => ({ value: id, label: formLabels[id] }))];
@@ -51,7 +53,7 @@ function details(lead) {
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
-  const { leads = [], type = 'all', counts = {}, limit = 0, error } = ctx.data ?? {};
+  const { leads = [], type = 'all', counts = {}, limit = 0, unreadable = 0, error } = ctx.data ?? {};
 
   const table = html`<div class="table-scroll">
   <table class="data-table">
@@ -90,6 +92,7 @@ export default function render(ctx) {
   ${leads.length === 0 && !error ? html`<p class="admin-empty">${t.empty}</p>` : ''}
   ${leads.length > 0 ? table : ''}
   ${limit && leads.length >= limit ? html`<p class="admin-note">${fill(t.limitNote, limit)}</p>` : ''}
+  ${unreadable > 0 ? html`<p class="admin-note" role="status">${fill(t.unreadableNote, unreadable)}</p>` : ''}
 </div>`;
 
   return layout(ctx, { body, bare: true, noindex: true, title: copy.page.title });

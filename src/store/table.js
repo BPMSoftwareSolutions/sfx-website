@@ -4,12 +4,20 @@
  *
  *   PartitionKey = lead type (a lead form id; see LEAD_TYPES)
  *   RowKey       = lead id (inverted timestamp, so each partition reads newest-first)
- *   other props  = strings
+ *   other props  = strings          (contracts/external/table-entity.schema.json)
+ *
+ * Boundaries: every lead is checked against the lead contract before it is written and after it is
+ * read (src/store/records.js), and every query response page is checked against
+ * contracts/external/table-query.schema.json before it is read at all.
  */
 import { LEAD_TYPES, newLeadId, newestFirst } from './keys.js';
+import { assertNewLead, readLeads } from './records.js';
+import { validate as validateQueryResponse } from '../generated/validators/table-query.js';
+import { describeErrors } from '../lib/validate.js';
+import { storagePolicy } from '../policy/storage.js';
 
-const API_VERSION = '2019-02-02';
-const TRANSIENT = new Set([408, 429, 500, 502, 503, 504]);
+const API_VERSION = storagePolicy.table.apiVersion;
+const TRANSIENT = new Set(storagePolicy.table.retryStatuses);
 const SYSTEM_PROPS = new Set(['PartitionKey', 'RowKey', 'Timestamp', 'etag']);
 
 export class TableError extends Error {
@@ -53,7 +61,7 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
  * }} opts
  * @returns {import('./keys.js').LeadStore & {endpoint: string}}
  */
-export function createTableStore({ endpoint, tableName, auth, logger, fetchImpl = fetch, retryDelaysMs = [200, 800], timeoutMs = 10_000 }) {
+export function createTableStore({ endpoint, tableName, auth, logger, fetchImpl = fetch, retryDelaysMs = storagePolicy.table.retryDelaysMs, timeoutMs = storagePolicy.table.requestTimeoutSeconds * 1000 }) {
   const base = endpoint.replace(/\/+$/, '');
 
   /**
@@ -115,15 +123,18 @@ export function createTableStore({ endpoint, tableName, auth, logger, fetchImpl 
     throw lastError instanceof Error ? lastError : new Error(String(lastError));
   }
 
-  /** @param {Record<string, unknown>} entity @returns {import('./keys.js').Lead} */
-  function toLead(entity) {
-    /** @type {Record<string, string>} */
-    const lead = { id: String(entity.RowKey), type: String(entity.PartitionKey) };
+  /**
+   * Entity -> stored lead record, values as stored (the lead contract judges them, not a coercion).
+   * @param {Record<string, unknown>} entity
+   */
+  function toRecord(entity) {
+    /** @type {Record<string, unknown>} */
+    const record = { id: entity.RowKey, type: entity.PartitionKey };
     for (const [k, v] of Object.entries(entity)) {
       if (SYSTEM_PROPS.has(k) || k.includes('@odata') || k.startsWith('odata.')) continue;
-      lead[k] = v == null ? '' : String(v);
+      record[k] = v;
     }
-    return /** @type {import('./keys.js').Lead} */ (lead);
+    return record;
   }
 
   /**
@@ -137,19 +148,36 @@ export function createTableStore({ endpoint, tableName, auth, logger, fetchImpl 
     let next = null;
     do {
       const filter = `PartitionKey eq '${partition.replace(/'/g, "''")}'`;
-      let query = `?$filter=${encodeURIComponent(filter)}&$top=${Math.min(1000, limit - rows.length)}`;
+      let query = `?$filter=${encodeURIComponent(filter)}&$top=${Math.min(storagePolicy.table.maxPageSize, limit - rows.length)}`;
       if (next) {
         query += `&NextPartitionKey=${encodeURIComponent(next.pk)}`;
         if (next.rk) query += `&NextRowKey=${encodeURIComponent(next.rk)}`;
       }
       const { res } = await request('GET', `/${tableName}()${query}`);
       if (!res.ok) throw await tableError(res);
-      const json = /** @type {{value?: Record<string, unknown>[]}} */ (await res.json());
-      rows.push(...(json.value ?? []));
+      const json = await res.json().catch(() => undefined);
+      if (!validateQueryResponse(json)) {
+        throw new TableError(res.status, 'ResponseContractViolation', `query response violates contracts/external/table-query.schema.json: ${describeErrors(validateQueryResponse.errors).join('; ')}`);
+      }
+      rows.push(.../** @type {{value: Record<string, unknown>[]}} */ (json).value);
       const pk = res.headers.get('x-ms-continuation-nextpartitionkey');
       next = pk ? { pk, rk: res.headers.get('x-ms-continuation-nextrowkey') ?? '' } : null;
     } while (next && rows.length < limit);
     return rows;
+  }
+
+  /**
+   * Stored records of the lead partitions, newest first, as stored.
+   * @param {{type?: string, limit?: number}} [opts]
+   */
+  async function listRaw({ type, limit = storagePolicy.listing.defaultLimit } = {}) {
+    const partitions = type ? [type] : [...LEAD_TYPES];
+    /** @type {Record<string, unknown>[]} */
+    const records = [];
+    for (const p of partitions) {
+      for (const row of await queryPartition(p, limit)) records.push(toRecord(row));
+    }
+    return records.sort((a, b) => newestFirst({ id: String(a.id) }, { id: String(b.id) })).slice(0, limit);
   }
 
   return {
@@ -167,6 +195,7 @@ export function createTableStore({ endpoint, tableName, auth, logger, fetchImpl 
     },
 
     async save(lead) {
+      assertNewLead(lead);
       const id = newLeadId();
       /** @type {Record<string, string>} */
       const entity = { PartitionKey: lead.type, RowKey: id };
@@ -181,14 +210,10 @@ export function createTableStore({ endpoint, tableName, auth, logger, fetchImpl 
       throw await tableError(res);
     },
 
-    async list({ type, limit = 100 } = {}) {
-      const partitions = type ? [type] : [...LEAD_TYPES];
-      /** @type {import('./keys.js').Lead[]} */
-      const leads = [];
-      for (const p of partitions) {
-        for (const row of await queryPartition(p, limit)) leads.push(toLead(row));
-      }
-      return leads.sort(newestFirst).slice(0, limit);
+    listRaw,
+
+    async list({ type, limit = storagePolicy.listing.defaultLimit, report } = {}) {
+      return readLeads(await listRaw({ type, limit }), report);
     },
 
     async check() {

@@ -6,8 +6,12 @@
  */
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
+import { validate as validateMsiToken } from '../generated/validators/msi-token.js';
+import { validate as validateCliToken } from '../generated/validators/azure-cli-token.js';
+import { describeErrors } from '../lib/validate.js';
+import { storagePolicy } from '../policy/storage.js';
 
-export const STORAGE_RESOURCE = 'https://storage.azure.com/';
+export const STORAGE_RESOURCE = storagePolicy.managedIdentity.resource;
 
 /** Well-known Azurite / storage emulator account. */
 const DEV_ACCOUNT = 'devstoreaccount1';
@@ -32,17 +36,20 @@ export function managedIdentityTokenSource({ endpoint, header, clientId, resourc
   return async () => {
     const url = new URL(endpoint);
     url.searchParams.set('resource', resource);
-    url.searchParams.set('api-version', '2019-08-01');
+    url.searchParams.set('api-version', storagePolicy.managedIdentity.apiVersion);
     if (clientId) url.searchParams.set('client_id', clientId);
-    const res = await fetchImpl(url, { headers: { 'X-IDENTITY-HEADER': header }, signal: AbortSignal.timeout(10_000) });
+    const res = await fetchImpl(url, { headers: { 'X-IDENTITY-HEADER': header }, signal: AbortSignal.timeout(storagePolicy.managedIdentity.requestTimeoutSeconds * 1000) });
     if (!res.ok) {
       const detail = (await res.text().catch(() => '')).slice(0, 200);
       throw new Error(`Managed identity token request failed (${res.status}): ${detail}`);
     }
-    const json = /** @type {{access_token?: string, expires_on?: string | number}} */ (await res.json());
-    if (!json.access_token) throw new Error('Managed identity response did not include an access_token');
-    const expiresOnMs = Number(json.expires_on) * 1000;
-    return { token: json.access_token, expiresOnMs: Number.isFinite(expiresOnMs) && expiresOnMs > 0 ? expiresOnMs : Date.now() + 60 * 60 * 1000 };
+    const json = await res.json().catch(() => undefined);
+    // contracts/external/msi-token.schema.json; the message lists paths and rules only, never the token.
+    if (!validateMsiToken(json)) {
+      throw new Error(`Managed identity response violates contracts/external/msi-token.schema.json: ${describeErrors(validateMsiToken.errors).join('; ')}`);
+    }
+    const token = /** @type {{access_token: string, expires_on: string | number}} */ (json);
+    return { token: token.access_token, expiresOnMs: Number(token.expires_on) * 1000 };
   };
 }
 
@@ -54,14 +61,21 @@ export function managedIdentityTokenSource({ endpoint, header, clientId, resourc
 export function azureCliTokenSource({ resource = STORAGE_RESOURCE, run = runAzureCli } = {}) {
   return async () => {
     const out = await run(['account', 'get-access-token', '--resource', resource, '--output', 'json']);
-    const json = JSON.parse(out);
-    let expiresOnMs = Number(json.expires_on) * 1000;
-    if (!Number.isFinite(expiresOnMs) || expiresOnMs <= 0) {
-      // Older CLIs only return local time, e.g. "2026-11-10 12:34:56.000000".
-      expiresOnMs = Date.parse(String(json.expiresOn ?? '').replace(' ', 'T'));
+    let json;
+    try {
+      json = JSON.parse(out);
+    } catch {
+      json = undefined;
     }
-    if (!json.accessToken) throw new Error('Azure CLI did not return an access token');
-    return { token: json.accessToken, expiresOnMs: Number.isFinite(expiresOnMs) ? expiresOnMs : Date.now() + 30 * 60 * 1000 };
+    // contracts/external/azure-cli-token.schema.json; the message lists paths and rules only, never the token.
+    if (!validateCliToken(json)) {
+      throw new Error(`Azure CLI token output violates contracts/external/azure-cli-token.schema.json: ${describeErrors(validateCliToken.errors).join('; ')}`);
+    }
+    const token = /** @type {{accessToken: string, expires_on?: string | number, expiresOn?: string}} */ (json);
+    // Newer CLIs give epoch seconds; older ones only local time, e.g. "2026-11-10 12:34:56.000000".
+    // An unparsable local time counts as already expired, so the next call fetches a fresh token.
+    const expiresOnMs = token.expires_on !== undefined ? Number(token.expires_on) * 1000 : Date.parse(String(token.expiresOn).replace(' ', 'T'));
+    return { token: token.accessToken, expiresOnMs: Number.isFinite(expiresOnMs) ? expiresOnMs : 0 };
   };
 }
 
@@ -69,7 +83,7 @@ export function azureCliTokenSource({ resource = STORAGE_RESOURCE, run = runAzur
 function runAzureCli(args) {
   return new Promise((resolve, reject) => {
     // `az` is a .cmd shim on Windows, which needs a shell. Arguments are constants, never user input.
-    execFile('az', args, { shell: process.platform === 'win32', timeout: 30_000, windowsHide: true }, (err, stdout, stderr) => {
+    execFile('az', args, { shell: process.platform === 'win32', timeout: storagePolicy.azureCli.timeoutSeconds * 1000, windowsHide: true }, (err, stdout, stderr) => {
       if (err) reject(new Error(`Azure CLI token request failed: ${String(stderr || err.message).trim().slice(0, 300)}`));
       else resolve(stdout);
     });
@@ -81,7 +95,7 @@ function runAzureCli(args) {
  * @param {TokenSource} source
  * @param {{refreshMarginMs?: number, now?: () => number}} [opts]
  */
-export function cachedTokenProvider(source, { refreshMarginMs = 5 * 60 * 1000, now = Date.now } = {}) {
+export function cachedTokenProvider(source, { refreshMarginMs = storagePolicy.tokens.refreshMarginSeconds * 1000, now = Date.now } = {}) {
   /** @type {AccessToken | null} */
   let cached = null;
   /** @type {Promise<AccessToken> | null} */

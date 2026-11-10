@@ -20,7 +20,7 @@ The problem is co-location. Several foundational invariants live in the same fil
 The fix has two parts:
 
 - **Structure:** move invariants into modules that volatile code depends on, never the reverse.
-- **Enforcement:** every contract becomes a **JSON Schema**, and **validation is the enforcement mechanism**. The schema is the single statement of the rule. The server uses it at runtime for untrusted input, the editor uses it while someone edits content, and CI validates every content file and every observed payload against it. Tests stop restating shapes by hand, because hand-authored assertions are themselves variability: they drift, and they need edits whenever content changes. See section 7.
+- **Enforcement:** **every boundary has a JSON Schema contract, with no exceptions** (section 3). **Validation is the enforcement mechanism**, and coverage is enforced through a boundary registry. The schema is the single statement of the rule. The server uses it at runtime for untrusted input, the editor uses it while someone edits content, and CI validates every content file and every observed payload against it. Tests stop restating shapes by hand, because hand-authored assertions are themselves variability: they drift, and they need edits whenever content changes. See section 7.
 
 The defects in section 5 should be fixed first. They are small.
 
@@ -65,9 +65,30 @@ flowchart TD
 
 ## 3. Target model: invariant core, variability shell
 
+> **The mandatory rule: every boundary has a JSON Schema contract. No exceptions.**
+> These principles apply to everything in the system: code, content, configuration, policy, inputs, outputs, storage, external services and delivery. Nothing crosses a boundary or carries policy without a contract. A contract that isn't enforced doesn't count.
+
+What counts as a boundary (all of these need a contract):
+
+| Boundary | Examples |
+|---|---|
+| **Inputs** | form submissions, query parameters, request headers we interpret, environment and settings |
+| **Outputs we produce** | rendered page data, form state, JSON responses (health), response headers, CSV exports, feed data, log records, the web manifest |
+| **Storage** | records we write, records we read back (including older versions, through declared migrations) |
+| **External services** | every response we consume (managed-identity tokens, Azure Table queries) and every entity we send |
+| **Policy** | security headers, CSP, caching, limits, timeouts and thresholds. Policy is data with a contract, never a literal in code |
+| **Content and design** | every content file, design tokens, editor bundles, client DOM hooks |
+| **Delivery** | settings across Dockerfile, deploy script, Bicep and CI; health and build identity |
+
+How a contract is enforced:
+- **At runtime** whenever data crosses a trust or process boundary: inputs, policy, content and settings at startup, storage reads and writes, external responses. Validators are generated from the schema; none are hand-written.
+- **In tests** for every output we produce, checked against what the running app actually emits (`observed` in the manifest).
+- **In CI** for every data file (manifest `sources`), for generated files (`--check`) and for contract versions (the version gate).
+- **Coverage is itself a contract.** `contracts/boundaries.json` lists every boundary, the contract ids that govern it and how each is enforced. The generic suite fails if a listed contract is missing or not enforced.
+
 Dependencies point **inward only**. Variability may depend on invariants. Invariants never import variability.
 
-**Ring 1 is made of JSON Schema files, not code.** A contract exists when it has a schema, and holds when data validates against it. Ring 2 data (content JSON) and Ring 0 outputs (payloads, records, env) are both checked against Ring 1. Changing a contract means changing a schema, which is visible, versioned and review-gated.
+**Ring 1 is made of JSON Schema files, not code.** A contract exists when it has a schema, and holds when data validates against it. Ring 2 data (content JSON) and Ring 0 outputs (payloads, records, env) are both checked against Ring 1. **Foundational invariants are encoded in the schemas as constraints.** For example, the HTTP policy schema forbids `'unsafe-inline'` and requires `frame-ancestors 'none'`, so weakening an invariant takes a schema change, which means a version bump and a review, not a data edit. Changing a contract means changing a schema, which is visible, versioned and review-gated.
 
 ```mermaid
 flowchart LR
@@ -230,21 +251,52 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 | Where | What | How |
 |---|---|---|
 | **Editor** | Content files (`content/*.json`) | Each file declares `"$schema"`, and VS Code validates and autocompletes while it's being edited. Mistakes appear before any commit |
-| **Runtime** | Untrusted input crossing a trust boundary: form submissions and process env | Each POST is validated by a validator compiled from that form's schema, which replaces the hand-written rules in `lib/validate.js`. `config.js` validates the environment at startup and fails fast |
+| **Runtime** | Everything that crosses a trust or process boundary: form submissions, query parameters, the environment, every policy and content file at load, lead records written and read back, and responses from Azure | Generated validators run on each crossing. `config.js` validates the environment at startup and fails fast. `src/lib/data.js` validates every data file as it loads and refuses a file with no contract |
 | **CI / tests** | Everything else: every content file, generated artifacts, and payloads observed during the test run (PageContext, FormState, saved lead records, `/healthz` bodies) | One generic suite iterates `contracts/manifest.json` (data file → schema). Integration tests call `assertContract(name, value)` on what they observe. Adding a contract means adding a schema and a manifest line, not a test |
 
 ### 7.2 Contract catalog
 
-| Schema | Governs | Enforced at |
-|---|---|---|
-| `route.schema.json` | Route registry entries: path and key patterns, `formId` (generated enum), sitemap/noindex flags | CI |
-| `lead-form/<form>.schema.json` | One per form. Field types, `maxLength`, `enum` option values, `required`, `additionalProperties: false`, `propertyNames` excludes reserved names (`id`, `type`, `createdAt`, `source`, `userAgent`, `website`, `_token`) | **Runtime** + CI |
-| `lead.schema.json` | Stored record: system fields plus a `$ref` to the form schema; `additionalProperties: false` | CI (records saved during tests); optionally runtime before `store.save` |
-| `page-context.schema.json`, `form-state.schema.json` | Server → view payloads, with `data` typed per view | CI (captured from integration runs) |
-| `health.schema.json`, `health-ready.schema.json` | `/healthz` (incl. `build`) and readiness (incl. store kind) | CI (app output, plus the fixture the deploy-script tests use) |
-| `env.schema.json` | Every env var: type, pattern, default, required-in-production; platform-injected names allowed by pattern | **Runtime** (startup) + CI (`.env.example`, Dockerfile `ENV`, deploy-script settings, Bicep settings) |
-| `tokens.schema.json` | `design/tokens.json`, from which `tokens.css` and JS colors (theme color, SVG fills) are generated | CI |
-| `content/*.schema.json` | Changelog, careers, integrations, demo, stages, nav, footer, SEO copy, testimonials, outbound links | Editor + CI |
+The catalog as built. Every row is listed in the boundary registry (`contracts/boundaries.json`), which names the boundary, the contract ids and how each is enforced. The contract suite fails if a listed contract is missing, unregistered, or claims an enforcement it doesn't have.
+
+**Enforcement modes** (the registry's `enforcedBy` values):
+- **runtime-validator**: a generated, dependency-free validator runs in the server on every crossing (`src/generated/**`).
+- **runtime-data**: the file is validated when it's loaded (`src/lib/data.js` via `src/generated/data-contracts.js`). An invalid file stops startup and lists every violation. A data file with no contract is refused.
+- **manifest-source**: the generic suite validates the file in CI (`contracts/manifest.json` `sources`).
+- **editor-bundle**: the file's `$schema` points at a self-contained bundle, so VS Code validates it as it's typed.
+- **observed**: integration tests validate what the running app actually emits.
+
+| Boundary | Contracts | What the schema pins (invariants as constraints) | Enforced by |
+|---|---|---|---|
+| **Inputs** ||||
+| Form submissions | `lead-form/contact`, `lead-form/getStarted`, meta-contract `lead-form-definition` | Field types, `maxLength`, option `enum`s, `required`, `additionalProperties: false`; reserved names (`id`, `type`, `createdAt`, `source`, `userAgent`, `website`, `_token`) are refused by the meta-contract | runtime-validator, manifest-source |
+| Query parameters | `query/contact`, `query/admin`, `query/asset` | Only declared parameters are read; role slugs and topics are generated enums; `?v` is an 8-hex fingerprint. Views never receive the raw query string | runtime-validator, observed |
+| Environment and settings | `env`, `env-settings`, `env-ports` | Every variable's type, pattern and production requirement; setting names and ports agree across `.env.example`, Dockerfile, deploy script and Bicep | runtime-validator (startup), manifest-source |
+| **Policy** (data, never literals in code) ||||
+| HTTP policy | `policy/http` | CSP may never contain `'unsafe-inline'` and must include `frame-ancestors 'none'`; HSTS minimum; cache classes; body, rate, token and admin limits with bounded ranges; health readiness timeout | runtime-data, manifest-source, editor-bundle |
+| System endpoints | `policy/endpoints` | `/healthz`, `/healthz/ready`, `/robots.txt` and `/admin` are `const` (deployment and crawler contracts); every other endpoint may never shadow a registered page; `adminCsv` must stay under `/admin`; aliases must target registered pages | runtime-data, manifest-source, editor-bundle |
+| Crawler policy | `policy/crawlers` | `robots.txt` rules must contain a `*` rule that disallows `/admin` | runtime-data, manifest-source, editor-bundle |
+| Storage client policy | `policy/storage` | Azure API versions and the token resource are `const`; page size ≤ 1000 (Azure's limit); retryable statuses limited to 408, 429 and 5xx, so a conflict or precondition failure is never retried | runtime-data, manifest-source, editor-bundle |
+| **Outputs we produce** ||||
+| Rendered pages | `route`, `page-context`, `form-state` | Route paths, keys, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives | manifest-source, observed (full crawl) |
+| Response headers | `observed/response-headers` | Security headers and cache classes on every response, as the HTTP policy defines them | observed |
+| Health | `health`, `health-ready` | `/healthz` carries `build`; readiness carries the store kind | observed, manifest-source (deploy-script fixture) |
+| Feeds | `observed/robots`, `observed/sitemap`, `observed/atom-feed` | Each feed is served as the exact serialization of a contracted model | observed |
+| CSV export, logs | `observed/csv-export`, `observed/log-record` | Column set derived from the lead forms; structured log record shape | observed |
+| Web manifest | `assets/webmanifest` | Generated from design tokens | manifest-source |
+| Client hooks | `ui/hooks` | `data-*` hooks the client script depends on | manifest-source, editor-bundle |
+| **Storage** ||||
+| Writes | `lead`, `external/table-entity` | Stored record: system fields plus exactly one form's fields | runtime-validator, observed |
+| Reads | `lead`, `migrations/lead`, `observed/lead-check-report` | Older records are upgraded only through declared migrations; anything else is reported, never silently dropped | runtime-validator, runtime-data, observed |
+| **External services** ||||
+| Azure identity | `external/msi-token`, `external/azure-cli-token` | Token responses; errors never echo the token | runtime-validator |
+| Azure Table | `external/table-query` | Query response shape; a violating response is rejected | runtime-validator |
+| **Content and design** ||||
+| Site content | `content/*` (site, routes, navigation, footer, outbound links, form copy, messages, changelog, careers, integrations, demo, stages), `content/pages/page`, `content/blocks/*`, `content/features/*` | Every link targets a registered route or an allowlisted outbound URL; icons, block types and feature names are generated enums; form copy covers exactly each form's fields | runtime-data, editor-bundle |
+| Design tokens | `design/tokens` | The single source of brand colors for CSS, JS, favicon and web manifest | manifest-source, editor-bundle |
+| **The contract system itself** ||||
+| Manifest, registry | `manifest`, `boundaries` | What is validated against what; every boundary and its enforcement | suite, manifest-source, editor-bundle |
+
+Generated schemas (`contracts/generated/`: route paths, form ids, role slugs, icon names, block types, feature names, setting names, dispatches and fieldsets) are referenced by the rows above; see section 7.3.
 
 ### 7.3 Cross-references become generated enums
 
@@ -263,14 +315,14 @@ Duplicated lists disappear because they are **derived**, not declared:
 
 Referential integrity then reduces to ordinary schema validation. CI regenerates and runs `git diff --exit-code`, so a stale generated file fails the build.
 
-### 7.4 What JSON Schema can't express (kept small and explicit)
+### 7.4 Behavior tests: verifying that code honors its contracts
 
-These are the only hand-authored checks that remain. Each guards a Ring 0 **behavior**, not a data shape, so content changes never touch them:
+This is **not an exemption list**: every item below also has contracted data (section 3). A behavior test checks that code *acts on* a contract correctly, for example that the server actually emits the headers the HTTP policy contract defines. It never replaces the contract or re-types its values. Expected values are read from the contracted data, never written into the test. Content changes never touch these tests:
 
 - **Escaping semantics** of `html`/`raw`. Unit tests plus a lint rule on `raw()` arguments.
-- **Security pipeline behavior**: origin, type, size, rate limit, honeypot, token, validate, save, PRG. Also CSP safety of rendered markup: one `assertCspSafe` helper run over every route plus admin, 404, 500 and fallback pages.
+- **Security pipeline behavior**: origin, type, size, rate limit, honeypot, token, validate, save, PRG. The limits and thresholds involved are policy data (`src/policy/http.json`, contract `policy/http`). Also CSP safety of rendered markup: one `assertCspSafe` helper run over every route plus admin, 404, 500 and fallback pages. The CSP itself comes from the policy contract, and the response headers are checked against the `observed/response-headers` contract.
 - **Structure**:
-  - Dependency direction (Ring 0 never imports Ring 2, pages never import pages), as one import-graph test.
+  - Dependency direction, as one import-graph test (`test/invariants/deps.test.js`). Ring 0 and server modules never reach content or views, directly or transitively. `lib` never reaches `policy`, because policy values are injected by the composition root. Pages never import pages.
   - View ↔ stylesheet class coverage, as one scan.
 - **Delivery**:
   - Every image build passes `BUILD_ID`, and every smoke test compares `/healthz.build`.
@@ -320,10 +372,14 @@ contracts/                        Ring 1: JSON Schemas only (versioned $id)
                                   (form copy must cover exactly each form's fields)
 design/tokens.json                design tokens: generates the :root region of public/css/site.css and src/generated/tokens.js
 src/
-  app.js                          composition root: the only server module that imports content; injects it
+  app.js                          composition root: the only server module that imports content; injects content
+                                  and policy into every server module
+  policy/                         contracted policy DATA: http.json (CSP, headers, caching, limits), endpoints.json,
+                                  crawlers.json, storage.json; no policy literals anywhere in code
   server/                         Ring 0 server modules (router, render, forms pipeline, admin, health, feeds,
-                                  respond, views, url, text); may not import content/ or views/ (tested)
-  lib/                            Ring 0 primitives: html escaping, http, static, security, validation engine, tokens ...
+                                  respond, views, url, text); may not reach content/ or views/ (tested, transitively)
+  lib/                            Ring 0 primitives: html escaping, http, static, security, validation engine, tokens,
+                                  data.js (the contract-validating data loader); never reaches policy/ (tested)
   store/                          LeadStore implementations (memory, file, Azure Table); LEAD_TYPES derived from contracts
   config.js                       env validated at startup by the generated env validator
   generated/                      GENERATED: lead-forms.js (schemas + validators), validators/env.js, tokens.js
@@ -332,7 +388,7 @@ src/
     changelog.json careers.json integrations.json demo.json stages.json
     pages/<key>.json              each page = ordered list of typed blocks; no raw HTML (structured rich text)
     *.js                          thin loaders/derivations with stable exports (pages, forms, findRole, ...)
-    load.js                       loadContent(): read + parse only (validation happens in CI)
+    load.js                       loadContent(): delegates to lib/data.js, which validates against the file's contract
   views/
     layout.js                     document shell; footer features rendered from content via a name -> renderer map
     primitives.js  icons.js       stable building blocks; icon() throws on unknown names
@@ -383,14 +439,24 @@ test/
 
 **Remaining governance (needs repository admin):** a `CODEOWNERS` file naming the GitHub users or teams that must review `contracts/**`, `src/server/**`, `src/lib/**` and `design/tokens.json`, plus branch protection on `main` requiring the CI checks. Both need decisions and permissions outside this repo's files.
 
-- **What's enforced by schemas today:**
-  - Contracts: lead forms (plus a meta-contract over the form schemas themselves), stored leads, routes, settings and their drift across `.env.example`, Dockerfile, deploy script and Bicep, health and readiness, page data and form state (observed across a full crawl).
-  - Content: changelog, careers, integrations, demo, navigation, stages, outbound links.
+**Every boundary contracted (the mandatory rule in section 3):**
+- **Coverage:** 20 boundaries in `contracts/boundaries.json`, 101 authored contracts, 53 manifest sources, 16 observed contracts. Section 7.2 lists them.
+- **Policy is data.** The literals that were left in code are now contracted policy files under `src/policy/`, injected by the composition root:
+  - `http.json`: CSP, headers, caching, limits, form tokens, admin bounds, readiness timeout.
+  - `endpoints.json`: system endpoint paths, the base stylesheet, aliases.
+  - `crawlers.json`: robots rules.
+  - `storage.json`: Azure API versions, timeouts, retries, retryable statuses, page size, token refresh.
+- **Inputs:** asset fingerprints (`query/asset`) now have a contract too. Contact prefill is declarative data on the route (`route/v2` `prefill`), checked at startup against the form and the query contract. Views no longer receive the raw query string.
+- **Data files are validated as they load.** `src/lib/data.js` validates every `src/**/*.json` file at load, and refuses a file that has no contract.
+- **Outputs:** `robots.txt` is served as the serialization of a contracted model (`observed/robots`), like the sitemap and the Atom feed.
+- **Dependency rule:** now transitive. `lib`, `store`, `generated` and `server` can't reach content or views through any chain of imports, and `lib` can't reach `policy`.
+- **Verification:** all 44 rendered page states are byte-identical to the Phase 2 baseline (whitespace-collapsed).
+
 - **What's generated:**
-  - Lists: form ids, role slugs, route paths, icon names, setting names.
-  - Rules: the lead type → form-fields mapping.
-  - Code: dependency-free runtime validators.
-- **What remains hand-written:** behavior checks in `test/invariants/` (import direction, the security policy on every rendered state, stylesheet coverage, page structure, assets, the security pipeline, the store, admin, health).
+  - Lists: form ids, role slugs, route paths, icon names, block types, feature names, setting names.
+  - Rules: the lead type → form-fields mapping, block and feature dispatches, form-copy fieldsets.
+  - Code: dependency-free runtime validators (forms, queries, env, records, external responses, every data file), editor bundles, design-token outputs.
+- **What remains hand-written:** behavior checks in `test/invariants/` (section 7.4). They verify that code *acts on* a contract, and read their expected values from the contracted data. They are not exemptions from it.
 - **Not yet done:** the repository-admin half of Phase 3 (CODEOWNERS and branch protection; see below). The breaking-change gate is implemented.
 
 **Phase 0: fix the defects** (small; do now)

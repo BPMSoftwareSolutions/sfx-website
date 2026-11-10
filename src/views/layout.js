@@ -1,6 +1,7 @@
 // @ts-check
 import { html, raw, cx } from '../lib/html.js';
 import { site, mainNav, footerNav, legalNav, footerFeatures } from '../content/site.js';
+import { endpoints } from '../policy/endpoints.js';
 import { brandMark } from './primitives.js';
 import { toptalBadge } from './features/toptal-badge.js';
 
@@ -37,7 +38,6 @@ function footerFeature(f) {
  * @property {string} path                       current request path, e.g. "/intake"
  * @property {(p: string) => string} asset       fingerprinted URL for a file in /public, e.g. asset('/css/site.css')
  * @property {string} origin                     absolute origin without trailing slash, e.g. "https://sidefx.example"
- * @property {Record<string, string>} query      query-string parameters (first value wins)
  * @property {import('../content/site.js').PageDef} [page]  registry entry for this page (title/description)
  * @property {import('../content/forms.js').FormState} [form] present on form pages
  * @property {any} [data]                        page-specific data supplied by the server (e.g. admin leads)
@@ -68,7 +68,7 @@ export function layout(ctx, opts) {
   const canonical = ctx.origin + (ctx.path === '/' ? '/' : ctx.path);
   const noindex = opts.noindex ?? page?.noindex ?? false;
   const ogImage = ctx.origin + site.ogImage;
-  const styles = ['/css/site.css', ...(opts.styles ?? [])];
+  const styles = [endpoints.stylesheet, ...(opts.styles ?? [])];
 
   return html`<!DOCTYPE html>
 <html lang="en">
@@ -93,7 +93,7 @@ ${noindex ? html`<meta name="robots" content="noindex, nofollow">` : html`<link 
 <link rel="icon" href="${ctx.asset('/favicon.svg')}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="alternate" type="application/atom+xml" title="${site.name} changelog" href="/changelog.xml">
+<link rel="alternate" type="application/atom+xml" title="${site.name} changelog" href="${endpoints.feed}">
 ${styles.map((href) => html`<link rel="stylesheet" href="${ctx.asset(href)}">`)}
 <script src="${ctx.asset('/js/site.js')}" defer></script>
 </head>

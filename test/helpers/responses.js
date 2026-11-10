@@ -1,0 +1,102 @@
+// @ts-check
+/**
+ * Captures the HEADERS of real responses of every class the server produces — registry pages, the
+ * 404 page, form pages, health JSON, protocol pages (405/413/415/403), the 500 page, PRG and
+ * normalization redirects, versioned and unversioned assets, feeds, admin (page, CSV, 401) — in
+ * plain-HTTP development, HTTPS development and production. Tests validate each observation against
+ * contracts/observed/response-headers.schema.json and compare values with src/policy/http.json.
+ * Pages are discovered from the route registry, never listed here.
+ */
+import { pages } from '../../src/content/site.js';
+import { httpPolicy } from '../../src/policy/http.js';
+import { bootReal, ADMIN_PASSWORD, formToken } from './real-app.js';
+import { formBody, FORM_HEADERS } from './server-harness.js';
+
+/** @typedef {'page'|'private'|'admin'|'versionedAsset'|'unversionedAsset'|'feed'|'redirect'} ResponseClass */
+/**
+ * @typedef {{label: string, class: ResponseClass, production: boolean, https: boolean, status: number, headers: Record<string, string>}} ObservedResponse
+ */
+
+/** Settings production requires (contracts/env.schema.json). */
+const PRODUCTION_ENV = {
+  NODE_ENV: 'production',
+  FORM_SECRET: 'p'.repeat(32),
+  SITE_URL: 'https://sidefx.test',
+  AZURE_STORAGE_TABLE_ENDPOINT: 'https://acct.table.core.windows.net',
+};
+
+/** @param {import('node:http').IncomingHttpHeaders} headers */
+function flatten(headers) {
+  /** @type {Record<string, string>} */
+  const out = {};
+  for (const [k, v] of Object.entries(headers)) if (v !== undefined) out[k] = Array.isArray(v) ? v.join(', ') : String(v);
+  return out;
+}
+
+/**
+ * @param {import('node:test').TestContext} t
+ * @returns {Promise<ObservedResponse[]>}
+ */
+export async function crawlResponses(t) {
+  /** @type {ObservedResponse[]} */
+  const out = [];
+  const modes = [
+    { name: 'dev', production: false, https: false, env: {}, headers: {} },
+    { name: 'dev+https', production: false, https: true, env: {}, headers: { 'X-Forwarded-Proto': 'https' } },
+    { name: 'production', production: true, https: false, env: PRODUCTION_ENV, headers: {} },
+    { name: 'production+https', production: true, https: true, env: PRODUCTION_ENV, headers: { 'X-Forwarded-Proto': 'https' } },
+  ];
+  const basic = { Authorization: `Basic ${Buffer.from(`admin:${ADMIN_PASSWORD}`).toString('base64')}` };
+
+  for (const mode of modes) {
+    const app = await bootReal(t, { env: { ...mode.env, ADMIN_PASSWORD } });
+    /** @param {string} label @param {ResponseClass} cls @param {import('./server-harness.js').RequestOptions} req */
+    const grab = async (label, cls, req) => {
+      const res = await app.request({ ...req, headers: { ...mode.headers, ...req.headers } });
+      out.push({ label: `${mode.name} ${label} [${res.status}]`, class: cls, production: mode.production, https: mode.https, status: res.status, headers: flatten(res.headers) });
+      return res;
+    };
+
+    for (const page of pages) await grab(page.path, page.form ? 'private' : 'page', { path: page.path });
+    await grab('404', 'page', { path: '/definitely-not-a-page' });
+    await grab('/about/ (normalization)', 'redirect', { path: '/about/' });
+
+    const asset = '/css/site.css';
+    await grab(`${asset} (fingerprinted)`, 'versionedAsset', { path: app.app.assets.url(asset) });
+    await grab(`${asset} (unversioned)`, 'unversionedAsset', { path: asset });
+    await grab(`${asset} (stale fingerprint)`, 'unversionedAsset', { path: `${asset}?v=00000000` });
+
+    for (const feed of ['/robots.txt', '/sitemap.xml', '/changelog.xml']) await grab(feed, 'feed', { path: feed });
+    for (const probe of ['/healthz', '/healthz/ready']) await grab(probe, 'private', { path: probe });
+
+    await grab('/admin', 'admin', { path: '/admin', headers: basic });
+    await grab('/admin/leads.csv', 'admin', { path: '/admin/leads.csv', headers: basic });
+    await grab('/admin (no credentials)', 'admin', { path: '/admin' });
+
+    await grab('405', 'private', { method: 'DELETE', path: '/about' });
+    const formPage = pages.find((p) => p.form);
+    if (formPage) {
+      const token = formToken((await app.request({ path: formPage.path, headers: mode.headers })).text);
+      // Honeypot filled: the pipeline answers with its PRG redirect without storing anything.
+      await grab(`${formPage.path} (PRG)`, 'private', { method: 'POST', path: formPage.path, headers: FORM_HEADERS, body: formBody({ website: 'bot', _token: token }) });
+      await grab('413', 'private', { method: 'POST', path: formPage.path, headers: FORM_HEADERS, body: `x=${'y'.repeat(httpPolicy.limits.formBodyBytes + 1)}` });
+      await grab('415', 'private', { method: 'POST', path: formPage.path, headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      await grab('403', 'private', { method: 'POST', path: formPage.path, headers: { ...FORM_HEADERS, Origin: 'https://evil.example' }, body: 'a=1' });
+    }
+  }
+
+  // The 500 page (a view that throws), in development and production.
+  for (const mode of [modes[0], modes[3]]) {
+    const realViews = (await import('../../src/server/views.js')).defaultViewLoader();
+    const app = await bootReal(t, {
+      env: mode.env,
+      loadView: async (key) => {
+        if (key === 'about') return { default: () => { throw new Error('boom'); } };
+        return realViews(key);
+      },
+    });
+    const res = await app.request({ path: '/about', headers: mode.headers });
+    out.push({ label: `${mode.name} 500 [${res.status}]`, class: 'private', production: mode.production, https: mode.https, status: res.status, headers: flatten(res.headers) });
+  }
+  return out;
+}

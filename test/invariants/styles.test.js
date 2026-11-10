@@ -13,12 +13,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderAllPages } from '../helpers/real-app.js';
-import { allStylesheets, cssClasses, cssVars, linkedStylesheets, readPublic, renderedClasses, renderedHooks, scriptContract, selectorParts } from '../helpers/styles.js';
+import { allStylesheets, cssClasses, cssVars, declaredHooks, linkedStylesheets, readPublic, renderedClasses, renderedHooks, scriptContract, selectorParts } from '../helpers/styles.js';
 
 const sheets = allStylesheets();
 const definedBy = new Map([...sheets].map(([p, css]) => [p, cssClasses(css)]));
-const script = scriptContract(readPublic('/js/site.js'));
+// The client-hook contract is DATA (contracts/ui/hooks.json, schema-validated as a manifest source).
+// Every check below uses the declared hooks; the first test proves site.js uses exactly those.
+const script = declaredHooks();
 const scriptHookClasses = new Set([...script.toggled, ...script.containsChecks, ...script.selectors.flatMap((s) => selectorParts(s).classes)]);
+
+test('site.js uses exactly the hooks declared in contracts/ui/hooks.json', () => {
+  const used = scriptContract(readPublic(`/${script.script.replace(/^public\//, '')}`));
+  /** @param {Iterable<string>} a */
+  const sorted = (a) => [...new Set(a)].sort();
+  assert.deepEqual(sorted(used.selectors), sorted(script.selectors), 'selectors');
+  assert.deepEqual(sorted(used.toggled), sorted(script.toggled), 'toggled classes');
+  assert.deepEqual(sorted(used.containsChecks), sorted(script.containsChecks), 'checked classes');
+  assert.deepEqual(sorted(used.readAttrs), sorted(script.readAttrs), 'attributes read');
+  assert.deepEqual(sorted(used.setAttrs), sorted(script.setAttrs), 'attributes set');
+  assert.deepEqual(sorted(used.setVars), sorted(script.setVars), 'custom properties set');
+});
 
 test('every class a page renders is styled by a stylesheet that page loads', async (t) => {
   const missing = new Map();
@@ -66,6 +80,9 @@ test('every selector site.js queries matches rendered markup', async (t) => {
     if (!ok) dangling.push(selector);
   }
   assert.deepEqual(dangling, [], 'site.js queries markup that no page renders');
+  // Attributes the script reads must come from rendered markup, or be ones it sets itself.
+  const unread = [...script.readAttrs].filter((a) => !attrs.has(a) && !script.setAttrs.has(a));
+  assert.deepEqual(unread, [], 'site.js reads attributes that no page renders');
 });
 
 test('page stylesheets only style their own prefixed classes', () => {

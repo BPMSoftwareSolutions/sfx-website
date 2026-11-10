@@ -1,38 +1,47 @@
 // @ts-check
 /**
  * Machine-readable feeds: robots.txt, sitemap.xml and the Atom changelog. The page registry and the
- * changelog entries are injected by the composition root.
+ * changelog entries are injected by the composition root. Sitemap and feed are served as the
+ * serialization of their models (src/lib/seo.js); `models(origin)` exposes exactly those models so
+ * tests can observe them against contracts/observed/{sitemap,atom-feed}.schema.json.
  */
-import { send } from '../lib/http.js';
-import { changelogAtom, robotsTxt, sitemapXml } from '../lib/seo.js';
+import { atomModel, atomXmlFrom, robotsModel, robotsTxtFrom, sitemapModel, sitemapXmlFrom } from '../lib/seo.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 
-const CACHE = 'public, max-age=3600';
-
 /**
+ * `crawlers` is the robots policy (contracts/policy/crawlers.schema.json), `sitemapPath` the system
+ * endpoint advertised in robots.txt, and every feed uses the HTTP policy's `cache.feed` class via `http`.
  * @param {{
  *   pages: import('../content/site.js').PageDef[],
  *   changelogEntries: import('../content/changelog.js').ChangelogEntry[],
+ *   crawlers: import('../policy/crawlers.js').CrawlerPolicy,
+ *   sitemapPath: string,
  *   siteName: string,
  *   lastmod: string,
  *   origin: (req: Req) => string,
+ *   http: import('../lib/http.js').Http,
  * }} deps
  */
-export function createFeeds({ pages, changelogEntries, siteName, lastmod, origin }) {
+export function createFeeds({ pages, changelogEntries, crawlers, sitemapPath, siteName, lastmod, origin, http }) {
+  const cacheControl = http.cacheControl.feed;
+  /** @param {string} o */
+  const models = (o) => ({
+    robots: robotsModel(o, crawlers, sitemapPath),
+    sitemap: sitemapModel(o, pages, lastmod),
+    atom: atomModel(o, changelogEntries, { siteName }),
+  });
   return {
+    models,
     /** @param {Req} req @param {Res} res */
-    robots: (req, res) => send(req, res, { body: robotsTxt(origin(req)), contentType: 'text/plain; charset=utf-8', cacheControl: CACHE }),
+    robots: (req, res) => http.send(req, res, { body: robotsTxtFrom(models(origin(req)).robots), contentType: 'text/plain; charset=utf-8', cacheControl }),
     /** @param {Req} req @param {Res} res */
-    sitemap: (req, res) => send(req, res, { body: sitemapXml(origin(req), pages, lastmod), contentType: 'application/xml; charset=utf-8', cacheControl: CACHE }),
+    sitemap: (req, res) =>
+      http.send(req, res, { body: sitemapXmlFrom(models(origin(req)).sitemap), contentType: 'application/xml; charset=utf-8', cacheControl }),
     /** @param {Req} req @param {Res} res */
     atom: (req, res) =>
-      send(req, res, {
-        body: changelogAtom(origin(req), changelogEntries, { siteName }),
-        contentType: 'application/atom+xml; charset=utf-8',
-        cacheControl: CACHE,
-      }),
+      http.send(req, res, { body: atomXmlFrom(models(origin(req)).atom), contentType: 'application/atom+xml; charset=utf-8', cacheControl }),
   };
 }
 

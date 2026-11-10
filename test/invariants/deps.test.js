@@ -6,6 +6,8 @@
  *   - src/server/** never imports src/content/** or src/views/**: content is injected by the
  *     composition root (src/app.js) and views are loaded by path
  *   - src/lib/**, src/store/**, src/generated/** never import src/server/** (lower rings don't reach up)
+ *   - none of lib, store, generated or server reaches content or views TRANSITIVELY either
+ *   - src/lib/** never reaches src/policy/** (policy values are injected, so lib stays policy-free)
  *   - page modules never import other page modules (shared pieces live in views/ or content/)
  *   - nothing under src/ imports scripts/ or test/ (the production image ships src/ only)
  */
@@ -77,6 +79,43 @@ test('server modules never import content or views (the composition root injects
 test('foundations never import server modules', () => {
   const foundation = /^src\/(lib|store|generated)\//;
   assert.deepEqual(violations((from, to) => foundation.test(from) && /^src\/server\//.test(to)), []);
+});
+
+/** Adjacency list of the runtime import graph. */
+const graph = new Map();
+for (const [from, to] of all) graph.set(from, [...(graph.get(from) ?? []), to]);
+
+/**
+ * Every module reachable from `start` through runtime imports, with the path that reaches it.
+ * @param {string} start @returns {Map<string, string[]>} reached module -> import chain
+ */
+function reachable(start) {
+  const seen = new Map([[start, [start]]]);
+  const queue = [start];
+  while (queue.length) {
+    const at = /** @type {string} */ (queue.shift());
+    for (const next of graph.get(at) ?? []) {
+      if (seen.has(next)) continue;
+      seen.set(next, [...(/** @type {string[]} */ (seen.get(at))), next]);
+      queue.push(next);
+    }
+  }
+  return seen;
+}
+
+/** @param {RegExp} fromRe @param {RegExp} toRe */
+const transitiveViolations = (fromRe, toRe) =>
+  [...graph.keys()].filter((f) => fromRe.test(f)).flatMap((f) =>
+    [...reachable(f)].filter(([to]) => to !== f && toRe.test(to)).map(([, chain]) => chain.join(' -> ')));
+
+test('foundations and server modules never reach content or views, even transitively', () => {
+  // Re-exports and helper modules can smuggle variability into a foundation; the direct-edge rules above
+  // would miss that. Ring 0/server code must stay out of the blast radius of content and view changes.
+  assert.deepEqual(transitiveViolations(/^src\/(lib|store|generated|server)\//, /^src\/(content|views)\//), []);
+});
+
+test('lib never depends on policy (policy values are injected by their callers)', () => {
+  assert.deepEqual(transitiveViolations(/^src\/lib\//, /^src\/policy\//), []);
 });
 
 test('page modules never import other page modules', () => {

@@ -12,7 +12,6 @@ export function fakeCtx(path, overrides = {}) {
     path,
     asset: (p) => `${p}?v=test`,
     origin: 'https://sidefx.test',
-    query: {},
     page: findPage(path),
     ...overrides,
   };

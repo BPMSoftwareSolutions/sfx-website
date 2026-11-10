@@ -4,7 +4,6 @@
  * (and as the fallback when a view can't render), plus the HTTP method guard.
  */
 import { escapeHtml } from '../lib/html.js';
-import { send } from '../lib/http.js';
 import { fill } from './text.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
@@ -17,9 +16,10 @@ import { fill } from './text.js';
  */
 
 /**
- * @param {{assetUrl: (p: string) => string, siteName: string, copy: RespondCopy}} deps
+ * `stylesheet` is the base stylesheet path (contracts/policy/endpoints.schema.json).
+ * @param {{http: import('../lib/http.js').Http, assetUrl: (p: string) => string, stylesheet: string, siteName: string, copy: RespondCopy}} deps
  */
-export function createResponder({ assetUrl, siteName, copy }) {
+export function createResponder({ http, assetUrl, stylesheet, siteName, copy }) {
   /** @param {string} title @param {string} message */
   function simplePage(title, message) {
     return `<!DOCTYPE html>
@@ -29,7 +29,7 @@ export function createResponder({ assetUrl, siteName, copy }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title)} — ${escapeHtml(siteName)}</title>
-<link rel="stylesheet" href="${escapeHtml(assetUrl('/css/site.css'))}">
+<link rel="stylesheet" href="${escapeHtml(assetUrl(stylesheet))}">
 </head>
 <body>
 <main id="main" class="simple-page wrap">
@@ -46,7 +46,7 @@ export function createResponder({ assetUrl, siteName, copy }) {
    * @param {Record<string, string>} [headers]
    */
   function sendSimple(req, res, status, title, message, headers = {}) {
-    send(req, res, { status, body: simplePage(title, message), contentType: 'text/html; charset=utf-8', cacheControl: 'no-store', headers, compress: false });
+    http.send(req, res, { status, body: simplePage(title, message), contentType: 'text/html; charset=utf-8', cacheControl: http.cacheControl.private, headers, compress: false });
   }
 
   /**

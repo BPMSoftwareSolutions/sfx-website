@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/response-headers/v1.json",
+  "title": "Observed response headers",
+  "description": "What a real response must carry, per response class. Tests capture actual responses from the running app (every route, assets, health, feeds, admin, protocol and error pages, redirects; development, HTTPS and production modes) and validate {class, production, https, headers} against this contract. Header names are lower-case (as Node reports them).",
+  "$comment": "Independent of the policy DATA: these are the invariants any policy within contracts/policy/http.schema.json must produce on the wire. Tests additionally check the exact values equal what src/policy/http.json serializes to.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["class", "production", "https", "headers"],
+  "properties": {
+    "class": {
+      "enum": ["page", "private", "admin", "versionedAsset", "unversionedAsset", "feed", "redirect"],
+      "$comment": "page: HTML pages and the 404 page. private: form pages, health JSON, protocol/error pages, PRG redirects. admin: admin page and CSV. redirect: 301 normalization redirects."
+    },
+    "production": { "type": "boolean" },
+    "https": { "type": "boolean" },
+    "headers": {
+      "type": "object",
+      "required": [
+        "content-security-policy",
+        "x-content-type-options",
+        "referrer-policy",
+        "x-frame-options",
+        "permissions-policy",
+        "cross-origin-opener-policy",
+        "cross-origin-resource-policy"
+      ],
+      "not": { "required": ["x-powered-by"], "$comment": "No server fingerprinting." },
+      "properties": {
+        "content-security-policy": {
+          "type": "string",
+          "allOf": [
+            { "pattern": "(?:^|; )default-src 'self'(?:;|$)" },
+            { "pattern": "(?:^|; )script-src 'self'(?:;|$)" },
+            { "pattern": "(?:^|; )style-src 'self'(?:;|$)" },
+            { "pattern": "(?:^|; )form-action 'self'(?:;|$)" },
+            { "pattern": "(?:^|; )frame-ancestors 'none'(?:;|$)" },
+            { "pattern": "(?:^|; )base-uri 'self'(?:;|$)" },
+            { "pattern": "(?:^|; )object-src 'none'(?:;|$)" },
+            { "not": { "pattern": "unsafe-|\\*|(?:^| )(?:https?|blob|filesystem):(?:[ ;]|$)" }, "$comment": "No unsafe-*, wildcards or scheme-wide sources anywhere." }
+          ]
+        },
+        "x-content-type-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v1.json#/properties/headers/properties/contentTypeOptions" },
+        "referrer-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v1.json#/$defs/referrerPolicy" },
+        "x-frame-options": { "$ref": "https://www.sidefx.io/contracts/policy/http/v1.json#/properties/headers/properties/frameOptions" },
+        "permissions-policy": {
+          "type": "string",
+          "allOf": [
+            { "pattern": "(?:^|, )camera=\\(\\)(?:,|$)" },
+            { "pattern": "(?:^|, )microphone=\\(\\)(?:,|$)" },
+            { "pattern": "(?:^|, )geolocation=\\(\\)(?:,|$)" },
+            { "pattern": "(?:^|, )payment=\\(\\)(?:,|$)" },
+            { "pattern": "(?:^|, )usb=\\(\\)(?:,|$)" },
+            { "pattern": "(?:^|, )browsing-topics=\\(\\)(?:,|$)" },
+            { "not": { "pattern": "\\*" } }
+          ]
+        },
+        "cross-origin-opener-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v1.json#/properties/headers/properties/crossOriginOpenerPolicy" },
+        "cross-origin-resource-policy": { "$ref": "https://www.sidefx.io/contracts/policy/http/v1.json#/properties/headers/properties/crossOriginResourcePolicy" },
+        "strict-transport-security": {
+          "type": "string",
+          "pattern": "^max-age=(?:3153[6-9][0-9]{3}|315[4-9][0-9]{4}|31[6-9][0-9]{5}|3[2-9][0-9]{6}|[4-9][0-9]{7}|[1-9][0-9]{8,})(?:; includeSubDomains)?(?:; preload)?$",
+          "$comment": "max-age of at least one year."
+        },
+        "x-robots-tag": { "$ref": "https://www.sidefx.io/contracts/policy/http/v1.json#/properties/headers/properties/privateRobots" },
+        "cache-control": { "type": "string" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "HSTS on every production response and on every HTTPS response; never over plain-HTTP development.",
+      "if": { "type": "object", "anyOf": [{ "type": "object", "properties": { "production": { "const": true } } }, { "type": "object", "properties": { "https": { "const": true } } }] },
+      "then": { "type": "object", "properties": { "headers": { "type": "object", "required": ["strict-transport-security"] } } },
+      "else": { "type": "object", "properties": { "headers": { "type": "object", "not": { "required": ["strict-transport-security"] } } } }
+    },
+    {
+      "$comment": "Production upgrades insecure subresource requests; development does not.",
+      "if": { "type": "object", "properties": { "production": { "const": true } } },
+      "then": { "type": "object", "properties": { "headers": { "type": "object", "properties": { "content-security-policy": { "type": "string", "pattern": "(?:^|; )upgrade-insecure-requests$" } } } } },
+      "else": { "type": "object", "properties": { "headers": { "type": "object", "properties": { "content-security-policy": { "type": "string", "not": { "pattern": "upgrade-insecure-requests" } } } } } }
+    },
+    {
+      "$comment": "HTML pages are never cached publicly.",
+      "if": { "type": "object", "properties": { "class": { "const": "page" } } },
+      "then": { "type": "object", "properties": { "headers": { "type": "object", "required": ["cache-control"], "properties": { "cache-control": { "enum": ["no-cache", "no-store"] } } } } }
+    },
+    {
+      "$comment": "Private responses (and admin) are never stored; admin is never indexed.",
+      "if": { "type": "object", "properties": { "class": { "enum": ["private", "admin"] } } },
+      "then": { "type": "object", "properties": { "headers": { "type": "object", "required": ["cache-control"], "properties": { "cache-control": { "const": "no-store" } } } } }
+    },
+    {
+      "if": { "type": "object", "properties": { "class": { "const": "admin" } } },
+      "then": { "type": "object", "properties": { "headers": { "type": "object", "required": ["x-robots-tag"] } } }
+    },
+    {
+      "$comment": "Fingerprinted assets: public, at least a year, immutable.",
+      "if": { "type": "object", "properties": { "class": { "const": "versionedAsset" } } },
+      "then": { "type": "object", "properties": { "headers": { "type": "object", "required": ["cache-control"], "properties": { "cache-control": { "type": "string", "pattern": "^public, max-age=(?:3153[6-9][0-9]{3}|315[4-9][0-9]{4}|31[6-9][0-9]{5}|3[2-9][0-9]{6}|[4-9][0-9]{7}|[1-9][0-9]{8,}), immutable$" } } } } }
+    },
+    {
+      "$comment": "Unfingerprinted assets and feeds: public but short (at most a day), never immutable.",
+      "if": { "type": "object", "properties": { "class": { "enum": ["unversionedAsset", "feed"] } } },
+      "then": { "type": "object", "properties": { "headers": { "type": "object", "required": ["cache-control"], "properties": { "cache-control": { "type": "string", "pattern": "^public, max-age=(?:[0-9]{1,4}|[0-7][0-9]{4}|8[0-5][0-9]{3}|86[0-3][0-9]{2}|86400)$" } } } } }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/route/v1.json",
+  "$id": "https://www.sidefx.io/contracts/route/v2.json",
   "title": "Page registry",
   "description": "The route table (`pages` in src/content/site.js): the hand-authored registry plus one derived `<path>/thanks` confirmation page per form page. The server routes, renders and builds the sitemap from it; each `key` names the view module src/views/pages/<key>.js.",
   "type": "array",
@@ -23,6 +23,16 @@
         "sitemap": { "type": "boolean" },
         "noindex": { "type": "boolean" },
         "form": { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json", "$comment": "This page hosts that lead form: GET renders it, POST submits it, and the derived <path>/thanks page is the PRG target." },
+        "query": {
+          "$ref": "https://www.sidefx.io/contracts/generated/query-names.json",
+          "$comment": "The query-string contract this page reads (contracts/query/<name>.schema.json). A page without `query` reads no query parameters; the server reads only the declared ones and ignores values that violate the contract."
+        },
+        "prefill": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/prefillRule" },
+          "$comment": "How the page's declared query parameters prefill its form, applied in order (later rules win). Requires `form` and `query` (dependentRequired). Field names are checked against the lead-form contract, and query names against the query contract, when the app is composed (src/server/forms.js assertPrefillRules)."
+        },
         "thanks": {
           "type": "object",
           "additionalProperties": false,
@@ -34,9 +44,32 @@
           }
         }
       },
+      "dependentRequired": { "prefill": ["form", "query"] },
       "if": { "required": ["form"] },
       "then": { "required": ["thanks"] },
       "else": { "not": { "required": ["thanks"] } }
-    }
+    },
+    "prefillRule": {
+      "$comment": "Set a form field from a declared query parameter (fromQuery), or to a constant (value), optionally only when a query parameter is present (whenQuery).",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "fromQuery"],
+          "properties": { "field": { "$ref": "#/$defs/name" }, "fromQuery": { "$ref": "#/$defs/name" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "value"],
+          "properties": {
+            "field": { "$ref": "#/$defs/name" },
+            "value": { "type": "string", "maxLength": 200 },
+            "whenQuery": { "$ref": "#/$defs/name" }
+          }
+        }
+      ]
+    },
+    "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$", "maxLength": 40 }
   }
 }

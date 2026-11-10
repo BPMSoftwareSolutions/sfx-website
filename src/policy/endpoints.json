@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/editor/policy/endpoints.schema.json",
+  "health": "/healthz",
+  "ready": "/healthz/ready",
+  "robots": "/robots.txt",
+  "sitemap": "/sitemap.xml",
+  "feed": "/changelog.xml",
+  "admin": "/admin",
+  "adminCsv": "/admin/leads.csv",
+  "stylesheet": "/css/site.css",
+  "aliases": {
+    "/index.html": "/"
+  }
+}

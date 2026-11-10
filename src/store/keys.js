@@ -54,10 +54,16 @@ export function newestFirst(a, b) {
  */
 
 /**
+ * The storage boundary. Real stores (memory, file, Azure Table) validate every record against the
+ * lead contract before writing and after reading (src/store/records.js).
  * @typedef {Object} LeadStore
  * @property {'memory'|'file'|'azure-table'} kind            reported by /healthz/ready (contracts/health-ready.schema.json)
  * @property {() => Promise<void>} init                      prepare storage (create table / directory)
  * @property {(lead: Omit<Lead, 'id'> & Record<string, string>) => Promise<{id: string}>} save
- * @property {(opts?: {type?: string, limit?: number}) => Promise<Lead[]>} list   newest first
+ *           writes a contract-valid lead; a violating one throws LeadContractError and is never written
+ * @property {(opts?: {type?: string, limit?: number, report?: import('./records.js').ReadReport}) => Promise<Lead[]>} list
+ *           newest first; only contract-valid leads (declared migrations applied); violators are excluded and counted in `report`
+ * @property {(opts?: {type?: string, limit?: number}) => Promise<unknown[]>} [listRaw]
+ *           stored records as-is, newest first (before migrations and validation): scripts/data/check-leads.mjs
  * @property {() => Promise<void>} check                     throws when storage is unusable
  */

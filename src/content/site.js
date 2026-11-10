@@ -32,7 +32,14 @@ export const site = (({ $schema, ...meta }) => ({ ...meta, themeColor: tokens.bg
  *                                 GET renders it, POST submits it, `${path}/thanks` is the PRG target
  * @property {{title: string, description: string}} [thanks]
  *                                 copy for the derived confirmation page (required exactly when `form` is set)
+ * @property {string} [query]      the query-string contract this page reads (contracts/query/<name>.schema.json);
+ *                                 a page without one reads no query parameters
+ * @property {PrefillRule[]} [prefill]  how the declared query parameters prefill the page's form, in order
  * @property {boolean} [noindex]   add robots noindex
+ */
+
+/**
+ * @typedef {{field: string, fromQuery: string} | {field: string, value: string, whenQuery?: string}} PrefillRule
  */
 
 const routes = loadContent('routes.json');

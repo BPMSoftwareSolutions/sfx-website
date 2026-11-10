@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/manifest/v2.json",
+  "$id": "https://www.sidefx.io/contracts/manifest/v3.json",
   "title": "Contract manifest",
   "description": "Declares what is validated against which schema, what is generated from what, and which schemas compile into runtime validators. The generic contract suite (test/contracts) is driven entirely by this file.",
   "type": "object",
@@ -18,7 +18,7 @@
         "oneOf": [{ "required": ["file"] }, { "required": ["module", "export"] }],
         "properties": {
           "schema": { "$ref": "#/$defs/schemaId" },
-          "file": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.json$" },
+          "file": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+\\.(?:json|webmanifest)$" },
           "module": { "type": "string", "pattern": "^(?:src/[a-z0-9._/-]+\\.js|scripts/contracts/sources/[a-z0-9._-]+\\.mjs)$" },
           "export": { "type": "string", "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$" },
           "description": { "type": "string" }

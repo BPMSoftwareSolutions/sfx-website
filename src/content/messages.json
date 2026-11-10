@@ -33,6 +33,7 @@
       "columns": ["Received", "Type", "Name", "Email", "Company", "Details", "Message"],
       "empty": "No leads yet. Submissions from /get-started and /contact appear here.",
       "limitNote": "Showing the {limit} most recent. Download the CSV for the full export.",
+      "unreadableNote": "{count} stored record(s) don’t match the current lead contract and are not shown. Run scripts/data/check-leads.mjs for details.",
       "details": {
         "topic": "Topic: {value}",
         "role": "Role: {value}",

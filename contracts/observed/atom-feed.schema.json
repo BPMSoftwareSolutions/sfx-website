@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/atom-feed/v1.json",
+  "title": "Changelog Atom feed model",
+  "description": "The structured data /changelog.xml is serialized from (src/lib/seo.js atomModel -> atomXmlFrom). Observed in the tests for the real changelog.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "subtitle", "id", "alternate", "self", "updated", "author", "entries"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string", "minLength": 1 },
+    "id": { "$ref": "#/$defs/url" },
+    "alternate": { "$ref": "#/$defs/url" },
+    "self": { "type": "string", "pattern": "^https?://[^\\s]+/changelog\\.xml$" },
+    "updated": { "$ref": "#/$defs/timestamp" },
+    "author": { "type": "string", "minLength": 1 },
+    "entries": {
+      "type": "array",
+      "x-uniqueBy": "id",
+      "x-sortedBy": { "key": "updated", "order": "desc" },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "link", "updated", "summary", "contentHtml", "categories"],
+        "properties": {
+          "id": { "$ref": "#/$defs/url" },
+          "title": { "type": "string", "minLength": 1 },
+          "link": { "$ref": "#/$defs/url" },
+          "updated": { "$ref": "#/$defs/timestamp" },
+          "summary": { "type": "string", "minLength": 1 },
+          "contentHtml": { "type": "string", "minLength": 1 },
+          "categories": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "url": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+    "timestamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$" }
+  }
+}

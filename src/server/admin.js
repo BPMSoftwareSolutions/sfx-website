@@ -4,22 +4,19 @@
  * limiting, the lead listing and the CSV export. Which forms exist, their CSV columns and all copy are
  * injected by the composition root (src/app.js).
  */
-import { send } from '../lib/http.js';
 import { clientIp } from '../lib/client-ip.js';
 import { checkCredentials, parseBasicAuth } from '../lib/basic-auth.js';
 import { createRateLimiter } from '../lib/rate-limit.js';
 import { toCsv } from '../lib/csv.js';
 import { errorFields } from '../lib/logger.js';
+import { readQuery } from '../lib/validate.js';
+import { newReadReport } from '../store/records.js';
+import { schemas as querySchemas, validators as queryValidators } from '../generated/query.js';
 import { fill } from './text.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('../content/forms.js').FieldDef} FieldDef */
-
-const LIST_LIMIT = 500;
-const CSV_LIMIT = 10_000;
-const MAX_FAILURES = 10;
-const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 
 /**
  * @typedef {Object} AdminCopy
@@ -49,10 +46,15 @@ export function csvColumns(formIds, forms, headers) {
 }
 
 /**
+ * `policy` is the HTTP policy (admin limits, robots header, limiter bounds) and `endpoints` the system
+ * endpoints; both are contracted data (contracts/policy/http.schema.json, contracts/policy/endpoints.schema.json).
  * @param {{
  *   config: {adminUser: string, adminPassword: string | null, trustProxyHops: number},
  *   store: import('../store/keys.js').LeadStore,
  *   logger: import('../lib/logger.js').Logger,
+ *   http: import('../lib/http.js').Http,
+ *   policy: import('../policy/http.js').HttpPolicy,
+ *   endpoints: {admin: string},
  *   now: () => number,
  *   formIds: readonly string[],
  *   forms: Record<string, Record<string, FieldDef>>,
@@ -61,20 +63,26 @@ export function csvColumns(formIds, forms, headers) {
  *   respond: import('./respond.js').Responder,
  * }} deps
  */
-export function createAdmin({ config, store, logger, now, formIds, forms, copy, renderer, respond }) {
-  const limiter = createRateLimiter({ max: MAX_FAILURES, windowMs: FAILURE_WINDOW_MS, now });
+export function createAdmin({ config, store, logger, http, policy, endpoints, now, formIds, forms, copy, renderer, respond }) {
+  const { listLimit, csvExportLimit, authFailures } = policy.admin;
+  const limiter = createRateLimiter({
+    max: authFailures.max,
+    windowMs: authFailures.windowSeconds * 1000,
+    maxKeys: policy.limits.rateLimiterMaxKeys,
+    now,
+  });
   const columns = csvColumns(formIds, forms, copy.csvColumns);
 
   /** @param {Req} req @param {Res} res @param {URL} url @param {'page'|'csv'} kind */
   return async function admin(req, res, url, kind) {
     if (!config.adminPassword) return renderer.notFound(req, res, url);
     if (!respond.allow(req, res, ['GET', 'HEAD'])) return;
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('X-Robots-Tag', policy.headers.privateRobots);
 
     const ip = clientIp(req, config.trustProxyHops);
     const limiterKey = `admin:${ip}`;
     if (limiter.isBlocked(limiterKey)) {
-      return respond.sendSimple(req, res, 429, copy.tooManyAttempts.title, copy.tooManyAttempts.text, { 'Retry-After': '900' });
+      return respond.sendSimple(req, res, 429, copy.tooManyAttempts.title, copy.tooManyAttempts.text, { 'Retry-After': String(authFailures.windowSeconds) });
     }
     const header = req.headers.authorization;
     if (!checkCredentials(parseBasicAuth(header), config.adminUser, config.adminPassword)) {
@@ -88,16 +96,26 @@ export function createAdmin({ config, store, logger, now, formIds, forms, copy, 
       });
     }
 
-    const typeParam = url.searchParams.get('type') ?? '';
-    const type = formIds.includes(typeParam) ? typeParam : 'all';
+    // contracts/query/admin.schema.json: ?type is "all" or a lead form id; anything else is ignored.
+    const query = readQuery(querySchemas.admin, /** @type {any} */ (queryValidators.admin), url.searchParams);
+    const type = query.type ?? 'all';
+
+    /** @param {import('../store/records.js').ReadReport} report */
+    const reportUnreadable = (report) => {
+      if (report.unreadable) {
+        logger.warn('stored leads excluded: they violate the lead contract', { count: report.unreadable, ids: report.unreadableIds.slice(0, 50) });
+      }
+    };
 
     if (kind === 'csv') {
-      const leads = await store.list({ type: type === 'all' ? undefined : type, limit: CSV_LIMIT });
+      const report = newReadReport();
+      const leads = await store.list({ type: type === 'all' ? undefined : type, limit: csvExportLimit, report });
+      reportUnreadable(report);
       const date = new Date(now()).toISOString().slice(0, 10);
-      return send(req, res, {
+      return http.send(req, res, {
         body: toCsv(leads, columns),
         contentType: 'text/csv; charset=utf-8',
-        cacheControl: 'no-store',
+        cacheControl: http.cacheControl.private,
         headers: { 'Content-Disposition': `attachment; filename="${fill(copy.csvFilename, { type, date })}"` },
       });
     }
@@ -108,18 +126,21 @@ export function createAdmin({ config, store, logger, now, formIds, forms, copy, 
     let leads = [];
     /** @type {string | undefined} */
     let error;
+    const report = newReadReport();
     try {
-      all = await store.list({ limit: LIST_LIMIT });
-      leads = type === 'all' ? all : await store.list({ type, limit: LIST_LIMIT });
+      all = await store.list({ limit: listLimit, report });
+      leads = type === 'all' ? all : await store.list({ type, limit: listLimit });
     } catch (err) {
       logger.error('admin lead listing failed', { store: store.kind, ...errorFields(err) });
       error = copy.storageError;
     }
-    /** Counts within the most recent LIST_LIMIT leads (not all-time totals). */
+    reportUnreadable(report);
+    /** Counts within the most recent `listLimit` leads (not all-time totals). */
     const counts = { all: all.length, ...Object.fromEntries(formIds.map((id) => [id, all.filter((l) => l.type === id).length])) };
-    const page = { path: '/admin', key: 'admin', title: copy.page.title, description: copy.page.description, sitemap: false, noindex: true };
-    return renderer.renderPage(req, res, url, page, { data: { leads, type, counts, limit: LIST_LIMIT, error } }, error ? 503 : 200, {
-      'Cache-Control': 'no-store',
+    const page = { path: endpoints.admin, key: 'admin', title: copy.page.title, description: copy.page.description, sitemap: false, noindex: true };
+    const data = { leads, type, counts, limit: listLimit, unreadable: report.unreadable, error };
+    return renderer.renderPage(req, res, url, page, { data }, error ? 503 : 200, {
+      'Cache-Control': http.cacheControl.private,
     });
   };
 }

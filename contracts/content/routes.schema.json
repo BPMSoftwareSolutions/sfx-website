@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/routes/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/routes/v3.json",
   "title": "Page registry",
   "description": "src/content/routes.json: the hand-authored pages (path, view key, SEO title and description, flags, hosted lead form and its thanks copy) plus the error-page copy. Confirmation pages are not declared here: src/content/site.js derives <path>/thanks for every page with a form, and that full route table is validated against contracts/route.schema.json.",
   "type": "object",
@@ -15,7 +15,7 @@
         { "type": "array", "x-uniqueBy": "path" },
         { "type": "array", "x-uniqueBy": "key" }
       ],
-      "items": { "$ref": "https://www.sidefx.io/contracts/route/v1.json#/$defs/page" }
+      "items": { "$ref": "https://www.sidefx.io/contracts/route/v2.json#/$defs/page" }
     },
     "errorPages": {
       "type": "object",

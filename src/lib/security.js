@@ -1,23 +1,14 @@
 // @ts-check
 /**
  * Security headers applied to every response, plus request-origin helpers.
+ *
+ * Header VALUES come only from the HTTP policy (src/policy/http.json, contract
+ * contracts/policy/http.schema.json, injected by the composition root). This module only knows the
+ * header names and how to serialize the structured policy into them.
  */
 import { firstHeader } from './http.js';
 
-const BASE_CSP = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src 'self' data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "object-src 'none'",
-];
-
-const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()';
+/** @typedef {import('../policy/http.js').HttpPolicy} HttpPolicy */
 
 /**
  * @param {import('node:http').IncomingMessage} req
@@ -29,26 +20,64 @@ export function isHttps(req) {
 }
 
 /**
- * @param {{isProduction: boolean}} opts
+ * Content-Security-Policy value: directives in policy order, then production-only directives.
+ * @param {HttpPolicy['csp']} csp
+ * @param {boolean} isProduction
  */
-export function createSecurityHeaders({ isProduction }) {
-  const csp = (isProduction ? [...BASE_CSP, 'upgrade-insecure-requests'] : BASE_CSP).join('; ');
+export function cspHeader(csp, isProduction) {
+  const parts = Object.entries(csp.directives).map(([name, sources]) => `${name} ${sources.join(' ')}`);
+  if (isProduction) parts.push(...csp.productionDirectives);
+  return parts.join('; ');
+}
+
+/** @param {Record<string, string[]>} features */
+export function permissionsPolicyHeader(features) {
+  return Object.entries(features)
+    .map(([feature, allow]) => `${feature}=(${allow.join(' ')})`)
+    .join(', ');
+}
+
+/** @param {HttpPolicy['headers']['hsts']} hsts */
+export function hstsHeader(hsts) {
+  return [`max-age=${hsts.maxAgeSeconds}`, hsts.includeSubDomains ? 'includeSubDomains' : null, hsts.preload ? 'preload' : null].filter(Boolean).join('; ');
+}
+
+/**
+ * The security headers a response carries, in the order they are set.
+ * @param {HttpPolicy} policy
+ * @param {{isProduction: boolean, https: boolean}} when
+ * @returns {[string, string][]}
+ */
+export function securityHeaders(policy, { isProduction, https }) {
+  const h = policy.headers;
+  /** @type {[string, string][]} */
+  const headers = [
+    ['Content-Security-Policy', cspHeader(policy.csp, isProduction)],
+    ['X-Content-Type-Options', h.contentTypeOptions],
+    ['Referrer-Policy', h.referrerPolicy],
+    ['X-Frame-Options', h.frameOptions],
+    ['Permissions-Policy', permissionsPolicyHeader(h.permissionsPolicy)],
+    ['Cross-Origin-Opener-Policy', h.crossOriginOpenerPolicy],
+    ['Cross-Origin-Resource-Policy', h.crossOriginResourcePolicy],
+  ];
+  // appliesWhen is pinned by the contract to 'production-or-https': HSTS can never be switched off.
+  if (h.hsts.appliesWhen === 'production-or-https' && (isProduction || https)) headers.push(['Strict-Transport-Security', hstsHeader(h.hsts)]);
+  return headers;
+}
+
+/**
+ * @param {{isProduction: boolean, policy: HttpPolicy}} opts
+ */
+export function createSecurityHeaders({ isProduction, policy }) {
+  const plain = securityHeaders(policy, { isProduction, https: false });
+  const secure = securityHeaders(policy, { isProduction, https: true });
 
   /**
    * @param {import('node:http').IncomingMessage} req
    * @param {import('node:http').ServerResponse} res
    */
   return function applySecurityHeaders(req, res) {
-    res.setHeader('Content-Security-Policy', csp);
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Permissions-Policy', PERMISSIONS_POLICY);
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    if (isProduction || isHttps(req)) {
-      res.setHeader('Strict-Transport-Security', 'max-age=31536000');
-    }
+    for (const [name, value] of isHttps(req) ? secure : plain) res.setHeader(name, value);
   };
 }
 

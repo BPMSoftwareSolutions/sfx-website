@@ -11,7 +11,11 @@ import { createMemoryStore } from '../../src/store/memory.js';
 import { createTableStore } from '../../src/store/table.js';
 import { createStore } from '../../src/store/index.js';
 import { newLeadId } from '../../src/store/keys.js';
+import { LeadContractError, newReadReport } from '../../src/store/records.js';
 import { loadConfig } from '../../src/config.js';
+import { checkLeads } from '../../scripts/data/check-leads.mjs';
+import { storagePolicy } from '../../src/policy/storage.js';
+import { assertContract, contractId } from '../helpers/contracts.js';
 import {
   azureCliTokenSource,
   bearerAuth,
@@ -23,8 +27,28 @@ import {
 
 const DEV_KEY = 'Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==';
 
-/** @param {string} type @param {Record<string, string>} [extra] */
-const lead = (type, extra = {}) => ({ type, createdAt: new Date().toISOString(), name: 'N', email: 'n@x.io', ...extra });
+const LEAD = contractId('lead.schema.json');
+const TABLE_ENTITY = contractId('external/table-entity.schema.json');
+const CHECK_REPORT = contractId('observed/lead-check-report.schema.json');
+
+/** Minimal valid submitted fields per lead form (contracts/lead-form/<id>.schema.json). */
+const FIELDS = {
+  contact: { name: 'N', email: 'n@x.io', company: 'Acme', topic: 'sales', message: 'Hello' },
+  getStarted: { name: 'N', email: 'n@x.io' },
+};
+
+/**
+ * A lead as the form pipeline hands it to a store: contracts/lead.schema.json, no id yet.
+ * @param {'contact' | 'getStarted'} type @param {Record<string, string>} [extra]
+ */
+const lead = (type, extra = {}) => {
+  const value = { type, createdAt: new Date().toISOString(), source: type === 'contact' ? '/contact' : '/get-started', userAgent: 'test', ...FIELDS[type], ...extra };
+  assertContract(LEAD, value, 'store test fixture');
+  return value;
+};
+
+/** A legacy contact record (stored before contact-role-to-position): the careers role under `role`. @param {string} id */
+const legacyContact = (id) => ({ ...lead('contact', { topic: 'careers' }), id, role: 'product-designer' });
 
 /* ------------------------------------------------------------ keys */
 
@@ -56,15 +80,18 @@ test('file store round-trips leads as JSON lines, newest first', async (t) => {
   assert.deepEqual(await store.list(), []);
   await store.init();
   await store.check();
-  const a = await store.save(lead('getStarted', { name: 'a', message: 'multi\nline "quoted"' }));
+  const a = await store.save(lead('getStarted', { name: 'a', useCase: 'multi\nline "quoted"' }));
   await new Promise((r) => setTimeout(r, 2));
   await Promise.all([store.save(lead('contact', { name: 'b' })), store.save(lead('contact', { name: 'c' }))]);
   fs.appendFileSync(store.file, '{not json\n');
 
-  const all = await store.list();
+  const report = newReadReport();
+  const all = await store.list({ report });
   assert.equal(all.length, 3);
   assert.equal(all[2].id, a.id);
-  assert.equal(all[2].message, 'multi\nline "quoted"');
+  assert.equal(all[2].useCase, 'multi\nline "quoted"');
+  for (const l of all) assertContract(LEAD, l, 'lead read back from the file');
+  assert.deepEqual(report, { unreadable: 1, unreadableIds: ['(no id)'], migrated: 0 }, 'the unparsable line is counted, not returned');
   assert.deepEqual((await store.list({ type: 'contact' })).map((l) => l.type), ['contact', 'contact']);
   assert.equal(fs.readFileSync(store.file, 'utf8').trim().split('\n').length, 4);
 });
@@ -160,7 +187,8 @@ test('table store (shared key): init, insert, paged query and signing', async (t
 
   const ids = [];
   for (let i = 0; i < 5; i++) {
-    ids.push((await store.save(lead(i % 2 ? 'contact' : 'getStarted', { name: `n${i}`, useCase: 'a "quote"\nnewline' }))).id);
+    const text = 'a "quote"\nnewline';
+    ids.push((await store.save(i % 2 ? lead('contact', { name: `n${i}`, message: text }) : lead('getStarted', { name: `n${i}`, useCase: text }))).id);
     await new Promise((r) => setTimeout(r, 2));
   }
 
@@ -172,19 +200,17 @@ test('table store (shared key): init, insert, paged query and signing', async (t
   assert.equal(insert.headers['content-type'], 'application/json');
   assert.equal(insert.headers.dataserviceversion, '3.0;NetFx');
   assert.match(String(insert.headers['x-ms-date']), /GMT$/);
-  const entity = JSON.parse(insert.body);
-  assert.equal(entity.PartitionKey, 'getStarted');
-  assert.match(entity.RowKey, /^\d{13}-[0-9a-f]{8}$/);
-  assert.equal(entity.type, undefined);
-  assert.ok(Object.values(entity).every((v) => typeof v === 'string'));
+  assert.equal(JSON.parse(insert.body).PartitionKey, 'getStarted');
+  for (const r of fake.requests.filter((q) => q.method === 'POST' && q.url.endsWith('/leads'))) {
+    assertContract(TABLE_ENTITY, JSON.parse(r.body), 'entity written to Azure Table');
+  }
 
   const all = await store.list();
   assert.deepEqual(all.map((l) => l.name), ['n4', 'n3', 'n2', 'n1', 'n0']);
   assert.equal(all[0].type, 'getStarted');
   assert.equal(all[0].id, ids[4]);
   assert.equal(all[0].useCase, 'a "quote"\nnewline');
-  assert.equal(/** @type {any} */ (all[0]).Timestamp, undefined);
-  assert.equal(/** @type {any} */ (all[0]).PartitionKey, undefined);
+  for (const l of all) assertContract(LEAD, l, 'lead read back from Azure Table');
 
   const queries = fake.requests.filter((r) => r.method === 'GET' && r.url.includes('$filter'));
   assert.ok(queries.some((q) => q.url.includes('NextPartitionKey=') && q.url.includes('NextRowKey=')), 'follows continuation tokens');
@@ -380,4 +406,151 @@ test('createStore picks file, shared-key table or bearer table from config', () 
   assert.match(sk.describe, /shared key/);
   const cli = createStore(loadConfig({ AZURE_STORAGE_TABLE_ENDPOINT: 'https://acct.table.core.windows.net/' }));
   assert.match(cli.describe, /azure cli/);
+});
+
+/* ------------------------------------- lead contract at the storage boundary (Ring 0) */
+
+test('every store refuses to write a lead that violates the lead contract, and writes nothing', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-data-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const fake = await fakeTableServer(t);
+  const table = createTableStore({ endpoint: fake.endpoint, tableName: 'leads', auth: sharedKeyAuth({ account: 'devstoreaccount1', key: DEV_KEY }), retryDelaysMs: [] });
+  await table.init();
+  const stores = { memory: createMemoryStore(), file: createFileStore({ dir }), table };
+  const violations = [
+    { ...lead('contact'), evil: 'x' }, // a field the contact form does not declare
+    { ...lead('getStarted'), createdAt: 'yesterday' }, // malformed system field
+    { ...lead('getStarted'), type: 'newsletter' }, // no such lead form
+    { ...lead('contact'), position: 'astronaut' }, // not an open role
+  ];
+  for (const [name, store] of Object.entries(stores)) {
+    for (const value of violations) {
+      await assert.rejects(
+        store.save(value),
+        (err) => err instanceof LeadContractError && err.problems.length > 0 && !err.message.includes('n@x.io') && !err.message.includes('astronaut'),
+        `${name} store rejects ${JSON.stringify(Object.keys(value))}`
+      );
+    }
+    assert.deepEqual(await store.list(), [], `${name} store wrote nothing`);
+  }
+  assert.equal(fake.requests.filter((r) => r.method === 'POST' && r.url.endsWith('/leads')).length, 0, 'no entity reached Azure');
+});
+
+test('declared migrations upgrade legacy records on read in the file and Table stores, without rewriting them', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-data-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = createFileStore({ dir });
+  await file.init();
+  const fileId = newLeadId();
+  fs.appendFileSync(file.file, `${JSON.stringify(legacyContact(fileId))}\n`);
+
+  const fake = await fakeTableServer(t);
+  const table = createTableStore({ endpoint: fake.endpoint, tableName: 'leads', auth: sharedKeyAuth({ account: 'devstoreaccount1', key: DEV_KEY }) });
+  await table.init();
+  const tableId = newLeadId();
+  const { id: _id, type: _type, ...fields } = legacyContact(tableId);
+  fake.tables.get('leads')?.push({ PartitionKey: 'contact', RowKey: tableId, ...fields });
+
+  for (const [store, id] of /** @type {const} */ ([[file, fileId], [table, tableId]])) {
+    const report = newReadReport();
+    const leads = await store.list({ report });
+    assert.equal(leads.length, 1);
+    assertContract(LEAD, leads[0], `migrated lead from the ${store.kind} store`);
+    assert.equal(leads[0].id, id);
+    assert.equal(leads[0].position, 'product-designer');
+    assert.deepEqual(report, { unreadable: 0, unreadableIds: [], migrated: 1 });
+  }
+  assert.match(fs.readFileSync(file.file, 'utf8'), /"role":"product-designer"/, 'reading never rewrites the stored record');
+});
+
+test('stored records that violate the lead contract are excluded and counted by id; check-leads reports why without content', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-data-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const store = Object.assign(createFileStore({ dir }), { describe: 'file (test)' });
+  await store.init();
+  const good = await store.save(lead('getStarted'));
+  const legacyId = newLeadId(Date.now() - 60_000);
+  const brokenId = newLeadId(Date.now() - 120_000);
+  fs.appendFileSync(
+    store.file,
+    [JSON.stringify(legacyContact(legacyId)), JSON.stringify({ ...lead('contact'), id: brokenId, email: 'not-an-email' }), '{truncated'].join('\n') + '\n'
+  );
+
+  const report = newReadReport();
+  const leads = await store.list({ report });
+  assert.deepEqual(leads.map((l) => l.id), [good.id, legacyId]);
+  for (const l of leads) assertContract(LEAD, l, 'listed lead');
+  assert.deepEqual(report, { unreadable: 2, unreadableIds: [brokenId, '(no id)'], migrated: 1 });
+
+  const check = await checkLeads(store);
+  assertContract(CHECK_REPORT, check, 'check-leads report');
+  assert.deepEqual(
+    { total: check.total, validAsStored: check.validAsStored, validAfterMigration: check.validAfterMigration, invalid: check.invalid },
+    { total: 4, validAsStored: 1, validAfterMigration: 1, invalid: 2 }
+  );
+  assert.deepEqual(check.migrations, { 'contact-role-to-position': [legacyId] });
+  assert.deepEqual(check.violations.map((v) => v.id), [brokenId, '(no id)']);
+  assert.ok(!JSON.stringify(check).includes('not-an-email'), 'the report carries no lead content');
+
+  const onlyContact = await checkLeads(store, { type: 'contact' });
+  assertContract(CHECK_REPORT, onlyContact, 'check-leads report (--type contact)');
+  assert.equal(onlyContact.total, 2);
+});
+
+test('table store rejects query responses that violate the Table query contract', async () => {
+  const bodies = [
+    'not json',
+    JSON.stringify({ values: [] }),
+    JSON.stringify({ value: [{ PartitionKey: 'contact' }] }),
+    JSON.stringify({ value: [{ PartitionKey: 'contact', RowKey: 'r', Timestamp: 't', nested: { a: 1 } }] }),
+  ];
+  for (const body of bodies) {
+    const fetchImpl = /** @type {typeof fetch} */ (async () => new Response(body, { status: 200 }));
+    const store = createTableStore({ endpoint: 'https://acct.table.core.windows.net', tableName: 'leads', auth: sharedKeyAuth({ account: 'acct', key: DEV_KEY }), fetchImpl, retryDelaysMs: [] });
+    await assert.rejects(store.list(), (err) => err instanceof Error && /ResponseContractViolation/.test(err.message) && /table-query\.schema\.json/.test(err.message), body);
+  }
+});
+
+test('table store retries exactly the statuses the storage policy lists, and never a client error', async () => {
+  const failingWith = (/** @type {number} */ status) => {
+    let calls = 0;
+    const fetchImpl = /** @type {typeof fetch} */ (async () => {
+      calls++;
+      if (calls === 1) return new Response(JSON.stringify({ 'odata.error': { code: 'Fail', message: { value: String(status) } } }), { status });
+      return new Response(JSON.stringify({ value: [] }), { status: 200 });
+    });
+    const store = createTableStore({ endpoint: 'https://acct.table.core.windows.net', tableName: 'leads', auth: sharedKeyAuth({ account: 'acct', key: DEV_KEY }), fetchImpl, retryDelaysMs: [1] });
+    return { store, calls: () => calls };
+  };
+  assert.ok(storagePolicy.table.retryStatuses.length > 0);
+  for (const status of storagePolicy.table.retryStatuses) {
+    const { store, calls } = failingWith(status);
+    assert.deepEqual(await store.list({ type: 'contact' }), [], `status ${status}`);
+    assert.equal(calls(), 2, `status ${status} is retried`);
+  }
+  for (const status of [400, 404, 409, 412]) {
+    assert.ok(!storagePolicy.table.retryStatuses.includes(status));
+    const { store, calls } = failingWith(status);
+    await assert.rejects(store.list({ type: 'contact' }), undefined, `status ${status}`);
+    assert.equal(calls(), 1, `status ${status} is not retried`);
+  }
+});
+
+test('token sources reject responses that violate their contracts without echoing the token', async () => {
+  const secret = 'eyJ0eXAi-secret-token-value';
+  for (const body of [{ access_token: secret }, { access_token: secret, expires_on: 'soon' }, { token: secret, expires_on: '1900000000' }, [secret]]) {
+    const fetchImpl = /** @type {typeof fetch} */ (async () => new Response(JSON.stringify(body), { status: 200 }));
+    const source = managedIdentityTokenSource({ endpoint: 'http://127.0.0.1:1/msi/token', header: 'hdr', fetchImpl });
+    await assert.rejects(source(), (err) => err instanceof Error && /msi-token\.schema\.json/.test(err.message) && !err.message.includes(secret));
+  }
+  const outputs = [
+    JSON.stringify({ accessToken: secret }),
+    JSON.stringify({ accessToken: secret, expiresOn: 'whenever' }),
+    JSON.stringify({ accessToken: '', expires_on: 1_900_000_000 }),
+    'WARNING: not json',
+  ];
+  for (const out of outputs) {
+    const source = azureCliTokenSource({ run: async () => out });
+    await assert.rejects(source(), (err) => err instanceof Error && /azure-cli-token\.schema\.json/.test(err.message) && !err.message.includes(secret));
+  }
 });

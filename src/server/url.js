@@ -24,15 +24,3 @@ export function parseUrl(raw) {
     return null;
   }
 }
-
-/**
- * Query parameters as a plain object (first value wins).
- * @param {URL} url
- * @returns {Record<string, string>}
- */
-export function queryObject(url) {
-  /** @type {Record<string, string>} */
-  const out = {};
-  for (const [k, v] of url.searchParams) if (!Object.hasOwn(out, k)) out[k] = v;
-  return out;
-}

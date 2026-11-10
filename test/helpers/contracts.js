@@ -5,7 +5,18 @@
  * validator instead of restating the shape in hand-written assertions.
  */
 import assert from 'node:assert/strict';
-import { createAjv, formatErrors } from '../../scripts/contracts/lib.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { CONTRACTS_DIR, createAjv, formatErrors } from '../../scripts/contracts/lib.mjs';
+
+/**
+ * Current $id of a contract file, e.g. contractId('page-context.schema.json'). Tests name contracts by
+ * FILE, so a version bump (a new $id) never requires touching them.
+ * @param {string} file path under contracts/
+ */
+export function contractId(file) {
+  return JSON.parse(fs.readFileSync(path.join(CONTRACTS_DIR, file), 'utf8')).$id;
+}
 
 /** @type {ReturnType<typeof createAjv> | null} */
 let ajv = null;

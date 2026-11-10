@@ -6,10 +6,20 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pages } from '../../src/content/site.js';
+import { pages, site } from '../../src/content/site.js';
+import { entries as changelogEntries } from '../../src/content/changelog.js';
+import { atomModel, atomXmlFrom, robotsModel, robotsTxtFrom, sitemapModel, sitemapXmlFrom } from '../../src/lib/seo.js';
+import { endpoints } from '../../src/policy/endpoints.js';
+import { crawlerPolicy } from '../../src/policy/crawlers.js';
 import { formBody, FORM_HEADERS } from '../helpers/server-harness.js';
 import { bootReal as boot, decodeEntities as decode } from '../helpers/real-app.js';
-import { assertContract } from '../helpers/contracts.js';
+import { assertContract, contractId } from '../helpers/contracts.js';
+
+const LEAD = contractId('lead.schema.json');
+const SITEMAP = contractId('observed/sitemap.schema.json');
+const ATOM_FEED = contractId('observed/atom-feed.schema.json');
+const ROBOTS = contractId('observed/robots.schema.json');
+const ASSET_QUERY = contractId('query/asset.schema.json');
 
 /** @param {string} htmlText */
 function internalRefs(htmlText) {
@@ -94,7 +104,7 @@ test('get-started form: real markup round-trips through validation, storage and 
 
   const leads = await app.store.list({ limit: 10 });
   assert.equal(leads.length, 1);
-  assertContract('https://www.sidefx.io/contracts/lead/v1.json', leads[0], 'lead saved through the real form');
+  assertContract(LEAD, leads[0], 'lead saved through the real form');
   assert.equal(leads[0].type, 'getStarted');
   assert.equal(leads[0].teamSize, '11–50');
 });
@@ -120,7 +130,7 @@ test('contact form: careers prefill renders the role and submits', async (t) => 
   assert.equal(ok.status, 303);
   assert.equal(ok.headers.location, '/contact/thanks');
   const [lead] = await app.store.list({ type: 'contact', limit: 1 });
-  assertContract('https://www.sidefx.io/contracts/lead/v1.json', lead, 'careers lead saved through the real form');
+  assertContract(LEAD, lead, 'careers lead saved through the real form');
   assert.equal(lead.topic, 'careers');
   assert.equal(lead.position, role);
 });
@@ -140,4 +150,50 @@ test('unknown paths render the real 404 page', async (t) => {
   assert.equal(res.status, 404);
   assert.match(res.text, /<h1[\s>]/);
   assert.match(res.text, /href="\/"/);
+});
+
+test('sitemap.xml and changelog.xml are the serialization of models that satisfy their contracts', async (t) => {
+  const app = await boot(t);
+  const sitemap = await app.request({ path: endpoints.sitemap });
+  assert.equal(sitemap.status, 200);
+  // lastmod is the boot date; read it back rather than racing midnight.
+  const lastmod = sitemap.text.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1] ?? '';
+  const sitemapData = sitemapModel(app.origin, pages, lastmod);
+  assertContract(SITEMAP, sitemapData, 'sitemap model');
+  assert.equal(sitemap.text, sitemapXmlFrom(sitemapData), 'served sitemap = serialized model');
+  assert.deepEqual(
+    sitemapData.urls.map((u) => u.loc),
+    pages.filter((p) => p.sitemap !== false && !p.noindex).map((p) => app.origin + p.path),
+    'every indexable page, nothing else'
+  );
+
+  const atom = await app.request({ path: endpoints.feed });
+  assert.equal(atom.status, 200);
+  const atomData = atomModel(app.origin, changelogEntries, { siteName: site.name });
+  assertContract(ATOM_FEED, atomData, 'atom feed model');
+  assert.equal(atom.text, atomXmlFrom(atomData), 'served feed = serialized model');
+  assert.equal(atomData.entries.length, changelogEntries.length);
+
+  // Hostile entries still produce a contract-valid model (escaping happens in the serializer).
+  const hostile = atomModel('https://x.test', [{ slug: 'a"b', date: '2026-01-01', title: '<script>&', summary: "it's <b>", items: ['<i>'], tags: ['"t"'] }], { siteName: 'SideFX' });
+  assertContract(ATOM_FEED, hostile, 'atom model of hostile entries');
+});
+
+test('robots.txt is the serialization of a model built from the crawler policy that satisfies its contract', async (t) => {
+  const app = await boot(t);
+  const robots = await app.request({ path: endpoints.robots });
+  assert.equal(robots.status, 200);
+  const model = robotsModel(app.origin, crawlerPolicy, endpoints.sitemap);
+  assertContract(ROBOTS, model, 'robots model');
+  assert.equal(robots.text, robotsTxtFrom(model), 'served robots.txt = serialized model');
+});
+
+test('every asset fingerprint the pages emit satisfies the asset query contract', async (t) => {
+  const app = await boot(t);
+  const home = await app.request({ path: '/' });
+  const fingerprints = [...home.text.matchAll(/(?:href|src)="(\/[^"?]+)\?([^"]+)"/g)];
+  assert.ok(fingerprints.length > 0, 'pages reference fingerprinted assets');
+  for (const [, file, query] of fingerprints) {
+    assertContract(ASSET_QUERY, Object.fromEntries(new URLSearchParams(query.replace(/&amp;/g, '&'))), `query of ${file}`);
+  }
 });
