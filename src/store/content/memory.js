@@ -63,6 +63,10 @@ export function createMemoryContentStore() {
       assertSafeId(id);
       binaries.set(id, { bytes: Buffer.from(bytes), etag: etagOf(bytes) });
     },
+    async removeBinary(id) {
+      assertSafeId(id);
+      binaries.delete(id);
+    },
     async check() {},
   };
 }

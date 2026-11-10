@@ -153,6 +153,12 @@ export function createFileContentStore({ dir }) {
       await serialized(file, () => writeAtomic(file, bytes));
     },
 
+    async removeBinary(id) {
+      assertSafeId(id);
+      const file = binPath(id);
+      await serialized(file, () => fs.rm(file, { force: true }));
+    },
+
     async check() {
       await fs.mkdir(root, { recursive: true });
       await fs.access(root, fs.constants.R_OK | fs.constants.W_OK);

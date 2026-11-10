@@ -432,6 +432,16 @@ export function createBlobContentStore({ endpoint, container, auth, logger, fetc
       await res.arrayBuffer().catch(() => {});
     },
 
+    async removeBinary(id) {
+      assertSafeId(id);
+      const { res } = await request('DELETE', `/${container}/${BINARY_PREFIX}${id}`);
+      if (res.ok || res.status === 404) {
+        await res.arrayBuffer().catch(() => {});
+        return;
+      }
+      throw await blobError(res);
+    },
+
     async check() {
       // One authenticated, contract-checked listing call; a missing container is created (or reported).
       const { res } = await request('GET', `/${container}?restype=container&comp=list&maxresults=1`);

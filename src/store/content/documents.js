@@ -141,5 +141,6 @@ export function readDocument(collection, id, raw, report) {
  * @property {(collection: Collection, id: string) => Promise<void>} remove
  * @property {(id: string) => Promise<{bytes: Buffer, etag: string} | null>} getBinary   media bytes by media id
  * @property {(id: string, bytes: Buffer, contentType: string) => Promise<void>} putBinary
+ * @property {(id: string) => Promise<void>} removeBinary                               absent is not an error
  * @property {() => Promise<void>} check                             throws when storage is unusable
  */

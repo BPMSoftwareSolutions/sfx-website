@@ -562,7 +562,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
       throw err;
     }
     invalidate();
-    logger.info('content document written', { collection, id, by: actor });
+    logger.info('content document written', { collection, docId: id, by: actor });
     return { ok: true, value: doc };
   }
 
@@ -591,8 +591,10 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
     const articles = await referencedBy(collection, id);
     if (articles.length) return { ok: false, errors: [{ field: 'id', rule: 'inUse', params: { articles } }] };
     await store.remove(collection, id);
+    // Media bytes go with their metadata; the bytes are removed second so a failure leaves only an orphan blob, never a dangling document.
+    if (collection === 'media') await store.removeBinary(id);
     invalidate();
-    logger.info('content document deleted', { collection, id, by: actor });
+    logger.info('content document deleted', { collection, docId: id, by: actor });
     return { ok: true, value: null };
   }
 
@@ -616,7 +618,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
     await store.putBinary(id, bytes, image.contentType);
     await store.put('media', id, doc);
     invalidate();
-    logger.info('media uploaded', { id, contentType: image.contentType, bytes: bytes.length, by: actor });
+    logger.info('media uploaded', { docId: id, contentType: image.contentType, bytes: bytes.length, by: actor });
     return { ok: true, value: doc };
   }
 
