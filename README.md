@@ -2,7 +2,8 @@
 
 Marketing site and lead-capture service for **SideFX — the product development system for teams and agents**, built to run on **Azure App Service (Linux, Node 24 LTS)**.
 
-- **Zero runtime dependencies.** Plain Node.js (ESM). No `npm install`, no build step, nothing to patch.
+- **Zero runtime dependencies.** Plain Node.js (ESM). Running the site needs no `npm install` and no build step. Development tooling (Ajv, TypeScript) is dev-only and never ships.
+- **JSON Schema contracts** (`contracts/`) are the single source of truth for forms, stored leads, routes, settings, health responses, page data and content. The editor validates them as you type, the server validates untrusted input with generated validators, and CI validates everything. See [docs/architecture.md](docs/architecture.md) section 7.
 - **Server-rendered pages** with a tiny escaped-by-default `html` template helper (`src/lib/html.js`).
 - **Working forms** (Get started, Contact sales) with server-side validation, honeypot, signed time-trap token, per-IP rate limiting and origin checks. Submissions are stored in **Azure Table Storage** via managed identity (no secrets), or in a local JSON-lines file during development.
 - **Admin view** at `/admin` (HTTP Basic auth, disabled unless `ADMIN_PASSWORD` is set) with CSV export.
@@ -10,14 +11,24 @@ Marketing site and lead-capture service for **SideFX — the product development
 
 ## Run locally
 
-Requires Node.js 20.11 or newer.
+Requires Node.js 20.11 or newer. Node 24 (the production runtime) is recommended.
 
 ```powershell
-node server.js            # http://localhost:3000
-node --test               # run the test suite
+node server.js                                # run the site: http://localhost:3000 (no install needed)
+
+npm ci                                        # once: dev tooling for tests and contracts
+npm test                                      # contracts + behavior invariants
+npm run typecheck                             # JSDoc types (tsc, no emit)
+node scripts/contracts/generate.mjs           # after editing a schema or a content source it derives from
+node scripts/contracts/generate.mjs --check   # what CI runs: fails if generated files are stale
 ```
 
-`npm start`, `npm run dev` (auto-restart on changes) and `npm test` work too if npm is available.
+`npm run dev` restarts on changes.
+
+**Changing content or contracts:**
+- **Content** (`src/content/*`) is validated against its schema in `contracts/`, so a bad edit fails `npm test` and names the field.
+- **Schemas** are versioned (`$id` ends in `/vN.json`). A breaking change gets a new version.
+- **Generated files** live in `contracts/generated/` and `src/generated/`. They're never hand-edited: run the generator.
 
 Locally, form submissions are written to `data/leads.jsonl`. To try the admin view:
 

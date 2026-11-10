@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/form-state/v1.json",
+  "title": "Form state passed to form views",
+  "description": "`ctx.form` on pages that host a lead form: the server builds it on GET (fresh, possibly prefilled) and on a failed POST (submitted values, field errors, a notice). Views render it; they never compute it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["values", "errors", "token", "notice"],
+  "properties": {
+    "values": {
+      "type": "object",
+      "$comment": "Field name -> value, always strings (empty string when unset).",
+      "additionalProperties": { "type": "string" }
+    },
+    "errors": {
+      "type": "object",
+      "$comment": "Field name -> complete, user-facing sentence (also listed in the error summary).",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[A-Za-z0-9_-]+$",
+      "$comment": "Signed time-trap token <issuedAtMs>.<base64url hmac> (src/lib/form-token.js), rendered as the hidden _token field."
+    },
+    "notice": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "text"],
+          "properties": {
+            "kind": { "enum": ["error", "info"] },
+            "text": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    }
+  }
+}

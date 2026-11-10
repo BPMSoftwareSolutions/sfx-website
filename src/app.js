@@ -12,9 +12,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT_DIR } from './config.js';
-import { pages, errorPages, findPage, site } from './content/site.js';
-import { forms, topics } from './content/forms.js';
+import { pages, errorPages, findPage, thanksPath, site } from './content/site.js';
+import { forms, formIds, validationMessage } from './content/forms.js';
+import { findRole } from './content/careers.js';
 import { entries as changelogEntries } from './content/changelog.js';
+import { validators } from './generated/lead-forms.js';
 import { escapeHtml } from './lib/html.js';
 import { HttpError, firstHeader, readBody, redirect, send, sendHtml, sendJson } from './lib/http.js';
 import { createStaticAssets, serveAsset } from './lib/static.js';
@@ -22,7 +24,7 @@ import { createSecurityHeaders, isSameOrigin, requestOrigin } from './lib/securi
 import { clientIp } from './lib/client-ip.js';
 import { createRateLimiter } from './lib/rate-limit.js';
 import { createFormTokens } from './lib/form-token.js';
-import { emptyValues, normalizeValue, validateForm } from './lib/validate.js';
+import { emptyValues, validateSubmission } from './lib/validate.js';
 import { checkCredentials, parseBasicAuth } from './lib/basic-auth.js';
 import { toCsv } from './lib/csv.js';
 import { changelogAtom, robotsTxt, sitemapXml } from './lib/seo.js';
@@ -31,7 +33,7 @@ import { errorFields } from './lib/logger.js';
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('./content/site.js').PageDef} PageDef */
-/** @typedef {'getStarted'|'contact'} FormId */
+/** @typedef {string} FormId   a lead form id: a contracts/lead-form/<id>.schema.json */
 /** @typedef {(key: string) => Promise<{default?: (ctx: import('./views/layout.js').PageContext) => unknown} | undefined>} ViewLoader */
 
 export class ViewNotFoundError extends Error {
@@ -56,9 +58,6 @@ export function defaultViewLoader(viewsDir = path.join(ROOT_DIR, 'src', 'views',
   };
 }
 
-/** Page key -> form id (see src/content/forms.js). */
-const FORM_IDS = /** @type {Record<string, FormId>} */ ({ 'get-started': 'getStarted', contact: 'contact' });
-
 const BODY_LIMIT = 32 * 1024;
 const ADMIN_LIST_LIMIT = 500;
 const ADMIN_CSV_LIMIT = 10_000;
@@ -72,18 +71,11 @@ export const NOTICES = /** @type {const} */ ({
   storeFailed: { kind: 'error', text: 'We couldn’t save your request — please try again in a minute.' },
 });
 
+/** CSV export: system fields around every lead-form field (derived from the contracts, deduplicated). */
 const CSV_COLUMNS = [
   { key: 'createdAt', header: 'Received (UTC)' },
   { key: 'type', header: 'Type' },
-  { key: 'name', header: 'Name' },
-  { key: 'email', header: 'Email' },
-  { key: 'company', header: 'Company' },
-  { key: 'role', header: 'Role' },
-  { key: 'teamSize', header: 'Team size' },
-  { key: 'topic', header: 'Topic' },
-  { key: 'message', header: 'Message' },
-  { key: 'useCase', header: 'First agent task' },
-  { key: 'updates', header: 'Product updates' },
+  ...[...new Map(formIds.flatMap((id) => Object.entries(forms[id]).map(([key, def]) => [key, { key, header: def.column }]))).values()],
   { key: 'source', header: 'Source page' },
   { key: 'id', header: 'Id' },
 ];
@@ -178,7 +170,7 @@ export function createApp(opts) {
 
     const page = findPage(pathname);
     if (page) {
-      const formId = page.form ? FORM_IDS[page.key] : undefined;
+      const formId = page.form && Object.hasOwn(forms, page.form) ? page.form : undefined;
       if (req.method === 'POST' && formId) return handleFormPost(req, res, url, page, formId);
       if (!allow(req, res, formId ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD'])) return;
       return renderPage(req, res, url, page, formId ? { form: freshForm(formId, url) } : {}, 200, formId ? { 'Cache-Control': 'no-store' } : {});
@@ -328,17 +320,22 @@ export function createApp(opts) {
   /* ----------------------------------------------------------------- forms */
 
   /**
-   * Fresh FormState for a GET render. /contact accepts ?topic= and ?role= prefills.
+   * Fresh FormState for a GET render.
+   *
+   * /contact prefills (the only place this happens; views never read the query string for form state):
+   *   ?role=<slug>   kept only if it is an open careers role (the contract's `position` enum is generated
+   *                  from the same careers content), and then the topic is "careers"
+   *   ?topic=<id>    kept only if it is one of the contract's topic options; otherwise "sales"
    * @param {FormId} formId @param {URL} url
    * @returns {import('./content/forms.js').FormState}
    */
   function freshForm(formId, url) {
     const values = emptyValues(forms[formId]);
     if (formId === 'contact') {
-      const role = [...normalizeValue(url.searchParams.get('role') ?? '', false)].slice(0, forms.contact.role.max).join('');
+      const role = url.searchParams.get('role') ?? '';
       const topic = url.searchParams.get('topic') ?? '';
-      values.topic = Object.hasOwn(topics, topic) ? topic : role ? 'careers' : 'sales';
-      values.role = role;
+      values.position = findRole(role) ? role : '';
+      values.topic = values.position ? 'careers' : (forms.contact.topic.options ?? []).includes(topic) ? topic : 'sales';
     }
     return { values, errors: {}, token: tokens.issue(formId), notice: null };
   }
@@ -377,7 +374,9 @@ export function createApp(opts) {
 
     const body = await readBody(req, BODY_LIMIT);
     const params = new URLSearchParams(body.toString('utf8'));
-    const { values, errors } = validateForm(forms[formId], params);
+    const fields = forms[formId];
+    const { values, submission, issues } = validateSubmission(fields, validators[/** @type {keyof typeof validators} */ (formId)], params);
+    const errors = Object.fromEntries(Object.entries(issues).map(([name, issue]) => [name, validationMessage(name, fields[name], issue)]));
 
     const limit = formLimiter.hit(`form:${clientIp(req, config.trustProxyHops)}`);
     if (!limit.allowed) {
@@ -390,7 +389,7 @@ export function createApp(opts) {
     // Honeypot: bots fill every field. Pretend success so they learn nothing.
     if ((params.get('website') ?? '').trim()) {
       logger.info('form honeypot triggered', { form: formId });
-      return redirect(res, 303, `${page.path}/thanks`);
+      return redirect(res, 303, thanksPath(page));
     }
 
     const token = tokens.verify(params.get('_token') ?? '', formId);
@@ -403,10 +402,12 @@ export function createApp(opts) {
       return renderForm(req, res, url, page, formId, { values, errors }, 422);
     }
 
+    // contracts/lead.schema.json: the validated fields, then the system fields LAST so nothing
+    // submitted can overwrite them (lead-form contracts also forbid those names).
     const lead = {
+      ...submission,
       type: formId,
       createdAt: new Date(now()).toISOString(),
-      ...values,
       source: page.path,
       userAgent: String(req.headers['user-agent'] ?? '').slice(0, 256),
     };
@@ -417,7 +418,7 @@ export function createApp(opts) {
       logger.error('lead save failed', { type: formId, store: store.kind, ...errorFields(err) });
       return renderForm(req, res, url, page, formId, { values, notice: NOTICES.storeFailed }, 503);
     }
-    return redirect(res, 303, `${page.path}/thanks`);
+    return redirect(res, 303, thanksPath(page));
   }
 
   /* ----------------------------------------------------------------- admin */
@@ -445,8 +446,8 @@ export function createApp(opts) {
       });
     }
 
-    const typeParam = url.searchParams.get('type');
-    const type = typeParam === 'getStarted' || typeParam === 'contact' ? typeParam : 'all';
+    const typeParam = url.searchParams.get('type') ?? '';
+    const type = formIds.includes(typeParam) ? typeParam : 'all';
 
     if (kind === 'csv') {
       const leads = await store.list({ type: type === 'all' ? undefined : type, limit: ADMIN_CSV_LIMIT });
@@ -472,11 +473,8 @@ export function createApp(opts) {
       logger.error('admin lead listing failed', { store: store.kind, ...errorFields(err) });
       error = 'Leads could not be loaded from storage. Check the storage configuration and try again.';
     }
-    const counts = {
-      all: all.length,
-      getStarted: all.filter((l) => l.type === 'getStarted').length,
-      contact: all.filter((l) => l.type === 'contact').length,
-    };
+    /** Counts within the most recent ADMIN_LIST_LIMIT leads (not all-time totals). */
+    const counts = { all: all.length, ...Object.fromEntries(formIds.map((id) => [id, all.filter((l) => l.type === id).length])) };
     const page = { path: '/admin', key: 'admin', title: 'Leads', description: 'Lead administration', sitemap: false, noindex: true };
     return renderPage(req, res, url, page, { data: { leads, type, counts, limit: ADMIN_LIST_LIMIT, error } }, error ? 503 : 200, {
       'Cache-Control': 'no-store',
@@ -491,12 +489,14 @@ export function createApp(opts) {
       // `build` lets deploys confirm the NEW container is serving, not the old one still draining.
       return sendJson(req, res, 200, { status: 'ok', version: config.version, build: config.build, uptimeSeconds: Math.round((now() - startedAt) / 1000) });
     }
+    // contracts/health-ready.schema.json. `store` lets a deploy refuse an instance that fell back to
+    // the local file store; error details stay in the logs.
     try {
       await withTimeout(store.check(), 5000);
-      sendJson(req, res, 200, { status: 'ok', checks: { storage: 'ok' } });
+      sendJson(req, res, 200, { status: 'ok', store: store.kind, checks: { storage: 'ok' } });
     } catch (err) {
       logger.warn('readiness check failed', { store: store.kind, ...errorFields(err) });
-      sendJson(req, res, 503, { status: 'degraded', checks: { storage: 'error' } });
+      sendJson(req, res, 503, { status: 'degraded', store: store.kind, checks: { storage: 'error' } });
     }
   }
 

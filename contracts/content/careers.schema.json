@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/careers/v1.json",
+  "title": "Open roles",
+  "description": "Roles listed on /careers (`roles` in src/content/careers.js). Slugs feed the generated role-slugs enum, which is the only set of values the contact form's `position` field accepts (via /contact?topic=careers&role=<slug>).",
+  "type": "array",
+  "x-uniqueBy": "slug",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["slug", "title", "team", "location", "type", "summary", "responsibilities", "requirements"],
+    "properties": {
+      "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 80 },
+      "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+      "team": { "type": "string", "minLength": 1, "maxLength": 60 },
+      "location": { "type": "string", "minLength": 1, "maxLength": 60 },
+      "type": { "enum": ["Full-time", "Part-time", "Contract", "Internship"] },
+      "summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+      "responsibilities": { "$ref": "#/$defs/bullets" },
+      "requirements": { "$ref": "#/$defs/bullets" }
+    }
+  },
+  "$defs": {
+    "bullets": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "type": "string", "minLength": 1, "maxLength": 200 } }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/lead-form/contact/v1.json",
+  "title": "Contact submission",
+  "description": "What a valid /contact submission contains. The server validates every POST against the validator compiled from this schema; the form view renders limits and options from it.",
+  "$comment": "Validated AFTER normalization (see getStarted.schema.json). `position` is the careers role slug carried in a hidden field when someone applies from /careers (?role=<slug>); it must be a currently listed role, so the slug list is generated from the careers content. Invalid hidden values are dropped by the pipeline because users cannot correct them.",
+  "type": "object",
+  "$ref": "#/$defs/fields",
+  "unevaluatedProperties": false,
+  "$defs": {
+    "fields": {
+      "type": "object",
+      "required": ["name", "email", "company", "topic", "message"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"
+        },
+        "company": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "topic": { "type": "string", "enum": ["sales", "partnerships", "careers", "press", "support", "other"] },
+        "teamSize": { "type": "string", "enum": ["1–10", "11–50", "51–200", "201–1,000", "1,000+"] },
+        "position": { "type": "string", "maxLength": 80, "$ref": "https://www.sidefx.io/contracts/generated/role-slugs.json" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 5000 }
+      }
+    }
+  }
+}

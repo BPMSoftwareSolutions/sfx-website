@@ -6,12 +6,12 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { createFileStore } from '../src/store/file.js';
-import { createMemoryStore } from '../src/store/memory.js';
-import { createTableStore } from '../src/store/table.js';
-import { createStore } from '../src/store/index.js';
-import { newLeadId } from '../src/store/keys.js';
-import { loadConfig } from '../src/config.js';
+import { createFileStore } from '../../src/store/file.js';
+import { createMemoryStore } from '../../src/store/memory.js';
+import { createTableStore } from '../../src/store/table.js';
+import { createStore } from '../../src/store/index.js';
+import { newLeadId } from '../../src/store/keys.js';
+import { loadConfig } from '../../src/config.js';
 import {
   azureCliTokenSource,
   bearerAuth,
@@ -19,7 +19,7 @@ import {
   managedIdentityTokenSource,
   parseConnectionString,
   sharedKeyAuth,
-} from '../src/store/azure-auth.js';
+} from '../../src/store/azure-auth.js';
 
 const DEV_KEY = 'Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==';
 
@@ -266,7 +266,7 @@ test('table store (bearer): managed identity token is requested once, cached and
     AZURE_CLIENT_ID: '00000000-0000-0000-0000-000000000001',
   });
   const store = createStore(config);
-  assert.equal(store.kind, 'table');
+  assert.equal(store.kind, 'azure-table');
   assert.match(store.describe, /managed identity/);
   await store.init();
   await store.save(lead('contact'));
@@ -376,7 +376,7 @@ test('connection strings: Azurite shortcut, explicit endpoint, suffix and SAS re
 test('createStore picks file, shared-key table or bearer table from config', () => {
   assert.equal(createStore(loadConfig({ DATA_DIR: os.tmpdir() })).kind, 'file');
   const sk = createStore(loadConfig({ AZURE_STORAGE_CONNECTION_STRING: 'UseDevelopmentStorage=true' }));
-  assert.equal(sk.kind, 'table');
+  assert.equal(sk.kind, 'azure-table');
   assert.match(sk.describe, /shared key/);
   const cli = createStore(loadConfig({ AZURE_STORAGE_TABLE_ENDPOINT: 'https://acct.table.core.windows.net/' }));
   assert.match(cli.describe, /azure cli/);

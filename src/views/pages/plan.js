@@ -2,7 +2,7 @@
 import { html } from '../../lib/html.js';
 import { layout } from '../layout.js';
 import { pageHero, section, sectionHead, featureGrid, split, ctaBand, mockWindow } from '../components.js';
-import { stageNav } from './product.js';
+import { stageNav } from '../features/stage-nav.js';
 
 function roadmapMock() {
   const bars = [

@@ -12,7 +12,15 @@ import { createApp } from './src/app.js';
 
 loadDotEnv(path.join(ROOT_DIR, '.env'));
 
-const config = loadConfig();
+/** @type {import('./src/config.js').Config} */
+let config;
+try {
+  config = loadConfig();
+} catch (err) {
+  // Invalid configuration (contracts/env.schema.json): refuse to start, with one readable log line.
+  createLogger({ level: 'info' }).error('refusing to start: invalid configuration', errorFields(err));
+  process.exit(1);
+}
 const logger = createLogger({ level: config.logLevel });
 
 process.on('unhandledRejection', (reason) => {

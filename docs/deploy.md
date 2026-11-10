@@ -1,6 +1,20 @@
 # Deploying SideFX to Azure
 
-The site is a zero-dependency Node.js app: `server.js`, `package.json`, `src/` and `public/`. There is no build step and no `npm install`.
+The site is a zero-runtime-dependency Node.js app: `server.js`, `package.json`, `src/` and `public/`. The production image has no `node_modules`.
+
+Development does need dev dependencies (Ajv, the JSON Schema validator behind the contracts): run `npm ci` once. The release gate and CI require it. If your local npm is broken (the nvm Node 20.19 install is), use Node 24, which matches production: `nvm install 24; nvm use 24; npm ci`.
+
+## Configuration contract
+
+Every environment variable the app reads is defined in [`contracts/env.schema.json`](../contracts/env.schema.json):
+
+- **At startup:** the app validates its environment against it and refuses to start on any violation.
+- **In production** (`NODE_ENV=production`), three settings are required, so leads can never fall back to the container's ephemeral disk:
+  - `FORM_SECRET`, 32 or more characters
+  - `SITE_URL`
+  - `AZURE_STORAGE_TABLE_ENDPOINT`
+- **In CI:** the same schema validates the settings in `.env.example`, the `Dockerfile`, `scripts/deploy-container.ps1` and `infra/resources.bicep`. A misspelled, stale or invalid setting fails CI. The container port must also agree: `Dockerfile` `PORT` and `EXPOSE` must equal `WEBSITES_PORT`, per `contracts/env-ports.schema.json`.
+- **Adding or renaming a setting:** edit the schema first, then the files that set it.
 
 ## Production: www.sidefx.io (existing App Service)
 
@@ -32,9 +46,19 @@ az acr repository show-tags -n bpmaiengineacr --repository sidefx/website -o tsv
 ./scripts/deploy-container.ps1 -SkipInfra -SkipBuild -ImageTag <tag>   # add -NoBuildCheck for tags older than 20261110-13
 ```
 
-Each image has its tag baked in as `BUILD_ID`, and `/healthz` reports it as `build`. The script only reports success once `/healthz` returns the build it just deployed. A plain 200 doesn't count, because the old container keeps answering while the new one starts. The Node base image is pinned by digest in the `Dockerfile`, so the same commit always builds the same image.
+**Release gate.** Before anything in Azure changes, the script runs `node scripts/contracts/generate.mjs --check` and the full test suite (`node --test`). It runs `npm ci` first if dev dependencies are missing. If any step fails, nothing is deployed. `-SkipTests` bypasses the gate; use it only in an emergency.
 
-**Before changing the script,** run its offline tests. They mock `az` and cover first deploy, re-deploy, `-SkipInfra`, `-WhatIf`, rollback, a bad tag and a container that never starts:
+**Build identity.** Each image has its tag baked in as `BUILD_ID`, and `/healthz` reports it as `build`. The script only reports success once `/healthz` returns the build it just deployed. A plain 200 doesn't count, because the old container keeps answering while the new one starts. The Node base image is pinned by digest in the `Dockerfile`, so the same commit always builds the same image.
+
+**Durable storage.** After the new build is serving, `/healthz/ready` must report `"store": "azure-table"`; any other store fails the deploy. A `degraded` status on Azure Table only produces a warning, because new role assignments can take minutes to propagate. Images built before readiness reported its store need `-NoBuildCheck` to roll back to.
+
+**Before changing the script,** run its offline tests. They mock `az`, `node` and `npm` and cover:
+- first deploy, re-deploy, `-SkipInfra` and `-WhatIf`
+- rollback, a bad tag, and a container that never starts
+- the release gate: failing tests, stale contracts, `-SkipTests`
+- the readiness store check
+
+The mocked health bodies come from `test/fixtures/*.json`, which CI validates against the health contracts. CI runs these tests on Windows PowerShell 5.1:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/deploy-container.tests.ps1
@@ -47,13 +71,13 @@ On the first run the script:
 4. Sets app settings: `FORM_SECRET` is generated once and kept, `SITE_URL=https://www.sidefx.io`, `WEBSITES_PORT=8080`.
 5. Removes the old registry username/password settings and switches pulls to managed identity.
 6. Sets the health check to `/healthz` and points the production slot at the new image.
-7. Restarts the app and smoke-tests it.
+7. Restarts the app, waits for the new build, and checks that leads go to Azure Table storage.
 
 Optional parameters:
 - `-AppInsightsName <component>` wires in Application Insights.
 - `-CanonicalHost www.sidefx.io` 301-redirects the `azurewebsites.net` hostname. Health probes are exempt.
 
-CI/CD for this app: see Path C below. It uses the same container flow (`az acr build`, then `az webapp config set`).
+CI/CD for this app: see Path C below. It uses the same container flow (`az acr build --build-arg BUILD_ID=<sha>`, then `az webapp config set`), with the same smoke test: the new `build` must be serving and readiness must report `azure-table`.
 
 ---
 
@@ -125,7 +149,13 @@ azd up
 
 ## Path C: GitHub Actions (CI/CD)
 
-`.github/workflows/ci-cd.yml` runs `npm test` on every push and pull request. On pushes to `main`, it builds the container image in ACR, points the web app at it, and smoke-tests `/healthz`. Run `scripts/deploy-container.ps1` once first, for the identity, storage and app settings. Then set up OIDC.
+`.github/workflows/ci-cd.yml` runs on every push and pull request:
+- **On Ubuntu:** `npm ci`, `node scripts/contracts/generate.mjs --check` and `npm test` (contracts plus behavior tests).
+- **On Windows PowerShell 5.1:** the offline deploy-script tests.
+
+On pushes to `main`, once both pass, it builds the container image in ACR with `--build-arg BUILD_ID=<sha>` and points the web app at it. It then waits until `/healthz` reports that build, and requires `/healthz/ready` to report `"store": "azure-table"`.
+
+Run `scripts/deploy-container.ps1` once first, for the identity, storage and app settings. Then set up OIDC.
 
 The workflow's identity needs **AcrPush** on the registry and **Website Contributor** on the web app. For www.sidefx.io, use `$rg = 'sidefx_group'` and also run:
 

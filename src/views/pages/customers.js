@@ -75,7 +75,6 @@ ${section({
 })}
 
 ${section({
-  className: 'c-usecases-section',
   label: 'How teams use SideFX',
   body: html`
   ${sectionHead({
@@ -96,7 +95,6 @@ ${section({
 })}
 
 ${section({
-  className: 'c-partner',
   label: 'Design partners',
   body: html`
   ${sectionHead({

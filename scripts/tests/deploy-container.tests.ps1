@@ -1,8 +1,11 @@
 <#
 .SYNOPSIS
-  Offline tests for scripts/deploy-container.ps1. No Azure access: `az`, Invoke-WebRequest and
-  Start-Sleep are replaced by in-memory mocks, so every state the script can meet is exercised
-  deterministically, including the ones a single real deploy never visits.
+  Offline tests for scripts/deploy-container.ps1. No Azure access: `az`, `node`, `npm`,
+  Invoke-WebRequest and Start-Sleep are replaced by in-memory mocks, so every state the script can meet
+  is exercised deterministically, including the ones a single real deploy never visits.
+
+  The mocked /healthz and /healthz/ready bodies are loaded from test/fixtures/*.json, which the generic
+  contract suite validates against contracts/health*.schema.json: the mocks can't drift from the app.
 
   Run with Windows PowerShell 5.1 (the shell the script targets):
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/deploy-container.tests.ps1
@@ -10,6 +13,9 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $script = Join-Path (Split-Path -Parent $PSScriptRoot) 'deploy-container.ps1'
+$fixtures = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'test\fixtures'
+$global:HEALTHZ_FIXTURE = Get-Content -Raw (Join-Path $fixtures 'healthz.json')
+$global:READY_FIXTURE = Get-Content -Raw (Join-Path $fixtures 'healthz-ready.json')
 
 $SUB = '878efc24-f06f-4255-83c0-2d38e71dc51c'
 $SITE_ID = "/subscriptions/$SUB/resourceGroups/sidefx_group/providers/Microsoft.Web/sites/sidefx"
@@ -44,7 +50,35 @@ function New-State {
     calls           = $calls
     settingsWritten = $null
     patchBody       = $null
+    genExit         = 0              # node scripts/contracts/generate.mjs --check
+    testExit        = 0              # node --test
+    npmExit         = 0              # npm ci
+    readyStore      = 'azure-table'  # /healthz/ready "store"
+    readyStatus     = 'ok'           # /healthz/ready "status"
+    readyReportsStore = $true        # images built before the store field existed don't report it
   }
+}
+
+function global:node {
+  $a = @($args | ForEach-Object { [string]$_ })
+  $S = $global:MockState
+  [void]$S.calls.Add('node ' + ($a -join ' '))
+  if ($a -contains '--check') {
+    $global:LASTEXITCODE = $S.genExit
+    if ($S.genExit) { return 'Generated contract files are stale' } else { return 'Generated contract files are up to date.' }
+  }
+  if ($a -contains '--test') {
+    $global:LASTEXITCODE = $S.testExit
+    return @('# tests 3', ('# pass ' + (3 - $S.testExit)), ('# fail ' + $S.testExit))
+  }
+  throw "unmocked node call: $($a -join ' ')"
+}
+
+function global:npm {
+  $a = @($args | ForEach-Object { [string]$_ })
+  [void]$global:MockState.calls.Add('npm ' + ($a -join ' '))
+  $global:LASTEXITCODE = $global:MockState.npmExit
+  return ''
 }
 
 function global:az {
@@ -113,11 +147,20 @@ function global:az {
 function global:Invoke-WebRequest {
   param([string] $Uri, [switch] $UseBasicParsing, [int] $TimeoutSec, [int] $MaximumRedirection)
   $S = $global:MockState
-  if ($Uri -like '*/healthz/ready') { return [pscustomobject]@{ StatusCode = 200; Content = '{"status":"ok"}' } }
+  if ($Uri -like '*/healthz/ready') {
+    $ready = $global:READY_FIXTURE | ConvertFrom-Json
+    $ready.status = $S.readyStatus
+    $ready.store = $S.readyStore
+    if ($S.readyStatus -ne 'ok') { $ready.checks.storage = 'error' }
+    if (-not $S.readyReportsStore) { $ready.PSObject.Properties.Remove('store') }
+    $code = if ($S.readyStatus -eq 'ok') { 200 } else { 503 }
+    return [pscustomobject]@{ StatusCode = $code; Content = (ConvertTo-Json -InputObject $ready -Depth 5) }
+  }
   if ($S.deployedTag -and $S.oldPolls -le 0 -and $S.newComesUp) { $S.liveBuild = $S.deployedTag }
   if ($S.deployedTag) { $S.oldPolls-- }
-  $body = if ($S.liveBuild) { @{ status = 'ok'; version = '1.0.0'; build = $S.liveBuild } } else { @{ status = 'ok'; version = '1.0.0' } }
-  return [pscustomobject]@{ StatusCode = 200; Content = ($body | ConvertTo-Json) }
+  $health = $global:HEALTHZ_FIXTURE | ConvertFrom-Json
+  if ($S.liveBuild) { $health.build = $S.liveBuild } else { $health.PSObject.Properties.Remove('build') }
+  return [pscustomobject]@{ StatusCode = 200; Content = (ConvertTo-Json -InputObject $health -Depth 5) }
 }
 
 function global:Start-Sleep { param([int] $Seconds) [System.Threading.Thread]::Sleep(20) }
@@ -129,6 +172,7 @@ function Check([bool] $condition, [string] $message) {
   if ($condition) { $script:passes++ } else { $script:failures++; Write-Host "      FAIL: $message" -ForegroundColor Red }
 }
 function Calls([string] $pattern) { ,@($global:MockState.calls | Where-Object { $_ -like $pattern }) }
+function AzCalls { ,@($global:MockState.calls | Where-Object { $_ -notlike 'node *' -and $_ -notlike 'npm *' }) }
 $MUTATIONS = @('storage account create*', 'webapp identity assign*', 'role assignment create*', 'acr build*', 'webapp config appsettings set*', 'webapp config appsettings delete*', 'rest --method put*', 'rest --method patch*', 'webapp restart*')
 
 function Run([string] $name, [hashtable] $params, [scriptblock] $state, [scriptblock] $assert) {
@@ -152,6 +196,9 @@ Run 'first deploy: creates storage, identity, roles; generates FORM_SECRET; remo
   Check ($MockState.settingNames -notcontains 'DOCKER_REGISTRY_SERVER_PASSWORD') 'registry password removed'
   Check ($MockState.patchBody.properties.acrUseManagedIdentityCreds -eq $true) 'pulls via managed identity'
   Check ($MockState.liveBuild -eq $MockState.deployedTag) 'smoke test waited for the new build'
+  Check ((Calls 'node scripts/contracts/generate.mjs --check').Count -eq 1) 'release gate checked generated contracts'
+  Check ((Calls 'node --test').Count -eq 1) 'release gate ran the test suite'
+  Check ((Calls 'npm *').Count -eq 0) 'no npm ci when dev dependencies are installed'
 }
 
 Run 're-deploy (the state that crashed): nothing stale, everything exists' @{} { New-State -Deployed } {
@@ -192,7 +239,7 @@ Run '-SkipBuild with a tag missing from ACR: refuses before changing anything' @
   foreach ($m in $MUTATIONS) { Check ((Calls $m).Count -eq 0) "no '$m'" }
 }
 
-Run '-SkipBuild with an existing tag (rollback): deploys it without building' @{ SkipInfra = $true; SkipBuild = $true; ImageTag = '20261110-123217'; NoBuildCheck = $true } { $s = New-State -Deployed; $s.liveBuild = $null; $s } {
+Run '-SkipBuild with an existing tag (rollback to an older image): deploys it without building' @{ SkipInfra = $true; SkipBuild = $true; ImageTag = '20261110-123217'; NoBuildCheck = $true } { $s = New-State -Deployed; $s.liveBuild = $null; $s.readyReportsStore = $false; $s } {
   param($err)
   Check ($null -eq $err) "no error (got: $err) $(if ($err) { $err.ScriptStackTrace })"
   Check ((Calls 'acr build*').Count -eq 0) 'no build'
@@ -202,6 +249,41 @@ Run '-SkipBuild with an existing tag (rollback): deploys it without building' @{
 Run 'new container never comes up: fails instead of reporting success' @{ SkipInfra = $true; HealthTimeoutSeconds = 1 } { $s = New-State -Deployed; $s.newComesUp = $false; $s } {
   param($err)
   Check ($null -ne $err -and "$err" -match 'did not come up') "fails loudly (got: $err)"
+}
+
+Run 'release gate: failing tests stop everything before Azure is touched' @{} { $s = New-State -Deployed; $s.testExit = 1; $s } {
+  param($err)
+  Check ($null -ne $err -and "$err" -match 'Tests failed') "throws a clear error (got: $err)"
+  Check ((AzCalls).Count -eq 0) 'no az calls at all'
+}
+
+Run 'release gate: stale generated contracts stop everything before tests or Azure' @{} { $s = New-State -Deployed; $s.genExit = 1; $s } {
+  param($err)
+  Check ($null -ne $err -and "$err" -match 'stale') "throws a clear error (got: $err)"
+  Check ((Calls 'node --test').Count -eq 0) 'tests not run'
+  Check ((AzCalls).Count -eq 0) 'no az calls at all'
+}
+
+Run '-SkipTests: no gate, deploy proceeds' @{ SkipInfra = $true; SkipTests = $true } { New-State -Deployed } {
+  param($err)
+  Check ($null -eq $err) "no error (got: $err) $(if ($err) { $err.ScriptStackTrace })"
+  Check ((Calls 'node *').Count -eq 0) 'node not invoked'
+  Check ($MockState.liveBuild -eq $MockState.deployedTag) 'new build verified'
+}
+
+Run 'readiness reports the file store: deploy fails (leads would be lost)' @{ SkipInfra = $true } { $s = New-State -Deployed; $s.readyStore = 'file'; $s } {
+  param($err)
+  Check ($null -ne $err -and "$err" -match 'not Azure Table') "fails loudly (got: $err)"
+}
+
+Run 'readiness degraded on Azure Table (RBAC still propagating): succeeds with a warning' @{ SkipInfra = $true; HealthTimeoutSeconds = 1 } { $s = New-State -Deployed; $s.readyStatus = 'degraded'; $s } {
+  param($err)
+  Check ($null -eq $err) "no error (got: $err) $(if ($err) { $err.ScriptStackTrace })"
+}
+
+Run 'new image that does not report its store: fails without -NoBuildCheck' @{ SkipInfra = $true; HealthTimeoutSeconds = 1 } { $s = New-State -Deployed; $s.readyReportsStore = $false; $s } {
+  param($err)
+  Check ($null -ne $err -and "$err" -match 'did not report a store') "fails loudly (got: $err)"
 }
 
 Write-Host ''

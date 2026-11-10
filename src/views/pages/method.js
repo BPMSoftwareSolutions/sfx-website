@@ -70,7 +70,6 @@ ${pageHero({
 })}
 
 ${section({
-  className: 'c-pipeline-section',
   label: 'From intent to reviewable output',
   body: html`
   ${sectionHead({
@@ -91,7 +90,6 @@ ${section({
 })}
 
 ${section({
-  className: 'c-principles-section',
   label: 'Principles',
   body: html`
   ${sectionHead({ kicker: 'Principles', title: 'Seven principles we build by' })}
@@ -110,7 +108,6 @@ ${section({
 })}
 
 ${section({
-  className: 'c-receipt-section',
   label: 'A receipt',
   body: html`<div class="split">
     <div class="split-copy" data-reveal>

@@ -13,9 +13,8 @@
 .p-time{font-family:var(--mono);font-size:11.5px;color:var(--muted-2)}
 .p-note{margin:14px auto 0;max-width:1000px;font-size:12.5px;color:var(--muted-2);text-align:center}
 .p-inline-links{margin-top:36px;color:var(--muted);font-size:14.5px}
-.p-inline-links a,.card p a,.split-copy a{color:var(--accent-2);text-decoration:none}
-.p-inline-links a:hover,.card p a:hover,.split-copy a:hover{color:var(--text);text-decoration:underline}
-.card p a{position:relative;z-index:3}
+.p-inline-links a{color:var(--accent-2);text-decoration:none}
+.p-inline-links a:hover{color:var(--text);text-decoration:underline}
 
 /* chips & status */
 .p-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:2px 9px;white-space:nowrap;background:var(--panel)}

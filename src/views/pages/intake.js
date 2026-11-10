@@ -2,7 +2,7 @@
 import { html } from '../../lib/html.js';
 import { layout } from '../layout.js';
 import { pageHero, section, sectionHead, featureGrid, steps, split, ctaBand, mockWindow, agentLine } from '../components.js';
-import { stageNav } from './product.js';
+import { stageNav } from '../features/stage-nav.js';
 
 function triageMock() {
   const rows = [

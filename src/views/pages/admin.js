@@ -4,8 +4,8 @@
  *
  * ctx.data = {
  *   leads: Lead[],                       newest first, already filtered by `type`
- *   type: 'all'|'getStarted'|'contact',
- *   counts: {all: number, getStarted: number, contact: number},
+ *   type: 'all' | <lead form id>,
+ *   counts: {all: number, [formId]: number},   within the most recent `limit` leads
  *   limit: number,                       max rows fetched
  *   error?: string                       storage problem message
  * }
@@ -13,15 +13,13 @@
 import { html, raw } from '../../lib/html.js';
 import { layout } from '../layout.js';
 import { brandMark } from '../components.js';
-import { topics } from '../../content/forms.js';
+import { topics, formLabels, formIds } from '../../content/forms.js';
+import { findRole } from '../../content/careers.js';
 
-const FILTERS = [
-  { value: 'all', label: 'All' },
-  { value: 'getStarted', label: 'Early access' },
-  { value: 'contact', label: 'Contact' },
-];
+/** One filter per lead form, derived from the contracts (src/content/forms.js formIds). */
+const FILTERS = [{ value: 'all', label: 'All' }, ...formIds.map((id) => ({ value: id, label: formLabels[id] }))];
 
-const TYPE_LABELS = /** @type {Record<string, string>} */ ({ getStarted: 'Early access', contact: 'Contact' });
+const TYPE_LABELS = formLabels;
 
 /** @param {string | undefined} iso */
 function formatDate(iso) {
@@ -35,6 +33,7 @@ function details(lead) {
   const parts = [];
   if (lead.topic) parts.push(`Topic: ${topics[/** @type {keyof typeof topics} */ (lead.topic)] ?? lead.topic}`);
   if (lead.role) parts.push(`Role: ${lead.role}`);
+  if (lead.position) parts.push(`Applying for: ${findRole(lead.position)?.title ?? lead.position}`);
   if (lead.teamSize) parts.push(`Team: ${lead.teamSize}`);
   if (lead.updates === 'yes') parts.push('Opted in to updates');
   return parts;
@@ -83,5 +82,5 @@ export default function render(ctx) {
   ${limit && leads.length >= limit ? html`<p class="admin-note">Showing the ${limit} most recent. Download the CSV for the full export.</p>` : ''}
 </div>`;
 
-  return layout(ctx, { body, bare: true, noindex: true, title: 'Leads', bodyClass: 'admin-page' });
+  return layout(ctx, { body, bare: true, noindex: true, title: 'Leads' });
 }

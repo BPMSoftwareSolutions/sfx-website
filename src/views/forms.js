@@ -93,7 +93,7 @@ export function textField(name, def, form, opts = {}) {
   return html`<div class="${cx('field', error && 'has-error', opts.className)}">
   ${labelFor(name, def, opts)}
   ${hintEl(name, opts.hint)}
-  <input id="${fieldId(name)}" name="${name}" type="${type}" value="${value}" maxlength="${def.max}"${def.required ? raw(' required') : ''}${opts.autocomplete ? html` autocomplete="${opts.autocomplete}"` : ''}${type === 'email' ? raw(' inputmode="email" spellcheck="false"') : ''}${opts.placeholder ? html` placeholder="${opts.placeholder}"` : ''}${describedBy(name, error, opts.hint)}>
+  <input id="${fieldId(name)}" name="${name}" type="${type}" value="${value}"${def.max ? html` maxlength="${def.max}"` : ''}${def.required ? raw(' required') : ''}${opts.autocomplete ? html` autocomplete="${opts.autocomplete}"` : ''}${type === 'email' ? raw(' inputmode="email" spellcheck="false"') : ''}${opts.placeholder ? html` placeholder="${opts.placeholder}"` : ''}${describedBy(name, error, opts.hint)}>
   ${errorEl(name, error)}
 </div>`;
 }
@@ -142,7 +142,7 @@ export function textareaField(name, def, form, opts = {}) {
   return html`<div class="${cx('field', error && 'has-error', opts.className)}">
   ${labelFor(name, def, opts)}
   ${hintEl(name, opts.hint)}
-  <textarea id="${fieldId(name)}" name="${name}" rows="${opts.rows ?? 5}" maxlength="${def.max}"${def.required ? raw(' required') : ''}${opts.placeholder ? html` placeholder="${opts.placeholder}"` : ''}${describedBy(name, error, opts.hint)}>${value}</textarea>
+  <textarea id="${fieldId(name)}" name="${name}" rows="${opts.rows ?? 5}"${def.max ? html` maxlength="${def.max}"` : ''}${def.required ? raw(' required') : ''}${opts.placeholder ? html` placeholder="${opts.placeholder}"` : ''}${describedBy(name, error, opts.hint)}>${value}</textarea>
   ${errorEl(name, error)}
 </div>`;
 }

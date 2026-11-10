@@ -23,13 +23,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
 
-      # Zero runtime dependencies: no install step needed.
-      - name: Run tests
+      # Dev dependencies only (Ajv, the contract validator). The app itself has no runtime dependencies.
+      - name: Install dev dependencies
+        run: npm ci
+
+      # Generated files (enum schemas, runtime validators) must match contracts/ exactly.
+      - name: Contracts are up to date
+        run: node scripts/contracts/generate.mjs --check
+
+      - name: Type check (JSDoc, dev-time only)
+        run: npm run typecheck
+
+      - name: Run tests (contracts + behavior)
         run: npm test
 
+  deploy-script-tests:
+    # Offline tests for scripts/deploy-container.ps1 in the shell it targets (Windows PowerShell 5.1).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy script tests
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/deploy-container.tests.ps1
+
   deploy:
-    needs: test
+    needs: [test, deploy-script-tests]
     # Skipped until the repo variables/secrets for Azure are configured (see docs/deploy.md, Path C).
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ACR_NAME != ''
     runs-on: ubuntu-latest
@@ -59,10 +79,13 @@ jobs:
         id: build
         run: |
           tag="${GITHUB_SHA::12}"
+          # BUILD_ID is baked into the image and reported by /healthz, so the smoke test can tell the
+          # new container from the old one that keeps answering during the swap.
           az acr build --registry "${{ vars.ACR_NAME }}" \
             --image "$IMAGE_REPOSITORY:$tag" --image "$IMAGE_REPOSITORY:latest" \
-            --platform linux/amd64 .
+            --platform linux/amd64 --build-arg "BUILD_ID=$tag" .
           login_server=$(az acr show -n "${{ vars.ACR_NAME }}" --query loginServer -o tsv)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "image=$login_server/$IMAGE_REPOSITORY:$tag" >> "$GITHUB_OUTPUT"
 
       - name: Deploy image to App Service
@@ -71,21 +94,28 @@ jobs:
             --linux-fx-version "DOCKER|${{ steps.build.outputs.image }}" -o none
           az webapp restart -g "${{ vars.AZURE_RESOURCE_GROUP }}" -n "${{ vars.AZURE_WEBAPP_NAME }}"
 
-      - name: Smoke test /healthz
+      - name: Smoke test (new build serving, durable lead storage)
         id: smoke
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          TAG: ${{ steps.build.outputs.tag }}
         run: |
           base="${SITE_URL%/}"
           echo "url=$base" >> "$GITHUB_OUTPUT"
-          for attempt in $(seq 1 18); do
-            status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$base/healthz" || true)
-            if [ "$status" = "200" ]; then
-              echo "Healthy: $base/healthz"
-              exit 0
-            fi
-            echo "Attempt $attempt: /healthz returned $status, retrying in 10s..."
+          # A 200 alone proves nothing: wait until /healthz reports the build just deployed.
+          build=""
+          for attempt in $(seq 1 30); do
+            build=$(curl -fsS --max-time 10 "$base/healthz" | jq -r '.build // empty' 2>/dev/null || true)
+            if [ "$build" = "$TAG" ]; then echo "Build $TAG is serving"; break; fi
+            echo "Attempt $attempt: serving build '${build:-none}', waiting for $TAG..."
             sleep 10
           done
-          echo "::error::Health check failed for $base/healthz"
-          exit 1
+          if [ "$build" != "$TAG" ]; then echo "::error::Build $TAG did not come up at $base/healthz"; exit 1; fi
+          # Leads must go to Azure Table storage, never the container's ephemeral disk.
+          # The readiness body reports the store kind even when it answers 503.
+          ready=$(curl -sS --max-time 10 "$base/healthz/ready" || true)
+          store=$(printf '%s' "$ready" | jq -r '.store // empty' 2>/dev/null || true)
+          status=$(printf '%s' "$ready" | jq -r '.status // empty' 2>/dev/null || true)
+          if [ "$store" != "azure-table" ]; then echo "::error::Lead storage is '${store:-unknown}', expected azure-table"; exit 1; fi
+          if [ "$status" != "ok" ]; then echo "::warning::Azure Table storage not reachable yet (status: ${status:-unknown}); role assignments can take minutes to propagate"; fi
+          echo "Readiness: store=$store status=$status"

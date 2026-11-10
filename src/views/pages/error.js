@@ -25,6 +25,5 @@ export default function render(ctx) {
     description: 'An unexpected error occurred.',
     noindex: true,
     body: html`${body}`,
-    bodyClass: 'page-error',
   });
 }

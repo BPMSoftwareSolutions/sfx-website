@@ -2,7 +2,7 @@
 /**
  * Azure Table storage lead store over the REST API (no SDK).
  *
- *   PartitionKey = lead type ('getStarted' | 'contact')
+ *   PartitionKey = lead type (a lead form id; see LEAD_TYPES)
  *   RowKey       = lead id (inverted timestamp, so each partition reads newest-first)
  *   other props  = strings
  */
@@ -153,7 +153,7 @@ export function createTableStore({ endpoint, tableName, auth, logger, fetchImpl 
   }
 
   return {
-    kind: 'table',
+    kind: 'azure-table',
     endpoint: base,
 
     async init() {

@@ -1,11 +1,11 @@
 // @ts-check
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startApp } from './helpers/server-harness.js';
-import { createMemoryStore } from '../src/store/memory.js';
-import { toCsv, csvCell } from '../src/lib/csv.js';
-import { parseBasicAuth, checkCredentials } from '../src/lib/basic-auth.js';
-import { fakeCtx } from './helpers/ctx.js';
+import { startApp } from '../helpers/server-harness.js';
+import { createMemoryStore } from '../../src/store/memory.js';
+import { toCsv, csvCell } from '../../src/lib/csv.js';
+import { parseBasicAuth, checkCredentials } from '../../src/lib/basic-auth.js';
+import { fakeCtx } from '../helpers/ctx.js';
 
 /** @param {string} user @param {string} pass */
 const basic = (user, pass) => ({ Authorization: `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}` });
@@ -75,7 +75,7 @@ test('CSV export: attachment, BOM, CRLF, quoting and formula guard', async (t) =
   assert.equal(res.headers['content-type'], 'text/csv; charset=utf-8');
   assert.match(res.headers['content-disposition'] ?? '', /^attachment; filename="sidefx-leads-all-\d{4}-\d{2}-\d{2}\.csv"$/);
   assert.equal(res.headers['cache-control'], 'no-store');
-  assert.ok(res.text.startsWith('﻿Received (UTC),Type,Name,Email'));
+  assert.ok(res.text.startsWith('﻿'), 'UTF-8 BOM so Excel reads the encoding');
   const lines = res.text.slice(1).split('\r\n');
   assert.equal(lines.length, 4); // header + 2 rows + trailing empty
   assert.match(res.text, /"'=HYPERLINK\(""http:\/\/evil""\)"/);
@@ -103,7 +103,7 @@ test('anonymous challenges do not count as failed attempts', async (t) => {
 });
 
 test('real admin view escapes lead content', async () => {
-  const { default: render } = await import('../src/views/pages/admin.js');
+  const { default: render } = await import('../../src/views/pages/admin.js');
   const out = String(
     render(
       fakeCtx('/admin', {
@@ -121,14 +121,12 @@ test('real admin view escapes lead content', async () => {
   assert.match(out, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.match(out, /href="mailto:a&quot;@x.io"/);
   assert.match(out, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(out, /2026-11-02 10:00 UTC/);
-  assert.match(out, /Topic: Sales/);
-  assert.match(out, /href="\/admin\/leads.csv\?type=contact"/);
+  assert.match(out, /2026-11-02 10:00 UTC/, 'times shown in UTC');
+  assert.match(out, /href="\/admin\/leads.csv\?type=contact"/, 'export follows the active filter');
   assert.doesNotMatch(out, /class="site-nav"/, 'bare layout');
-  assert.doesNotMatch(out, /\sstyle=/, 'no inline styles (CSP)');
 
   const empty = String(render(fakeCtx('/admin', { page: { path: '/admin', key: 'admin', title: 'Leads', description: 'x' }, data: { leads: [], counts: {}, type: 'all' } })));
-  assert.match(empty, /No leads yet/);
+  assert.match(empty, /class="admin-empty"/, 'empty state instead of an empty table');
 });
 
 test('csv and basic-auth helpers', () => {

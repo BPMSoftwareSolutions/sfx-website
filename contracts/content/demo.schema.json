@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/demo/v1.json",
+  "title": "Home page product preview",
+  "description": "Tabs and rows of the interactive product preview on the home page (`demoTabs` in src/content/demo.js). Illustrative data only. `state`, `tone` and `avatar` values are CSS modifier classes (public/css/site.css), so they are closed enums.",
+  "type": "array",
+  "minItems": 1,
+  "x-uniqueBy": "id",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "label", "path", "heading", "count", "items"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+      "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+      "path": { "type": "string", "minLength": 1, "maxLength": 60, "$comment": "Shown in the window title bar when the tab is active." },
+      "heading": { "type": "string", "minLength": 1, "maxLength": 40 },
+      "count": { "type": "string", "minLength": 1, "maxLength": 24 },
+      "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/item" } }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "issueId": { "type": "string", "pattern": "^SFX-[0-9]+$" },
+    "progress": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "item": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "enum": ["issue", "agent", "review", "initiative", "project", "agentStatus"] } },
+      "allOf": [
+        { "if": { "type": "object", "properties": { "type": { "const": "issue" } } }, "then": { "$ref": "#/$defs/issue" } },
+        { "if": { "type": "object", "properties": { "type": { "const": "agent" } } }, "then": { "$ref": "#/$defs/agent" } },
+        { "if": { "type": "object", "properties": { "type": { "const": "review" } } }, "then": { "$ref": "#/$defs/review" } },
+        { "if": { "type": "object", "properties": { "type": { "const": "initiative" } } }, "then": { "$ref": "#/$defs/initiative" } },
+        { "if": { "type": "object", "properties": { "type": { "const": "project" } } }, "then": { "$ref": "#/$defs/project" } },
+        { "if": { "type": "object", "properties": { "type": { "const": "agentStatus" } } }, "then": { "$ref": "#/$defs/agentStatus" } }
+      ],
+      "unevaluatedProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "required": ["state", "id", "title", "tag"],
+      "properties": {
+        "state": { "enum": ["done", "prog", "todo", "review"] },
+        "id": { "$ref": "#/$defs/issueId" },
+        "title": { "$ref": "#/$defs/text" },
+        "tag": { "type": "string", "minLength": 1, "maxLength": 20 }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "required": ["name", "text"],
+      "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 40 }, "text": { "$ref": "#/$defs/text" } }
+    },
+    "review": {
+      "type": "object",
+      "required": ["id", "title", "gates", "status", "tone"],
+      "properties": {
+        "id": { "$ref": "#/$defs/issueId" },
+        "title": { "$ref": "#/$defs/text" },
+        "gates": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "tone": { "enum": ["ok", "warn", "active"] }
+      }
+    },
+    "initiative": {
+      "type": "object",
+      "required": ["name", "progress", "meta", "status", "tone"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "progress": { "$ref": "#/$defs/progress" },
+        "meta": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "tone": { "enum": ["ok", "warn", "risk", "active"] }
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["name", "team", "progress", "status", "tone"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "team": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "progress": { "$ref": "#/$defs/progress" },
+        "status": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "tone": { "enum": ["ok", "warn", "risk", "active"] }
+      }
+    },
+    "agentStatus": {
+      "type": "object",
+      "required": ["name", "scope", "activity", "status", "tone"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "scope": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "activity": { "$ref": "#/$defs/text" },
+        "status": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "tone": { "enum": ["ok", "warn", "active", "idle"] },
+        "avatar": { "enum": ["gold", "green", "muted"] }
+      }
+    }
+  }
+}

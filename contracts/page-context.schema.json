@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/page-context/v1.json",
+  "title": "Page context passed to views",
+  "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["path", "asset", "origin", "query", "page"],
+  "properties": {
+    "path": { "type": "string", "pattern": "^/", "$comment": "Request path; for 404/500 pages it can be any path." },
+    "asset": { "$comment": "Function(publicPath) -> fingerprinted URL. Not JSON, so only its presence is part of the contract." },
+    "origin": { "type": "string", "pattern": "^https?://[^/\\s]+$", "$comment": "Absolute origin without a trailing slash." },
+    "query": { "type": "object", "additionalProperties": { "type": "string" }, "$comment": "Query parameters, first value wins." },
+    "page": {
+      "anyOf": [
+        { "$ref": "#/$defs/registeredPage" },
+        { "$ref": "#/$defs/adminPage" },
+        { "$ref": "#/$defs/errorPage" }
+      ]
+    },
+    "form": { "$ref": "https://www.sidefx.io/contracts/form-state/v1.json" },
+    "data": { "$comment": "View-specific data; its shape is fixed per view below." },
+    "status": { "enum": [404, 500] }
+  },
+  "allOf": [
+    {
+      "$comment": "A form page always gets form state; no other page does.",
+      "if": { "type": "object", "required": ["page"], "properties": { "page": { "type": "object", "required": ["form"] } } },
+      "then": { "required": ["form"] },
+      "else": { "not": { "required": ["form"] } }
+    },
+    {
+      "$comment": "Only the admin view receives `data`, and always in this shape.",
+      "if": { "type": "object", "required": ["page"], "properties": { "page": { "type": "object", "required": ["key"], "properties": { "key": { "const": "admin" } } } } },
+      "then": { "required": ["data"], "properties": { "data": { "$ref": "#/$defs/adminData" } } },
+      "else": { "not": { "required": ["data"] } }
+    },
+    {
+      "$comment": "Error views always get the HTTP status they render; no other view does.",
+      "if": { "type": "object", "required": ["page"], "properties": { "page": { "type": "object", "required": ["key"], "properties": { "key": { "enum": ["not-found", "error"] } } } } },
+      "then": { "required": ["status"] },
+      "else": { "not": { "required": ["status"] } }
+    }
+  ],
+  "$defs": {
+    "registeredPage": {
+      "$comment": "An entry of the route table, including derived <path>/thanks pages.",
+      "allOf": [
+        { "$ref": "https://www.sidefx.io/contracts/route/v1.json#/$defs/page" },
+        { "type": "object", "properties": { "path": { "$ref": "https://www.sidefx.io/contracts/generated/route-paths.json" } } }
+      ]
+    },
+    "adminPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "key", "title", "description", "sitemap", "noindex"],
+      "properties": {
+        "path": { "const": "/admin" },
+        "key": { "const": "admin" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "sitemap": { "const": false },
+        "noindex": { "const": true }
+      }
+    },
+    "errorPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "key", "title", "description", "sitemap", "noindex"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/" },
+        "key": { "enum": ["not-found", "error"] },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "sitemap": { "const": false },
+        "noindex": { "const": true }
+      }
+    },
+    "adminData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leads", "type", "counts", "limit"],
+      "properties": {
+        "leads": { "type": "array", "items": { "$ref": "https://www.sidefx.io/contracts/lead/v1.json" }, "$comment": "Newest first, already filtered by `type`." },
+        "type": { "anyOf": [{ "const": "all" }, { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" }] },
+        "counts": {
+          "type": "object",
+          "required": ["all"],
+          "propertyNames": { "anyOf": [{ "const": "all" }, { "$ref": "https://www.sidefx.io/contracts/generated/form-ids.json" }] },
+          "additionalProperties": { "type": "integer", "minimum": 0 },
+          "$comment": "Counts within the most recent `limit` leads, not all-time totals."
+        },
+        "limit": { "type": "integer", "minimum": 1 },
+        "error": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

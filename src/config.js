@@ -1,12 +1,17 @@
 // @ts-check
 /**
  * Runtime configuration, read once from environment variables.
- * Names here are a contract with the Azure infrastructure (App Service app settings) — don't rename.
+ *
+ * The variables and their rules are a contract: contracts/env.schema.json. It is compiled into
+ * src/generated/validators/env.js, and loadConfig() refuses to start on any violation (fail fast).
+ * Delivery files (Dockerfile, deploy script, Bicep, .env.example) are validated against the same
+ * schema in CI, so a setting can't be renamed or mistyped in one place only.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validate as validateEnvContract } from './generated/validators/env.js';
 
 export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -40,17 +45,16 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf
  * @returns {Config}
  */
 export function loadConfig(env = process.env) {
+  assertEnvContract(env);
+
   const nodeEnv = str(env.NODE_ENV) ?? 'development';
   const isProduction = nodeEnv === 'production';
   const onAppService = Boolean(str(env.WEBSITE_SITE_NAME));
   const providedSecret = str(env.FORM_SECRET);
-
   const tableName = str(env.LEADS_TABLE_NAME) ?? 'leads';
-  if (!/^[A-Za-z][A-Za-z0-9]{2,62}$/.test(tableName)) {
-    throw new Error(`LEADS_TABLE_NAME "${tableName}" is not a valid Azure table name (3-63 alphanumerics, starting with a letter).`);
-  }
 
-  // On App Service, /home is persistent and survives redeploys (wwwroot does not).
+  // The file store is a development fallback: production requires Azure Table storage (env contract).
+  // Code-based App Service keeps /home across restarts; the container image sets DATA_DIR=/app/data.
   const defaultDataDir = onAppService ? '/home/data' : 'data';
 
   return {
@@ -83,6 +87,40 @@ export function loadConfig(env = process.env) {
     version: String(pkg.version ?? '0.0.0'),
     build: str(env.BUILD_ID) ?? 'dev',
   };
+}
+
+/** Values the error message may show; anything secret-looking is reported by name only. */
+const SECRET = /SECRET|PASSWORD|CONNECTION_STRING|HEADER/;
+
+/**
+ * Validate the app's environment against contracts/env.schema.json. Blank values count as unset,
+ * matching how loadConfig reads them. Throws one error listing every violation.
+ * @param {Record<string, string | undefined>} env
+ */
+export function assertEnvContract(env) {
+  /** @type {Record<string, string>} */
+  const present = {};
+  for (const [name, value] of Object.entries(env)) {
+    if (typeof value !== 'string' || value.trim() === '') continue;
+    present[name] = name === 'ADMIN_PASSWORD' ? value : value.trim();
+  }
+  if (validateEnvContract(present)) return;
+
+  // Generated (Ajv standalone) validators report failures on a runtime `.errors` property.
+  /** @type {{errors?: {keyword: string, instancePath: string, schemaPath: string, params: Record<string, any>, message?: string}[] | null}} */
+  const outcome = /** @type {any} */ (validateEnvContract);
+  const problems = (outcome.errors ?? [])
+    .filter((e) => e.keyword !== 'if')
+    .map((e) => {
+      if (e.keyword === 'required') {
+        const when = e.schemaPath.includes('/then/') ? ' when NODE_ENV=production' : '';
+        return `${e.params.missingProperty} is required${when}`;
+      }
+      const name = e.instancePath.replace(/^\//, '');
+      const shown = SECRET.test(name) ? '' : ` (got "${present[name]}")`;
+      return `${name} ${e.message}${shown}`;
+    });
+  throw new Error(`Invalid configuration (contracts/env.schema.json):\n  - ${[...new Set(problems)].join('\n  - ')}`);
 }
 
 /** @param {string | undefined} v */

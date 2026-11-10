@@ -36,13 +36,11 @@ ${pageHero({
 })}
 
 ${section({
-  className: 'c-mission',
   label: 'Mission',
   body: html`<p class="c-mission-text" data-reveal>Our mission is to give every product team — <span class="c-hl">people and agents alike</span> — one shared system for turning intent into outcomes they can stand behind.</p>`,
 })}
 
 ${section({
-  className: 'c-why',
   label: 'Why now',
   body: html`
   ${sectionHead({
@@ -63,7 +61,6 @@ ${section({
 })}
 
 ${section({
-  className: 'c-values',
   label: 'What we believe',
   body: html`
   ${sectionHead({ kicker: 'What we believe', title: 'Principles that shape the product — and the company' })}
@@ -71,7 +68,6 @@ ${section({
 })}
 
 ${section({
-  className: 'c-how',
   label: 'How we work',
   body: html`<div class="split">
     <div class="split-copy" data-reveal>
@@ -95,7 +91,6 @@ ${section({
 })}
 
 ${section({
-  className: 'c-join',
   label: 'Join us',
   body: html`<div class="c-banner" data-reveal>
     <div>

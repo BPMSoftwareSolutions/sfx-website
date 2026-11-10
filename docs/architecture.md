@@ -345,6 +345,18 @@ test/
 
 ## 9. Roadmap
 
+**Status (2026-11-10):** Phase 0 and Phase 1 are implemented. All defects D1–D5 are fixed.
+
+- **What's enforced by schemas today:**
+  - Contracts: lead forms (plus a meta-contract over the form schemas themselves), stored leads, routes, settings and their drift across `.env.example`, Dockerfile, deploy script and Bicep, health and readiness, page data and form state (observed across a full crawl).
+  - Content: changelog, careers, integrations, demo, navigation, stages, outbound links.
+- **What's generated:**
+  - Lists: form ids, role slugs, route paths, icon names, setting names.
+  - Rules: the lead type → form-fields mapping.
+  - Code: dependency-free runtime validators.
+- **What remains hand-written:** behavior checks in `test/invariants/` (import direction, the security policy on every rendered state, stylesheet coverage, page structure, assets, the security pipeline, the store, admin, health).
+- **Not yet done:** the Phase 2 structural moves (content to JSON files, the `app.js` split, design tokens as data) and the Phase 3 governance (CODEOWNERS, a gate that blocks breaking schema changes).
+
 **Phase 0: fix the defects** (small; do now)
 1. CI: pass `--build-arg BUILD_ID=<tag>` and poll `/healthz` until `build` matches (D1).
 2. Prefill: one implementation, slug semantics, and contact's `role` renamed to `position`; reconcile the two tests (D2).

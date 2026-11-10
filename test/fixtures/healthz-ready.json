@@ -1,0 +1,7 @@
+{
+  "status": "ok",
+  "store": "azure-table",
+  "checks": {
+    "storage": "ok"
+  }
+}

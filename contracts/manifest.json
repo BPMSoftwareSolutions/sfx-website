@@ -1,0 +1,191 @@
+{
+  "$schema": "./manifest.schema.json",
+  "sources": [
+    {
+      "schema": "https://www.sidefx.io/contracts/content/changelog/v1.json",
+      "module": "src/content/changelog.js",
+      "export": "entries"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/lead-form-definition/v1.json",
+      "file": "contracts/lead-form/getStarted.schema.json",
+      "description": "Lead-form documents follow the shared shape and use no reserved field names"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/lead-form-definition/v1.json",
+      "file": "contracts/lead-form/contact.schema.json",
+      "description": "Lead-form documents follow the shared shape and use no reserved field names"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/route/v1.json",
+      "module": "src/content/site.js",
+      "export": "pages",
+      "description": "The page registry the server routes from"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+      "module": "scripts/contracts/sources/env.mjs",
+      "export": "dotenvExample",
+      "description": ".env.example documents every app variable with valid example values"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+      "module": "scripts/contracts/sources/env.mjs",
+      "export": "dockerfileEnv",
+      "description": "Dockerfile ENV names and values"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+      "module": "scripts/contracts/sources/env.mjs",
+      "export": "deployScriptSettings",
+      "description": "App settings written by scripts/deploy-container.ps1"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+      "module": "scripts/contracts/sources/env.mjs",
+      "export": "bicepSettings",
+      "description": "App settings provisioned by infra/resources.bicep"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/env-ports/v1.json",
+      "module": "scripts/contracts/sources/env.mjs",
+      "export": "containerPorts",
+      "description": "Dockerfile PORT, EXPOSE and WEBSITES_PORT agree"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/health/v1.json",
+      "file": "test/fixtures/healthz.json",
+      "description": "/healthz body used by the deploy-script tests"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/health-ready/v1.json",
+      "file": "test/fixtures/healthz-ready.json",
+      "description": "/healthz/ready body used by the deploy-script tests"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/careers/v1.json",
+      "module": "src/content/careers.js",
+      "export": "roles",
+      "description": "Open roles on /careers (slugs feed the role-slugs enum)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/integrations/v1.json",
+      "module": "src/content/integrations.js",
+      "export": "categories",
+      "description": "Integration categories and tiles on /integrations"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/demo/v1.json",
+      "module": "src/content/demo.js",
+      "export": "demoTabs",
+      "description": "Home page product preview tabs and rows"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/navigation/v1.json#/$defs/mainNav",
+      "module": "src/content/site.js",
+      "export": "mainNav",
+      "description": "Header navigation"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/navigation/v1.json#/$defs/footerNav",
+      "module": "src/content/site.js",
+      "export": "footerNav",
+      "description": "Footer link columns"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/navigation/v1.json#/$defs/legalNav",
+      "module": "src/content/site.js",
+      "export": "legalNav",
+      "description": "Footer legal links"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/outbound-links/v1.json",
+      "module": "src/content/site.js",
+      "export": "outboundLinks",
+      "description": "The only external URLs the site may link to"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/stages/v1.json",
+      "module": "src/content/stages.js",
+      "export": "stageTour",
+      "description": "Product stage tour (hub cards, home strip, stage-page navigation)"
+    }
+  ],
+  "enums": [
+    {
+      "name": "form-ids",
+      "from": { "dir": "contracts/lead-form", "suffix": ".schema.json" },
+      "pick": "basename",
+      "description": "Lead form ids = lead types = Azure Table partitions, derived from the files in contracts/lead-form"
+    },
+    {
+      "name": "role-slugs",
+      "from": { "module": "src/content/careers.js", "export": "roles" },
+      "pick": "slug",
+      "description": "Open careers roles; the only accepted values for the contact form's position field"
+    },
+    {
+      "name": "route-paths",
+      "from": { "module": "src/content/site.js", "export": "pages" },
+      "pick": "path",
+      "description": "Every registered page path (for links and CTAs in content)"
+    },
+    {
+      "name": "icon-names",
+      "from": { "module": "src/views/components.js", "export": "iconNames" },
+      "pick": "self",
+      "description": "Icons in the registry (src/views/components.js); every content icon field must use one of these"
+    },
+    {
+      "name": "env-names",
+      "from": { "module": "scripts/contracts/sources/env.mjs", "export": "envNames" },
+      "pick": "self",
+      "description": "App variables operators may set (contracts/env.schema.json $defs.appVars)"
+    }
+  ],
+  "validators": [
+    {
+      "schema": "https://www.sidefx.io/contracts/env/v1.json",
+      "out": "src/generated/validators/env.js",
+      "description": "Startup validation of the process environment (src/config.js)"
+    }
+  ],
+  "observed": [
+    {
+      "schema": "https://www.sidefx.io/contracts/lead/v1.json",
+      "description": "Every lead saved by the form pipeline (test/invariants/forms.test.js, test/invariants/integration.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/health/v1.json",
+      "description": "GET /healthz responses (test/invariants/server.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/health-ready/v1.json",
+      "description": "GET /healthz/ready responses, healthy and degraded (test/invariants/server.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/page-context/v1.json",
+      "description": "Every ctx the server passes to a view while the site is crawled: all routes, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/form-state/v1.json",
+      "description": "Every ctx.form passed to the form views (test/contracts/observed.test.js)"
+    }
+  ],
+  "dispatches": [
+    {
+      "name": "lead-fields-by-type",
+      "from": { "dir": "contracts/lead-form", "suffix": ".schema.json" },
+      "discriminator": "type",
+      "pointer": "#/$defs/fields",
+      "description": "A stored lead's `type` selects exactly that lead form's fields; one branch per file in contracts/lead-form"
+    }
+  ],
+  "bundles": [
+    {
+      "from": { "dir": "contracts/lead-form", "suffix": ".schema.json" },
+      "out": "src/generated/lead-forms.js",
+      "description": "Lead-form schemas and compiled validators for the form pipeline; its keys are the set of lead forms"
+    }
+  ]
+}

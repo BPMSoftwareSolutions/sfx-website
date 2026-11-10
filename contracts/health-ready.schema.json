@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/health-ready/v1.json",
+  "title": "GET /healthz/ready (readiness)",
+  "description": "Readiness: can this instance store leads? `store` names the LeadStore in use so a deploy can refuse a production instance that silently fell back to the local file store. HTTP 200 when status is 'ok', 503 when 'degraded'. No error details are exposed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "store", "checks"],
+  "properties": {
+    "status": { "enum": ["ok", "degraded"] },
+    "store": { "enum": ["azure-table", "file", "memory"] },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storage"],
+      "properties": { "storage": { "enum": ["ok", "error"] } }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "status is 'ok' exactly when every check is 'ok'.",
+      "if": { "type": "object", "required": ["status"], "properties": { "status": { "const": "ok" } } },
+      "then": { "type": "object", "properties": { "checks": { "type": "object", "properties": { "storage": { "const": "ok" } } } } },
+      "else": { "type": "object", "properties": { "checks": { "type": "object", "properties": { "storage": { "const": "error" } } } } }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/lead-form-definition/v1.json",
+  "title": "Lead-form schema document",
+  "description": "Meta-contract for the files in contracts/lead-form/. It keeps every lead form shaped the same way, so the pipeline, storage, admin and CSV can be derived from it, and it forbids field names that would collide with system fields of the stored lead or with the anti-abuse fields.",
+  "type": "object",
+  "required": ["$schema", "$id", "title", "type", "$ref", "unevaluatedProperties", "$defs"],
+  "properties": {
+    "$schema": { "const": "https://json-schema.org/draft/2020-12/schema" },
+    "type": { "const": "object" },
+    "$id": { "type": "string", "pattern": "^https://www\\.sidefx\\.io/contracts/lead-form/[a-z0-9-]+/v[1-9][0-9]*\\.json$" },
+    "title": { "type": "string", "minLength": 1 },
+    "$ref": { "const": "#/$defs/fields", "$comment": "Fields live in $defs/fields so lead.schema.json can reuse them next to the system fields." },
+    "unevaluatedProperties": { "const": false, "$comment": "A submission is closed: nothing beyond the declared fields." },
+    "$defs": {
+      "type": "object",
+      "required": ["fields"],
+      "properties": {
+        "fields": {
+          "type": "object",
+          "required": ["type", "properties"],
+          "properties": {
+            "type": { "const": "object" },
+            "required": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
+            "properties": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[a-z][A-Za-z0-9]*$",
+                "not": {
+                  "enum": ["id", "type", "createdAt", "source", "userAgent", "website", "_token"],
+                  "$comment": "Reserved: system fields of the stored lead (lead.schema.json) and the honeypot/token fields of the anti-abuse pipeline."
+                }
+              },
+              "additionalProperties": {
+                "type": "object",
+                "required": ["type"],
+                "properties": { "type": { "const": "string" } },
+                "anyOf": [{ "required": ["maxLength"] }, { "required": ["enum"] }, { "required": ["const"] }],
+                "$comment": "Every field is a bounded string: it declares a maximum length, a fixed option list or a constant."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

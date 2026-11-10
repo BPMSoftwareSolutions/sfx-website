@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/outbound-links/v1.json",
+  "title": "Outbound link allowlist",
+  "description": "The only external URLs the site may link to (`outboundLinks` in src/content/site.js). Navigation links only; the CSP still forbids loading any resource from another origin.",
+  "type": "array",
+  "uniqueItems": true,
+  "items": { "type": "string", "maxLength": 500, "pattern": "^https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^\\s\"'<>]*)?$" }
+}

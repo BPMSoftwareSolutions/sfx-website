@@ -22,7 +22,9 @@ COPY package.json server.js ./
 COPY src ./src
 COPY public ./public
 
-# Local file store fallback (used only when Azure Table Storage is not configured).
+# File-store directory for running this image outside production (NODE_ENV overridden). Production
+# requires Azure Table storage (contracts/env.schema.json), so leads never land on this ephemeral disk.
+# PORT and EXPOSE must equal the WEBSITES_PORT app setting (contracts/env-ports.schema.json).
 RUN mkdir -p /app/data && chown node:node /app/data
 
 USER node

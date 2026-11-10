@@ -1,11 +1,30 @@
 // @ts-check
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startApp, formBody, FORM_HEADERS } from './helpers/server-harness.js';
-import { NOTICES } from '../src/app.js';
-import { createFormTokens } from '../src/lib/form-token.js';
-import { validateForm } from '../src/lib/validate.js';
-import { forms } from '../src/content/forms.js';
+import { startApp, formBody, FORM_HEADERS } from '../helpers/server-harness.js';
+import { NOTICES } from '../../src/app.js';
+import { createFormTokens } from '../../src/lib/form-token.js';
+import { validateSubmission } from '../../src/lib/validate.js';
+import { forms, validationMessage } from '../../src/content/forms.js';
+import { validators } from '../../src/generated/lead-forms.js';
+import { roles } from '../../src/content/careers.js';
+import { assertContract } from '../helpers/contracts.js';
+
+const LEAD = 'https://www.sidefx.io/contracts/lead/v1.json';
+
+/**
+ * The engine + copy, as the server wires them. Tests assert on `issues` (JSON Schema keywords, which
+ * are behavior) rather than on message wording (which is copy in src/content/forms.js).
+ * @param {'getStarted'|'contact'} formId @param {Record<string, string>} input
+ */
+function validateForm(formId, input) {
+  const fields = forms[formId];
+  const { values, submission, issues } = validateSubmission(fields, validators[formId], input);
+  const errors = Object.fromEntries(Object.entries(issues).map(([n, issue]) => [n, validationMessage(n, fields[n], issue)]));
+  /** @type {Record<string, string>} field -> failing keyword */
+  const keywords = Object.fromEntries(Object.entries(issues).map(([n, issue]) => [n, issue.keyword]));
+  return { values, submission, errors, keywords };
+}
 
 const validGetStarted = {
   name: '  Ada   Lovelace ',
@@ -48,18 +67,33 @@ test('get-started: valid submission is stored and redirects (PRG)', async (t) =>
   const leads = await app.store.list();
   assert.equal(leads.length, 1);
   const lead = leads[0];
+  // Shape (no IP, no _token/website, ISO time, id format, only contract fields): the lead contract.
+  assertContract(LEAD, lead, 'saved get-started lead');
+  // Behavior: normalization and provenance.
   assert.equal(lead.type, 'getStarted');
   assert.equal(lead.name, 'Ada Lovelace');
   assert.equal(lead.email, 'ada@example.com');
   assert.equal(lead.useCase, 'Triage\nincoming bugs');
-  assert.equal(lead.updates, 'yes');
   assert.equal(lead.source, '/get-started');
   assert.equal(lead.userAgent, 'TestAgent/1.0');
-  assert.match(lead.createdAt, /^\d{4}-\d{2}-\d{2}T/);
-  assert.match(lead.id, /^\d{13}-[0-9a-f]{8}$/);
-  assert.equal(/** @type {any} */ (lead).ip, undefined, 'raw IP is never stored');
-  assert.equal(/** @type {any} */ (lead)._token, undefined);
-  assert.equal(/** @type {any} */ (lead).website, undefined);
+});
+
+test('submitted fields can never overwrite the system fields of a lead', async (t) => {
+  const app = await startApp(t);
+  const token = await tokenFor(app);
+  const res = await app.request({
+    method: 'POST',
+    path: '/get-started',
+    headers: FORM_HEADERS,
+    body: formBody({ ...validGetStarted, type: 'contact', createdAt: '1999-01-01T00:00:00Z', source: '/evil', userAgent: 'forged', id: 'x', _token: token }),
+  });
+  assert.equal(res.status, 303);
+  const [lead] = await app.store.list();
+  assertContract(LEAD, lead, 'saved lead');
+  assert.equal(lead.type, 'getStarted');
+  assert.equal(lead.source, '/get-started');
+  assert.notEqual(lead.createdAt, '1999-01-01T00:00:00Z');
+  assert.notEqual(lead.userAgent, 'forged');
 });
 
 test('contact: valid submission is stored and redirects', async (t) => {
@@ -74,6 +108,7 @@ test('contact: valid submission is stored and redirects', async (t) => {
   assert.equal(res.status, 303);
   assert.equal(res.headers.location, '/contact/thanks');
   const [lead] = await app.store.list({ type: 'contact' });
+  assertContract(LEAD, lead, 'saved contact lead');
   assert.equal(lead.topic, 'sales');
   assert.equal(lead.message, 'We would like a demo.');
 });
@@ -91,11 +126,10 @@ test('validation errors re-render 422 with values preserved and a fresh token', 
   assert.equal(res.headers['cache-control'], 'no-store');
   const { ctx } = app.views.last();
   assert.equal(ctx.page?.key, 'get-started');
-  const form = /** @type {import('../src/content/forms.js').FormState} */ (ctx.form);
-  assert.equal(form.errors.name, 'Enter your full name.');
-  assert.match(form.errors.email, /valid email/);
-  assert.match(form.errors.company, /120 characters or fewer/);
-  assert.match(form.errors.role, /listed options/);
+  const form = /** @type {import('../../src/content/forms.js').FormState} */ (ctx.form);
+  // Every invalid field gets a message (the wording is copy, not behavior).
+  assert.deepEqual(Object.keys(form.errors).sort(), ['company', 'email', 'name', 'role']);
+  for (const message of Object.values(form.errors)) assert.ok(message.trim().length > 0);
   assert.equal(form.values.email, 'not-an-email');
   assert.equal(form.values.role, '');
   assert.equal(form.values.teamSize, '', 'every field present');
@@ -204,24 +238,43 @@ test('storage failures re-render 503 with values preserved', async (t) => {
   assert.equal(form?.values.message, 'We would like a demo.');
 });
 
-test('contact form prefills topic and role from the query string', async (t) => {
+test('contact prefill: ?role= must be an open careers role slug; ?topic= must be a listed topic', async (t) => {
   const app = await startApp(t);
-  await app.request({ path: '/contact?topic=partnerships' });
-  assert.equal(app.views.last().ctx.form?.values.topic, 'partnerships');
+  const values = async (/** @type {string} */ qs) => {
+    await app.request({ path: `/contact${qs}` });
+    return app.views.last().ctx.form?.values ?? {};
+  };
 
-  await app.request({ path: '/contact?role=Founding%20Product%20Engineer' });
-  let values = app.views.last().ctx.form?.values;
-  assert.equal(values?.topic, 'careers');
-  assert.equal(values?.role, 'Founding Product Engineer');
+  assert.equal((await values('?topic=partnerships')).topic, 'partnerships');
 
-  await app.request({ path: `/contact?topic=evil&role=${encodeURIComponent('x'.repeat(200) + '\n<script>')}` });
-  values = app.views.last().ctx.form?.values;
-  assert.equal(values?.topic, 'careers');
-  assert.equal(values?.role.length, 80);
+  const slug = roles[0].slug;
+  const careers = await values(`?topic=careers&role=${slug}`);
+  assert.equal(careers.topic, 'careers');
+  assert.equal(careers.position, slug);
 
-  await app.request({ path: '/contact' });
-  assert.equal(app.views.last().ctx.form?.values.topic, 'sales');
-  assert.equal(app.views.last().ctx.form?.values.role, '');
+  // A known role implies careers even without ?topic=.
+  assert.equal((await values(`?role=${slug}`)).topic, 'careers');
+
+  // Unknown role or topic: ignored (defect D2: arbitrary strings used to be accepted and stored).
+  for (const qs of ['?topic=evil&role=not-a-role', `?role=${encodeURIComponent(roles[0].title)}`, `?role=${encodeURIComponent('x'.repeat(200) + '\n<script>')}`]) {
+    const v = await values(qs);
+    assert.equal(v.topic, 'sales', qs);
+    assert.equal(v.position, '', qs);
+  }
+
+  const plain = await values('');
+  assert.equal(plain.topic, 'sales');
+  assert.equal(plain.position, '');
+});
+
+test('a forged hidden position is dropped, not stored and not reported', async (t) => {
+  const app = await startApp(t);
+  const token = await tokenFor(app, '/contact');
+  const res = await app.request({ method: 'POST', path: '/contact', headers: FORM_HEADERS, body: formBody({ ...validContact, position: 'not-a-role', _token: token }) });
+  assert.equal(res.status, 303);
+  const [lead] = await app.store.list({ type: 'contact' });
+  assertContract(LEAD, lead, 'saved contact lead');
+  assert.equal(lead.position, undefined);
 });
 
 test('form tokens: issue/verify unit behaviour', () => {
@@ -239,31 +292,44 @@ test('form tokens: issue/verify unit behaviour', () => {
   assert.deepEqual(tokens.verify('', 'contact'), { ok: false, reason: 'missing' });
 });
 
-test('validateForm normalizes input and enforces the forms.js contract', () => {
-  const { values, errors } = validateForm(forms.contact, {
+test('validation engine: normalizes, drops empties, reports one message per field', () => {
+  const { values, submission, errors } = validateForm('contact', {
     name: 'A\u0000B\tC',
     email: ' X@Y.IO ',
     company: 'Co',
     topic: 'press',
     message: '  line1\r\nline2\u0007  ',
-    role: 'r'.repeat(100),
     extra: 'ignored',
   });
   assert.deepEqual(errors, {});
   assert.equal(values.name, 'A B C');
   assert.equal(values.email, 'x@y.io');
   assert.equal(values.message, 'line1\nline2');
-  assert.equal(values.role.length, 80);
-  assert.equal(/** @type {any} */ (values).extra, undefined);
+  assert.equal(values.teamSize, '', 'values carry every field for re-rendering');
+  assert.deepEqual(Object.keys(submission).sort(), ['company', 'email', 'message', 'name', 'topic'], 'submission carries only non-empty contract fields');
 
-  const missing = validateForm(forms.contact, {});
-  assert.deepEqual(Object.keys(missing.errors).sort(), ['company', 'email', 'message', 'name', 'topic']);
-  assert.equal(missing.errors.message, 'Tell us how we can help.');
+  // An empty submission fails exactly the contract's required fields, each with "required".
+  const missing = validateForm('contact', {});
+  const required = Object.entries(forms.contact).filter(([, d]) => d.required).map(([n]) => n).sort();
+  assert.deepEqual(Object.keys(missing.keywords).sort(), required);
+  for (const name of required) assert.equal(missing.keywords[name], 'required', name);
 
-  const checkbox = validateForm(forms.getStarted, { name: 'a', email: 'a@b.co', updates: 'on' });
+  const checkbox = validateForm('getStarted', { name: 'a', email: 'a@b.co', updates: 'on' });
   assert.equal(checkbox.values.updates, 'yes');
-  assert.equal(validateForm(forms.getStarted, { name: 'a', email: 'a@b.co' }).values.updates, '');
+  assert.equal(validateForm('getStarted', { name: 'a', email: 'a@b.co' }).values.updates, '');
   for (const bad of ['a@b', 'a b@c.de', '@c.de', 'a@.de', 'a@b.c']) {
-    assert.ok(validateForm(forms.getStarted, { name: 'a', email: bad }).errors.email, bad);
+    assert.equal(validateForm('getStarted', { name: 'a', email: bad }).keywords.email, 'pattern', bad);
   }
+  // Lengths count code points: emoji at the limit fit, one more doesn't.
+  const max = forms.getStarted.name.max ?? 0;
+  assert.equal(validateForm('getStarted', { name: '😀'.repeat(max), email: 'a@b.co' }).keywords.name, undefined);
+  assert.equal(validateForm('getStarted', { name: '😀'.repeat(max + 1), email: 'a@b.co' }).keywords.name, 'maxLength');
+});
+
+test('validation messages fill {label} and {limit} from the field and the failing rule', () => {
+  const def = { label: 'Nickname', type: /** @type {const} */ ('text'), required: false, max: 1234, column: 'Nickname' };
+  const message = validationMessage('nickname', def, { keyword: 'maxLength', params: { limit: 1234 } });
+  assert.ok(message.includes('Nickname'), message);
+  assert.ok(message.includes('1,234'), message);
+  assert.doesNotMatch(message, /\{label\}|\{limit\}/);
 });

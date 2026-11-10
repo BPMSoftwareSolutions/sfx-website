@@ -47,11 +47,16 @@ const ICONS = /** @type {Record<string, string>} */ ({
  * @param {{className?: string, label?: string}} [opts]
  */
 export function icon(name, opts = {}) {
-  const body = ICONS[name] ?? ICONS.spark;
+  // Unknown names throw instead of silently drawing another icon. Content icon fields are checked
+  // against the generated icon-names enum (contracts/generated/icon-names.json) in the editor and CI,
+  // and every page is rendered by the test suite, so a typo fails CI instead of shipping.
+  const body = ICONS[name];
+  if (body === undefined) throw new Error(`Unknown icon "${name}". Known icons: ${Object.keys(ICONS).join(', ')}`);
   const a11y = opts.label ? html`role="img" aria-label="${opts.label}"` : raw('aria-hidden="true"');
   return html`<svg class="${opts.className ?? 'icon'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ${a11y}>${raw(body)}</svg>`;
 }
 
+/** Source of truth for the generated contracts/generated/icon-names.json enum. */
 export const iconNames = Object.keys(ICONS);
 
 /** SideFX brand mark (from the original design). */

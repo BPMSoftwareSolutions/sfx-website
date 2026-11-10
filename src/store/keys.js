@@ -1,8 +1,12 @@
 // @ts-check
 import crypto from 'node:crypto';
+import { schemas } from '../generated/lead-forms.js';
 
-/** Lead types == form ids in src/content/forms.js; also the Azure Table PartitionKey. */
-export const LEAD_TYPES = /** @type {const} */ (['getStarted', 'contact']);
+/**
+ * Lead types = lead form ids = Azure Table PartitionKeys. Derived from the lead-form contracts
+ * (contracts/lead-form/<id>.schema.json), so a new form is listed and counted without touching storage.
+ */
+export const LEAD_TYPES = Object.freeze(Object.keys(schemas));
 
 const MAX_TICKS = 9_999_999_999_999;
 
@@ -27,18 +31,19 @@ export function newestFirst(a, b) {
 }
 
 /**
+ * A stored lead. The authoritative definition is contracts/lead.schema.json.
  * @typedef {Object} Lead
  * @property {string} id
- * @property {string} type        'getStarted' | 'contact'
+ * @property {string} type        a lead form id (LEAD_TYPES)
  * @property {string} createdAt   ISO timestamp
  * @property {string} [source]    page path the form was submitted from
  * @property {string} [userAgent]
- * (plus the submitted form fields, all strings)
+ * (plus the non-empty fields of that lead form, all strings)
  */
 
 /**
  * @typedef {Object} LeadStore
- * @property {string} kind                                   'memory' | 'file' | 'table'
+ * @property {'memory'|'file'|'azure-table'} kind            reported by /healthz/ready (contracts/health-ready.schema.json)
  * @property {() => Promise<void>} init                      prepare storage (create table / directory)
  * @property {(lead: Omit<Lead, 'id'> & Record<string, string>) => Promise<{id: string}>} save
  * @property {(opts?: {type?: string, limit?: number}) => Promise<Lead[]>} list   newest first

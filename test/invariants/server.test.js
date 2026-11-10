@@ -4,18 +4,22 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { startApp, stubViews } from './helpers/server-harness.js';
-import { pages } from '../src/content/site.js';
-import { ROOT_DIR, loadConfig } from '../src/config.js';
-import { parseUrl, defaultViewLoader } from '../src/app.js';
-import { clientIp, stripPort } from '../src/lib/client-ip.js';
-import { negotiateEncoding, etagMatches } from '../src/lib/http.js';
-import { createRateLimiter } from '../src/lib/rate-limit.js';
-import { parseDotEnv } from '../src/lib/dotenv.js';
+import { startApp, stubViews } from '../helpers/server-harness.js';
+import { pages } from '../../src/content/site.js';
+import { loadConfig } from '../../src/config.js';
+import { parseUrl } from '../../src/app.js';
+import { clientIp, stripPort } from '../../src/lib/client-ip.js';
+import { negotiateEncoding, etagMatches } from '../../src/lib/http.js';
+import { createRateLimiter } from '../../src/lib/rate-limit.js';
+import { parseDotEnv } from '../../src/lib/dotenv.js';
+import { assertContract } from '../helpers/contracts.js';
 
 /* ------------------------------------------------------------- routing */
 
-test('every registry page renders its view with a complete PageContext', async (t) => {
+// The shape of PageContext / FormState is a contract (contracts/page-context, form-state); this
+// test pins only the routing behavior: the right view, for the right page, with form state iff
+// the page hosts a form.
+test('every registry page renders its own view, with form state only on form pages', async (t) => {
   const app = await startApp(t);
   for (const page of pages) {
     const res = await app.request({ path: page.path });
@@ -26,16 +30,7 @@ test('every registry page renders its view with a complete PageContext', async (
     assert.equal(ctx.path, page.path);
     assert.equal(ctx.page, page);
     assert.equal(ctx.origin, app.origin);
-    assert.equal(typeof ctx.asset, 'function');
-    assert.deepEqual(ctx.query, {});
-    if (page.form) {
-      assert.ok(ctx.form, `${page.path} has form state`);
-      assert.match(ctx.form.token, /^\d+\.[\w-]{43}$/);
-      assert.deepEqual(ctx.form.errors, {});
-      assert.equal(ctx.form.notice, null);
-    } else {
-      assert.equal(ctx.form, undefined);
-    }
+    assert.equal(Boolean(ctx.form), Boolean(page.form), `${page.path}: form state iff the page hosts a form`);
   }
 });
 
@@ -176,7 +171,10 @@ test('HSTS only over HTTPS (or in production) and upgrade-insecure-requests only
   assert.equal(https.headers['strict-transport-security'], 'max-age=31536000');
   assert.doesNotMatch(https.headers['content-security-policy'] ?? '', /upgrade-insecure-requests/);
 
-  const prod = await startApp(t, { env: { NODE_ENV: 'production' } });
+  // Production requires these settings (contracts/env.schema.json).
+  const prod = await startApp(t, {
+    env: { NODE_ENV: 'production', FORM_SECRET: 'p'.repeat(32), SITE_URL: 'https://sidefx.test', AZURE_STORAGE_TABLE_ENDPOINT: 'https://acct.table.core.windows.net' },
+  });
   const res = await prod.request({ path: '/' });
   assert.equal(res.headers['strict-transport-security'], 'max-age=31536000');
   assert.match(res.headers['content-security-policy'] ?? '', /upgrade-insecure-requests/);
@@ -249,7 +247,7 @@ test('static lookup never escapes /public and hides dotfiles', async (t) => {
 });
 
 test('static files reload from disk in development', async (t) => {
-  const { publicFixture } = await import('./helpers/server-harness.js');
+  const { publicFixture } = await import('../helpers/server-harness.js');
   const dir = publicFixture();
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const app = await startApp(t, { publicDir: dir });
@@ -263,34 +261,40 @@ test('static files reload from disk in development', async (t) => {
 /* ------------------------------------------------------------ health */
 
 test('/healthz is a dependency-free liveness probe', async (t) => {
-  const failing = { kind: 'broken', init: async () => {}, save: async () => ({ id: 'x' }), list: async () => [], check: async () => { throw new Error('down'); } };
+  // A memory store whose storage check fails: liveness must not care, readiness must.
+  const failing = { kind: /** @type {const} */ ('memory'), init: async () => {}, save: async () => ({ id: 'x' }), list: async () => [], check: async () => { throw new Error('down'); } };
   const app = await startApp(t, { store: failing });
   const res = await app.request({ path: '/healthz' });
   assert.equal(res.status, 200);
-  const json = JSON.parse(res.text);
-  assert.equal(json.status, 'ok');
-  assert.equal(typeof json.version, 'string');
-  assert.equal(typeof json.uptimeSeconds, 'number');
-  assert.equal(json.build, 'dev', 'build defaults to "dev" outside an image');
   assert.equal(res.headers['cache-control'], 'no-store');
+  const json = JSON.parse(res.text);
+  assertContract('https://www.sidefx.io/contracts/health/v1.json', json, '/healthz');
+  assert.equal(json.build, 'dev', 'build defaults to "dev" outside an image');
 
   const ready = await app.request({ path: '/healthz/ready' });
   assert.equal(ready.status, 503);
-  assert.deepEqual(JSON.parse(ready.text), { status: 'degraded', checks: { storage: 'error' } });
-  assert.doesNotMatch(ready.text, /down/);
+  const readyJson = JSON.parse(ready.text);
+  assertContract('https://www.sidefx.io/contracts/health-ready/v1.json', readyJson, '/healthz/ready (degraded)');
+  assert.equal(readyJson.status, 'degraded');
+  assert.equal(readyJson.store, 'memory');
+  assert.doesNotMatch(ready.text, /down/, 'no error details leak');
 });
 
 test('/healthz reports the image build baked in via BUILD_ID', async (t) => {
   const app = await startApp(t, { env: { BUILD_ID: '20261110-130000' } });
   const json = JSON.parse((await app.request({ path: '/healthz' })).text);
+  assertContract('https://www.sidefx.io/contracts/health/v1.json', json, '/healthz');
   assert.equal(json.build, '20261110-130000');
 });
 
-test('/healthz/ready is 200 when storage is healthy', async (t) => {
+test('/healthz/ready is 200 and names the store when storage is healthy', async (t) => {
   const app = await startApp(t);
   const res = await app.request({ path: '/healthz/ready' });
   assert.equal(res.status, 200);
-  assert.deepEqual(JSON.parse(res.text), { status: 'ok', checks: { storage: 'ok' } });
+  const json = JSON.parse(res.text);
+  assertContract('https://www.sidefx.io/contracts/health-ready/v1.json', json, '/healthz/ready');
+  assert.equal(json.status, 'ok');
+  assert.equal(json.store, 'memory');
 });
 
 /* --------------------------------------------------------------- seo */
@@ -330,22 +334,11 @@ test('changelog.xml is a valid-looking Atom feed with escaped content', async (t
 });
 
 test('changelogAtom escapes hostile entry fields', async () => {
-  const { changelogAtom } = await import('../src/lib/seo.js');
+  const { changelogAtom } = await import('../../src/lib/seo.js');
   const xml = changelogAtom('https://x.test', [{ slug: 'a"b', date: '2026-01-01', title: '<script>&', summary: "it's <b>", items: ['<i>'], tags: ['"t"'] }], { siteName: 'SideFX' });
   assert.match(xml, /<title>&lt;script&gt;&amp;<\/title>/);
   assert.match(xml, /term="&quot;t&quot;"/);
   assert.doesNotMatch(xml, /<script>|<b>|<i>/);
-});
-
-/* ------------------------------------------------- real views (if present) */
-
-const homeView = path.join(ROOT_DIR, 'src', 'views', 'pages', 'home.js');
-test('real home view renders through the server', { skip: !fs.existsSync(homeView) && 'home view not written yet' }, async (t) => {
-  const app = await startApp(t, { loadView: defaultViewLoader(), publicDir: path.join(ROOT_DIR, 'public') });
-  const res = await app.request({ path: '/' });
-  assert.equal(res.status, 200);
-  assert.match(res.text, /<!DOCTYPE html>/i);
-  assert.match(res.text, /<title>[^<]*SideFX/);
 });
 
 /* ------------------------------------------------------------ helpers */
@@ -398,7 +391,10 @@ test('config: defaults, App Service detection and validation', () => {
   assert.equal(c.formSecretGenerated, true);
   assert.equal(c.storage.tableName, 'leads');
   assert.equal(c.adminPassword, null);
-  const azure = loadConfig({ WEBSITE_SITE_NAME: 'sfx', NODE_ENV: 'production', PORT: '8080', SITE_URL: 'https://a.example/x' });
+  const azure = loadConfig({
+    WEBSITE_SITE_NAME: 'sfx', NODE_ENV: 'production', PORT: '8080', SITE_URL: 'https://a.example/x',
+    FORM_SECRET: 's'.repeat(32), AZURE_STORAGE_TABLE_ENDPOINT: 'https://acct.table.core.windows.net',
+  });
   assert.equal(azure.trustProxyHops, 1);
   assert.equal(azure.port, 8080);
   assert.equal(azure.siteUrl, 'https://a.example');

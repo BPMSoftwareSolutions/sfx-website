@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/env-settings/v1.json",
+  "title": "Delivery settings source",
+  "description": "Setting names and literal values extracted (scripts/contracts/sources/env.mjs) from a file that configures the app: .env.example, Dockerfile, scripts/deploy-container.ps1, infra/resources.bicep. Every name must be an app variable from env/v1.json or an allowed platform setting, so a misspelled or stale setting fails CI. Literal values must satisfy the same rules the app enforces at startup. Values computed at deploy time are listed by name only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["file", "names", "literals"],
+  "properties": {
+    "file": { "type": "string", "minLength": 1 },
+    "names": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/generated/env-names.json" }, { "$ref": "#/$defs/platformSettingName" }] }
+    },
+    "literals": { "$ref": "#/$defs/literals" },
+    "undocumented": {
+      "description": "App variables the file does not mention. Only reported for .env.example, which must document every one.",
+      "type": "array",
+      "maxItems": 0
+    }
+  },
+  "$defs": {
+    "platformSettingName": {
+      "description": "App Service settings the platform reads (the app never does).",
+      "enum": [
+        "WEBSITES_PORT",
+        "WEBSITES_ENABLE_APP_SERVICE_STORAGE",
+        "DOCKER_REGISTRY_SERVER_URL",
+        "SCM_DO_BUILD_DURING_DEPLOYMENT",
+        "ENABLE_ORYX_BUILD",
+        "APPLICATIONINSIGHTS_CONNECTION_STRING",
+        "ApplicationInsightsAgent_EXTENSION_VERSION",
+        "WEBSITE_HEALTHCHECK_MAXPINGFAILURES"
+      ]
+    },
+    "literals": {
+      "type": "object",
+      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/env/v1.json#/$defs/appVars" }],
+      "properties": {
+        "WEBSITES_PORT": { "type": "string", "pattern": "^[0-9]{1,5}$" },
+        "WEBSITES_ENABLE_APP_SERVICE_STORAGE": { "enum": ["true", "false"] },
+        "DOCKER_REGISTRY_SERVER_URL": { "type": "string", "pattern": "^https://" },
+        "SCM_DO_BUILD_DURING_DEPLOYMENT": { "enum": ["true", "false"] },
+        "ENABLE_ORYX_BUILD": { "enum": ["true", "false"] },
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": { "type": "string", "minLength": 1 },
+        "ApplicationInsightsAgent_EXTENSION_VERSION": { "type": "string", "pattern": "^~[0-9]+$" },
+        "WEBSITE_HEALTHCHECK_MAXPINGFAILURES": { "type": "string", "pattern": "^[0-9]+$" }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

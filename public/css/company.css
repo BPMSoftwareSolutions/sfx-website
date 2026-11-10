@@ -9,8 +9,6 @@
   .c-fields{grid-template-columns:1fr 1fr}
   .c-fields>.c-half{grid-column:auto}
 }
-/* Defensive: honeypot must never be visible, even if site.css changes. */
-.form .hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
 
 .c-applying{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:20px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2)}
 .c-applying .icon{width:20px;height:20px;color:var(--accent-2);flex:none}

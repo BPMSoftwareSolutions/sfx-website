@@ -30,7 +30,6 @@ ${pageHero({
 })}
 
 ${section({
-  className: 'c-work',
   label: 'How we work',
   body: html`
   ${sectionHead({ kicker: 'How we work', title: 'A small team with a big system' })}
@@ -38,7 +37,6 @@ ${section({
 })}
 
 ${section({
-  className: 'c-lookfor',
   label: 'What we look for',
   body: html`<div class="split">
     <div class="split-copy" data-reveal>
@@ -50,7 +48,7 @@ ${section({
   </div>`,
 })}
 
-<section id="open-roles" class="section c-roles-section" aria-labelledby="open-roles-title">
+<section id="open-roles" class="section" aria-labelledby="open-roles-title">
   <div class="wrap">
     <div class="sec-head" data-reveal>
       <div class="kicker">Open roles</div>

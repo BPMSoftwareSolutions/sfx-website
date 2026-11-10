@@ -3,6 +3,7 @@ import { html, raw, cx } from '../../lib/html.js';
 import { layout } from '../layout.js';
 import { section, sectionHead, featureGrid, issueRow, agentLine, quote, ctaBand, mockWindow } from '../components.js';
 import { demoTabs } from '../../content/demo.js';
+import { stages } from '../../content/stages.js';
 
 /** @typedef {import('../../content/demo.js').DemoItem} DemoItem */
 
@@ -66,20 +67,13 @@ function productPreview() {
 </div>`;
 }
 
-const STAGES = [
-  { href: '/intake', name: 'Intake', text: 'Capture every request and route it to the right owner.' },
-  { href: '/plan', name: 'Plan', text: 'Turn declared intent into initiatives, projects and specs.' },
-  { href: '/agents', name: 'Agents', text: 'Delegate whole issues to scoped agent teammates.' },
-  { href: '/build', name: 'Build', text: 'Ship changes with review gates and evidence on every write.' },
-];
-
 function stagesStrip() {
   return html`<ol class="stages" aria-label="From intent to shipped outcome">
-  ${STAGES.map(
+  ${stages.map(
     (s, i) => html`<li class="${`d${i + 1}`}" data-reveal><a class="stage" href="${s.href}">
       <span class="stage-n">${String(i + 1).padStart(2, '0')}</span>
-      <span class="stage-name">${s.name}</span>
-      <span class="stage-text">${s.text}</span>
+      <span class="stage-name">${s.label}</span>
+      <span class="stage-text">${s.summary}</span>
     </a></li>`
   )}
 </ol>`;
@@ -215,5 +209,5 @@ ${section({
 ${ctaBand()}
 `;
 
-  return layout(ctx, { body, bodyClass: 'page-home' });
+  return layout(ctx, { body });
 }

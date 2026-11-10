@@ -55,28 +55,19 @@ const FIELD_OPTS = /** @type {Record<string, import('../forms.js').FieldOptions>
   message: { rows: 6 },
 });
 
-/** Accept only well-formed slugs from the query string. @param {unknown} v */
-const slugish = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,80}$/.test(v) ? v : '');
-
-/** @param {import('../layout.js').PageContext} ctx */
+/**
+ * The server decides the form state, including the /contact?topic=&role= prefill (src/app.js freshForm);
+ * this view only renders it and never reads the query string.
+ * @param {import('../layout.js').PageContext} ctx
+ */
 export default function render(ctx) {
   const form = formState(ctx.form);
   const defs = forms.contact;
-  const query = ctx.query ?? {};
 
-  // Prefill from the query string (e.g. /contact?topic=careers&role=product-designer) unless already submitted.
-  if (form.values.topic === undefined) {
-    const qTopic = slugish(query.topic);
-    form.values.topic = qTopic && qTopic in topics ? qTopic : 'sales';
-  }
-  if (form.values.role === undefined) {
-    const qRole = slugish(query.role);
-    form.values.role = findRole(qRole) ? qRole : '';
-  }
-
-  const topic = form.values.topic in topics ? form.values.topic : 'sales';
+  const topic = Object.hasOwn(topics, form.values.topic ?? '') ? /** @type {string} */ (form.values.topic) : 'sales';
+  form.values.topic = topic;
   const hero = HERO[topic] ?? HERO.sales;
-  const role = topic === 'careers' ? findRole(form.values.role) : undefined;
+  const role = topic === 'careers' ? findRole(form.values.position ?? '') : undefined;
   const messageOpts = { ...FIELD_OPTS.message, hint: MESSAGE_HINT[topic] };
 
   const body = html`

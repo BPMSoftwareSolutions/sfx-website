@@ -6,7 +6,7 @@
  */
 import crypto from 'node:crypto';
 
-/** @typedef {{ok: true} | {ok: false, reason: 'missing'|'invalid'|'expired'|'too-fast'}} TokenCheck */
+/** @typedef {{ok: true, reason?: undefined} | {ok: false, reason: 'missing'|'invalid'|'expired'|'too-fast'}} TokenCheck */
 
 /**
  * @param {{secret: string, minSeconds: number, maxAgeSeconds?: number, now?: () => number}} opts

@@ -25,6 +25,5 @@ export default function render(ctx) {
     description: 'The page you were looking for does not exist.',
     noindex: true,
     body: html`${body}`,
-    bodyClass: 'page-error',
   });
 }

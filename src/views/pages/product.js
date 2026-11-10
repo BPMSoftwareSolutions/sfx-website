@@ -2,65 +2,10 @@
 import { html, raw } from '../../lib/html.js';
 import { layout } from '../layout.js';
 import { pageHero, section, sectionHead, featureGrid, ctaBand, icon } from '../components.js';
-
-/**
- * The four product stages, in order. Shared by the hub and the stage pages (stageNav).
- */
-export const stages = [
-  {
-    href: '/intake',
-    label: 'Intake',
-    icon: 'inbox',
-    fig: 'Fig 1.1',
-    text: 'Every request lands in one triage inbox. Agents de-duplicate and group by next action; watcher profiles route the rest to an owner.',
-  },
-  {
-    href: '/plan',
-    label: 'Plan',
-    icon: 'target',
-    fig: 'Fig 1.2',
-    text: 'Declare the intent, let an agent draft the spec, then approve it. Initiatives, projects and cycles all trace back to a document.',
-  },
-  {
-    href: '/agents',
-    label: 'Agents',
-    icon: 'agent',
-    fig: 'Fig 1.3',
-    text: 'Delegate whole issues to scoped agents or pair with them on the hard ones. Every action they take leaves a receipt.',
-  },
-  {
-    href: '/build',
-    label: 'Build',
-    icon: 'branch',
-    fig: 'Fig 1.4',
-    text: 'Branches, pull requests and checks stay linked to intent. Review gates decide what ships; digests prove what shipped.',
-  },
-];
-
-/**
- * Previous / next navigation between product stages, with a progress track.
- * @param {string} href  the current stage path
- */
-export function stageNav(href) {
-  const i = stages.findIndex((s) => s.href === href);
-  const prev = i <= 0 ? { href: '/product', label: 'Product overview' } : stages[i - 1];
-  const next = i === stages.length - 1 ? { href: '/method', label: 'The SideFX Method' } : stages[i + 1];
-  return section({
-    className: 'p-stage-nav-section',
-    body: html`<nav class="p-stage-nav" aria-label="Product stages" data-reveal>
-  <a class="p-stage-link prev" href="${prev.href}"><span class="p-stage-dir">Previous</span><span class="p-stage-name">${prev.label}</span></a>
-  <ol class="p-stage-track">
-    ${stages.map(
-      (s) => html`<li><a href="${s.href}"${s.href === href ? raw(' aria-current="step"') : ''}>${s.label}</a></li>`
-    )}
-  </ol>
-  <a class="p-stage-link next" href="${next.href}"><span class="p-stage-dir">Next</span><span class="p-stage-name">${next.label}</span></a>
-</nav>`,
-  });
-}
+import { stages } from '../../content/stages.js';
 
 /** intent → contract → execution → evidence → gates → reviewable output */
-export function pipeline() {
+function pipeline() {
   const parts = [
     ['Intent', 'Declared'],
     ['Contract', 'Gates defined'],
@@ -88,7 +33,7 @@ const MINI = /** @type {Record<string, string>} */ ({
     '<path class="m-stroke" d="M16 10v36M16 18c0 12 30 6 30 22M46 40h30"/><circle class="m-line" cx="16" cy="10" r="5"/><circle class="m-line" cx="16" cy="46" r="5"/><circle class="m-accent" cx="46" cy="40" r="5"/><circle class="m-teal" cx="80" cy="40" r="6"/><path class="m-check" d="m77 40 2.2 2.2 4-4.4"/><rect class="m-line" x="94" y="36" width="26" height="8" rx="4"/>',
 });
 
-/** @param {(typeof stages)[number]} s */
+/** @param {import('../../content/stages.js').Stage} s */
 function stageCard(s) {
   return html`<article class="p-stage-card" data-reveal>
   <svg class="p-mini" viewBox="0 0 128 56" aria-hidden="true">${raw(MINI[s.href] ?? '')}</svg>

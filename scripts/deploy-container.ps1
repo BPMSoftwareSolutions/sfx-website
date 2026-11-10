@@ -4,6 +4,8 @@
 
 .DESCRIPTION
   Idempotent. Safe to re-run for every release. Steps:
+    0. Release gate: dev dependencies, generated contract files up to date, full test suite.
+       Nothing in Azure is touched unless this passes (-SkipTests bypasses it).
     1. Preflight: Azure CLI login, subscription, web app exists.
     2. Lead storage: storage account (shared keys disabled) + 'leads' table.
     3. Managed identity on the web app + role assignments
@@ -11,7 +13,8 @@
     4. Build the image in ACR (az acr build - no local Docker needed).
     5. App settings (FORM_SECRET is generated once and then preserved).
     6. Site config: container image, managed-identity ACR pull, /healthz health check.
-    7. Restart and smoke-test /healthz and /healthz/ready.
+    7. Restart; wait until /healthz reports the new build; require /healthz/ready to report
+       Azure Table storage (leads must never land on the container's ephemeral disk).
 
   Only the production slot is touched; deployment slots (e.g. 'staging') are left alone.
   Use -WhatIf to print what would change without changing anything.
@@ -40,7 +43,9 @@ param(
   [string] $ImageTag = '',
   [int] $HealthTimeoutSeconds = 300,
   # For images built before /healthz reported its build: accept any healthy response.
-  [switch] $NoBuildCheck
+  [switch] $NoBuildCheck,
+  # Skip the release gate (contracts + tests). For emergencies and the offline script tests only.
+  [switch] $SkipTests
 )
 
 Set-StrictMode -Version Latest
@@ -64,6 +69,36 @@ function Invoke-Az {
 
 function Write-Step([string] $text) { Write-Host "`n==> $text" -ForegroundColor Cyan }
 
+function Invoke-Native {
+  # Run a native command and return @{ code; out } (PowerShell 5.1 would turn stderr into errors).
+  param([Parameter(Mandatory)] [string] $Command, [string[]] $Arguments = @())
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { $out = & $Command @Arguments 2>&1; $code = $LASTEXITCODE }
+  finally { $ErrorActionPreference = $previous }
+  return @{ code = $code; out = @($out | Where-Object { $null -ne $_ } | ForEach-Object { "$_" }) }
+}
+
+function Get-JsonEndpoint([string] $Uri) {
+  # GET a JSON endpoint. Returns @{ status; body } for any HTTP status (5.1 throws on 4xx/5xx), $null if unreachable.
+  $content = ''
+  try {
+    $r = Invoke-WebRequest -Uri $Uri -UseBasicParsing -TimeoutSec 15 -MaximumRedirection 0
+    $status = [int]$r.StatusCode
+    $content = [string]$r.Content
+  } catch {
+    $resp = $null
+    if ($_.Exception.PSObject.Properties.Name -contains 'Response') { $resp = $_.Exception.Response }
+    if (-not $resp) { return $null }
+    $status = [int]$resp.StatusCode
+    $reader = New-Object System.IO.StreamReader($resp.GetResponseStream())
+    try { $content = $reader.ReadToEnd() } finally { $reader.Dispose() }
+  }
+  $body = $null
+  try { $body = $content | ConvertFrom-Json } catch { $body = $null }
+  return @{ status = $status; body = $body }
+}
+
 function Write-JsonTemp([object] $value) {
   $path = Join-Path ([System.IO.Path]::GetTempPath()) ("sfx-" + [guid]::NewGuid().ToString('N') + '.json')
   $json = ConvertTo-Json -InputObject $value -Depth 10
@@ -81,6 +116,40 @@ function Add-RoleAssignmentIfMissing {
     Invoke-Az @('role', 'assignment', 'create', '--assignee-object-id', $principalId, '--assignee-principal-type', 'ServicePrincipal', '--role', $role, '--scope', $scope, '-o', 'none') | Out-Null
     Write-Host "    $role assigned"
   }
+}
+
+# ---------------------------------------------------------------- 0. release gate
+# Contracts (JSON Schema) and tests must pass before anything in Azure changes.
+if (-not $SkipTests) {
+  Write-Step 'Release gate: contracts + tests'
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js is required for the release gate. Install Node 24.' }
+  Push-Location $repoRoot
+  try {
+    if (-not (Test-Path (Join-Path $repoRoot 'node_modules/ajv/package.json'))) {
+      Write-Host '    installing dev dependencies (npm ci)'
+      $npmOk = $false
+      if (Get-Command npm -ErrorAction SilentlyContinue) {
+        $npm = Invoke-Native 'npm' @('ci', '--no-audit', '--no-fund')
+        $npmOk = ($npm.code -eq 0)
+      }
+      if (-not $npmOk) {
+        throw 'Dev dependencies are missing and npm ci failed or npm is unavailable. Install Node 24, which ships a working npm (nvm install 24; nvm use 24), then run npm ci. Nothing was deployed.'
+      }
+    }
+    $gen = Invoke-Native 'node' @('scripts/contracts/generate.mjs', '--check')
+    if ($gen.code -ne 0) {
+      $gen.out | Select-Object -Last 20 | ForEach-Object { Write-Host "    $_" }
+      throw 'Generated contract files are stale. Run: node scripts/contracts/generate.mjs (then commit). Nothing was deployed.'
+    }
+    Write-Host '    contracts: generated files up to date'
+    $tests = Invoke-Native 'node' @('--test')
+    if ($tests.code -ne 0) {
+      $tests.out | Select-Object -Last 40 | ForEach-Object { Write-Host "    $_" }
+      throw 'Tests failed. Nothing was deployed.'
+    }
+    $passLine = @($tests.out | Where-Object { $_ -match '^# pass ' }) | Select-Object -Last 1
+    Write-Host "    tests: passed $(if ($passLine) { "($($passLine -replace '^# ', ''))" })"
+  } finally { Pop-Location }
 }
 
 # ---------------------------------------------------------------- 1. preflight
@@ -267,11 +336,34 @@ if ($PSCmdlet.ShouldProcess($WebApp, 'Restart and smoke-test')) {
     throw "Build $ImageTag did not come up within $HealthTimeoutSeconds s (last seen: $lastSeen). Check: az webapp log tail -g $ResourceGroup -n $WebApp"
   }
   Write-Host "    /healthz OK (build $ImageTag is serving)"
-  try {
-    $ready = Invoke-WebRequest -Uri "$hostUrl/healthz/ready" -UseBasicParsing -TimeoutSec 15
-    Write-Host "    /healthz/ready $($ready.StatusCode)"
-  } catch {
-    Write-Warning "/healthz/ready is not ready yet (role assignments can take a few minutes to propagate): $($_.Exception.Message)"
+
+  # Leads must go to durable Azure Table storage, never the container's ephemeral disk.
+  # The readiness body reports the store kind even when it answers 503 (storage unreachable).
+  $readyDeadline = (Get-Date).AddSeconds([Math]::Min(120, $HealthTimeoutSeconds))
+  $storeKind = $null
+  $readyStatus = $null
+  while ($true) {
+    $ready = Get-JsonEndpoint "$hostUrl/healthz/ready"
+    if ($ready -and $ready.body -and ($ready.body.PSObject.Properties.Name -contains 'store')) {
+      $storeKind = [string]$ready.body.store
+      $readyStatus = [string]$ready.body.status
+      if ($storeKind -ne 'azure-table' -or $readyStatus -eq 'ok') { break }
+    }
+    if ((Get-Date) -ge $readyDeadline) { break }
+    Start-Sleep -Seconds 10
+  }
+  if (-not $storeKind) {
+    if ($NoBuildCheck) {
+      Write-Warning '/healthz/ready does not report its store (image predates it); storage not verified.'
+    } else {
+      throw "/healthz/ready did not report a store kind for build $ImageTag. Check: az webapp log tail -g $ResourceGroup -n $WebApp"
+    }
+  } elseif ($storeKind -ne 'azure-table') {
+    throw "Leads are going to '$storeKind' storage, not Azure Table: they would be lost on restart. Check AZURE_STORAGE_TABLE_ENDPOINT. Build $ImageTag is live; roll back with -SkipInfra -SkipBuild -ImageTag <previous tag>."
+  } elseif ($readyStatus -ne 'ok') {
+    Write-Warning '/healthz/ready: Azure Table storage is configured but not reachable yet (role assignments can take a few minutes to propagate).'
+  } else {
+    Write-Host '    /healthz/ready OK (store: azure-table)'
   }
   Write-Host "`nDeployed $image" -ForegroundColor Green
   Write-Host "  $hostUrl"

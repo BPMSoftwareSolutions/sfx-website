@@ -3,7 +3,11 @@
   Provision Azure infrastructure (infra/main.bicep) and deploy the SideFX website to App Service.
 
 .DESCRIPTION
+  FRESH, code-based environments only (rg-<EnvironmentName>). Never point this at the existing
+  container app `sidefx` (www.sidefx.io): use scripts/deploy-container.ps1 for that. See infra/README.md.
+
   Uses only the Azure CLI (2.48.1+; works with basic-auth publishing disabled).
+  0. Release gate: generated contract files up to date + full test suite (-SkipTests bypasses it).
   1. Verifies you are signed in (az login).
   2. Unless -SkipInfra: deploys infra/main.bicep at subscription scope (creates rg-<EnvironmentName>).
   3. Packages server.js, package.json, src/ and public/ into a zip (forward-slash entry names for Linux).
@@ -25,7 +29,10 @@ param(
 
   [System.Security.SecureString]$AdminPassword,
 
-  [switch]$SkipInfra
+  [switch]$SkipInfra,
+
+  # Skip the release gate (contracts + tests). Emergencies only.
+  [switch]$SkipTests
 )
 
 Set-StrictMode -Version Latest
@@ -64,6 +71,28 @@ function Get-PlainText([System.Security.SecureString]$Secure) {
   $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($Secure)
   try { return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
   finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+}
+
+# ------------------------------------------------------------------ release gate
+# Contracts (JSON Schema) and tests must pass before anything in Azure changes.
+if (-not $SkipTests) {
+  Write-Step 'Release gate: contracts + tests'
+  if (-not (Test-Path (Join-Path $repoRoot 'node_modules/ajv/package.json'))) {
+    throw 'Dev dependencies are missing. Run npm ci (Node 24 ships a working npm: nvm install 24; nvm use 24). Nothing was deployed.'
+  }
+  Push-Location $repoRoot
+  try {
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+      & node scripts/contracts/generate.mjs --check
+      $genCode = $LASTEXITCODE
+      $testCode = 1
+      if ($genCode -eq 0) { & node --test --test-reporter=dot; $testCode = $LASTEXITCODE }
+    } finally { $ErrorActionPreference = $previous }
+    if ($genCode -ne 0) { throw 'Generated contract files are stale. Run: node scripts/contracts/generate.mjs (then commit). Nothing was deployed.' }
+    if ($testCode -ne 0) { throw 'Tests failed. Nothing was deployed.' }
+  } finally { Pop-Location }
 }
 
 # ------------------------------------------------------------------ prerequisites

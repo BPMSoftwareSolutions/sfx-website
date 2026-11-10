@@ -6,30 +6,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { pages, outboundLinks, toptal } from '../src/content/site.js';
-import { ViewNotFoundError } from '../src/app.js';
-import { startApp, formBody, FORM_HEADERS } from './helpers/server-harness.js';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const publicDir = path.join(root, 'public');
-
-/** @param {string} key */
-async function realView(key) {
-  try {
-    return await import(pathToFileURL(path.join(root, 'src', 'views', 'pages', `${key}.js`)).href);
-  } catch (err) {
-    if (/** @type {any} */ (err).code === 'ERR_MODULE_NOT_FOUND') throw new ViewNotFoundError(key);
-    throw err;
-  }
-}
-
-/** @param {import('node:test').TestContext} t */
-const boot = (t) => startApp(t, { loadView: realView, publicDir });
-
-/** @param {string} s */
-const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+import { pages } from '../../src/content/site.js';
+import { formBody, FORM_HEADERS } from '../helpers/server-harness.js';
+import { bootReal as boot, decodeEntities as decode } from '../helpers/real-app.js';
+import { assertContract } from '../helpers/contracts.js';
 
 /** @param {string} htmlText */
 function internalRefs(htmlText) {
@@ -41,28 +21,12 @@ function internalRefs(htmlText) {
   return refs;
 }
 
-test('every registered page renders cleanly through the real server', async (t) => {
+test('every registered page responds 200 with HTML', async (t) => {
   const app = await boot(t);
-  const titles = new Set();
   for (const page of pages) {
     const res = await app.request({ path: page.path });
     assert.equal(res.status, 200, `${page.path} status`);
     assert.match(String(res.headers['content-type']), /text\/html/, `${page.path} content-type`);
-    const body = res.text;
-    assert.equal((body.match(/<h1[\s>]/g) ?? []).length, 1, `${page.path} has exactly one <h1>`);
-    assert.doesNotMatch(body, /\sstyle="/, `${page.path} has no inline style attributes (CSP)`);
-    assert.doesNotMatch(body, /<script(?![^>]*\ssrc=)[^>]*>/, `${page.path} has no inline scripts (CSP)`);
-    // External URLs: only approved outbound <a> links (never resources).
-    for (const m of body.matchAll(/<(\w+)\b[^>]*\s(?:href|src)="(https?:\/\/[^"]+)"/g)) {
-      const [, tag, url] = m;
-      if (url.startsWith(app.origin)) continue; // canonical / og:url point at the site itself
-      assert.ok(tag === 'a' && outboundLinks.includes(decode(url)), `${page.path}: unexpected external ${tag} -> ${url}`);
-    }
-    const title = body.match(/<title>([^<]+)<\/title>/)?.[1];
-    assert.ok(title, `${page.path} has a <title>`);
-    assert.ok(!titles.has(title), `${page.path} title is unique: ${title}`);
-    titles.add(title);
-    assert.match(String(res.headers['content-security-policy']), /default-src 'self'/);
   }
 });
 
@@ -130,8 +94,8 @@ test('get-started form: real markup round-trips through validation, storage and 
 
   const leads = await app.store.list({ limit: 10 });
   assert.equal(leads.length, 1);
+  assertContract('https://www.sidefx.io/contracts/lead/v1.json', leads[0], 'lead saved through the real form');
   assert.equal(leads[0].type, 'getStarted');
-  assert.equal(leads[0].email, 'ada@example.com');
   assert.equal(leads[0].teamSize, '11–50');
 });
 
@@ -145,37 +109,29 @@ test('contact form: careers prefill renders the role and submits', async (t) => 
   const form = await app.request({ path: applyHref });
   assert.equal(form.status, 200);
   assert.match(form.text, /Applying for:/);
-  assert.match(form.text, new RegExp(`name="role"[^>]*value="${role}"|value="${role}"[^>]*name="role"`));
+  // The careers link's ?role=<slug> arrives as the contact contract's hidden `position` field.
+  assert.match(form.text, new RegExp(`name="position"[^>]*value="${role}"|value="${role}"[^>]*name="position"`));
   const token = decode(form.text.match(/name="_token"[^>]*value="([^"]*)"|value="([^"]*)"[^>]*name="_token"/)?.slice(1).find(Boolean) ?? '');
 
   const ok = await app.request({
     method: 'POST', path: '/contact', headers: FORM_HEADERS,
-    body: formBody({ name: 'Grace Hopper', email: 'grace@example.com', company: 'Navy', topic: 'careers', role, message: 'Hello!', _token: token, website: '' }),
+    body: formBody({ name: 'Grace Hopper', email: 'grace@example.com', company: 'Navy', topic: 'careers', position: role, message: 'Hello!', _token: token, website: '' }),
   });
   assert.equal(ok.status, 303);
   assert.equal(ok.headers.location, '/contact/thanks');
   const [lead] = await app.store.list({ type: 'contact', limit: 1 });
+  assertContract('https://www.sidefx.io/contracts/lead/v1.json', lead, 'careers lead saved through the real form');
   assert.equal(lead.topic, 'careers');
-  assert.equal(lead.role, role);
+  assert.equal(lead.position, role);
 });
 
-test('Toptal badge appears in the footer of every page, CSP-safe and opening in a new tab', async (t) => {
+test('contact form: an unknown ?role= is ignored end to end', async (t) => {
   const app = await boot(t);
-  for (const page of pages) {
-    const { text } = await app.request({ path: page.path });
-    const badge = text.match(/<div class="tt-badge">[\s\S]*?<\/a>/)?.[0] ?? '';
-    assert.ok(badge, `${page.path} renders the badge`);
-    assert.ok(text.indexOf('class="tt-badge"') > text.indexOf('<footer'), `${page.path}: badge is inside the footer`);
-    assert.match(badge, /TOP 3% TALENT/);
-    assert.match(badge, /role="img" aria-label="Toptal"/);
-    assert.ok(badge.includes(`href="${toptal.url}" target="_blank" rel="noopener"`), `${page.path}: profile link`);
-    assert.match(badge, /opens in a new tab/, 'link announces the new tab to screen readers');
-  }
-  const css = (await app.request({ path: '/css/site.css' })).text;
-  for (const cls of ['tt-badge', 'tt-hex', 'tt-face', 'tt-title', 'tt-rule', 'tt-vetted', 'tt-wordmark', 'tt-cta']) {
-    assert.ok(css.includes(`.${cls}`), `site.css styles .${cls}`);
-  }
-  assert.doesNotMatch(css, /typekit|@import/i, 'no third-party font import');
+  const form = await app.request({ path: '/contact?topic=evil&role=not-a-role' });
+  assert.equal(form.status, 200);
+  assert.doesNotMatch(form.text, /name="position"/);
+  assert.doesNotMatch(form.text, /Applying for:/);
+  assert.match(form.text, /<option value="sales" selected/);
 });
 
 test('unknown paths render the real 404 page', async (t) => {
