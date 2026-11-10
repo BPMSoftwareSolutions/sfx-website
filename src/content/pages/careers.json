@@ -55,10 +55,15 @@
       "kicker": "Open roles",
       "titleOne": "One open role",
       "titleMany": "{count} open roles",
-      "sub": "All roles are remote-friendly. Select a role to read more.",
+      "sub": "Select a role to read more.",
       "doTitle": "What you’ll do",
       "bringTitle": "What you’ll bring",
-      "apply": "Apply for this role"
+      "apply": "Apply for this role",
+      "empty": {
+        "title": "No open roles right now",
+        "text": "There are no open roles listed at the moment. You’re welcome to get in touch through the contact form.",
+        "action": { "href": "/contact?topic=careers", "label": "Get in touch" }
+      }
     },
     {
       "type": "ctaBand",

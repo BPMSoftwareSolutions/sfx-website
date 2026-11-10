@@ -254,16 +254,18 @@ test('contact prefill: ?role= must be an open careers role slug; ?topic= must be
 
   assert.equal((await values('?topic=partnerships')).topic, 'partnerships');
 
-  const slug = roles[0].slug;
-  const careers = await values(`?topic=careers&role=${slug}`);
-  assert.equal(careers.topic, 'careers');
-  assert.equal(careers.position, slug);
+  // A listed role (when there is one) prefills position.
+  for (const { slug } of roles.slice(0, 1)) {
+    const careers = await values(`?topic=careers&role=${slug}`);
+    assert.equal(careers.topic, 'careers');
+    assert.equal(careers.position, slug);
 
-  // A known role implies careers even without ?topic=.
-  assert.equal((await values(`?role=${slug}`)).topic, 'careers');
+    // A known role implies careers even without ?topic=.
+    assert.equal((await values(`?role=${slug}`)).topic, 'careers');
+  }
 
   // Unknown role or topic: ignored (defect D2: arbitrary strings used to be accepted and stored).
-  for (const qs of ['?topic=evil&role=not-a-role', `?role=${encodeURIComponent(roles[0].title)}`, `?role=${encodeURIComponent('x'.repeat(200) + '\n<script>')}`]) {
+  for (const qs of ['?topic=evil&role=not-a-role', ...roles.slice(0, 1).map((r) => `?role=${encodeURIComponent(r.title)}`), `?role=${encodeURIComponent('x'.repeat(200) + '\n<script>')}`]) {
     const v = await values(qs);
     assert.equal(v.topic, 'sales', qs);
     assert.equal(v.position, '', qs);
@@ -276,17 +278,16 @@ test('contact prefill: ?role= must be an open careers role slug; ?topic= must be
 
 test('/contact declares its query contract, and what it reads always satisfies it', () => {
   assert.equal(findPage('/contact')?.query, 'contact', 'the route registry names the query contract');
-  const slug = roles[0].slug;
   const cases = [
-    '', '?topic=partnerships', `?topic=careers&role=${slug}`, `?role=${slug}`, '?topic=evil&role=not-a-role',
-    `?role=${encodeURIComponent(roles[0].title)}`, `?role=${encodeURIComponent('x'.repeat(200) + '\n<script>')}`, '?topic=sales&utm_source=x', '?topic=',
+    '', '?topic=partnerships', ...roles.slice(0, 1).flatMap((r) => [`?topic=careers&role=${r.slug}`, `?role=${r.slug}`, `?role=${encodeURIComponent(r.title)}`]),
+    '?topic=evil&role=not-a-role', `?role=${encodeURIComponent('x'.repeat(200) + '\n<script>')}`, '?topic=sales&utm_source=x', '?topic=',
   ];
   for (const qs of cases) {
     const query = readQuery(querySchemas.contact, /** @type {any} */ (queryValidators.contact), new URLSearchParams(qs));
     assertContract(CONTACT_QUERY, query, `contact query "${qs}"`);
   }
   // Invalid parameters are dropped one by one; valid ones survive.
-  assert.deepEqual(readQuery(querySchemas.contact, /** @type {any} */ (queryValidators.contact), new URLSearchParams(`?topic=evil&role=${slug}`)), { role: slug });
+  assert.deepEqual(readQuery(querySchemas.contact, /** @type {any} */ (queryValidators.contact), new URLSearchParams('?topic=partnerships&role=not-a-role')), { topic: 'partnerships' });
 });
 
 test('a lead that violates the lead contract is never saved: 500 and a value-free error log', async (t) => {
