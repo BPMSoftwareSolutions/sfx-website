@@ -561,7 +561,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/content/features/stats/v1.json"
+        "$ref": "https://www.sidefx.io/contracts/content/features/stats/v2.json"
       }
     },
     {

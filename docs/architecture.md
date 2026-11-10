@@ -365,6 +365,8 @@ contracts/                        Ring 1: JSON Schemas only (versioned $id)
   content/*.schema.json           whole-file contracts for every content JSON file
   content/blocks/*.schema.json    one per page block type (hero, section, steps, ctaBand, quote, ...)
   content/features/*.schema.json  props contract per named feature
+  content/evidence.schema.json    evidence that quote blocks and stats items must carry (permission or public
+                                  source, opaque ref, date); validated, never rendered (mission invariant M2)
   design/tokens.schema.json
   generated/                      GENERATED: enums (route paths, form ids, role slugs, icons, block types,
                                   feature names, footer features, outbound links, env names), dispatches

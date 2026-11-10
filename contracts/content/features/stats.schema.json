@@ -1,8 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/features/stats/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/features/stats/v2.json",
   "title": "Stats",
-  "description": "Headline numbers with labels (src/views/features/home.js).",
+  "description": "Headline numbers with labels (src/views/features/home.js), each with the evidence behind it (validated, never rendered).",
+  "$comment": "Mission invariant M2: no public number without a dated source, so every item requires `evidence` (contracts/content/evidence.schema.json $defs.stat). v1 accepted numbers with no evidence.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -26,7 +27,8 @@
         "additionalProperties": false,
         "required": [
           "value",
-          "label"
+          "label",
+          "evidence"
         ],
         "properties": {
           "value": {
@@ -38,6 +40,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 40
+          },
+          "evidence": {
+            "$ref": "https://www.sidefx.io/contracts/content/evidence/v1.json#/$defs/stat"
           }
         }
       }

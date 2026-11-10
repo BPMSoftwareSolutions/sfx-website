@@ -129,7 +129,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/content/blocks/quote/v1.json"
+        "$ref": "https://www.sidefx.io/contracts/content/blocks/quote/v2.json"
       }
     },
     {
