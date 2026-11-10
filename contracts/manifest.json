@@ -7,6 +7,11 @@
       "description": "HTTP policy: CSP, security headers, HSTS, cache classes, compression, static types, limits, form tokens, admin brute-force bounds. The contract encodes the security invariants; validated at load (src/policy/http.js)."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/policy/cms/v1.json",
+      "file": "src/policy/cms.json",
+      "description": "Publishing policy: listing, search and feed sizes, public cache bound, media size and extensions, editor body limits, YouTube origins; validated at load (src/policy/cms.js)."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/content/messages/v4.json",
       "file": "src/content/messages.json",
       "description": "Server and admin copy: form notices, protocol pages, admin realm/CSV/view strings, and the label every product-UI mock shows"
@@ -42,13 +47,13 @@
       "description": "Lead-form documents follow the shared shape and use no reserved field names"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/route/v3.json",
+      "schema": "https://www.sidefx.io/contracts/route/v4.json",
       "module": "src/content/site.js",
       "export": "pages",
       "description": "The full route table the server routes from: routes.json plus the derived <path>/thanks pages (catches a declared page colliding with a derived one)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/routes/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/routes/v5.json",
       "file": "src/content/routes.json",
       "description": "Hand-authored page registry (incl. each page's query-string contract) and error-page copy"
     },
@@ -258,7 +263,7 @@
       "description": "Home page copy (demo rows live in src/content/demo.json)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/endpoints/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/endpoints/v2.json",
       "file": "src/policy/endpoints.json",
       "description": "System endpoint paths (health, readiness, robots, sitemap, feed, admin, CSV), the base stylesheet and alias redirects"
     },
@@ -451,6 +456,41 @@
       "schema": "https://www.sidefx.io/contracts/external/table-query/v1.json",
       "out": "src/generated/validators/table-query.js",
       "description": "Every Azure Table query response page (src/store/table.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
+      "out": "src/generated/validators/cms-article.js",
+      "description": "Every article is validated before the publishing service writes it and after any store reads it (src/store/content/documents.js); editor input that violates it comes back as field errors"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
+      "out": "src/generated/validators/cms-revision.js",
+      "description": "Every revision snapshot is validated before it is written and after it is read (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
+      "out": "src/generated/validators/cms-author.js",
+      "description": "Every author document is validated before it is written and after it is read (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
+      "out": "src/generated/validators/cms-category.js",
+      "description": "Every category document is validated before it is written and after it is read (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
+      "out": "src/generated/validators/cms-video.js",
+      "description": "Every video document is validated before it is written and after it is read (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
+      "out": "src/generated/validators/cms-media.js",
+      "description": "Every media item is validated before it is written and after it is read (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
+      "out": "src/generated/validators/cms-settings.js",
+      "description": "The publishing settings document is validated before it is written and after it is read (src/store/content/documents.js)"
     }
   ],
   "observed": [
@@ -471,7 +511,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v3.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v4.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {

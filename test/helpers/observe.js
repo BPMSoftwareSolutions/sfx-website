@@ -36,6 +36,9 @@ import { DEV_KEY, fakeTableServer } from './table-fake.js';
 import { declaredHooks, readPublic, renderedClasses, renderedHooks, scriptHooks, selectorParts } from './markup.js';
 import { ADMIN_PASSWORD, PUBLIC_DIR, decodeEntities, formToken, renderAllPages } from './real-app.js';
 import { crawlResponses } from './responses.js';
+import { observeCmsStorage } from './cms-storage.js';
+import { observeCmsPublic } from './cms-public.js';
+import { observeCmsAdmin } from './cms-admin.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
 
 /** @typedef {{label: string, value: unknown}} Observation */
@@ -160,6 +163,10 @@ export async function observeSite(t) {
   }
   observeQuery('admin', `${endpoints.admin} (hostile query)`, hostileQuery('admin'));
 
+  // The content system: the editor, then public delivery.
+  await observeCmsAdmin({ t, app, get, add, auth: ADMIN_AUTH });
+  await observeCmsPublic({ t, app, get, add });
+
   // Health: healthy, and degraded (a store whose check fails).
   /** @param {Awaited<ReturnType<typeof startApp>>} on @param {string} label */
   const health = async (on, label) => {
@@ -230,6 +237,9 @@ export async function observeSite(t) {
   for (const formId of formIds) await table.save(storedLead(formId));
   fake.insertedEntities().forEach((entity, i) => add('external/table-entity.schema.json', `entity ${i + 1} written by the Table store`, entity));
   for (const lead of await table.list()) add('lead.schema.json', `lead ${lead.id} read back from the Table store`, lead);
+
+  // The durable content stores: what they write and read back.
+  await observeCmsStorage({ t, add });
 
   // check-leads over a file store holding valid, legacy (one per declared migration), violating and corrupt records.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-observe-'));

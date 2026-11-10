@@ -1,0 +1,145 @@
+// @ts-check
+/**
+ * CMS documents crossing the storage boundary (Ring 0). Every ContentStore goes through this module, the
+ * way every LeadStore goes through ../records.js:
+ *
+ *   assertDocument(collection, id, doc)   BEFORE writing: the collection's contract (contracts/cms/*.schema.json,
+ *                                         generated validator). A violation is a server bug: ContentContractError,
+ *                                         never a silent write.
+ *   readDocument(collection, id, raw, report)
+ *                                         AFTER reading: the same contract decides. A violating document is
+ *                                         excluded (null) and counted in `report` (ids only, never content).
+ *
+ * The set of collections and the contract of each is this registry; stores never name a contract themselves.
+ */
+import { validate as validateArticle } from '../../generated/validators/cms-article.js';
+import { validate as validateAuthor } from '../../generated/validators/cms-author.js';
+import { validate as validateCategory } from '../../generated/validators/cms-category.js';
+import { validate as validateMedia } from '../../generated/validators/cms-media.js';
+import { validate as validateRevision } from '../../generated/validators/cms-revision.js';
+import { validate as validateSettings } from '../../generated/validators/cms-settings.js';
+import { validate as validateVideo } from '../../generated/validators/cms-video.js';
+import { describeErrors } from '../../lib/validate.js';
+
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'} Collection */
+/** @typedef {import('../../lib/validate.js').Validator} Validator */
+
+/** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
+export const COLLECTIONS = Object.freeze({
+  articles: { contract: 'https://www.sidefx.io/contracts/cms/article/v1.json', validate: /** @type {Validator} */ (validateArticle) },
+  revisions: { contract: 'https://www.sidefx.io/contracts/cms/revision/v1.json', validate: /** @type {Validator} */ (validateRevision) },
+  authors: { contract: 'https://www.sidefx.io/contracts/cms/author/v1.json', validate: /** @type {Validator} */ (validateAuthor) },
+  categories: { contract: 'https://www.sidefx.io/contracts/cms/category/v1.json', validate: /** @type {Validator} */ (validateCategory) },
+  videos: { contract: 'https://www.sidefx.io/contracts/cms/video/v1.json', validate: /** @type {Validator} */ (validateVideo) },
+  media: { contract: 'https://www.sidefx.io/contracts/cms/media/v1.json', validate: /** @type {Validator} */ (validateMedia) },
+  settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v1.json', validate: /** @type {Validator} */ (validateSettings) },
+});
+
+/** @type {readonly Collection[]} */
+export const COLLECTION_NAMES = Object.freeze(/** @type {Collection[]} */ (Object.keys(COLLECTIONS)));
+
+/**
+ * Storage key of a document or binary: what every id contract allows (slugs, generated ids, YouTube ids,
+ * media hashes, revision ids), and nothing that could step outside a directory or a blob prefix.
+ */
+const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+
+/** A document that violates its collection's contract was about to be written. */
+export class ContentContractError extends Error {
+  /** @param {Collection} collection @param {string[]} problems value-free descriptions */
+  constructor(collection, problems) {
+    super(`${collection} document violates ${COLLECTIONS[collection]?.contract ?? 'its contract'}: ${problems.join('; ')}`);
+    this.name = 'ContentContractError';
+    this.collection = collection;
+    this.problems = problems;
+  }
+}
+
+/** A conditional write lost a race: the document changed (or appeared) since it was read. */
+export class ContentConflictError extends Error {
+  /** @param {Collection} collection @param {string} id */
+  constructor(collection, id) {
+    super(`${collection}/${id} changed since it was read`);
+    this.name = 'ContentConflictError';
+    this.collection = collection;
+    this.id = id;
+  }
+}
+
+/**
+ * @param {string} collection
+ * @returns {asserts collection is Collection}
+ */
+export function assertCollection(collection) {
+  if (!Object.hasOwn(COLLECTIONS, collection)) throw new Error(`unknown content collection "${collection}"`);
+}
+
+/** @param {string} id */
+export function assertSafeId(id) {
+  if (typeof id !== 'string' || !SAFE_ID.test(id) || id.includes('..')) throw new Error('invalid content document id');
+}
+
+/**
+ * @param {Collection} collection @param {string} id @param {unknown} doc
+ * @throws {ContentContractError}
+ */
+export function assertDocument(collection, id, doc) {
+  assertCollection(collection);
+  assertSafeId(id);
+  const { validate } = COLLECTIONS[collection];
+  if (!validate(doc)) throw new ContentContractError(collection, describeErrors(validate.errors));
+  if (/** @type {{id?: unknown}} */ (doc).id !== id) throw new ContentContractError(collection, ['/id does not match the storage key']);
+}
+
+/** @typedef {{unreadable: number, unreadableIds: string[]}} ContentReadReport */
+
+/** @returns {ContentReadReport} */
+export function newContentReadReport() {
+  return { unreadable: 0, unreadableIds: [] };
+}
+
+/**
+ * A stored document as read back: parsed, then judged by its contract. Violators (and unparseable bytes)
+ * are excluded and counted.
+ * @param {Collection} collection @param {string} id @param {string} raw stored JSON text
+ * @param {ContentReadReport} [report]
+ * @returns {any | null}
+ */
+export function readDocument(collection, id, raw, report) {
+  let doc;
+  try {
+    doc = JSON.parse(raw);
+  } catch {
+    doc = undefined;
+  }
+  const { validate } = COLLECTIONS[collection];
+  if (doc !== undefined && validate(doc) && doc.id === id) return doc;
+  if (report) {
+    report.unreadable += 1;
+    report.unreadableIds.push(`${collection}/${id}`);
+  }
+  return null;
+}
+
+/**
+ * @typedef {{doc: any, etag: string}} StoredDocument
+ *
+ * The CMS storage boundary. Real stores (memory, file, Azure Blob) validate every document against its
+ * collection's contract before writing and after reading (this module).
+ * @typedef {Object} ContentStore
+ * @property {'memory'|'file'|'azure-blob'} kind
+ * @property {string} describe                                      where content lives (logged at startup)
+ * @property {() => Promise<void>} init                              prepare storage (create container / directory)
+ * @property {(collection: Collection, id: string) => Promise<StoredDocument | null>} get
+ *           null when absent, or when the stored document violates its contract
+ * @property {(collection: Collection, opts?: {prefix?: string, report?: ContentReadReport}) => Promise<StoredDocument[]>} list
+ *           every contract-valid document of the collection (whose id starts with `prefix`), in id order;
+ *           violators are excluded and counted in `report`
+ * @property {(collection: Collection, id: string, doc: object, opts?: {ifMatch?: string | null}) => Promise<{etag: string}>} put
+ *           validates first (ContentContractError). ifMatch: an etag the stored document must still have, or
+ *           null for "must not exist yet"; otherwise ContentConflictError. Omitted: unconditional.
+ * @property {(collection: Collection, id: string) => Promise<void>} remove
+ * @property {(id: string) => Promise<{bytes: Buffer, etag: string} | null>} getBinary   media bytes by media id
+ * @property {(id: string, bytes: Buffer, contentType: string) => Promise<void>} putBinary
+ * @property {() => Promise<void>} check                             throws when storage is unusable
+ */

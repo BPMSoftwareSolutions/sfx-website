@@ -77,13 +77,13 @@
       "carries": "Rendered HTML: the routes served, the context every view receives, and form state",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/route/v3.json",
+          "schema": "https://www.sidefx.io/contracts/route/v4.json",
           "enforcedBy": [
             "manifest-source"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v3.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v4.json",
           "enforcedBy": [
             "observed"
           ]
@@ -252,6 +252,122 @@
       ]
     },
     {
+      "id": "content-storage-write",
+      "from": "server",
+      "to": "storage",
+      "carries": "CMS documents the publishing service writes: articles and their revision snapshots, authors, categories, videos, media metadata and publishing settings",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "content-storage-read",
+      "from": "storage",
+      "to": "server",
+      "carries": "Stored CMS documents read back for the public site and the editor; documents that violate their contract are excluded and counted",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publishing-policy",
+      "from": "operator",
+      "to": "server",
+      "carries": "Listing, search and feed sizes, the public cache bound, media limits and extensions, editor body limits and the YouTube origins",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/cms/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
       "id": "azure-identity",
       "from": "azure-platform",
       "to": "server",
@@ -341,7 +457,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/routes/v4.json",
+          "schema": "https://www.sidefx.io/contracts/content/routes/v5.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -526,7 +642,7 @@
       "carries": "Paths of the health, feed and admin endpoints and the alias redirects; App Service health checks, the deploy script, CI, crawlers and the page layout depend on them",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",

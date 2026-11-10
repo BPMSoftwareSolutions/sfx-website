@@ -6,7 +6,7 @@
 import { loadData } from '../lib/data.js';
 
 /**
- * @typedef {{health: string, ready: string, robots: string, sitemap: string, feed: string, admin: string, adminCsv: string, stylesheet: string, aliases: Record<string, string>}} Endpoints
+ * @typedef {{health: string, ready: string, robots: string, sitemap: string, feed: string, admin: string, adminCsv: string, adminContent: string, articlesFeed: string, media: string, stylesheet: string, aliases: Record<string, string>}} Endpoints
  */
 
 /** @type {Endpoints} */

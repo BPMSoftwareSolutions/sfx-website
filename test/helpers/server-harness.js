@@ -12,6 +12,7 @@ import { html } from '../../src/lib/html.js';
 import { loadConfig } from '../../src/config.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { createMemoryStore } from '../../src/store/memory.js';
+import { createMemoryContentStore } from '../../src/store/content/memory.js';
 import { createApp, ViewNotFoundError } from '../../src/app.js';
 
 export const silentLogger = createLogger({ level: 'silent' });
@@ -58,6 +59,7 @@ export function publicFixture() {
  * @param {{
  *   env?: Record<string, string>,
  *   store?: import('../../src/store/keys.js').LeadStore,
+ *   content?: import('../../src/store/content/documents.js').ContentStore,
  *   views?: ReturnType<typeof stubViews>,
  *   loadView?: import('../../src/app.js').ViewLoader,
  *   publicDir?: string,
@@ -77,9 +79,10 @@ export async function startApp(t, opts = {}) {
   const lines = [];
   const logger = opts.captureLogs ? createLogger({ level: 'debug', write: (line) => lines.push(line) }) : silentLogger;
   const store = opts.store ?? createMemoryStore();
+  const content = opts.content ?? createMemoryContentStore();
   const views = opts.views ?? stubViews();
   const publicDir = opts.publicDir ?? publicFixture();
-  const app = createApp({ config, store, logger, loadView: opts.loadView ?? views.loadView, publicDir, now: opts.now });
+  const app = createApp({ config, store, content, logger, loadView: opts.loadView ?? views.loadView, publicDir, now: opts.now });
   const server = http.createServer(app.handler);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
   const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
@@ -92,6 +95,7 @@ export async function startApp(t, opts = {}) {
     port,
     config,
     store,
+    content,
     views,
     app,
     /** @param {RequestOptions} [r] */

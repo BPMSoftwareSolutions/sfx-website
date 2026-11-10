@@ -36,6 +36,7 @@ export const site = (({ $schema, ...meta }) => ({ ...meta, themeColor: tokens.bg
  *                                 a page without one reads no query parameters
  * @property {PrefillRule[]} [prefill]  how the declared query parameters prefill the page's form, in order
  * @property {boolean} [noindex]   add robots noindex
+ * @property {'articles'|'videos'} [collection]  this page lists a CMS collection; `${path}/<slug>` serves its items
  */
 
 /**

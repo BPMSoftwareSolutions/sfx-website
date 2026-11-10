@@ -2,7 +2,7 @@
 /**
  * Composition root for the SideFX website.
  *
- *   const app = createApp({ config, store, logger });
+ *   const app = createApp({ config, store, content, logger });
  *   http.createServer(app.handler).listen(config.port);
  *
  * This is the ONLY server module that imports content (Ring 2). It reads the page registry, lead
@@ -16,6 +16,7 @@
  *   server/admin.js     Basic-auth admin, lead listing, CSV export
  *   server/health.js    /healthz, /healthz/ready
  *   server/feeds.js     robots.txt, sitemap.xml, Atom changelog
+ *   server/cms/         publishing service (lifecycle, visibility), public delivery, editor interface
  *
  * Views are loaded lazily through `loadView(key)` (default: import src/views/pages/<key>.js),
  * which tests replace with stubs.
@@ -36,6 +37,7 @@ import { loadContent } from './content/load.js';
 import { validators } from './generated/lead-forms.js';
 import { schemas as querySchemas } from './generated/query.js';
 import { httpPolicy } from './policy/http.js';
+import { cmsPolicy } from './policy/cms.js';
 import { endpoints } from './policy/endpoints.js';
 import { crawlerPolicy } from './policy/crawlers.js';
 import { createHttp } from './lib/http.js';
@@ -52,6 +54,9 @@ import { createAdmin } from './server/admin.js';
 import { createHealth } from './server/health.js';
 import { createFeeds } from './server/feeds.js';
 import { createHandler } from './server/router.js';
+import { createCms } from './server/cms/service.js';
+import { createCmsPublic } from './server/cms/public.js';
+import { createCmsAdmin } from './server/cms/admin.js';
 
 export { ViewNotFoundError, parseUrl };
 
@@ -96,6 +101,7 @@ export const NOTICES = messages.notices;
  * @param {{
  *   config: import('./config.js').Config,
  *   store: import('./store/keys.js').LeadStore,
+ *   content: import('./store/content/documents.js').ContentStore,
  *   logger: import('./lib/logger.js').Logger,
  *   loadView?: ViewLoader,
  *   publicDir?: string,
@@ -103,7 +109,7 @@ export const NOTICES = messages.notices;
  * }} opts
  */
 export function createApp(opts) {
-  const { config, store, logger } = opts;
+  const { config, store, content, logger } = opts;
   const now = opts.now ?? Date.now;
   const loadView = opts.loadView ?? defaultViewLoader();
   const http = createHttp(httpPolicy);
@@ -144,6 +150,10 @@ export function createApp(opts) {
     respond,
   });
 
+  const cms = createCms({ store: content, policy: cmsPolicy, mediaPath: endpoints.media, logger, now });
+  const cmsPublic = createCmsPublic({ cms, http, renderer, respond, logger });
+  const cmsAdmin = createCmsAdmin({ cms, renderer });
+
   const handler = createHandler({
     config,
     endpoints,
@@ -169,7 +179,8 @@ export function createApp(opts) {
       origin: renderer.origin,
       http,
     }),
+    cms: { ...cmsPublic, admin: cmsAdmin },
   });
 
-  return { handler, assets, store, config };
+  return { handler, assets, store, content, cms, config };
 }

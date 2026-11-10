@@ -7,6 +7,9 @@
   "feed": "/changelog.xml",
   "admin": "/admin",
   "adminCsv": "/admin/leads.csv",
+  "adminContent": "/admin/content",
+  "articlesFeed": "/articles.xml",
+  "media": "/media",
   "stylesheet": "/css/site.css",
   "aliases": {
     "/index.html": "/"

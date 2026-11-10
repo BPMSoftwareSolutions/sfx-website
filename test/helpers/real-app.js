@@ -14,6 +14,8 @@ import { httpPolicy } from '../../src/policy/http.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { startApp, formBody, FORM_HEADERS } from './server-harness.js';
 import { formIds, storedLead } from './leads.js';
+import { renderCmsPublicPages } from './cms-public.js';
+import { renderCmsAdminPages } from './cms-admin.js';
 
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const ADMIN_PASSWORD = 'invariants-admin-pw';
@@ -115,6 +117,10 @@ export async function renderAllPages(t) {
   };
   const busy = await bootReal(t, { env: { ADMIN_PASSWORD }, store: full });
   await grab(busy, ` (limit reached)`, { path: endpoints.admin, headers: admin });
+
+  // The content system: public delivery and the editor.
+  await renderCmsPublicPages({ t, grab, bootReal });
+  await renderCmsAdminPages({ t, grab, bootReal, adminPassword: ADMIN_PASSWORD });
 
   // 404 and 500 views.
   await grab(app, '404', { path: '/definitely-not-a-page' });

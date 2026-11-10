@@ -8,6 +8,7 @@ import { ROOT_DIR, loadConfig } from './src/config.js';
 import { loadDotEnv } from './src/lib/dotenv.js';
 import { createLogger, errorFields } from './src/lib/logger.js';
 import { createStore } from './src/store/index.js';
+import { createContentStore } from './src/store/content/index.js';
 import { createApp } from './src/app.js';
 
 loadDotEnv(path.join(ROOT_DIR, '.env'));
@@ -46,7 +47,15 @@ try {
   logger.error('lead storage failed to initialize', { store: store.describe, ...errorFields(err) });
 }
 
-const app = createApp({ config, store, logger });
+const content = createContentStore(config, { logger });
+try {
+  await content.init();
+} catch (err) {
+  // Keep serving the site; content reads fail per request and /healthz/ready reports it.
+  logger.error('content storage failed to initialize', { content: content.describe, ...errorFields(err) });
+}
+
+const app = createApp({ config, store, content, logger });
 
 // keepAliveTimeout above typical proxy idle timeouts avoids 502s from reused, already-closed sockets.
 const server = http.createServer({ requestTimeout: 120_000, headersTimeout: 60_000 }, app.handler);
@@ -58,6 +67,7 @@ server.listen(config.port, () => {
     env: config.nodeEnv,
     version: config.version,
     store: store.describe,
+    content: content.describe,
     staticAssets: app.assets.count(),
     admin: config.adminPassword ? 'enabled' : 'disabled',
   });

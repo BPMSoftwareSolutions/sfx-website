@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/cms/article/v1.json",
+  "title": "Article",
+  "description": "A CMS article or blog post as stored (collection `articles`). The body is Markdown (the subset src/lib/markdown.js renders). Status drives visibility: draft is private; scheduled becomes public at publishAt; published is public and listed; archived stays reachable at its permanent URL but is not listed. Every write is validated against this contract before it is stored, and every read after.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "slug",
+    "kind",
+    "status",
+    "title",
+    "summary",
+    "body",
+    "authors",
+    "tags",
+    "videos",
+    "seo",
+    "createdAt",
+    "updatedAt",
+    "updatedBy",
+    "revision"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/id"
+    },
+    "slug": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug",
+      "$comment": "The permanent URL is <articles route>/<slug>. Unique across articles, and frozen once the article has been published (publishedAt set): src/server/cms/service.js refuses the change, since this contract sees one version at a time."
+    },
+    "kind": {
+      "enum": [
+        "article",
+        "post"
+      ],
+      "$comment": "Long-form article or shorter blog post; both share the lifecycle and the URL space."
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "scheduled",
+        "published",
+        "archived"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+      "maxLength": 140
+    },
+    "summary": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+      "maxLength": 300,
+      "$comment": "Listing teaser, feed summary, and the meta description unless seo.description overrides it."
+    },
+    "body": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/text",
+      "maxLength": 200000,
+      "$comment": "Markdown source. Raw HTML is never rendered."
+    },
+    "category": {
+      "type": "string",
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug",
+      "maxLength": 40,
+      "$comment": "A category id (collection `categories`); the service refuses an unknown one."
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug",
+        "maxLength": 40
+      },
+      "$comment": "Topics, as slugs: the topic navigation filters on them."
+    },
+    "authors": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug"
+      },
+      "$comment": "Author ids (collection `authors`), in byline order; the service refuses unknown ones."
+    },
+    "heroImage": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/imageRef"
+    },
+    "videos": {
+      "type": "array",
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/youtubeId"
+      },
+      "$comment": "Associated YouTube videos (collection `videos`), embedded in the article and listed on the Videos page with a link back here. A `::video[id]` line in the body places one inline; the rest follow the body."
+    },
+    "seo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+          "maxLength": 70,
+          "$comment": "Search and social title when it should differ from the headline."
+        },
+        "description": {
+          "type": "string",
+          "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line",
+          "maxLength": 160,
+          "$comment": "Meta and social description; search engines truncate around 160 characters."
+        },
+        "image": {
+          "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/imageRef",
+          "$comment": "Social preview image (og:image); defaults to the hero image, then the site image."
+        },
+        "noindex": {
+          "type": "boolean"
+        }
+      }
+    },
+    "publishAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp",
+      "$comment": "When a scheduled article goes live. Visibility is computed on read, so no job has to run."
+    },
+    "publishedAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp",
+      "$comment": "First publication (the date readers see). Kept when the article is unpublished, so republishing keeps its date and its URL."
+    },
+    "createdAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedBy": {
+      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "$comment": "Incremented on every write; each write also stores a snapshot (collection `revisions`). Editors post the revision they edited, and a stale one is refused instead of overwriting someone else's change."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "scheduled"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "publishAt"
+        ]
+      },
+      "$comment": "A scheduled article knows when it goes live."
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "published",
+              "archived"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "publishedAt"
+        ]
+      },
+      "$comment": "Anything that has been public has a publication date."
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "scheduled",
+              "published",
+              "archived"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "authors": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      },
+      "$comment": "Only a draft may be empty or unattributed: a public article has a body and at least one author."
+    }
+  ],
+  "examples": [
+    {
+      "id": "lzq3k8w2a1b2c3d4",
+      "slug": "close-the-loop",
+      "kind": "article",
+      "status": "published",
+      "title": "Close the loop",
+      "summary": "Why every delivery decision should be observable from the outcome back to the intent.",
+      "body": "## The loop\n\nIntent, change, evidence, decision.\n\n```js\nconst loop = ['intent', 'change', 'evidence'];\n```\n\n::video[dQw4w9WgXcQ]\n",
+      "category": "method",
+      "tags": [
+        "observability",
+        "delivery"
+      ],
+      "authors": [
+        "sidney-jones"
+      ],
+      "heroImage": {
+        "mediaId": "0123456789abcdef01234567",
+        "alt": "A loop diagram"
+      },
+      "videos": [
+        "dQw4w9WgXcQ"
+      ],
+      "seo": {
+        "description": "Why every delivery decision should be observable from the outcome back to the intent."
+      },
+      "publishedAt": "2026-11-01T15:00:00.000Z",
+      "createdAt": "2026-10-30T12:00:00.000Z",
+      "updatedAt": "2026-11-01T15:00:00.000Z",
+      "updatedBy": "admin",
+      "revision": 3
+    }
+  ]
+}

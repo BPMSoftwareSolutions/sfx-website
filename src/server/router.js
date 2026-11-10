@@ -14,6 +14,17 @@ import { schemas as requestSchemas, validators as requestValidators } from '../g
 /** @typedef {import('../content/site.js').PageDef} PageDef */
 
 /**
+ * The content system's entry points (src/server/cms/public.js, src/server/cms/admin.js).
+ * @typedef {{
+ *   listing: (req: Req, res: Res, url: URL, page: PageDef) => Promise<unknown>,
+ *   item: (req: Req, res: Res, url: URL, collectionPage: PageDef, slug: string) => Promise<unknown>,
+ *   media: (req: Req, res: Res, url: URL) => Promise<unknown>,
+ *   feed: (req: Req, res: Res) => Promise<unknown>,
+ *   admin: (req: Req, res: Res, url: URL) => Promise<unknown>,
+ * }} CmsRoutes
+ */
+
+/**
  * `endpoints` are the system endpoint paths and aliases (contracts/policy/endpoints.schema.json).
  * @param {{
  *   config: {canonicalHost: string | null},
@@ -31,10 +42,11 @@ import { schemas as requestSchemas, validators as requestValidators } from '../g
  *   admin: (req: Req, res: Res, url: URL, kind: 'page'|'csv') => Promise<unknown>,
  *   health: (req: Req, res: Res, pathname: string) => Promise<unknown>,
  *   feeds: import('./feeds.js').Feeds,
+ *   cms: CmsRoutes,
  * }} deps
  */
 export function createHandler(deps) {
-  const { config, endpoints, http, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds } = deps;
+  const { config, endpoints, http, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds, cms } = deps;
   const { allow } = respond;
   const { redirect } = http;
   /** @typedef {(req: Req, res: Res, url: URL) => unknown} SystemRoute */
@@ -43,6 +55,7 @@ export function createHandler(deps) {
   systemRoutes.set(endpoints.robots, (req, res) => allow(req, res, ['GET', 'HEAD']) && feeds.robots(req, res));
   systemRoutes.set(endpoints.sitemap, (req, res) => allow(req, res, ['GET', 'HEAD']) && feeds.sitemap(req, res));
   systemRoutes.set(endpoints.feed, (req, res) => allow(req, res, ['GET', 'HEAD']) && feeds.atom(req, res));
+  systemRoutes.set(endpoints.articlesFeed, (req, res) => allow(req, res, ['GET', 'HEAD']) && cms.feed(req, res));
   systemRoutes.set(endpoints.admin, (req, res, url) => admin(req, res, url, 'page'));
   systemRoutes.set(endpoints.adminCsv, (req, res, url) => admin(req, res, url, 'csv'));
   const healthPaths = new Set([endpoints.health, endpoints.ready]);
@@ -75,13 +88,32 @@ export function createHandler(deps) {
     const system = systemRoutes.get(pathname);
     if (system) return system(req, res, url);
 
+    // The content-management interface: everything at or below its endpoint (authentication is its own).
+    if (pathname === endpoints.adminContent || pathname.startsWith(endpoints.adminContent + '/')) return cms.admin(req, res, url);
+    if (pathname.startsWith(endpoints.media + '/')) {
+      if (!allow(req, res, ['GET', 'HEAD'])) return;
+      return cms.media(req, res, url);
+    }
+
     const page = findPage(pathname);
+    if (page?.collection) {
+      if (!allow(req, res, ['GET', 'HEAD'])) return;
+      return cms.listing(req, res, url, page);
+    }
     if (page) {
       const formId = page.form && hasForm(page.form) ? page.form : undefined;
       if (req.method === 'POST' && formId) return forms.handlePost(req, res, url, page, formId);
       if (!allow(req, res, formId ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD'])) return;
       // Form pages carry a fresh signed token: never stored (policy cache.private).
       return renderer.renderPage(req, res, url, page, formId ? { form: forms.freshForm(formId, url, page) } : {}, 200, formId ? { 'Cache-Control': http.cacheControl.private } : {});
+    }
+
+    // A collection item: <collection page path>/<slug> (an article at its permanent URL).
+    const cut = pathname.lastIndexOf('/');
+    const collectionPage = cut > 0 ? findPage(pathname.slice(0, cut)) : undefined;
+    if (collectionPage?.collection) {
+      if (!allow(req, res, ['GET', 'HEAD'])) return;
+      return cms.item(req, res, url, collectionPage, pathname.slice(cut + 1));
     }
 
     let decoded;
