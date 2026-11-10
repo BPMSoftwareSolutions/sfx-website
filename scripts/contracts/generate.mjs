@@ -89,15 +89,20 @@ export async function buildGenerated() {
 
   for (const entry of manifest.enums) {
     const values = await enumValues(entry);
-    if (!values.length || values.some((v) => typeof v !== 'string')) throw new Error(`${entry.name}: enum values must be a non-empty list of strings`);
+    if (!Array.isArray(values) || values.some((v) => typeof v !== 'string')) throw new Error(`${entry.name}: enum values must be a list of strings`);
     if (new Set(values).size !== values.length) throw new Error(`${entry.name}: duplicate values in source`);
+    // An empty source (e.g. no open careers roles) means NO value is accepted. JSON Schema says an
+    // `enum` SHOULD have at least one element and Ajv refuses `enum: []`, so the generated schema is
+    // `not: {}`, which matches nothing (and compiles the same way into standalone validators and bundles).
     const schema = {
       $schema: DRAFT,
       $id: `${ID_BASE}generated/${entry.name}.json`,
-      $comment: GENERATED_BANNER,
+      $comment: values.length
+        ? GENERATED_BANNER
+        : `${GENERATED_BANNER} The source currently yields no values, so this schema accepts no value: Ajv refuses an empty "enum", and "not": {} is the schema that matches nothing.`,
       ...(entry.description ? { description: entry.description } : {}),
       type: 'string',
-      enum: values,
+      ...(values.length ? { enum: values } : { not: {} }),
     };
     files.set(path.join(GENERATED_SCHEMA_DIR, `${entry.name}.json`), `${JSON.stringify(schema, null, 2)}\n`);
   }

@@ -14,10 +14,24 @@ export function noteChecklist(p) {
 }
 
 /**
- * Open roles from src/content/careers.json as expandable details.
- * @param {{kicker: string, titleOne: string, titleMany: string, sub: string, doTitle: string, bringTitle: string, apply: string}} p
+ * Open roles from src/content/careers.json as expandable details. With no open roles, the section
+ * shows its `empty` copy and action instead of a list (never an empty list or a count of zero).
+ * @param {{kicker: string, titleOne: string, titleMany: string, sub: string, doTitle: string, bringTitle: string, apply: string, empty: {title: string, text: string, action: {href: string, label: string, variant?: 'primary'|'ghost'}}}} p
  */
 export function rolesList(p) {
+  if (!roles.length) {
+    const a = p.empty.action;
+    return html`<section id="open-roles" class="section" aria-labelledby="open-roles-title">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div class="kicker">${p.kicker}</div>
+      <h2 id="open-roles-title">${p.empty.title}</h2>
+      <p>${p.empty.text}</p>
+      <p><a class="btn ${a.variant ?? 'primary'}" href="${a.href}">${a.label}</a></p>
+    </div>
+  </div>
+</section>`;
+  }
   const title = roles.length === 1 ? p.titleOne : p.titleMany.replace('{count}', String(roles.length));
   return html`<section id="open-roles" class="section" aria-labelledby="open-roles-title">
   <div class="wrap">

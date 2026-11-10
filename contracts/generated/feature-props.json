@@ -481,7 +481,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/content/features/roles-list/v1.json"
+        "$ref": "https://www.sidefx.io/contracts/content/features/roles-list/v2.json"
       }
     },
     {

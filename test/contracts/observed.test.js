@@ -88,8 +88,8 @@ test('every view context the server produces satisfies the page-context and form
     assert.equal(res.status, 200, `GET ${page.path}`);
   }
 
-  // Contact prefill: a real careers role and a hostile one.
-  await app.request({ path: `/contact?topic=careers&role=${encodeURIComponent(roles[0].slug)}` });
+  // Contact prefill: a real careers role (when one is listed) and a hostile one.
+  for (const role of roles.slice(0, 1)) await app.request({ path: `/contact?topic=careers&role=${encodeURIComponent(role.slug)}` });
   await app.request({ path: '/contact?topic=evil&role=not-a-role' });
 
   // Each form page: a failed POST (field errors) and a successful one (stored, PRG).

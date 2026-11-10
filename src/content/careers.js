@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * Open roles shown on /careers. Each "Apply" button links to /contact?topic=careers&role=<slug>,
- * and the contact form shows "Applying for: <title>" when the slug matches.
+ * and the contact form shows "Applying for: <title>" when the slug matches. The list may be empty:
+ * /careers then shows the roles-list empty state, and every ?role= is dropped as invalid.
  * DATA: src/content/careers.json (contract: contracts/content/careers.schema.json).
  *
  * @typedef {Object} Role
