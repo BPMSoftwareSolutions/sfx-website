@@ -418,7 +418,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/pages/page/v3.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

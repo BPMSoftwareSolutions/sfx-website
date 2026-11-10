@@ -422,7 +422,7 @@ src/
     blocks/                       block renderer, safe rich-text renderer, renderContentPage()
     features/                     named bespoke visuals (mocks, charts, forms, stage nav, Toptal badge); registry.js
     forms.js                      form fields rendered from the lead-form contracts + form copy
-    pages/<key>.js                ~400-byte modules: load pages/<key>.json and render it (admin.js stays code)
+    pages/admin.js                the only page module; a page made only of blocks is just its content file (A1)
 public/css/                       site.css (tokens region generated), product.css, company.css
 scripts/contracts/                lib.mjs (contract engine), generate.mjs (all generated outputs, --check), sources/
 test/                             policy and register: docs/testing.md
@@ -435,7 +435,7 @@ test/                             policy and register: docs/testing.md
 
 **Change paths, as built:**
 - **Copy, sections, nav, changelog, roles, testimonials, SEO, form labels:** edit `src/content/**/*.json`.
-- **A new page:** an entry in `routes.json`, a `pages/<key>.json` file, and a 3-line page module.
+- **A new page:** an entry in `routes.json` and a `pages/<key>.json` file. No code.
 - **A new block type:** a schema file in `contracts/content/blocks/` plus a renderer entry. It is registered automatically through the generated dispatch.
 - **A new form:** a schema file in `contracts/lead-form/` plus its copy in `form-copy.json`. Storage, admin, CSV, the lead contract and the form-copy contract all derive from it.
 - **A brand color:** `design/tokens.json`, then run the generator.
@@ -466,12 +466,12 @@ test/                             policy and register: docs/testing.md
   - It runs in `npm test` (`test/contracts/versions.test.js`, against `origin/main`) and in CI (against the PR base or the previous push).
   - Its first run caught three block contracts that had silently changed a reference; they are now bumped.
 
-**Decided next change (A1, 2026-11-10): a page made only of blocks needs only data.**
-- 22 of the 23 modules in `src/views/pages/` only load `pages/<key>.json` and pass render options in code (e.g. `headSpacing`).
-- Those options move into the page contract, a new `content/pages/page` version.
-- A route whose key has no module renders its block page.
-- The boilerplate modules are deleted; `admin.js` stays code.
-- Done when adding a page is a route entry plus a page file, with no code.
+**Done (A1, 2026-11-10): a page made only of blocks needs only data.**
+- `headSpacing`, the only render option pages passed in code, is page data (`content/pages/page` v3).
+- The production view loader (`defaultViewLoader` in `src/app.js`) uses a page's module when it has code, and otherwise its content file.
+- The 22 boilerplate modules are deleted; `admin.js` is the only page module.
+- All 40 rendered page states are identical before and after.
+- Adding a page is a route entry plus a page file.
 
 **Remaining governance (needs repository admin):** a `CODEOWNERS` file naming the GitHub users or teams that must review `contracts/**`, `src/server/**`, `src/lib/**` and `design/tokens.json`, plus branch protection on `main` requiring the CI checks. Both need decisions and permissions outside this repo's files.
 

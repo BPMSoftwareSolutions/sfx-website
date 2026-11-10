@@ -1,7 +1,8 @@
 // @ts-check
 /**
- * View loading. Page views live at src/views/pages/<key>.js and are loaded by path, never imported
- * statically by the server, so server code has no compile-time dependency on views.
+ * View loading. A page with code has a module at src/views/pages/<key>.js, loaded by path, never imported
+ * statically by the server, so server code has no compile-time dependency on views. A page made only of
+ * blocks has no module: the composition root injects `contentView`, which renders its content file.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,13 +22,17 @@ export class ViewNotFoundError extends Error {
 
 /**
  * @param {string} [viewsDir]
+ * @param {{contentView?: (key: string) => Promise<{default: (ctx: import('../views/layout.js').PageContext) => unknown} | undefined>}} [opts]
+ *   contentView: the view of a page that has no module (its content file), or undefined if it has none
  * @returns {ViewLoader}
  */
-export function defaultViewLoader(viewsDir = path.join(ROOT_DIR, 'src', 'views', 'pages')) {
+export function defaultViewLoader(viewsDir = path.join(ROOT_DIR, 'src', 'views', 'pages'), opts = {}) {
   return async (key) => {
     if (!/^[a-z0-9-]+$/.test(key)) throw new ViewNotFoundError(key);
     const file = path.join(viewsDir, `${key}.js`);
-    if (!fs.existsSync(file)) throw new ViewNotFoundError(key);
-    return import(pathToFileURL(file).href);
+    if (fs.existsSync(file)) return import(pathToFileURL(file).href);
+    const fromContent = await opts.contentView?.(key);
+    if (fromContent) return fromContent;
+    throw new ViewNotFoundError(key);
   };
 }

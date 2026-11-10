@@ -140,7 +140,7 @@ All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` poi
 ### Adding a page
 
 1. Add it to `src/content/routes.json`. Routing, the sitemap and the link contracts pick it up. A form page can declare `prefill` rules. Each rule names a form field and a parameter in the page's query contract, and both are checked at startup.
-2. Create `src/content/pages/<key>.json` (blocks) and a 3-line `src/views/pages/<key>.js` that renders it. Copy any existing page module.
+2. Create `src/content/pages/<key>.json`: its blocks, plus optional `styles` and `headSpacing`. That's all. A page made only of blocks needs no code; only a page with behavior blocks can't express (admin) has a module in `src/views/pages/`.
 3. If you need a new block type or a bespoke visual, add a block schema in `contracts/content/blocks/` (or a feature in `src/views/features/` with its props schema in `contracts/content/features/`), then run `node scripts/contracts/generate.mjs`.
 
 No inline `style=` attributes or inline `<script>`: the Content-Security-Policy blocks them. Put styles in `public/css/` and behavior in `public/js/site.js`. Brand colors are design tokens (`design/tokens.json`).

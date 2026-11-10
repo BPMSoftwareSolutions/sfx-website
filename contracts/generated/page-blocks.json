@@ -97,7 +97,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/content/blocks/hero/v2.json"
+        "$ref": "https://www.sidefx.io/contracts/content/blocks/hero/v3.json"
       }
     },
     {
@@ -145,7 +145,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/content/blocks/section/v2.json"
+        "$ref": "https://www.sidefx.io/contracts/content/blocks/section/v3.json"
       }
     },
     {
@@ -161,7 +161,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/content/blocks/split/v2.json"
+        "$ref": "https://www.sidefx.io/contracts/content/blocks/split/v3.json"
       }
     },
     {

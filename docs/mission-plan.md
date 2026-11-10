@@ -279,6 +279,10 @@ The mandatory rule applies to everything this plan builds. Each change below is 
 |---|---|---|
 | 2026-11-10 | Plan created from the product-mission discussion | D1–D10 open |
 | 2026-11-10 | **D5 and D6 decided by the owner: remove every claim without evidence, now.** The stat and the quote are removed; illustrative content is removed or reframed (appendix A). | Owner directive |
+| 2026-11-10 | **D1:** the independent method is **the Observational Lens**, at `/observe`. `/method` stays the product's principles and points to the lens as its foundation. | Owner decision |
+| 2026-11-10 | **D2:** the method material (reference, worksheet, observation-record format) is licensed **CC BY 4.0**. | Owner decision |
+| 2026-11-10 | **D7:** the homepage stays **product-first**, with a "Close the Loop. Open the Mind." signature band leading to the lens. Revisit at the first quarterly loop review. | Owner decision |
+| 2026-11-10 | **P1.2:** Claude drafts the method reference v1.0 from the mission discussion; it stays unlisted (noindex, not in navigation or the sitemap) until the owner approves it. | Owner decision |
 | 2026-11-10 | **Facts are variability** (architecture rule 9). A change in the facts must be a data edit, and removing content never removes the capability to publish it again: the room for optionality must persist. | Owner observation: removing claims needed code and contract changes in places, which showed a misplaced boundary. See [architecture.md](architecture.md), "Facts are variability" |
 
 ---

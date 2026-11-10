@@ -1,5 +1,6 @@
 {
   "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "headSpacing": "lead",
   "styles": ["/css/company.css"],
   "blocks": [
     {

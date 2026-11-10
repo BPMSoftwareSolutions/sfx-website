@@ -1,5 +1,6 @@
 {
   "$schema": "../../../contracts/editor/content/pages/page.schema.json",
+  "headSpacing": "both",
   "blocks": [
     {
       "type": "feature",

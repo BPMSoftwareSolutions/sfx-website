@@ -14,13 +14,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { pages, site } from '../../src/content/site.js';
 import { entries as changelogEntries } from '../../src/content/changelog.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { crawlerPolicy } from '../../src/policy/crawlers.js';
-import { ROOT_DIR } from '../../src/config.js';
-import { ViewNotFoundError } from '../../src/app.js';
+import { defaultViewLoader } from '../../src/app.js';
 import { loadData } from '../../src/lib/data.js';
 import { readQuery } from '../../src/lib/validate.js';
 import { atomModel, atomXmlFrom, robotsModel, robotsTxtFrom, sitemapModel, sitemapXmlFrom } from '../../src/lib/seo.js';
@@ -48,20 +46,15 @@ const HOSTILE = `<x y="z">\n${'x'.repeat(300)}`;
 /** Basic credentials for the admin endpoints. */
 const ADMIN_AUTH = { Authorization: `Basic ${Buffer.from(`admin:${ADMIN_PASSWORD}`).toString('base64')}` };
 
-/** Real views, wrapped to record every context and to fail one render on demand (the 500 path). */
+/** Real views (the production loader), wrapped to record every context and to fail one render on demand (the 500 path). */
 function recordingViews() {
   /** @type {{key: string, ctx: import('../../src/views/layout.js').PageContext}[]} */
   const seen = [];
   let failNext = false;
+  const realViews = defaultViewLoader();
   /** @param {string} key */
   const loadView = async (key) => {
-    let mod;
-    try {
-      mod = await import(pathToFileURL(path.join(ROOT_DIR, 'src', 'views', 'pages', `${key}.js`)).href);
-    } catch (err) {
-      if (/** @type {any} */ (err).code === 'ERR_MODULE_NOT_FOUND') throw new ViewNotFoundError(key);
-      throw err;
-    }
+    const mod = /** @type {{default: (ctx: import('../../src/views/layout.js').PageContext) => unknown}} */ (await realViews(key));
     return {
       /** @param {import('../../src/views/layout.js').PageContext} ctx */
       default: (ctx) => {

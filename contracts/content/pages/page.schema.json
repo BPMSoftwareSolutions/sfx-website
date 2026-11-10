@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/pages/page/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/pages/page/v3.json",
   "title": "Page content",
   "description": "src/content/pages/<key>.json: the copy of one page as an ordered list of typed blocks. Block types are the files in contracts/content/blocks/; bespoke visuals are feature blocks (contracts/content/features/).",
   "type": "object",
@@ -13,6 +13,11 @@
       "type": "array",
       "uniqueItems": true,
       "items": { "enum": ["/css/product.css", "/css/company.css"] }
+    },
+    "headSpacing": {
+      "description": "Whitespace around a section body that starts with a section head: none (product pages), a leading newline (company pages) or leading and trailing (home). Formatting only; defaults to none.",
+      "enum": ["none", "lead", "both"],
+      "$comment": "v3: page formatting is page data, so a page made only of blocks needs no module (architecture.md A1)."
     },
     "meta": {
       "description": "Overrides for pages outside the route registry (error pages).",

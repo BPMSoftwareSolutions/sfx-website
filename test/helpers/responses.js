@@ -89,7 +89,7 @@ export async function crawlResponses(t) {
 
   // The 500 page (a view that throws), in development and production.
   for (const mode of [modes[0], modes[3]]) {
-    const realViews = (await import('../../src/server/views.js')).defaultViewLoader();
+    const realViews = (await import('../../src/app.js')).defaultViewLoader();
     const app = await bootReal(t, {
       env: mode.env,
       loadView: async (key) => {

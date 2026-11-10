@@ -43,7 +43,7 @@ import { createStaticAssets } from './lib/static.js';
 import { createSecurityHeaders } from './lib/security.js';
 import { createRateLimiter } from './lib/rate-limit.js';
 import { createFormTokens } from './lib/form-token.js';
-import { ViewNotFoundError, defaultViewLoader } from './server/views.js';
+import { ViewNotFoundError, defaultViewLoader as moduleViewLoader } from './server/views.js';
 import { parseUrl } from './server/url.js';
 import { createResponder } from './server/respond.js';
 import { createRenderer } from './server/render.js';
@@ -53,7 +53,19 @@ import { createHealth } from './server/health.js';
 import { createFeeds } from './server/feeds.js';
 import { createHandler } from './server/router.js';
 
-export { ViewNotFoundError, defaultViewLoader, parseUrl };
+export { ViewNotFoundError, parseUrl };
+
+/**
+ * The production view loader: a page's module (src/views/pages/<key>.js) when it has code, otherwise its
+ * content file (src/content/pages/<key>.json). A page made only of blocks is data alone. The block renderer
+ * is loaded on first use, like every view.
+ * @returns {ViewLoader}
+ */
+export function defaultViewLoader() {
+  return moduleViewLoader(undefined, {
+    contentView: async (key) => (await import('./views/blocks/page.js')).contentPageView(key),
+  });
+}
 
 /** @typedef {import('./server/views.js').ViewLoader} ViewLoader */
 /** @typedef {import('./server/forms.js').Notices} Notices */

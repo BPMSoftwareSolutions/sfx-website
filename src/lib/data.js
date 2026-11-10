@@ -38,6 +38,14 @@ export function loadData(srcRelPath) {
 }
 
 /**
+ * Whether a data file is shipped under src/ (and so has a contract to load it through).
+ * @param {string} srcRelPath path relative to src/
+ */
+export function dataExists(srcRelPath) {
+  return fs.existsSync(new URL(srcRelPath, SRC_DIR));
+}
+
+/**
  * Throw (listing every violation) unless `data` satisfies the contract(s) of `file`.
  * @param {string} file repo-relative path, e.g. 'src/content/site.json'
  * @param {unknown} data
