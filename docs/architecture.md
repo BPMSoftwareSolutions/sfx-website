@@ -134,9 +134,26 @@ flowchart LR
 | CSS class and JS hook names, outbound-link allowlist | 1 | View ↔ stylesheet/behavior, and a security policy |
 | Page copy, SEO titles and descriptions, nav, footer | 2 | Marketing evolves continuously |
 | Field labels, option labels, notices, validation messages | 2 | Copy, which also needs to be localizable |
-| Changelog, careers, integrations, demo data, stages, testimonials | 2 | Content |
+| Demo data, stages, page composition (which blocks, in what order) | 2 | Content |
+| **Facts:** releases, open roles, integrations, customers, quotes, numbers | 2 | They record the state of the world. Their count and status change with reality, not with design (below) |
 | Toptal badge, product mocks, page sections | 2 | Features come and go |
 | Page stylesheets | 2 | Visual iteration |
+
+### Facts are variability: the room for optionality must persist
+
+Some Ring 2 data records facts about the world: releases, open roles, integrations, customers, quotes and numbers. How many there are, and what state each is in, changes with reality. **A change in the facts must be a data edit.** Examples: no open roles right now; a planned integration becoming available; a quote arriving with written permission. If a change like that needs code or a new contract version, the boundary between invariant and variability is in the wrong place.
+
+**The evidence.** Removing the unevidenced claims (mission plan, Phase 0) took more than data in three places:
+- **Fact collections were declared non-empty.** The changelog and careers contracts had `minItems: 1`, so the contracts asserted that a release and a role exist. Emptying them needed new contract versions and new code paths.
+- **Derived lists assumed facts exist.** The generated role-slug list had no form for "no roles".
+- **State lived outside the data.** Whether a mock is illustrative, or an integration is available, was carried by prose and by renderer code, not by contracted fields.
+
+**The rules:**
+1. **Fact collections are 0..n.** The feature that renders a collection carries its empty state as data, and the renderer handles the empty case generically.
+2. **A fact's status and provenance are contracted fields from shared definitions.** These are evidence (`content/evidence`), availability (available or planned) and illustrative. Renderers show them generically, so a fact changing state is a field edit.
+3. **Removing content never removes capability.** The block type, feature, route, feed and contract stay in place, so publishing again is a data edit. Today's honest "none" must not close tomorrow's option.
+4. **Generated lists derived from facts handle the empty set** (they accept nothing). The generator does this once, for every derived list, not case by case.
+5. **Non-empty constraints remain right for composition.** A block that's present must have content: a steps block with no steps is meaningless, and the author removes the block instead. The test: does the count describe the world (a fact, so 0..n), or the page's structure (composition, so `minItems` is fine)?
 
 ---
 

@@ -5,7 +5,8 @@ node_modules/
 .env
 .env.*
 !.env.example
-data/
+# Root only: scripts/data/ is source code and must stay tracked.
+/data/
 
 # Azure Developer CLI environments
 .azure/
@@ -22,3 +23,6 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 *.log
+
+# Claude Code agent worktrees
+/.claude/worktrees/

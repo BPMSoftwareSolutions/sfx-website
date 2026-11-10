@@ -63,6 +63,11 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
 6. **Generated, never hand-written.** Validators, enums, dispatches, editor bundles and token outputs come from `scripts/contracts/generate.mjs`. Don't edit `contracts/generated/`, `contracts/editor/` or `src/generated/` by hand.
 7. **Schemas are versioned and immutable.** The `$id` ends in `/vN.json`. Any rule change publishes `vN+1`; only annotation edits (`description`, `$comment`) keep the version. `compat.mjs` enforces this against `origin/main`.
 8. **Tests validate against schemas; they don't restate them.** Contract tests hand data or observed payloads to the validator (`assertContract`). Behavior tests in `test/invariants/` check that code *acts on* a contract, and read expected values from the contracted data. Never copy shapes, limits or copy text into a test.
+9. **A change in the facts is a data edit, so the room for optionality persists.** Releases, roles, integrations, customers, quotes and numbers record the state of the world.
+   - Their collections are 0..n, with an empty state as data.
+   - Their status and provenance (evidence, availability, illustrative) are contracted fields from shared definitions, rendered generically.
+   - Removing content never removes the capability to publish it again.
+   - If a fact changing needs code or a new contract version, fix the boundary, not the instance. See [docs/architecture.md](docs/architecture.md), "Facts are variability".
 
 **Adding a boundary, policy file or data file:**
 1. Write the schema in `contracts/<area>/<name>.schema.json` with a versioned `$id`. Encode the invariants as constraints, and give the reason for each in a `$comment`.
@@ -104,6 +109,7 @@ scripts/contracts/        generate.mjs (all generated outputs, --check), compat.
 scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.io app
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/architecture.md      architecture model: rings, boundaries, contract catalog
+docs/mission-plan.md      mission implementation plan: phases, invariants, decisions, status
 docs/deploy.md            deployment guide
 ```
 
@@ -141,7 +147,7 @@ See [docs/deploy.md](docs/deploy.md) for details, CI/CD, and the Bicep templates
 
 ## Before going public
 
-The site ships with starter copy. Review these before launch:
+The site ships with starter copy. Phase 0 of [docs/mission-plan.md](docs/mission-plan.md) tracks every public claim and its decision (appendix A there). In summary:
 
 - **Legal pages** (`/privacy`, `/terms`) describe this site's actual data handling but need review by counsel. Set `legalName` in `src/content/site.json`.
 - **Claims carried over from the original page**: the "50k+ product teams" stat and the quote attributed to a Staff Software Engineer at OpenAI. Publish them only if they are accurate and you have permission.
