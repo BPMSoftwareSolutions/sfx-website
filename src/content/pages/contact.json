@@ -58,9 +58,8 @@
       ],
       "linksTitle": "While you wait",
       "links": [
-        { "href": "/customers", "label": "How teams use SideFX" },
-        { "href": "/method", "label": "The SideFX Method" },
-        { "href": "/changelog", "label": "What we shipped recently" }
+        { "href": "/customers", "label": "How teams can use SideFX" },
+        { "href": "/method", "label": "The SideFX Method" }
       ]
     }
   ]

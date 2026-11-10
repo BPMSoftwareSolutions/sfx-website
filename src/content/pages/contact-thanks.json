@@ -10,9 +10,8 @@
       "home": { "href": "/", "label": "Back to home" },
       "nextTitle": "Keep exploring",
       "next": [
-        { "href": "/customers", "icon": "users", "title": "How teams use SideFX", "text": "Product, platform and regulated teams with agents in the loop." },
-        { "href": "/product", "icon": "layers", "title": "Tour the product", "text": "Intake, Plan, Agents and Build — one shared system." },
-        { "href": "/changelog", "icon": "spark", "title": "Recent releases", "text": "New features, improvements and fixes." }
+        { "href": "/customers", "icon": "users", "title": "How teams can use SideFX", "text": "Use cases for product, platform and regulated teams." },
+        { "href": "/product", "icon": "layers", "title": "Tour the product", "text": "Intake, Plan, Agents and Build — one shared system." }
       ]
     }
   ]
