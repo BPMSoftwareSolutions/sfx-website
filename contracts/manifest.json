@@ -7,9 +7,9 @@
       "description": "HTTP policy: CSP, security headers, HSTS, cache classes, compression, static types, limits, form tokens, admin brute-force bounds. The contract encodes the security invariants; validated at load (src/policy/http.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/messages/v3.json",
+      "schema": "https://www.sidefx.io/contracts/content/messages/v4.json",
       "file": "src/content/messages.json",
-      "description": "Server and admin copy: form notices, protocol pages, admin realm/CSV/view strings"
+      "description": "Server and admin copy: form notices, protocol pages, admin realm/CSV/view strings, and the label every product-UI mock shows"
     },
     {
       "schema": "https://www.sidefx.io/contracts/boundaries/v1.json",

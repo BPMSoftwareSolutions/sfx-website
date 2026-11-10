@@ -14,7 +14,7 @@
       "visual": {
         "type": "feature",
         "name": "dashboard-mock",
-        "windowTitle": "sidefx / insights (illustrative data)",
+        "windowTitle": "sidefx / insights",
         "tiles": [
           { "label": "Cycle time (median)", "value": "3.2 days", "delta": "↓ 0.4 vs last cycle" },
           { "label": "Throughput", "value": "46 / week", "delta": "↑ 6 vs last cycle" },
@@ -75,7 +75,7 @@
           "visual": {
             "type": "feature",
             "name": "bottleneck-mock",
-            "windowTitle": "sidefx / insights / flow (illustrative data)",
+            "windowTitle": "sidefx / insights / flow",
             "title": "Median wait before each stage",
             "rows": [
               { "label": "Triage", "value": 0.4 },

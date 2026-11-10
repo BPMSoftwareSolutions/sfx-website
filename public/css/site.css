@@ -262,6 +262,8 @@ button.btn{appearance:none;-webkit-appearance:none}
 .mock-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .mock-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-2);display:block;flex:none}
 .mock-bar .title{margin-left:12px;font-size:12px;color:var(--muted-2);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* illustrative label (mission invariant M2): pinned to the bar's right corner, never truncated */
+.mock-label{margin-left:auto;flex:none;padding:2px 8px;border:1px solid var(--line-2);border-radius:999px;font-size:11px;line-height:1.4;color:var(--muted);font-family:var(--mono);white-space:nowrap}
 .mock-content{padding:20px 22px;position:relative}
 .mock-body{display:grid;grid-template-columns:180px minmax(0,1fr);min-height:340px;position:relative}
 .mock-side{border-right:1px solid var(--line);padding:16px 12px;font-size:13px;color:var(--muted);min-width:0}

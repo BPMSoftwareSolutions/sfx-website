@@ -5109,7 +5109,7 @@ validate123.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract6 = validate128;
-const schema55 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/messages/v3.json","title":"Server and admin messages","description":"Every user-facing string the server produces (form notices, protocol pages, admin) plus the admin view's copy. Loaded by src/app.js and injected into src/server/*; the admin view reads its section directly. Placeholders in braces are filled at runtime and must be present where the code supplies them.","type":"object","additionalProperties":false,"required":["$schema","notices","protocol","admin"],"properties":{"$schema":{"const":"../../contracts/editor/content/messages.schema.json"},"notices":{"description":"Form-level messages rendered as ctx.form.notice (contracts/form-state.schema.json).","type":"object","additionalProperties":false,"required":["rateLimited","tooFast","expired","storeFailed"],"properties":{"rateLimited":{"$ref":"#/$defs/notice"},"tooFast":{"$ref":"#/$defs/notice"},"expired":{"$ref":"#/$defs/notice"},"storeFailed":{"$ref":"#/$defs/notice"}}},"protocol":{"description":"Plain self-contained pages for protocol responses and view fallbacks.","type":"object","additionalProperties":false,"required":["backTo","badRequest","methodNotAllowed","requestTooLarge","requestError","forbidden","unsupportedEncoding","notFoundFallback","errorFallback"],"properties":{"backTo":{"type":"string","minLength":1,"maxLength":60,"pattern":"\\{site\\}"},"badRequest":{"$ref":"#/$defs/titled"},"methodNotAllowed":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/title"},"text":{"type":"string","minLength":1,"maxLength":200,"pattern":"\\{methods\\}"}}},"requestTooLarge":{"$ref":"#/$defs/titleOnly"},"requestError":{"$ref":"#/$defs/titleOnly"},"forbidden":{"$ref":"#/$defs/titled"},"unsupportedEncoding":{"$ref":"#/$defs/titled"},"notFoundFallback":{"$ref":"#/$defs/textOnly"},"errorFallback":{"$ref":"#/$defs/textOnly"}}},"admin":{"type":"object","additionalProperties":false,"required":["realm","csvFilename","storageError","page","csvColumns","tooManyAttempts","signIn","view"],"properties":{"realm":{"description":"HTTP Basic realm. Goes into a quoted header value, so quotes, backslashes and control characters are forbidden.","type":"string","minLength":1,"maxLength":60,"pattern":"^[A-Za-z0-9 ._-]+$"},"csvFilename":{"description":"Content-Disposition filename. Restricted to header-safe characters; must contain {type} and {date}.","type":"string","maxLength":80,"pattern":"^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$"},"storageError":{"$ref":"#/$defs/text"},"page":{"type":"object","additionalProperties":false,"required":["title","description"],"properties":{"title":{"$ref":"#/$defs/title"},"description":{"$ref":"#/$defs/text"}}},"csvColumns":{"description":"Headers of the system columns around the lead-form columns (lead-form column headers come from src/content/forms.js).","type":"object","additionalProperties":false,"required":["createdAt","type","source","id"],"properties":{"createdAt":{"$ref":"#/$defs/label"},"type":{"$ref":"#/$defs/label"},"source":{"$ref":"#/$defs/label"},"id":{"$ref":"#/$defs/label"}}},"tooManyAttempts":{"$ref":"#/$defs/titled"},"signIn":{"$ref":"#/$defs/titled"},"view":{"type":"object","additionalProperties":false,"required":["downloadCsv","filtersLabel","allFilter","caption","columns","empty","limitNote","unreadableNote","details"],"properties":{"downloadCsv":{"$ref":"#/$defs/label"},"filtersLabel":{"$ref":"#/$defs/label"},"allFilter":{"$ref":"#/$defs/label"},"caption":{"$ref":"#/$defs/label"},"columns":{"description":"Table headers: received, type, name, email, company, details, message (in that order).","type":"array","minItems":7,"maxItems":7,"items":{"$ref":"#/$defs/label"}},"empty":{"$ref":"#/$defs/text"},"limitNote":{"type":"string","minLength":1,"maxLength":200,"pattern":"\\{limit\\}"},"unreadableNote":{"description":"Shown when stored records were excluded because they violate the lead contract even after the declared migrations. {count} = how many.","type":"string","minLength":1,"maxLength":240,"pattern":"\\{count\\}"},"details":{"type":"object","additionalProperties":false,"required":["topic","role","position","teamSize","updates"],"properties":{"topic":{"$ref":"#/$defs/valueTemplate"},"role":{"$ref":"#/$defs/valueTemplate"},"position":{"$ref":"#/$defs/valueTemplate"},"teamSize":{"$ref":"#/$defs/valueTemplate"},"updates":{"$ref":"#/$defs/label"}}}}}}}},"$defs":{"label":{"type":"string","minLength":1,"maxLength":60},"title":{"type":"string","minLength":1,"maxLength":80},"text":{"type":"string","minLength":1,"maxLength":200},"valueTemplate":{"type":"string","minLength":1,"maxLength":60,"pattern":"\\{value\\}"},"notice":{"type":"object","additionalProperties":false,"required":["kind","text"],"properties":{"kind":{"enum":["error","info"]},"text":{"$ref":"#/$defs/text"}}},"titled":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/title"},"text":{"$ref":"#/$defs/text"}}},"titleOnly":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"title":{"$ref":"#/$defs/title"}}},"textOnly":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"$ref":"#/$defs/text"}}}}};
+const schema55 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/messages/v4.json","title":"Server and admin messages","description":"Every user-facing string the server produces (form notices, protocol pages, admin) plus the admin view's copy and the label every product-UI mock shows. Loaded by src/app.js and injected into src/server/*; the admin view and the mock chrome (src/views/features/product-mock.js) read their sections directly. Placeholders in braces are filled at runtime and must be present where the code supplies them.","type":"object","additionalProperties":false,"required":["$schema","notices","protocol","admin","illustrative"],"properties":{"$schema":{"const":"../../contracts/editor/content/messages.schema.json"},"notices":{"description":"Form-level messages rendered as ctx.form.notice (contracts/form-state.schema.json).","type":"object","additionalProperties":false,"required":["rateLimited","tooFast","expired","storeFailed"],"properties":{"rateLimited":{"$ref":"#/$defs/notice"},"tooFast":{"$ref":"#/$defs/notice"},"expired":{"$ref":"#/$defs/notice"},"storeFailed":{"$ref":"#/$defs/notice"}}},"protocol":{"description":"Plain self-contained pages for protocol responses and view fallbacks.","type":"object","additionalProperties":false,"required":["backTo","badRequest","methodNotAllowed","requestTooLarge","requestError","forbidden","unsupportedEncoding","notFoundFallback","errorFallback"],"properties":{"backTo":{"type":"string","minLength":1,"maxLength":60,"pattern":"\\{site\\}"},"badRequest":{"$ref":"#/$defs/titled"},"methodNotAllowed":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/title"},"text":{"type":"string","minLength":1,"maxLength":200,"pattern":"\\{methods\\}"}}},"requestTooLarge":{"$ref":"#/$defs/titleOnly"},"requestError":{"$ref":"#/$defs/titleOnly"},"forbidden":{"$ref":"#/$defs/titled"},"unsupportedEncoding":{"$ref":"#/$defs/titled"},"notFoundFallback":{"$ref":"#/$defs/textOnly"},"errorFallback":{"$ref":"#/$defs/textOnly"}}},"illustrative":{"description":"Label of every product-UI mock: app windows, receipts, dashboards and the home product preview. src/views/features/product-mock.js renders it as visible text in the mock's window chrome and at the start of the mock's accessible name.","$comment":"Required by mission invariant M2: illustrative material is labeled as illustrative. Without the label, a mock reads as a screenshot of a working product with real usage. The label sits in the window chrome beside the title, so it must stay short.","type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"type":"string","minLength":1,"maxLength":24,"pattern":"\\S"}}},"admin":{"type":"object","additionalProperties":false,"required":["realm","csvFilename","storageError","page","csvColumns","tooManyAttempts","signIn","view"],"properties":{"realm":{"description":"HTTP Basic realm. Goes into a quoted header value, so quotes, backslashes and control characters are forbidden.","type":"string","minLength":1,"maxLength":60,"pattern":"^[A-Za-z0-9 ._-]+$"},"csvFilename":{"description":"Content-Disposition filename. Restricted to header-safe characters; must contain {type} and {date}.","type":"string","maxLength":80,"pattern":"^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$"},"storageError":{"$ref":"#/$defs/text"},"page":{"type":"object","additionalProperties":false,"required":["title","description"],"properties":{"title":{"$ref":"#/$defs/title"},"description":{"$ref":"#/$defs/text"}}},"csvColumns":{"description":"Headers of the system columns around the lead-form columns (lead-form column headers come from src/content/forms.js).","type":"object","additionalProperties":false,"required":["createdAt","type","source","id"],"properties":{"createdAt":{"$ref":"#/$defs/label"},"type":{"$ref":"#/$defs/label"},"source":{"$ref":"#/$defs/label"},"id":{"$ref":"#/$defs/label"}}},"tooManyAttempts":{"$ref":"#/$defs/titled"},"signIn":{"$ref":"#/$defs/titled"},"view":{"type":"object","additionalProperties":false,"required":["downloadCsv","filtersLabel","allFilter","caption","columns","empty","limitNote","unreadableNote","details"],"properties":{"downloadCsv":{"$ref":"#/$defs/label"},"filtersLabel":{"$ref":"#/$defs/label"},"allFilter":{"$ref":"#/$defs/label"},"caption":{"$ref":"#/$defs/label"},"columns":{"description":"Table headers: received, type, name, email, company, details, message (in that order).","type":"array","minItems":7,"maxItems":7,"items":{"$ref":"#/$defs/label"}},"empty":{"$ref":"#/$defs/text"},"limitNote":{"type":"string","minLength":1,"maxLength":200,"pattern":"\\{limit\\}"},"unreadableNote":{"description":"Shown when stored records were excluded because they violate the lead contract even after the declared migrations. {count} = how many.","type":"string","minLength":1,"maxLength":240,"pattern":"\\{count\\}"},"details":{"type":"object","additionalProperties":false,"required":["topic","role","position","teamSize","updates"],"properties":{"topic":{"$ref":"#/$defs/valueTemplate"},"role":{"$ref":"#/$defs/valueTemplate"},"position":{"$ref":"#/$defs/valueTemplate"},"teamSize":{"$ref":"#/$defs/valueTemplate"},"updates":{"$ref":"#/$defs/label"}}}}}}}},"$defs":{"label":{"type":"string","minLength":1,"maxLength":60},"title":{"type":"string","minLength":1,"maxLength":80},"text":{"type":"string","minLength":1,"maxLength":200},"valueTemplate":{"type":"string","minLength":1,"maxLength":60,"pattern":"\\{value\\}"},"notice":{"type":"object","additionalProperties":false,"required":["kind","text"],"properties":{"kind":{"enum":["error","info"]},"text":{"$ref":"#/$defs/text"}}},"titled":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/title"},"text":{"$ref":"#/$defs/text"}}},"titleOnly":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"title":{"$ref":"#/$defs/title"}}},"textOnly":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"$ref":"#/$defs/text"}}}}};
 const schema56 = {"type":"object","additionalProperties":false,"required":["kind","text"],"properties":{"kind":{"enum":["error","info"]},"text":{"$ref":"#/$defs/text"}}};
 const schema57 = {"type":"string","minLength":1,"maxLength":200};
 
@@ -5525,7 +5525,7 @@ return errors === 0;
 validate155.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema63 = {"type":"string","minLength":1,"maxLength":60,"pattern":"\\{value\\}"};
-const pattern17 = new RegExp("\\{value\\}", "u");
+const pattern18 = new RegExp("\\{value\\}", "u");
 
 function validate168(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -5558,7 +5558,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern17.test(data)){
+if(!pattern18.test(data)){
 const err2 = {instancePath,schemaPath:"#/pattern",keyword:"pattern",params:{pattern: "\\{value\\}"},message:"must match pattern \""+"\\{value\\}"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -5587,13 +5587,14 @@ validate168.evaluated = {"dynamicProps":false,"dynamicItems":false};
 const func78 = Object.prototype.hasOwnProperty;
 const pattern11 = new RegExp("\\{site\\}", "u");
 const pattern12 = new RegExp("\\{methods\\}", "u");
-const pattern13 = new RegExp("^[A-Za-z0-9 ._-]+$", "u");
-const pattern14 = new RegExp("^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$", "u");
-const pattern15 = new RegExp("\\{limit\\}", "u");
-const pattern16 = new RegExp("\\{count\\}", "u");
+const pattern13 = new RegExp("\\S", "u");
+const pattern14 = new RegExp("^[A-Za-z0-9 ._-]+$", "u");
+const pattern15 = new RegExp("^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$", "u");
+const pattern16 = new RegExp("\\{limit\\}", "u");
+const pattern17 = new RegExp("\\{count\\}", "u");
 
 function validate128(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/content/messages/v3.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/content/messages/v4.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate128.evaluated;
@@ -5644,9 +5645,8 @@ vErrors.push(err3);
 }
 errors++;
 }
-for(const key0 in data){
-if(!((((key0 === "$schema") || (key0 === "notices")) || (key0 === "protocol")) || (key0 === "admin"))){
-const err4 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(data.illustrative === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "illustrative"},message:"must have required property '"+"illustrative"+"'"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -5655,10 +5655,9 @@ vErrors.push(err4);
 }
 errors++;
 }
-}
-if(data.$schema !== undefined){
-if("../../contracts/editor/content/messages.schema.json" !== data.$schema){
-const err5 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/const",keyword:"const",params:{allowedValue: "../../contracts/editor/content/messages.schema.json"},message:"must be equal to constant"};
+for(const key0 in data){
+if(!(((((key0 === "$schema") || (key0 === "notices")) || (key0 === "protocol")) || (key0 === "illustrative")) || (key0 === "admin"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -5668,11 +5667,9 @@ vErrors.push(err5);
 errors++;
 }
 }
-if(data.notices !== undefined){
-let data1 = data.notices;
-if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
-if(data1.rateLimited === undefined){
-const err6 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/required",keyword:"required",params:{missingProperty: "rateLimited"},message:"must have required property '"+"rateLimited"+"'"};
+if(data.$schema !== undefined){
+if("../../contracts/editor/content/messages.schema.json" !== data.$schema){
+const err6 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/const",keyword:"const",params:{allowedValue: "../../contracts/editor/content/messages.schema.json"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -5681,8 +5678,12 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(data1.tooFast === undefined){
-const err7 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/required",keyword:"required",params:{missingProperty: "tooFast"},message:"must have required property '"+"tooFast"+"'"};
+}
+if(data.notices !== undefined){
+let data1 = data.notices;
+if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
+if(data1.rateLimited === undefined){
+const err7 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/required",keyword:"required",params:{missingProperty: "rateLimited"},message:"must have required property '"+"rateLimited"+"'"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -5691,8 +5692,8 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(data1.expired === undefined){
-const err8 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/required",keyword:"required",params:{missingProperty: "expired"},message:"must have required property '"+"expired"+"'"};
+if(data1.tooFast === undefined){
+const err8 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/required",keyword:"required",params:{missingProperty: "tooFast"},message:"must have required property '"+"tooFast"+"'"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -5701,8 +5702,8 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(data1.storeFailed === undefined){
-const err9 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/required",keyword:"required",params:{missingProperty: "storeFailed"},message:"must have required property '"+"storeFailed"+"'"};
+if(data1.expired === undefined){
+const err9 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/required",keyword:"required",params:{missingProperty: "expired"},message:"must have required property '"+"expired"+"'"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -5711,14 +5712,24 @@ vErrors.push(err9);
 }
 errors++;
 }
-for(const key1 in data1){
-if(!((((key1 === "rateLimited") || (key1 === "tooFast")) || (key1 === "expired")) || (key1 === "storeFailed"))){
-const err10 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(data1.storeFailed === undefined){
+const err10 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/required",keyword:"required",params:{missingProperty: "storeFailed"},message:"must have required property '"+"storeFailed"+"'"};
 if(vErrors === null){
 vErrors = [err10];
 }
 else {
 vErrors.push(err10);
+}
+errors++;
+}
+for(const key1 in data1){
+if(!((((key1 === "rateLimited") || (key1 === "tooFast")) || (key1 === "expired")) || (key1 === "storeFailed"))){
+const err11 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
 }
 errors++;
 }
@@ -5749,21 +5760,7 @@ errors = vErrors.length;
 }
 }
 else {
-const err11 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err11];
-}
-else {
-vErrors.push(err11);
-}
-errors++;
-}
-}
-if(data.protocol !== undefined){
-let data6 = data.protocol;
-if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
-if(data6.backTo === undefined){
-const err12 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "backTo"},message:"must have required property '"+"backTo"+"'"};
+const err12 = {instancePath:instancePath+"/notices",schemaPath:"#/properties/notices/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -5772,8 +5769,12 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(data6.badRequest === undefined){
-const err13 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "badRequest"},message:"must have required property '"+"badRequest"+"'"};
+}
+if(data.protocol !== undefined){
+let data6 = data.protocol;
+if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
+if(data6.backTo === undefined){
+const err13 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "backTo"},message:"must have required property '"+"backTo"+"'"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -5782,8 +5783,8 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(data6.methodNotAllowed === undefined){
-const err14 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "methodNotAllowed"},message:"must have required property '"+"methodNotAllowed"+"'"};
+if(data6.badRequest === undefined){
+const err14 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "badRequest"},message:"must have required property '"+"badRequest"+"'"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -5792,8 +5793,8 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(data6.requestTooLarge === undefined){
-const err15 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "requestTooLarge"},message:"must have required property '"+"requestTooLarge"+"'"};
+if(data6.methodNotAllowed === undefined){
+const err15 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "methodNotAllowed"},message:"must have required property '"+"methodNotAllowed"+"'"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -5802,8 +5803,8 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(data6.requestError === undefined){
-const err16 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "requestError"},message:"must have required property '"+"requestError"+"'"};
+if(data6.requestTooLarge === undefined){
+const err16 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "requestTooLarge"},message:"must have required property '"+"requestTooLarge"+"'"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -5812,8 +5813,8 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(data6.forbidden === undefined){
-const err17 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "forbidden"},message:"must have required property '"+"forbidden"+"'"};
+if(data6.requestError === undefined){
+const err17 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "requestError"},message:"must have required property '"+"requestError"+"'"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -5822,8 +5823,8 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(data6.unsupportedEncoding === undefined){
-const err18 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "unsupportedEncoding"},message:"must have required property '"+"unsupportedEncoding"+"'"};
+if(data6.forbidden === undefined){
+const err18 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "forbidden"},message:"must have required property '"+"forbidden"+"'"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -5832,8 +5833,8 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(data6.notFoundFallback === undefined){
-const err19 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "notFoundFallback"},message:"must have required property '"+"notFoundFallback"+"'"};
+if(data6.unsupportedEncoding === undefined){
+const err19 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "unsupportedEncoding"},message:"must have required property '"+"unsupportedEncoding"+"'"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -5842,8 +5843,8 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(data6.errorFallback === undefined){
-const err20 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "errorFallback"},message:"must have required property '"+"errorFallback"+"'"};
+if(data6.notFoundFallback === undefined){
+const err20 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "notFoundFallback"},message:"must have required property '"+"notFoundFallback"+"'"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -5852,9 +5853,8 @@ vErrors.push(err20);
 }
 errors++;
 }
-for(const key2 in data6){
-if(!(func78.call(schema55.properties.protocol.properties, key2))){
-const err21 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(data6.errorFallback === undefined){
+const err21 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/required",keyword:"required",params:{missingProperty: "errorFallback"},message:"must have required property '"+"errorFallback"+"'"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -5863,12 +5863,9 @@ vErrors.push(err21);
 }
 errors++;
 }
-}
-if(data6.backTo !== undefined){
-let data7 = data6.backTo;
-if(typeof data7 === "string"){
-if(func1(data7) > 60){
-const err22 = {instancePath:instancePath+"/protocol/backTo",schemaPath:"#/properties/protocol/properties/backTo/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
+for(const key2 in data6){
+if(!(func78.call(schema55.properties.protocol.properties, key2))){
+const err22 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -5877,8 +5874,12 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(func1(data7) < 1){
-const err23 = {instancePath:instancePath+"/protocol/backTo",schemaPath:"#/properties/protocol/properties/backTo/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data6.backTo !== undefined){
+let data7 = data6.backTo;
+if(typeof data7 === "string"){
+if(func1(data7) > 60){
+const err23 = {instancePath:instancePath+"/protocol/backTo",schemaPath:"#/properties/protocol/properties/backTo/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -5887,8 +5888,8 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern11.test(data7)){
-const err24 = {instancePath:instancePath+"/protocol/backTo",schemaPath:"#/properties/protocol/properties/backTo/pattern",keyword:"pattern",params:{pattern: "\\{site\\}"},message:"must match pattern \""+"\\{site\\}"+"\""};
+if(func1(data7) < 1){
+const err24 = {instancePath:instancePath+"/protocol/backTo",schemaPath:"#/properties/protocol/properties/backTo/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -5897,14 +5898,24 @@ vErrors.push(err24);
 }
 errors++;
 }
-}
-else {
-const err25 = {instancePath:instancePath+"/protocol/backTo",schemaPath:"#/properties/protocol/properties/backTo/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!pattern11.test(data7)){
+const err25 = {instancePath:instancePath+"/protocol/backTo",schemaPath:"#/properties/protocol/properties/backTo/pattern",keyword:"pattern",params:{pattern: "\\{site\\}"},message:"must match pattern \""+"\\{site\\}"+"\""};
 if(vErrors === null){
 vErrors = [err25];
 }
 else {
 vErrors.push(err25);
+}
+errors++;
+}
+}
+else {
+const err26 = {instancePath:instancePath+"/protocol/backTo",schemaPath:"#/properties/protocol/properties/backTo/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
 }
 errors++;
 }
@@ -5919,17 +5930,7 @@ if(data6.methodNotAllowed !== undefined){
 let data9 = data6.methodNotAllowed;
 if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
 if(data9.title === undefined){
-const err26 = {instancePath:instancePath+"/protocol/methodNotAllowed",schemaPath:"#/properties/protocol/properties/methodNotAllowed/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
-if(vErrors === null){
-vErrors = [err26];
-}
-else {
-vErrors.push(err26);
-}
-errors++;
-}
-if(data9.text === undefined){
-const err27 = {instancePath:instancePath+"/protocol/methodNotAllowed",schemaPath:"#/properties/protocol/properties/methodNotAllowed/required",keyword:"required",params:{missingProperty: "text"},message:"must have required property '"+"text"+"'"};
+const err27 = {instancePath:instancePath+"/protocol/methodNotAllowed",schemaPath:"#/properties/protocol/properties/methodNotAllowed/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -5938,14 +5939,24 @@ vErrors.push(err27);
 }
 errors++;
 }
-for(const key3 in data9){
-if(!((key3 === "title") || (key3 === "text"))){
-const err28 = {instancePath:instancePath+"/protocol/methodNotAllowed",schemaPath:"#/properties/protocol/properties/methodNotAllowed/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(data9.text === undefined){
+const err28 = {instancePath:instancePath+"/protocol/methodNotAllowed",schemaPath:"#/properties/protocol/properties/methodNotAllowed/required",keyword:"required",params:{missingProperty: "text"},message:"must have required property '"+"text"+"'"};
 if(vErrors === null){
 vErrors = [err28];
 }
 else {
 vErrors.push(err28);
+}
+errors++;
+}
+for(const key3 in data9){
+if(!((key3 === "title") || (key3 === "text"))){
+const err29 = {instancePath:instancePath+"/protocol/methodNotAllowed",schemaPath:"#/properties/protocol/properties/methodNotAllowed/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
 }
 errors++;
 }
@@ -5960,17 +5971,7 @@ if(data9.text !== undefined){
 let data11 = data9.text;
 if(typeof data11 === "string"){
 if(func1(data11) > 200){
-const err29 = {instancePath:instancePath+"/protocol/methodNotAllowed/text",schemaPath:"#/properties/protocol/properties/methodNotAllowed/properties/text/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
-if(vErrors === null){
-vErrors = [err29];
-}
-else {
-vErrors.push(err29);
-}
-errors++;
-}
-if(func1(data11) < 1){
-const err30 = {instancePath:instancePath+"/protocol/methodNotAllowed/text",schemaPath:"#/properties/protocol/properties/methodNotAllowed/properties/text/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err30 = {instancePath:instancePath+"/protocol/methodNotAllowed/text",schemaPath:"#/properties/protocol/properties/methodNotAllowed/properties/text/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -5979,8 +5980,8 @@ vErrors.push(err30);
 }
 errors++;
 }
-if(!pattern12.test(data11)){
-const err31 = {instancePath:instancePath+"/protocol/methodNotAllowed/text",schemaPath:"#/properties/protocol/properties/methodNotAllowed/properties/text/pattern",keyword:"pattern",params:{pattern: "\\{methods\\}"},message:"must match pattern \""+"\\{methods\\}"+"\""};
+if(func1(data11) < 1){
+const err31 = {instancePath:instancePath+"/protocol/methodNotAllowed/text",schemaPath:"#/properties/protocol/properties/methodNotAllowed/properties/text/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -5989,9 +5990,8 @@ vErrors.push(err31);
 }
 errors++;
 }
-}
-else {
-const err32 = {instancePath:instancePath+"/protocol/methodNotAllowed/text",schemaPath:"#/properties/protocol/properties/methodNotAllowed/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!pattern12.test(data11)){
+const err32 = {instancePath:instancePath+"/protocol/methodNotAllowed/text",schemaPath:"#/properties/protocol/properties/methodNotAllowed/properties/text/pattern",keyword:"pattern",params:{pattern: "\\{methods\\}"},message:"must match pattern \""+"\\{methods\\}"+"\""};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -6001,14 +6001,25 @@ vErrors.push(err32);
 errors++;
 }
 }
-}
 else {
-const err33 = {instancePath:instancePath+"/protocol/methodNotAllowed",schemaPath:"#/properties/protocol/properties/methodNotAllowed/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err33 = {instancePath:instancePath+"/protocol/methodNotAllowed/text",schemaPath:"#/properties/protocol/properties/methodNotAllowed/properties/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err33];
 }
 else {
 vErrors.push(err33);
+}
+errors++;
+}
+}
+}
+else {
+const err34 = {instancePath:instancePath+"/protocol/methodNotAllowed",schemaPath:"#/properties/protocol/properties/methodNotAllowed/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
 }
 errors++;
 }
@@ -6051,21 +6062,7 @@ errors = vErrors.length;
 }
 }
 else {
-const err34 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err34];
-}
-else {
-vErrors.push(err34);
-}
-errors++;
-}
-}
-if(data.admin !== undefined){
-let data18 = data.admin;
-if(data18 && typeof data18 == "object" && !Array.isArray(data18)){
-if(data18.realm === undefined){
-const err35 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "realm"},message:"must have required property '"+"realm"+"'"};
+const err35 = {instancePath:instancePath+"/protocol",schemaPath:"#/properties/protocol/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -6074,8 +6071,12 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(data18.csvFilename === undefined){
-const err36 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "csvFilename"},message:"must have required property '"+"csvFilename"+"'"};
+}
+if(data.illustrative !== undefined){
+let data18 = data.illustrative;
+if(data18 && typeof data18 == "object" && !Array.isArray(data18)){
+if(data18.label === undefined){
+const err36 = {instancePath:instancePath+"/illustrative",schemaPath:"#/properties/illustrative/required",keyword:"required",params:{missingProperty: "label"},message:"must have required property '"+"label"+"'"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -6084,8 +6085,9 @@ vErrors.push(err36);
 }
 errors++;
 }
-if(data18.storageError === undefined){
-const err37 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "storageError"},message:"must have required property '"+"storageError"+"'"};
+for(const key4 in data18){
+if(!(key4 === "label")){
+const err37 = {instancePath:instancePath+"/illustrative",schemaPath:"#/properties/illustrative/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -6094,8 +6096,12 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(data18.page === undefined){
-const err38 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "page"},message:"must have required property '"+"page"+"'"};
+}
+if(data18.label !== undefined){
+let data19 = data18.label;
+if(typeof data19 === "string"){
+if(func1(data19) > 24){
+const err38 = {instancePath:instancePath+"/illustrative/label",schemaPath:"#/properties/illustrative/properties/label/maxLength",keyword:"maxLength",params:{limit: 24},message:"must NOT have more than 24 characters"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -6104,8 +6110,8 @@ vErrors.push(err38);
 }
 errors++;
 }
-if(data18.csvColumns === undefined){
-const err39 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "csvColumns"},message:"must have required property '"+"csvColumns"+"'"};
+if(func1(data19) < 1){
+const err39 = {instancePath:instancePath+"/illustrative/label",schemaPath:"#/properties/illustrative/properties/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err39];
 }
@@ -6114,8 +6120,8 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(data18.tooManyAttempts === undefined){
-const err40 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "tooManyAttempts"},message:"must have required property '"+"tooManyAttempts"+"'"};
+if(!pattern13.test(data19)){
+const err40 = {instancePath:instancePath+"/illustrative/label",schemaPath:"#/properties/illustrative/properties/label/pattern",keyword:"pattern",params:{pattern: "\\S"},message:"must match pattern \""+"\\S"+"\""};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -6124,8 +6130,9 @@ vErrors.push(err40);
 }
 errors++;
 }
-if(data18.signIn === undefined){
-const err41 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "signIn"},message:"must have required property '"+"signIn"+"'"};
+}
+else {
+const err41 = {instancePath:instancePath+"/illustrative/label",schemaPath:"#/properties/illustrative/properties/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -6134,8 +6141,10 @@ vErrors.push(err41);
 }
 errors++;
 }
-if(data18.view === undefined){
-const err42 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "view"},message:"must have required property '"+"view"+"'"};
+}
+}
+else {
+const err42 = {instancePath:instancePath+"/illustrative",schemaPath:"#/properties/illustrative/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -6144,9 +6153,12 @@ vErrors.push(err42);
 }
 errors++;
 }
-for(const key4 in data18){
-if(!((((((((key4 === "realm") || (key4 === "csvFilename")) || (key4 === "storageError")) || (key4 === "page")) || (key4 === "csvColumns")) || (key4 === "tooManyAttempts")) || (key4 === "signIn")) || (key4 === "view"))){
-const err43 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+}
+if(data.admin !== undefined){
+let data20 = data.admin;
+if(data20 && typeof data20 == "object" && !Array.isArray(data20)){
+if(data20.realm === undefined){
+const err43 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "realm"},message:"must have required property '"+"realm"+"'"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -6155,12 +6167,8 @@ vErrors.push(err43);
 }
 errors++;
 }
-}
-if(data18.realm !== undefined){
-let data19 = data18.realm;
-if(typeof data19 === "string"){
-if(func1(data19) > 60){
-const err44 = {instancePath:instancePath+"/admin/realm",schemaPath:"#/properties/admin/properties/realm/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
+if(data20.csvFilename === undefined){
+const err44 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "csvFilename"},message:"must have required property '"+"csvFilename"+"'"};
 if(vErrors === null){
 vErrors = [err44];
 }
@@ -6169,8 +6177,8 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(func1(data19) < 1){
-const err45 = {instancePath:instancePath+"/admin/realm",schemaPath:"#/properties/admin/properties/realm/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data20.storageError === undefined){
+const err45 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "storageError"},message:"must have required property '"+"storageError"+"'"};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -6179,8 +6187,8 @@ vErrors.push(err45);
 }
 errors++;
 }
-if(!pattern13.test(data19)){
-const err46 = {instancePath:instancePath+"/admin/realm",schemaPath:"#/properties/admin/properties/realm/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9 ._-]+$"},message:"must match pattern \""+"^[A-Za-z0-9 ._-]+$"+"\""};
+if(data20.page === undefined){
+const err46 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "page"},message:"must have required property '"+"page"+"'"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -6189,9 +6197,8 @@ vErrors.push(err46);
 }
 errors++;
 }
-}
-else {
-const err47 = {instancePath:instancePath+"/admin/realm",schemaPath:"#/properties/admin/properties/realm/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data20.csvColumns === undefined){
+const err47 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "csvColumns"},message:"must have required property '"+"csvColumns"+"'"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -6200,12 +6207,8 @@ vErrors.push(err47);
 }
 errors++;
 }
-}
-if(data18.csvFilename !== undefined){
-let data20 = data18.csvFilename;
-if(typeof data20 === "string"){
-if(func1(data20) > 80){
-const err48 = {instancePath:instancePath+"/admin/csvFilename",schemaPath:"#/properties/admin/properties/csvFilename/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
+if(data20.tooManyAttempts === undefined){
+const err48 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "tooManyAttempts"},message:"must have required property '"+"tooManyAttempts"+"'"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -6214,8 +6217,8 @@ vErrors.push(err48);
 }
 errors++;
 }
-if(!pattern14.test(data20)){
-const err49 = {instancePath:instancePath+"/admin/csvFilename",schemaPath:"#/properties/admin/properties/csvFilename/pattern",keyword:"pattern",params:{pattern: "^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$"},message:"must match pattern \""+"^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$"+"\""};
+if(data20.signIn === undefined){
+const err49 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "signIn"},message:"must have required property '"+"signIn"+"'"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -6224,9 +6227,8 @@ vErrors.push(err49);
 }
 errors++;
 }
-}
-else {
-const err50 = {instancePath:instancePath+"/admin/csvFilename",schemaPath:"#/properties/admin/properties/csvFilename/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data20.view === undefined){
+const err50 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/required",keyword:"required",params:{missingProperty: "view"},message:"must have required property '"+"view"+"'"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -6235,18 +6237,9 @@ vErrors.push(err50);
 }
 errors++;
 }
-}
-if(data18.storageError !== undefined){
-if(!(validate130(data18.storageError, {instancePath:instancePath+"/admin/storageError",parentData:data18,parentDataProperty:"storageError",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate130.errors : vErrors.concat(validate130.errors);
-errors = vErrors.length;
-}
-}
-if(data18.page !== undefined){
-let data22 = data18.page;
-if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
-if(data22.title === undefined){
-const err51 = {instancePath:instancePath+"/admin/page",schemaPath:"#/properties/admin/properties/page/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
+for(const key5 in data20){
+if(!((((((((key5 === "realm") || (key5 === "csvFilename")) || (key5 === "storageError")) || (key5 === "page")) || (key5 === "csvColumns")) || (key5 === "tooManyAttempts")) || (key5 === "signIn")) || (key5 === "view"))){
+const err51 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -6255,8 +6248,12 @@ vErrors.push(err51);
 }
 errors++;
 }
-if(data22.description === undefined){
-const err52 = {instancePath:instancePath+"/admin/page",schemaPath:"#/properties/admin/properties/page/required",keyword:"required",params:{missingProperty: "description"},message:"must have required property '"+"description"+"'"};
+}
+if(data20.realm !== undefined){
+let data21 = data20.realm;
+if(typeof data21 === "string"){
+if(func1(data21) > 60){
+const err52 = {instancePath:instancePath+"/admin/realm",schemaPath:"#/properties/admin/properties/realm/maxLength",keyword:"maxLength",params:{limit: 60},message:"must NOT have more than 60 characters"};
 if(vErrors === null){
 vErrors = [err52];
 }
@@ -6265,9 +6262,8 @@ vErrors.push(err52);
 }
 errors++;
 }
-for(const key5 in data22){
-if(!((key5 === "title") || (key5 === "description"))){
-const err53 = {instancePath:instancePath+"/admin/page",schemaPath:"#/properties/admin/properties/page/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+if(func1(data21) < 1){
+const err53 = {instancePath:instancePath+"/admin/realm",schemaPath:"#/properties/admin/properties/realm/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -6276,22 +6272,8 @@ vErrors.push(err53);
 }
 errors++;
 }
-}
-if(data22.title !== undefined){
-if(!(validate137(data22.title, {instancePath:instancePath+"/admin/page/title",parentData:data22,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate137.errors : vErrors.concat(validate137.errors);
-errors = vErrors.length;
-}
-}
-if(data22.description !== undefined){
-if(!(validate130(data22.description, {instancePath:instancePath+"/admin/page/description",parentData:data22,parentDataProperty:"description",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate130.errors : vErrors.concat(validate130.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err54 = {instancePath:instancePath+"/admin/page",schemaPath:"#/properties/admin/properties/page/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(!pattern14.test(data21)){
+const err54 = {instancePath:instancePath+"/admin/realm",schemaPath:"#/properties/admin/properties/realm/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9 ._-]+$"},message:"must match pattern \""+"^[A-Za-z0-9 ._-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -6301,11 +6283,8 @@ vErrors.push(err54);
 errors++;
 }
 }
-if(data18.csvColumns !== undefined){
-let data25 = data18.csvColumns;
-if(data25 && typeof data25 == "object" && !Array.isArray(data25)){
-if(data25.createdAt === undefined){
-const err55 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/required",keyword:"required",params:{missingProperty: "createdAt"},message:"must have required property '"+"createdAt"+"'"};
+else {
+const err55 = {instancePath:instancePath+"/admin/realm",schemaPath:"#/properties/admin/properties/realm/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -6314,8 +6293,12 @@ vErrors.push(err55);
 }
 errors++;
 }
-if(data25.type === undefined){
-const err56 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/required",keyword:"required",params:{missingProperty: "type"},message:"must have required property '"+"type"+"'"};
+}
+if(data20.csvFilename !== undefined){
+let data22 = data20.csvFilename;
+if(typeof data22 === "string"){
+if(func1(data22) > 80){
+const err56 = {instancePath:instancePath+"/admin/csvFilename",schemaPath:"#/properties/admin/properties/csvFilename/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -6324,8 +6307,8 @@ vErrors.push(err56);
 }
 errors++;
 }
-if(data25.source === undefined){
-const err57 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/required",keyword:"required",params:{missingProperty: "source"},message:"must have required property '"+"source"+"'"};
+if(!pattern15.test(data22)){
+const err57 = {instancePath:instancePath+"/admin/csvFilename",schemaPath:"#/properties/admin/properties/csvFilename/pattern",keyword:"pattern",params:{pattern: "^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$"},message:"must match pattern \""+"^(?=.*\\{type\\})(?=.*\\{date\\})[A-Za-z0-9{}._-]+\\.csv$"+"\""};
 if(vErrors === null){
 vErrors = [err57];
 }
@@ -6334,8 +6317,9 @@ vErrors.push(err57);
 }
 errors++;
 }
-if(data25.id === undefined){
-const err58 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/required",keyword:"required",params:{missingProperty: "id"},message:"must have required property '"+"id"+"'"};
+}
+else {
+const err58 = {instancePath:instancePath+"/admin/csvFilename",schemaPath:"#/properties/admin/properties/csvFilename/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err58];
 }
@@ -6344,9 +6328,18 @@ vErrors.push(err58);
 }
 errors++;
 }
-for(const key6 in data25){
-if(!((((key6 === "createdAt") || (key6 === "type")) || (key6 === "source")) || (key6 === "id"))){
-const err59 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
+}
+if(data20.storageError !== undefined){
+if(!(validate130(data20.storageError, {instancePath:instancePath+"/admin/storageError",parentData:data20,parentDataProperty:"storageError",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate130.errors : vErrors.concat(validate130.errors);
+errors = vErrors.length;
+}
+}
+if(data20.page !== undefined){
+let data24 = data20.page;
+if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
+if(data24.title === undefined){
+const err59 = {instancePath:instancePath+"/admin/page",schemaPath:"#/properties/admin/properties/page/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
 if(vErrors === null){
 vErrors = [err59];
 }
@@ -6355,34 +6348,8 @@ vErrors.push(err59);
 }
 errors++;
 }
-}
-if(data25.createdAt !== undefined){
-if(!(validate155(data25.createdAt, {instancePath:instancePath+"/admin/csvColumns/createdAt",parentData:data25,parentDataProperty:"createdAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-if(data25.type !== undefined){
-if(!(validate155(data25.type, {instancePath:instancePath+"/admin/csvColumns/type",parentData:data25,parentDataProperty:"type",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-if(data25.source !== undefined){
-if(!(validate155(data25.source, {instancePath:instancePath+"/admin/csvColumns/source",parentData:data25,parentDataProperty:"source",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-if(data25.id !== undefined){
-if(!(validate155(data25.id, {instancePath:instancePath+"/admin/csvColumns/id",parentData:data25,parentDataProperty:"id",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err60 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data24.description === undefined){
+const err60 = {instancePath:instancePath+"/admin/page",schemaPath:"#/properties/admin/properties/page/required",keyword:"required",params:{missingProperty: "description"},message:"must have required property '"+"description"+"'"};
 if(vErrors === null){
 vErrors = [err60];
 }
@@ -6391,24 +6358,9 @@ vErrors.push(err60);
 }
 errors++;
 }
-}
-if(data18.tooManyAttempts !== undefined){
-if(!(validate136(data18.tooManyAttempts, {instancePath:instancePath+"/admin/tooManyAttempts",parentData:data18,parentDataProperty:"tooManyAttempts",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate136.errors : vErrors.concat(validate136.errors);
-errors = vErrors.length;
-}
-}
-if(data18.signIn !== undefined){
-if(!(validate136(data18.signIn, {instancePath:instancePath+"/admin/signIn",parentData:data18,parentDataProperty:"signIn",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate136.errors : vErrors.concat(validate136.errors);
-errors = vErrors.length;
-}
-}
-if(data18.view !== undefined){
-let data32 = data18.view;
-if(data32 && typeof data32 == "object" && !Array.isArray(data32)){
-if(data32.downloadCsv === undefined){
-const err61 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "downloadCsv"},message:"must have required property '"+"downloadCsv"+"'"};
+for(const key6 in data24){
+if(!((key6 === "title") || (key6 === "description"))){
+const err61 = {instancePath:instancePath+"/admin/page",schemaPath:"#/properties/admin/properties/page/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -6417,8 +6369,22 @@ vErrors.push(err61);
 }
 errors++;
 }
-if(data32.filtersLabel === undefined){
-const err62 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "filtersLabel"},message:"must have required property '"+"filtersLabel"+"'"};
+}
+if(data24.title !== undefined){
+if(!(validate137(data24.title, {instancePath:instancePath+"/admin/page/title",parentData:data24,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate137.errors : vErrors.concat(validate137.errors);
+errors = vErrors.length;
+}
+}
+if(data24.description !== undefined){
+if(!(validate130(data24.description, {instancePath:instancePath+"/admin/page/description",parentData:data24,parentDataProperty:"description",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate130.errors : vErrors.concat(validate130.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err62 = {instancePath:instancePath+"/admin/page",schemaPath:"#/properties/admin/properties/page/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -6427,8 +6393,12 @@ vErrors.push(err62);
 }
 errors++;
 }
-if(data32.allFilter === undefined){
-const err63 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "allFilter"},message:"must have required property '"+"allFilter"+"'"};
+}
+if(data20.csvColumns !== undefined){
+let data27 = data20.csvColumns;
+if(data27 && typeof data27 == "object" && !Array.isArray(data27)){
+if(data27.createdAt === undefined){
+const err63 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/required",keyword:"required",params:{missingProperty: "createdAt"},message:"must have required property '"+"createdAt"+"'"};
 if(vErrors === null){
 vErrors = [err63];
 }
@@ -6437,8 +6407,8 @@ vErrors.push(err63);
 }
 errors++;
 }
-if(data32.caption === undefined){
-const err64 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "caption"},message:"must have required property '"+"caption"+"'"};
+if(data27.type === undefined){
+const err64 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/required",keyword:"required",params:{missingProperty: "type"},message:"must have required property '"+"type"+"'"};
 if(vErrors === null){
 vErrors = [err64];
 }
@@ -6447,8 +6417,8 @@ vErrors.push(err64);
 }
 errors++;
 }
-if(data32.columns === undefined){
-const err65 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "columns"},message:"must have required property '"+"columns"+"'"};
+if(data27.source === undefined){
+const err65 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/required",keyword:"required",params:{missingProperty: "source"},message:"must have required property '"+"source"+"'"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -6457,8 +6427,8 @@ vErrors.push(err65);
 }
 errors++;
 }
-if(data32.empty === undefined){
-const err66 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "empty"},message:"must have required property '"+"empty"+"'"};
+if(data27.id === undefined){
+const err66 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/required",keyword:"required",params:{missingProperty: "id"},message:"must have required property '"+"id"+"'"};
 if(vErrors === null){
 vErrors = [err66];
 }
@@ -6467,8 +6437,9 @@ vErrors.push(err66);
 }
 errors++;
 }
-if(data32.limitNote === undefined){
-const err67 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "limitNote"},message:"must have required property '"+"limitNote"+"'"};
+for(const key7 in data27){
+if(!((((key7 === "createdAt") || (key7 === "type")) || (key7 === "source")) || (key7 === "id"))){
+const err67 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err67];
 }
@@ -6477,8 +6448,34 @@ vErrors.push(err67);
 }
 errors++;
 }
-if(data32.unreadableNote === undefined){
-const err68 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "unreadableNote"},message:"must have required property '"+"unreadableNote"+"'"};
+}
+if(data27.createdAt !== undefined){
+if(!(validate155(data27.createdAt, {instancePath:instancePath+"/admin/csvColumns/createdAt",parentData:data27,parentDataProperty:"createdAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+if(data27.type !== undefined){
+if(!(validate155(data27.type, {instancePath:instancePath+"/admin/csvColumns/type",parentData:data27,parentDataProperty:"type",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+if(data27.source !== undefined){
+if(!(validate155(data27.source, {instancePath:instancePath+"/admin/csvColumns/source",parentData:data27,parentDataProperty:"source",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+if(data27.id !== undefined){
+if(!(validate155(data27.id, {instancePath:instancePath+"/admin/csvColumns/id",parentData:data27,parentDataProperty:"id",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err68 = {instancePath:instancePath+"/admin/csvColumns",schemaPath:"#/properties/admin/properties/csvColumns/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err68];
 }
@@ -6487,8 +6484,24 @@ vErrors.push(err68);
 }
 errors++;
 }
-if(data32.details === undefined){
-const err69 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "details"},message:"must have required property '"+"details"+"'"};
+}
+if(data20.tooManyAttempts !== undefined){
+if(!(validate136(data20.tooManyAttempts, {instancePath:instancePath+"/admin/tooManyAttempts",parentData:data20,parentDataProperty:"tooManyAttempts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate136.errors : vErrors.concat(validate136.errors);
+errors = vErrors.length;
+}
+}
+if(data20.signIn !== undefined){
+if(!(validate136(data20.signIn, {instancePath:instancePath+"/admin/signIn",parentData:data20,parentDataProperty:"signIn",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate136.errors : vErrors.concat(validate136.errors);
+errors = vErrors.length;
+}
+}
+if(data20.view !== undefined){
+let data34 = data20.view;
+if(data34 && typeof data34 == "object" && !Array.isArray(data34)){
+if(data34.downloadCsv === undefined){
+const err69 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "downloadCsv"},message:"must have required property '"+"downloadCsv"+"'"};
 if(vErrors === null){
 vErrors = [err69];
 }
@@ -6497,9 +6510,8 @@ vErrors.push(err69);
 }
 errors++;
 }
-for(const key7 in data32){
-if(!(func78.call(schema55.properties.admin.properties.view.properties, key7))){
-const err70 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
+if(data34.filtersLabel === undefined){
+const err70 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "filtersLabel"},message:"must have required property '"+"filtersLabel"+"'"};
 if(vErrors === null){
 vErrors = [err70];
 }
@@ -6508,36 +6520,8 @@ vErrors.push(err70);
 }
 errors++;
 }
-}
-if(data32.downloadCsv !== undefined){
-if(!(validate155(data32.downloadCsv, {instancePath:instancePath+"/admin/view/downloadCsv",parentData:data32,parentDataProperty:"downloadCsv",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-if(data32.filtersLabel !== undefined){
-if(!(validate155(data32.filtersLabel, {instancePath:instancePath+"/admin/view/filtersLabel",parentData:data32,parentDataProperty:"filtersLabel",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-if(data32.allFilter !== undefined){
-if(!(validate155(data32.allFilter, {instancePath:instancePath+"/admin/view/allFilter",parentData:data32,parentDataProperty:"allFilter",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-if(data32.caption !== undefined){
-if(!(validate155(data32.caption, {instancePath:instancePath+"/admin/view/caption",parentData:data32,parentDataProperty:"caption",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-if(data32.columns !== undefined){
-let data37 = data32.columns;
-if(Array.isArray(data37)){
-if(data37.length > 7){
-const err71 = {instancePath:instancePath+"/admin/view/columns",schemaPath:"#/properties/admin/properties/view/properties/columns/maxItems",keyword:"maxItems",params:{limit: 7},message:"must NOT have more than 7 items"};
+if(data34.allFilter === undefined){
+const err71 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "allFilter"},message:"must have required property '"+"allFilter"+"'"};
 if(vErrors === null){
 vErrors = [err71];
 }
@@ -6546,8 +6530,8 @@ vErrors.push(err71);
 }
 errors++;
 }
-if(data37.length < 7){
-const err72 = {instancePath:instancePath+"/admin/view/columns",schemaPath:"#/properties/admin/properties/view/properties/columns/minItems",keyword:"minItems",params:{limit: 7},message:"must NOT have fewer than 7 items"};
+if(data34.caption === undefined){
+const err72 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "caption"},message:"must have required property '"+"caption"+"'"};
 if(vErrors === null){
 vErrors = [err72];
 }
@@ -6556,16 +6540,8 @@ vErrors.push(err72);
 }
 errors++;
 }
-const len0 = data37.length;
-for(let i0=0; i0<len0; i0++){
-if(!(validate155(data37[i0], {instancePath:instancePath+"/admin/view/columns/" + i0,parentData:data37,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err73 = {instancePath:instancePath+"/admin/view/columns",schemaPath:"#/properties/admin/properties/view/properties/columns/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(data34.columns === undefined){
+const err73 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "columns"},message:"must have required property '"+"columns"+"'"};
 if(vErrors === null){
 vErrors = [err73];
 }
@@ -6574,18 +6550,8 @@ vErrors.push(err73);
 }
 errors++;
 }
-}
-if(data32.empty !== undefined){
-if(!(validate130(data32.empty, {instancePath:instancePath+"/admin/view/empty",parentData:data32,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate130.errors : vErrors.concat(validate130.errors);
-errors = vErrors.length;
-}
-}
-if(data32.limitNote !== undefined){
-let data40 = data32.limitNote;
-if(typeof data40 === "string"){
-if(func1(data40) > 200){
-const err74 = {instancePath:instancePath+"/admin/view/limitNote",schemaPath:"#/properties/admin/properties/view/properties/limitNote/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(data34.empty === undefined){
+const err74 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "empty"},message:"must have required property '"+"empty"+"'"};
 if(vErrors === null){
 vErrors = [err74];
 }
@@ -6594,8 +6560,8 @@ vErrors.push(err74);
 }
 errors++;
 }
-if(func1(data40) < 1){
-const err75 = {instancePath:instancePath+"/admin/view/limitNote",schemaPath:"#/properties/admin/properties/view/properties/limitNote/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(data34.limitNote === undefined){
+const err75 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "limitNote"},message:"must have required property '"+"limitNote"+"'"};
 if(vErrors === null){
 vErrors = [err75];
 }
@@ -6604,8 +6570,8 @@ vErrors.push(err75);
 }
 errors++;
 }
-if(!pattern15.test(data40)){
-const err76 = {instancePath:instancePath+"/admin/view/limitNote",schemaPath:"#/properties/admin/properties/view/properties/limitNote/pattern",keyword:"pattern",params:{pattern: "\\{limit\\}"},message:"must match pattern \""+"\\{limit\\}"+"\""};
+if(data34.unreadableNote === undefined){
+const err76 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "unreadableNote"},message:"must have required property '"+"unreadableNote"+"'"};
 if(vErrors === null){
 vErrors = [err76];
 }
@@ -6614,9 +6580,8 @@ vErrors.push(err76);
 }
 errors++;
 }
-}
-else {
-const err77 = {instancePath:instancePath+"/admin/view/limitNote",schemaPath:"#/properties/admin/properties/view/properties/limitNote/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data34.details === undefined){
+const err77 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/required",keyword:"required",params:{missingProperty: "details"},message:"must have required property '"+"details"+"'"};
 if(vErrors === null){
 vErrors = [err77];
 }
@@ -6625,12 +6590,9 @@ vErrors.push(err77);
 }
 errors++;
 }
-}
-if(data32.unreadableNote !== undefined){
-let data41 = data32.unreadableNote;
-if(typeof data41 === "string"){
-if(func1(data41) > 240){
-const err78 = {instancePath:instancePath+"/admin/view/unreadableNote",schemaPath:"#/properties/admin/properties/view/properties/unreadableNote/maxLength",keyword:"maxLength",params:{limit: 240},message:"must NOT have more than 240 characters"};
+for(const key8 in data34){
+if(!(func78.call(schema55.properties.admin.properties.view.properties, key8))){
+const err78 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -6639,8 +6601,36 @@ vErrors.push(err78);
 }
 errors++;
 }
-if(func1(data41) < 1){
-const err79 = {instancePath:instancePath+"/admin/view/unreadableNote",schemaPath:"#/properties/admin/properties/view/properties/unreadableNote/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+if(data34.downloadCsv !== undefined){
+if(!(validate155(data34.downloadCsv, {instancePath:instancePath+"/admin/view/downloadCsv",parentData:data34,parentDataProperty:"downloadCsv",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+if(data34.filtersLabel !== undefined){
+if(!(validate155(data34.filtersLabel, {instancePath:instancePath+"/admin/view/filtersLabel",parentData:data34,parentDataProperty:"filtersLabel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+if(data34.allFilter !== undefined){
+if(!(validate155(data34.allFilter, {instancePath:instancePath+"/admin/view/allFilter",parentData:data34,parentDataProperty:"allFilter",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+if(data34.caption !== undefined){
+if(!(validate155(data34.caption, {instancePath:instancePath+"/admin/view/caption",parentData:data34,parentDataProperty:"caption",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+if(data34.columns !== undefined){
+let data39 = data34.columns;
+if(Array.isArray(data39)){
+if(data39.length > 7){
+const err79 = {instancePath:instancePath+"/admin/view/columns",schemaPath:"#/properties/admin/properties/view/properties/columns/maxItems",keyword:"maxItems",params:{limit: 7},message:"must NOT have more than 7 items"};
 if(vErrors === null){
 vErrors = [err79];
 }
@@ -6649,8 +6639,8 @@ vErrors.push(err79);
 }
 errors++;
 }
-if(!pattern16.test(data41)){
-const err80 = {instancePath:instancePath+"/admin/view/unreadableNote",schemaPath:"#/properties/admin/properties/view/properties/unreadableNote/pattern",keyword:"pattern",params:{pattern: "\\{count\\}"},message:"must match pattern \""+"\\{count\\}"+"\""};
+if(data39.length < 7){
+const err80 = {instancePath:instancePath+"/admin/view/columns",schemaPath:"#/properties/admin/properties/view/properties/columns/minItems",keyword:"minItems",params:{limit: 7},message:"must NOT have fewer than 7 items"};
 if(vErrors === null){
 vErrors = [err80];
 }
@@ -6659,9 +6649,16 @@ vErrors.push(err80);
 }
 errors++;
 }
+const len0 = data39.length;
+for(let i0=0; i0<len0; i0++){
+if(!(validate155(data39[i0], {instancePath:instancePath+"/admin/view/columns/" + i0,parentData:data39,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
 }
 else {
-const err81 = {instancePath:instancePath+"/admin/view/unreadableNote",schemaPath:"#/properties/admin/properties/view/properties/unreadableNote/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err81 = {instancePath:instancePath+"/admin/view/columns",schemaPath:"#/properties/admin/properties/view/properties/columns/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err81];
 }
@@ -6671,11 +6668,17 @@ vErrors.push(err81);
 errors++;
 }
 }
-if(data32.details !== undefined){
-let data42 = data32.details;
-if(data42 && typeof data42 == "object" && !Array.isArray(data42)){
-if(data42.topic === undefined){
-const err82 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "topic"},message:"must have required property '"+"topic"+"'"};
+if(data34.empty !== undefined){
+if(!(validate130(data34.empty, {instancePath:instancePath+"/admin/view/empty",parentData:data34,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate130.errors : vErrors.concat(validate130.errors);
+errors = vErrors.length;
+}
+}
+if(data34.limitNote !== undefined){
+let data42 = data34.limitNote;
+if(typeof data42 === "string"){
+if(func1(data42) > 200){
+const err82 = {instancePath:instancePath+"/admin/view/limitNote",schemaPath:"#/properties/admin/properties/view/properties/limitNote/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err82];
 }
@@ -6684,8 +6687,8 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(data42.role === undefined){
-const err83 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "role"},message:"must have required property '"+"role"+"'"};
+if(func1(data42) < 1){
+const err83 = {instancePath:instancePath+"/admin/view/limitNote",schemaPath:"#/properties/admin/properties/view/properties/limitNote/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err83];
 }
@@ -6694,8 +6697,8 @@ vErrors.push(err83);
 }
 errors++;
 }
-if(data42.position === undefined){
-const err84 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "position"},message:"must have required property '"+"position"+"'"};
+if(!pattern16.test(data42)){
+const err84 = {instancePath:instancePath+"/admin/view/limitNote",schemaPath:"#/properties/admin/properties/view/properties/limitNote/pattern",keyword:"pattern",params:{pattern: "\\{limit\\}"},message:"must match pattern \""+"\\{limit\\}"+"\""};
 if(vErrors === null){
 vErrors = [err84];
 }
@@ -6704,8 +6707,9 @@ vErrors.push(err84);
 }
 errors++;
 }
-if(data42.teamSize === undefined){
-const err85 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "teamSize"},message:"must have required property '"+"teamSize"+"'"};
+}
+else {
+const err85 = {instancePath:instancePath+"/admin/view/limitNote",schemaPath:"#/properties/admin/properties/view/properties/limitNote/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err85];
 }
@@ -6714,8 +6718,12 @@ vErrors.push(err85);
 }
 errors++;
 }
-if(data42.updates === undefined){
-const err86 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "updates"},message:"must have required property '"+"updates"+"'"};
+}
+if(data34.unreadableNote !== undefined){
+let data43 = data34.unreadableNote;
+if(typeof data43 === "string"){
+if(func1(data43) > 240){
+const err86 = {instancePath:instancePath+"/admin/view/unreadableNote",schemaPath:"#/properties/admin/properties/view/properties/unreadableNote/maxLength",keyword:"maxLength",params:{limit: 240},message:"must NOT have more than 240 characters"};
 if(vErrors === null){
 vErrors = [err86];
 }
@@ -6724,9 +6732,8 @@ vErrors.push(err86);
 }
 errors++;
 }
-for(const key8 in data42){
-if(!(((((key8 === "topic") || (key8 === "role")) || (key8 === "position")) || (key8 === "teamSize")) || (key8 === "updates"))){
-const err87 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
+if(func1(data43) < 1){
+const err87 = {instancePath:instancePath+"/admin/view/unreadableNote",schemaPath:"#/properties/admin/properties/view/properties/unreadableNote/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err87];
 }
@@ -6735,40 +6742,8 @@ vErrors.push(err87);
 }
 errors++;
 }
-}
-if(data42.topic !== undefined){
-if(!(validate168(data42.topic, {instancePath:instancePath+"/admin/view/details/topic",parentData:data42,parentDataProperty:"topic",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
-errors = vErrors.length;
-}
-}
-if(data42.role !== undefined){
-if(!(validate168(data42.role, {instancePath:instancePath+"/admin/view/details/role",parentData:data42,parentDataProperty:"role",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
-errors = vErrors.length;
-}
-}
-if(data42.position !== undefined){
-if(!(validate168(data42.position, {instancePath:instancePath+"/admin/view/details/position",parentData:data42,parentDataProperty:"position",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
-errors = vErrors.length;
-}
-}
-if(data42.teamSize !== undefined){
-if(!(validate168(data42.teamSize, {instancePath:instancePath+"/admin/view/details/teamSize",parentData:data42,parentDataProperty:"teamSize",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
-errors = vErrors.length;
-}
-}
-if(data42.updates !== undefined){
-if(!(validate155(data42.updates, {instancePath:instancePath+"/admin/view/details/updates",parentData:data42,parentDataProperty:"updates",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err88 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(!pattern17.test(data43)){
+const err88 = {instancePath:instancePath+"/admin/view/unreadableNote",schemaPath:"#/properties/admin/properties/view/properties/unreadableNote/pattern",keyword:"pattern",params:{pattern: "\\{count\\}"},message:"must match pattern \""+"\\{count\\}"+"\""};
 if(vErrors === null){
 vErrors = [err88];
 }
@@ -6778,9 +6753,8 @@ vErrors.push(err88);
 errors++;
 }
 }
-}
 else {
-const err89 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err89 = {instancePath:instancePath+"/admin/view/unreadableNote",schemaPath:"#/properties/admin/properties/view/properties/unreadableNote/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err89];
 }
@@ -6790,9 +6764,11 @@ vErrors.push(err89);
 errors++;
 }
 }
-}
-else {
-const err90 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data34.details !== undefined){
+let data44 = data34.details;
+if(data44 && typeof data44 == "object" && !Array.isArray(data44)){
+if(data44.topic === undefined){
+const err90 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "topic"},message:"must have required property '"+"topic"+"'"};
 if(vErrors === null){
 vErrors = [err90];
 }
@@ -6801,15 +6777,132 @@ vErrors.push(err90);
 }
 errors++;
 }
-}
-}
-else {
-const err91 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data44.role === undefined){
+const err91 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "role"},message:"must have required property '"+"role"+"'"};
 if(vErrors === null){
 vErrors = [err91];
 }
 else {
 vErrors.push(err91);
+}
+errors++;
+}
+if(data44.position === undefined){
+const err92 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "position"},message:"must have required property '"+"position"+"'"};
+if(vErrors === null){
+vErrors = [err92];
+}
+else {
+vErrors.push(err92);
+}
+errors++;
+}
+if(data44.teamSize === undefined){
+const err93 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "teamSize"},message:"must have required property '"+"teamSize"+"'"};
+if(vErrors === null){
+vErrors = [err93];
+}
+else {
+vErrors.push(err93);
+}
+errors++;
+}
+if(data44.updates === undefined){
+const err94 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/required",keyword:"required",params:{missingProperty: "updates"},message:"must have required property '"+"updates"+"'"};
+if(vErrors === null){
+vErrors = [err94];
+}
+else {
+vErrors.push(err94);
+}
+errors++;
+}
+for(const key9 in data44){
+if(!(((((key9 === "topic") || (key9 === "role")) || (key9 === "position")) || (key9 === "teamSize")) || (key9 === "updates"))){
+const err95 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key9},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err95];
+}
+else {
+vErrors.push(err95);
+}
+errors++;
+}
+}
+if(data44.topic !== undefined){
+if(!(validate168(data44.topic, {instancePath:instancePath+"/admin/view/details/topic",parentData:data44,parentDataProperty:"topic",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
+errors = vErrors.length;
+}
+}
+if(data44.role !== undefined){
+if(!(validate168(data44.role, {instancePath:instancePath+"/admin/view/details/role",parentData:data44,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
+errors = vErrors.length;
+}
+}
+if(data44.position !== undefined){
+if(!(validate168(data44.position, {instancePath:instancePath+"/admin/view/details/position",parentData:data44,parentDataProperty:"position",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
+errors = vErrors.length;
+}
+}
+if(data44.teamSize !== undefined){
+if(!(validate168(data44.teamSize, {instancePath:instancePath+"/admin/view/details/teamSize",parentData:data44,parentDataProperty:"teamSize",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate168.errors : vErrors.concat(validate168.errors);
+errors = vErrors.length;
+}
+}
+if(data44.updates !== undefined){
+if(!(validate155(data44.updates, {instancePath:instancePath+"/admin/view/details/updates",parentData:data44,parentDataProperty:"updates",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate155.errors : vErrors.concat(validate155.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err96 = {instancePath:instancePath+"/admin/view/details",schemaPath:"#/properties/admin/properties/view/properties/details/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err96];
+}
+else {
+vErrors.push(err96);
+}
+errors++;
+}
+}
+}
+else {
+const err97 = {instancePath:instancePath+"/admin/view",schemaPath:"#/properties/admin/properties/view/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err97];
+}
+else {
+vErrors.push(err97);
+}
+errors++;
+}
+}
+}
+else {
+const err98 = {instancePath:instancePath+"/admin",schemaPath:"#/properties/admin/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err98];
+}
+else {
+vErrors.push(err98);
+}
+errors++;
+}
+}
+}
+else {
+const err99 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err99];
+}
+else {
+vErrors.push(err99);
 }
 errors++;
 }
@@ -7381,7 +7474,7 @@ validate174.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract8 = validate187;
 const schema70 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/outbound-links/v3.json","title":"Outbound link allowlist","description":"src/content/outbound-links.json: the only external URLs the site may link to, as a literal list. Navigation links only; the CSP still forbids loading any resource from another origin. The generated outbound-links enum is derived from this list, and the footer contract requires every footer-feature URL to be in it.","$comment":"v2 validates the whole content file (including its $schema pointer). v1 validated the bare list, which was computed from the Toptal profile.","type":"object","additionalProperties":false,"required":["$schema","links"],"properties":{"$schema":{"const":"../../contracts/editor/content/outbound-links.schema.json"},"links":{"type":"array","uniqueItems":true,"items":{"type":"string","maxLength":500,"pattern":"^https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^\\s\"'<>]*)?$"}}}};
-const pattern18 = new RegExp("^https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^\\s\"'<>]*)?$", "u");
+const pattern19 = new RegExp("^https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^\\s\"'<>]*)?$", "u");
 
 function validate187(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/outbound-links/v3.json" */;
@@ -7456,7 +7549,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern18.test(data2)){
+if(!pattern19.test(data2)){
 const err5 = {instancePath:instancePath+"/links/" + i0,schemaPath:"#/properties/links/items/pattern",keyword:"pattern",params:{pattern: "^https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^\\s\"'<>]*)?$"},message:"must match pattern \""+"^https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/[^\\s\"'<>]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -7537,11 +7630,11 @@ const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="obje
 const schema72 = {"type":"object","required":["type"],"properties":{"type":{"$ref":"https://www.sidefx.io/contracts/generated/block-types.json"}},"$ref":"https://www.sidefx.io/contracts/generated/page-blocks.json"};
 const schema73 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/page-blocks.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"A page block's `type` selects its block contract; one branch per file in contracts/content/blocks","allOf":[{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"actions"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/actions/v1.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"ctaBand"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/cta-band/v1.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"errorHero"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/error-hero/v1.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"feature"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/feature/v1.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"featureGrid"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/feature-grid/v1.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"hero"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/hero/v2.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"paragraph"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/paragraph/v1.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"quote"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/quote/v2.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"section"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/section/v2.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"split"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/split/v2.json"}},{"if":{"type":"object","required":["type"],"properties":{"type":{"const":"steps"}}},"then":{"$ref":"https://www.sidefx.io/contracts/content/blocks/steps/v1.json"}}]};
 const schema74 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/blocks/actions/v1.json","title":"Actions block","description":"A row of buttons.","type":"object","additionalProperties":false,"required":["type","buttons"],"properties":{"type":{"const":"actions"},"className":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"buttons":{"type":"array","minItems":1,"maxItems":3,"items":{"$ref":"https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/action"}}}};
-const pattern19 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+const pattern20 = new RegExp("^[a-z][a-z0-9-]*$", "u");
 const schema76 = {"type":"object","additionalProperties":false,"required":["href","label"],"properties":{"href":{"$ref":"#/$defs/href"},"label":{"type":"string","minLength":1,"maxLength":60},"variant":{"enum":["primary","ghost"]}}};
 const schema77 = {"description":"Internal links only: a registered route, an in-page anchor, a contact topic, or the changelog feed.","anyOf":[{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"},{"type":"string","pattern":"^#[a-z0-9-]+$"},{"type":"string","pattern":"^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"},{"const":"/changelog.xml"}]};
-const pattern20 = new RegExp("^#[a-z0-9-]+$", "u");
-const pattern21 = new RegExp("^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$", "u");
+const pattern21 = new RegExp("^#[a-z0-9-]+$", "u");
+const pattern22 = new RegExp("^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$", "u");
 
 function validate194(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -7564,7 +7657,7 @@ var _valid0 = _errs1 === errors;
 valid0 = valid0 || _valid0;
 const _errs2 = errors;
 if(typeof data === "string"){
-if(!pattern20.test(data)){
+if(!pattern21.test(data)){
 const err0 = {instancePath,schemaPath:"#/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^#[a-z0-9-]+$"},message:"must match pattern \""+"^#[a-z0-9-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -7589,7 +7682,7 @@ var _valid0 = _errs2 === errors;
 valid0 = valid0 || _valid0;
 const _errs4 = errors;
 if(typeof data === "string"){
-if(!pattern21.test(data)){
+if(!pattern22.test(data)){
 const err2 = {instancePath,schemaPath:"#/anyOf/2/pattern",keyword:"pattern",params:{pattern: "^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"},message:"must match pattern \""+"^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -7825,7 +7918,7 @@ errors++;
 if(data.className !== undefined){
 let data1 = data.className;
 if(typeof data1 === "string"){
-if(!pattern19.test(data1)){
+if(!pattern20.test(data1)){
 const err4 = {instancePath:instancePath+"/className",schemaPath:"#/properties/className/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -8206,7 +8299,7 @@ return errors === 0;
 validate199.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema80 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/blocks/error-hero/v1.json","title":"Error hero block","description":"Hero for 404/500 pages. {status} in code is replaced by the HTTP status; an action with retry:true links back to the current path.","type":"object","additionalProperties":false,"required":["type","defaultStatus","code","title","sub","actions","links"],"properties":{"type":{"const":"errorHero"},"defaultStatus":{"enum":[404,500]},"code":{"type":"string","pattern":"\\{status\\}","maxLength":60},"title":{"type":"string","minLength":1,"maxLength":60},"sub":{"type":"string","minLength":1,"maxLength":300},"actions":{"type":"array","minItems":1,"maxItems":2,"items":{"type":"object","additionalProperties":false,"required":["label"],"oneOf":[{"required":["href"]},{"required":["retry"]}],"properties":{"href":{"$ref":"https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/href"},"retry":{"const":true},"label":{"type":"string","minLength":1,"maxLength":60},"variant":{"enum":["primary","ghost"]}}}},"links":{"type":"array","maxItems":5,"items":{"$ref":"https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/link"}}}};
-const pattern22 = new RegExp("\\{status\\}", "u");
+const pattern23 = new RegExp("\\{status\\}", "u");
 
 function validate206(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -8229,7 +8322,7 @@ var _valid0 = _errs1 === errors;
 valid0 = valid0 || _valid0;
 const _errs2 = errors;
 if(typeof data === "string"){
-if(!pattern20.test(data)){
+if(!pattern21.test(data)){
 const err0 = {instancePath,schemaPath:"#/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^#[a-z0-9-]+$"},message:"must match pattern \""+"^#[a-z0-9-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -8254,7 +8347,7 @@ var _valid0 = _errs2 === errors;
 valid0 = valid0 || _valid0;
 const _errs4 = errors;
 if(typeof data === "string"){
-if(!pattern21.test(data)){
+if(!pattern22.test(data)){
 const err2 = {instancePath,schemaPath:"#/anyOf/2/pattern",keyword:"pattern",params:{pattern: "^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"},message:"must match pattern \""+"^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -8551,7 +8644,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern22.test(data2)){
+if(!pattern23.test(data2)){
 const err11 = {instancePath:instancePath+"/code",schemaPath:"#/properties/code/pattern",keyword:"pattern",params:{pattern: "\\{status\\}"},message:"must match pattern \""+"\\{status\\}"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -11247,7 +11340,7 @@ validate229.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 const schema92 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/features/banner/v1.json","title":"Banner feature","description":"A banner with a heading, a line of text and one button (src/views/features/company.js).","type":"object","additionalProperties":false,"required":["type","name","title","text","action"],"properties":{"type":{"const":"feature"},"name":{"const":"banner"},"title":{"type":"string","minLength":1,"maxLength":80},"text":{"$ref":"https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich"},"action":{"$ref":"https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/link"}}};
 const schema93 = {"oneOf":[{"type":"string","minLength":1},{"type":"array","minItems":1,"items":{"$ref":"#/$defs/node"}}]};
 const schema94 = {"oneOf":[{"type":"string","minLength":1},{"type":"object","additionalProperties":false,"required":["text","href"],"properties":{"text":{"type":"string","minLength":1},"href":{"$ref":"#/$defs/href"},"class":{"enum":["c-text-link","text-link"]}}},{"type":"object","additionalProperties":false,"required":["text","strong"],"properties":{"text":{"type":"string","minLength":1},"strong":{"const":true}}},{"type":"object","additionalProperties":false,"required":["text","span"],"properties":{"text":{"type":"string","minLength":1},"span":{"enum":["grad","c-hl"]}}},{"type":"object","additionalProperties":false,"required":["br"],"properties":{"br":{"const":true}}},{"type":"object","additionalProperties":false,"required":["text","time"],"properties":{"text":{"type":"string","minLength":1},"time":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}}},{"type":"object","additionalProperties":false,"required":["var"],"properties":{"var":{"enum":["siteName","legalName"]}}}]};
-const pattern25 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "u");
+const pattern26 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "u");
 
 function validate233(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -11703,7 +11796,7 @@ errors++;
 if(data.time !== undefined){
 let data9 = data.time;
 if(typeof data9 === "string"){
-if(!pattern25.test(data9)){
+if(!pattern26.test(data9)){
 const err32 = {instancePath:instancePath+"/time",schemaPath:"#/oneOf/5/properties/time/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -21714,7 +21807,7 @@ return errors === 0;
 }
 validate288.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern27 = new RegExp("\\{name\\}", "u");
+const pattern28 = new RegExp("\\{name\\}", "u");
 
 function validate284(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/features/home-hero/v1.json" */;
@@ -22100,7 +22193,7 @@ vErrors.push(err31);
 }
 errors++;
 }
-if(!pattern17.test(data10)){
+if(!pattern18.test(data10)){
 const err32 = {instancePath:instancePath+"/preview/progressLabel",schemaPath:"#/properties/preview/properties/progressLabel/pattern",keyword:"pattern",params:{pattern: "\\{value\\}"},message:"must match pattern \""+"\\{value\\}"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -22145,7 +22238,7 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(!pattern27.test(data11)){
+if(!pattern28.test(data11)){
 const err36 = {instancePath:instancePath+"/preview/progressAria",schemaPath:"#/properties/preview/properties/progressAria/pattern",keyword:"pattern",params:{pattern: "\\{name\\}"},message:"must match pattern \""+"\\{name\\}"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -23375,7 +23468,7 @@ errors++;
 if(data7.id !== undefined){
 let data8 = data7.id;
 if(typeof data8 === "string"){
-if(!pattern19.test(data8)){
+if(!pattern20.test(data8)){
 const err27 = {instancePath:instancePath+"/sections/" + i0+"/id",schemaPath:"#/properties/sections/items/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -26059,7 +26152,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(!pattern16.test(data4)){
+if(!pattern17.test(data4)){
 const err20 = {instancePath:instancePath+"/titleMany",schemaPath:"#/properties/titleMany/pattern",keyword:"pattern",params:{pattern: "\\{count\\}"},message:"must match pattern \""+"\\{count\\}"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -27319,7 +27412,7 @@ validate330.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema138 = {"description":"Exactly one source: an opaque `ref` to evidence kept outside the repository, or a public `url` on the outbound-link allowlist.","type":"object","additionalProperties":false,"properties":{"ref":{"$ref":"#/$defs/ref"},"url":{"$ref":"#/$defs/publicUrl"}},"oneOf":[{"required":["ref"]},{"required":["url"]}]};
 const schema139 = {"description":"Opaque reference to evidence held outside the repository, e.g. ev-2026-001 (year, then a sequence number).","$comment":"Deliberately non-identifying: no names, emails, companies or file paths, only a year and a sequence number.","type":"string","pattern":"^ev-[0-9]{4}-[0-9]{3}$"};
-const pattern31 = new RegExp("^ev-[0-9]{4}-[0-9]{3}$", "u");
+const pattern32 = new RegExp("^ev-[0-9]{4}-[0-9]{3}$", "u");
 
 function validate333(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -27332,7 +27425,7 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(typeof data === "string"){
-if(!pattern31.test(data)){
+if(!pattern32.test(data)){
 const err0 = {instancePath,schemaPath:"#/pattern",keyword:"pattern",params:{pattern: "^ev-[0-9]{4}-[0-9]{3}$"},message:"must match pattern \""+"^ev-[0-9]{4}-[0-9]{3}$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -27973,7 +28066,7 @@ var _valid0 = _errs1 === errors;
 valid0 = valid0 || _valid0;
 const _errs2 = errors;
 if(typeof data === "string"){
-if(!pattern20.test(data)){
+if(!pattern21.test(data)){
 const err0 = {instancePath,schemaPath:"#/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^#[a-z0-9-]+$"},message:"must match pattern \""+"^#[a-z0-9-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -27998,7 +28091,7 @@ var _valid0 = _errs2 === errors;
 valid0 = valid0 || _valid0;
 const _errs4 = errors;
 if(typeof data === "string"){
-if(!pattern21.test(data)){
+if(!pattern22.test(data)){
 const err2 = {instancePath,schemaPath:"#/anyOf/2/pattern",keyword:"pattern",params:{pattern: "^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"},message:"must match pattern \""+"^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -34521,7 +34614,7 @@ var _valid0 = _errs1 === errors;
 valid0 = valid0 || _valid0;
 const _errs2 = errors;
 if(typeof data === "string"){
-if(!pattern20.test(data)){
+if(!pattern21.test(data)){
 const err0 = {instancePath,schemaPath:"#/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^#[a-z0-9-]+$"},message:"must match pattern \""+"^#[a-z0-9-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -34546,7 +34639,7 @@ var _valid0 = _errs2 === errors;
 valid0 = valid0 || _valid0;
 const _errs4 = errors;
 if(typeof data === "string"){
-if(!pattern21.test(data)){
+if(!pattern22.test(data)){
 const err2 = {instancePath,schemaPath:"#/anyOf/2/pattern",keyword:"pattern",params:{pattern: "^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"},message:"must match pattern \""+"^/contact\\?topic=(?:sales|partnerships|careers|press|support|other)$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -35891,7 +35984,7 @@ return errors === 0;
 validate395.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema165 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/blocks/section/v2.json","title":"Section block","description":"A page section: optional heading (kicker, title, sub) followed by content blocks.","type":"object","additionalProperties":false,"required":["type","content"],"properties":{"type":{"const":"section"},"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"className":{"type":"string","pattern":"^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*$"},"label":{"type":"string","minLength":1,"maxLength":60},"head":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"kicker":{"type":"string","minLength":1,"maxLength":60},"title":{"$ref":"https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich"},"sub":{"$ref":"https://www.sidefx.io/contracts/content/pages/rich-text/v1.json#/$defs/rich"},"center":{"type":"boolean"}}},"content":{"type":"array","items":{"$ref":"https://www.sidefx.io/contracts/content/pages/page/v2.json#/$defs/block"}}}};
-const pattern37 = new RegExp("^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*$", "u");
+const pattern38 = new RegExp("^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*$", "u");
 
 function validate403(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -36064,7 +36157,7 @@ errors++;
 if(data.id !== undefined){
 let data1 = data.id;
 if(typeof data1 === "string"){
-if(!pattern19.test(data1)){
+if(!pattern20.test(data1)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -36089,7 +36182,7 @@ errors++;
 if(data.className !== undefined){
 let data2 = data.className;
 if(typeof data2 === "string"){
-if(!pattern37.test(data2)){
+if(!pattern38.test(data2)){
 const err6 = {instancePath:instancePath+"/className",schemaPath:"#/properties/className/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -38218,8 +38311,8 @@ validate188.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const contract10 = validate426;
 const schema173 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/routes/v3.json","title":"Page registry","description":"src/content/routes.json: the hand-authored pages (path, view key, SEO title and description, flags, hosted lead form and its thanks copy) plus the error-page copy. Confirmation pages are not declared here: src/content/site.js derives <path>/thanks for every page with a form, and that full route table is validated against contracts/route.schema.json.","type":"object","additionalProperties":false,"required":["$schema","routes","errorPages"],"properties":{"$schema":{"const":"../../contracts/editor/content/routes.schema.json"},"routes":{"type":"array","minItems":1,"allOf":[{"type":"array","x-uniqueBy":"path"},{"type":"array","x-uniqueBy":"key"}],"items":{"$ref":"https://www.sidefx.io/contracts/route/v2.json#/$defs/page"}},"errorPages":{"type":"object","additionalProperties":false,"required":["notFound","error"],"properties":{"notFound":{"$ref":"#/$defs/errorPage"},"error":{"$ref":"#/$defs/errorPage"}}}},"$defs":{"errorPage":{"type":"object","additionalProperties":false,"required":["key","title","description"],"$comment":"Copy for a server-rendered error page; `key` names its view module src/views/pages/<key>.js.","properties":{"key":{"type":"string","pattern":"^[a-z0-9-]+$"},"title":{"type":"string","minLength":1,"maxLength":120},"description":{"type":"string","minLength":1,"maxLength":160}}}}};
 const schema175 = {"type":"object","additionalProperties":false,"required":["path","key","title","description"],"properties":{"path":{"type":"string","pattern":"^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$","$comment":"Lowercase, no trailing slash (except the root)."},"key":{"type":"string","pattern":"^[a-z0-9-]+$"},"title":{"type":"string","minLength":1,"maxLength":120},"description":{"type":"string","minLength":1,"maxLength":160,"$comment":"Meta description; search engines truncate around 160 characters."},"sitemap":{"type":"boolean"},"noindex":{"type":"boolean"},"form":{"$ref":"https://www.sidefx.io/contracts/generated/form-ids.json","$comment":"This page hosts that lead form: GET renders it, POST submits it, and the derived <path>/thanks page is the PRG target."},"query":{"$ref":"https://www.sidefx.io/contracts/generated/query-names.json","$comment":"The query-string contract this page reads (contracts/query/<name>.schema.json). A page without `query` reads no query parameters; the server reads only the declared ones and ignores values that violate the contract."},"prefill":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/prefillRule"},"$comment":"How the page's declared query parameters prefill its form, applied in order (later rules win). Requires `form` and `query` (dependentRequired). Field names are checked against the lead-form contract, and query names against the query contract, when the app is composed (src/server/forms.js assertPrefillRules)."},"thanks":{"type":"object","additionalProperties":false,"required":["title","description"],"$comment":"Copy for the derived confirmation page <path>/thanks (view key <key>-thanks, noindex, not in the sitemap).","properties":{"title":{"type":"string","minLength":1,"maxLength":120},"description":{"type":"string","minLength":1,"maxLength":160}}}},"dependentRequired":{"prefill":["form","query"]},"if":{"required":["form"]},"then":{"required":["thanks"]},"else":{"not":{"required":["thanks"]}}};
-const pattern38 = new RegExp("^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$", "u");
-const pattern39 = new RegExp("^[a-z0-9-]+$", "u");
+const pattern39 = new RegExp("^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$", "u");
+const pattern40 = new RegExp("^[a-z0-9-]+$", "u");
 const schema176 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/query-names.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Query-string contracts (contracts/query); a route's `query` must name one of these","type":"string","enum":["admin","asset","contact"]};
 
 function validate430(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -38260,7 +38353,7 @@ validate430.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema177 = {"$comment":"Set a form field from a declared query parameter (fromQuery), or to a constant (value), optionally only when a query parameter is present (whenQuery).","oneOf":[{"type":"object","additionalProperties":false,"required":["field","fromQuery"],"properties":{"field":{"$ref":"#/$defs/name"},"fromQuery":{"$ref":"#/$defs/name"}}},{"type":"object","additionalProperties":false,"required":["field","value"],"properties":{"field":{"$ref":"#/$defs/name"},"value":{"type":"string","maxLength":200},"whenQuery":{"$ref":"#/$defs/name"}}}]};
 const schema178 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9]*$","maxLength":40};
-const pattern40 = new RegExp("^[A-Za-z][A-Za-z0-9]*$", "u");
+const pattern41 = new RegExp("^[A-Za-z][A-Za-z0-9]*$", "u");
 
 function validate433(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -38283,7 +38376,7 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(!pattern40.test(data)){
+if(!pattern41.test(data)){
 const err1 = {instancePath,schemaPath:"#/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -38674,7 +38767,7 @@ errors++;
 if(data.path !== undefined){
 let data0 = data.path;
 if(typeof data0 === "string"){
-if(!pattern38.test(data0)){
+if(!pattern39.test(data0)){
 const err10 = {instancePath:instancePath+"/path",schemaPath:"#/properties/path/pattern",keyword:"pattern",params:{pattern: "^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$"},message:"must match pattern \""+"^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -38699,7 +38792,7 @@ errors++;
 if(data.key !== undefined){
 let data1 = data.key;
 if(typeof data1 === "string"){
-if(!pattern39.test(data1)){
+if(!pattern40.test(data1)){
 const err12 = {instancePath:instancePath+"/key",schemaPath:"#/properties/key/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9-]+$"},message:"must match pattern \""+"^[a-z0-9-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -39078,7 +39171,7 @@ errors++;
 if(data.key !== undefined){
 let data0 = data.key;
 if(typeof data0 === "string"){
-if(!pattern39.test(data0)){
+if(!pattern40.test(data0)){
 const err4 = {instancePath:instancePath+"/key",schemaPath:"#/properties/key/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9-]+$"},message:"must match pattern \""+"^[a-z0-9-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -39407,7 +39500,7 @@ validate426.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract11 = validate448;
 const schema181 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/site/v2.json","title":"Brand metadata","description":"src/content/site.json: the site name, tagline, default meta description, legal entity and social image used across every page. The browser theme color is not content: it is the `bg` design token (design/tokens.json).","type":"object","additionalProperties":false,"required":["$schema","name","tagline","description","legalName","ogImage"],"properties":{"$schema":{"const":"../../contracts/editor/content/site.schema.json"},"name":{"type":"string","minLength":1,"maxLength":40},"tagline":{"type":"string","minLength":1,"maxLength":120},"description":{"type":"string","minLength":1,"maxLength":160,"$comment":"Default meta description (pages without their own)."},"legalName":{"type":"string","minLength":1,"maxLength":120,"$comment":"Legal entity shown in the footer and legal pages. Replace with the registered company name."},"ogImage":{"type":"string","pattern":"^/[a-z0-9/_-]+\\.(?:png|jpg)$","$comment":"Social preview image, a path under public/."}}};
-const pattern44 = new RegExp("^/[a-z0-9/_-]+\\.(?:png|jpg)$", "u");
+const pattern45 = new RegExp("^/[a-z0-9/_-]+\\.(?:png|jpg)$", "u");
 
 function validate448(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/site/v2.json" */;
@@ -39648,7 +39741,7 @@ errors++;
 if(data.ogImage !== undefined){
 let data5 = data.ogImage;
 if(typeof data5 === "string"){
-if(!pattern44.test(data5)){
+if(!pattern45.test(data5)){
 const err20 = {instancePath:instancePath+"/ogImage",schemaPath:"#/properties/ogImage/pattern",keyword:"pattern",params:{pattern: "^/[a-z0-9/_-]+\\.(?:png|jpg)$"},message:"must match pattern \""+"^/[a-z0-9/_-]+\\.(?:png|jpg)$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -39791,7 +39884,7 @@ return errors === 0;
 }
 validate450.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern45 = new RegExp("^Fig [0-9]+\\.[0-9]+$", "u");
+const pattern46 = new RegExp("^Fig [0-9]+\\.[0-9]+$", "u");
 
 function validate449(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/stages/v3.json" */;
@@ -40020,7 +40113,7 @@ errors = vErrors.length;
 if(data4.fig !== undefined){
 let data8 = data4.fig;
 if(typeof data8 === "string"){
-if(!pattern45.test(data8)){
+if(!pattern46.test(data8)){
 const err17 = {instancePath:instancePath+"/stages/" + i0+"/fig",schemaPath:"#/properties/stages/items/properties/fig/pattern",keyword:"pattern",params:{pattern: "^Fig [0-9]+\\.[0-9]+$"},message:"must match pattern \""+"^Fig [0-9]+\\.[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -40167,7 +40260,7 @@ export const contract13 = validate456;
 const schema184 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/migrations/lead/v1.json","title":"Lead record migrations","description":"src/store/migrations/lead.json: declared upgrades for leads stored under earlier lead-form contract versions. Every store applies them on read, in order, then validates the result against the lead contract (contracts/lead.schema.json); records still invalid are excluded from listings and counted.","type":"object","additionalProperties":false,"required":["$schema","migrations"],"properties":{"$schema":{"const":"../../../contracts/editor/migrations/lead.schema.json"},"migrations":{"type":"array","x-uniqueBy":"id","items":{"$ref":"#/$defs/migration"}}},"$defs":{"fieldName":{"type":"string","pattern":"^[a-z][A-Za-z0-9]{0,39}$"},"migration":{"type":"object","additionalProperties":false,"required":["id","type","reason"],"anyOf":[{"required":["rename"]},{"required":["drop"]}],"properties":{"id":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":80},"type":{"$ref":"https://www.sidefx.io/contracts/generated/form-ids.json","$comment":"Applies to leads of this lead type only."},"reason":{"type":"string","minLength":1,"maxLength":300},"rename":{"description":"old field name -> current field name. Applied only when the old field is present and the current one is absent.","type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/fieldName"},"additionalProperties":{"$ref":"#/$defs/fieldName"}},"drop":{"description":"Fields removed from the lead form; dropped from stored records on read.","type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/fieldName"}}}}}};
 const schema185 = {"type":"object","additionalProperties":false,"required":["id","type","reason"],"anyOf":[{"required":["rename"]},{"required":["drop"]}],"properties":{"id":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":80},"type":{"$ref":"https://www.sidefx.io/contracts/generated/form-ids.json","$comment":"Applies to leads of this lead type only."},"reason":{"type":"string","minLength":1,"maxLength":300},"rename":{"description":"old field name -> current field name. Applied only when the old field is present and the current one is absent.","type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/fieldName"},"additionalProperties":{"$ref":"#/$defs/fieldName"}},"drop":{"description":"Fields removed from the lead form; dropped from stored records on read.","type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/fieldName"}}}};
 const schema186 = {"type":"string","pattern":"^[a-z][A-Za-z0-9]{0,39}$"};
-const pattern47 = new RegExp("^[a-z][A-Za-z0-9]{0,39}$", "u");
+const pattern48 = new RegExp("^[a-z][A-Za-z0-9]{0,39}$", "u");
 
 function validate459(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -40180,7 +40273,7 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(typeof data === "string"){
-if(!pattern47.test(data)){
+if(!pattern48.test(data)){
 const err0 = {instancePath,schemaPath:"#/pattern",keyword:"pattern",params:{pattern: "^[a-z][A-Za-z0-9]{0,39}$"},message:"must match pattern \""+"^[a-z][A-Za-z0-9]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -40615,9 +40708,9 @@ validate456.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const contract14 = validate464;
 const schema187 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/crawlers/v1.json","title":"Crawler policy","description":"src/policy/crawlers.json: the robots.txt rules (which user agents may crawl which paths). The advertised sitemap path comes from the system endpoints (contracts/policy/endpoints.schema.json). Served as the serialization of contracts/observed/robots.schema.json.","type":"object","additionalProperties":false,"required":["$schema","rules"],"properties":{"$schema":{"const":"../../contracts/editor/policy/crawlers.schema.json"},"rules":{"type":"array","minItems":1,"x-uniqueBy":"userAgent","items":{"$ref":"#/$defs/rule"},"contains":{"type":"object","required":["userAgent","disallow"],"properties":{"userAgent":{"const":"*"},"disallow":{"type":"array","contains":{"const":"/admin"}}}},"$comment":"Invariant: the catch-all rule must keep /admin (the admin endpoint, pinned in contracts/policy/endpoints.schema.json) out of every crawler. Removing that takes a schema change (version bump + review), not a data edit."}},"$defs":{"path":{"type":"string","pattern":"^/[A-Za-z0-9/_.*$-]*$","maxLength":200,"$comment":"A URL path; no spaces or line breaks, so a rule can never inject another robots.txt line."},"rule":{"type":"object","additionalProperties":false,"required":["userAgent","allow","disallow"],"properties":{"userAgent":{"type":"string","pattern":"^[A-Za-z0-9*_.-]+$","maxLength":60},"allow":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/path"}},"disallow":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/path"}}}}}};
 const schema188 = {"type":"object","additionalProperties":false,"required":["userAgent","allow","disallow"],"properties":{"userAgent":{"type":"string","pattern":"^[A-Za-z0-9*_.-]+$","maxLength":60},"allow":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/path"}},"disallow":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/path"}}}};
-const pattern48 = new RegExp("^[A-Za-z0-9*_.-]+$", "u");
+const pattern49 = new RegExp("^[A-Za-z0-9*_.-]+$", "u");
 const schema189 = {"type":"string","pattern":"^/[A-Za-z0-9/_.*$-]*$","maxLength":200,"$comment":"A URL path; no spaces or line breaks, so a rule can never inject another robots.txt line."};
-const pattern49 = new RegExp("^/[A-Za-z0-9/_.*$-]*$", "u");
+const pattern50 = new RegExp("^/[A-Za-z0-9/_.*$-]*$", "u");
 
 function validate466(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -40640,7 +40733,7 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(!pattern49.test(data)){
+if(!pattern50.test(data)){
 const err1 = {instancePath,schemaPath:"#/pattern",keyword:"pattern",params:{pattern: "^/[A-Za-z0-9/_.*$-]*$"},message:"must match pattern \""+"^/[A-Za-z0-9/_.*$-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -40733,7 +40826,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern48.test(data0)){
+if(!pattern49.test(data0)){
 const err5 = {instancePath:instancePath+"/userAgent",schemaPath:"#/properties/userAgent/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9*_.-]+$"},message:"must match pattern \""+"^[A-Za-z0-9*_.-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -41104,7 +41197,7 @@ validate464.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const contract15 = validate470;
 const schema190 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/endpoints/v1.json","title":"System endpoints","description":"src/policy/endpoints.json: the paths of every non-page endpoint the server answers (health, feeds, admin) and the alias redirects. The router, health checks, admin, feeds, robots.txt and the page layout all read these; nothing hard-codes them.","type":"object","additionalProperties":false,"required":["$schema","health","ready","robots","sitemap","feed","admin","adminCsv","stylesheet","aliases"],"properties":{"$schema":{"const":"../../contracts/editor/policy/endpoints.schema.json"},"health":{"const":"/healthz","$comment":"Deployment contract: App Service healthCheckPath (infra/resources.bicep), scripts/deploy-container.ps1 and CI poll this path. Moving it is a schema change."},"ready":{"const":"/healthz/ready","$comment":"Deployment contract: the deploy script and CI require store=azure-table here."},"robots":{"const":"/robots.txt","$comment":"Fixed by the robots exclusion standard."},"sitemap":{"$ref":"#/$defs/endpoint","$comment":"Advertised in robots.txt."},"feed":{"$ref":"#/$defs/endpoint","$comment":"Atom changelog feed, linked from every page head."},"admin":{"const":"/admin","$comment":"Invariant shared with contracts/policy/crawlers.schema.json, which requires robots.txt to disallow this path."},"adminCsv":{"$ref":"#/$defs/endpoint","type":"string","pattern":"^/admin/","$comment":"Must stay under /admin so the crawler rule and the admin auth cover it."},"stylesheet":{"type":"string","pattern":"^/css/[a-z0-9-]+\\.css$","$comment":"The base stylesheet every page and the protocol fallback page link (fingerprinted). Must be a file under public/css/."},"aliases":{"type":"object","propertyNames":{"$ref":"#/$defs/endpoint"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"},"$comment":"Old or conventional paths that 301-redirect to a registered page (e.g. /index.html -> /)."}},"$defs":{"endpoint":{"allOf":[{"type":"string","pattern":"^/[a-z0-9._/-]+$","maxLength":100},{"not":{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"},"$comment":"An endpoint may never shadow a registered page."}]}}};
 const schema191 = {"allOf":[{"type":"string","pattern":"^/[a-z0-9._/-]+$","maxLength":100},{"not":{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"},"$comment":"An endpoint may never shadow a registered page."}]};
-const pattern50 = new RegExp("^/[a-z0-9._/-]+$", "u");
+const pattern51 = new RegExp("^/[a-z0-9._/-]+$", "u");
 
 function validate471(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -41127,7 +41220,7 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(!pattern50.test(data)){
+if(!pattern51.test(data)){
 const err1 = {instancePath,schemaPath:"#/allOf/0/pattern",keyword:"pattern",params:{pattern: "^/[a-z0-9._/-]+$"},message:"must match pattern \""+"^/[a-z0-9._/-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -41181,8 +41274,8 @@ return errors === 0;
 }
 validate471.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const pattern51 = new RegExp("^/admin/", "u");
-const pattern52 = new RegExp("^/css/[a-z0-9-]+\\.css$", "u");
+const pattern52 = new RegExp("^/admin/", "u");
+const pattern53 = new RegExp("^/css/[a-z0-9-]+\\.css$", "u");
 
 function validate470(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/endpoints/v1.json" */;
@@ -41387,7 +41480,7 @@ vErrors = vErrors === null ? validate471.errors : vErrors.concat(validate471.err
 errors = vErrors.length;
 }
 if(typeof data7 === "string"){
-if(!pattern51.test(data7)){
+if(!pattern52.test(data7)){
 const err16 = {instancePath:instancePath+"/adminCsv",schemaPath:"#/properties/adminCsv/pattern",keyword:"pattern",params:{pattern: "^/admin/"},message:"must match pattern \""+"^/admin/"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -41412,7 +41505,7 @@ errors++;
 if(data.stylesheet !== undefined){
 let data8 = data.stylesheet;
 if(typeof data8 === "string"){
-if(!pattern52.test(data8)){
+if(!pattern53.test(data8)){
 const err18 = {instancePath:instancePath+"/stylesheet",schemaPath:"#/properties/stylesheet/pattern",keyword:"pattern",params:{pattern: "^/css/[a-z0-9-]+\\.css$"},message:"must match pattern \""+"^/css/[a-z0-9-]+\\.css$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -41492,13 +41585,13 @@ validate470.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract16 = validate478;
 const schema192 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/http/v1.json","title":"HTTP policy","description":"src/policy/http.json: every HTTP policy value the server applies — Content-Security-Policy, security headers, HSTS, cache policy per response class, compression, static content types, request/limiter bounds, form-token lifetime and admin brute-force limits. The server reads ONLY this file for these values (no literals in code), validates it at startup with a validator generated from this contract, and refuses to start on any violation.","$comment":"The security invariants are constraints HERE, not values in the data: weakening any of them (e.g. allowing 'unsafe-inline', framing, a shorter HSTS, public caching of HTML) is a change to this contract, which the schema version gate forces to be a new, reviewed version. Data edits within the allowed space need no code or test change. Only standard JSON Schema keywords are used so the runtime validator compiles dependency-free.","type":"object","additionalProperties":false,"required":["$schema","csp","headers","cache","compression","static","limits","formTokens","admin","health"],"properties":{"$schema":{"const":"../../contracts/editor/policy/http.schema.json"},"csp":{"type":"object","additionalProperties":false,"required":["directives","productionDirectives"],"properties":{"directives":{"description":"Content-Security-Policy directives, serialized in this order as `<name> <sources joined by space>`, joined by `; `.","type":"object","required":["default-src","script-src","style-src","img-src","font-src","connect-src","form-action","frame-ancestors","base-uri","object-src"],"propertyNames":{"pattern":"^[a-z]+(?:-[a-z]+)*$","not":{"enum":["report-uri","report-to","sandbox","require-trusted-types-for","trusted-types","upgrade-insecure-requests","block-all-mixed-content"]}},"properties":{"default-src":{"const":["'self'"],"$comment":"Everything not listed is same-origin only."},"script-src":{"const":["'self'"],"$comment":"Scripts only from this origin: no inline, no eval, no CDNs. The views are built for this (test/invariants/csp.test.js)."},"style-src":{"const":["'self'"],"$comment":"Styles only from this origin: no inline style attributes or <style> blocks."},"img-src":{"$ref":"#/$defs/imageSources"},"font-src":{"$ref":"#/$defs/sources"},"connect-src":{"$ref":"#/$defs/sources"},"form-action":{"const":["'self'"],"$comment":"Lead forms can only submit to this origin (phishing / exfiltration guard)."},"frame-ancestors":{"const":["'none'"],"$comment":"Never framed: clickjacking protection (with X-Frame-Options: DENY for old browsers)."},"base-uri":{"const":["'self'"],"$comment":"A <base> tag cannot re-point relative URLs off-site."},"object-src":{"const":["'none'"],"$comment":"No plugins/objects at all."}},"additionalProperties":{"$ref":"#/$defs/sources"}},"productionDirectives":{"description":"Value-less directives appended only in production, after the directives above.","type":"array","uniqueItems":true,"items":{"enum":["upgrade-insecure-requests"]},"contains":{"const":"upgrade-insecure-requests"},"$comment":"Production must upgrade any accidental http:// subresource to https://."}}},"headers":{"type":"object","additionalProperties":false,"required":["contentTypeOptions","referrerPolicy","frameOptions","permissionsPolicy","crossOriginOpenerPolicy","crossOriginResourcePolicy","hsts","privateRobots"],"properties":{"contentTypeOptions":{"const":"nosniff","$comment":"X-Content-Type-Options: browsers never MIME-sniff (pairs with the exact static content types below)."},"referrerPolicy":{"$ref":"#/$defs/referrerPolicy"},"frameOptions":{"const":"DENY","$comment":"X-Frame-Options for browsers without frame-ancestors support."},"permissionsPolicy":{"description":"Permissions-Policy, serialized in this order as `<feature>=(<allowlist>)`, joined by `, `.","type":"object","required":["camera","microphone","geolocation","payment","usb","browsing-topics"],"propertyNames":{"pattern":"^[a-z]+(?:-[a-z]+)*$"},"properties":{"camera":{"const":[],"$comment":"The site uses no device or payment APIs: disabled for the page and any embedded content."},"microphone":{"const":[]},"geolocation":{"const":[]},"payment":{"const":[]},"usb":{"const":[]},"browsing-topics":{"const":[],"$comment":"No interest-based ad tracking (the privacy policy promises no trackers)."}},"additionalProperties":{"type":"array","maxItems":1,"items":{"const":"self"},"$comment":"Any other feature may at most be allowed for this origin, never for '*' or third parties."}},"crossOriginOpenerPolicy":{"const":"same-origin","$comment":"Isolates the browsing context from cross-origin openers."},"crossOriginResourcePolicy":{"const":"same-origin","$comment":"Our responses are not embeddable by other origins."},"hsts":{"type":"object","additionalProperties":false,"required":["maxAgeSeconds","includeSubDomains","preload","appliesWhen"],"properties":{"maxAgeSeconds":{"type":"integer","minimum":31536000,"maximum":63072000,"$comment":"At least one year (HSTS best practice and preload minimum), at most two."},"includeSubDomains":{"type":"boolean","$comment":"Off by default: forcing HTTPS on every subdomain of a custom domain is the domain owner's decision."},"preload":{"type":"boolean"},"appliesWhen":{"const":"production-or-https","$comment":"Sent on every production response and on any HTTPS request; HSTS can never be switched off."}},"if":{"properties":{"preload":{"const":true}},"required":["preload"]},"then":{"properties":{"includeSubDomains":{"const":true}},"$comment":"The HSTS preload list requires includeSubDomains."}},"privateRobots":{"description":"X-Robots-Tag for private responses (admin page and CSV export).","type":"string","pattern":"^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$","$comment":"Private responses must never be indexed."}}},"cache":{"description":"Cache-Control per response class.","type":"object","additionalProperties":false,"required":["page","private","versionedAsset","unversionedAsset","feed"],"properties":{"page":{"$ref":"#/$defs/uncached","$comment":"HTML pages: never cached publicly (they carry fresh form tokens and per-request origins); revalidated via ETag."},"private":{"const":{"noStore":true},"$comment":"Form pages, admin, CSV, health, protocol/error pages, PRG redirects: never stored anywhere."},"versionedAsset":{"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds","immutable"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":31536000,"maximum":31536000,"$comment":"Fingerprinted (?v=<hash>) URLs change with their content, so they are cached for a year."},"immutable":{"const":true}}},"unversionedAsset":{"$ref":"#/$defs/shortPublic","$comment":"Unfingerprinted URLs cannot be busted, so they are cached briefly."},"feed":{"$ref":"#/$defs/shortPublic","$comment":"robots.txt, sitemap.xml, the Atom feed."}}},"compression":{"type":"object","additionalProperties":false,"required":["encodings","dynamic","static"],"properties":{"encodings":{"description":"Content-codings offered, in preference order.","type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["br","gzip"]}},"dynamic":{"$ref":"#/$defs/compressionLevels","$comment":"Rendered responses: fast levels, compressed per request."},"static":{"$ref":"#/$defs/compressionLevels","$comment":"Static assets: compressed once at startup, so maximum levels."}}},"static":{"type":"object","additionalProperties":false,"required":["contentTypes","defaultContentType","compressibleExtensions"],"properties":{"contentTypes":{"description":"Content-Type per file extension in public/.","type":"object","required":[".css",".js"],"propertyNames":{"pattern":"^\\.[a-z0-9]+$"},"properties":{".css":{"const":"text/css; charset=utf-8","$comment":"With nosniff, a wrong type would block every stylesheet."},".js":{"const":"text/javascript; charset=utf-8","$comment":"With nosniff, a wrong type would block every script."}},"additionalProperties":{"type":"string","pattern":"^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$"}},"defaultContentType":{"const":"application/octet-stream","$comment":"Unknown files are downloaded, never rendered or sniffed as HTML/script."},"compressibleExtensions":{"type":"array","uniqueItems":true,"items":{"type":"string","pattern":"^\\.[a-z0-9]+$"}}}},"limits":{"type":"object","additionalProperties":false,"required":["formBodyBytes","rateLimiterMaxKeys"],"properties":{"formBodyBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"Largest accepted form POST body (413 above). Forms are a few KB; the cap bounds memory per request."},"rateLimiterMaxKeys":{"type":"integer","minimum":1000,"maximum":1000000,"$comment":"Bounded memory for in-process rate-limit windows."}}},"formTokens":{"type":"object","additionalProperties":false,"required":["maxAgeSeconds","maxClockSkewSeconds"],"properties":{"maxAgeSeconds":{"type":"integer","minimum":600,"maximum":604800,"$comment":"A rendered form stays submittable for this long (10 minutes to 7 days)."},"maxClockSkewSeconds":{"type":"integer","minimum":0,"maximum":300,"$comment":"Tokens 'issued in the future' beyond this skew are invalid."}}},"health":{"type":"object","additionalProperties":false,"required":["readinessTimeoutSeconds"],"properties":{"readinessTimeoutSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"/healthz/ready reports degraded if the storage check takes longer; must stay well under the platform probe timeout."}}},"admin":{"type":"object","additionalProperties":false,"required":["authFailures","listLimit","csvExportLimit"],"properties":{"listLimit":{"type":"integer","minimum":50,"maximum":2000,"$comment":"Most recent leads listed (and counted) on /admin; bounds the page size and the storage read."},"csvExportLimit":{"type":"integer","minimum":100,"maximum":100000,"$comment":"Most recent leads in one /admin/leads.csv export; bounds memory and response size."},"authFailures":{"type":"object","additionalProperties":false,"required":["max","windowSeconds"],"properties":{"max":{"type":"integer","minimum":1,"maximum":20,"$comment":"Failed Basic-auth attempts per client IP before 429. Brute-force damping can't be disabled."},"windowSeconds":{"type":"integer","minimum":60,"maximum":86400,"$comment":"Window for the failure count; also the 429 Retry-After."}}}}}},"$defs":{"source":{"$comment":"A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.","anyOf":[{"enum":["'self'","'none'"]},{"type":"string","pattern":"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"}]},"sources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/source"},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1,"$comment":"'none' must stand alone."}},"imageSources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"anyOf":[{"$ref":"#/$defs/source"},{"const":"data:","$comment":"Inline SVG/data images only; data: is never allowed for scripts, styles or frames."}]},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1}},"referrerPolicy":{"enum":["no-referrer","same-origin","strict-origin","strict-origin-when-cross-origin"],"$comment":"Never leak full URLs (paths, query strings) to other origins or over downgrades."},"uncached":{"oneOf":[{"type":"object","additionalProperties":false,"required":["noCache"],"properties":{"noCache":{"const":true}}},{"type":"object","additionalProperties":false,"required":["noStore"],"properties":{"noStore":{"const":true}}}]},"shortPublic":{"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":0,"maximum":86400}}},"compressionLevels":{"type":"object","additionalProperties":false,"required":["compressAboveBytes","brotliQuality","gzipLevel"],"properties":{"compressAboveBytes":{"type":"integer","minimum":0,"maximum":65536,"$comment":"Bodies larger than this are compressed (tiny bodies grow when compressed)."},"brotliQuality":{"type":"integer","minimum":0,"maximum":11},"gzipLevel":{"type":"integer","minimum":1,"maximum":9}}}}};
-const pattern53 = new RegExp("^[a-z]+(?:-[a-z]+)*$", "u");
-const pattern56 = new RegExp("^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$", "u");
-const pattern57 = new RegExp("^\\.[a-z0-9]+$", "u");
-const pattern58 = new RegExp("^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$", "u");
+const pattern54 = new RegExp("^[a-z]+(?:-[a-z]+)*$", "u");
+const pattern57 = new RegExp("^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$", "u");
+const pattern58 = new RegExp("^\\.[a-z0-9]+$", "u");
+const pattern59 = new RegExp("^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$", "u");
 const schema193 = {"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/source"},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1,"$comment":"'none' must stand alone."}};
 const schema194 = {"$comment":"A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.","anyOf":[{"enum":["'self'","'none'"]},{"type":"string","pattern":"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"}]};
-const pattern54 = new RegExp("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$", "u");
+const pattern55 = new RegExp("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$", "u");
 
 function validate480(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -41527,7 +41620,7 @@ var _valid0 = _errs2 === errors;
 valid0 = valid0 || _valid0;
 const _errs3 = errors;
 if(typeof data === "string"){
-if(!pattern54.test(data)){
+if(!pattern55.test(data)){
 const err1 = {instancePath,schemaPath:"#/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -42690,7 +42783,7 @@ vErrors = null;
 }
 }
 if(typeof key2 === "string"){
-if(!pattern53.test(key2)){
+if(!pattern54.test(key2)){
 const err27 = {instancePath:instancePath+"/csp/directives",schemaPath:"#/properties/csp/properties/directives/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z]+(?:-[a-z]+)*$"},message:"must match pattern \""+"^[a-z]+(?:-[a-z]+)*$"+"\"",propertyName:key2};
 if(vErrors === null){
 vErrors = [err27];
@@ -43126,7 +43219,7 @@ errors++;
 for(const key5 in data21){
 const _errs47 = errors;
 if(typeof key5 === "string"){
-if(!pattern53.test(key5)){
+if(!pattern54.test(key5)){
 const err60 = {instancePath:instancePath+"/headers/permissionsPolicy",schemaPath:"#/properties/headers/properties/permissionsPolicy/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z]+(?:-[a-z]+)*$"},message:"must match pattern \""+"^[a-z]+(?:-[a-z]+)*$"+"\"",propertyName:key5};
 if(vErrors === null){
 vErrors = [err60];
@@ -43512,7 +43605,7 @@ errors++;
 if(data17.privateRobots !== undefined){
 let data39 = data17.privateRobots;
 if(typeof data39 === "string"){
-if(!pattern56.test(data39)){
+if(!pattern57.test(data39)){
 const err90 = {instancePath:instancePath+"/headers/privateRobots",schemaPath:"#/properties/headers/properties/privateRobots/pattern",keyword:"pattern",params:{pattern: "^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$"},message:"must match pattern \""+"^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$"+"\""};
 if(vErrors === null){
 vErrors = [err90];
@@ -43968,7 +44061,7 @@ errors++;
 for(const key12 in data55){
 const _errs121 = errors;
 if(typeof key12 === "string"){
-if(!pattern57.test(key12)){
+if(!pattern58.test(key12)){
 const err126 = {instancePath:instancePath+"/static/contentTypes",schemaPath:"#/properties/static/properties/contentTypes/propertyNames/pattern",keyword:"pattern",params:{pattern: "^\\.[a-z0-9]+$"},message:"must match pattern \""+"^\\.[a-z0-9]+$"+"\"",propertyName:key12};
 if(vErrors === null){
 vErrors = [err126];
@@ -43995,7 +44088,7 @@ for(const key13 in data55){
 if(!((key13 === ".css") || (key13 === ".js"))){
 let data56 = data55[key13];
 if(typeof data56 === "string"){
-if(!pattern58.test(data56)){
+if(!pattern59.test(data56)){
 const err128 = {instancePath:instancePath+"/static/contentTypes/" + key13.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/static/properties/contentTypes/additionalProperties/pattern",keyword:"pattern",params:{pattern: "^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$"},message:"must match pattern \""+"^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$"+"\""};
 if(vErrors === null){
 vErrors = [err128];
@@ -44073,7 +44166,7 @@ const len4 = data60.length;
 for(let i6=0; i6<len4; i6++){
 let data61 = data60[i6];
 if(typeof data61 === "string"){
-if(!pattern57.test(data61)){
+if(!pattern58.test(data61)){
 const err134 = {instancePath:instancePath+"/static/compressibleExtensions/" + i6,schemaPath:"#/properties/static/properties/compressibleExtensions/items/pattern",keyword:"pattern",params:{pattern: "^\\.[a-z0-9]+$"},message:"must match pattern \""+"^\\.[a-z0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err134];
@@ -45502,7 +45595,7 @@ export const dataContracts = Object.freeze({
   "src/content/footer.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/footer/v2.json", validate: contract3 })]),
   "src/content/form-copy.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/form-copy/v2.json", validate: contract4 })]),
   "src/content/integrations.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/integrations/v3.json", validate: contract5 })]),
-  "src/content/messages.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/messages/v3.json", validate: contract6 })]),
+  "src/content/messages.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/messages/v4.json", validate: contract6 })]),
   "src/content/navigation.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/navigation/v3.json", validate: contract7 })]),
   "src/content/outbound-links.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/outbound-links/v3.json", validate: contract8 })]),
   "src/content/pages/about.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/content/pages/page/v2.json", validate: contract9 })]),
