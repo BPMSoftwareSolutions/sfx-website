@@ -19,7 +19,7 @@ import { multipartBoundary, parseMultipart } from '../../lib/multipart.js';
 import { editorPaths, RESERVED_ID } from '../../lib/editor-paths.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 import { schemas as inputSchemas, validators as inputValidators } from '../../generated/cms-input.js';
-import { visibility } from './service.js';
+import { allowedTransitions, visibility } from './service.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -30,20 +30,8 @@ import { visibility } from './service.js';
 /** @typedef {'publish'|'schedule'|'unpublish'|'archive'} Transition */
 /** @typedef {{title: string, description: string}} PageCopy */
 
-/**
- * The status changes the editor offers for an article: the ones the service allows from its stored status.
- * (The service enforces the same rule on every transition; this only decides which buttons appear.)
- * @param {Article} a @param {number} at
- * @returns {Transition[]}
- */
-export function offeredTransitions(a, at) {
-  /** @type {Transition[]} */
-  const out = [];
-  if (['draft', 'scheduled', 'archived'].includes(a.status)) out.push('publish', 'schedule');
-  if (['scheduled', 'published', 'archived'].includes(a.status)) out.push('unpublish');
-  if (a.status === 'published' || (a.status === 'scheduled' && visibility(a, at) === 'listed')) out.push('archive');
-  return out;
-}
+/** The status changes the editor offers: exactly the ones the service allows (one rule, in service.js). */
+export const offeredTransitions = allowedTransitions;
 
 /** Notice code after each kind of successful article write (contracts/query/editor.schema.json). */
 const NOTICE_AFTER = /** @type {const} */ ({ save: 'saved', publish: 'published', schedule: 'scheduled', unpublish: 'unpublished', archive: 'archived' });

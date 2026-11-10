@@ -85,6 +85,26 @@ export function visibility(article, at) {
   }
 }
 
+/** Statuses each transition may start from. @type {Record<Transition, Article['status'][]>} */
+const FROM = {
+  publish: ['draft', 'scheduled', 'archived'],
+  schedule: ['draft', 'scheduled', 'archived'],
+  unpublish: ['scheduled', 'published', 'archived'],
+  archive: ['published', 'scheduled'],
+};
+
+/**
+ * The status changes allowed for an article now: the one rule the service enforces and the editor offers.
+ * Archiving needs the article to be live (a scheduled article only once its time has passed).
+ * @param {Article} article @param {number} at epoch ms
+ * @returns {Transition[]}
+ */
+export function allowedTransitions(article, at) {
+  return /** @type {Transition[]} */ (Object.keys(FROM)).filter(
+    (action) => FROM[action].includes(article.status) && (action !== 'archive' || visibility(article, at) === 'listed')
+  );
+}
+
 /** The date readers see: first publication, or the scheduled time of an article published by schedule. @param {Article} a */
 export function displayDate(a) {
   return /** @type {string} */ (a.publishedAt ?? a.publishAt ?? a.createdAt);
@@ -484,14 +504,6 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
     return writeArticle(next, loaded.prev, 'save', { actor });
   }
 
-  /** Statuses each transition may start from. @type {Record<Transition, Article['status'][]>} */
-  const FROM = {
-    publish: ['draft', 'scheduled', 'archived'],
-    schedule: ['draft', 'scheduled', 'archived'],
-    unpublish: ['scheduled', 'published', 'archived'],
-    archive: ['published', 'scheduled'],
-  };
-
   /**
    * Change an article's status.
    *   publish    live now; publishedAt is set on first publication and kept afterwards
@@ -506,9 +518,8 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
     const loaded = await loadForWrite(id, expected);
     if (!('prev' in loaded)) return { ok: false, ...loaded };
     const p = loaded.prev.article;
-    if (!FROM[action]?.includes(p.status)) return { ok: false, errors: [{ field: 'status', rule: 'state', params: { status: p.status, action } }] };
     const at = now();
-    if (action === 'archive' && visibility(p, at) !== 'listed') return { ok: false, errors: [{ field: 'status', rule: 'state', params: { status: p.status, action } }] };
+    if (!allowedTransitions(p, at).includes(action)) return { ok: false, errors: [{ field: 'status', rule: 'state', params: { status: p.status, action } }] };
     if (action === 'schedule' && !(publishAt && Date.parse(publishAt) > at)) return { ok: false, errors: [{ field: 'publishAt', rule: 'past' }] };
     const status = /** @type {const} */ ({ publish: 'published', schedule: 'scheduled', unpublish: 'draft', archive: 'archived' })[action];
     const firstPublished = p.publishedAt ?? (action === 'publish' ? iso(at) : action === 'archive' ? p.publishAt : undefined);
