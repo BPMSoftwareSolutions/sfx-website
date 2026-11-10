@@ -17,7 +17,12 @@ The problem is co-location. Several foundational invariants live in the same fil
 - **The set of lead types is hand-copied in 8 places.** Miss one and leads still save, but they never appear in admin or the CSV. In production only.
 - **Contracts are mostly prose.** Every file is `@ts-check`, but nothing runs a type check. The manual release path runs no tests at all.
 
-The fix is mainly structural: move invariants into modules that volatile code depends on, never the reverse, and enforce that with fitness-function tests. The defects in section 5 should be fixed first. They are small.
+The fix has two parts:
+
+- **Structure:** move invariants into modules that volatile code depends on, never the reverse.
+- **Enforcement:** every contract becomes a **JSON Schema**, and **validation is the enforcement mechanism**. The schema is the single statement of the rule. The server uses it at runtime for untrusted input, the editor uses it while someone edits content, and CI validates every content file and every observed payload against it. Tests stop restating shapes by hand, because hand-authored assertions are themselves variability: they drift, and they need edits whenever content changes. See section 7.
+
+The defects in section 5 should be fixed first. They are small.
 
 ---
 
@@ -49,7 +54,7 @@ flowchart TD
 | Form pipeline | `app.js` (POST handler), `lib/validate`, `form-token`, `rate-limit`, `content/forms`, `views/forms` | render → validate → anti-abuse → save → redirect | 2–4 |
 | Lead store | `store/*` | Table REST/OData, managed-identity/CLI/shared-key auth, retries, row-key ordering | 1 |
 | Templating | `lib/html.js` | escaping tagged templates | **27** |
-| Design system | `views/layout.js`, `views/components.js`, `public/css/site.css`, `public/js/site.js` | shell, primitives, tokens, behaviour | **23 / 24** |
+| Design system | `views/layout.js`, `views/components.js`, `public/css/site.css`, `public/js/site.js` | shell, primitives, tokens, behavior | **23 / 24** |
 | Content | `content/*` (600 lines) | registry, nav, form schema, changelog, careers, integrations, demo | 1–4 |
 | Pages | `views/pages/*` (2,700 lines) | one `render(ctx)` per page. Most copy is inline here | 0 |
 | Delivery | `Dockerfile`, `scripts/*.ps1`, `.github/workflows`, `infra/*.bicep` | image, settings, health gating | — |
@@ -62,6 +67,8 @@ flowchart TD
 
 Dependencies point **inward only**. Variability may depend on invariants. Invariants never import variability.
 
+**Ring 1 is made of JSON Schema files, not code.** A contract exists when it has a schema, and holds when data validates against it. Ring 2 data (content JSON) and Ring 0 outputs (payloads, records, env) are both checked against Ring 1. Changing a contract means changing a schema, which is visible, versioned and review-gated.
+
 ```mermaid
 flowchart LR
   subgraph R2["Ring 2 · Variability (changes weekly)"]
@@ -71,12 +78,12 @@ flowchart LR
     pcss[page stylesheets]
     msgs[labels · notices · validation messages]
   end
-  subgraph R1["Ring 1 · Contracts (change deliberately, versioned)"]
-    routes[route registry schema]
-    leadforms[lead-form schema: ids · fields · limits · option values]
-    pctx[PageContext · FormState]
-    env[env manifest · health payload]
-    hooks[CSS/JS hook list · outbound allowlist]
+  subgraph R1["Ring 1 · Contracts = JSON Schemas (versioned, change deliberately)"]
+    routes[route.schema.json]
+    leadforms[lead-form/*.schema.json · lead.schema.json]
+    pctx[page-context · form-state schemas]
+    env[env.schema.json · health.schema.json]
+    hooks[tokens · content · outbound-links schemas]
   end
   subgraph R0["Ring 0 · Foundational invariants (rarely change)"]
     html[escaping · html/raw]
@@ -93,17 +100,17 @@ flowchart LR
 
 | Element | Ring | Why |
 |---|---|---|
-| `html`/`raw` escaping semantics | 0 | Every view's safety depends on it. A behaviour change is a security change |
+| `html`/`raw` escaping semantics | 0 | Every view's safety depends on it. A behavior change is a security change |
 | CSP, security headers, no inline style or script | 0 | Every response depends on it, and the browser enforces it |
 | HTTP edge: `send`, ETag, compression, asset fingerprinting | 0 | Every response depends on it |
-| Anti-abuse order: origin → type → size → rate limit → honeypot → token → validate → save | 0 | Security behaviour. Must not move when a form's copy changes |
+| Anti-abuse order: origin → type → size → rate limit → honeypot → token → validate → save | 0 | Security behavior. Must not move when a form's copy changes |
 | LeadStore interface, record shape, PartitionKey/RowKey scheme | 0 | Persisted data outlives code. Changing it is a migration |
 | Design tokens (`:root` custom properties) | 0 | Every stylesheet derives from them |
 | Route registry *schema* (path, key, form id, sitemap, noindex) | 1 | Drives routing and sitemap. Entries change; the shape must not |
 | Lead-form schema: form ids, field names, types, `max`, option *values* | 1 | Shared by validation, storage, CSV and admin. Field names are stored data |
 | PageContext, FormState | 1 | Server ↔ view boundary |
 | Env manifest, `/healthz` payload incl. `build`, `BUILD_ID` | 1 | App ↔ platform, deploy script and CI |
-| CSS class and JS hook names, outbound-link allowlist | 1 | View ↔ stylesheet/behaviour, and a security policy |
+| CSS class and JS hook names, outbound-link allowlist | 1 | View ↔ stylesheet/behavior, and a security policy |
 | Page copy, SEO titles and descriptions, nav, footer | 2 | Marketing evolves continuously |
 | Field labels, option labels, notices, validation messages | 2 | Copy, which also needs to be localizable |
 | Changelog, careers, integrations, demo data, stages, testimonials | 2 | Content |
@@ -154,8 +161,8 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 
 7. **`public/css/site.css` mixes tokens with page rules.**
    - The `:root` tokens sit next to home-only, admin-only and badge rules, in a stylesheet loaded on every page.
-   - About 12 brand colours are hard-coded hex or rgba that bypass the tokens. JavaScript holds more copies (`components.js`, the `home.js` SVG, `site.js` `themeColor`).
-   - **Separate:** `tokens.css` (only `:root`), `base.css` (primitives), `pages/home.css`, `admin.css`, `features/badge.css`. Add a test that every `var(--x)` is defined and that raw colours appear only in an allowlist.
+   - About 12 brand colors are hard-coded hex or rgba that bypass the tokens. JavaScript holds more copies (`components.js`, the `home.js` SVG, `site.js` `themeColor`).
+   - **Separate:** `tokens.css` (only `:root`), `base.css` (primitives), `pages/home.css`, `admin.css`, `features/badge.css`. Add a test that every `var(--x)` is defined and that raw colors appear only in an allowlist.
 
 8. **A page is used as a library.**
    - `intake`, `plan`, `agents` and `build` import `stageNav` from `pages/product.js`, a route module that also holds hub copy and SVGs.
@@ -201,56 +208,137 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 | Outbound links | views ↔ policy | `content/site.js` | 4 test files | Good, but the list is derived from content |
 | Content shapes | content ↔ views | JSDoc | changelog tested; icons fall back silently | Partial |
 
+**Target:** every row becomes a JSON Schema from the catalog in section 7.2. Rows that link two parties (lead types, PRG targets, nav links) become references to generated enums (section 7.3), not hand-written cross-checks.
+
 ---
 
-## 7. Making invariants hard to change: fitness functions
+## 7. Enforcement model: JSON Schema contracts
 
-Each rule below becomes a test or a CI step. Changing an invariant then means deliberately changing its test, which is visible in review.
+**Principle.** Every Ring 1 contract is a JSON Schema (Draft 2020-12) in `contracts/`. The schema is the only statement of the rule. Enforcement means validating data against it:
 
-| Rule | Check |
-|---|---|
-| Dependency direction | Test parses imports: `lib/`, `store/`, `contracts/` never import `content/` or `views/`; pages never import pages; nothing in Ring 0 imports Ring 2 |
-| Lead-form contract | `LEAD_TYPES` equals the form ids; every form page has a `/thanks` route; no field uses a reserved name; CSV and admin columns derived from the schema |
-| Env manifest | `config.js` exports `ENV`; a test diffs it against `.env.example`, Dockerfile `ENV`, the deploy script's settings and Bicep's settings, with a platform-only allowlist |
-| Build identity | A test asserts every `az acr build` (CI and scripts) passes `BUILD_ID`, and every smoke test compares `/healthz.build` |
-| Production storage | In production, refuse to start (or fail readiness) unless the store is `azure-table`; `/healthz/ready` reports the store kind |
-| CSP safety | One `assertCspSafe` helper (no `style=`, `<style>`, inline script, `on*=`, external resources) run over every registry page plus admin, 404, 500 and the fallback pages |
-| Styling contract | Every class emitted by any view (including `bodyClass` and computed classes) has a rule in a stylesheet that page loads; no unused rules; every `var(--x)` is defined |
-| Types | `npx -p typescript tsc --noEmit --checkJs` in CI (dev-time only; no runtime dependency) |
-| Release gate | `deploy-container.ps1` runs `node --test` before `az acr build`; CI gains a Windows job for `scripts/tests/deploy-container.tests.ps1` |
-| Ownership | `CODEOWNERS` requires review for `src/core/**`, `src/contracts/**`, `lib/security.js` and `public/css/tokens.css` |
-| Test layout | `test/invariants/**` (Rings 0–1) separate from `test/content/**`, so copy edits never touch invariant tests. Today `design.test.js` pins hero copy and demo ids next to CSP checks |
+- Tests never restate a shape. They hand data, or a payload they observed, to the validator.
+- Hand-written assertions are reserved for Ring 0 **behavior** (section 7.4), never for structure.
+
+**Why.** A hand-authored contract test is variability in the safety net:
+
+- It restates a shape the code already has, so the two drift apart.
+- It needs edits when unrelated content changes. Today `design.test.js` pins the hero copy and demo ids next to the CSP checks, so a copy edit breaks an invariant test.
+- Nothing else can reuse it. A schema states the rule once, and the server, CI and the editor all use the same file.
+
+### 7.1 Where a schema is enforced
+
+| Where | What | How |
+|---|---|---|
+| **Editor** | Content files (`content/*.json`) | Each file declares `"$schema"`, and VS Code validates and autocompletes while it's being edited. Mistakes appear before any commit |
+| **Runtime** | Untrusted input crossing a trust boundary: form submissions and process env | Each POST is validated by a validator compiled from that form's schema, which replaces the hand-written rules in `lib/validate.js`. `config.js` validates the environment at startup and fails fast |
+| **CI / tests** | Everything else: every content file, generated artifacts, and payloads observed during the test run (PageContext, FormState, saved lead records, `/healthz` bodies) | One generic suite iterates `contracts/manifest.json` (data file → schema). Integration tests call `assertContract(name, value)` on what they observe. Adding a contract means adding a schema and a manifest line, not a test |
+
+### 7.2 Contract catalog
+
+| Schema | Governs | Enforced at |
+|---|---|---|
+| `route.schema.json` | Route registry entries: path and key patterns, `formId` (generated enum), sitemap/noindex flags | CI |
+| `lead-form/<form>.schema.json` | One per form. Field types, `maxLength`, `enum` option values, `required`, `additionalProperties: false`, `propertyNames` excludes reserved names (`id`, `type`, `createdAt`, `source`, `userAgent`, `website`, `_token`) | **Runtime** + CI |
+| `lead.schema.json` | Stored record: system fields plus a `$ref` to the form schema; `additionalProperties: false` | CI (records saved during tests); optionally runtime before `store.save` |
+| `page-context.schema.json`, `form-state.schema.json` | Server → view payloads, with `data` typed per view | CI (captured from integration runs) |
+| `health.schema.json`, `health-ready.schema.json` | `/healthz` (incl. `build`) and readiness (incl. store kind) | CI (app output, plus the fixture the deploy-script tests use) |
+| `env.schema.json` | Every env var: type, pattern, default, required-in-production; platform-injected names allowed by pattern | **Runtime** (startup) + CI (`.env.example`, Dockerfile `ENV`, deploy-script settings, Bicep settings) |
+| `tokens.schema.json` | `design/tokens.json`, from which `tokens.css` and JS colors (theme color, SVG fills) are generated | CI |
+| `content/*.schema.json` | Changelog, careers, integrations, demo, stages, nav, footer, SEO copy, testimonials, outbound links | Editor + CI |
+
+### 7.3 Cross-references become generated enums
+
+JSON Schema validates one document at a time, so it can't say "this nav `href` must be a registered route". The answer is not a hand-written cross-check. One generator script (`scripts/contracts/generate.mjs`) emits small schemas from the sources of truth, and the other schemas `$ref` them:
+
+| Generated schema | Source | Referenced by |
+|---|---|---|
+| `generated/route-paths.schema.json` (enum) | route registry | nav, footer, CTAs, stage links, `/thanks` targets |
+| `generated/form-ids.schema.json` (enum) | `lead-form/*` file names | `route.formId`, `lead.type`, admin filters |
+| `generated/icon-names.schema.json` (enum) | icon registry | every content `icon` field (no more silent "spark" fallback) |
+| `generated/role-slugs.schema.json` (enum) | careers content | contact prefill `role` (closes D2) |
+
+Duplicated lists disappear because they are **derived**, not declared:
+- `LEAD_TYPES`, CSV columns and admin columns come from the lead-form schemas.
+- `/thanks` routes are generated from form routes.
+
+Referential integrity then reduces to ordinary schema validation. CI regenerates and runs `git diff --exit-code`, so a stale generated file fails the build.
+
+### 7.4 What JSON Schema can't express (kept small and explicit)
+
+These are the only hand-authored checks that remain. Each guards a Ring 0 **behavior**, not a data shape, so content changes never touch them:
+
+- **Escaping semantics** of `html`/`raw`. Unit tests plus a lint rule on `raw()` arguments.
+- **Security pipeline behavior**: origin, type, size, rate limit, honeypot, token, validate, save, PRG. Also CSP safety of rendered markup: one `assertCspSafe` helper run over every route plus admin, 404, 500 and fallback pages.
+- **Structure**:
+  - Dependency direction (Ring 0 never imports Ring 2, pages never import pages), as one import-graph test.
+  - View ↔ stylesheet class coverage, as one scan.
+- **Delivery**:
+  - Every image build passes `BUILD_ID`, and every smoke test compares `/healthz.build`.
+  - The release script runs the test suite before building.
+
+### 7.5 Validator choice: keep zero runtime dependencies
+
+**Ajv** (the reference JavaScript implementation of JSON Schema) is added as a **devDependency only**:
+
+- **CI and tests** use Ajv directly, in strict mode (unknown keywords are errors).
+- **Runtime validators are generated, not written.** Ajv's standalone mode compiles each runtime schema (lead forms, env) into a plain ESM function under `src/generated/validators/`. The server imports those functions, so the production image still has no `node_modules`.
+- **Guards** keep the generated code self-contained:
+  - Schemas avoid keywords that need Ajv's runtime helpers: use `pattern`, not `format`.
+  - CI asserts the generated files import nothing.
+  - CI regenerates and diffs them, so they can't drift from the schemas.
+- **Character counting:** for `maxLength`, choose deliberately between counting code points (today's behavior, which needs a small helper) and UTF-16 units (no helper). Record the decision in the schema's `$comment`.
+- **Code types:** JSDoc typedefs for these payloads are generated from the schemas too, and CI runs `tsc --noEmit --checkJs`. Code types and contracts then have one source.
+- **Local setup:** running the contract suite locally needs `npm ci`. The active local Node (20.19) has a broken npm; use Node 24, which matches production.
+
+### 7.6 Governance: keeping the invariants hard to change
+
+- **Versioned identity.** Every schema has an `$id` that includes its version, e.g. `https://www.sidefx.io/contracts/lead/v1.json`. A breaking change publishes a new version; it never edits a version in place.
+- **Breaking-change gate.** CI compares changed schemas with `main` and fails on removed properties, narrowed types, tighter limits or new required fields, unless the version is bumped.
+- **Ownership.** `CODEOWNERS` requires review for `contracts/**`, `src/generated/**`, `src/core/**` and `design/tokens.json`.
+- **Test layout.** `test/invariants/` (behavior, section 7.4) and `test/contracts/` (the generic schema suite) are separate. No copy-pinning tests at all: content correctness is a schema question.
+- **What a routine change looks like.** An edit in `content/*.json`: the editor validates it as it's typed, CI validates it again, and no test is touched.
 
 ---
 
 ## 8. Proposed layout
 
 ```
+contracts/                   Ring 1: JSON Schemas only (versioned $id, CODEOWNERS)
+  manifest.json              data file / payload  ->  schema  (drives the generic suite)
+  route.schema.json  lead.schema.json  lead-form/{getStarted,contact}.schema.json
+  page-context.schema.json  form-state.schema.json  health.schema.json  health-ready.schema.json
+  env.schema.json  tokens.schema.json  content/*.schema.json
+  generated/                 enums emitted from sources of truth (route paths, form ids, icons, role slugs)
+routes.json                  route registry (validated by route.schema.json)
+design/tokens.json           design tokens -> generates public/css/tokens.css and JS color constants
+content/                     Ring 2: data only, each file declares "$schema" (editor validation)
+  seo.json  nav.json  footer.json  messages.json  form-copy.json  stages.json
+  changelog.json  careers.json  integrations.json  demo.json  testimonials.json  outbound-links.json
 src/
   core/                      Ring 0: review-gated; imports nothing from content/ or views/pages
     html.js                  escaping (+ svg tag)
     http/                    http, static, security, client-ip
-    forms/pipeline.js        anti-abuse order + validation engine (deps injected)
+    forms/pipeline.js        anti-abuse order; validation = generated validator per form
     health.js                /healthz, /healthz/ready (+ store kind)
-    config.js                + ENV manifest
-  contracts/                 Ring 1: pure data and shapes, validated at load
-    routes.js                path, key, formId, sitemap, noindex
-    lead-forms.js            form ids, fields, limits, option values, RESERVED
-    outbound-links.js
-    types.js                 PageContext, FormState, Lead (typedefs)
-  store/                     Ring 0 implementation of the LeadStore contract
-  admin/                     auth, list, CSV (columns derived from contracts)
+    config.js                env validated by the generated env validator at startup
+  generated/                 GENERATED, never hand-edited (CI regenerates and diffs)
+    validators/*.js          Ajv standalone ESM, dependency-free
+    types.d.ts               JSDoc/TS types generated from the schemas
+  store/                     implements the LeadStore contract; LEAD_TYPES derived from form schemas
+  admin/                     auth, list, CSV (columns derived from lead-form schemas)
   app.js                     thin router: wires core + contracts + views
-  content/                   Ring 2: copy and data only
-    seo.js  nav.js  footer.js  messages.js  form-copy.js  stages.js
-    changelog.js  careers.js  integrations.js  demo.js
   views/
     layout.js                shell with slots (footer extras injected)
-    primitives.js  icons.js  forms.js
+    primitives.js  icons.js  forms.js   (fields rendered from schema + form-copy.json)
     features/                toptal-badge, stage-nav, product mocks
-    pages/                   one module per page; pages never import pages
+    pages/                   one module per page; copy read from content/; pages never import pages
 public/css/
-  tokens.css  base.css  pages/*.css  features/*.css
+  tokens.css (generated)  base.css  pages/*.css  features/*.css
+scripts/contracts/
+  generate.mjs               generated enums, validators, types, tokens.css
+test/
+  contracts/                 ONE generic suite: manifest-driven schema validation + observed payloads
+  invariants/                Ring 0 behavior only (section 7.4)
 ```
 
 ---
@@ -264,13 +352,30 @@ public/css/
 4. Release gate: `deploy-container.ps1` runs `node --test` first (D4).
 5. Mark the Bicep as fresh-environment only in `infra/README`, or align it to the container model (D5).
 
-**Phase 1: lock the invariants** (fitness functions in section 7; no structural moves yet)
-Add the dependency-direction, lead-form, env-manifest, build-identity, CSP and styling tests, plus `tsc --checkJs` in CI. These make the current structure safe to refactor.
+**Phase 1: JSON Schema contracts become the enforcement layer** (no structural moves yet)
+1. Add Ajv as a devDependency. Add `contracts/manifest.json`, the generic contract suite, `assertContract()`, and `scripts/contracts/generate.mjs`, with CI steps for regenerate-and-diff and `npm ci`.
+2. Runtime-critical schemas first:
+   - `lead-form/*` and `lead`. The generated validators replace `lib/validate.js`.
+   - `env`, validated at startup.
+   - `health` and `health-ready`.
+3. `route.schema.json`, plus the generated enums (route paths, form ids, role slugs). This removes the 8 hand-copied lead-type lists and fixes D2 by construction.
+4. Observed payloads: `page-context` and `form-state`, validated in integration runs. Generate types from the schemas and add `tsc --checkJs`.
+5. Delete hand-written tests that restate shapes or pin copy (exact hero copy, demo ids, testimonial count, field-name lists). Their coverage now comes from schemas.
+6. Add the remaining behavior checks from section 7.4: dependency direction, CSP over every route, class coverage, build identity, release gate.
 
-**Phase 2: separate invariants from variability** (one area per change, tests green throughout)
-`site.js` → `contracts/routes.js` + `content/seo|nav|footer.js` → `forms.js` split → decompose `app.js` (pipeline, admin, health) → `components.js` split → CSS tokens and page stylesheets → `content/stages.js`.
+**Phase 2: separate invariants from variability** (one area per change; the contract suite stays green throughout)
+1. Move content to `content/*.json` with `$schema`, starting with the most-edited files: changelog, careers, nav, SEO copy.
+2. Split `site.js` into `routes.json` and content files.
+3. Split `forms.js` into schemas and `form-copy.json`.
+4. Decompose `app.js` into pipeline, admin and health modules.
+5. Split `components.js`.
+6. Move to design tokens as data, with `tokens.css` generated.
+7. Move page copy out of page modules, page by page.
 
 **Phase 3: governance**
-`CODEOWNERS` and branch protection on Ring 0 and Ring 1 paths. Split `test/invariants` from `test/content`.
+`CODEOWNERS` and branch protection on `contracts/**`, `src/core/**` and `src/generated/**`, plus the schema breaking-change gate (section 7.6).
 
-**Expected outcome.** Routine changes become data-only edits in `content/` or page modules: copy, pages, nav, changelog, roles, testimonials, badges, styling. They can't reach the security pipeline, storage keys, routing schema or delivery contracts. Changes to those require deliberately editing a contract and its test.
+**Expected outcome.**
+- Routine changes become data-only edits in `content/*.json`: copy, nav, changelog, roles, testimonials, SEO, form labels. The editor validates them as they're typed, CI validates them again, and no test needs editing.
+- Those edits can't reach the security pipeline, storage keys, routing schema or delivery contracts.
+- Changing a foundation means deliberately changing a versioned, review-gated JSON Schema. The tests follow automatically, because they validate against it rather than restate it.
