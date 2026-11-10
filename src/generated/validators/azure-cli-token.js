@@ -3,17 +3,17 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate35;
-const schema53 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/azure-cli-token/v1.json","title":"Azure CLI access token output","description":"stdout of `az account get-access-token --resource ... --output json` (local development only). src/store/azure-auth.js validates it with the generated validator before using it.","$comment":"Newer CLIs return expires_on (epoch seconds, number); older ones only expiresOn (local time, \"YYYY-MM-DD HH:MM:SS.ffffff\"). At least one must be present.","type":"object","required":["accessToken"],"anyOf":[{"required":["expires_on"]},{"required":["expiresOn"]}],"properties":{"accessToken":{"type":"string","minLength":1},"expires_on":{"anyOf":[{"type":"integer","minimum":100000000,"maximum":99999999999},{"type":"string","pattern":"^[0-9]{9,11}$"}]},"expiresOn":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}"},"tokenType":{"type":"string"},"subscription":{"type":"string"},"tenant":{"type":"string"}}};
+export const validate = validate31;
+const schema52 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/azure-cli-token/v1.json","title":"Azure CLI access token output","description":"stdout of `az account get-access-token --resource ... --output json` (local development only). src/store/azure-auth.js validates it with the generated validator before using it.","$comment":"Newer CLIs return expires_on (epoch seconds, number); older ones only expiresOn (local time, \"YYYY-MM-DD HH:MM:SS.ffffff\"). At least one must be present.","type":"object","required":["accessToken"],"anyOf":[{"required":["expires_on"]},{"required":["expiresOn"]}],"properties":{"accessToken":{"type":"string","minLength":1},"expires_on":{"anyOf":[{"type":"integer","minimum":100000000,"maximum":99999999999},{"type":"string","pattern":"^[0-9]{9,11}$"}]},"expiresOn":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}"},"tokenType":{"type":"string"},"subscription":{"type":"string"},"tenant":{"type":"string"}}};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern28 = new RegExp("^[0-9]{9,11}$", "u");
-const pattern30 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}", "u");
+const pattern30 = new RegExp("^[0-9]{9,11}$", "u");
+const pattern32 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}", "u");
 
-function validate35(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate31(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/azure-cli-token/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate35.evaluated;
+const evaluated0 = validate31.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -150,7 +150,7 @@ var _valid1 = _errs9 === errors;
 valid2 = valid2 || _valid1;
 const _errs11 = errors;
 if(typeof data1 === "string"){
-if(!pattern28.test(data1)){
+if(!pattern30.test(data1)){
 const err9 = {instancePath:instancePath+"/expires_on",schemaPath:"#/properties/expires_on/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^[0-9]{9,11}$"},message:"must match pattern \""+"^[0-9]{9,11}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -198,7 +198,7 @@ vErrors = null;
 if(data.expiresOn !== undefined){
 let data2 = data.expiresOn;
 if(typeof data2 === "string"){
-if(!pattern30.test(data2)){
+if(!pattern32.test(data2)){
 const err12 = {instancePath:instancePath+"/expiresOn",schemaPath:"#/properties/expiresOn/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -267,7 +267,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-validate35.errors = vErrors;
+validate31.errors = vErrors;
 return errors === 0;
 }
-validate35.evaluated = {"props":{"accessToken":true,"expires_on":true,"expiresOn":true,"tokenType":true,"subscription":true,"tenant":true},"dynamicProps":false,"dynamicItems":false};
+validate31.evaluated = {"props":{"accessToken":true,"expires_on":true,"expiresOn":true,"tokenType":true,"subscription":true,"tenant":true},"dynamicProps":false,"dynamicItems":false};

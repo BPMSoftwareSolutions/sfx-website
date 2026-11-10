@@ -14,7 +14,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/lead-form/contact/v1.json",
+          "schema": "https://www.sidefx.io/contracts/lead-form/contact/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -34,7 +34,7 @@
       "carries": "Query strings the server reads: contact prefill (topic, role), admin filters and static asset fingerprints (v). Views never receive the raw query string.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/query/contact/v1.json",
+          "schema": "https://www.sidefx.io/contracts/query/contact/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"

@@ -6,21 +6,21 @@
       "type": "hero",
       "kicker": "Careers",
       "title": "Help build the system that builds products",
-      "sub": "We’re a small team building how people and agents will plan and ship software together. If that problem keeps you up at night, we should talk.",
-      "actions": [{ "href": "#open-roles", "label": "See open roles" }]
+      "sub": "SideFX is about how people and agents will plan and ship software together. If that problem keeps you up at night, we should talk.",
+      "actions": [{ "href": "#open-roles", "label": "Current openings" }]
     },
     {
       "type": "section",
       "label": "How we work",
-      "head": { "kicker": "How we work", "title": "A small team with a big system" },
+      "head": { "kicker": "How we work", "title": "Principles we work by" },
       "content": [
         {
           "type": "featureGrid",
           "cols": 4,
           "items": [
-            { "icon": "doc", "fig": "01", "title": "Write it down", "text": "We plan from written intent and make decisions in documents, so context survives time zones and handoffs." },
+            { "icon": "doc", "fig": "01", "title": "Write it down", "text": "We plan from written intent and make decisions in documents, so context survives handoffs." },
             { "icon": "users", "fig": "02", "title": "Own the outcome", "text": "Everyone owns problems end to end — from the first sketch of intent to the evidence that it shipped." },
-            { "icon": "agent", "fig": "03", "title": "Agents on the team", "text": "We build with agents in the loop every day, which keeps us close to the problems our customers have." },
+            { "icon": "agent", "fig": "03", "title": "Agents on the team", "text": "We build with agents in the loop, so we feel the problems SideFX is meant to solve." },
             { "icon": "spark", "fig": "04", "title": "Craft over ceremony", "text": "Fewer meetings, smaller changes, higher standards. We protect time for deep work." }
           ]
         }
@@ -34,7 +34,7 @@
           "type": "split",
           "kicker": "What we look for",
           "title": "People who build with care",
-          "text": "Titles matter less than taste, judgment and follow-through. These are the traits we see in people who thrive here.",
+          "text": "Titles matter less than taste, judgment and follow-through. These are the traits we look for.",
           "visual": {
             "type": "feature",
             "name": "note-checklist",
@@ -67,7 +67,7 @@
     },
     {
       "type": "ctaBand",
-      "title": "Don’t see your role?",
+      "title": "Want to work on this?",
       "sub": "We’re always glad to meet people who care about craft. Tell us what you’d like to work on.",
       "primary": { "href": "/contact?topic=careers", "label": "Introduce yourself" },
       "secondary": { "href": "/about", "label": "About SideFX" }

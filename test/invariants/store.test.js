@@ -15,7 +15,6 @@ import { LeadContractError, newReadReport } from '../../src/store/records.js';
 import { loadConfig } from '../../src/config.js';
 import { checkLeads } from '../../scripts/data/check-leads.mjs';
 import { storagePolicy } from '../../src/policy/storage.js';
-import { roles } from '../../src/content/careers.js';
 import { assertContract, contractId } from '../helpers/contracts.js';
 import {
   azureCliTokenSource,
@@ -48,10 +47,11 @@ const lead = (type, extra = {}) => {
   return value;
 };
 
-/** A listed careers role: the lead contract accepts a stored `position` only if it names one. */
-const ROLE = roles[0]?.slug ?? '';
-/** Tests built on a legacy careers record need a listed role (src/content/careers.json may list none). */
-const NEEDS_ROLE = { skip: !ROLE && 'src/content/careers.json lists no open roles, so no stored `position` satisfies the lead contract' };
+/**
+ * A role someone applied for in the past. Stored records outlive the roles list: the lead contract accepts any
+ * well-formed role slug (lead-form/contact v2 $defs/fields), whether or not the role is listed today.
+ */
+const ROLE = 'product-designer';
 
 /** A legacy contact record (stored before contact-role-to-position): the careers role under `role`. @param {string} id */
 const legacyContact = (id) => ({ ...lead('contact', { topic: 'careers' }), id, role: ROLE });
@@ -427,13 +427,13 @@ test('every store refuses to write a lead that violates the lead contract, and w
     { ...lead('contact'), evil: 'x' }, // a field the contact form does not declare
     { ...lead('getStarted'), createdAt: 'yesterday' }, // malformed system field
     { ...lead('getStarted'), type: 'newsletter' }, // no such lead form
-    { ...lead('contact'), position: 'astronaut' }, // not an open role
+    { ...lead('contact'), position: 'Astronaut!' }, // not a well-formed role slug
   ];
   for (const [name, store] of Object.entries(stores)) {
     for (const value of violations) {
       await assert.rejects(
         store.save(value),
-        (err) => err instanceof LeadContractError && err.problems.length > 0 && !err.message.includes('n@x.io') && !err.message.includes('astronaut'),
+        (err) => err instanceof LeadContractError && err.problems.length > 0 && !err.message.includes('n@x.io') && !err.message.includes('Astronaut!'),
         `${name} store rejects ${JSON.stringify(Object.keys(value))}`
       );
     }
@@ -442,7 +442,7 @@ test('every store refuses to write a lead that violates the lead contract, and w
   assert.equal(fake.requests.filter((r) => r.method === 'POST' && r.url.endsWith('/leads')).length, 0, 'no entity reached Azure');
 });
 
-test('declared migrations upgrade legacy records on read in the file and Table stores, without rewriting them', NEEDS_ROLE, async (t) => {
+test('declared migrations upgrade legacy records on read in the file and Table stores, without rewriting them', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-data-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = createFileStore({ dir });
@@ -469,7 +469,7 @@ test('declared migrations upgrade legacy records on read in the file and Table s
   assert.ok(fs.readFileSync(file.file, 'utf8').includes(`"role":"${ROLE}"`), 'reading never rewrites the stored record');
 });
 
-test('stored records that violate the lead contract are excluded and counted by id; check-leads reports why without content', NEEDS_ROLE, async (t) => {
+test('stored records that violate the lead contract are excluded and counted by id; check-leads reports why without content', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-data-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const store = Object.assign(createFileStore({ dir }), { describe: 'file (test)' });

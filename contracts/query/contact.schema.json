@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/contact/v1.json",
+  "$id": "https://www.sidefx.io/contracts/query/contact/v2.json",
   "title": "Query parameters of /contact",
   "description": "What /contact accepts in its query string: ?role=<careers slug> (the /careers apply links) and ?topic=<contact topic>. Declared by the route registry (src/content/routes.json `query`); the server reads ONLY these parameters, validates them with the generated validator (src/generated/query.js) and ignores any that violate this contract.",
-  "$comment": "Values reuse the contact lead-form contract and the generated careers role slugs, so a prefill can never carry a value the form itself would reject.",
+  "$comment": "Values reuse the contact lead-form contract and the generated careers role slugs (open roles only: this is an input boundary), so a prefill can never carry a value a new submission would reject. v2 follows lead-form/contact v2.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "topic": { "$ref": "https://www.sidefx.io/contracts/lead-form/contact/v1.json#/$defs/fields/properties/topic" },
+    "topic": { "$ref": "https://www.sidefx.io/contracts/lead-form/contact/v2.json#/$defs/fields/properties/topic" },
     "role": { "$ref": "https://www.sidefx.io/contracts/generated/role-slugs.json" }
   }
 }

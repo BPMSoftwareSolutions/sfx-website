@@ -147,8 +147,14 @@ See [docs/deploy.md](docs/deploy.md) for details, CI/CD, and the Bicep templates
 
 ## Before going public
 
-The site ships with starter copy. Phase 0 of [docs/mission-plan.md](docs/mission-plan.md) tracks every public claim and its decision (appendix A there). In summary:
+Phase 0 of [docs/mission-plan.md](docs/mission-plan.md) tracks every public claim and its decision (appendix A there).
 
-- **Legal pages** (`/privacy`, `/terms`) describe this site's actual data handling but need review by counsel. Set `legalName` in `src/content/site.json`.
-- **Claims carried over from the original page**: the "50k+ product teams" stat and the quote attributed to a Staff Software Engineer at OpenAI. Publish them only if they are accurate and you have permission.
-- **Sample content**: changelog entries (`changelog.json`), open roles (`careers.json`) and the integrations list (`integrations.json`) in `src/content/` are illustrative.
+- **Every claim without evidence was removed on 2026-11-10.**
+  - The "50k+" stat and the OpenAI-attributed quote are gone.
+  - The changelog and careers are empty, with honest empty states.
+  - Integrations are presented as planned, not available.
+  - Every product mock is labeled "Illustrative".
+- **They can't come back unevidenced.** A quote or stat needs an `evidence` record (`contracts/content/evidence.schema.json`); the editor, `npm test` and startup all reject one without it. Publishing a release, a role or an integration again is a data edit (architecture rule 9).
+- **Still open:**
+  - Counsel needs to review the legal pages (`/privacy`, `/terms`).
+  - Confirm the legal entity for `legalName` in `src/content/site.json`.

@@ -3,16 +3,16 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate34;
-const schema52 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/msi-token/v1.json","title":"App Service managed identity token response","description":"Body of GET $IDENTITY_ENDPOINT?resource=...&api-version=2019-08-01 (App Service / Functions managed identity). src/store/azure-auth.js validates every response with the generated validator before using it; a response that violates this contract is an error, never trusted.","$comment":"Only what we use is constrained; Azure may add fields. expires_on is documented as epoch seconds in a string; an integer is tolerated.","type":"object","required":["access_token","expires_on"],"properties":{"access_token":{"type":"string","minLength":1},"expires_on":{"anyOf":[{"type":"string","pattern":"^[0-9]{9,11}$"},{"type":"integer","minimum":100000000,"maximum":99999999999}]},"token_type":{"type":"string"},"resource":{"type":"string"},"client_id":{"type":"string"}}};
+export const validate = validate30;
+const schema51 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/msi-token/v1.json","title":"App Service managed identity token response","description":"Body of GET $IDENTITY_ENDPOINT?resource=...&api-version=2019-08-01 (App Service / Functions managed identity). src/store/azure-auth.js validates every response with the generated validator before using it; a response that violates this contract is an error, never trusted.","$comment":"Only what we use is constrained; Azure may add fields. expires_on is documented as epoch seconds in a string; an integer is tolerated.","type":"object","required":["access_token","expires_on"],"properties":{"access_token":{"type":"string","minLength":1},"expires_on":{"anyOf":[{"type":"string","pattern":"^[0-9]{9,11}$"},{"type":"integer","minimum":100000000,"maximum":99999999999}]},"token_type":{"type":"string"},"resource":{"type":"string"},"client_id":{"type":"string"}}};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern28 = new RegExp("^[0-9]{9,11}$", "u");
+const pattern30 = new RegExp("^[0-9]{9,11}$", "u");
 
-function validate34(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate30(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/msi-token/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate34.evaluated;
+const evaluated0 = validate30.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -71,7 +71,7 @@ const _errs5 = errors;
 let valid1 = false;
 const _errs6 = errors;
 if(typeof data1 === "string"){
-if(!pattern28.test(data1)){
+if(!pattern30.test(data1)){
 const err4 = {instancePath:instancePath+"/expires_on",schemaPath:"#/properties/expires_on/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9]{9,11}$"},message:"must match pattern \""+"^[0-9]{9,11}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -198,7 +198,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate34.errors = vErrors;
+validate30.errors = vErrors;
 return errors === 0;
 }
-validate34.evaluated = {"props":{"access_token":true,"expires_on":true,"token_type":true,"resource":true,"client_id":true},"dynamicProps":false,"dynamicItems":false};
+validate30.evaluated = {"props":{"access_token":true,"expires_on":true,"token_type":true,"resource":true,"client_id":true},"dynamicProps":false,"dynamicItems":false};

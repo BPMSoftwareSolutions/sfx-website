@@ -4,16 +4,18 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_contact = validate24;
-const schema37 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/lead-form/contact/v1.json","title":"Contact submission","description":"What a valid /contact submission contains. The server validates every POST against the validator compiled from this schema; the form view renders limits and options from it.","$comment":"Validated AFTER normalization (see getStarted.schema.json). `position` is the careers role slug carried in a hidden field when someone applies from /careers (?role=<slug>); it must be a currently listed role, so the slug list is generated from the careers content. Invalid hidden values are dropped by the pipeline because users cannot correct them.","type":"object","$ref":"#/$defs/fields","unevaluatedProperties":false,"$defs":{"fields":{"type":"object","required":["name","email","company","topic","message"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},"company":{"type":"string","minLength":1,"maxLength":120},"topic":{"type":"string","enum":["sales","partnerships","careers","press","support","other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"position":{"type":"string","maxLength":80,"$ref":"https://www.sidefx.io/contracts/generated/role-slugs.json"},"message":{"type":"string","minLength":1,"maxLength":5000}}}}};
-const schema38 = {"type":"object","required":["name","email","company","topic","message"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},"company":{"type":"string","minLength":1,"maxLength":120},"topic":{"type":"string","enum":["sales","partnerships","careers","press","support","other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"position":{"type":"string","maxLength":80,"$ref":"https://www.sidefx.io/contracts/generated/role-slugs.json"},"message":{"type":"string","minLength":1,"maxLength":5000}}};
+const schema37 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/lead-form/contact/v2.json","title":"Contact submission","description":"What a valid /contact submission contains. The server validates every POST against the validator compiled from this schema; the form view renders limits and options from it.","$comment":"Validated AFTER normalization (see getStarted.schema.json). `position` is the careers role slug carried in a hidden field when someone applies from /careers (?role=<slug>). Invalid hidden values are dropped by the pipeline because users cannot correct them. v2 separates two boundaries that v1 conflated: a NEW submission must name a role that is listed now (the root `properties.position` rule below, a current fact), while a STORED lead is checked only against $defs/fields (lead.schema.json, through the generated lead-fields-by-type), where `position` is any well-formed slug. Records outlive the roles list: unlisting a role must never make past applications unreadable (architecture rule 9, facts are variability).","type":"object","$ref":"#/$defs/fields","properties":{"position":{"$ref":"https://www.sidefx.io/contracts/generated/role-slugs.json","$comment":"Submission boundary only: the role must be open when someone applies."}},"unevaluatedProperties":false,"$defs":{"fields":{"type":"object","required":["name","email","company","topic","message"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},"company":{"type":"string","minLength":1,"maxLength":120},"topic":{"type":"string","enum":["sales","partnerships","careers","press","support","other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"position":{"type":"string","maxLength":80,"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","$comment":"Stored-record rule: a well-formed careers role slug (the same pattern as contracts/content/careers.schema.json). Whether the role is currently open is checked only at submission (root `properties.position`)."},"message":{"type":"string","minLength":1,"maxLength":5000}}}}};
+const schema38 = {"type":"object","required":["name","email","company","topic","message"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},"company":{"type":"string","minLength":1,"maxLength":120},"topic":{"type":"string","enum":["sales","partnerships","careers","press","support","other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"position":{"type":"string","maxLength":80,"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","$comment":"Stored-record rule: a well-formed careers role slug (the same pattern as contracts/content/careers.schema.json). Whether the role is currently open is checked only at submission (root `properties.position`)."},"message":{"type":"string","minLength":1,"maxLength":5000}}};
 const schema39 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/role-slugs.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs The source currently yields no values, so this schema accepts no value: Ajv refuses an empty \"enum\", and \"not\": {} is the schema that matches nothing.","description":"Open careers roles; the only accepted values for the contact form's position field","type":"string","not":{}};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const pattern17 = new RegExp("^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$", "u");
+const pattern18 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
 
-function validate25(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate24(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/lead-form/contact/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate25.evaluated;
+const evaluated0 = validate24.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -22,7 +24,7 @@ evaluated0.items = undefined;
 }
 if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.name === undefined){
-const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
+const err0 = {instancePath,schemaPath:"#/$defs/fields/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -32,7 +34,7 @@ vErrors.push(err0);
 errors++;
 }
 if(data.email === undefined){
-const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "email"},message:"must have required property '"+"email"+"'"};
+const err1 = {instancePath,schemaPath:"#/$defs/fields/required",keyword:"required",params:{missingProperty: "email"},message:"must have required property '"+"email"+"'"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -42,7 +44,7 @@ vErrors.push(err1);
 errors++;
 }
 if(data.company === undefined){
-const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "company"},message:"must have required property '"+"company"+"'"};
+const err2 = {instancePath,schemaPath:"#/$defs/fields/required",keyword:"required",params:{missingProperty: "company"},message:"must have required property '"+"company"+"'"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -52,7 +54,7 @@ vErrors.push(err2);
 errors++;
 }
 if(data.topic === undefined){
-const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "topic"},message:"must have required property '"+"topic"+"'"};
+const err3 = {instancePath,schemaPath:"#/$defs/fields/required",keyword:"required",params:{missingProperty: "topic"},message:"must have required property '"+"topic"+"'"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -62,7 +64,7 @@ vErrors.push(err3);
 errors++;
 }
 if(data.message === undefined){
-const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "message"},message:"must have required property '"+"message"+"'"};
+const err4 = {instancePath,schemaPath:"#/$defs/fields/required",keyword:"required",params:{missingProperty: "message"},message:"must have required property '"+"message"+"'"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -75,7 +77,7 @@ if(data.name !== undefined){
 let data0 = data.name;
 if(typeof data0 === "string"){
 if(func1(data0) > 100){
-const err5 = {instancePath:instancePath+"/name",schemaPath:"#/properties/name/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+const err5 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/fields/properties/name/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -85,7 +87,7 @@ vErrors.push(err5);
 errors++;
 }
 if(func1(data0) < 1){
-const err6 = {instancePath:instancePath+"/name",schemaPath:"#/properties/name/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err6 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/fields/properties/name/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -96,7 +98,7 @@ errors++;
 }
 }
 else {
-const err7 = {instancePath:instancePath+"/name",schemaPath:"#/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err7 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/fields/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -110,7 +112,7 @@ if(data.email !== undefined){
 let data1 = data.email;
 if(typeof data1 === "string"){
 if(func1(data1) > 254){
-const err8 = {instancePath:instancePath+"/email",schemaPath:"#/properties/email/maxLength",keyword:"maxLength",params:{limit: 254},message:"must NOT have more than 254 characters"};
+const err8 = {instancePath:instancePath+"/email",schemaPath:"#/$defs/fields/properties/email/maxLength",keyword:"maxLength",params:{limit: 254},message:"must NOT have more than 254 characters"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -120,7 +122,7 @@ vErrors.push(err8);
 errors++;
 }
 if(func1(data1) < 3){
-const err9 = {instancePath:instancePath+"/email",schemaPath:"#/properties/email/minLength",keyword:"minLength",params:{limit: 3},message:"must NOT have fewer than 3 characters"};
+const err9 = {instancePath:instancePath+"/email",schemaPath:"#/$defs/fields/properties/email/minLength",keyword:"minLength",params:{limit: 3},message:"must NOT have fewer than 3 characters"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -130,7 +132,7 @@ vErrors.push(err9);
 errors++;
 }
 if(!pattern17.test(data1)){
-const err10 = {instancePath:instancePath+"/email",schemaPath:"#/properties/email/pattern",keyword:"pattern",params:{pattern: "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},message:"must match pattern \""+"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"+"\""};
+const err10 = {instancePath:instancePath+"/email",schemaPath:"#/$defs/fields/properties/email/pattern",keyword:"pattern",params:{pattern: "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},message:"must match pattern \""+"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -141,7 +143,7 @@ errors++;
 }
 }
 else {
-const err11 = {instancePath:instancePath+"/email",schemaPath:"#/properties/email/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err11 = {instancePath:instancePath+"/email",schemaPath:"#/$defs/fields/properties/email/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -155,7 +157,7 @@ if(data.company !== undefined){
 let data2 = data.company;
 if(typeof data2 === "string"){
 if(func1(data2) > 120){
-const err12 = {instancePath:instancePath+"/company",schemaPath:"#/properties/company/maxLength",keyword:"maxLength",params:{limit: 120},message:"must NOT have more than 120 characters"};
+const err12 = {instancePath:instancePath+"/company",schemaPath:"#/$defs/fields/properties/company/maxLength",keyword:"maxLength",params:{limit: 120},message:"must NOT have more than 120 characters"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -165,7 +167,7 @@ vErrors.push(err12);
 errors++;
 }
 if(func1(data2) < 1){
-const err13 = {instancePath:instancePath+"/company",schemaPath:"#/properties/company/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err13 = {instancePath:instancePath+"/company",schemaPath:"#/$defs/fields/properties/company/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -176,7 +178,7 @@ errors++;
 }
 }
 else {
-const err14 = {instancePath:instancePath+"/company",schemaPath:"#/properties/company/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err14 = {instancePath:instancePath+"/company",schemaPath:"#/$defs/fields/properties/company/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -189,7 +191,7 @@ errors++;
 if(data.topic !== undefined){
 let data3 = data.topic;
 if(typeof data3 !== "string"){
-const err15 = {instancePath:instancePath+"/topic",schemaPath:"#/properties/topic/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err15 = {instancePath:instancePath+"/topic",schemaPath:"#/$defs/fields/properties/topic/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -199,7 +201,7 @@ vErrors.push(err15);
 errors++;
 }
 if(!((((((data3 === "sales") || (data3 === "partnerships")) || (data3 === "careers")) || (data3 === "press")) || (data3 === "support")) || (data3 === "other"))){
-const err16 = {instancePath:instancePath+"/topic",schemaPath:"#/properties/topic/enum",keyword:"enum",params:{allowedValues: schema38.properties.topic.enum},message:"must be equal to one of the allowed values"};
+const err16 = {instancePath:instancePath+"/topic",schemaPath:"#/$defs/fields/properties/topic/enum",keyword:"enum",params:{allowedValues: schema38.properties.topic.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -212,7 +214,7 @@ errors++;
 if(data.teamSize !== undefined){
 let data4 = data.teamSize;
 if(typeof data4 !== "string"){
-const err17 = {instancePath:instancePath+"/teamSize",schemaPath:"#/properties/teamSize/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err17 = {instancePath:instancePath+"/teamSize",schemaPath:"#/$defs/fields/properties/teamSize/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -222,7 +224,7 @@ vErrors.push(err17);
 errors++;
 }
 if(!(((((data4 === "1–10") || (data4 === "11–50")) || (data4 === "51–200")) || (data4 === "201–1,000")) || (data4 === "1,000+"))){
-const err18 = {instancePath:instancePath+"/teamSize",schemaPath:"#/properties/teamSize/enum",keyword:"enum",params:{allowedValues: schema38.properties.teamSize.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/teamSize",schemaPath:"#/$defs/fields/properties/teamSize/enum",keyword:"enum",params:{allowedValues: schema38.properties.teamSize.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -234,8 +236,9 @@ errors++;
 }
 if(data.position !== undefined){
 let data5 = data.position;
-if(typeof data5 !== "string"){
-const err19 = {instancePath:instancePath+"/position",schemaPath:"https://www.sidefx.io/contracts/generated/role-slugs.json/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(typeof data5 === "string"){
+if(func1(data5) > 80){
+const err19 = {instancePath:instancePath+"/position",schemaPath:"#/$defs/fields/properties/position/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -244,7 +247,8 @@ vErrors.push(err19);
 }
 errors++;
 }
-const err20 = {instancePath:instancePath+"/position",schemaPath:"https://www.sidefx.io/contracts/generated/role-slugs.json/not",keyword:"not",params:{},message:"must NOT be valid"};
+if(!pattern18.test(data5)){
+const err20 = {instancePath:instancePath+"/position",schemaPath:"#/$defs/fields/properties/position/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -252,9 +256,10 @@ else {
 vErrors.push(err20);
 }
 errors++;
-if(typeof data5 === "string"){
-if(func1(data5) > 80){
-const err21 = {instancePath:instancePath+"/position",schemaPath:"#/properties/position/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
+}
+}
+else {
+const err21 = {instancePath:instancePath+"/position",schemaPath:"#/$defs/fields/properties/position/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -264,8 +269,11 @@ vErrors.push(err21);
 errors++;
 }
 }
-else {
-const err22 = {instancePath:instancePath+"/position",schemaPath:"#/properties/position/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.message !== undefined){
+let data6 = data.message;
+if(typeof data6 === "string"){
+if(func1(data6) > 5000){
+const err22 = {instancePath:instancePath+"/message",schemaPath:"#/$defs/fields/properties/message/maxLength",keyword:"maxLength",params:{limit: 5000},message:"must NOT have more than 5000 characters"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -274,12 +282,8 @@ vErrors.push(err22);
 }
 errors++;
 }
-}
-if(data.message !== undefined){
-let data6 = data.message;
-if(typeof data6 === "string"){
-if(func1(data6) > 5000){
-const err23 = {instancePath:instancePath+"/message",schemaPath:"#/properties/message/maxLength",keyword:"maxLength",params:{limit: 5000},message:"must NOT have more than 5000 characters"};
+if(func1(data6) < 1){
+const err23 = {instancePath:instancePath+"/message",schemaPath:"#/$defs/fields/properties/message/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -288,8 +292,9 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(func1(data6) < 1){
-const err24 = {instancePath:instancePath+"/message",schemaPath:"#/properties/message/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+}
+else {
+const err24 = {instancePath:instancePath+"/message",schemaPath:"#/$defs/fields/properties/message/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -299,8 +304,9 @@ vErrors.push(err24);
 errors++;
 }
 }
+}
 else {
-const err25 = {instancePath:instancePath+"/message",schemaPath:"#/properties/message/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err25 = {instancePath,schemaPath:"#/$defs/fields/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -309,10 +315,10 @@ vErrors.push(err25);
 }
 errors++;
 }
-}
-}
-else {
-const err26 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.position !== undefined){
+if(typeof data.position !== "string"){
+const err26 = {instancePath:instancePath+"/position",schemaPath:"https://www.sidefx.io/contracts/generated/role-slugs.json/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -321,48 +327,35 @@ vErrors.push(err26);
 }
 errors++;
 }
-validate25.errors = vErrors;
-return errors === 0;
-}
-validate25.evaluated = {"props":{"name":true,"email":true,"company":true,"topic":true,"teamSize":true,"position":true,"message":true},"dynamicProps":false,"dynamicItems":false};
-
-
-function validate24(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/lead-form/contact/v1.json" */;
-let vErrors = null;
-let errors = 0;
-const evaluated0 = validate24.evaluated;
-if(evaluated0.dynamicProps){
-evaluated0.props = undefined;
-}
-if(evaluated0.dynamicItems){
-evaluated0.items = undefined;
-}
-if(!(validate25(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate25.errors : vErrors.concat(validate25.errors);
-errors = vErrors.length;
-}
-if(data && typeof data == "object" && !Array.isArray(data)){
-for(const key0 in data){
-if(((((((key0 !== "name") && (key0 !== "email")) && (key0 !== "company")) && (key0 !== "topic")) && (key0 !== "teamSize")) && (key0 !== "position")) && (key0 !== "message")){
-const err0 = {instancePath,schemaPath:"#/unevaluatedProperties",keyword:"unevaluatedProperties",params:{unevaluatedProperty: key0},message:"must NOT have unevaluated properties"};
+const err27 = {instancePath:instancePath+"/position",schemaPath:"https://www.sidefx.io/contracts/generated/role-slugs.json/not",keyword:"not",params:{},message:"must NOT be valid"};
 if(vErrors === null){
-vErrors = [err0];
+vErrors = [err27];
 }
 else {
-vErrors.push(err0);
+vErrors.push(err27);
+}
+errors++;
+}
+for(const key0 in data){
+if(((((((key0 !== "position") && (key0 !== "name")) && (key0 !== "email")) && (key0 !== "company")) && (key0 !== "topic")) && (key0 !== "teamSize")) && (key0 !== "message")){
+const err28 = {instancePath,schemaPath:"#/unevaluatedProperties",keyword:"unevaluatedProperties",params:{unevaluatedProperty: key0},message:"must NOT have unevaluated properties"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
 }
 errors++;
 }
 }
 }
 else {
-const err1 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err29 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err1];
+vErrors = [err29];
 }
 else {
-vErrors.push(err1);
+vErrors.push(err29);
 }
 errors++;
 }
@@ -372,15 +365,15 @@ return errors === 0;
 validate24.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_getStarted = validate29;
-const schema42 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/lead-form/get-started/v1.json","title":"Get started (early access) submission","description":"What a valid /get-started submission contains. The server validates every POST against the validator compiled from this schema; the form view renders limits and options from it.","$comment":"Validated AFTER normalization: control characters removed, single-line whitespace collapsed, values trimmed, email lowercased, a checked checkbox becomes \"yes\". Empty optional fields are omitted before validation, so `required` is what makes a field mandatory. Lengths count Unicode code points. The file base name (getStarted) is the form id, the lead type and the Azure Table PartitionKey.","type":"object","$ref":"#/$defs/fields","unevaluatedProperties":false,"$defs":{"fields":{"type":"object","required":["name","email"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},"company":{"type":"string","minLength":1,"maxLength":120},"role":{"type":"string","enum":["Engineering","Product","Design","Leadership","Operations","Other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"useCase":{"type":"string","minLength":1,"maxLength":2000},"updates":{"type":"string","const":"yes"}}}}};
-const schema43 = {"type":"object","required":["name","email"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},"company":{"type":"string","minLength":1,"maxLength":120},"role":{"type":"string","enum":["Engineering","Product","Design","Leadership","Operations","Other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"useCase":{"type":"string","minLength":1,"maxLength":2000},"updates":{"type":"string","const":"yes"}}};
+export const validate_getStarted = validate25;
+const schema41 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/lead-form/get-started/v1.json","title":"Get started (early access) submission","description":"What a valid /get-started submission contains. The server validates every POST against the validator compiled from this schema; the form view renders limits and options from it.","$comment":"Validated AFTER normalization: control characters removed, single-line whitespace collapsed, values trimmed, email lowercased, a checked checkbox becomes \"yes\". Empty optional fields are omitted before validation, so `required` is what makes a field mandatory. Lengths count Unicode code points. The file base name (getStarted) is the form id, the lead type and the Azure Table PartitionKey.","type":"object","$ref":"#/$defs/fields","unevaluatedProperties":false,"$defs":{"fields":{"type":"object","required":["name","email"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},"company":{"type":"string","minLength":1,"maxLength":120},"role":{"type":"string","enum":["Engineering","Product","Design","Leadership","Operations","Other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"useCase":{"type":"string","minLength":1,"maxLength":2000},"updates":{"type":"string","const":"yes"}}}}};
+const schema42 = {"type":"object","required":["name","email"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},"company":{"type":"string","minLength":1,"maxLength":120},"role":{"type":"string","enum":["Engineering","Product","Design","Leadership","Operations","Other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"useCase":{"type":"string","minLength":1,"maxLength":2000},"updates":{"type":"string","const":"yes"}}};
 
-function validate29(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate25(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/lead-form/get-started/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate29.evaluated;
+const evaluated0 = validate25.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -536,7 +529,7 @@ vErrors.push(err12);
 errors++;
 }
 if(!((((((data3 === "Engineering") || (data3 === "Product")) || (data3 === "Design")) || (data3 === "Leadership")) || (data3 === "Operations")) || (data3 === "Other"))){
-const err13 = {instancePath:instancePath+"/role",schemaPath:"#/$defs/fields/properties/role/enum",keyword:"enum",params:{allowedValues: schema43.properties.role.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/role",schemaPath:"#/$defs/fields/properties/role/enum",keyword:"enum",params:{allowedValues: schema42.properties.role.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -559,7 +552,7 @@ vErrors.push(err14);
 errors++;
 }
 if(!(((((data4 === "1–10") || (data4 === "11–50")) || (data4 === "51–200")) || (data4 === "201–1,000")) || (data4 === "1,000+"))){
-const err15 = {instancePath:instancePath+"/teamSize",schemaPath:"#/$defs/fields/properties/teamSize/enum",keyword:"enum",params:{allowedValues: schema43.properties.teamSize.enum},message:"must be equal to one of the allowed values"};
+const err15 = {instancePath:instancePath+"/teamSize",schemaPath:"#/$defs/fields/properties/teamSize/enum",keyword:"enum",params:{allowedValues: schema42.properties.teamSize.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -662,21 +655,27 @@ vErrors.push(err23);
 }
 errors++;
 }
-validate29.errors = vErrors;
+validate25.errors = vErrors;
 return errors === 0;
 }
-validate29.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate25.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/lead-form). */
 export const schemas = {
   "contact": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/lead-form/contact/v1.json",
+    "$id": "https://www.sidefx.io/contracts/lead-form/contact/v2.json",
     "title": "Contact submission",
     "description": "What a valid /contact submission contains. The server validates every POST against the validator compiled from this schema; the form view renders limits and options from it.",
-    "$comment": "Validated AFTER normalization (see getStarted.schema.json). `position` is the careers role slug carried in a hidden field when someone applies from /careers (?role=<slug>); it must be a currently listed role, so the slug list is generated from the careers content. Invalid hidden values are dropped by the pipeline because users cannot correct them.",
+    "$comment": "Validated AFTER normalization (see getStarted.schema.json). `position` is the careers role slug carried in a hidden field when someone applies from /careers (?role=<slug>). Invalid hidden values are dropped by the pipeline because users cannot correct them. v2 separates two boundaries that v1 conflated: a NEW submission must name a role that is listed now (the root `properties.position` rule below, a current fact), while a STORED lead is checked only against $defs/fields (lead.schema.json, through the generated lead-fields-by-type), where `position` is any well-formed slug. Records outlive the roles list: unlisting a role must never make past applications unreadable (architecture rule 9, facts are variability).",
     "type": "object",
     "$ref": "#/$defs/fields",
+    "properties": {
+      "position": {
+        "$ref": "https://www.sidefx.io/contracts/generated/role-slugs.json",
+        "$comment": "Submission boundary only: the role must be open when someone applies."
+      }
+    },
     "unevaluatedProperties": false,
     "$defs": {
       "fields": {
@@ -729,7 +728,8 @@ export const schemas = {
           "position": {
             "type": "string",
             "maxLength": 80,
-            "$ref": "https://www.sidefx.io/contracts/generated/role-slugs.json"
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "$comment": "Stored-record rule: a well-formed careers role slug (the same pattern as contracts/content/careers.schema.json). Whether the role is currently open is checked only at submission (root `properties.position`)."
           },
           "message": {
             "type": "string",

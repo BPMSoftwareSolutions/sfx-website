@@ -450,7 +450,7 @@
       "description": "Every ctx.form passed to the form views (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/contact/v1.json",
+      "schema": "https://www.sidefx.io/contracts/query/contact/v2.json",
       "description": "Query parameters /contact reads (declared by its route; runtime-validated via src/generated/query.js; observed in test/invariants/forms.test.js)"
     },
     {

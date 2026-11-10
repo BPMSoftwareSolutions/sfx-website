@@ -17,7 +17,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/lead-form/contact/v1.json#/$defs/fields"
+        "$ref": "https://www.sidefx.io/contracts/lead-form/contact/v2.json#/$defs/fields"
       }
     },
     {
