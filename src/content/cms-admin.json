@@ -1,0 +1,232 @@
+{
+  "$schema": "../../contracts/editor/content/cms-admin.schema.json",
+  "pages": {
+    "dashboard": { "title": "Content", "description": "Articles, videos and media" },
+    "articleNew": { "title": "New article", "description": "Write a new article or post" },
+    "articleEdit": { "title": "Edit article", "description": "Edit, preview and publish an article" },
+    "revisions": { "title": "Article history", "description": "Every saved revision of an article" },
+    "revision": { "title": "Revision", "description": "One saved revision of an article" },
+    "authors": { "title": "Authors", "description": "People shown in article bylines" },
+    "authorNew": { "title": "New author", "description": "Add an author" },
+    "authorEdit": { "title": "Edit author", "description": "Edit an author" },
+    "categories": { "title": "Categories", "description": "Primary topics articles are filed under" },
+    "categoryNew": { "title": "New category", "description": "Add a category" },
+    "categoryEdit": { "title": "Edit category", "description": "Edit a category" },
+    "videos": { "title": "Videos", "description": "YouTube videos for articles and the Videos page" },
+    "videoNew": { "title": "New video", "description": "Add a YouTube video" },
+    "videoEdit": { "title": "Edit video", "description": "Edit a YouTube video" },
+    "media": { "title": "Media", "description": "Uploaded images and diagrams" },
+    "settings": { "title": "Publishing settings", "description": "Channel and publishing settings" }
+  },
+  "nav": {
+    "label": "Content sections",
+    "articles": "Articles",
+    "authors": "Authors",
+    "categories": "Categories",
+    "videos": "Videos",
+    "media": "Media",
+    "settings": "Settings",
+    "leads": "Leads",
+    "viewSite": "View site"
+  },
+  "status": { "draft": "Draft", "scheduled": "Scheduled", "published": "Published", "archived": "Archived" },
+  "visibility": { "listed": "Public and listed", "unlisted": "Public at its URL, not listed", "hidden": "Not public" },
+  "kinds": { "article": "Article", "post": "Blog post" },
+  "notices": {
+    "created": "Created. It is a draft until you publish it.",
+    "saved": "Saved.",
+    "published": "Published. The permanent URL below is live and ready to share.",
+    "scheduled": "Scheduled. It goes live at the time shown.",
+    "unpublished": "Unpublished. The article is a draft again and its URL no longer resolves.",
+    "archived": "Archived. The URL keeps working; the article is no longer listed.",
+    "restored": "Revision restored as a new revision. The status did not change.",
+    "deleted": "Deleted.",
+    "uploaded": "Uploaded."
+  },
+  "dashboard": {
+    "newArticle": "New article",
+    "filtersLabel": "Filter articles by status",
+    "all": "All",
+    "caption": "Articles, most recently updated first",
+    "columns": { "title": "Title", "status": "Status", "updated": "Updated", "published": "Published", "actions": "Actions" },
+    "empty": "No articles yet. Start with New article.",
+    "emptyFiltered": "No articles with this status.",
+    "edit": "Edit",
+    "preview": "Preview",
+    "history": "History",
+    "viewLive": "View live",
+    "unreadableNote": "{count} stored article(s) don’t match the article contract and are not shown.",
+    "listingLink": "Public articles listing"
+  },
+  "article": {
+    "sections": {
+      "content": "Content",
+      "topics": "Topics and people",
+      "media": "Images and videos",
+      "seo": "Search and social sharing",
+      "publishing": "Publishing"
+    },
+    "fields": {
+      "slug": { "label": "URL slug", "hint": "Lowercase words joined by hyphens. It becomes the permanent URL and is frozen once the article is published." },
+      "kind": { "label": "Type" },
+      "title": { "label": "Title" },
+      "summary": { "label": "Summary", "hint": "One or two sentences for listings, the feed and search results." },
+      "body": { "label": "Body (Markdown)", "hint": "Headings, lists, links, code blocks, tables, images and videos. See the syntax guide." },
+      "category": { "label": "Category", "none": "No category" },
+      "tags": { "label": "Topics", "hint": "Comma-separated, lowercase words joined by hyphens, e.g. observability, delivery." },
+      "authors": { "label": "Authors", "hint": "Select one or more. A published article needs at least one author." },
+      "heroImage": { "label": "Hero image", "none": "No hero image" },
+      "heroAlt": { "label": "Hero image alternative text", "hint": "Leave empty to use the image’s default text." },
+      "videos": { "label": "Videos", "hint": "Associated videos are embedded after the body unless placed inline with ::video[id].", "none": "No videos yet. Add one under Videos." },
+      "seoTitle": { "label": "Search and social title", "hint": "Optional. Up to 70 characters; defaults to the title." },
+      "seoDescription": { "label": "Search and social description", "hint": "Optional. Up to 160 characters; defaults to the summary." },
+      "seoImage": { "label": "Social preview image", "none": "Use the hero image" },
+      "seoNoindex": { "label": "Ask search engines not to index this article" },
+      "publishAt": { "label": "Publish at (UTC)", "hint": "Date and time in UTC. Used by Schedule." }
+    },
+    "actions": {
+      "create": "Create draft",
+      "save": "Save",
+      "publish": "Save and publish",
+      "schedule": "Save and schedule",
+      "unpublish": "Unpublish",
+      "archive": "Archive",
+      "preview": "Preview",
+      "history": "History"
+    },
+    "statusLine": "{status} · {visibility} · revision {revision} · updated {updated} by {by}",
+    "publishedOn": "First published {date}",
+    "scheduledFor": "Goes live {date}",
+    "publicUrl": { "label": "Permanent URL", "hint": "Share this link on LinkedIn, Slack, Toptal community channels or anywhere else. Social previews use the title, description and image set below." },
+    "conflict": { "text": "Someone saved this article after you opened it, so your changes were not saved. Copy anything you need from the form, then reload to see the latest version.", "reload": "Reload the latest version" },
+    "errorSummary": "Not done: fix the highlighted fields and try again.",
+    "cheatSheet": {
+      "title": "Markdown syntax",
+      "items": [
+        { "syntax": "## Heading", "meaning": "Section heading (### for a subsection)" },
+        { "syntax": "**bold**, *italic*, `code`", "meaning": "Inline emphasis and code" },
+        { "syntax": "[text](https://example.com)", "meaning": "Link (https, or a site path like /observe)" },
+        { "syntax": "- item  /  1. item", "meaning": "Bulleted and numbered lists" },
+        { "syntax": "> quote", "meaning": "Block quote" },
+        { "syntax": "```js … ```", "meaning": "Code block with a language" },
+        { "syntax": "| a | b |", "meaning": "Table (header row, then |---|---|)" },
+        { "syntax": "![alt text](media:<id>)", "meaning": "Image or diagram from Media" },
+        { "syntax": "::video[<YouTube id>]", "meaning": "Embed an associated video here, on its own line" }
+      ]
+    }
+  },
+  "revisions": {
+    "caption": "Revisions, newest first",
+    "columns": { "revision": "Revision", "action": "Change", "by": "By", "at": "When", "actions": "Actions" },
+    "actions": { "create": "Created", "save": "Saved", "publish": "Published", "schedule": "Scheduled", "unpublish": "Unpublished", "archive": "Archived", "restore": "Restored" },
+    "restoredFrom": "from revision {revision}",
+    "current": "Current",
+    "view": "View",
+    "restore": "Restore",
+    "restoreHint": "Restoring copies this revision’s content into a new revision. The status and the URL stay as they are.",
+    "back": "Back to the article",
+    "backToHistory": "Back to the history",
+    "heading": "Revision {revision}",
+    "contentHeading": "Content of this revision"
+  },
+  "entities": {
+    "authors": {
+      "new": "New author",
+      "empty": "No authors yet.",
+      "columns": { "name": "Name", "id": "Id", "detail": "Role" },
+      "fields": {
+        "id": { "label": "Id", "hint": "Lowercase words joined by hyphens, e.g. sidney-jones. Fixed once created." },
+        "name": { "label": "Name" },
+        "role": { "label": "Role", "hint": "Optional, e.g. Founder, SideFX." },
+        "bio": { "label": "Bio", "hint": "Optional." },
+        "avatar": { "label": "Photo", "none": "No photo" },
+        "avatarAlt": { "label": "Photo alternative text", "hint": "Leave empty to use the image’s default text." },
+        "links": { "label": "Links", "hint": "Optional. One per line: Label | https://…" }
+      }
+    },
+    "categories": {
+      "new": "New category",
+      "empty": "No categories yet.",
+      "columns": { "name": "Name", "id": "Id", "detail": "Description" },
+      "fields": {
+        "id": { "label": "Id", "hint": "Lowercase words joined by hyphens. Fixed once created." },
+        "name": { "label": "Name" },
+        "description": { "label": "Description", "hint": "Optional." }
+      }
+    },
+    "videos": {
+      "new": "New video",
+      "empty": "No videos yet.",
+      "columns": { "name": "Title", "id": "YouTube id", "detail": "Topics" },
+      "fields": {
+        "id": { "label": "YouTube link or id", "hint": "Paste the video’s youtube.com or youtu.be link. Fixed once created." },
+        "title": { "label": "Title" },
+        "description": { "label": "Description", "hint": "Optional." },
+        "topics": { "label": "Topics", "hint": "Comma-separated, like article topics." },
+        "duration": { "label": "Duration", "hint": "Optional, ISO 8601, e.g. PT12M30S." },
+        "recordedAt": { "label": "Published on YouTube", "hint": "Optional date." },
+        "thumbnail": { "label": "Thumbnail", "none": "YouTube’s thumbnail" },
+        "thumbnailAlt": { "label": "Thumbnail alternative text", "hint": "Leave empty to use the image’s default text." }
+      }
+    },
+    "actions": { "create": "Create", "save": "Save", "delete": "Delete", "edit": "Edit", "back": "Back to the list" },
+    "refused": "Not deleted: still used by",
+    "deleteHint": "Deleting is only possible when no article uses it."
+  },
+  "media": {
+    "upload": {
+      "heading": "Upload an image",
+      "file": "Image file",
+      "fileHint": "PNG, JPEG, WebP, GIF or SVG, up to {megabytes} MB. The type is checked from the file itself.",
+      "alt": "Default alternative text",
+      "altHint": "Describes the image for people who can’t see it.",
+      "button": "Upload"
+    },
+    "caption": "Uploaded media",
+    "empty": "No media yet.",
+    "columns": { "preview": "Preview", "details": "Details", "snippet": "Use in a body", "usedBy": "Used by", "actions": "Actions" },
+    "size": "{width}×{height}, {kilobytes} KB",
+    "sizeNoDimensions": "{kilobytes} KB",
+    "unused": "Not used",
+    "delete": "Delete"
+  },
+  "settings": {
+    "heading": "YouTube channel",
+    "fields": {
+      "channelName": { "label": "Channel name", "hint": "Shown on the Videos page and next to every video." },
+      "channelUrl": { "label": "Channel URL", "hint": "https://www.youtube.com/@handle or https://www.youtube.com/channel/UC…" }
+    },
+    "save": "Save settings"
+  },
+  "errors": {
+    "rules": {
+      "contract": "This value is not valid.",
+      "unique": "This is already used. Choose another.",
+      "frozen": "The URL of a published article is permanent. It stays {slug}.",
+      "unknown": "{id} does not exist (any more). Choose another or create it first.",
+      "placement": "::video[{id}] needs that video selected under Videos.",
+      "past": "Choose a time in the future (UTC).",
+      "state": "This is not possible while the article is {status}.",
+      "inUse": "Still used by articles.",
+      "type": "This is not a PNG, JPEG, WebP, GIF or SVG image.",
+      "tooLarge": "The file is larger than {megabytes} MB.",
+      "expired": "This form was open too long. Your changes are still here: submit again.",
+      "missing": "Choose a file to upload."
+    },
+    "keywords": {
+      "type": "This value has the wrong form.",
+      "required": "Required.",
+      "additionalProperties": "This field is not accepted.",
+      "minLength": "Required.",
+      "maxLength": "Too long: at most {limit} characters.",
+      "pattern": "Not in the expected format.",
+      "enum": "Choose one of the offered options.",
+      "const": "Not an accepted value.",
+      "minItems": "Choose at least {limit}.",
+      "maxItems": "Choose at most {limit}.",
+      "uniqueItems": "Listed more than once.",
+      "minimum": "Too small.",
+      "maximum": "Too large."
+    }
+  }
+}

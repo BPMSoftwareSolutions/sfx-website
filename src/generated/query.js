@@ -521,6 +521,116 @@ return errors === 0;
 }
 validate53.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_editor = validate54;
+const schema129 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/editor/v1.json","title":"Query parameters of the content-management interface","description":"What every page under the adminContent endpoint (src/policy/endpoints.json) reads from its query string: ?status filters the article dashboard, ?notice names the outcome of the write that redirected here (Post/Redirect/Get). Validated with the generated validator (src/generated/query.js); an invalid value is ignored.","type":"object","additionalProperties":false,"properties":{"status":{"anyOf":[{"const":"all"},{"$ref":"https://www.sidefx.io/contracts/cms/article/v1.json#/properties/status"}],"$comment":"One of the article statuses (the article contract's own enum), or all."},"notice":{"enum":["created","saved","published","scheduled","unpublished","archived","restored","deleted","uploaded"],"$comment":"The outcome the editor confirms after a redirect. Only a code crosses the URL; the copy for each lives in src/content/cms-admin.json, whose contract requires one message per code."}}};
+const schema130 = {"enum":["draft","scheduled","published","archived"]};
+
+function validate54(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/query/editor/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate54.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+for(const key0 in data){
+if(!((key0 === "status") || (key0 === "notice"))){
+const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+}
+if(data.status !== undefined){
+let data0 = data.status;
+const _errs4 = errors;
+let valid1 = false;
+const _errs5 = errors;
+if("all" !== data0){
+const err1 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/anyOf/0/const",keyword:"const",params:{allowedValue: "all"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+var _valid0 = _errs5 === errors;
+valid1 = valid1 || _valid0;
+const _errs6 = errors;
+if(!((((data0 === "draft") || (data0 === "scheduled")) || (data0 === "published")) || (data0 === "archived"))){
+const err2 = {instancePath:instancePath+"/status",schemaPath:"https://www.sidefx.io/contracts/cms/article/v1.json#/properties/status/enum",keyword:"enum",params:{allowedValues: schema130.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+var _valid0 = _errs6 === errors;
+valid1 = valid1 || _valid0;
+if(!valid1){
+const err3 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+else {
+errors = _errs4;
+if(vErrors !== null){
+if(_errs4){
+vErrors.length = _errs4;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.notice !== undefined){
+let data1 = data.notice;
+if(!(((((((((data1 === "created") || (data1 === "saved")) || (data1 === "published")) || (data1 === "scheduled")) || (data1 === "unpublished")) || (data1 === "archived")) || (data1 === "restored")) || (data1 === "deleted")) || (data1 === "uploaded"))){
+const err4 = {instancePath:instancePath+"/notice",schemaPath:"#/properties/notice/enum",keyword:"enum",params:{allowedValues: schema129.properties.notice.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+}
+else {
+const err5 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+validate54.errors = vErrors;
+return errors === 0;
+}
+validate54.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
 /** Schema documents by name (base name of the file in contracts/query). */
 export const schemas = {
   "admin": {
@@ -611,8 +721,43 @@ export const schemas = {
         "$ref": "https://www.sidefx.io/contracts/generated/role-slugs.json"
       }
     }
+  },
+  "editor": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/query/editor/v1.json",
+    "title": "Query parameters of the content-management interface",
+    "description": "What every page under the adminContent endpoint (src/policy/endpoints.json) reads from its query string: ?status filters the article dashboard, ?notice names the outcome of the write that redirected here (Post/Redirect/Get). Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "const": "all"
+          },
+          {
+            "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json#/properties/status"
+          }
+        ],
+        "$comment": "One of the article statuses (the article contract's own enum), or all."
+      },
+      "notice": {
+        "enum": [
+          "created",
+          "saved",
+          "published",
+          "scheduled",
+          "unpublished",
+          "archived",
+          "restored",
+          "deleted",
+          "uploaded"
+        ],
+        "$comment": "The outcome the editor confirms after a redirect. Only a code crosses the URL; the copy for each lives in src/content/cms-admin.json, whose contract requires one message per code."
+      }
+    }
   }
 };
 
 /** Compiled validators by name. */
-export const validators = { "admin": validate_admin, "articles": validate_articles, "asset": validate_asset, "contact": validate_contact };
+export const validators = { "admin": validate_admin, "articles": validate_articles, "asset": validate_asset, "contact": validate_contact, "editor": validate_editor };

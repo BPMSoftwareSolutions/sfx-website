@@ -1,12 +1,10 @@
 // @ts-check
 /**
- * /admin and /admin/leads.csv: HTTP Basic auth (disabled unless ADMIN_PASSWORD is set), failed-attempt
- * limiting, the lead listing and the CSV export. Which forms exist, their CSV columns and all copy are
+ * /admin and /admin/leads.csv: the lead listing and the CSV export, behind the admin gate (./admin-auth.js:
+ * HTTP Basic auth, disabled unless ADMIN_PASSWORD is set, and the failed-attempt lockout shared with the
+ * content-management interface). Which forms exist, their CSV columns and all copy are
  * injected by the composition root (src/app.js).
  */
-import { clientIp } from '../lib/client-ip.js';
-import { checkCredentials, parseBasicAuth } from '../lib/basic-auth.js';
-import { createRateLimiter } from '../lib/rate-limit.js';
 import { toCsv } from '../lib/csv.js';
 import { errorFields } from '../lib/logger.js';
 import { readQuery } from '../lib/validate.js';
@@ -20,13 +18,10 @@ import { fill } from './text.js';
 
 /**
  * @typedef {Object} AdminCopy
- * @property {string} realm                       Basic auth realm (no quotes; contract-checked)
  * @property {string} csvFilename                 `{type}` and `{date}` placeholders
  * @property {string} storageError                shown when the store can't list leads
  * @property {{title: string, description: string}} page
  * @property {{createdAt: string, type: string, source: string, id: string}} csvColumns   headers of the system columns
- * @property {{title: string, text: string}} tooManyAttempts
- * @property {{title: string, text: string}} signIn
  */
 
 /**
@@ -46,10 +41,11 @@ export function csvColumns(formIds, forms, headers) {
 }
 
 /**
- * `policy` is the HTTP policy (admin limits, robots header, limiter bounds) and `endpoints` the system
- * endpoints; both are contracted data (contracts/policy/http.schema.json, contracts/policy/endpoints.schema.json).
+ * `policy` is the HTTP policy (admin listing limits) and `endpoints` the system endpoints; both are
+ * contracted data (contracts/policy/http.schema.json, contracts/policy/endpoints.schema.json).
  * @param {{
- *   config: {adminUser: string, adminPassword: string | null, trustProxyHops: number},
+ *   config: {adminPassword: string | null},
+ *   gate: import('./admin-auth.js').AdminGate,
  *   store: import('../store/keys.js').LeadStore,
  *   logger: import('../lib/logger.js').Logger,
  *   http: import('../lib/http.js').Http,
@@ -63,38 +59,15 @@ export function csvColumns(formIds, forms, headers) {
  *   respond: import('./respond.js').Responder,
  * }} deps
  */
-export function createAdmin({ config, store, logger, http, policy, endpoints, now, formIds, forms, copy, renderer, respond }) {
-  const { listLimit, csvExportLimit, authFailures } = policy.admin;
-  const limiter = createRateLimiter({
-    max: authFailures.max,
-    windowMs: authFailures.windowSeconds * 1000,
-    maxKeys: policy.limits.rateLimiterMaxKeys,
-    now,
-  });
+export function createAdmin({ config, gate, store, logger, http, policy, endpoints, now, formIds, forms, copy, renderer, respond }) {
+  const { listLimit, csvExportLimit } = policy.admin;
   const columns = csvColumns(formIds, forms, copy.csvColumns);
 
   /** @param {Req} req @param {Res} res @param {URL} url @param {'page'|'csv'} kind */
   return async function admin(req, res, url, kind) {
     if (!config.adminPassword) return renderer.notFound(req, res, url);
     if (!respond.allow(req, res, ['GET', 'HEAD'])) return;
-    res.setHeader('X-Robots-Tag', policy.headers.privateRobots);
-
-    const ip = clientIp(req, config.trustProxyHops);
-    const limiterKey = `admin:${ip}`;
-    if (limiter.isBlocked(limiterKey)) {
-      return respond.sendSimple(req, res, 429, copy.tooManyAttempts.title, copy.tooManyAttempts.text, { 'Retry-After': String(authFailures.windowSeconds) });
-    }
-    const header = req.headers.authorization;
-    if (!checkCredentials(parseBasicAuth(header), config.adminUser, config.adminPassword)) {
-      // Browsers always make one unauthenticated request first; only count wrong credentials.
-      if (header) {
-        limiter.hit(limiterKey);
-        logger.warn('admin authentication failed', { ip });
-      }
-      return respond.sendSimple(req, res, 401, copy.signIn.title, copy.signIn.text, {
-        'WWW-Authenticate': `Basic realm="${copy.realm}", charset="UTF-8"`,
-      });
-    }
+    if (!gate.authenticate(req, res)) return;
 
     // contracts/query/admin.schema.json: ?type is "all" or a lead form id; anything else is ignored.
     const query = readQuery(querySchemas.admin, /** @type {any} */ (queryValidators.admin), url.searchParams);

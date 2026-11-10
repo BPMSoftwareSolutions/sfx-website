@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/query/editor/v1.json",
+  "title": "Query parameters of the content-management interface",
+  "description": "What every page under the adminContent endpoint (src/policy/endpoints.json) reads from its query string: ?status filters the article dashboard, ?notice names the outcome of the write that redirected here (Post/Redirect/Get). Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "anyOf": [{ "const": "all" }, { "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json#/properties/status" }],
+      "$comment": "One of the article statuses (the article contract's own enum), or all."
+    },
+    "notice": {
+      "enum": ["created", "saved", "published", "scheduled", "unpublished", "archived", "restored", "deleted", "uploaded"],
+      "$comment": "The outcome the editor confirms after a redirect. Only a code crosses the URL; the copy for each lives in src/content/cms-admin.json, whose contract requires one message per code."
+    }
+  }
+}

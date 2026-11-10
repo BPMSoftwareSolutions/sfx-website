@@ -60,6 +60,13 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/editor/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -605,6 +612,14 @@
             "runtime-data",
             "editor-bundle"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/cms-admin/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
         }
       ]
     },
@@ -736,6 +751,70 @@
             "runtime-data",
             "manifest-source",
             "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cms-editor-input",
+      "from": "admin",
+      "to": "server",
+      "carries": "Form posts of the authenticated content-management interface (articles, transitions, restores, authors, categories, videos, settings, uploads, deletes), after the token and same-origin checks",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/article/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/author/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/category/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/delete/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/upload/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/restore/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/settings/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/video/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
