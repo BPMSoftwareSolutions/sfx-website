@@ -58,7 +58,7 @@
       "description": "Declared upgrades for leads stored under earlier lead-form contract versions; applied on read by every store"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/site/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/site/v3.json",
       "file": "src/content/site.json",
       "description": "Brand metadata"
     },

@@ -334,7 +334,7 @@
       "carries": "Every content data file shipped in the image: site, routes, navigation, footer, links, copy, messages, changelog, careers, integrations, demo, stages and page blocks",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/content/site/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/site/v3.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

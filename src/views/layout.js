@@ -79,6 +79,7 @@ export function layout(ctx, opts) {
 <meta name="description" content="${description}">
 ${noindex ? html`<meta name="robots" content="noindex, nofollow">` : html`<link rel="canonical" href="${canonical}">`}
 <meta name="theme-color" content="${site.themeColor}">
+${site.verification?.google ? html`<meta name="google-site-verification" content="${site.verification.google}">` : ''}
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${site.name}">
