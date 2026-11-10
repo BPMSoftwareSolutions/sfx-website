@@ -3,7 +3,7 @@
 Marketing site and lead-capture service for **SideFX — the product development system for teams and agents**, built to run on **Azure App Service (Linux, Node 24 LTS)**.
 
 - **Zero runtime dependencies.** Plain Node.js (ESM). Running the site needs no `npm install` and no build step. Development tooling (Ajv, TypeScript) is dev-only and never ships.
-- **JSON Schema contracts** (`contracts/`) are the single source of truth for forms, stored leads, routes, settings, health responses, page data and content. The editor validates them as you type, the server validates untrusted input with generated validators, and CI validates everything. See [docs/architecture.md](docs/architecture.md) section 7.
+- **Every boundary has a JSON Schema contract. No exceptions.** Inputs, outputs, policy, content, storage, external services and delivery settings are all governed by versioned schemas in `contracts/`. The editor validates data as you type, the server validates at runtime with generated validators, and CI validates everything else. Read [Architecture rules](#architecture-rules) before changing anything, and [docs/architecture.md](docs/architecture.md) for the full model.
 - **Server-rendered pages** with a tiny escaped-by-default `html` template helper (`src/lib/html.js`).
 - **Working forms** (Get started, Contact sales) with server-side validation, honeypot, signed time-trap token, per-IP rate limiting and origin checks. Submissions are stored in **Azure Table Storage** via managed identity (no secrets), or in a local JSON-lines file during development.
 - **Admin view** at `/admin` (HTTP Basic auth, disabled unless `ADMIN_PASSWORD` is set) with CSV export.
@@ -15,20 +15,20 @@ Requires Node.js 20.11 or newer. Node 24 (the production runtime) is recommended
 
 ```powershell
 node server.js                                # run the site: http://localhost:3000 (no install needed)
-
-npm ci                                        # once: dev tooling for tests and contracts
-npm test                                      # contracts + behavior invariants
-npm run typecheck                             # JSDoc types (tsc, no emit)
-node scripts/contracts/generate.mjs           # after editing a schema or a content source it derives from
-node scripts/contracts/generate.mjs --check   # what CI runs: fails if generated files are stale
+npm run dev                                   # same, restarting on changes
+node scripts/contracts/generate.mjs           # after editing a schema, or data a generated file derives from
 ```
 
-`npm run dev` restarts on changes.
+**Before every push, run the gates CI runs.** Any failure blocks the merge and the deploy:
 
-**Changing content or contracts:**
-- **Content** (`src/content/*`) is validated against its schema in `contracts/`, so a bad edit fails `npm test` and names the field.
-- **Schemas** are versioned (`$id` ends in `/vN.json`) and immutable per version. Any change to a contract's rules needs a version bump in its `$id`; description-only edits don't. `node scripts/contracts/compat.mjs` checks this against `origin/main`, and `npm test` and CI run the same check.
-- **Generated files** live in `contracts/generated/` and `src/generated/`. They're never hand-edited: run the generator.
+```powershell
+npm ci                                                    # once: dev tooling (Ajv, TypeScript)
+node scripts/contracts/generate.mjs --check               # generated files match their sources
+npm run typecheck                                         # JSDoc types (tsc, no emit)
+node scripts/contracts/compat.mjs                         # every contract change bumps its schema version
+npm test                                                  # contract suite + behavior invariants
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/deploy-container.tests.ps1
+```
 
 Locally, form submissions are written to `data/leads.jsonl`. To try the admin view:
 
@@ -38,34 +38,78 @@ $env:ADMIN_PASSWORD = 'change-me'; node server.js   # then open http://localhost
 
 All configuration is via environment variables. See [.env.example](.env.example). A `.env` file is optional.
 
+## Architecture rules
+
+These rules are mandatory, and tests and CI enforce them. The model behind them is in [docs/architecture.md](docs/architecture.md): Ring 0 holds the foundational invariants, Ring 1 the contracts (JSON Schemas), and Ring 2 the variability (content). Variability depends on invariants, never the reverse.
+
+1. **Every boundary has a JSON Schema contract. No exceptions.** This covers:
+   - inputs: form posts, query parameters, environment;
+   - outputs: page data, form state, headers, health, feeds, CSV, logs;
+   - policy, storage records (written and read back) and external responses (Azure identity and Table);
+   - every content and design file, and delivery settings.
+
+   A contract that isn't enforced doesn't count.
+2. **Every contract is registered** in [`contracts/boundaries.json`](contracts/boundaries.json) with the boundary it governs and how it's enforced (`runtime-validator`, `runtime-data`, `manifest-source`, `editor-bundle`, `observed`). The contract suite fails if:
+   - an enforced contract is missing from the registry;
+   - an authored schema is neither registered nor referenced by a registered one (an orphan);
+   - an entry claims an enforcement that doesn't exist.
+3. **Invariants are schema constraints,** not code checks or comments. Use `const`, `pattern`, `enum`, `not`, `contains` and bounds. Examples: the CSP schema forbids `'unsafe-inline'`, `/healthz` is a `const`, and retryable statuses exclude client errors. Weakening an invariant is then a schema change: a version bump and a review, not a data edit.
+4. **No policy literals in code.** Limits, timeouts, paths, headers, cache rules, status codes, API versions and thresholds live in `src/policy/*.json`, each with a contract in `contracts/policy/`. `src/app.js` injects them into `src/server/*` and `src/lib/*`. Protocol facts (HTTP status meanings, date formats) are not policy.
+5. **Dependencies point inward,** checked over the whole import graph, transitively:
+   - `lib`, `store`, `generated` and `server` never reach `content/` or `views/`;
+   - `lib` never reaches `policy/`;
+   - pages never import pages;
+   - `src/` never imports `scripts/` or `test/`.
+6. **Generated, never hand-written.** Validators, enums, dispatches, editor bundles and token outputs come from `scripts/contracts/generate.mjs`. Don't edit `contracts/generated/`, `contracts/editor/` or `src/generated/` by hand.
+7. **Schemas are versioned and immutable.** The `$id` ends in `/vN.json`. Any rule change publishes `vN+1`; only annotation edits (`description`, `$comment`) keep the version. `compat.mjs` enforces this against `origin/main`.
+8. **Tests validate against schemas; they don't restate them.** Contract tests hand data or observed payloads to the validator (`assertContract`). Behavior tests in `test/invariants/` check that code *acts on* a contract, and read expected values from the contracted data. Never copy shapes, limits or copy text into a test.
+
+**Adding a boundary, policy file or data file:**
+1. Write the schema in `contracts/<area>/<name>.schema.json` with a versioned `$id`. Encode the invariants as constraints, and give the reason for each in a `$comment`.
+2. Register it in `contracts/manifest.json`: under `sources` for a data file, `observed` for an output, or `validators` for a runtime input.
+3. Add it to the right boundary in `contracts/boundaries.json`, or add a new boundary.
+4. For a data file, start it with `"$schema": "<relative path>/contracts/editor/<area>/<name>.schema.json"` and load it through `loadData()` (`src/lib/data.js`). That validates it at startup and refuses files with no contract.
+5. Run the generator, then the gates above.
+
 ## Project layout
 
 ```
 server.js                 entry point (App Service runs `node server.js`)
-src/app.js                composition root: wires config, store, content and views into src/server/*
-src/server/               router, rendering, form pipeline, admin, health, feeds (never import content/views)
+src/app.js                composition root: wires config, store, policy, content and views into src/server/*
+src/server/               router, rendering, form pipeline, admin, health, feeds (never reach content/views)
+src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage
 src/config.js             environment configuration, validated at startup against contracts/env.schema.json
-src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens …
-src/store/                lead storage: memory (tests), file (dev), Azure Table Storage (prod)
+src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens;
+                          data.js loads every JSON data file and validates it against its contract
+src/store/                lead storage: memory (tests), file (dev), Azure Table Storage (prod);
+                          records.js + migrations/ validate records written and read back
 src/content/*.json        content as data: site, routes, navigation, footer, forms copy, messages, changelog …
 src/content/pages/*.json  every page's copy as an ordered list of typed blocks
 src/views/                layout, primitives, icons, blocks (renderer), features (bespoke visuals), pages
-src/generated/            GENERATED from contracts: validators, lead-form bundle, design tokens
-contracts/                JSON Schema contracts + manifest (what validates what, what is generated)
-design/tokens.json        design tokens (generate the CSS variables and JS colors)
+src/generated/            GENERATED: runtime validators (forms, queries, env, records, external responses,
+                          every data file), lead-form bundle, design tokens
+contracts/                JSON Schema contracts (Ring 1), by area: lead-form, content, policy, query, external,
+                          observed, migrations, design, ui, assets
+contracts/manifest.json   what validates what, and what is generated from what
+contracts/boundaries.json every boundary, its contracts and how each is enforced
+contracts/editor/         GENERATED: self-contained bundles that data files' "$schema" points at
+contracts/generated/      GENERATED: enums and dispatches derived from sources of truth (routes, forms, icons …)
+design/tokens.json        design tokens (generate the CSS variables, JS colors, favicon and web manifest)
 public/                   CSS, JS, icons, social image
-test/contracts/           generic, manifest-driven contract suite
-test/invariants/          behavior tests (security, routing, forms, styles, structure …)
+test/contracts/           generic, manifest- and registry-driven contract suite
+test/invariants/          behavior tests (security, routing, forms, styles, dependency direction …)
 Dockerfile                production container (node:24-alpine + app files)
-infra/                    Bicep for a fresh environment (App Service, Storage, App Insights, Log Analytics)
+infra/                    Bicep for a fresh environment only (see infra/README.md)
+scripts/contracts/        generate.mjs (all generated outputs, --check), compat.mjs (version gate), lib.mjs
 scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.io app
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
+docs/architecture.md      architecture model: rings, boundaries, contract catalog
 docs/deploy.md            deployment guide
 ```
 
 ### Editing content
 
-All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` pointer to a self-contained editor bundle of its contract (`contracts/editor/`). VS Code validates and autocompletes as you type, offline, including links to registered pages and known icons. `npm test` validates every file against its contract in `contracts/`.
+All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` pointer to a self-contained editor bundle of its contract (`contracts/editor/`). VS Code validates and autocompletes as you type, offline, including links to registered pages and known icons. The server validates every file as it loads: a bad edit stops startup with every violation listed, and `npm test` fails the same way.
 
 - **Page copy:** edit `src/content/pages/<key>.json`. A page is an ordered list of typed blocks (`hero`, `section`, `featureGrid`, `steps`, `split`, `quote`, `ctaBand`, …). Reorder, add or remove blocks freely. Rich text is structured, with no raw HTML, and internal links must point to registered routes.
 - **Navigation, footer, SEO titles and descriptions:** `navigation.json`, `footer.json`, `routes.json`.
@@ -73,11 +117,15 @@ All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` poi
 
 ### Adding a page
 
-1. Add it to `src/content/routes.json`. Routing, the sitemap and the link contracts pick it up.
+1. Add it to `src/content/routes.json`. Routing, the sitemap and the link contracts pick it up. A form page can declare `prefill` rules. Each rule names a form field and a parameter in the page's query contract, and both are checked at startup.
 2. Create `src/content/pages/<key>.json` (blocks) and a 3-line `src/views/pages/<key>.js` that renders it. Copy any existing page module.
 3. If you need a new block type or a bespoke visual, add a block schema in `contracts/content/blocks/` (or a feature in `src/views/features/` with its props schema in `contracts/content/features/`), then run `node scripts/contracts/generate.mjs`.
 
 No inline `style=` attributes or inline `<script>`: the Content-Security-Policy blocks them. Put styles in `public/css/` and behavior in `public/js/site.js`. Brand colors are design tokens (`design/tokens.json`).
+
+### Changing policy
+
+Security headers, CSP, caching, limits, endpoint paths, robots rules and storage timeouts are data in `src/policy/*.json`. They are validated against `contracts/policy/*` in the editor and at startup. If the schema refuses a value, that refusal is the invariant doing its job. Changing an invariant means changing its schema: bump the version and get a review.
 
 ## Deploy to Azure
 
@@ -95,6 +143,6 @@ See [docs/deploy.md](docs/deploy.md) for details, CI/CD, and the Bicep templates
 
 The site ships with starter copy. Review these before launch:
 
-- **Legal pages** (`/privacy`, `/terms`) describe this site's actual data handling but need review by counsel. Set `legalName` in `src/content/site.js`.
+- **Legal pages** (`/privacy`, `/terms`) describe this site's actual data handling but need review by counsel. Set `legalName` in `src/content/site.json`.
 - **Claims carried over from the original page**: the "50k+ product teams" stat and the quote attributed to a Staff Software Engineer at OpenAI. Publish them only if they are accurate and you have permission.
-- **Sample content**: changelog entries, open roles (`src/content/careers.js`) and the integrations list are illustrative.
+- **Sample content**: changelog entries (`changelog.json`), open roles (`careers.json`) and the integrations list (`integrations.json`) in `src/content/` are illustrative.

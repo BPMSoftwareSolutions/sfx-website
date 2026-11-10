@@ -5,7 +5,9 @@
  * This suite proves both directions, generically:
  *   - every listed contract exists and is enforced exactly the way the registry claims;
  *   - every contract the manifest enforces belongs to some boundary (nothing enforced in a vacuum,
- *     no boundary silently missing from the registry).
+ *     no boundary silently missing from the registry);
+ *   - every authored schema is registered or reachable by $ref from a registered one (no orphan
+ *     contracts: a schema nothing enforces doesn't count).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,6 +57,32 @@ test('every contract is enforced the way the registry claims', () => {
     for (const how of c.enforcedBy) if (!proves[how](c.schema)) unproven.push(`${c.boundary}: ${c.schema} is not enforced by ${how}`);
   }
   assert.deepEqual(unproven, []);
+});
+
+test('every authored contract is registered, or referenced by a registered contract (no orphan schemas)', () => {
+  // Walk generated schemas too: block and feature contracts are reached through the generated dispatches.
+  const byId = new Map(schemas.map((s) => [s.schema.$id, s.schema]));
+  /** @param {unknown} node @param {string} base @param {Set<string>} out */
+  const refs = (node, base, out) => {
+    if (Array.isArray(node)) for (const n of node) refs(n, base, out);
+    else if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) {
+        if (k === '$ref' && typeof v === 'string' && !v.startsWith('#')) out.add(new URL(v, base).href.replace(/#.*$/, ''));
+        else refs(v, base, out);
+      }
+    }
+    return out;
+  };
+  const reached = new Set(listed.map((c) => c.schema));
+  const queue = [...reached];
+  while (queue.length) {
+    const id = /** @type {string} */ (queue.shift());
+    const schema = byId.get(id);
+    if (!schema) continue;
+    for (const r of refs(schema, id, new Set())) if (!reached.has(r)) { reached.add(r); queue.push(r); }
+  }
+  const orphans = authored.filter((s) => !reached.has(s.schema.$id)).map((s) => s.rel).sort();
+  assert.deepEqual(orphans, [], 'a contract nothing enforces does not count: register it in contracts/boundaries.json or reference it');
 });
 
 test('every contract the manifest enforces belongs to a boundary in the registry', () => {

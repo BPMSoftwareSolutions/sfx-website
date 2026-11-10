@@ -150,7 +150,7 @@ azd up
 ## Path C: GitHub Actions (CI/CD)
 
 `.github/workflows/ci-cd.yml` runs on every push and pull request:
-- **On Ubuntu:** `npm ci`, `node scripts/contracts/generate.mjs --check` and `npm test` (contracts plus behavior tests).
+- **On Ubuntu:** `npm ci`, `node scripts/contracts/generate.mjs --check`, `npm run typecheck`, the schema version gate (`scripts/contracts/compat.mjs` against the PR base or the previous push) and `npm test` (contracts plus behavior tests).
 - **On Windows PowerShell 5.1:** the offline deploy-script tests.
 
 On pushes to `main`, once both pass, it builds the container image in ACR with `--build-arg BUILD_ID=<sha>` and points the web app at it. It then waits until `/healthz` reports that build, and requires `/healthz/ready` to report `"store": "azure-table"`.
