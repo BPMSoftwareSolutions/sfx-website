@@ -161,7 +161,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/content/features/changelog-list/v1.json"
+        "$ref": "https://www.sidefx.io/contracts/content/features/changelog-list/v2.json"
       }
     },
     {

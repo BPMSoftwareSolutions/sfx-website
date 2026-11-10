@@ -1,8 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/features/changelog-list/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/features/changelog-list/v2.json",
   "title": "Changelog list feature",
-  "description": "Release list on /changelog (src/views/features/changelog-list.js). Entries come from src/content/changelog.json; this holds its labels and month names.",
+  "description": "Release list on /changelog (src/views/features/changelog-list.js). Entries come from src/content/changelog.json; this holds its labels, month names and the empty-state copy.",
+  "$comment": "v2 requires emptyText: the changelog contract allows zero entries, so the list always has copy to show instead of an empty element. v1 had no empty state.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +12,8 @@
     "label",
     "feedLabel",
     "tagsLabel",
-    "months"
+    "months",
+    "emptyText"
   ],
   "properties": {
     "type": {
@@ -44,6 +46,12 @@
         "minLength": 1,
         "maxLength": 20
       }
+    },
+    "emptyText": {
+      "description": "Shown in place of the release list when src/content/changelog.json has no entries. Must not claim any release.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
     }
   }
 }

@@ -4,9 +4,10 @@ import { icon } from '../components.js';
 import { entries } from '../../content/changelog.js';
 
 /**
- * Release list for /changelog. Entries come from src/content/changelog.json; labels and month
- * names come from the page content. Contract: contracts/content/features/changelog-list.schema.json
- * @param {{label: string, feedLabel: string, tagsLabel: string, months: string[]}} p
+ * Release list for /changelog. Entries come from src/content/changelog.json; labels, month names
+ * and the empty-state copy come from the page content. With no entries it renders `emptyText`
+ * instead of an empty list. Contract: contracts/content/features/changelog-list.schema.json
+ * @param {{label: string, feedLabel: string, tagsLabel: string, months: string[], emptyText: string}} p
  */
 export function changelogList(p) {
   /** Format YYYY-MM-DD without timezone drift. @param {string} iso */
@@ -18,7 +19,9 @@ export function changelogList(p) {
   return html`<section class="section c-changelog" aria-label="${p.label}">
   <div class="wrap">
     <p class="c-feed"><a href="/changelog.xml">${icon('globe')}<span>${p.feedLabel}</span></a></p>
-    <ol class="c-entries">
+    ${sorted.length === 0
+      ? html`<p class="muted">${p.emptyText}</p>`
+      : html`<ol class="c-entries">
       ${sorted.map(
         (e) => html`<li class="c-entry" id="${e.slug}" data-reveal>
         <div class="c-entry-meta">
@@ -32,7 +35,7 @@ export function changelogList(p) {
         </article>
       </li>`
       )}
-    </ol>
+    </ol>`}
   </div>
 </section>`;
 }

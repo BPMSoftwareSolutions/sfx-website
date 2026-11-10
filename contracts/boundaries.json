@@ -369,7 +369,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/changelog/v3.json",
+          "schema": "https://www.sidefx.io/contracts/content/changelog/v4.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
