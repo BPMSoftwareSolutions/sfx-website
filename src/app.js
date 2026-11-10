@@ -168,7 +168,7 @@ export function createApp(opts) {
     renderer,
     forms: formPipeline,
     admin: createAdmin({ config, store, logger, http, policy: httpPolicy, endpoints, now, formIds, forms, copy: messages.admin, renderer, respond }),
-    health: createHealth({ config, store, logger, http, policy: httpPolicy.health, endpoints, now, startedAt }),
+    health: createHealth({ config, store, content, logger, http, policy: httpPolicy.health, endpoints, now, startedAt }),
     feeds: createFeeds({
       pages,
       changelogEntries,

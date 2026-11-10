@@ -1,7 +1,9 @@
 {
   "status": "ok",
   "store": "azure-table",
+  "content": "azure-blob",
   "checks": {
-    "storage": "ok"
+    "storage": "ok",
+    "content": "ok"
   }
 }

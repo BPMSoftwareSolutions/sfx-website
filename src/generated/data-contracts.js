@@ -51231,10 +51231,10 @@ validate547.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract20 = validate567;
-const schema230 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/storage/v1.json","title":"Storage client policy","description":"src/policy/storage.json: how the lead stores talk to Azure (API versions, timeouts, retries, token refresh) and their listing defaults. External protocol limits are encoded as constraints here, so a value Azure would reject can't be configured.","type":"object","additionalProperties":false,"required":["$schema","listing","table","managedIdentity","azureCli","tokens"],"properties":{"$schema":{"const":"../../contracts/editor/policy/storage.schema.json"},"listing":{"type":"object","additionalProperties":false,"required":["defaultLimit"],"properties":{"defaultLimit":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Leads returned by store.list() when the caller passes no limit."}}},"table":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","maxPageSize"],"properties":{"apiVersion":{"const":"2019-02-02","$comment":"x-ms-version the Table client and its contracts (contracts/external/table-*.schema.json) are written against. Changing it means re-validating those contracts: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: retrying a client error such as 409 Conflict or 412 Precondition Failed could duplicate or clobber a lead, so the schema refuses them."},"maxPageSize":{"type":"integer","minimum":1,"maximum":1000,"$comment":"$top per query page; Azure Table storage returns at most 1000 entities per page."}}},"managedIdentity":{"type":"object","additionalProperties":false,"required":["apiVersion","resource","requestTimeoutSeconds"],"properties":{"apiVersion":{"const":"2019-08-01","$comment":"App Service managed identity endpoint version; contracts/external/msi-token.schema.json describes its response."},"resource":{"const":"https://storage.azure.com/","$comment":"Entra ID resource for Azure Storage data-plane tokens."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60}}},"azureCli":{"type":"object","additionalProperties":false,"required":["timeoutSeconds"],"properties":{"timeoutSeconds":{"type":"integer","minimum":5,"maximum":120,"$comment":"Local development only: `az account get-access-token`."}}},"tokens":{"type":"object","additionalProperties":false,"required":["refreshMarginSeconds"],"properties":{"refreshMarginSeconds":{"type":"integer","minimum":30,"maximum":1800,"$comment":"Refresh a cached token this long before it expires."}}}}};
+const schema230 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/storage/v2.json","title":"Storage client policy","description":"src/policy/storage.json: how the lead stores (Azure Table) and the content store (Azure Blob) talk to Azure (API versions, timeouts, retries, token refresh) and their listing defaults. External protocol limits are encoded as constraints here, so a value Azure would reject can't be configured.","type":"object","additionalProperties":false,"required":["$schema","listing","table","blob","managedIdentity","azureCli","tokens"],"properties":{"$schema":{"const":"../../contracts/editor/policy/storage.schema.json"},"listing":{"type":"object","additionalProperties":false,"required":["defaultLimit"],"properties":{"defaultLimit":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Leads returned by store.list() when the caller passes no limit."}}},"table":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","maxPageSize"],"properties":{"apiVersion":{"const":"2019-02-02","$comment":"x-ms-version the Table client and its contracts (contracts/external/table-*.schema.json) are written against. Changing it means re-validating those contracts: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: retrying a client error such as 409 Conflict or 412 Precondition Failed could duplicate or clobber a lead, so the schema refuses them."},"maxPageSize":{"type":"integer","minimum":1,"maximum":1000,"$comment":"$top per query page; Azure Table storage returns at most 1000 entities per page."}}},"blob":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","listPageSize","readConcurrency"],"$comment":"v2: the CMS content store (src/store/content/blob.js).","properties":{"apiVersion":{"const":"2021-12-02","$comment":"x-ms-version the Blob client and contracts/external/blob-list.schema.json are written against (bearer tokens need 2017-11-09 or later; Azurite accepts it). Changing it means re-validating that contract: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: 409 and 412 are how a conditional write reports a lost race, and retrying them would overwrite another editor's change, so the schema refuses them."},"listPageSize":{"type":"integer","minimum":1,"maximum":5000,"$comment":"maxresults per List Blobs page; the service returns at most 5000."},"readConcurrency":{"type":"integer","minimum":1,"maximum":32,"$comment":"Documents fetched in parallel when a listing reads a collection."}}},"managedIdentity":{"type":"object","additionalProperties":false,"required":["apiVersion","resource","requestTimeoutSeconds"],"properties":{"apiVersion":{"const":"2019-08-01","$comment":"App Service managed identity endpoint version; contracts/external/msi-token.schema.json describes its response."},"resource":{"const":"https://storage.azure.com/","$comment":"Entra ID resource for Azure Storage data-plane tokens."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60}}},"azureCli":{"type":"object","additionalProperties":false,"required":["timeoutSeconds"],"properties":{"timeoutSeconds":{"type":"integer","minimum":5,"maximum":120,"$comment":"Local development only: `az account get-access-token`."}}},"tokens":{"type":"object","additionalProperties":false,"required":["refreshMarginSeconds"],"properties":{"refreshMarginSeconds":{"type":"integer","minimum":30,"maximum":1800,"$comment":"Refresh a cached token this long before it expires."}}}}};
 
 function validate567(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/policy/storage/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/policy/storage/v2.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate567.evaluated;
@@ -51275,8 +51275,8 @@ vErrors.push(err2);
 }
 errors++;
 }
-if(data.managedIdentity === undefined){
-const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "managedIdentity"},message:"must have required property '"+"managedIdentity"+"'"};
+if(data.blob === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "blob"},message:"must have required property '"+"blob"+"'"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -51285,8 +51285,8 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(data.azureCli === undefined){
-const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "azureCli"},message:"must have required property '"+"azureCli"+"'"};
+if(data.managedIdentity === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "managedIdentity"},message:"must have required property '"+"managedIdentity"+"'"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -51295,8 +51295,8 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(data.tokens === undefined){
-const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "tokens"},message:"must have required property '"+"tokens"+"'"};
+if(data.azureCli === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "azureCli"},message:"must have required property '"+"azureCli"+"'"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -51305,9 +51305,8 @@ vErrors.push(err5);
 }
 errors++;
 }
-for(const key0 in data){
-if(!((((((key0 === "$schema") || (key0 === "listing")) || (key0 === "table")) || (key0 === "managedIdentity")) || (key0 === "azureCli")) || (key0 === "tokens"))){
-const err6 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(data.tokens === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "tokens"},message:"must have required property '"+"tokens"+"'"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -51316,10 +51315,9 @@ vErrors.push(err6);
 }
 errors++;
 }
-}
-if(data.$schema !== undefined){
-if("../../contracts/editor/policy/storage.schema.json" !== data.$schema){
-const err7 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/const",keyword:"const",params:{allowedValue: "../../contracts/editor/policy/storage.schema.json"},message:"must be equal to constant"};
+for(const key0 in data){
+if(!(((((((key0 === "$schema") || (key0 === "listing")) || (key0 === "table")) || (key0 === "blob")) || (key0 === "managedIdentity")) || (key0 === "azureCli")) || (key0 === "tokens"))){
+const err7 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -51329,11 +51327,9 @@ vErrors.push(err7);
 errors++;
 }
 }
-if(data.listing !== undefined){
-let data1 = data.listing;
-if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
-if(data1.defaultLimit === undefined){
-const err8 = {instancePath:instancePath+"/listing",schemaPath:"#/properties/listing/required",keyword:"required",params:{missingProperty: "defaultLimit"},message:"must have required property '"+"defaultLimit"+"'"};
+if(data.$schema !== undefined){
+if("../../contracts/editor/policy/storage.schema.json" !== data.$schema){
+const err8 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/const",keyword:"const",params:{allowedValue: "../../contracts/editor/policy/storage.schema.json"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -51342,9 +51338,12 @@ vErrors.push(err8);
 }
 errors++;
 }
-for(const key1 in data1){
-if(!(key1 === "defaultLimit")){
-const err9 = {instancePath:instancePath+"/listing",schemaPath:"#/properties/listing/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+}
+if(data.listing !== undefined){
+let data1 = data.listing;
+if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
+if(data1.defaultLimit === undefined){
+const err9 = {instancePath:instancePath+"/listing",schemaPath:"#/properties/listing/required",keyword:"required",params:{missingProperty: "defaultLimit"},message:"must have required property '"+"defaultLimit"+"'"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -51353,11 +51352,9 @@ vErrors.push(err9);
 }
 errors++;
 }
-}
-if(data1.defaultLimit !== undefined){
-let data2 = data1.defaultLimit;
-if(!(((typeof data2 == "number") && (!(data2 % 1) && !isNaN(data2))) && (isFinite(data2)))){
-const err10 = {instancePath:instancePath+"/listing/defaultLimit",schemaPath:"#/properties/listing/properties/defaultLimit/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+for(const key1 in data1){
+if(!(key1 === "defaultLimit")){
+const err10 = {instancePath:instancePath+"/listing",schemaPath:"#/properties/listing/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -51366,9 +51363,11 @@ vErrors.push(err10);
 }
 errors++;
 }
-if((typeof data2 == "number") && (isFinite(data2))){
-if(data2 > 1000 || isNaN(data2)){
-const err11 = {instancePath:instancePath+"/listing/defaultLimit",schemaPath:"#/properties/listing/properties/defaultLimit/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000},message:"must be <= 1000"};
+}
+if(data1.defaultLimit !== undefined){
+let data2 = data1.defaultLimit;
+if(!(((typeof data2 == "number") && (!(data2 % 1) && !isNaN(data2))) && (isFinite(data2)))){
+const err11 = {instancePath:instancePath+"/listing/defaultLimit",schemaPath:"#/properties/listing/properties/defaultLimit/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -51377,8 +51376,9 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(data2 < 1 || isNaN(data2)){
-const err12 = {instancePath:instancePath+"/listing/defaultLimit",schemaPath:"#/properties/listing/properties/defaultLimit/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if((typeof data2 == "number") && (isFinite(data2))){
+if(data2 > 1000 || isNaN(data2)){
+const err12 = {instancePath:instancePath+"/listing/defaultLimit",schemaPath:"#/properties/listing/properties/defaultLimit/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000},message:"must be <= 1000"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -51387,11 +51387,8 @@ vErrors.push(err12);
 }
 errors++;
 }
-}
-}
-}
-else {
-const err13 = {instancePath:instancePath+"/listing",schemaPath:"#/properties/listing/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data2 < 1 || isNaN(data2)){
+const err13 = {instancePath:instancePath+"/listing/defaultLimit",schemaPath:"#/properties/listing/properties/defaultLimit/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -51401,11 +51398,10 @@ vErrors.push(err13);
 errors++;
 }
 }
-if(data.table !== undefined){
-let data3 = data.table;
-if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
-if(data3.apiVersion === undefined){
-const err14 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "apiVersion"},message:"must have required property '"+"apiVersion"+"'"};
+}
+}
+else {
+const err14 = {instancePath:instancePath+"/listing",schemaPath:"#/properties/listing/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -51414,8 +51410,12 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(data3.requestTimeoutSeconds === undefined){
-const err15 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "requestTimeoutSeconds"},message:"must have required property '"+"requestTimeoutSeconds"+"'"};
+}
+if(data.table !== undefined){
+let data3 = data.table;
+if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
+if(data3.apiVersion === undefined){
+const err15 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "apiVersion"},message:"must have required property '"+"apiVersion"+"'"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -51424,8 +51424,8 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(data3.retryDelaysMs === undefined){
-const err16 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "retryDelaysMs"},message:"must have required property '"+"retryDelaysMs"+"'"};
+if(data3.requestTimeoutSeconds === undefined){
+const err16 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "requestTimeoutSeconds"},message:"must have required property '"+"requestTimeoutSeconds"+"'"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -51434,8 +51434,8 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(data3.retryStatuses === undefined){
-const err17 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "retryStatuses"},message:"must have required property '"+"retryStatuses"+"'"};
+if(data3.retryDelaysMs === undefined){
+const err17 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "retryDelaysMs"},message:"must have required property '"+"retryDelaysMs"+"'"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -51444,8 +51444,8 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(data3.maxPageSize === undefined){
-const err18 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "maxPageSize"},message:"must have required property '"+"maxPageSize"+"'"};
+if(data3.retryStatuses === undefined){
+const err18 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "retryStatuses"},message:"must have required property '"+"retryStatuses"+"'"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -51454,9 +51454,8 @@ vErrors.push(err18);
 }
 errors++;
 }
-for(const key2 in data3){
-if(!(((((key2 === "apiVersion") || (key2 === "requestTimeoutSeconds")) || (key2 === "retryDelaysMs")) || (key2 === "retryStatuses")) || (key2 === "maxPageSize"))){
-const err19 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(data3.maxPageSize === undefined){
+const err19 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/required",keyword:"required",params:{missingProperty: "maxPageSize"},message:"must have required property '"+"maxPageSize"+"'"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -51465,10 +51464,9 @@ vErrors.push(err19);
 }
 errors++;
 }
-}
-if(data3.apiVersion !== undefined){
-if("2019-02-02" !== data3.apiVersion){
-const err20 = {instancePath:instancePath+"/table/apiVersion",schemaPath:"#/properties/table/properties/apiVersion/const",keyword:"const",params:{allowedValue: "2019-02-02"},message:"must be equal to constant"};
+for(const key2 in data3){
+if(!(((((key2 === "apiVersion") || (key2 === "requestTimeoutSeconds")) || (key2 === "retryDelaysMs")) || (key2 === "retryStatuses")) || (key2 === "maxPageSize"))){
+const err20 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -51478,10 +51476,9 @@ vErrors.push(err20);
 errors++;
 }
 }
-if(data3.requestTimeoutSeconds !== undefined){
-let data5 = data3.requestTimeoutSeconds;
-if(!(((typeof data5 == "number") && (!(data5 % 1) && !isNaN(data5))) && (isFinite(data5)))){
-const err21 = {instancePath:instancePath+"/table/requestTimeoutSeconds",schemaPath:"#/properties/table/properties/requestTimeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data3.apiVersion !== undefined){
+if("2019-02-02" !== data3.apiVersion){
+const err21 = {instancePath:instancePath+"/table/apiVersion",schemaPath:"#/properties/table/properties/apiVersion/const",keyword:"const",params:{allowedValue: "2019-02-02"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -51490,9 +51487,11 @@ vErrors.push(err21);
 }
 errors++;
 }
-if((typeof data5 == "number") && (isFinite(data5))){
-if(data5 > 60 || isNaN(data5)){
-const err22 = {instancePath:instancePath+"/table/requestTimeoutSeconds",schemaPath:"#/properties/table/properties/requestTimeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 60},message:"must be <= 60"};
+}
+if(data3.requestTimeoutSeconds !== undefined){
+let data5 = data3.requestTimeoutSeconds;
+if(!(((typeof data5 == "number") && (!(data5 % 1) && !isNaN(data5))) && (isFinite(data5)))){
+const err22 = {instancePath:instancePath+"/table/requestTimeoutSeconds",schemaPath:"#/properties/table/properties/requestTimeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -51501,13 +51500,24 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(data5 < 1 || isNaN(data5)){
-const err23 = {instancePath:instancePath+"/table/requestTimeoutSeconds",schemaPath:"#/properties/table/properties/requestTimeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if((typeof data5 == "number") && (isFinite(data5))){
+if(data5 > 60 || isNaN(data5)){
+const err23 = {instancePath:instancePath+"/table/requestTimeoutSeconds",schemaPath:"#/properties/table/properties/requestTimeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 60},message:"must be <= 60"};
 if(vErrors === null){
 vErrors = [err23];
 }
 else {
 vErrors.push(err23);
+}
+errors++;
+}
+if(data5 < 1 || isNaN(data5)){
+const err24 = {instancePath:instancePath+"/table/requestTimeoutSeconds",schemaPath:"#/properties/table/properties/requestTimeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
 }
 errors++;
 }
@@ -51517,20 +51527,7 @@ if(data3.retryDelaysMs !== undefined){
 let data6 = data3.retryDelaysMs;
 if(Array.isArray(data6)){
 if(data6.length > 5){
-const err24 = {instancePath:instancePath+"/table/retryDelaysMs",schemaPath:"#/properties/table/properties/retryDelaysMs/maxItems",keyword:"maxItems",params:{limit: 5},message:"must NOT have more than 5 items"};
-if(vErrors === null){
-vErrors = [err24];
-}
-else {
-vErrors.push(err24);
-}
-errors++;
-}
-const len0 = data6.length;
-for(let i0=0; i0<len0; i0++){
-let data7 = data6[i0];
-if(!(((typeof data7 == "number") && (!(data7 % 1) && !isNaN(data7))) && (isFinite(data7)))){
-const err25 = {instancePath:instancePath+"/table/retryDelaysMs/" + i0,schemaPath:"#/properties/table/properties/retryDelaysMs/items/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+const err25 = {instancePath:instancePath+"/table/retryDelaysMs",schemaPath:"#/properties/table/properties/retryDelaysMs/maxItems",keyword:"maxItems",params:{limit: 5},message:"must NOT have more than 5 items"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -51539,9 +51536,11 @@ vErrors.push(err25);
 }
 errors++;
 }
-if((typeof data7 == "number") && (isFinite(data7))){
-if(data7 > 10000 || isNaN(data7)){
-const err26 = {instancePath:instancePath+"/table/retryDelaysMs/" + i0,schemaPath:"#/properties/table/properties/retryDelaysMs/items/maximum",keyword:"maximum",params:{comparison: "<=", limit: 10000},message:"must be <= 10000"};
+const len0 = data6.length;
+for(let i0=0; i0<len0; i0++){
+let data7 = data6[i0];
+if(!(((typeof data7 == "number") && (!(data7 % 1) && !isNaN(data7))) && (isFinite(data7)))){
+const err26 = {instancePath:instancePath+"/table/retryDelaysMs/" + i0,schemaPath:"#/properties/table/properties/retryDelaysMs/items/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -51550,8 +51549,9 @@ vErrors.push(err26);
 }
 errors++;
 }
-if(data7 < 50 || isNaN(data7)){
-const err27 = {instancePath:instancePath+"/table/retryDelaysMs/" + i0,schemaPath:"#/properties/table/properties/retryDelaysMs/items/minimum",keyword:"minimum",params:{comparison: ">=", limit: 50},message:"must be >= 50"};
+if((typeof data7 == "number") && (isFinite(data7))){
+if(data7 > 10000 || isNaN(data7)){
+const err27 = {instancePath:instancePath+"/table/retryDelaysMs/" + i0,schemaPath:"#/properties/table/properties/retryDelaysMs/items/maximum",keyword:"maximum",params:{comparison: "<=", limit: 10000},message:"must be <= 10000"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -51560,16 +51560,26 @@ vErrors.push(err27);
 }
 errors++;
 }
-}
-}
-}
-else {
-const err28 = {instancePath:instancePath+"/table/retryDelaysMs",schemaPath:"#/properties/table/properties/retryDelaysMs/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(data7 < 50 || isNaN(data7)){
+const err28 = {instancePath:instancePath+"/table/retryDelaysMs/" + i0,schemaPath:"#/properties/table/properties/retryDelaysMs/items/minimum",keyword:"minimum",params:{comparison: ">=", limit: 50},message:"must be >= 50"};
 if(vErrors === null){
 vErrors = [err28];
 }
 else {
 vErrors.push(err28);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err29 = {instancePath:instancePath+"/table/retryDelaysMs",schemaPath:"#/properties/table/properties/retryDelaysMs/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
 }
 errors++;
 }
@@ -51581,20 +51591,7 @@ const len1 = data8.length;
 for(let i1=0; i1<len1; i1++){
 let data9 = data8[i1];
 if(!(((typeof data9 == "number") && (!(data9 % 1) && !isNaN(data9))) && (isFinite(data9)))){
-const err29 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err29];
-}
-else {
-vErrors.push(err29);
-}
-errors++;
-}
-const _errs26 = errors;
-let valid7 = false;
-const _errs27 = errors;
-if(!((data9 === 408) || (data9 === 429))){
-const err30 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema230.properties.table.properties.retryStatuses.items.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err30 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -51603,12 +51600,11 @@ vErrors.push(err30);
 }
 errors++;
 }
-var _valid0 = _errs27 === errors;
-valid7 = valid7 || _valid0;
-const _errs28 = errors;
-if((typeof data9 == "number") && (isFinite(data9))){
-if(data9 > 599 || isNaN(data9)){
-const err31 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf/1/maximum",keyword:"maximum",params:{comparison: "<=", limit: 599},message:"must be <= 599"};
+const _errs26 = errors;
+let valid7 = false;
+const _errs27 = errors;
+if(!((data9 === 408) || (data9 === 429))){
+const err31 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema230.properties.table.properties.retryStatuses.items.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -51617,8 +51613,12 @@ vErrors.push(err31);
 }
 errors++;
 }
-if(data9 < 500 || isNaN(data9)){
-const err32 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf/1/minimum",keyword:"minimum",params:{comparison: ">=", limit: 500},message:"must be >= 500"};
+var _valid0 = _errs27 === errors;
+valid7 = valid7 || _valid0;
+const _errs28 = errors;
+if((typeof data9 == "number") && (isFinite(data9))){
+if(data9 > 599 || isNaN(data9)){
+const err32 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf/1/maximum",keyword:"maximum",params:{comparison: "<=", limit: 599},message:"must be <= 599"};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -51627,16 +51627,26 @@ vErrors.push(err32);
 }
 errors++;
 }
-}
-var _valid0 = _errs28 === errors;
-valid7 = valid7 || _valid0;
-if(!valid7){
-const err33 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(data9 < 500 || isNaN(data9)){
+const err33 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf/1/minimum",keyword:"minimum",params:{comparison: ">=", limit: 500},message:"must be >= 500"};
 if(vErrors === null){
 vErrors = [err33];
 }
 else {
 vErrors.push(err33);
+}
+errors++;
+}
+}
+var _valid0 = _errs28 === errors;
+valid7 = valid7 || _valid0;
+if(!valid7){
+const err34 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
 }
 errors++;
 }
@@ -51663,12 +51673,12 @@ continue;
 }
 if(typeof indices0[item0] == "number"){
 j0 = indices0[item0];
-const err34 = {instancePath:instancePath+"/table/retryStatuses",schemaPath:"#/properties/table/properties/retryStatuses/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"};
+const err35 = {instancePath:instancePath+"/table/retryStatuses",schemaPath:"#/properties/table/properties/retryStatuses/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"};
 if(vErrors === null){
-vErrors = [err34];
+vErrors = [err35];
 }
 else {
-vErrors.push(err34);
+vErrors.push(err35);
 }
 errors++;
 break;
@@ -51678,20 +51688,7 @@ indices0[item0] = i2;
 }
 }
 else {
-const err35 = {instancePath:instancePath+"/table/retryStatuses",schemaPath:"#/properties/table/properties/retryStatuses/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err35];
-}
-else {
-vErrors.push(err35);
-}
-errors++;
-}
-}
-if(data3.maxPageSize !== undefined){
-let data10 = data3.maxPageSize;
-if(!(((typeof data10 == "number") && (!(data10 % 1) && !isNaN(data10))) && (isFinite(data10)))){
-const err36 = {instancePath:instancePath+"/table/maxPageSize",schemaPath:"#/properties/table/properties/maxPageSize/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+const err36 = {instancePath:instancePath+"/table/retryStatuses",schemaPath:"#/properties/table/properties/retryStatuses/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -51700,9 +51697,11 @@ vErrors.push(err36);
 }
 errors++;
 }
-if((typeof data10 == "number") && (isFinite(data10))){
-if(data10 > 1000 || isNaN(data10)){
-const err37 = {instancePath:instancePath+"/table/maxPageSize",schemaPath:"#/properties/table/properties/maxPageSize/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000},message:"must be <= 1000"};
+}
+if(data3.maxPageSize !== undefined){
+let data10 = data3.maxPageSize;
+if(!(((typeof data10 == "number") && (!(data10 % 1) && !isNaN(data10))) && (isFinite(data10)))){
+const err37 = {instancePath:instancePath+"/table/maxPageSize",schemaPath:"#/properties/table/properties/maxPageSize/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -51711,8 +51710,9 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(data10 < 1 || isNaN(data10)){
-const err38 = {instancePath:instancePath+"/table/maxPageSize",schemaPath:"#/properties/table/properties/maxPageSize/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if((typeof data10 == "number") && (isFinite(data10))){
+if(data10 > 1000 || isNaN(data10)){
+const err38 = {instancePath:instancePath+"/table/maxPageSize",schemaPath:"#/properties/table/properties/maxPageSize/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000},message:"must be <= 1000"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -51721,11 +51721,8 @@ vErrors.push(err38);
 }
 errors++;
 }
-}
-}
-}
-else {
-const err39 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data10 < 1 || isNaN(data10)){
+const err39 = {instancePath:instancePath+"/table/maxPageSize",schemaPath:"#/properties/table/properties/maxPageSize/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err39];
 }
@@ -51735,11 +51732,10 @@ vErrors.push(err39);
 errors++;
 }
 }
-if(data.managedIdentity !== undefined){
-let data11 = data.managedIdentity;
-if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
-if(data11.apiVersion === undefined){
-const err40 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/required",keyword:"required",params:{missingProperty: "apiVersion"},message:"must have required property '"+"apiVersion"+"'"};
+}
+}
+else {
+const err40 = {instancePath:instancePath+"/table",schemaPath:"#/properties/table/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -51748,8 +51744,12 @@ vErrors.push(err40);
 }
 errors++;
 }
-if(data11.resource === undefined){
-const err41 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/required",keyword:"required",params:{missingProperty: "resource"},message:"must have required property '"+"resource"+"'"};
+}
+if(data.blob !== undefined){
+let data11 = data.blob;
+if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
+if(data11.apiVersion === undefined){
+const err41 = {instancePath:instancePath+"/blob",schemaPath:"#/properties/blob/required",keyword:"required",params:{missingProperty: "apiVersion"},message:"must have required property '"+"apiVersion"+"'"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -51759,7 +51759,7 @@ vErrors.push(err41);
 errors++;
 }
 if(data11.requestTimeoutSeconds === undefined){
-const err42 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/required",keyword:"required",params:{missingProperty: "requestTimeoutSeconds"},message:"must have required property '"+"requestTimeoutSeconds"+"'"};
+const err42 = {instancePath:instancePath+"/blob",schemaPath:"#/properties/blob/required",keyword:"required",params:{missingProperty: "requestTimeoutSeconds"},message:"must have required property '"+"requestTimeoutSeconds"+"'"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -51768,9 +51768,8 @@ vErrors.push(err42);
 }
 errors++;
 }
-for(const key3 in data11){
-if(!(((key3 === "apiVersion") || (key3 === "resource")) || (key3 === "requestTimeoutSeconds"))){
-const err43 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(data11.retryDelaysMs === undefined){
+const err43 = {instancePath:instancePath+"/blob",schemaPath:"#/properties/blob/required",keyword:"required",params:{missingProperty: "retryDelaysMs"},message:"must have required property '"+"retryDelaysMs"+"'"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -51779,10 +51778,8 @@ vErrors.push(err43);
 }
 errors++;
 }
-}
-if(data11.apiVersion !== undefined){
-if("2019-08-01" !== data11.apiVersion){
-const err44 = {instancePath:instancePath+"/managedIdentity/apiVersion",schemaPath:"#/properties/managedIdentity/properties/apiVersion/const",keyword:"const",params:{allowedValue: "2019-08-01"},message:"must be equal to constant"};
+if(data11.retryStatuses === undefined){
+const err44 = {instancePath:instancePath+"/blob",schemaPath:"#/properties/blob/required",keyword:"required",params:{missingProperty: "retryStatuses"},message:"must have required property '"+"retryStatuses"+"'"};
 if(vErrors === null){
 vErrors = [err44];
 }
@@ -51791,10 +51788,8 @@ vErrors.push(err44);
 }
 errors++;
 }
-}
-if(data11.resource !== undefined){
-if("https://storage.azure.com/" !== data11.resource){
-const err45 = {instancePath:instancePath+"/managedIdentity/resource",schemaPath:"#/properties/managedIdentity/properties/resource/const",keyword:"const",params:{allowedValue: "https://storage.azure.com/"},message:"must be equal to constant"};
+if(data11.listPageSize === undefined){
+const err45 = {instancePath:instancePath+"/blob",schemaPath:"#/properties/blob/required",keyword:"required",params:{missingProperty: "listPageSize"},message:"must have required property '"+"listPageSize"+"'"};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -51803,11 +51798,8 @@ vErrors.push(err45);
 }
 errors++;
 }
-}
-if(data11.requestTimeoutSeconds !== undefined){
-let data14 = data11.requestTimeoutSeconds;
-if(!(((typeof data14 == "number") && (!(data14 % 1) && !isNaN(data14))) && (isFinite(data14)))){
-const err46 = {instancePath:instancePath+"/managedIdentity/requestTimeoutSeconds",schemaPath:"#/properties/managedIdentity/properties/requestTimeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data11.readConcurrency === undefined){
+const err46 = {instancePath:instancePath+"/blob",schemaPath:"#/properties/blob/required",keyword:"required",params:{missingProperty: "readConcurrency"},message:"must have required property '"+"readConcurrency"+"'"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -51816,9 +51808,9 @@ vErrors.push(err46);
 }
 errors++;
 }
-if((typeof data14 == "number") && (isFinite(data14))){
-if(data14 > 60 || isNaN(data14)){
-const err47 = {instancePath:instancePath+"/managedIdentity/requestTimeoutSeconds",schemaPath:"#/properties/managedIdentity/properties/requestTimeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 60},message:"must be <= 60"};
+for(const key3 in data11){
+if(!((((((key3 === "apiVersion") || (key3 === "requestTimeoutSeconds")) || (key3 === "retryDelaysMs")) || (key3 === "retryStatuses")) || (key3 === "listPageSize")) || (key3 === "readConcurrency"))){
+const err47 = {instancePath:instancePath+"/blob",schemaPath:"#/properties/blob/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -51827,8 +51819,10 @@ vErrors.push(err47);
 }
 errors++;
 }
-if(data14 < 1 || isNaN(data14)){
-const err48 = {instancePath:instancePath+"/managedIdentity/requestTimeoutSeconds",schemaPath:"#/properties/managedIdentity/properties/requestTimeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+if(data11.apiVersion !== undefined){
+if("2021-12-02" !== data11.apiVersion){
+const err48 = {instancePath:instancePath+"/blob/apiVersion",schemaPath:"#/properties/blob/properties/apiVersion/const",keyword:"const",params:{allowedValue: "2021-12-02"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -51838,10 +51832,10 @@ vErrors.push(err48);
 errors++;
 }
 }
-}
-}
-else {
-const err49 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data11.requestTimeoutSeconds !== undefined){
+let data13 = data11.requestTimeoutSeconds;
+if(!(((typeof data13 == "number") && (!(data13 % 1) && !isNaN(data13))) && (isFinite(data13)))){
+const err49 = {instancePath:instancePath+"/blob/requestTimeoutSeconds",schemaPath:"#/properties/blob/properties/requestTimeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -51850,12 +51844,9 @@ vErrors.push(err49);
 }
 errors++;
 }
-}
-if(data.azureCli !== undefined){
-let data15 = data.azureCli;
-if(data15 && typeof data15 == "object" && !Array.isArray(data15)){
-if(data15.timeoutSeconds === undefined){
-const err50 = {instancePath:instancePath+"/azureCli",schemaPath:"#/properties/azureCli/required",keyword:"required",params:{missingProperty: "timeoutSeconds"},message:"must have required property '"+"timeoutSeconds"+"'"};
+if((typeof data13 == "number") && (isFinite(data13))){
+if(data13 > 60 || isNaN(data13)){
+const err50 = {instancePath:instancePath+"/blob/requestTimeoutSeconds",schemaPath:"#/properties/blob/properties/requestTimeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 60},message:"must be <= 60"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -51864,9 +51855,8 @@ vErrors.push(err50);
 }
 errors++;
 }
-for(const key4 in data15){
-if(!(key4 === "timeoutSeconds")){
-const err51 = {instancePath:instancePath+"/azureCli",schemaPath:"#/properties/azureCli/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+if(data13 < 1 || isNaN(data13)){
+const err51 = {instancePath:instancePath+"/blob/requestTimeoutSeconds",schemaPath:"#/properties/blob/properties/requestTimeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -51876,10 +51866,12 @@ vErrors.push(err51);
 errors++;
 }
 }
-if(data15.timeoutSeconds !== undefined){
-let data16 = data15.timeoutSeconds;
-if(!(((typeof data16 == "number") && (!(data16 % 1) && !isNaN(data16))) && (isFinite(data16)))){
-const err52 = {instancePath:instancePath+"/azureCli/timeoutSeconds",schemaPath:"#/properties/azureCli/properties/timeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+}
+if(data11.retryDelaysMs !== undefined){
+let data14 = data11.retryDelaysMs;
+if(Array.isArray(data14)){
+if(data14.length > 5){
+const err52 = {instancePath:instancePath+"/blob/retryDelaysMs",schemaPath:"#/properties/blob/properties/retryDelaysMs/maxItems",keyword:"maxItems",params:{limit: 5},message:"must NOT have more than 5 items"};
 if(vErrors === null){
 vErrors = [err52];
 }
@@ -51888,9 +51880,11 @@ vErrors.push(err52);
 }
 errors++;
 }
-if((typeof data16 == "number") && (isFinite(data16))){
-if(data16 > 120 || isNaN(data16)){
-const err53 = {instancePath:instancePath+"/azureCli/timeoutSeconds",schemaPath:"#/properties/azureCli/properties/timeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 120},message:"must be <= 120"};
+const len2 = data14.length;
+for(let i3=0; i3<len2; i3++){
+let data15 = data14[i3];
+if(!(((typeof data15 == "number") && (!(data15 % 1) && !isNaN(data15))) && (isFinite(data15)))){
+const err53 = {instancePath:instancePath+"/blob/retryDelaysMs/" + i3,schemaPath:"#/properties/blob/properties/retryDelaysMs/items/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -51899,8 +51893,9 @@ vErrors.push(err53);
 }
 errors++;
 }
-if(data16 < 5 || isNaN(data16)){
-const err54 = {instancePath:instancePath+"/azureCli/timeoutSeconds",schemaPath:"#/properties/azureCli/properties/timeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 5},message:"must be >= 5"};
+if((typeof data15 == "number") && (isFinite(data15))){
+if(data15 > 10000 || isNaN(data15)){
+const err54 = {instancePath:instancePath+"/blob/retryDelaysMs/" + i3,schemaPath:"#/properties/blob/properties/retryDelaysMs/items/maximum",keyword:"maximum",params:{comparison: "<=", limit: 10000},message:"must be <= 10000"};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -51909,11 +51904,8 @@ vErrors.push(err54);
 }
 errors++;
 }
-}
-}
-}
-else {
-const err55 = {instancePath:instancePath+"/azureCli",schemaPath:"#/properties/azureCli/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data15 < 50 || isNaN(data15)){
+const err55 = {instancePath:instancePath+"/blob/retryDelaysMs/" + i3,schemaPath:"#/properties/blob/properties/retryDelaysMs/items/minimum",keyword:"minimum",params:{comparison: ">=", limit: 50},message:"must be >= 50"};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -51923,11 +51915,10 @@ vErrors.push(err55);
 errors++;
 }
 }
-if(data.tokens !== undefined){
-let data17 = data.tokens;
-if(data17 && typeof data17 == "object" && !Array.isArray(data17)){
-if(data17.refreshMarginSeconds === undefined){
-const err56 = {instancePath:instancePath+"/tokens",schemaPath:"#/properties/tokens/required",keyword:"required",params:{missingProperty: "refreshMarginSeconds"},message:"must have required property '"+"refreshMarginSeconds"+"'"};
+}
+}
+else {
+const err56 = {instancePath:instancePath+"/blob/retryDelaysMs",schemaPath:"#/properties/blob/properties/retryDelaysMs/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -51936,9 +51927,15 @@ vErrors.push(err56);
 }
 errors++;
 }
-for(const key5 in data17){
-if(!(key5 === "refreshMarginSeconds")){
-const err57 = {instancePath:instancePath+"/tokens",schemaPath:"#/properties/tokens/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+}
+if(data11.retryStatuses !== undefined){
+let data16 = data11.retryStatuses;
+if(Array.isArray(data16)){
+const len3 = data16.length;
+for(let i4=0; i4<len3; i4++){
+let data17 = data16[i4];
+if(!(((typeof data17 == "number") && (!(data17 % 1) && !isNaN(data17))) && (isFinite(data17)))){
+const err57 = {instancePath:instancePath+"/blob/retryStatuses/" + i4,schemaPath:"#/properties/blob/properties/retryStatuses/items/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err57];
 }
@@ -51947,11 +51944,11 @@ vErrors.push(err57);
 }
 errors++;
 }
-}
-if(data17.refreshMarginSeconds !== undefined){
-let data18 = data17.refreshMarginSeconds;
-if(!(((typeof data18 == "number") && (!(data18 % 1) && !isNaN(data18))) && (isFinite(data18)))){
-const err58 = {instancePath:instancePath+"/tokens/refreshMarginSeconds",schemaPath:"#/properties/tokens/properties/refreshMarginSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+const _errs50 = errors;
+let valid14 = false;
+const _errs51 = errors;
+if(!((data17 === 408) || (data17 === 429))){
+const err58 = {instancePath:instancePath+"/blob/retryStatuses/" + i4,schemaPath:"#/properties/blob/properties/retryStatuses/items/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema230.properties.blob.properties.retryStatuses.items.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err58];
 }
@@ -51960,9 +51957,12 @@ vErrors.push(err58);
 }
 errors++;
 }
-if((typeof data18 == "number") && (isFinite(data18))){
-if(data18 > 1800 || isNaN(data18)){
-const err59 = {instancePath:instancePath+"/tokens/refreshMarginSeconds",schemaPath:"#/properties/tokens/properties/refreshMarginSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1800},message:"must be <= 1800"};
+var _valid1 = _errs51 === errors;
+valid14 = valid14 || _valid1;
+const _errs52 = errors;
+if((typeof data17 == "number") && (isFinite(data17))){
+if(data17 > 599 || isNaN(data17)){
+const err59 = {instancePath:instancePath+"/blob/retryStatuses/" + i4,schemaPath:"#/properties/blob/properties/retryStatuses/items/anyOf/1/maximum",keyword:"maximum",params:{comparison: "<=", limit: 599},message:"must be <= 599"};
 if(vErrors === null){
 vErrors = [err59];
 }
@@ -51971,8 +51971,8 @@ vErrors.push(err59);
 }
 errors++;
 }
-if(data18 < 30 || isNaN(data18)){
-const err60 = {instancePath:instancePath+"/tokens/refreshMarginSeconds",schemaPath:"#/properties/tokens/properties/refreshMarginSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 30},message:"must be >= 30"};
+if(data17 < 500 || isNaN(data17)){
+const err60 = {instancePath:instancePath+"/blob/retryStatuses/" + i4,schemaPath:"#/properties/blob/properties/retryStatuses/items/anyOf/1/minimum",keyword:"minimum",params:{comparison: ">=", limit: 500},message:"must be >= 500"};
 if(vErrors === null){
 vErrors = [err60];
 }
@@ -51982,10 +51982,10 @@ vErrors.push(err60);
 errors++;
 }
 }
-}
-}
-else {
-const err61 = {instancePath:instancePath+"/tokens",schemaPath:"#/properties/tokens/type",keyword:"type",params:{type: "object"},message:"must be object"};
+var _valid1 = _errs52 === errors;
+valid14 = valid14 || _valid1;
+if(!valid14){
+const err61 = {instancePath:instancePath+"/blob/retryStatuses/" + i4,schemaPath:"#/properties/blob/properties/retryStatuses/items/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -51994,15 +51994,404 @@ vErrors.push(err61);
 }
 errors++;
 }
-}
+else {
+errors = _errs50;
+if(vErrors !== null){
+if(_errs50){
+vErrors.length = _errs50;
 }
 else {
-const err62 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+vErrors = null;
+}
+}
+}
+}
+let i5 = data16.length;
+let j1;
+if(i5 > 1){
+const indices1 = {};
+for(;i5--;){
+let item1 = data16[i5];
+if(!(((typeof item1 == "number") && (!(item1 % 1) && !isNaN(item1))) && (isFinite(item1)))){
+continue;
+}
+if(typeof indices1[item1] == "number"){
+j1 = indices1[item1];
+const err62 = {instancePath:instancePath+"/blob/retryStatuses",schemaPath:"#/properties/blob/properties/retryStatuses/uniqueItems",keyword:"uniqueItems",params:{i: i5, j: j1},message:"must NOT have duplicate items (items ## "+j1+" and "+i5+" are identical)"};
 if(vErrors === null){
 vErrors = [err62];
 }
 else {
 vErrors.push(err62);
+}
+errors++;
+break;
+}
+indices1[item1] = i5;
+}
+}
+}
+else {
+const err63 = {instancePath:instancePath+"/blob/retryStatuses",schemaPath:"#/properties/blob/properties/retryStatuses/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+}
+if(data11.listPageSize !== undefined){
+let data18 = data11.listPageSize;
+if(!(((typeof data18 == "number") && (!(data18 % 1) && !isNaN(data18))) && (isFinite(data18)))){
+const err64 = {instancePath:instancePath+"/blob/listPageSize",schemaPath:"#/properties/blob/properties/listPageSize/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+if((typeof data18 == "number") && (isFinite(data18))){
+if(data18 > 5000 || isNaN(data18)){
+const err65 = {instancePath:instancePath+"/blob/listPageSize",schemaPath:"#/properties/blob/properties/listPageSize/maximum",keyword:"maximum",params:{comparison: "<=", limit: 5000},message:"must be <= 5000"};
+if(vErrors === null){
+vErrors = [err65];
+}
+else {
+vErrors.push(err65);
+}
+errors++;
+}
+if(data18 < 1 || isNaN(data18)){
+const err66 = {instancePath:instancePath+"/blob/listPageSize",schemaPath:"#/properties/blob/properties/listPageSize/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
+}
+errors++;
+}
+}
+}
+if(data11.readConcurrency !== undefined){
+let data19 = data11.readConcurrency;
+if(!(((typeof data19 == "number") && (!(data19 % 1) && !isNaN(data19))) && (isFinite(data19)))){
+const err67 = {instancePath:instancePath+"/blob/readConcurrency",schemaPath:"#/properties/blob/properties/readConcurrency/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err67];
+}
+else {
+vErrors.push(err67);
+}
+errors++;
+}
+if((typeof data19 == "number") && (isFinite(data19))){
+if(data19 > 32 || isNaN(data19)){
+const err68 = {instancePath:instancePath+"/blob/readConcurrency",schemaPath:"#/properties/blob/properties/readConcurrency/maximum",keyword:"maximum",params:{comparison: "<=", limit: 32},message:"must be <= 32"};
+if(vErrors === null){
+vErrors = [err68];
+}
+else {
+vErrors.push(err68);
+}
+errors++;
+}
+if(data19 < 1 || isNaN(data19)){
+const err69 = {instancePath:instancePath+"/blob/readConcurrency",schemaPath:"#/properties/blob/properties/readConcurrency/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err70 = {instancePath:instancePath+"/blob",schemaPath:"#/properties/blob/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err70];
+}
+else {
+vErrors.push(err70);
+}
+errors++;
+}
+}
+if(data.managedIdentity !== undefined){
+let data20 = data.managedIdentity;
+if(data20 && typeof data20 == "object" && !Array.isArray(data20)){
+if(data20.apiVersion === undefined){
+const err71 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/required",keyword:"required",params:{missingProperty: "apiVersion"},message:"must have required property '"+"apiVersion"+"'"};
+if(vErrors === null){
+vErrors = [err71];
+}
+else {
+vErrors.push(err71);
+}
+errors++;
+}
+if(data20.resource === undefined){
+const err72 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/required",keyword:"required",params:{missingProperty: "resource"},message:"must have required property '"+"resource"+"'"};
+if(vErrors === null){
+vErrors = [err72];
+}
+else {
+vErrors.push(err72);
+}
+errors++;
+}
+if(data20.requestTimeoutSeconds === undefined){
+const err73 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/required",keyword:"required",params:{missingProperty: "requestTimeoutSeconds"},message:"must have required property '"+"requestTimeoutSeconds"+"'"};
+if(vErrors === null){
+vErrors = [err73];
+}
+else {
+vErrors.push(err73);
+}
+errors++;
+}
+for(const key4 in data20){
+if(!(((key4 === "apiVersion") || (key4 === "resource")) || (key4 === "requestTimeoutSeconds"))){
+const err74 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err74];
+}
+else {
+vErrors.push(err74);
+}
+errors++;
+}
+}
+if(data20.apiVersion !== undefined){
+if("2019-08-01" !== data20.apiVersion){
+const err75 = {instancePath:instancePath+"/managedIdentity/apiVersion",schemaPath:"#/properties/managedIdentity/properties/apiVersion/const",keyword:"const",params:{allowedValue: "2019-08-01"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err75];
+}
+else {
+vErrors.push(err75);
+}
+errors++;
+}
+}
+if(data20.resource !== undefined){
+if("https://storage.azure.com/" !== data20.resource){
+const err76 = {instancePath:instancePath+"/managedIdentity/resource",schemaPath:"#/properties/managedIdentity/properties/resource/const",keyword:"const",params:{allowedValue: "https://storage.azure.com/"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err76];
+}
+else {
+vErrors.push(err76);
+}
+errors++;
+}
+}
+if(data20.requestTimeoutSeconds !== undefined){
+let data23 = data20.requestTimeoutSeconds;
+if(!(((typeof data23 == "number") && (!(data23 % 1) && !isNaN(data23))) && (isFinite(data23)))){
+const err77 = {instancePath:instancePath+"/managedIdentity/requestTimeoutSeconds",schemaPath:"#/properties/managedIdentity/properties/requestTimeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err77];
+}
+else {
+vErrors.push(err77);
+}
+errors++;
+}
+if((typeof data23 == "number") && (isFinite(data23))){
+if(data23 > 60 || isNaN(data23)){
+const err78 = {instancePath:instancePath+"/managedIdentity/requestTimeoutSeconds",schemaPath:"#/properties/managedIdentity/properties/requestTimeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 60},message:"must be <= 60"};
+if(vErrors === null){
+vErrors = [err78];
+}
+else {
+vErrors.push(err78);
+}
+errors++;
+}
+if(data23 < 1 || isNaN(data23)){
+const err79 = {instancePath:instancePath+"/managedIdentity/requestTimeoutSeconds",schemaPath:"#/properties/managedIdentity/properties/requestTimeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(vErrors === null){
+vErrors = [err79];
+}
+else {
+vErrors.push(err79);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err80 = {instancePath:instancePath+"/managedIdentity",schemaPath:"#/properties/managedIdentity/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err80];
+}
+else {
+vErrors.push(err80);
+}
+errors++;
+}
+}
+if(data.azureCli !== undefined){
+let data24 = data.azureCli;
+if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
+if(data24.timeoutSeconds === undefined){
+const err81 = {instancePath:instancePath+"/azureCli",schemaPath:"#/properties/azureCli/required",keyword:"required",params:{missingProperty: "timeoutSeconds"},message:"must have required property '"+"timeoutSeconds"+"'"};
+if(vErrors === null){
+vErrors = [err81];
+}
+else {
+vErrors.push(err81);
+}
+errors++;
+}
+for(const key5 in data24){
+if(!(key5 === "timeoutSeconds")){
+const err82 = {instancePath:instancePath+"/azureCli",schemaPath:"#/properties/azureCli/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err82];
+}
+else {
+vErrors.push(err82);
+}
+errors++;
+}
+}
+if(data24.timeoutSeconds !== undefined){
+let data25 = data24.timeoutSeconds;
+if(!(((typeof data25 == "number") && (!(data25 % 1) && !isNaN(data25))) && (isFinite(data25)))){
+const err83 = {instancePath:instancePath+"/azureCli/timeoutSeconds",schemaPath:"#/properties/azureCli/properties/timeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err83];
+}
+else {
+vErrors.push(err83);
+}
+errors++;
+}
+if((typeof data25 == "number") && (isFinite(data25))){
+if(data25 > 120 || isNaN(data25)){
+const err84 = {instancePath:instancePath+"/azureCli/timeoutSeconds",schemaPath:"#/properties/azureCli/properties/timeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 120},message:"must be <= 120"};
+if(vErrors === null){
+vErrors = [err84];
+}
+else {
+vErrors.push(err84);
+}
+errors++;
+}
+if(data25 < 5 || isNaN(data25)){
+const err85 = {instancePath:instancePath+"/azureCli/timeoutSeconds",schemaPath:"#/properties/azureCli/properties/timeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 5},message:"must be >= 5"};
+if(vErrors === null){
+vErrors = [err85];
+}
+else {
+vErrors.push(err85);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err86 = {instancePath:instancePath+"/azureCli",schemaPath:"#/properties/azureCli/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err86];
+}
+else {
+vErrors.push(err86);
+}
+errors++;
+}
+}
+if(data.tokens !== undefined){
+let data26 = data.tokens;
+if(data26 && typeof data26 == "object" && !Array.isArray(data26)){
+if(data26.refreshMarginSeconds === undefined){
+const err87 = {instancePath:instancePath+"/tokens",schemaPath:"#/properties/tokens/required",keyword:"required",params:{missingProperty: "refreshMarginSeconds"},message:"must have required property '"+"refreshMarginSeconds"+"'"};
+if(vErrors === null){
+vErrors = [err87];
+}
+else {
+vErrors.push(err87);
+}
+errors++;
+}
+for(const key6 in data26){
+if(!(key6 === "refreshMarginSeconds")){
+const err88 = {instancePath:instancePath+"/tokens",schemaPath:"#/properties/tokens/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err88];
+}
+else {
+vErrors.push(err88);
+}
+errors++;
+}
+}
+if(data26.refreshMarginSeconds !== undefined){
+let data27 = data26.refreshMarginSeconds;
+if(!(((typeof data27 == "number") && (!(data27 % 1) && !isNaN(data27))) && (isFinite(data27)))){
+const err89 = {instancePath:instancePath+"/tokens/refreshMarginSeconds",schemaPath:"#/properties/tokens/properties/refreshMarginSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err89];
+}
+else {
+vErrors.push(err89);
+}
+errors++;
+}
+if((typeof data27 == "number") && (isFinite(data27))){
+if(data27 > 1800 || isNaN(data27)){
+const err90 = {instancePath:instancePath+"/tokens/refreshMarginSeconds",schemaPath:"#/properties/tokens/properties/refreshMarginSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1800},message:"must be <= 1800"};
+if(vErrors === null){
+vErrors = [err90];
+}
+else {
+vErrors.push(err90);
+}
+errors++;
+}
+if(data27 < 30 || isNaN(data27)){
+const err91 = {instancePath:instancePath+"/tokens/refreshMarginSeconds",schemaPath:"#/properties/tokens/properties/refreshMarginSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 30},message:"must be >= 30"};
+if(vErrors === null){
+vErrors = [err91];
+}
+else {
+vErrors.push(err91);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err92 = {instancePath:instancePath+"/tokens",schemaPath:"#/properties/tokens/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err92];
+}
+else {
+vErrors.push(err92);
+}
+errors++;
+}
+}
+}
+else {
+const err93 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err93];
+}
+else {
+vErrors.push(err93);
 }
 errors++;
 }
@@ -52057,6 +52446,6 @@ export const dataContracts = Object.freeze({
   "src/policy/crawlers.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/crawlers/v1.json", validate: contract17 })]),
   "src/policy/endpoints.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/endpoints/v2.json", validate: contract18 })]),
   "src/policy/http.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/http/v1.json", validate: contract19 })]),
-  "src/policy/storage.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/storage/v1.json", validate: contract20 })]),
+  "src/policy/storage.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/storage/v2.json", validate: contract20 })]),
   "src/store/migrations/lead.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/migrations/lead/v1.json", validate: contract15 })]),
 });

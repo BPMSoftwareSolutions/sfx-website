@@ -24,6 +24,7 @@ export const PRODUCTION_ENV = {
   FORM_SECRET: 'p'.repeat(32),
   SITE_URL: 'https://sidefx.test',
   AZURE_STORAGE_TABLE_ENDPOINT: 'https://acct.table.core.windows.net',
+  AZURE_STORAGE_BLOB_ENDPOINT: 'https://acct.blob.core.windows.net',
 };
 
 /** @param {import('node:http').IncomingHttpHeaders} headers */

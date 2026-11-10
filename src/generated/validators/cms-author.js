@@ -13,15 +13,15 @@ const schema70 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2
 const schema74 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The authenticated editor who made a change (the admin user name)."};
 const func52 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern18 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
-const pattern35 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
-const pattern37 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
-const pattern62 = new RegExp("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?(?:/[^\\s\"'<>]*)?$", "u");
-const pattern24 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
-const pattern50 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
+const pattern20 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
+const pattern37 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
+const pattern39 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
+const pattern64 = new RegExp("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?(?:/[^\\s\"'<>]*)?$", "u");
+const pattern26 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
+const pattern52 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 const schema64 = {"type":"object","additionalProperties":false,"required":["mediaId","alt"],"properties":{"mediaId":{"$ref":"#/$defs/mediaId"},"alt":{"type":"string","$ref":"#/$defs/line","maxLength":200,"$comment":"Every image placed in content carries its own alternative text."}}};
 const schema65 = {"type":"string","pattern":"^[a-f0-9]{24}$","$comment":"First 24 hex digits of the SHA-256 of the file's bytes: identical uploads share one id, and the URL of an id can be cached forever."};
-const pattern41 = new RegExp("^[a-f0-9]{24}$", "u");
+const pattern43 = new RegExp("^[a-f0-9]{24}$", "u");
 
 function validate41(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -69,7 +69,7 @@ errors++;
 if(data.mediaId !== undefined){
 let data0 = data.mediaId;
 if(typeof data0 === "string"){
-if(!pattern41.test(data0)){
+if(!pattern43.test(data0)){
 const err3 = {instancePath:instancePath+"/mediaId",schemaPath:"#/$defs/mediaId/pattern",keyword:"pattern",params:{pattern: "^[a-f0-9]{24}$"},message:"must match pattern \""+"^[a-f0-9]{24}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -104,7 +104,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern35.test(data1)){
+if(!pattern37.test(data1)){
 const err6 = {instancePath:instancePath+"/alt",schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -272,7 +272,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern18.test(data0)){
+if(!pattern20.test(data0)){
 const err9 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -307,7 +307,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern35.test(data1)){
+if(!pattern37.test(data1)){
 const err12 = {instancePath:instancePath+"/name",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -364,7 +364,7 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(!pattern35.test(data2)){
+if(!pattern37.test(data2)){
 const err17 = {instancePath:instancePath+"/role",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -411,7 +411,7 @@ errors++;
 if(data.bio !== undefined){
 let data3 = data.bio;
 if(typeof data3 === "string"){
-if(!pattern37.test(data3)){
+if(!pattern39.test(data3)){
 const err21 = {instancePath:instancePath+"/bio",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -523,7 +523,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern35.test(data7)){
+if(!pattern37.test(data7)){
 const err30 = {instancePath:instancePath+"/links/" + i0+"/label",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -580,7 +580,7 @@ vErrors.push(err34);
 }
 errors++;
 }
-if(!pattern62.test(data8)){
+if(!pattern64.test(data8)){
 const err35 = {instancePath:instancePath+"/links/" + i0+"/url",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/httpsUrl/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?(?:/[^\\s\"'<>]*)?$"},message:"must match pattern \""+"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?(?:/[^\\s\"'<>]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -629,7 +629,7 @@ errors++;
 if(data.createdAt !== undefined){
 let data9 = data.createdAt;
 if(typeof data9 === "string"){
-if(!pattern24.test(data9)){
+if(!pattern26.test(data9)){
 const err39 = {instancePath:instancePath+"/createdAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err39];
@@ -654,7 +654,7 @@ errors++;
 if(data.updatedAt !== undefined){
 let data10 = data.updatedAt;
 if(typeof data10 === "string"){
-if(!pattern24.test(data10)){
+if(!pattern26.test(data10)){
 const err41 = {instancePath:instancePath+"/updatedAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err41];
@@ -699,7 +699,7 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(!pattern50.test(data11)){
+if(!pattern52.test(data11)){
 const err45 = {instancePath:instancePath+"/updatedBy",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err45];

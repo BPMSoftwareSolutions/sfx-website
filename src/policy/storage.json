@@ -8,6 +8,14 @@
     "retryStatuses": [408, 429, 500, 502, 503, 504],
     "maxPageSize": 1000
   },
+  "blob": {
+    "apiVersion": "2021-12-02",
+    "requestTimeoutSeconds": 15,
+    "retryDelaysMs": [200, 800],
+    "retryStatuses": [408, 429, 500, 502, 503, 504],
+    "listPageSize": 1000,
+    "readConcurrency": 8
+  },
   "managedIdentity": {
     "apiVersion": "2019-08-01",
     "resource": "https://storage.azure.com/",

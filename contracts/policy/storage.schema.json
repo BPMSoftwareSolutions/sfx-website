@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/storage/v1.json",
+  "$id": "https://www.sidefx.io/contracts/policy/storage/v2.json",
   "title": "Storage client policy",
-  "description": "src/policy/storage.json: how the lead stores talk to Azure (API versions, timeouts, retries, token refresh) and their listing defaults. External protocol limits are encoded as constraints here, so a value Azure would reject can't be configured.",
+  "description": "src/policy/storage.json: how the lead stores (Azure Table) and the content store (Azure Blob) talk to Azure (API versions, timeouts, retries, token refresh) and their listing defaults. External protocol limits are encoded as constraints here, so a value Azure would reject can't be configured.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "listing", "table", "managedIdentity", "azureCli", "tokens"],
+  "required": ["$schema", "listing", "table", "blob", "managedIdentity", "azureCli", "tokens"],
   "properties": {
     "$schema": { "const": "../../contracts/editor/policy/storage.schema.json" },
     "listing": {
@@ -36,6 +36,30 @@
           "$comment": "Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: retrying a client error such as 409 Conflict or 412 Precondition Failed could duplicate or clobber a lead, so the schema refuses them."
         },
         "maxPageSize": { "type": "integer", "minimum": 1, "maximum": 1000, "$comment": "$top per query page; Azure Table storage returns at most 1000 entities per page." }
+      }
+    },
+    "blob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiVersion", "requestTimeoutSeconds", "retryDelaysMs", "retryStatuses", "listPageSize", "readConcurrency"],
+      "$comment": "v2: the CMS content store (src/store/content/blob.js).",
+      "properties": {
+        "apiVersion": { "const": "2021-12-02", "$comment": "x-ms-version the Blob client and contracts/external/blob-list.schema.json are written against (bearer tokens need 2017-11-09 or later; Azurite accepts it). Changing it means re-validating that contract: a schema change." },
+        "requestTimeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "retryDelaysMs": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "type": "integer", "minimum": 50, "maximum": 10000 },
+          "$comment": "Delay before each retry of a network error or transient status; the array length is the retry count."
+        },
+        "retryStatuses": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "integer", "anyOf": [{ "enum": [408, 429] }, { "minimum": 500, "maximum": 599 }] },
+          "$comment": "Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: 409 and 412 are how a conditional write reports a lost race, and retrying them would overwrite another editor's change, so the schema refuses them."
+        },
+        "listPageSize": { "type": "integer", "minimum": 1, "maximum": 5000, "$comment": "maxresults per List Blobs page; the service returns at most 5000." },
+        "readConcurrency": { "type": "integer", "minimum": 1, "maximum": 32, "$comment": "Documents fetched in parallel when a listing reads a collection." }
       }
     },
     "managedIdentity": {

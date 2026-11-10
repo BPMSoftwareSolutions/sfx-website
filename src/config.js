@@ -30,7 +30,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf
  * @property {number} formMinSeconds
  * @property {number} rateLimitMax
  * @property {number} rateLimitWindowSeconds
- * @property {{tableEndpoint: string | null, connectionString: string | null, clientId: string | null, tableName: string, dataDir: string}} storage
+ * @property {{tableEndpoint: string | null, blobEndpoint: string | null, contentContainer: string, connectionString: string | null, clientId: string | null, tableName: string, dataDir: string}} storage
  * @property {{endpoint: string | null, header: string | null}} identity   App Service managed identity endpoint
  * @property {string} adminUser
  * @property {string | null} adminPassword     admin UI is disabled when null
@@ -53,7 +53,7 @@ export function loadConfig(env = process.env) {
   const providedSecret = str(env.FORM_SECRET);
   const tableName = str(env.LEADS_TABLE_NAME) ?? 'leads';
 
-  // The file store is a development fallback: production requires Azure Table storage (env contract).
+  // The file stores are a development fallback: production requires Azure Table and Blob storage (env contract).
   // Code-based App Service keeps /home across restarts; the container image sets DATA_DIR=/app/data.
   const defaultDataDir = onAppService ? '/home/data' : 'data';
 
@@ -71,6 +71,8 @@ export function loadConfig(env = process.env) {
     rateLimitWindowSeconds: int(env.RATE_LIMIT_WINDOW_SECONDS, 600),
     storage: {
       tableEndpoint: str(env.AZURE_STORAGE_TABLE_ENDPOINT)?.replace(/\/+$/, '') ?? null,
+      blobEndpoint: str(env.AZURE_STORAGE_BLOB_ENDPOINT)?.replace(/\/+$/, '') ?? null,
+      contentContainer: str(env.CONTENT_CONTAINER) ?? 'content',
       connectionString: str(env.AZURE_STORAGE_CONNECTION_STRING),
       clientId: str(env.AZURE_CLIENT_ID),
       tableName,

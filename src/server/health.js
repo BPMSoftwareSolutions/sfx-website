@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * /healthz (liveness: no dependencies) and /healthz/ready (storage reachable).
+ * /healthz (liveness: no dependencies) and /healthz/ready (lead storage and content storage reachable).
  * Payloads are contracts: contracts/health.schema.json and contracts/health-ready.schema.json.
  */
 import { errorFields } from '../lib/logger.js';
@@ -14,6 +14,7 @@ import { errorFields } from '../lib/logger.js';
  * @param {{
  *   config: {version: string, build: string},
  *   store: import('../store/keys.js').LeadStore,
+ *   content: import('../store/content/documents.js').ContentStore,
  *   logger: import('../lib/logger.js').Logger,
  *   http: import('../lib/http.js').Http,
  *   policy: {readinessTimeoutSeconds: number},
@@ -22,22 +23,35 @@ import { errorFields } from '../lib/logger.js';
  *   startedAt: number,
  * }} deps
  */
-export function createHealth({ config, store, logger, http, policy, endpoints, now, startedAt }) {
+export function createHealth({ config, store, content, logger, http, policy, endpoints, now, startedAt }) {
   const readyTimeoutMs = policy.readinessTimeoutSeconds * 1000;
+
+  /**
+   * One readiness check: 'ok', or 'error' with the details in the logs only.
+   * @param {'storage'|'content'} check @param {string} kind @param {() => Promise<void>} probe
+   * @returns {Promise<'ok'|'error'>}
+   */
+  async function run(check, kind, probe) {
+    try {
+      await withTimeout(probe(), readyTimeoutMs);
+      return 'ok';
+    } catch (err) {
+      logger.warn('readiness check failed', { check, store: kind, ...errorFields(err) });
+      return 'error';
+    }
+  }
+
   /** @param {Req} req @param {Res} res @param {string} pathname */
   return async function health(req, res, pathname) {
     if (pathname === endpoints.health) {
       // `build` lets deploys confirm the NEW container is serving, not the old one still draining.
       return http.sendJson(req, res, 200, { status: 'ok', version: config.version, build: config.build, uptimeSeconds: Math.round((now() - startedAt) / 1000) });
     }
-    // `store` lets a deploy refuse an instance that fell back to the local file store; error details stay in the logs.
-    try {
-      await withTimeout(store.check(), readyTimeoutMs);
-      http.sendJson(req, res, 200, { status: 'ok', store: store.kind, checks: { storage: 'ok' } });
-    } catch (err) {
-      logger.warn('readiness check failed', { store: store.kind, ...errorFields(err) });
-      http.sendJson(req, res, 503, { status: 'degraded', store: store.kind, checks: { storage: 'error' } });
-    }
+    // `store` and `content` let a deploy refuse an instance that fell back to a local file store; error
+    // details stay in the logs.
+    const [storage, contentCheck] = await Promise.all([run('storage', store.kind, () => store.check()), run('content', content.kind, () => content.check())]);
+    const ok = storage === 'ok' && contentCheck === 'ok';
+    http.sendJson(req, res, ok ? 200 : 503, { status: ok ? 'ok' : 'degraded', store: store.kind, content: content.kind, checks: { storage, content: contentCheck } });
   };
 }
 

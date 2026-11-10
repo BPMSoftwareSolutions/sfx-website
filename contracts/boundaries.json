@@ -122,7 +122,7 @@
       "id": "health-endpoints",
       "from": "server",
       "to": "deploy",
-      "carries": "/healthz liveness (with build identity) and /healthz/ready (store kind, storage check) read by the deploy script, CI and App Service",
+      "carries": "/healthz liveness (with build identity) and /healthz/ready (lead and content store kinds, storage checks) read by the deploy script, CI and App Service",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/health/v1.json",
@@ -132,7 +132,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/health-ready/v1.json",
+          "schema": "https://www.sidefx.io/contracts/health-ready/v2.json",
           "enforcedBy": [
             "observed",
             "manifest-source"
@@ -260,43 +260,50 @@
         {
           "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -310,43 +317,50 @@
         {
           "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -386,7 +400,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/storage/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/storage/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -408,7 +422,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/storage/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/storage/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -424,13 +438,13 @@
       "carries": "Process environment / App Service app settings, and every place that declares them (.env.example, Dockerfile, deploy script, Bicep)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/env/v1.json",
+          "schema": "https://www.sidefx.io/contracts/env/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+          "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
           "enforcedBy": [
             "manifest-source"
           ]
@@ -661,6 +675,29 @@
           "schema": "https://www.sidefx.io/contracts/method/observation-record/v1.json",
           "enforcedBy": [
             "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "azure-blob-responses",
+      "from": "storage",
+      "to": "server",
+      "carries": "Azure Blob Storage List Blobs pages (blob names, ETags, sizes and continuation) read by the content store",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/blob-list/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/storage/v2.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]

@@ -1,8 +1,10 @@
 // @ts-check
 /**
- * Authentication for Azure Table storage without the Azure SDK:
+ * Authentication for Azure Storage without the Azure SDK:
  *  - bearer tokens from the App Service managed identity endpoint, or from the Azure CLI locally
- *  - Shared Key Lite signing for connection strings (incl. the Azurite emulator)
+ *    (Table and Blob share them: same Entra ID resource)
+ *  - Shared Key Lite signing for Table connection strings (incl. the Azurite emulator); Blob signs its
+ *    own requests with full Shared Key (src/store/content/blob.js)
  */
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -155,9 +157,9 @@ export function sharedKeyAuth({ account, key }) {
 }
 
 /**
- * Parse an Azure Storage connection string into a Table endpoint + shared key.
+ * Parse an Azure Storage connection string into the Table and Blob endpoints + shared key.
  * @param {string} connectionString
- * @returns {{tableEndpoint: string, account: string, key: string}}
+ * @returns {{tableEndpoint: string, blobEndpoint: string, account: string, key: string}}
  */
 export function parseConnectionString(connectionString) {
   /** @type {Record<string, string>} */
@@ -167,7 +169,7 @@ export function parseConnectionString(connectionString) {
     if (i > 0) parts[segment.slice(0, i).trim()] = segment.slice(i + 1).trim();
   }
   if (/^true$/i.test(parts.UseDevelopmentStorage ?? '')) {
-    return { tableEndpoint: `http://127.0.0.1:10002/${DEV_ACCOUNT}`, account: DEV_ACCOUNT, key: DEV_KEY };
+    return { tableEndpoint: `http://127.0.0.1:10002/${DEV_ACCOUNT}`, blobEndpoint: `http://127.0.0.1:10000/${DEV_ACCOUNT}`, account: DEV_ACCOUNT, key: DEV_KEY };
   }
   const account = parts.AccountName;
   const key = parts.AccountKey;
@@ -177,5 +179,6 @@ export function parseConnectionString(connectionString) {
   const protocol = parts.DefaultEndpointsProtocol || 'https';
   const suffix = parts.EndpointSuffix || 'core.windows.net';
   const tableEndpoint = (parts.TableEndpoint || `${protocol}://${account}.table.${suffix}`).replace(/\/+$/, '');
-  return { tableEndpoint, account, key };
+  const blobEndpoint = (parts.BlobEndpoint || `${protocol}://${account}.blob.${suffix}`).replace(/\/+$/, '');
+  return { tableEndpoint, blobEndpoint, account, key };
 }

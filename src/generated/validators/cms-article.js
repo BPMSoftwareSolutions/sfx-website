@@ -15,16 +15,16 @@ const schema74 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const func52 = Object.prototype.hasOwnProperty;
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern33 = new RegExp("^[a-z0-9]{12,32}$", "u");
-const pattern18 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
-const pattern35 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
-const pattern37 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
-const pattern43 = new RegExp("^[A-Za-z0-9_-]{11}$", "u");
-const pattern24 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
-const pattern50 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
+const pattern35 = new RegExp("^[a-z0-9]{12,32}$", "u");
+const pattern20 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
+const pattern37 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
+const pattern39 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
+const pattern45 = new RegExp("^[A-Za-z0-9_-]{11}$", "u");
+const pattern26 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
+const pattern52 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 const schema64 = {"type":"object","additionalProperties":false,"required":["mediaId","alt"],"properties":{"mediaId":{"$ref":"#/$defs/mediaId"},"alt":{"type":"string","$ref":"#/$defs/line","maxLength":200,"$comment":"Every image placed in content carries its own alternative text."}}};
 const schema65 = {"type":"string","pattern":"^[a-f0-9]{24}$","$comment":"First 24 hex digits of the SHA-256 of the file's bytes: identical uploads share one id, and the URL of an id can be cached forever."};
-const pattern41 = new RegExp("^[a-f0-9]{24}$", "u");
+const pattern43 = new RegExp("^[a-f0-9]{24}$", "u");
 
 function validate35(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -72,7 +72,7 @@ errors++;
 if(data.mediaId !== undefined){
 let data0 = data.mediaId;
 if(typeof data0 === "string"){
-if(!pattern41.test(data0)){
+if(!pattern43.test(data0)){
 const err3 = {instancePath:instancePath+"/mediaId",schemaPath:"#/$defs/mediaId/pattern",keyword:"pattern",params:{pattern: "^[a-f0-9]{24}$"},message:"must match pattern \""+"^[a-f0-9]{24}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -107,7 +107,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern35.test(data1)){
+if(!pattern37.test(data1)){
 const err6 = {instancePath:instancePath+"/alt",schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -598,7 +598,7 @@ errors++;
 if(data.id !== undefined){
 let data5 = data.id;
 if(typeof data5 === "string"){
-if(!pattern33.test(data5)){
+if(!pattern35.test(data5)){
 const err31 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]{12,32}$"},message:"must match pattern \""+"^[a-z0-9]{12,32}$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -643,7 +643,7 @@ vErrors.push(err34);
 }
 errors++;
 }
-if(!pattern18.test(data6)){
+if(!pattern20.test(data6)){
 const err35 = {instancePath:instancePath+"/slug",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -704,7 +704,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern35.test(data9)){
+if(!pattern37.test(data9)){
 const err40 = {instancePath:instancePath+"/title",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -761,7 +761,7 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(!pattern35.test(data10)){
+if(!pattern37.test(data10)){
 const err45 = {instancePath:instancePath+"/summary",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -808,7 +808,7 @@ errors++;
 if(data.body !== undefined){
 let data11 = data.body;
 if(typeof data11 === "string"){
-if(!pattern37.test(data11)){
+if(!pattern39.test(data11)){
 const err49 = {instancePath:instancePath+"/body",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -875,7 +875,7 @@ vErrors.push(err54);
 }
 errors++;
 }
-if(!pattern18.test(data12)){
+if(!pattern20.test(data12)){
 const err55 = {instancePath:instancePath+"/category",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -956,7 +956,7 @@ vErrors.push(err61);
 }
 errors++;
 }
-if(!pattern18.test(data14)){
+if(!pattern20.test(data14)){
 const err62 = {instancePath:instancePath+"/tags/" + i0,schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err62];
@@ -1073,7 +1073,7 @@ vErrors.push(err70);
 }
 errors++;
 }
-if(!pattern18.test(data16)){
+if(!pattern20.test(data16)){
 const err71 = {instancePath:instancePath+"/authors/" + i2,schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err71];
@@ -1150,7 +1150,7 @@ const len2 = data18.length;
 for(let i4=0; i4<len2; i4++){
 let data19 = data18[i4];
 if(typeof data19 === "string"){
-if(!pattern43.test(data19)){
+if(!pattern45.test(data19)){
 const err76 = {instancePath:instancePath+"/videos/" + i4,schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/youtubeId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]{11}$"},message:"must match pattern \""+"^[A-Za-z0-9_-]{11}$"+"\""};
 if(vErrors === null){
 vErrors = [err76];
@@ -1232,7 +1232,7 @@ vErrors.push(err81);
 }
 errors++;
 }
-if(!pattern35.test(data21)){
+if(!pattern37.test(data21)){
 const err82 = {instancePath:instancePath+"/seo/title",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err82];
@@ -1289,7 +1289,7 @@ vErrors.push(err86);
 }
 errors++;
 }
-if(!pattern35.test(data22)){
+if(!pattern37.test(data22)){
 const err87 = {instancePath:instancePath+"/seo/description",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err87];
@@ -1366,7 +1366,7 @@ errors++;
 if(data.publishAt !== undefined){
 let data25 = data.publishAt;
 if(typeof data25 === "string"){
-if(!pattern24.test(data25)){
+if(!pattern26.test(data25)){
 const err93 = {instancePath:instancePath+"/publishAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err93];
@@ -1391,7 +1391,7 @@ errors++;
 if(data.publishedAt !== undefined){
 let data26 = data.publishedAt;
 if(typeof data26 === "string"){
-if(!pattern24.test(data26)){
+if(!pattern26.test(data26)){
 const err95 = {instancePath:instancePath+"/publishedAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err95];
@@ -1416,7 +1416,7 @@ errors++;
 if(data.createdAt !== undefined){
 let data27 = data.createdAt;
 if(typeof data27 === "string"){
-if(!pattern24.test(data27)){
+if(!pattern26.test(data27)){
 const err97 = {instancePath:instancePath+"/createdAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err97];
@@ -1441,7 +1441,7 @@ errors++;
 if(data.updatedAt !== undefined){
 let data28 = data.updatedAt;
 if(typeof data28 === "string"){
-if(!pattern24.test(data28)){
+if(!pattern26.test(data28)){
 const err99 = {instancePath:instancePath+"/updatedAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err99];
@@ -1486,7 +1486,7 @@ vErrors.push(err102);
 }
 errors++;
 }
-if(!pattern50.test(data29)){
+if(!pattern52.test(data29)){
 const err103 = {instancePath:instancePath+"/updatedBy",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err103];

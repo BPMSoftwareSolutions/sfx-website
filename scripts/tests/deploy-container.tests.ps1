@@ -29,7 +29,7 @@ function New-State {
   $roles = New-Object System.Collections.ArrayList
   $names = New-Object System.Collections.ArrayList
   if ($Deployed) {
-    [void]$roles.AddRange(@('Storage Table Data Contributor', 'AcrPull'))
+    [void]$roles.AddRange(@('Storage Table Data Contributor', 'Storage Blob Data Contributor', 'AcrPull'))
     [void]$names.AddRange(@('NODE_ENV', 'FORM_SECRET', 'SITE_URL', 'WEBSITES_PORT'))
   } else {
     [void]$names.AddRange(@('DOCKER_REGISTRY_SERVER_URL', 'DOCKER_REGISTRY_SERVER_USERNAME', 'DOCKER_REGISTRY_SERVER_PASSWORD', 'WEBSITES_ENABLE_APP_SERVICE_STORAGE'))
@@ -108,8 +108,8 @@ function global:az {
       if (-not (($a -join ' ') -match "BUILD_ID=$tag")) { throw "acr build did not pass --build-arg BUILD_ID=$tag" }
       return "Run ID: mock was successful"
     }
-    'storage account show*' { if ($S.storageExists) { return (@{ id = $STORAGE_ID; primaryEndpoints = @{ table = 'https://sfxweb878efc24.table.core.windows.net/' } } | ConvertTo-Json) } else { return (fail 'ResourceNotFound') } }
-    'storage account create*' { $S.storageExists = $true; return (@{ id = $STORAGE_ID; primaryEndpoints = @{ table = 'https://sfxweb878efc24.table.core.windows.net/' } } | ConvertTo-Json) }
+    'storage account show*' { if ($S.storageExists) { return (@{ id = $STORAGE_ID; primaryEndpoints = @{ table = 'https://sfxweb878efc24.table.core.windows.net/'; blob = 'https://sfxweb878efc24.blob.core.windows.net/' } } | ConvertTo-Json) } else { return (fail 'ResourceNotFound') } }
+    'storage account create*' { $S.storageExists = $true; return (@{ id = $STORAGE_ID; primaryEndpoints = @{ table = 'https://sfxweb878efc24.table.core.windows.net/'; blob = 'https://sfxweb878efc24.blob.core.windows.net/' } } | ConvertTo-Json) }
     'webapp identity assign*' { $S.principalId = 'pid-new'; return 'pid-new' }
     'role assignment list*' { if ($S.roles -contains (arg '--role')) { return '/roleAssignments/x' } else { return '' } }
     'role assignment create*' { [void]$S.roles.Add((arg '--role')); return '' }
@@ -190,7 +190,7 @@ Run 'first deploy: creates storage, identity, roles; generates FORM_SECRET; remo
   Check ($null -eq $err) "no error (got: $err) $(if ($err) { $err.ScriptStackTrace })"
   Check ((Calls 'storage account create*').Count -eq 1) 'storage created once'
   Check ((Calls 'webapp identity assign*').Count -eq 1) 'identity enabled'
-  Check ((Calls 'role assignment create*').Count -eq 2) 'two role assignments'
+  Check ((Calls 'role assignment create*').Count -eq 3) 'three role assignments (Table, Blob, AcrPull)'
   Check ((Calls 'acr build*').Count -eq 1) 'image built'
   Check (@($MockState.settingsWritten | Where-Object { $_ -and $_.name -eq 'FORM_SECRET' }).Count -eq 1) 'FORM_SECRET generated'
   Check ($MockState.settingNames -notcontains 'DOCKER_REGISTRY_SERVER_PASSWORD') 'registry password removed'

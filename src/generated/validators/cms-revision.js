@@ -8,10 +8,10 @@ const schema75 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id"
 const schema56 = {"type":"string","pattern":"^[a-z0-9]{12,32}$","$comment":"Generated document id (base36 time + random). Never derived from editable text, so renaming a title or slug never changes identity."};
 const schema70 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$","$comment":"UTC ISO 8601, the format Date.prototype.toISOString writes."};
 const schema74 = {"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The authenticated editor who made a change (the admin user name)."};
-const pattern51 = new RegExp("^[a-z0-9]{12,32}\\.[0-9]{6}$", "u");
-const pattern33 = new RegExp("^[a-z0-9]{12,32}$", "u");
-const pattern24 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
-const pattern50 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
+const pattern53 = new RegExp("^[a-z0-9]{12,32}\\.[0-9]{6}$", "u");
+const pattern35 = new RegExp("^[a-z0-9]{12,32}$", "u");
+const pattern26 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
+const pattern52 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const schema54 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/cms/article/v1.json","title":"Article","description":"A CMS article or blog post as stored (collection `articles`). The body is Markdown (the subset src/lib/markdown.js renders). Status drives visibility: draft is private; scheduled becomes public at publishAt; published is public and listed; archived stays reachable at its permanent URL but is not listed. Every write is validated against this contract before it is stored, and every read after.","type":"object","additionalProperties":false,"required":["id","slug","kind","status","title","summary","body","authors","tags","videos","seo","createdAt","updatedAt","updatedBy","revision"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/id"},"slug":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug","$comment":"The permanent URL is <articles route>/<slug>. Unique across articles, and frozen once the article has been published (publishedAt set): src/server/cms/service.js refuses the change, since this contract sees one version at a time."},"kind":{"enum":["article","post"],"$comment":"Long-form article or shorter blog post; both share the lifecycle and the URL space."},"status":{"enum":["draft","scheduled","published","archived"]},"title":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line","maxLength":140},"summary":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line","maxLength":300,"$comment":"Listing teaser, feed summary, and the meta description unless seo.description overrides it."},"body":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/text","maxLength":200000,"$comment":"Markdown source. Raw HTML is never rendered."},"category":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug","maxLength":40,"$comment":"A category id (collection `categories`); the service refuses an unknown one."},"tags":{"type":"array","maxItems":12,"uniqueItems":true,"items":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug","maxLength":40},"$comment":"Topics, as slugs: the topic navigation filters on them."},"authors":{"type":"array","maxItems":5,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug"},"$comment":"Author ids (collection `authors`), in byline order; the service refuses unknown ones."},"heroImage":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/imageRef"},"videos":{"type":"array","maxItems":10,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/youtubeId"},"$comment":"Associated YouTube videos (collection `videos`), embedded in the article and listed on the Videos page with a link back here. A `::video[id]` line in the body places one inline; the rest follow the body."},"seo":{"type":"object","additionalProperties":false,"properties":{"title":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line","maxLength":70,"$comment":"Search and social title when it should differ from the headline."},"description":{"type":"string","$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line","maxLength":160,"$comment":"Meta and social description; search engines truncate around 160 characters."},"image":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/imageRef","$comment":"Social preview image (og:image); defaults to the hero image, then the site image."},"noindex":{"type":"boolean"}}},"publishAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp","$comment":"When a scheduled article goes live. Visibility is computed on read, so no job has to run."},"publishedAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp","$comment":"First publication (the date readers see). Kept when the article is unpublished, so republishing keeps its date and its URL."},"createdAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"},"updatedAt":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"},"updatedBy":{"$ref":"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor"},"revision":{"type":"integer","minimum":1,"$comment":"Incremented on every write; each write also stores a snapshot (collection `revisions`). Editors post the revision they edited, and a stale one is refused instead of overwriting someone else's change."}},"allOf":[{"if":{"properties":{"status":{"const":"scheduled"}},"required":["status"]},"then":{"required":["publishAt"]},"$comment":"A scheduled article knows when it goes live."},{"if":{"properties":{"status":{"enum":["published","archived"]}},"required":["status"]},"then":{"required":["publishedAt"]},"$comment":"Anything that has been public has a publication date."},{"if":{"properties":{"status":{"enum":["scheduled","published","archived"]}},"required":["status"]},"then":{"properties":{"body":{"type":"string","minLength":1},"authors":{"type":"array","minItems":1}}},"$comment":"Only a draft may be empty or unattributed: a public article has a body and at least one author."}],"examples":[{"id":"lzq3k8w2a1b2c3d4","slug":"close-the-loop","kind":"article","status":"published","title":"Close the loop","summary":"Why every delivery decision should be observable from the outcome back to the intent.","body":"## The loop\n\nIntent, change, evidence, decision.\n\n```js\nconst loop = ['intent', 'change', 'evidence'];\n```\n\n::video[dQw4w9WgXcQ]\n","category":"method","tags":["observability","delivery"],"authors":["sidney-jones"],"heroImage":{"mediaId":"0123456789abcdef01234567","alt":"A loop diagram"},"videos":["dQw4w9WgXcQ"],"seo":{"description":"Why every delivery decision should be observable from the outcome back to the intent."},"publishedAt":"2026-11-01T15:00:00.000Z","createdAt":"2026-10-30T12:00:00.000Z","updatedAt":"2026-11-01T15:00:00.000Z","updatedBy":"admin","revision":3}]};
 const schema57 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","minLength":1,"maxLength":80,"$comment":"Lowercase words joined by single hyphens. Used in permanent public URLs, so it never carries characters that need escaping."};
@@ -20,13 +20,13 @@ const schema60 = {"type":"string","pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u
 const schema67 = {"type":"string","pattern":"^[A-Za-z0-9_-]{11}$","$comment":"A YouTube video id. Embeds and links are built from it and the YouTube origins in src/policy/cms.json; a full URL is never stored."};
 const func52 = Object.prototype.hasOwnProperty;
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern18 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
-const pattern35 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
-const pattern37 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
-const pattern43 = new RegExp("^[A-Za-z0-9_-]{11}$", "u");
+const pattern20 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
+const pattern37 = new RegExp("^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$", "u");
+const pattern39 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
+const pattern45 = new RegExp("^[A-Za-z0-9_-]{11}$", "u");
 const schema64 = {"type":"object","additionalProperties":false,"required":["mediaId","alt"],"properties":{"mediaId":{"$ref":"#/$defs/mediaId"},"alt":{"type":"string","$ref":"#/$defs/line","maxLength":200,"$comment":"Every image placed in content carries its own alternative text."}}};
 const schema65 = {"type":"string","pattern":"^[a-f0-9]{24}$","$comment":"First 24 hex digits of the SHA-256 of the file's bytes: identical uploads share one id, and the URL of an id can be cached forever."};
-const pattern41 = new RegExp("^[a-f0-9]{24}$", "u");
+const pattern43 = new RegExp("^[a-f0-9]{24}$", "u");
 
 function validate35(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -74,7 +74,7 @@ errors++;
 if(data.mediaId !== undefined){
 let data0 = data.mediaId;
 if(typeof data0 === "string"){
-if(!pattern41.test(data0)){
+if(!pattern43.test(data0)){
 const err3 = {instancePath:instancePath+"/mediaId",schemaPath:"#/$defs/mediaId/pattern",keyword:"pattern",params:{pattern: "^[a-f0-9]{24}$"},message:"must match pattern \""+"^[a-f0-9]{24}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -109,7 +109,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern35.test(data1)){
+if(!pattern37.test(data1)){
 const err6 = {instancePath:instancePath+"/alt",schemaPath:"#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -600,7 +600,7 @@ errors++;
 if(data.id !== undefined){
 let data5 = data.id;
 if(typeof data5 === "string"){
-if(!pattern33.test(data5)){
+if(!pattern35.test(data5)){
 const err31 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]{12,32}$"},message:"must match pattern \""+"^[a-z0-9]{12,32}$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -645,7 +645,7 @@ vErrors.push(err34);
 }
 errors++;
 }
-if(!pattern18.test(data6)){
+if(!pattern20.test(data6)){
 const err35 = {instancePath:instancePath+"/slug",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -706,7 +706,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern35.test(data9)){
+if(!pattern37.test(data9)){
 const err40 = {instancePath:instancePath+"/title",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -763,7 +763,7 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(!pattern35.test(data10)){
+if(!pattern37.test(data10)){
 const err45 = {instancePath:instancePath+"/summary",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -810,7 +810,7 @@ errors++;
 if(data.body !== undefined){
 let data11 = data.body;
 if(typeof data11 === "string"){
-if(!pattern37.test(data11)){
+if(!pattern39.test(data11)){
 const err49 = {instancePath:instancePath+"/body",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/text/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -877,7 +877,7 @@ vErrors.push(err54);
 }
 errors++;
 }
-if(!pattern18.test(data12)){
+if(!pattern20.test(data12)){
 const err55 = {instancePath:instancePath+"/category",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -958,7 +958,7 @@ vErrors.push(err61);
 }
 errors++;
 }
-if(!pattern18.test(data14)){
+if(!pattern20.test(data14)){
 const err62 = {instancePath:instancePath+"/tags/" + i0,schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err62];
@@ -1075,7 +1075,7 @@ vErrors.push(err70);
 }
 errors++;
 }
-if(!pattern18.test(data16)){
+if(!pattern20.test(data16)){
 const err71 = {instancePath:instancePath+"/authors/" + i2,schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/slug/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err71];
@@ -1152,7 +1152,7 @@ const len2 = data18.length;
 for(let i4=0; i4<len2; i4++){
 let data19 = data18[i4];
 if(typeof data19 === "string"){
-if(!pattern43.test(data19)){
+if(!pattern45.test(data19)){
 const err76 = {instancePath:instancePath+"/videos/" + i4,schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/youtubeId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]{11}$"},message:"must match pattern \""+"^[A-Za-z0-9_-]{11}$"+"\""};
 if(vErrors === null){
 vErrors = [err76];
@@ -1234,7 +1234,7 @@ vErrors.push(err81);
 }
 errors++;
 }
-if(!pattern35.test(data21)){
+if(!pattern37.test(data21)){
 const err82 = {instancePath:instancePath+"/seo/title",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err82];
@@ -1291,7 +1291,7 @@ vErrors.push(err86);
 }
 errors++;
 }
-if(!pattern35.test(data22)){
+if(!pattern37.test(data22)){
 const err87 = {instancePath:instancePath+"/seo/description",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/line/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err87];
@@ -1368,7 +1368,7 @@ errors++;
 if(data.publishAt !== undefined){
 let data25 = data.publishAt;
 if(typeof data25 === "string"){
-if(!pattern24.test(data25)){
+if(!pattern26.test(data25)){
 const err93 = {instancePath:instancePath+"/publishAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err93];
@@ -1393,7 +1393,7 @@ errors++;
 if(data.publishedAt !== undefined){
 let data26 = data.publishedAt;
 if(typeof data26 === "string"){
-if(!pattern24.test(data26)){
+if(!pattern26.test(data26)){
 const err95 = {instancePath:instancePath+"/publishedAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err95];
@@ -1418,7 +1418,7 @@ errors++;
 if(data.createdAt !== undefined){
 let data27 = data.createdAt;
 if(typeof data27 === "string"){
-if(!pattern24.test(data27)){
+if(!pattern26.test(data27)){
 const err97 = {instancePath:instancePath+"/createdAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err97];
@@ -1443,7 +1443,7 @@ errors++;
 if(data.updatedAt !== undefined){
 let data28 = data.updatedAt;
 if(typeof data28 === "string"){
-if(!pattern24.test(data28)){
+if(!pattern26.test(data28)){
 const err99 = {instancePath:instancePath+"/updatedAt",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err99];
@@ -1488,7 +1488,7 @@ vErrors.push(err102);
 }
 errors++;
 }
-if(!pattern50.test(data29)){
+if(!pattern52.test(data29)){
 const err103 = {instancePath:instancePath+"/updatedBy",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err103];
@@ -1649,7 +1649,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern51.test(data0)){
+if(!pattern53.test(data0)){
 const err8 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]{12,32}\\.[0-9]{6}$"},message:"must match pattern \""+"^[a-z0-9]{12,32}\\.[0-9]{6}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -1674,7 +1674,7 @@ errors++;
 if(data.articleId !== undefined){
 let data1 = data.articleId;
 if(typeof data1 === "string"){
-if(!pattern33.test(data1)){
+if(!pattern35.test(data1)){
 const err10 = {instancePath:instancePath+"/articleId",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]{12,32}$"},message:"must match pattern \""+"^[a-z0-9]{12,32}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -1737,7 +1737,7 @@ errors++;
 if(data.at !== undefined){
 let data4 = data.at;
 if(typeof data4 === "string"){
-if(!pattern24.test(data4)){
+if(!pattern26.test(data4)){
 const err15 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -1782,7 +1782,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(!pattern50.test(data5)){
+if(!pattern52.test(data5)){
 const err19 = {instancePath:instancePath+"/by",schemaPath:"https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err19];

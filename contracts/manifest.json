@@ -78,25 +78,25 @@
       "description": "Lead-form labels, controls, CSV columns, option labels, form names and validation messages"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+      "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
       "module": "scripts/contracts/sources/env.mjs",
       "export": "dotenvExample",
       "description": ".env.example documents every app variable with valid example values"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+      "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
       "module": "scripts/contracts/sources/env.mjs",
       "export": "dockerfileEnv",
       "description": "Dockerfile ENV names and values"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+      "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
       "module": "scripts/contracts/sources/env.mjs",
       "export": "deployScriptSettings",
       "description": "App settings written by scripts/deploy-container.ps1"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/env-settings/v1.json",
+      "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
       "module": "scripts/contracts/sources/env.mjs",
       "export": "bicepSettings",
       "description": "App settings provisioned by infra/resources.bicep"
@@ -113,7 +113,7 @@
       "description": "/healthz body used by the deploy-script tests"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/health-ready/v1.json",
+      "schema": "https://www.sidefx.io/contracts/health-ready/v2.json",
       "file": "test/fixtures/healthz-ready.json",
       "description": "/healthz/ready body used by the deploy-script tests"
     },
@@ -273,7 +273,7 @@
       "description": "robots.txt rules"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/storage/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/storage/v2.json",
       "file": "src/policy/storage.json",
       "description": "Storage client policy: Azure API versions, timeouts, retry delays and retryable statuses, page size, token refresh, listing defaults"
     },
@@ -428,7 +428,7 @@
   ],
   "validators": [
     {
-      "schema": "https://www.sidefx.io/contracts/env/v1.json",
+      "schema": "https://www.sidefx.io/contracts/env/v2.json",
       "out": "src/generated/validators/env.js",
       "description": "Startup validation of the process environment (src/config.js)"
     },
@@ -491,6 +491,11 @@
       "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
       "out": "src/generated/validators/cms-settings.js",
       "description": "The publishing settings document is validated before it is written and after it is read (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/blob-list/v1.json",
+      "out": "src/generated/validators/blob-list.js",
+      "description": "Every Azure Blob List Blobs page, parsed (src/store/content/blob.js)"
     }
   ],
   "observed": [
@@ -507,7 +512,7 @@
       "description": "GET /healthz responses (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/health-ready/v1.json",
+      "schema": "https://www.sidefx.io/contracts/health-ready/v2.json",
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
@@ -561,6 +566,38 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/rendered-classes/v1.json",
       "description": "The class names of every page the server renders, and the classes public/js/site.js adds at runtime (test/contracts/observed.test.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
+      "description": "Every article document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
+      "description": "Every revision document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
+      "description": "Every author document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
+      "description": "Every category document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
+      "description": "Every video document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
+      "description": "Every media document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
+      "description": "Every settings document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/blob-list/v1.json",
+      "description": "Every List Blobs page the fake Blob service serves the Blob store, parsed as the store parses it, including continuation pages (test/helpers/cms-storage.js)"
     }
   ],
   "dispatches": [
