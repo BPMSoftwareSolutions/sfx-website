@@ -1,0 +1,7 @@
+/* Admin sign-in page (src/views/pages/admin-sign-in.js). Fields, notices and buttons use the base styles. */
+.sign-in{max-width:480px}
+.sign-in-card{margin-top:32px;padding:28px;border:1px solid var(--line-2);border-radius:16px;background:var(--panel)}
+.sign-in-card h1{margin:0 0 6px}
+.sign-in-intro{margin:0 0 18px;color:var(--muted)}
+.sign-in-form{display:grid;gap:16px;margin-top:16px}
+.sign-in-alt{margin:20px 0 0;font-size:13.5px;color:var(--muted)}

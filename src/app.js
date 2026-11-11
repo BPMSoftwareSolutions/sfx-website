@@ -127,8 +127,11 @@ export const NOTICES = messages.notices;
  *   publicDir?: string,
  *   now?: () => number,
  *   sfxApiPolicy?: import('./policy/sfx-api.js').SfxApiPolicy,
+ *   accessPolicy?: import('./policy/access.js').AccessPolicy,
  * }} opts  sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
- *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it)
+ *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it).
+ *   accessPolicy: tests only, e.g. admitting the fake API's account; it must satisfy
+ *   contracts/policy/access.schema.json like the shipped file (test/helpers/identity.js checks it)
  */
 export function createApp(opts) {
   const { config, store, content, logger } = opts;
@@ -195,8 +198,8 @@ export function createApp(opts) {
   const sealer = config.sfxApi.sessionKey
     ? createSealer({ keys: [config.sfxApi.sessionKey, ...(config.sfxApi.previousSessionKey ? [config.sfxApi.previousSessionKey] : [])] })
     : null;
-  const sessions = createSessions({ policy: apiPolicy.session, sealer, identity, access: accessPolicy, config, logger, now });
-  const gate = createAdminGate({ config, logger, policy: httpPolicy, now, copy: messages.admin, respond, sessions });
+  const sessions = createSessions({ policy: apiPolicy.session, sealer, identity, access: opts.accessPolicy ?? accessPolicy, config, logger, now });
+  const gate = createAdminGate({ config, logger, policy: httpPolicy, now, copy: messages.admin, respond, http, sessions, endpoints, identityCopy });
   // Sign-out forms: issued on every admin and editor page, verified by the sign-out post (bound to the viewer).
   const signOutTokens = createFormTokens({
     secret: config.formSecret,
@@ -206,8 +209,22 @@ export function createApp(opts) {
     now,
   });
   const signOutForm = createSignOutForm({ tokens: signOutTokens, action: endpoints.adminSignOut });
-  const signIn = createSignIn({ sessions, renderer, signOutTokens });
-  void identityCopy;
+  const signIn = createSignIn({
+    sessions,
+    renderer,
+    signOutTokens,
+    identity,
+    gate,
+    config,
+    http,
+    respond,
+    logger,
+    endpoints,
+    copy: identityCopy,
+    protocol: copy,
+    policy: apiPolicy.signIn,
+    robots: httpPolicy.headers.privateRobots,
+  });
   const cmsAdmin = createCmsAdmin({
     config,
     gate,

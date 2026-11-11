@@ -1,0 +1,104 @@
+// @ts-check
+/**
+ * Ring 0 guards for admin identity (docs/testing.md G11–G13; docs/sfx-api-integration-plan.md H5–H7): behavior
+ * no schema can express, whose failure would be silent and severe. Generic: pages come from the registry,
+ * endpoints and bounds from policy, credentials from the fake API's account (contract examples).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import { pages } from '../../src/content/site.js';
+import { endpoints } from '../../src/policy/endpoints.js';
+import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
+import { bootReal } from '../helpers/real-app.js';
+import { startApp } from '../helpers/server-harness.js';
+import { EDITOR, testPolicy } from '../helpers/sfx-api.js';
+import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, setCookies, signIn, signOut } from '../helpers/identity.js';
+
+/** @typedef {{status: number, text: string, headers: import('node:http').IncomingHttpHeaders}} Response */
+
+test('G11: the password and the API bearer never appear in a response, a URL, a redirect or a log record, and the bearer reaches the API only in Authorization', async (t) => {
+  const clock = { t: Date.now() };
+  const { app, fake } = await bootIdentity(t, bootReal, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, now: () => clock.t, boot: { captureLogs: true } });
+  /** @type {{label: string, res: Response}[]} */
+  const responses = [];
+  /** @type {(label: string, req: import('../helpers/server-harness.js').RequestOptions) => Promise<Response>} */
+  const fetch = async (label, req) => {
+    const res = await app.request(req);
+    responses.push({ label, res });
+    return res;
+  };
+
+  // A rejected attempt, a sign-in, the admin surfaces, a recheck, signing in over the session, and signing out.
+  const wrong = `wrong-${crypto.randomUUID()}`;
+  await signIn(app, { fetch, label: 'rejected', password: wrong });
+  const first = /** @type {string} */ ((await signIn(app, { fetch, label: 'sign-in' })).cookie);
+  await fetch('editor', { path: endpoints.adminContent, headers: { Cookie: first } });
+  await fetch('leads', { path: endpoints.admin, headers: { Cookie: first } });
+  clock.t += (sfxApiPolicy.session.recheckSeconds + 1) * 1000;
+  const recheck = await fetch('editor after the recheck interval', { path: endpoints.adminContent, headers: { Cookie: first } });
+  const current = sessionCookie(recheck) ?? first;
+  const second = /** @type {string} */ ((await signIn(app, { fetch, label: 'sign-in over the session', cookie: current })).cookie);
+  await signOut(app, second, { fetch, now: () => clock.t });
+
+  const bearers = [...fake.sessions.keys()];
+  assert.ok(bearers.length >= 2, 'the crawl opened API sessions');
+  const secrets = [EDITOR.password, wrong, ...bearers];
+
+  for (const { label, res } of responses) {
+    const exposed = [res.text, ...Object.values(res.headers).flat().map(String)].join('\n');
+    for (const secret of secrets) assert.ok(!exposed.includes(secret), `${label}: a credential reached the response`);
+  }
+  const logs = JSON.stringify(app.logs());
+  assert.ok(logs.length > 2, 'the flows logged their outcomes');
+  for (const secret of secrets) assert.ok(!logs.includes(secret), 'a credential reached the logs');
+
+  // What reached the API: the bearer only in Authorization, the password only in a sign-in body.
+  for (const r of fake.requests) {
+    const body = JSON.stringify(r.body ?? '');
+    const headers = Object.entries(r.headers).filter(([name]) => name !== 'authorization').map(([, v]) => String(v)).join('\n');
+    for (const bearer of bearers) {
+      assert.ok(!r.path.includes(bearer) && !body.includes(bearer) && !headers.includes(bearer), `${r.method} ${r.path}: the bearer travelled outside Authorization`);
+    }
+    if (!(r.method === 'POST' && r.path.endsWith('/session'))) {
+      for (const password of [EDITOR.password, wrong]) assert.ok(!body.includes(password) && !headers.includes(password), `${r.method} ${r.path}: a password reached the API outside sign-in`);
+    }
+  }
+  assert.ok(fake.requests.some((r) => /^Bearer /.test(String(r.headers.authorization ?? ''))), 'the recheck and sign-out carried the bearer in Authorization');
+});
+
+test('G12: with the API down, slow, answering contract violations or a non-JSON 502, every page returns 200, readiness status is unchanged, and sign-in answers unavailable', async (t) => {
+  const timeoutMs = testPolicy().requestTimeoutSeconds * 1000;
+  const { app, fake } = await bootIdentity(t, startApp, { slowMs: timeoutMs + 500 });
+  const baseline = JSON.parse((await app.request({ path: endpoints.ready })).text).status;
+
+  for (const mode of /** @type {const} */ (['down', 'slow', 'garbage', 'html502'])) {
+    fake.setMode(mode);
+    for (const page of pages) assert.equal((await app.request({ path: page.path })).status, 200, `${page.path} while the API is ${mode}`);
+    const attempt = await signIn(app);
+    assert.equal(attempt.res.status, 503, `sign-in answers unavailable while the API is ${mode}`);
+    assert.equal(app.views.last().ctx.data?.notice, 'unavailable', `the sign-in page says sign-in is unavailable (${mode})`);
+    assert.equal(attempt.cookie, null, `no session while the API is ${mode}`);
+    const ready = JSON.parse((await app.request({ path: endpoints.ready })).text);
+    assert.equal(ready.status, baseline, `readiness status is unchanged while the API is ${mode}`);
+  }
+});
+
+test('G13: every registered page is byte-identical with and without a valid session cookie, and no public response sets a cookie', async (t) => {
+  const fixed = Date.now();
+  const { app } = await bootIdentity(t, bootReal, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, now: () => fixed });
+  const identity = (await signIn(app)).cookie;
+  const glass = sessionCookie(await app.request({ path: endpoints.adminBreakGlass, headers: breakGlassAuth(app) }));
+  assert.ok(identity && glass, 'both kinds of session were issued');
+
+  for (const page of pages) {
+    const plain = await app.request({ path: page.path });
+    assert.deepEqual(setCookies(plain), [], `${page.path} sets no cookie`);
+    for (const [kind, cookie] of [['identity', identity], ['break-glass', glass]]) {
+      const withSession = await app.request({ path: page.path, headers: { Cookie: /** @type {string} */ (cookie) } });
+      assert.equal(withSession.status, plain.status, `${page.path}: same status with a ${kind} session`);
+      assert.ok(withSession.body.equals(plain.body), `${page.path}: byte-identical with a ${kind} session`);
+      assert.deepEqual(setCookies(withSession), [], `${page.path} sets no cookie with a ${kind} session`);
+    }
+  }
+});

@@ -879,25 +879,29 @@
         {
           "schema": "https://www.sidefx.io/contracts/identity/input/signin/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/identity/input/signout/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/query/signin/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/identity/session/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]

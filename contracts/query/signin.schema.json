@@ -2,10 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/query/signin/v1.json",
   "title": "Query parameters of the sign-in and break-glass pages",
-  "description": "?return=<admin path> names where to go after signing in. Validated with the generated validator (src/generated/query.js); an invalid value is ignored, and the viewer lands on the admin page their roles allow.",
+  "description": "?return=<admin path> names where to go after signing in; ?notice=<disposition> says why the sign-in page is shown (the admin gate and the sign-out post redirect here with one). Validated with the generated validator (src/generated/query.js); an invalid value is ignored, and the viewer lands on the admin page their roles allow.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "return": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath" }
+    "return": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath" },
+    "notice": {
+      "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition",
+      "$comment": "Only a notice a redirect can carry is shown; a forged one shows that notice's copy and nothing else."
+    }
   }
 }

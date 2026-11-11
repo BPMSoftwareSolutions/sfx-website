@@ -12,6 +12,7 @@ import { httpPolicy } from '../../src/policy/http.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { bootReal, ADMIN_PASSWORD, formToken } from './real-app.js';
 import { formBody, FORM_HEADERS } from './server-harness.js';
+import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, signIn, signOut } from './identity.js';
 
 /** @typedef {'page'|'private'|'admin'|'versionedAsset'|'unversionedAsset'|'feed'|'redirect'} ResponseClass */
 /**
@@ -85,6 +86,28 @@ export async function crawlResponses(t) {
       await grab('413', 'private', { method: 'POST', path: formPage.path, headers: FORM_HEADERS, body: `x=${'y'.repeat(httpPolicy.limits.formBodyBytes + 1)}` });
       await grab('415', 'private', { method: 'POST', path: formPage.path, headers: { 'Content-Type': 'application/json' }, body: '{}' });
       await grab('403', 'private', { method: 'POST', path: formPage.path, headers: { ...FORM_HEADERS, Origin: 'https://evil.example' }, body: 'a=1' });
+    }
+
+    // Admin identity (docs/sfx-api-integration-plan.md): every response sign-in, sign-out, break-glass and the gate
+    // produce, including the session cookie they set or clear. Production refuses a loopback API origin, so there
+    // the API is unreachable: sign-in answers `unavailable`, and break-glass (no API involved) issues the session.
+    const { app: id } = await bootIdentity(t, bootReal, {
+      env: { ...mode.env, ADMIN_PASSWORD: BREAK_GLASS_PASSWORD },
+      ...(mode.production ? { origin: 'https://sfx-api.invalid' } : {}),
+    });
+    /** @param {string} label @param {import('./server-harness.js').RequestOptions} req */
+    const grabIdentity = async (label, req) => {
+      const res = await id.request({ ...req, headers: { ...mode.headers, ...req.headers } });
+      out.push({ label: `${mode.name} identity ${label} [${res.status}]`, class: 'admin', production: mode.production, https: mode.https, status: res.status, headers: flatten(res.headers) });
+      return res;
+    };
+    await signIn(id, { fetch: grabIdentity });
+    await grabIdentity('editor without a session', { path: endpoints.adminContent });
+    await grabIdentity('break-glass challenge', { path: endpoints.adminBreakGlass });
+    const glass = sessionCookie(await grabIdentity('break-glass', { path: endpoints.adminBreakGlass, headers: breakGlassAuth(id) }));
+    if (glass) {
+      await grabIdentity('editor with a break-glass session', { path: endpoints.adminContent, headers: { Cookie: glass } });
+      await signOut(id, glass, { fetch: grabIdentity });
     }
   }
 

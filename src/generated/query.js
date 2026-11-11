@@ -633,8 +633,9 @@ validate65.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_signin = validate66;
-const schema139 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/signin/v1.json","title":"Query parameters of the sign-in and break-glass pages","description":"?return=<admin path> names where to go after signing in. Validated with the generated validator (src/generated/query.js); an invalid value is ignored, and the viewer lands on the admin page their roles allow.","type":"object","additionalProperties":false,"properties":{"return":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath"}}};
+const schema139 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/signin/v1.json","title":"Query parameters of the sign-in and break-glass pages","description":"?return=<admin path> names where to go after signing in; ?notice=<disposition> says why the sign-in page is shown (the admin gate and the sign-out post redirect here with one). Validated with the generated validator (src/generated/query.js); an invalid value is ignored, and the viewer lands on the admin page their roles allow.","type":"object","additionalProperties":false,"properties":{"return":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath"},"notice":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition","$comment":"Only a notice a redirect can carry is shown; a forged one shows that notice's copy and nothing else."}}};
 const schema140 = {"type":"string","maxLength":512,"pattern":"^/admin(?:/[A-Za-z0-9._~-]+)*(?:\\?[A-Za-z0-9._~=&%+-]*)?$","$comment":"Where to go after signing in: a path in the admin URL space (policy/endpoints keeps admin const at /admin), never another origin, never // or a backslash (G6: no redirect leaves the site).","examples":["/admin/content"]};
+const schema141 = {"enum":["input-invalid","rejected","throttled","unavailable","not-admitted","ended","expired-form","signed-out","revocation-unconfirmed"],"$comment":"Every outcome the sign-in page can explain (plan section 4.5). The copy must cover each one (contracts/content/identity.schema.json)."};
 const pattern109 = new RegExp("^/admin(?:/[A-Za-z0-9._~-]+)*(?:\\?[A-Za-z0-9._~=&%+-]*)?$", "u");
 
 function validate66(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -650,7 +651,7 @@ evaluated0.items = undefined;
 }
 if(data && typeof data == "object" && !Array.isArray(data)){
 for(const key0 in data){
-if(!(key0 === "return")){
+if(!((key0 === "return") || (key0 === "notice"))){
 const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err0];
@@ -696,14 +697,27 @@ vErrors.push(err3);
 errors++;
 }
 }
-}
-else {
-const err4 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.notice !== undefined){
+let data1 = data.notice;
+if(!(((((((((data1 === "input-invalid") || (data1 === "rejected")) || (data1 === "throttled")) || (data1 === "unavailable")) || (data1 === "not-admitted")) || (data1 === "ended")) || (data1 === "expired-form")) || (data1 === "signed-out")) || (data1 === "revocation-unconfirmed"))){
+const err4 = {instancePath:instancePath+"/notice",schemaPath:"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition/enum",keyword:"enum",params:{allowedValues: schema141.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
 }
 else {
 vErrors.push(err4);
+}
+errors++;
+}
+}
+}
+else {
+const err5 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
 }
 errors++;
 }
@@ -843,12 +857,16 @@ export const schemas = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://www.sidefx.io/contracts/query/signin/v1.json",
     "title": "Query parameters of the sign-in and break-glass pages",
-    "description": "?return=<admin path> names where to go after signing in. Validated with the generated validator (src/generated/query.js); an invalid value is ignored, and the viewer lands on the admin page their roles allow.",
+    "description": "?return=<admin path> names where to go after signing in; ?notice=<disposition> says why the sign-in page is shown (the admin gate and the sign-out post redirect here with one). Validated with the generated validator (src/generated/query.js); an invalid value is ignored, and the viewer lands on the admin page their roles allow.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
       "return": {
         "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath"
+      },
+      "notice": {
+        "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition",
+        "$comment": "Only a notice a redirect can carry is shown; a forged one shows that notice's copy and nothing else."
       }
     }
   }

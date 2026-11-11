@@ -18,6 +18,10 @@ import { fieldNames, formIds, freeTextFields, submissionFor } from '../helpers/l
 import { FORM_HEADERS, formBody, startApp } from '../helpers/server-harness.js';
 import { contractId, exampleOf } from '../helpers/contracts.js';
 import { editorPaths } from '../../src/lib/editor-paths.js';
+import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
+import { createSealer } from '../../src/lib/seal.js';
+import { EDITOR } from '../helpers/sfx-api.js';
+import { BREAK_GLASS_PASSWORD, FOREIGN_KEY, bootIdentity, breakGlassAuth, sealedValue, sessionCookie, signIn, signOutToken, unsealCookie } from '../helpers/identity.js';
 
 const formPages = pages.filter((p) => p.form);
 const HOSTILE = '"><script>alert(1)</script>';
@@ -216,4 +220,79 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
   const text = JSON.stringify([...app.logs(), ...degraded.logs()]);
   assert.ok(text.length > 2, 'the pipeline logged its outcomes');
   for (const value of content) assert.ok(!text.includes(value), `lead content reached the logs: ${value}`);
+});
+
+test('G3 (identity sign-in): forged identity posts write no session, failures share the lockout, and an ended, tampered, foreign or role-less session opens nothing', async (t) => {
+  const cleared = `${sfxApiPolicy.session.cookie.name}=`;
+  const clock = { t: Date.now() };
+  const { app, fake } = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, now: () => clock.t });
+
+  // Sign-in writes no session from a cross-origin, cross-site, origin-less, tokenless or forged post.
+  await app.request({ path: endpoints.adminSignIn });
+  const token = app.views.last().ctx.data?.token;
+  assert.ok(token, `${endpoints.adminSignIn} renders a form token`);
+  const credentials = { identifier: EDITOR.identifier, password: EDITOR.password };
+  const forged = `${clock.t}.${'A'.repeat(43)}`;
+  const attempts = (/** @type {string} */ origin, /** @type {Record<string, string>} */ base, /** @type {string} */ good) => [
+    { label: 'cross-origin', headers: { Origin: FOREIGN }, body: { ...base, _token: good } },
+    { label: 'cross-site referer', headers: { Referer: `${FOREIGN}/page` }, body: { ...base, _token: good } },
+    { label: 'no origin or referer', headers: {}, body: { ...base, _token: good } },
+    { label: 'tokenless', headers: { Origin: origin }, body: base },
+    { label: 'forged token', headers: { Origin: origin }, body: { ...base, _token: forged } },
+  ];
+  for (const a of attempts(app.origin, credentials, token)) {
+    const res = await app.request({ method: 'POST', path: endpoints.adminSignIn, headers: { ...FORM_HEADERS, ...a.headers }, body: formBody(a.body) });
+    assert.equal(res.status, 403, `${endpoints.adminSignIn} refuses a ${a.label} post`);
+    assert.equal(sessionCookie(res), null, `a ${a.label} sign-in post sets no session`);
+  }
+  assert.equal(fake.requests.length, 0, 'no refused sign-in post reached the API');
+
+  // Sign-out refuses the same posts, writes nothing, and the session keeps working.
+  const { cookie } = await signIn(app);
+  assert.ok(cookie, 'the right credentials sign in');
+  const live = /** @type {string} */ (cookie);
+  const outToken = await signOutToken(app, live, () => clock.t);
+  for (const a of attempts(app.origin, {}, outToken)) {
+    const res = await app.request({ method: 'POST', path: endpoints.adminSignOut, headers: { ...FORM_HEADERS, Cookie: live, ...a.headers }, body: formBody(a.body) });
+    assert.equal(res.status, 403, `${endpoints.adminSignOut} refuses a ${a.label} post`);
+    assert.equal(sessionCookie(res), null, `a ${a.label} sign-out post writes no cookie`);
+  }
+  assert.equal((await app.request({ path: endpoints.adminContent, headers: { Cookie: live } })).status, 200, 'the session survived every refused sign-out');
+
+  // Rejected sign-ins count toward the one admin lockout: Basic and break-glass are locked out too.
+  const { max } = httpPolicy.admin.authFailures;
+  const locked = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD } });
+  for (let i = 0; i < max; i++) assert.equal((await signIn(locked.app, { password: `wrong-${i}` })).res.status, 401);
+  assert.equal((await signIn(locked.app)).res.status, 429, 'sign-in is locked out after the policy number of rejected sign-ins');
+  assert.equal((await locked.app.request({ path: endpoints.adminBreakGlass, headers: breakGlassAuth(locked.app) })).status, 429, 'break-glass shares the lockout');
+  assert.equal((await locked.app.request({ path: endpoints.admin, headers: basic(locked.app.config.adminUser, BREAK_GLASS_PASSWORD) })).status, 429, 'Basic shares the lockout');
+
+  // A session revoked at the API stops working once the recheck interval passes.
+  for (const bearer of fake.sessions.keys()) fake.revoke(bearer);
+  clock.t += (sfxApiPolicy.session.recheckSeconds + 1) * 1000;
+  const revoked = await app.request({ path: endpoints.adminContent, headers: { Cookie: live } });
+  assert.equal(revoked.status, 303, 'a revoked session is sent to sign in');
+  assert.equal(sessionCookie(revoked), cleared, 'and its cookie is cleared');
+
+  // Tampered, foreign-key and expired cookies are refused and cleared.
+  const fresh = /** @type {string} */ ((await signIn(app)).cookie);
+  const sealed = sealedValue(fresh);
+  const flipped = sealed.slice(0, -2) + (sealed.at(-2) === 'A' ? 'B' : 'A') + sealed.slice(-1);
+  const foreign = createSealer({ keys: [FOREIGN_KEY] }).seal(unsealCookie(fresh));
+  for (const [label, value] of [['tampered', flipped], ['foreign-key', foreign]]) {
+    const res = await app.request({ path: endpoints.adminContent, headers: { Cookie: `${cleared}${value}` } });
+    assert.equal(res.status, 303, `a ${label} cookie is sent to sign in`);
+    assert.equal(sessionCookie(res), cleared, `a ${label} cookie is cleared`);
+  }
+  clock.t += (sfxApiPolicy.session.maxAgeSeconds + 1) * 1000;
+  const expired = await app.request({ path: endpoints.adminContent, headers: { Cookie: fresh } });
+  assert.equal(expired.status, 303, 'an expired session is sent to sign in');
+  assert.equal(sessionCookie(expired), cleared, 'an expired cookie is cleared');
+
+  // An identity viewer is refused a surface their roles don't include.
+  for (const [roles, surface] of /** @type {const} */ ([[['content'], endpoints.admin], [['leads'], endpoints.adminContent]])) {
+    const narrow = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: [...roles] });
+    const own = /** @type {string} */ ((await signIn(narrow.app)).cookie);
+    assert.equal((await narrow.app.request({ path: surface, headers: { Cookie: own } })).status, 403, `${surface} refuses a viewer with roles ${roles.join(', ')}`);
+  }
 });
