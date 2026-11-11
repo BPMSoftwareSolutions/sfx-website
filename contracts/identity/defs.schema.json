@@ -13,7 +13,7 @@
     "formToken": {
       "type": "string",
       "maxLength": 200,
-      "$comment": "A signed form token (src/lib/form-token.js). Sign-in carries a time-trap token, as lead forms do, because nobody is signed in yet to bind it to; sign-out carries one bound to the signed-in viewer, as editor posts do."
+      "$comment": "A signed form token (src/lib/form-token.js). Sign-in carries one bound to the sign-in form, because nobody is signed in yet to bind it to, with no minimum fill time (a password manager submits within a second; the shared lockout damps guessing); sign-out carries one bound to the signed-in viewer, as editor posts do."
     },
     "returnPath": {
       "type": "string",

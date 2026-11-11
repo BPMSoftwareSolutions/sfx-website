@@ -706,6 +706,22 @@
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json",
       "description": "What the SideFX API client reads against the fake API (test/helpers/sfx-api.js): every answer of this shape, as the client received it"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/identity/input/signin/v1.json",
+      "description": "Every sign-in post the sign-in page's own rendered form makes during the identity crawl (test/helpers/identity.js): signed in, rejected, throttled, unavailable, not admitted, over a live session"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/identity/input/signout/v1.json",
+      "description": "Every sign-out post during the identity crawl (test/helpers/identity.js), for an identity session and a break-glass session"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/query/signin/v1.json",
+      "description": "What the sign-in and break-glass pages read from every redirect and link the server produces during the identity crawl, plus a hostile value (test/helpers/identity.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/identity/session/v1.json",
+      "description": "Every sealed session the server sets during the identity crawl (sign-in, recheck, break-glass), unsealed with the test key (test/helpers/identity.js)"
     }
   ],
   "dispatches": [
