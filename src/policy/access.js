@@ -7,7 +7,7 @@
 import { loadData } from '../lib/data.js';
 
 /**
- * @typedef {'content'|'leads'} Role
+ * @typedef {'content'|'leads'|'workbench'} Role
  * @typedef {{principalId: string, name: string, roles: Role[]}} AccessEntry
  * @typedef {{principals: AccessEntry[]}} AccessPolicy
  */

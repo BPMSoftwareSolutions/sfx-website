@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/move/v1.json",
+  "title": "Move post",
+  "description": "Moving a conversation into a project, or out of one (`none`). The menu, the header's menu, the answer's folder button and a drag onto a project in the sidebar all post this.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "project"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken" },
+    "intent": { "const": "move" },
+    "project": {
+      "anyOf": [{ "const": "none" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }],
+      "$comment": "A declared project's id, or none to take the conversation out of its project."
+    }
+  },
+  "examples": [{ "_token": "token", "intent": "move", "project": "ov3-foundry" }]
+}

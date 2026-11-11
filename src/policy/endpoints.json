@@ -8,6 +8,7 @@
   "admin": "/admin",
   "adminCsv": "/admin/leads.csv",
   "adminContent": "/admin/content",
+  "adminWorkbench": "/admin/workbench",
   "adminSignIn": "/admin/sign-in",
   "adminSignOut": "/admin/sign-out",
   "adminBreakGlass": "/admin/break-glass",

@@ -1,0 +1,7 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-front-door.schema.json",
+  "hero": {
+    "title": "What’s the objective?",
+    "sub": "Describe an outcome. The OV3 agentic network pursues it once you approve, and shows every turn and its outcome."
+  }
+}

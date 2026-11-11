@@ -22,7 +22,7 @@
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v1.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
       "file": "contracts/ui/hooks.json",
       "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
     },
@@ -263,7 +263,7 @@
       "description": "Home page copy (demo rows live in src/content/demo.json)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/endpoints/v3.json",
+      "schema": "https://www.sidefx.io/contracts/policy/endpoints/v4.json",
       "file": "src/policy/endpoints.json",
       "description": "System endpoint paths (health, readiness, robots, sitemap, feed, admin, CSV), the base stylesheet and alias redirects"
     },
@@ -314,12 +314,12 @@
       "description": "Content-management interface copy: page titles, labels, hints, actions, notices, and a message for every refusal rule and contract keyword"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v2.json",
+      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v3.json",
       "file": "src/policy/sfx-api.json",
       "description": "SideFX API client and session policy: the closed set of operations (the identity operations and the estate reads), timeouts, retries, response sizes, the sign-in body limit and the sealed session cookie with its recheck bounds; validated at load (src/policy/sfx-api.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/access/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/access/v2.json",
       "file": "src/policy/access.json",
       "description": "Admin access policy: which SideFX principals may use the content and lead surfaces; validated at load (src/policy/access.js). Empty admits nobody."
     },
@@ -347,6 +347,36 @@
       "schema": "https://www.sidefx.io/contracts/content/estate-readings/v1.json",
       "file": "src/content/estate-readings.json",
       "description": "How a public page states an estate reading's provenance beside the number it backs (src/views/features/home.js stats): one line for every reading of every kind."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/workbench/v1.json",
+      "file": "src/policy/workbench.json",
+      "description": "Workbench policy: the objective entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7); validated at load (src/policy/workbench.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench/v1.json",
+      "file": "src/content/workbench.json",
+      "description": "Workbench copy: page titles, one message per notice code, and every string of the signed-in workbench's views (src/content/workbench.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-front-door/v1.json",
+      "file": "src/content/workbench-front-door.json",
+      "description": "The public workbench page's copy (src/content/workbench.js); the same for every visitor."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-projects/v1.json",
+      "file": "src/content/workbench-projects.json",
+      "description": "The projects a workbench conversation can be moved into; source of the generated enum workbench-project-ids."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
+      "file": "contracts/ui/workbench-hooks.json",
+      "description": "What public/js/workbench.js relies on in the workbench's markup and styles."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
+      "file": "contracts/ui/workbench-door-hooks.json",
+      "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     }
   ],
   "enums": [
@@ -484,6 +514,15 @@
       },
       "pick": "self",
       "description": "Estate reading kinds declared in src/policy/estate-readings.json; the capture post and page content that cites a reading may only name one of these"
+    },
+    {
+      "name": "workbench-project-ids",
+      "from": {
+        "module": "src/content/workbench.js",
+        "export": "projectIds"
+      },
+      "pick": "self",
+      "description": "Workbench project ids declared in src/content/workbench-projects.json; the move post, the workbench query and stored conversations may only name these"
     }
   ],
   "validators": [
@@ -566,6 +605,16 @@
       "schema": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json",
       "out": "src/generated/validators/cms-estate-reading.js",
       "description": "Every estate reading is validated before the readings service writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
+      "out": "src/generated/validators/workbench-conversation.js",
+      "description": "Every workbench conversation is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/state/v1.json",
+      "out": "src/generated/validators/workbench-state.js",
+      "description": "Every run-state answer is validated before the workbench sends it (src/server/workbench/admin.js)"
     }
   ],
   "observed": [
@@ -586,7 +635,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v7.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v8.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -610,7 +659,7 @@
       "description": "Every entity the Table store writes (captured by a fake Table service) (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/log-record/v2.json",
+      "schema": "https://www.sidefx.io/contracts/observed/log-record/v3.json",
       "description": "Every log line the server writes while the site is crawled, forms are submitted and admin is used (test/contracts/observed.test.js)"
     },
     {
@@ -859,6 +908,14 @@
       },
       "out": "src/generated/identity-input.js",
       "description": "Admin sign-in and sign-out post contracts with compiled validators (src/server/sign-in.js)"
+    },
+    {
+      "from": {
+        "dir": "contracts/workbench/input",
+        "suffix": ".schema.json"
+      },
+      "out": "src/generated/workbench-input.js",
+      "description": "Workbench form-post contracts with compiled validators; src/server/workbench/admin.js validates every post against its intent's contract before acting on it"
     }
   ],
   "tokens": [

@@ -3,15 +3,406 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_circuits = validate85;
-const schema172 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json","title":"SideFX API circuit catalog","description":"What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). An editor captures readings from it (src/policy/estate-readings.json); the website reads it only then, with the editor's own bearer, never while a page renders (docs/sfx-api-integration-plan.md, H6).","$comment":"Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). Other members (definitionDigest, name, mode, declaredRootCount, declaredRootScenarioId, scenarioCount, userStory as a string holding JSON, promise, circuitAvailable) are tolerated, typed or absent, since no reading uses them; a member whose value is null is left out, never sent as null. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB. Not yet observed with a real account (plan I0.1). An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero.","type":"array","maxItems":100000,"items":{"type":"object","required":["capabilityId","namespaceId"],"properties":{"capabilityId":{"type":"string","minLength":1,"maxLength":200},"namespaceId":{"type":"string","minLength":1,"maxLength":200}}},"examples":[[{"capabilityId":"admit-canonical-circuit-blueprint","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:eac40d649a770f104853afb899453b377a09a13f1cf3f051e4461b9afb621781","name":"admit-canonical-circuit-blueprint","mode":"capability","declaredRootCount":1,"declaredRootScenarioId":"admit-canonical-circuit-blueprint","scenarioCount":5,"userStory":"{\"actor\":\"role\",\"intent\":\"admit one canonical circuit blueprint\",\"outcome\":\"immutable blueprint authority with a stable digest is emitted\"}","promise":"immutable blueprint authority is emitted only when every obligation closes","circuitAvailable":false},{"capabilityId":"list-capabilities","namespaceId":"sidefx:platform-capabilities","declaredRootCount":0,"scenarioCount":0,"circuitAvailable":true}]]};
+export const validate_admission = validate96;
+const schema213 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json","title":"Objective admission request","description":"The body the website sends to POST /sfx/v1/runs (operation admitRun) to admit a person's approved objective to OV3, the estate's objective entry (docs/workbench-plan.md section 2). Everything but the objective is fixed: the same admission sfx-platform's browser client sends (live-circuit/circuit/objective-run.js). The client validates it before anything is sent (plan H3, H4).","type":"object","additionalProperties":false,"required":["object","operation","subject","namespace","input"],"properties":{"object":{"const":"capability"},"operation":{"const":"observe"},"subject":{"const":"request-capability-from-objective-v3"},"namespace":{"const":"sidefx:capabilities"},"input":{"type":"object","additionalProperties":false,"required":["contractId","payload"],"properties":{"contractId":{"const":"agent-objective-request.v1"},"payload":{"type":"object","additionalProperties":false,"required":["objective"],"properties":{"objective":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective","$comment":"Verbatim, as the person approved it (OI-02)."}}}}}},"examples":[{"object":"capability","operation":"observe","subject":"request-capability-from-objective-v3","namespace":"sidefx:capabilities","input":{"contractId":"agent-objective-request.v1","payload":{"objective":"Map the declared capabilities by namespace and flag any without an owner."}}}]};
+const schema155 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"What the person asked, verbatim: tabs and line breaks allowed, other control characters not, never blank. Two linear patterns rather than one with a required non-space, so a long blank post can't backtrack. The policy's objectiveMaxChars bounds it further."};
+const pattern123 = new RegExp("^\\s*$", "u");
+const pattern44 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
-function validate85(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate96(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate96.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.object === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "object"},message:"must have required property '"+"object"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.operation === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "operation"},message:"must have required property '"+"operation"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.subject === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "subject"},message:"must have required property '"+"subject"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.namespace === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "namespace"},message:"must have required property '"+"namespace"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.input === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "input"},message:"must have required property '"+"input"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(((((key0 === "object") || (key0 === "operation")) || (key0 === "subject")) || (key0 === "namespace")) || (key0 === "input"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.object !== undefined){
+if("capability" !== data.object){
+const err6 = {instancePath:instancePath+"/object",schemaPath:"#/properties/object/const",keyword:"const",params:{allowedValue: "capability"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+if(data.operation !== undefined){
+if("observe" !== data.operation){
+const err7 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/const",keyword:"const",params:{allowedValue: "observe"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+if(data.subject !== undefined){
+if("request-capability-from-objective-v3" !== data.subject){
+const err8 = {instancePath:instancePath+"/subject",schemaPath:"#/properties/subject/const",keyword:"const",params:{allowedValue: "request-capability-from-objective-v3"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+if(data.namespace !== undefined){
+if("sidefx:capabilities" !== data.namespace){
+const err9 = {instancePath:instancePath+"/namespace",schemaPath:"#/properties/namespace/const",keyword:"const",params:{allowedValue: "sidefx:capabilities"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+}
+if(data.input !== undefined){
+let data4 = data.input;
+if(data4 && typeof data4 == "object" && !Array.isArray(data4)){
+if(data4.contractId === undefined){
+const err10 = {instancePath:instancePath+"/input",schemaPath:"#/properties/input/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+if(data4.payload === undefined){
+const err11 = {instancePath:instancePath+"/input",schemaPath:"#/properties/input/required",keyword:"required",params:{missingProperty: "payload"},message:"must have required property '"+"payload"+"'"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+for(const key1 in data4){
+if(!((key1 === "contractId") || (key1 === "payload"))){
+const err12 = {instancePath:instancePath+"/input",schemaPath:"#/properties/input/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+if(data4.contractId !== undefined){
+if("agent-objective-request.v1" !== data4.contractId){
+const err13 = {instancePath:instancePath+"/input/contractId",schemaPath:"#/properties/input/properties/contractId/const",keyword:"const",params:{allowedValue: "agent-objective-request.v1"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+if(data4.payload !== undefined){
+let data6 = data4.payload;
+if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
+if(data6.objective === undefined){
+const err14 = {instancePath:instancePath+"/input/payload",schemaPath:"#/properties/input/properties/payload/required",keyword:"required",params:{missingProperty: "objective"},message:"must have required property '"+"objective"+"'"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+for(const key2 in data6){
+if(!(key2 === "objective")){
+const err15 = {instancePath:instancePath+"/input/payload",schemaPath:"#/properties/input/properties/payload/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+if(data6.objective !== undefined){
+let data7 = data6.objective;
+const _errs18 = errors;
+const _errs19 = errors;
+if(typeof data7 === "string"){
+if(!pattern123.test(data7)){
+const err16 = {};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+}
+var valid4 = _errs19 === errors;
+if(valid4){
+const err17 = {instancePath:instancePath+"/input/payload/objective",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective/not",keyword:"not",params:{},message:"must NOT be valid"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+else {
+errors = _errs18;
+if(vErrors !== null){
+if(_errs18){
+vErrors.length = _errs18;
+}
+else {
+vErrors = null;
+}
+}
+}
+if(typeof data7 === "string"){
+if(func1(data7) > 8000){
+const err18 = {instancePath:instancePath+"/input/payload/objective",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective/maxLength",keyword:"maxLength",params:{limit: 8000},message:"must NOT have more than 8000 characters"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+if(func1(data7) < 1){
+const err19 = {instancePath:instancePath+"/input/payload/objective",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+if(!pattern44.test(data7)){
+const err20 = {instancePath:instancePath+"/input/payload/objective",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"},message:"must match pattern \""+"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"+"\""};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+else {
+const err21 = {instancePath:instancePath+"/input/payload/objective",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+}
+else {
+const err22 = {instancePath:instancePath+"/input/payload",schemaPath:"#/properties/input/properties/payload/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+}
+else {
+const err23 = {instancePath:instancePath+"/input",schemaPath:"#/properties/input/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+}
+else {
+const err24 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+validate96.errors = vErrors;
+return errors === 0;
+}
+validate96.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_admitted = validate97;
+const schema215 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json","title":"Run admitted","description":"The answer to POST /sfx/v1/runs (operation admitRun): 202 (or 200) with the id the run store minted under the caller's session (sfx-platform clients/api/sfx-api.mjs reads exactly runId; its gateway test answers 202 {runId}). Strict on the run id the workbench keeps; tolerant of anything else the API adds (state, admission time).","type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"}},"examples":[{"runId":"6f891600-ebec-8848-b8b9-22a780323cce"}]};
+const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
+const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+
+function validate97(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate97.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.runId === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "runId"},message:"must have required property '"+"runId"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.runId !== undefined){
+let data0 = data.runId;
+if(typeof data0 === "string"){
+if(!pattern121.test(data0)){
+const err1 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+else {
+const err2 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+}
+else {
+const err3 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+validate97.errors = vErrors;
+return errors === 0;
+}
+validate97.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_circuits = validate98;
+const schema217 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json","title":"SideFX API circuit catalog","description":"What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). An editor captures readings from it (src/policy/estate-readings.json); the website reads it only then, with the editor's own bearer, never while a page renders (docs/sfx-api-integration-plan.md, H6).","$comment":"Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). Other members (definitionDigest, name, mode, declaredRootCount, declaredRootScenarioId, scenarioCount, userStory as a string holding JSON, promise, circuitAvailable) are tolerated, typed or absent, since no reading uses them; a member whose value is null is left out, never sent as null. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB. Not yet observed with a real account (plan I0.1). An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero.","type":"array","maxItems":100000,"items":{"type":"object","required":["capabilityId","namespaceId"],"properties":{"capabilityId":{"type":"string","minLength":1,"maxLength":200},"namespaceId":{"type":"string","minLength":1,"maxLength":200}}},"examples":[[{"capabilityId":"admit-canonical-circuit-blueprint","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:eac40d649a770f104853afb899453b377a09a13f1cf3f051e4461b9afb621781","name":"admit-canonical-circuit-blueprint","mode":"capability","declaredRootCount":1,"declaredRootScenarioId":"admit-canonical-circuit-blueprint","scenarioCount":5,"userStory":"{\"actor\":\"role\",\"intent\":\"admit one canonical circuit blueprint\",\"outcome\":\"immutable blueprint authority with a stable digest is emitted\"}","promise":"immutable blueprint authority is emitted only when every obligation closes","circuitAvailable":false},{"capabilityId":"list-capabilities","namespaceId":"sidefx:platform-capabilities","declaredRootCount":0,"scenarioCount":0,"circuitAvailable":true}]]};
+
+function validate98(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate85.evaluated;
+const evaluated0 = validate98.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -146,22 +537,215 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate85.errors = vErrors;
+validate98.errors = vErrors;
 return errors === 0;
 }
-validate85.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate98.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_refusal = validate86;
-const schema173 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json","title":"SideFX API refusal","description":"A refusal the API answers with a 4xx or 5xx status and a JSON body. Two shapes exist: the sign-in answers {status: CODE} (LOGIN_INPUT_INVALID, AUTHENTICATION_REJECTED, THROTTLED, IDENTITY_UNAVAILABLE), and the declared frontdoor answers {error: {code, message?}} (CALLER_REQUIRED, OPERATION_NOT_DECLARED, ...). The client maps the HTTP status and code to a typed outcome; a refusal body that matches neither shape counts as the API being unavailable.","$comment":"Observed on sfx-api-test on 2026-11-11 (plan I0.1): the frontdoor's refusals carry no message, so message is optional. A 502 from App Service's front end, when a kernel fails, has a body that is not JSON; the client never validates it here.","type":"object","oneOf":[{"type":"object","required":["status"],"not":{"required":["error"]},"properties":{"status":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code"}}},{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["code"],"properties":{"code":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code"},"message":{"type":"string","maxLength":2000}}}}}],"examples":[{"status":"LOGIN_INPUT_INVALID"},{"status":"AUTHENTICATION_REJECTED"},{"error":{"code":"CALLER_REQUIRED"}},{"error":{"code":"OPERATION_NOT_DECLARED"}}]};
-const schema174 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"A refusal or disposition code, e.g. CALLER_REQUIRED, AUTHENTICATION_REJECTED.","examples":["CALLER_REQUIRED"]};
-const pattern142 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+export const validate_output = validate99;
+const schema218 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/output/v1.json","title":"Run output","description":"The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).","type":"object","additionalProperties":true,"required":["status","runId","output"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"output":{"type":"object","additionalProperties":true,"properties":{"contractId":{"type":"string","maxLength":100},"turnCount":{"type":"integer","minimum":0},"turns":{"type":"array","items":{"type":"object"}}}}},"examples":[{"status":"READ","runId":"6f891600-ebec-8848-b8b9-22a780323cce","output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.","callsFailed":0,"callsDeviated":0,"turnCount":2,"turns":[{"turn":1,"action":"CALL","capability":"list-capabilities","input":{},"disposition":"RETURNED","status":"SUCCEEDED","reason":"The catalog answers every declared capability."},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}]}}]};
 
-function validate86(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate99(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/output/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate99.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.status === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "status"},message:"must have required property '"+"status"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.runId === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "runId"},message:"must have required property '"+"runId"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.output === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "output"},message:"must have required property '"+"output"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.status !== undefined){
+if("READ" !== data.status){
+const err3 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/const",keyword:"const",params:{allowedValue: "READ"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.runId !== undefined){
+let data1 = data.runId;
+if(typeof data1 === "string"){
+if(!pattern121.test(data1)){
+const err4 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+else {
+const err5 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.output !== undefined){
+let data2 = data.output;
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+if(data2.contractId !== undefined){
+let data3 = data2.contractId;
+if(typeof data3 === "string"){
+if(func1(data3) > 100){
+const err6 = {instancePath:instancePath+"/output/contractId",schemaPath:"#/properties/output/properties/contractId/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+else {
+const err7 = {instancePath:instancePath+"/output/contractId",schemaPath:"#/properties/output/properties/contractId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+if(data2.turnCount !== undefined){
+let data4 = data2.turnCount;
+if(!(((typeof data4 == "number") && (!(data4 % 1) && !isNaN(data4))) && (isFinite(data4)))){
+const err8 = {instancePath:instancePath+"/output/turnCount",schemaPath:"#/properties/output/properties/turnCount/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if((typeof data4 == "number") && (isFinite(data4))){
+if(data4 < 0 || isNaN(data4)){
+const err9 = {instancePath:instancePath+"/output/turnCount",schemaPath:"#/properties/output/properties/turnCount/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+}
+}
+if(data2.turns !== undefined){
+let data5 = data2.turns;
+if(Array.isArray(data5)){
+const len0 = data5.length;
+for(let i0=0; i0<len0; i0++){
+let data6 = data5[i0];
+if(!(data6 && typeof data6 == "object" && !Array.isArray(data6))){
+const err10 = {instancePath:instancePath+"/output/turns/" + i0,schemaPath:"#/properties/output/properties/turns/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+}
+else {
+const err11 = {instancePath:instancePath+"/output/turns",schemaPath:"#/properties/output/properties/turns/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+}
+else {
+const err12 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+}
+else {
+const err13 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+validate99.errors = vErrors;
+return errors === 0;
+}
+validate99.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_refusal = validate100;
+const schema220 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json","title":"SideFX API refusal","description":"A refusal the API answers with a 4xx or 5xx status and a JSON body. Two shapes exist: the sign-in answers {status: CODE} (LOGIN_INPUT_INVALID, AUTHENTICATION_REJECTED, THROTTLED, IDENTITY_UNAVAILABLE), and the declared frontdoor answers {error: {code, message?}} (CALLER_REQUIRED, OPERATION_NOT_DECLARED, ...). The client maps the HTTP status and code to a typed outcome; a refusal body that matches neither shape counts as the API being unavailable.","$comment":"Observed on sfx-api-test on 2026-11-11 (plan I0.1): the frontdoor's refusals carry no message, so message is optional. A 502 from App Service's front end, when a kernel fails, has a body that is not JSON; the client never validates it here.","type":"object","oneOf":[{"type":"object","required":["status"],"not":{"required":["error"]},"properties":{"status":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code"}}},{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["code"],"properties":{"code":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code"},"message":{"type":"string","maxLength":2000}}}}}],"examples":[{"status":"LOGIN_INPUT_INVALID"},{"status":"AUTHENTICATION_REJECTED"},{"error":{"code":"CALLER_REQUIRED"}},{"error":{"code":"OPERATION_NOT_DECLARED"}}]};
+const schema221 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"A refusal or disposition code, e.g. CALLER_REQUIRED, AUTHENTICATION_REJECTED.","examples":["CALLER_REQUIRED"]};
+const pattern179 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+
+function validate100(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate86.evaluated;
+const evaluated0 = validate100.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -233,7 +817,7 @@ errors++;
 if(data.status !== undefined){
 let data0 = data.status;
 if(typeof data0 === "string"){
-if(!pattern142.test(data0)){
+if(!pattern179.test(data0)){
 const err4 = {instancePath:instancePath+"/status",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -301,7 +885,7 @@ errors++;
 if(data1.code !== undefined){
 let data2 = data1.code;
 if(typeof data2 === "string"){
-if(!pattern142.test(data2)){
+if(!pattern179.test(data2)){
 const err9 = {instancePath:instancePath+"/error/code",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -407,27 +991,568 @@ vErrors = null;
 }
 }
 }
-validate86.errors = vErrors;
+validate100.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate86.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate100.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_session = validate87;
-const schema176 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/session/v1.json","title":"SideFX API sign-in answer","description":"What POST /sfx/v1/session answers with status 200: an authenticated session and its bearer. Any other 200 body is a contract violation, and the client treats it as the API being unavailable (plan H4).","$comment":"Members the website uses are required and typed; other members are tolerated, because the API changes by estate declaration with no release the website can see. The client copies only the members named here. Shape from sfx-api features/open-api-session.feature and sfx-platform gateway.mjs; not yet observed with a real account (plan I0.1).","type":"object","required":["status","tokenType","token","sessionId","principalId","expiresAt"],"properties":{"status":{"const":"AUTHENTICATED"},"tokenType":{"const":"Bearer"},"token":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"expiresAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant"}},"examples":[{"status":"AUTHENTICATED","tokenType":"Bearer","token":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","expiresAt":"2026-11-12T06:00:00.1234567Z"}]};
+export const validate_run = validate101;
+const schema223 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/run/v1.json","title":"Run read","description":"The answer to GET /sfx/v1/runs/{runId} (operation readRun): the run store's view of one run (sfx-platform clients/api/run-response.mjs). `run` is null while the run is registered but its document isn't written yet. The service checks that both run ids are the one it asked for. Strict on what the workbench shows (state, times, exit code, whether output is available, the failure); tolerant of the rest.","type":"object","additionalProperties":true,"required":["status","runId","run"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"run":{"anyOf":[{"type":"null"},{"$ref":"#/$defs/run"}]}},"$defs":{"instant":{"anyOf":[{"type":"null"},{"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"}],"$comment":"UTC with up to nine fractional digits (the API writes three or seven); normalized before it is stored."},"run":{"type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"completed and failed end a run; any other state is still running."},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"startedAt":{"$ref":"#/$defs/instant"},"endedAt":{"$ref":"#/$defs/instant"},"partial":{"type":"boolean"},"output":{"type":"object","additionalProperties":true,"properties":{"available":{"type":"boolean"}}},"failure":{"type":"object","additionalProperties":true,"properties":{"code":{"type":"string","maxLength":100},"message":{"type":"string","maxLength":4000}}}}}},"examples":[{"status":"READ","runId":"6f891600-ebec-8848-b8b9-22a780323cce","run":{"runId":"6f891600-ebec-8848-b8b9-22a780323cce","state":"completed","capability":{"object":"capability","operation":"observe","subject":"request-capability-from-objective-v3","namespace":"sidefx:capabilities","probeInput":null},"exitCode":0,"startedAt":"2026-11-08T18:08:47.848Z","endedAt":"2026-11-08T18:10:23.965Z","partial":false,"output":{"available":true}}}]};
+const schema225 = {"type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"completed and failed end a run; any other state is still running."},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"startedAt":{"$ref":"#/$defs/instant"},"endedAt":{"$ref":"#/$defs/instant"},"partial":{"type":"boolean"},"output":{"type":"object","additionalProperties":true,"properties":{"available":{"type":"boolean"}}},"failure":{"type":"object","additionalProperties":true,"properties":{"code":{"type":"string","maxLength":100},"message":{"type":"string","maxLength":4000}}}}};
+const schema227 = {"anyOf":[{"type":"null"},{"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"}],"$comment":"UTC with up to nine fractional digits (the API writes three or seven); normalized before it is stored."};
+const pattern152 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
+const pattern184 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
+
+function validate102(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate102.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.runId === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "runId"},message:"must have required property '"+"runId"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.runId !== undefined){
+let data0 = data.runId;
+if(typeof data0 === "string"){
+if(!pattern121.test(data0)){
+const err1 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+else {
+const err2 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+if(data.state !== undefined){
+let data1 = data.state;
+if(typeof data1 === "string"){
+if(!pattern152.test(data1)){
+const err3 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z_-]{0,30}$"},message:"must match pattern \""+"^[a-z][a-z_-]{0,30}$"+"\""};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+else {
+const err4 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+if(data.exitCode !== undefined){
+let data2 = data.exitCode;
+const _errs10 = errors;
+let valid2 = false;
+const _errs11 = errors;
+if(data2 !== null){
+const err5 = {instancePath:instancePath+"/exitCode",schemaPath:"#/properties/exitCode/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+var _valid0 = _errs11 === errors;
+valid2 = valid2 || _valid0;
+const _errs13 = errors;
+if(!(((typeof data2 == "number") && (!(data2 % 1) && !isNaN(data2))) && (isFinite(data2)))){
+const err6 = {instancePath:instancePath+"/exitCode",schemaPath:"#/properties/exitCode/anyOf/1/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+var _valid0 = _errs13 === errors;
+valid2 = valid2 || _valid0;
+if(!valid2){
+const err7 = {instancePath:instancePath+"/exitCode",schemaPath:"#/properties/exitCode/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+else {
+errors = _errs10;
+if(vErrors !== null){
+if(_errs10){
+vErrors.length = _errs10;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.startedAt !== undefined){
+let data3 = data.startedAt;
+const _errs18 = errors;
+let valid4 = false;
+const _errs19 = errors;
+if(data3 !== null){
+const err8 = {instancePath:instancePath+"/startedAt",schemaPath:"#/$defs/instant/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+var _valid1 = _errs19 === errors;
+valid4 = valid4 || _valid1;
+const _errs21 = errors;
+if(typeof data3 === "string"){
+if(func1(data3) > 40){
+const err9 = {instancePath:instancePath+"/startedAt",schemaPath:"#/$defs/instant/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 40},message:"must NOT have more than 40 characters"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+if(!pattern184.test(data3)){
+const err10 = {instancePath:instancePath+"/startedAt",schemaPath:"#/$defs/instant/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+else {
+const err11 = {instancePath:instancePath+"/startedAt",schemaPath:"#/$defs/instant/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+var _valid1 = _errs21 === errors;
+valid4 = valid4 || _valid1;
+if(!valid4){
+const err12 = {instancePath:instancePath+"/startedAt",schemaPath:"#/$defs/instant/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+else {
+errors = _errs18;
+if(vErrors !== null){
+if(_errs18){
+vErrors.length = _errs18;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.endedAt !== undefined){
+let data4 = data.endedAt;
+const _errs26 = errors;
+let valid6 = false;
+const _errs27 = errors;
+if(data4 !== null){
+const err13 = {instancePath:instancePath+"/endedAt",schemaPath:"#/$defs/instant/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+var _valid2 = _errs27 === errors;
+valid6 = valid6 || _valid2;
+const _errs29 = errors;
+if(typeof data4 === "string"){
+if(func1(data4) > 40){
+const err14 = {instancePath:instancePath+"/endedAt",schemaPath:"#/$defs/instant/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 40},message:"must NOT have more than 40 characters"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if(!pattern184.test(data4)){
+const err15 = {instancePath:instancePath+"/endedAt",schemaPath:"#/$defs/instant/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+else {
+const err16 = {instancePath:instancePath+"/endedAt",schemaPath:"#/$defs/instant/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+var _valid2 = _errs29 === errors;
+valid6 = valid6 || _valid2;
+if(!valid6){
+const err17 = {instancePath:instancePath+"/endedAt",schemaPath:"#/$defs/instant/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+else {
+errors = _errs26;
+if(vErrors !== null){
+if(_errs26){
+vErrors.length = _errs26;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.partial !== undefined){
+if(typeof data.partial !== "boolean"){
+const err18 = {instancePath:instancePath+"/partial",schemaPath:"#/properties/partial/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+if(data.output !== undefined){
+let data6 = data.output;
+if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
+if(data6.available !== undefined){
+if(typeof data6.available !== "boolean"){
+const err19 = {instancePath:instancePath+"/output/available",schemaPath:"#/properties/output/properties/available/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/output",schemaPath:"#/properties/output/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data.failure !== undefined){
+let data8 = data.failure;
+if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
+if(data8.code !== undefined){
+let data9 = data8.code;
+if(typeof data9 === "string"){
+if(func1(data9) > 100){
+const err21 = {instancePath:instancePath+"/failure/code",schemaPath:"#/properties/failure/properties/code/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+else {
+const err22 = {instancePath:instancePath+"/failure/code",schemaPath:"#/properties/failure/properties/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+if(data8.message !== undefined){
+let data10 = data8.message;
+if(typeof data10 === "string"){
+if(func1(data10) > 4000){
+const err23 = {instancePath:instancePath+"/failure/message",schemaPath:"#/properties/failure/properties/message/maxLength",keyword:"maxLength",params:{limit: 4000},message:"must NOT have more than 4000 characters"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+else {
+const err24 = {instancePath:instancePath+"/failure/message",schemaPath:"#/properties/failure/properties/message/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/failure",schemaPath:"#/properties/failure/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+}
+else {
+const err26 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+validate102.errors = vErrors;
+return errors === 0;
+}
+validate102.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+
+function validate101(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/run/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate101.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.status === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "status"},message:"must have required property '"+"status"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.runId === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "runId"},message:"must have required property '"+"runId"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.run === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "run"},message:"must have required property '"+"run"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.status !== undefined){
+if("READ" !== data.status){
+const err3 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/const",keyword:"const",params:{allowedValue: "READ"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.runId !== undefined){
+let data1 = data.runId;
+if(typeof data1 === "string"){
+if(!pattern121.test(data1)){
+const err4 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+else {
+const err5 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.run !== undefined){
+let data2 = data.run;
+const _errs8 = errors;
+let valid2 = false;
+const _errs9 = errors;
+if(data2 !== null){
+const err6 = {instancePath:instancePath+"/run",schemaPath:"#/properties/run/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+var _valid0 = _errs9 === errors;
+valid2 = valid2 || _valid0;
+const _errs11 = errors;
+if(!(validate102(data2, {instancePath:instancePath+"/run",parentData:data,parentDataProperty:"run",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate102.errors : vErrors.concat(validate102.errors);
+errors = vErrors.length;
+}
+var _valid0 = _errs11 === errors;
+valid2 = valid2 || _valid0;
+if(!valid2){
+const err7 = {instancePath:instancePath+"/run",schemaPath:"#/properties/run/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+else {
+errors = _errs8;
+if(vErrors !== null){
+if(_errs8){
+vErrors.length = _errs8;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+}
+else {
+const err8 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+validate101.errors = vErrors;
+return errors === 0;
+}
+validate101.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_session = validate104;
+const schema229 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/session/v1.json","title":"SideFX API sign-in answer","description":"What POST /sfx/v1/session answers with status 200: an authenticated session and its bearer. Any other 200 body is a contract violation, and the client treats it as the API being unavailable (plan H4).","$comment":"Members the website uses are required and typed; other members are tolerated, because the API changes by estate declaration with no release the website can see. The client copies only the members named here. Shape from sfx-api features/open-api-session.feature and sfx-platform gateway.mjs; not yet observed with a real account (plan I0.1).","type":"object","required":["status","tokenType","token","sessionId","principalId","expiresAt"],"properties":{"status":{"const":"AUTHENTICATED"},"tokenType":{"const":"Bearer"},"token":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"expiresAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant"}},"examples":[{"status":"AUTHENTICATED","tokenType":"Bearer","token":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","expiresAt":"2026-11-12T06:00:00.1234567Z"}]};
 const schema120 = {"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$","$comment":"The session bearer: base64 of 32 random bytes. It is a credential: never logged, rendered or returned to a browser in the clear (plan H5).","examples":["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="]};
 const schema77 = {"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$","$comment":"Principal and session ids are UUIDs (sfx-identity).","examples":["565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31"]};
-const schema180 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$","$comment":"An ISO 8601 date-time with an explicit zone. Tolerant of fractional-second precision because the identity database writes more digits than JavaScript does.","examples":["2026-11-12T06:00:00.1234567Z"]};
+const schema233 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$","$comment":"An ISO 8601 date-time with an explicit zone. Tolerant of fractional-second precision because the identity database writes more digits than JavaScript does.","examples":["2026-11-12T06:00:00.1234567Z"]};
 const pattern17 = new RegExp("^[A-Za-z0-9+/]{43}=$", "u");
 const pattern13 = new RegExp("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", "u");
-const pattern147 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$", "u");
+const pattern189 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$", "u");
 
-function validate87(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate104(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/session/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate87.evaluated;
+const evaluated0 = validate104.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -597,7 +1722,7 @@ errors++;
 if(data.expiresAt !== undefined){
 let data5 = data.expiresAt;
 if(typeof data5 === "string"){
-if(!pattern147.test(data5)){
+if(!pattern189.test(data5)){
 const err14 = {instancePath:instancePath+"/expiresAt",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -630,24 +1755,24 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate87.errors = vErrors;
+validate104.errors = vErrors;
 return errors === 0;
 }
-validate87.evaluated = {"props":{"status":true,"tokenType":true,"token":true,"sessionId":true,"principalId":true,"expiresAt":true},"dynamicProps":false,"dynamicItems":false};
+validate104.evaluated = {"props":{"status":true,"tokenType":true,"token":true,"sessionId":true,"principalId":true,"expiresAt":true},"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_signin = validate88;
-const schema181 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json","title":"SideFX API sign-in request","description":"The JSON body the website sends to POST /sfx/v1/session (operation openSession in src/policy/sfx-api.json). The client validates it before sending, so the website never sends what the API's edge refuses.","$comment":"The HTTP edge's shape, not the internal capability input: sfx-api maps {identifier, password} to {login: {realm, identifier, sourceKey}, password} itself.","type":"object","additionalProperties":false,"required":["identifier","password"],"properties":{"identifier":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier"},"password":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password"}},"examples":[{"identifier":"editor@example.com","password":"correct horse battery staple"}]};
-const schema182 = {"type":"string","pattern":"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$","$comment":"The sign-in identifier, exactly as sfx-api's edge accepts it: 1-254 characters, no control characters, not blank.","examples":["editor@example.com"]};
-const schema183 = {"type":"string","pattern":"^[^\\x00]{1,1024}$","$comment":"The password, exactly as sfx-api's edge accepts it: 1-1024 characters, no NUL. Sent once to the API and never stored, logged or rendered again (plan H5).","examples":["correct horse battery staple"]};
-const pattern148 = new RegExp("^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$", "u");
-const pattern149 = new RegExp("^[^\\x00]{1,1024}$", "u");
+export const validate_signin = validate105;
+const schema234 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json","title":"SideFX API sign-in request","description":"The JSON body the website sends to POST /sfx/v1/session (operation openSession in src/policy/sfx-api.json). The client validates it before sending, so the website never sends what the API's edge refuses.","$comment":"The HTTP edge's shape, not the internal capability input: sfx-api maps {identifier, password} to {login: {realm, identifier, sourceKey}, password} itself.","type":"object","additionalProperties":false,"required":["identifier","password"],"properties":{"identifier":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier"},"password":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password"}},"examples":[{"identifier":"editor@example.com","password":"correct horse battery staple"}]};
+const schema235 = {"type":"string","pattern":"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$","$comment":"The sign-in identifier, exactly as sfx-api's edge accepts it: 1-254 characters, no control characters, not blank.","examples":["editor@example.com"]};
+const schema236 = {"type":"string","pattern":"^[^\\x00]{1,1024}$","$comment":"The password, exactly as sfx-api's edge accepts it: 1-1024 characters, no NUL. Sent once to the API and never stored, logged or rendered again (plan H5).","examples":["correct horse battery staple"]};
+const pattern190 = new RegExp("^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$", "u");
+const pattern191 = new RegExp("^[^\\x00]{1,1024}$", "u");
 
-function validate88(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate105(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate88.evaluated;
+const evaluated0 = validate105.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -690,7 +1815,7 @@ errors++;
 if(data.identifier !== undefined){
 let data0 = data.identifier;
 if(typeof data0 === "string"){
-if(!pattern148.test(data0)){
+if(!pattern190.test(data0)){
 const err3 = {instancePath:instancePath+"/identifier",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$"},message:"must match pattern \""+"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -715,7 +1840,7 @@ errors++;
 if(data.password !== undefined){
 let data1 = data.password;
 if(typeof data1 === "string"){
-if(!pattern149.test(data1)){
+if(!pattern191.test(data1)){
 const err5 = {instancePath:instancePath+"/password",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password/pattern",keyword:"pattern",params:{pattern: "^[^\\x00]{1,1024}$"},message:"must match pattern \""+"^[^\\x00]{1,1024}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -748,20 +1873,20 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate88.errors = vErrors;
+validate105.errors = vErrors;
 return errors === 0;
 }
-validate88.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate105.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_signout = validate89;
-const schema184 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json","title":"SideFX API sign-out answer","description":"What POST /sfx/v1/session/logout answers with status 200 when it revoked the session. Anything else means the revocation is unconfirmed, and the website says so (plan H10).","$comment":"revoke-api-session answers what sfx-identity answered; sfx-platform's gateway accepts REVOKED under either `status` or `disposition`, so this contract does too. Not yet observed with a real account (plan I0.1).","type":"object","anyOf":[{"type":"object","required":["status"],"properties":{"status":{"const":"REVOKED"}}},{"type":"object","required":["disposition"],"properties":{"disposition":{"const":"REVOKED"}}}],"examples":[{"status":"REVOKED"}]};
+export const validate_signout = validate106;
+const schema237 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json","title":"SideFX API sign-out answer","description":"What POST /sfx/v1/session/logout answers with status 200 when it revoked the session. Anything else means the revocation is unconfirmed, and the website says so (plan H10).","$comment":"revoke-api-session answers what sfx-identity answered; sfx-platform's gateway accepts REVOKED under either `status` or `disposition`, so this contract does too. Not yet observed with a real account (plan I0.1).","type":"object","anyOf":[{"type":"object","required":["status"],"properties":{"status":{"const":"REVOKED"}}},{"type":"object","required":["disposition"],"properties":{"disposition":{"const":"REVOKED"}}}],"examples":[{"status":"REVOKED"}]};
 
-function validate89(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate106(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate89.evaluated;
+const evaluated0 = validate106.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -885,21 +2010,21 @@ vErrors = null;
 }
 }
 }
-validate89.errors = vErrors;
+validate106.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate89.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate106.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_whoami = validate90;
-const schema185 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json","title":"SideFX API session read","description":"What GET /sfx/v1/session answers with status 200 for the bearer it was given: the live session of a user. The website rechecks a signed-in editor's session with it (plan H9) and compares sessionId and principalId with the sealed session.","$comment":"kind is const user: a machine caller is never an editor. Other members are tolerated. Shape from sfx-api sej/read-api-session.sej.json; not yet observed with a real account (plan I0.1).","type":"object","required":["status","kind","principalId","sessionId","sessionExpiresAt"],"properties":{"status":{"const":"READ"},"kind":{"const":"user"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"sessionExpiresAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant"}},"examples":[{"status":"READ","kind":"user","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","sessionExpiresAt":"2026-11-12T06:00:00.1234567Z"}]};
+export const validate_whoami = validate107;
+const schema238 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json","title":"SideFX API session read","description":"What GET /sfx/v1/session answers with status 200 for the bearer it was given: the live session of a user. The website rechecks a signed-in editor's session with it (plan H9) and compares sessionId and principalId with the sealed session.","$comment":"kind is const user: a machine caller is never an editor. Other members are tolerated. Shape from sfx-api sej/read-api-session.sej.json; not yet observed with a real account (plan I0.1).","type":"object","required":["status","kind","principalId","sessionId","sessionExpiresAt"],"properties":{"status":{"const":"READ"},"kind":{"const":"user"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"sessionExpiresAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant"}},"examples":[{"status":"READ","kind":"user","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","sessionExpiresAt":"2026-11-12T06:00:00.1234567Z"}]};
 
-function validate90(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate107(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate90.evaluated;
+const evaluated0 = validate107.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1034,7 +2159,7 @@ errors++;
 if(data.sessionExpiresAt !== undefined){
 let data4 = data.sessionExpiresAt;
 if(typeof data4 === "string"){
-if(!pattern147.test(data4)){
+if(!pattern189.test(data4)){
 const err11 = {instancePath:instancePath+"/sessionExpiresAt",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1067,13 +2192,103 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate90.errors = vErrors;
+validate107.errors = vErrors;
 return errors === 0;
 }
-validate90.evaluated = {"props":{"status":true,"kind":true,"principalId":true,"sessionId":true,"sessionExpiresAt":true},"dynamicProps":false,"dynamicItems":false};
+validate107.evaluated = {"props":{"status":true,"kind":true,"principalId":true,"sessionId":true,"sessionExpiresAt":true},"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/external/sfx-api). */
 export const schemas = {
+  "admission": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json",
+    "title": "Objective admission request",
+    "description": "The body the website sends to POST /sfx/v1/runs (operation admitRun) to admit a person's approved objective to OV3, the estate's objective entry (docs/workbench-plan.md section 2). Everything but the objective is fixed: the same admission sfx-platform's browser client sends (live-circuit/circuit/objective-run.js). The client validates it before anything is sent (plan H3, H4).",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "object",
+      "operation",
+      "subject",
+      "namespace",
+      "input"
+    ],
+    "properties": {
+      "object": {
+        "const": "capability"
+      },
+      "operation": {
+        "const": "observe"
+      },
+      "subject": {
+        "const": "request-capability-from-objective-v3"
+      },
+      "namespace": {
+        "const": "sidefx:capabilities"
+      },
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractId",
+          "payload"
+        ],
+        "properties": {
+          "contractId": {
+            "const": "agent-objective-request.v1"
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "objective"
+            ],
+            "properties": {
+              "objective": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective",
+                "$comment": "Verbatim, as the person approved it (OI-02)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "object": "capability",
+        "operation": "observe",
+        "subject": "request-capability-from-objective-v3",
+        "namespace": "sidefx:capabilities",
+        "input": {
+          "contractId": "agent-objective-request.v1",
+          "payload": {
+            "objective": "Map the declared capabilities by namespace and flag any without an owner."
+          }
+        }
+      }
+    ]
+  },
+  "admitted": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json",
+    "title": "Run admitted",
+    "description": "The answer to POST /sfx/v1/runs (operation admitRun): 202 (or 200) with the id the run store minted under the caller's session (sfx-platform clients/api/sfx-api.mjs reads exactly runId; its gateway test answers 202 {runId}). Strict on the run id the workbench keeps; tolerant of anything else the API adds (state, admission time).",
+    "type": "object",
+    "additionalProperties": true,
+    "required": [
+      "runId"
+    ],
+    "properties": {
+      "runId": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+      }
+    },
+    "examples": [
+      {
+        "runId": "6f891600-ebec-8848-b8b9-22a780323cce"
+      }
+    ]
+  },
   "circuits": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
@@ -1124,6 +2339,80 @@ export const schemas = {
           "circuitAvailable": true
         }
       ]
+    ]
+  },
+  "output": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
+    "title": "Run output",
+    "description": "The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).",
+    "type": "object",
+    "additionalProperties": true,
+    "required": [
+      "status",
+      "runId",
+      "output"
+    ],
+    "properties": {
+      "status": {
+        "const": "READ"
+      },
+      "runId": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "contractId": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "turnCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "turns": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "status": "READ",
+        "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+        "output": {
+          "contractId": "objective-pursuit.v1",
+          "conversationId": "capabilities-by-namespace-20261111",
+          "disposition": "RETURNED",
+          "pursuitDisposition": "ANSWERED",
+          "objectiveFulfillment": "FULFILLED",
+          "reply": "The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.",
+          "callsFailed": 0,
+          "callsDeviated": 0,
+          "turnCount": 2,
+          "turns": [
+            {
+              "turn": 1,
+              "action": "CALL",
+              "capability": "list-capabilities",
+              "input": {},
+              "disposition": "RETURNED",
+              "status": "SUCCEEDED",
+              "reason": "The catalog answers every declared capability."
+            },
+            {
+              "turn": 2,
+              "action": "ANSWER",
+              "disposition": "RETURNED"
+            }
+          ]
+        }
+      }
     ]
   },
   "refusal": {
@@ -1189,6 +2478,135 @@ export const schemas = {
       {
         "error": {
           "code": "OPERATION_NOT_DECLARED"
+        }
+      }
+    ]
+  },
+  "run": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/external/sfx-api/run/v1.json",
+    "title": "Run read",
+    "description": "The answer to GET /sfx/v1/runs/{runId} (operation readRun): the run store's view of one run (sfx-platform clients/api/run-response.mjs). `run` is null while the run is registered but its document isn't written yet. The service checks that both run ids are the one it asked for. Strict on what the workbench shows (state, times, exit code, whether output is available, the failure); tolerant of the rest.",
+    "type": "object",
+    "additionalProperties": true,
+    "required": [
+      "status",
+      "runId",
+      "run"
+    ],
+    "properties": {
+      "status": {
+        "const": "READ"
+      },
+      "runId": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+      },
+      "run": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "$ref": "#/$defs/run"
+          }
+        ]
+      }
+    },
+    "$defs": {
+      "instant": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"
+          }
+        ],
+        "$comment": "UTC with up to nine fractional digits (the API writes three or seven); normalized before it is stored."
+      },
+      "run": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "runId"
+        ],
+        "properties": {
+          "runId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_-]{0,30}$",
+            "$comment": "completed and failed end a run; any other state is still running."
+          },
+          "exitCode": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "startedAt": {
+            "$ref": "#/$defs/instant"
+          },
+          "endedAt": {
+            "$ref": "#/$defs/instant"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "output": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "available": {
+                "type": "boolean"
+              }
+            }
+          },
+          "failure": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "code": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            }
+          }
+        }
+      }
+    },
+    "examples": [
+      {
+        "status": "READ",
+        "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+        "run": {
+          "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+          "state": "completed",
+          "capability": {
+            "object": "capability",
+            "operation": "observe",
+            "subject": "request-capability-from-objective-v3",
+            "namespace": "sidefx:capabilities",
+            "probeInput": null
+          },
+          "exitCode": 0,
+          "startedAt": "2026-11-08T18:08:47.848Z",
+          "endedAt": "2026-11-08T18:10:23.965Z",
+          "partial": false,
+          "output": {
+            "available": true
+          }
         }
       }
     ]
@@ -1347,4 +2765,4 @@ export const schemas = {
 };
 
 /** Compiled validators by name. */
-export const validators = { "circuits": validate_circuits, "refusal": validate_refusal, "session": validate_session, "signin": validate_signin, "signout": validate_signout, "whoami": validate_whoami };
+export const validators = { "admission": validate_admission, "admitted": validate_admitted, "circuits": validate_circuits, "output": validate_output, "refusal": validate_refusal, "run": validate_run, "session": validate_session, "signin": validate_signin, "signout": validate_signout, "whoami": validate_whoami };

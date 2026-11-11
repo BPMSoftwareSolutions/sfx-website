@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v7.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v8.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -41,6 +41,9 @@
         },
         {
           "$ref": "#/$defs/editorPage"
+        },
+        {
+          "$ref": "#/$defs/workbenchPage"
         }
       ]
     },
@@ -57,7 +60,7 @@
       ]
     },
     "viewer": {
-      "$ref": "https://www.sidefx.io/contracts/identity/view/v1.json#/$defs/viewer",
+      "$ref": "https://www.sidefx.io/contracts/identity/view/v2.json#/$defs/viewer",
       "$comment": "v6: who is signed in to the admin surfaces. Never on a public page."
     },
     "signIn": {
@@ -77,14 +80,23 @@
     "readings": {
       "type": "object",
       "maxProperties": 20,
-      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/generated/reading-kinds.json" },
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/generated/reading-kinds.json"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["value", "observedAt"],
+        "required": [
+          "value",
+          "observedAt"
+        ],
         "properties": {
-          "value": { "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json#/properties/value" },
-          "observedAt": { "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp" }
+          "value": {
+            "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json#/properties/value"
+          },
+          "observedAt": {
+            "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
+          }
         }
       },
       "$comment": "v7: the latest stored estate reading of each declared kind (src/server/cms/readings.js), on a public page whose content cites one (content/evidence estate-reading). Read from the content store, never from the API, so the page renders the same while the API is down (plan H6, H7, H12). A kind with no reading yet, or one the store can't give, is absent: the page renders without it."
@@ -537,6 +549,230 @@
       }
     },
     {
+      "$comment": "v8: the workbench view workbench-home receives `data` in its own shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-home"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/home"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v8: the workbench view workbench-conversation receives `data` in its own shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-conversation"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/conversation"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v8: the workbench view workbench-project receives `data` in its own shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-project"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/project"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v8: the workbench view workbench-projects receives `data` in its own shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-projects"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/projects"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v8: the workbench view workbench-capabilities receives `data` in its own shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-capabilities"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/capabilities"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v8: the workbench view workbench-network receives `data` in its own shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-network"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/network"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v8: the workbench view workbench-archived receives `data` in its own shape.",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-archived"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/archived"
+          }
+        }
+      }
+    },
+    {
       "$comment": "v5: no other view receives `data`. The article view (key article) receives the publishing service's articleView data, from public delivery and from the editor's preview.",
       "if": {
         "type": "object",
@@ -566,7 +802,14 @@
                         "admin-content-media",
                         "admin-content-settings",
                         "admin-content-readings",
-                        "admin-sign-in"
+                        "admin-sign-in",
+                        "workbench-home",
+                        "workbench-conversation",
+                        "workbench-project",
+                        "workbench-projects",
+                        "workbench-capabilities",
+                        "workbench-network",
+                        "workbench-archived"
                       ]
                     }
                   }
@@ -654,7 +897,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/identity/view/v1.json#/$defs/signIn"
+            "$ref": "https://www.sidefx.io/contracts/identity/view/v2.json#/$defs/signIn"
           }
         },
         "not": {
@@ -700,16 +943,31 @@
       "$comment": "v7: estate readings reach public pages only; the editor shows readings in its own view data (cms/editor-view).",
       "if": {
         "type": "object",
-        "required": ["page"],
+        "required": [
+          "page"
+        ],
         "properties": {
           "page": {
             "type": "object",
-            "required": ["path"],
-            "properties": { "path": { "type": "string", "pattern": "^/admin(?:/|$)" } }
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^/admin(?:/|$)"
+              }
+            }
           }
         }
       },
-      "then": { "not": { "required": ["readings"] } }
+      "then": {
+        "not": {
+          "required": [
+            "readings"
+          ]
+        }
+      }
     }
   ],
   "$defs": {
@@ -1235,6 +1493,52 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 300
+        },
+        "sitemap": {
+          "const": false
+        },
+        "noindex": {
+          "const": true
+        }
+      }
+    },
+    "workbenchPage": {
+      "$comment": "v8: a page of the agentic workbench (src/server/workbench/admin.js), under the adminWorkbench endpoint, which the endpoints contract keeps under /admin (docs/workbench-plan.md).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "key",
+        "title",
+        "description",
+        "sitemap",
+        "noindex"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^/admin/workbench(?:/[A-Za-z0-9_-]+)*$"
+        },
+        "key": {
+          "enum": [
+            "workbench-home",
+            "workbench-conversation",
+            "workbench-project",
+            "workbench-projects",
+            "workbench-capabilities",
+            "workbench-network",
+            "workbench-archived"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         },
         "sitemap": {
           "const": false

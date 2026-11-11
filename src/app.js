@@ -45,9 +45,12 @@ import { crawlerPolicy } from './policy/crawlers.js';
 import { sfxApiPolicy } from './policy/sfx-api.js';
 import { accessPolicy } from './policy/access.js';
 import { estateReadingsPolicy } from './policy/estate-readings.js';
+import { workbenchPolicy } from './policy/workbench.js';
+import { workbenchCopy, workbenchProjects } from './content/workbench.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
+import { createRuns } from './sfx-api/runs.js';
 import { createSealer } from './lib/seal.js';
 import { createSessions } from './server/session.js';
 import { createSignIn } from './server/sign-in.js';
@@ -71,6 +74,7 @@ import { createCms } from './server/cms/service.js';
 import { createCmsPublic } from './server/cms/public.js';
 import { createCmsAdmin } from './server/cms/admin.js';
 import { createReadings } from './server/cms/readings.js';
+import { createWorkbenchAdmin } from './server/workbench/admin.js';
 
 export { ViewNotFoundError, parseUrl };
 
@@ -160,11 +164,13 @@ export const NOTICES = messages.notices;
  *   sfxApiPolicy?: import('./policy/sfx-api.js').SfxApiPolicy,
  *   accessPolicy?: import('./policy/access.js').AccessPolicy,
  *   estateReadingsPolicy?: import('./policy/estate-readings.js').EstateReadingsPolicy,
+ *   workbenchPolicy?: import('./policy/workbench.js').WorkbenchPolicy,
  * }} opts  sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
  *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it).
  *   accessPolicy: tests only, e.g. admitting the fake API's account; it must satisfy
  *   contracts/policy/access.schema.json like the shipped file (test/helpers/identity.js checks it)
  *   estateReadingsPolicy: tests only, e.g. no kinds; it must satisfy contracts/policy/estate-readings.schema.json
+ *   workbenchPolicy: tests only, e.g. small limits; it must satisfy contracts/policy/workbench.schema.json
  */
 export function createApp(opts) {
   const { config, store, content, logger } = opts;
@@ -185,10 +191,11 @@ export function createApp(opts) {
   const apiPolicy = opts.sfxApiPolicy ?? sfxApiPolicy;
   const apiClient = config.sfxApi.origin ? createSfxApiClient({ origin: config.sfxApi.origin, policy: apiPolicy, logger, now }) : null;
   const identity = apiClient ? createIdentity({ client: apiClient, now }) : null;
+  const estate = apiClient ? createEstate({ client: apiClient }) : null;
   // Estate readings (plan section 4.6): captured by an editor with their own session, rendered from the store.
   const readings = createReadings({
     store: content,
-    estate: apiClient ? createEstate({ client: apiClient }) : null,
+    estate,
     policy: opts.estateReadingsPolicy ?? estateReadingsPolicy,
     api: { prefix: apiPolicy.prefix, operations: apiPolicy.operations },
     origin: config.sfxApi.origin ?? null,
@@ -265,6 +272,13 @@ export function createApp(opts) {
     now,
   });
   const signOutForm = createSignOutForm({ tokens: signOutTokens, action: endpoints.adminSignOut });
+  // The viewer's own API bearer, for an estate read or an objective run: only from a sealed identity session,
+  // never from the request (plan H5). Null for a viewer without a SideFX session.
+  /** @param {import('node:http').IncomingMessage} req */
+  const identityBearer = (req) => {
+    const p = sessions.peek(req);
+    return p?.kind === 'identity' ? p.token : null;
+  };
   const signIn = createSignIn({
     sessions,
     renderer,
@@ -305,11 +319,37 @@ export function createApp(opts) {
     now,
     signOutForm,
     readings,
-    // The editor's own bearer, for an estate read: only from a sealed identity session, never from the request.
-    editorBearer: (req) => {
-      const p = sessions.peek(req);
-      return p?.kind === 'identity' ? p.token : null;
-    },
+    editorBearer: identityBearer,
+  });
+  // The agentic workbench (docs/workbench-plan.md): objectives a person approves run on OV3 with their own session.
+  const activeWorkbenchPolicy = opts.workbenchPolicy ?? workbenchPolicy;
+  const workbench = createWorkbenchAdmin({
+    config,
+    gate,
+    store: content,
+    runs: apiClient ? createRuns({ client: apiClient, policy: activeWorkbenchPolicy }) : null,
+    estate,
+    apiState: () => (apiClient ? apiClient.last() : 'disabled'),
+    policy: activeWorkbenchPolicy,
+    copy: workbenchCopy,
+    projects: workbenchProjects,
+    renderer,
+    http,
+    respond,
+    logger,
+    // Workbench forms: signed like editor forms, bound to the signed-in viewer, no minimum fill time.
+    tokens: createFormTokens({
+      secret: config.formSecret,
+      minSeconds: 0,
+      maxAgeSeconds: httpPolicy.formTokens.maxAgeSeconds,
+      maxClockSkewSeconds: httpPolicy.formTokens.maxClockSkewSeconds,
+      now,
+    }),
+    endpoints,
+    protocol: copy,
+    now,
+    signOutForm,
+    bearer: identityBearer,
   });
 
   const handler = createHandler({
@@ -340,6 +380,7 @@ export function createApp(opts) {
     }),
     cms: { listing: cmsPublic.listing, item: cmsPublic.item, media: cmsPublic.media, feed: cmsPublic.feed, admin: cmsAdmin },
     signIn,
+    workbench,
   });
 
   return { handler, assets, store, content, cms, cmsPublic, readings, config };

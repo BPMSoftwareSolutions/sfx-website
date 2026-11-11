@@ -67,6 +67,12 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/workbench/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
         }
       ]
     },
@@ -97,7 +103,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v7.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v8.json",
           "enforcedBy": [
             "observed"
           ]
@@ -233,7 +239,7 @@
       "carries": "JSON log records written to stdout (App Service console logs)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/log-record/v2.json",
+          "schema": "https://www.sidefx.io/contracts/observed/log-record/v3.json",
           "enforcedBy": [
             "observed"
           ]
@@ -350,6 +356,12 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
         }
       ]
     },
@@ -413,6 +425,12 @@
           "enforcedBy": [
             "runtime-validator",
             "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         }
       ]
@@ -642,6 +660,30 @@
             "manifest-source",
             "editor-bundle"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-front-door/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-projects/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
         }
       ]
     },
@@ -711,7 +753,7 @@
       "carries": "The classes and DOM hooks rendered markup, the stylesheets and public/js/site.js share",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/ui/hooks/v1.json",
+          "schema": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"
@@ -761,7 +803,7 @@
       "carries": "Paths of the health, feed and admin endpoints and the alias redirects; App Service health checks, the deploy script, CI, crawlers and the page layout depend on them",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v3.json",
+          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v4.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -920,7 +962,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -972,7 +1014,7 @@
       "carries": "Which SideFX principals may use the admin surfaces, and the copy of the sign-in page",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/access/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/access/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1003,6 +1045,122 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workbench-input",
+      "from": "admin",
+      "to": "server",
+      "carries": "Workbench form posts: an objective, approving, cancelling or restoring a turn, and renaming, moving, pinning, archiving or deleting a conversation (docs/workbench-plan.md)",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/objective/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/approve/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/cancel/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/restore/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/rename/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/move/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/pin/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/archive/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/delete/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workbench-state",
+      "from": "server",
+      "to": "client-script",
+      "carries": "The run state an open workbench conversation polls while a turn is admitting or running: phases, run states and elapsed time, never content or credentials",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/state/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-api-runs",
+      "from": "sfx-api",
+      "to": "server",
+      "carries": "Objective runs through the declared SideFX API with the person's own session: the admission the website sends to OV3, and every answer it reads about the run and its output",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/run/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/workbench/v1.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",

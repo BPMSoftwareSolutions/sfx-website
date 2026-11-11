@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json",
+  "title": "Run admitted",
+  "description": "The answer to POST /sfx/v1/runs (operation admitRun): 202 (or 200) with the id the run store minted under the caller's session (sfx-platform clients/api/sfx-api.mjs reads exactly runId; its gateway test answers 202 {runId}). Strict on the run id the workbench keeps; tolerant of anything else the API adds (state, admission time).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["runId"],
+  "properties": {
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" }
+  },
+  "examples": [{ "runId": "6f891600-ebec-8848-b8b9-22a780323cce" }]
+}

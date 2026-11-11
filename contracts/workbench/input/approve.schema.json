@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/approve/v1.json",
+  "title": "Approve post",
+  "description": "Approving one proposed turn: the only post that admits a run to OV3, with the viewer's own SideFX session, at most once (docs/workbench-plan.md, W1–W3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "turn"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken" },
+    "intent": { "const": "approve" },
+    "turn": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId" }
+  },
+  "examples": [{ "_token": "token", "intent": "approve", "turn": "t0a1b2c3d4e" }]
+}

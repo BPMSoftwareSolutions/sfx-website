@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/endpoints/v3.json",
+  "$id": "https://www.sidefx.io/contracts/policy/endpoints/v4.json",
   "title": "System endpoints",
-  "description": "src/policy/endpoints.json: the paths of every non-page endpoint the server answers (health, feeds, admin) and the alias redirects. The router, health checks, admin, feeds, robots.txt and the page layout all read these; nothing hard-codes them. v3: the admin sign-in, sign-out and break-glass endpoints (docs/sfx-api-integration-plan.md).",
+  "description": "src/policy/endpoints.json: the paths of every non-page endpoint the server answers (health, feeds, admin) and the alias redirects. The router, health checks, admin, feeds, robots.txt and the page layout all read these; nothing hard-codes them. v3: the admin sign-in, sign-out and break-glass endpoints (docs/sfx-api-integration-plan.md). v4: the agentic workbench (docs/workbench-plan.md).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -21,7 +21,8 @@
     "aliases",
     "adminSignIn",
     "adminSignOut",
-    "adminBreakGlass"
+    "adminBreakGlass",
+    "adminWorkbench"
   ],
   "properties": {
     "$schema": {
@@ -62,6 +63,12 @@
       "type": "string",
       "pattern": "^/admin/[a-z0-9-]+$",
       "$comment": "v2: the content-management interface and everything below it. Under /admin so the crawler rule and the admin authentication cover it."
+    },
+    "adminWorkbench": {
+      "$ref": "#/$defs/endpoint",
+      "type": "string",
+      "pattern": "^/admin/[a-z0-9-]+$",
+      "$comment": "v4: the agentic workbench and everything below it (docs/workbench-plan.md, WD1). Under /admin, so the crawler rule and the admin gate cover it and no public route ever needs a session (plan H11)."
     },
     "adminSignIn": {
       "$ref": "#/$defs/endpoint",

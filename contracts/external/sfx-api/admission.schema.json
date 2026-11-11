@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json",
+  "title": "Objective admission request",
+  "description": "The body the website sends to POST /sfx/v1/runs (operation admitRun) to admit a person's approved objective to OV3, the estate's objective entry (docs/workbench-plan.md section 2). Everything but the objective is fixed: the same admission sfx-platform's browser client sends (live-circuit/circuit/objective-run.js). The client validates it before anything is sent (plan H3, H4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["object", "operation", "subject", "namespace", "input"],
+  "properties": {
+    "object": { "const": "capability" },
+    "operation": { "const": "observe" },
+    "subject": { "const": "request-capability-from-objective-v3" },
+    "namespace": { "const": "sidefx:capabilities" },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractId", "payload"],
+      "properties": {
+        "contractId": { "const": "agent-objective-request.v1" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["objective"],
+          "properties": {
+            "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective", "$comment": "Verbatim, as the person approved it (OI-02)." }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "input": { "contractId": "agent-objective-request.v1", "payload": { "objective": "Map the declared capabilities by namespace and flag any without an owner." } }
+    }
+  ]
+}

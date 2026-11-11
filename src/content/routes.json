@@ -113,6 +113,12 @@
       "description": "A printable worksheet for applying the Observational Lens to one system in a working session."
     },
     {
+      "path": "/workbench",
+      "key": "workbench",
+      "title": "Workbench",
+      "description": "State an objective. The OV3 agentic network pursues it once you approve, and shows every turn and its outcome."
+    },
+    {
       "path": "/get-started",
       "key": "get-started",
       "title": "Get started",

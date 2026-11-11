@@ -56,9 +56,12 @@ export function scriptHooks(js) {
   return { toggled, selectors, containsChecks, setVars, setAttrs, readAttrs };
 }
 
-/** The DECLARED client-hook contract data (contracts/ui/hooks.json), as sets. */
-export function declaredHooks() {
-  const data = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, '..', 'contracts', 'ui', 'hooks.json'), 'utf8'));
+/** Every client script's hooks file (contracts/ui/hooks v2: one per script). */
+export const HOOK_FILES = Object.freeze(['hooks.json', 'workbench-hooks.json', 'workbench-door-hooks.json']);
+
+/** The DECLARED client-hook contract data of one script (contracts/ui/<file>), as sets. @param {string} [file] */
+export function declaredHooks(file = 'hooks.json') {
+  const data = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, '..', 'contracts', 'ui', file), 'utf8'));
   return {
     script: /** @type {string} */ (data.script),
     selectors: new Set(data.selectors.map((/** @type {{selector: string}} */ s) => s.selector)),

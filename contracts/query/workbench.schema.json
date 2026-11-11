@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/query/workbench/v1.json",
+  "title": "Query parameters of the workbench",
+  "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), and ?confirm=delete asks a conversation page to show its delete confirmation. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "notice": {
+      "enum": ["created", "added", "admitted", "cancelled", "restored", "renamed", "moved", "removed", "pinned", "unpinned", "archived", "unarchived", "deleted", "expired", "busy", "conflict", "limit-conversations", "limit-turns", "limit-admissions", "needs-identity", "disabled", "ended", "unavailable", "refused", "uncertain", "not-found"],
+      "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code."
+    },
+    "from": {
+      "anyOf": [{ "const": "none" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }],
+      "$comment": "With notice=moved or removed: the project the conversation was in (none: no project). The Undo post moves it back."
+    },
+    "confirm": { "const": "delete", "$comment": "Shows the delete confirmation without a script (the menu's Delete links here)." }
+  },
+  "examples": [{ "notice": "moved", "from": "none" }]
+}

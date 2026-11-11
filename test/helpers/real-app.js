@@ -19,6 +19,9 @@ import { renderCmsAdminPages } from './cms-admin.js';
 import { renderIdentityPages } from './identity.js';
 import { renderReadingsAdminPages } from './readings-admin.js';
 import { renderReadingsPublicPages } from './readings-public.js';
+import { renderWorkbenchAdminPages } from './workbench-admin.js';
+import { renderWorkbenchPublicPages } from './workbench-public.js';
+import { renderWorkbenchViews } from './workbench-views.js';
 
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const ADMIN_PASSWORD = 'invariants-admin-pw';
@@ -128,6 +131,11 @@ export async function renderAllPages(t) {
   // Estate readings: captured in the editor, rendered on public pages (Phase 2).
   await renderReadingsAdminPages({ t, grab, bootReal });
   await renderReadingsPublicPages({ t, grab, bootReal });
+  // The agentic workbench (docs/workbench-plan.md): every signed-in state, and its public front door.
+  await renderWorkbenchAdminPages({ t, grab, bootReal });
+  await renderWorkbenchPublicPages({ t, grab, bootReal });
+  // The workbench's views from contract-valid fixtures: every state, beside the engine's real crawl.
+  await renderWorkbenchViews({ t, push: (label, html) => out.push({ label: `workbench view: ${label}`, status: 200, html, origin: app.origin }) });
 
   // 404 and 500 views.
   await grab(app, '404', { path: '/definitely-not-a-page' });

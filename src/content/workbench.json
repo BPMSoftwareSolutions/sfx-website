@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contracts/editor/content/workbench.schema.json",
+  "pages": {
+    "home": { "title": "New objective", "description": "State an objective; OV3 runs it once you approve, and shows its turns and outcome." },
+    "conversation": { "title": "Conversation", "description": "An objective, OV3's run and its outcome." },
+    "project": { "title": "Project", "description": "The conversations in this project." },
+    "projects": { "title": "Projects", "description": "Projects group related objectives. Managing them is coming soon." },
+    "capabilities": { "title": "Capability groups", "description": "Reviewed sets of capabilities an objective may use. Coming soon." },
+    "network": { "title": "OV3 network", "description": "The SideFX estate's objective entry and the capabilities it can call." },
+    "archived": { "title": "Archived", "description": "Conversations you archived, which you can restore." }
+  },
+  "notices": {
+    "created": "Review the workplan below, then approve it to run.",
+    "added": "Your follow-up is ready to approve.",
+    "admitted": "OV3 admitted the run.",
+    "cancelled": "Cancelled. Nothing ran.",
+    "restored": "The workplan is ready to approve again.",
+    "renamed": "Renamed.",
+    "moved": "Moved to {project}.",
+    "removed": "Removed from {project}.",
+    "pinned": "Pinned.",
+    "unpinned": "Unpinned.",
+    "archived": "Archived.",
+    "unarchived": "Restored from the archive.",
+    "deleted": "Conversation deleted.",
+    "expired": "This page was open too long. Check it and try again.",
+    "busy": "OV3 is still working on this conversation. Wait for the run to finish.",
+    "conflict": "This conversation changed in another tab. Check it and try again.",
+    "limit-conversations": "You've reached the number of conversations you can keep. Delete or archive one first.",
+    "limit-turns": "This conversation has as many objectives as it can hold. Start a new conversation.",
+    "limit-admissions": "You've started as many runs as you can this hour. Try again later.",
+    "needs-identity": "Running needs a SideFX sign-in. Sign in with SideFX to run objectives.",
+    "disabled": "SideFX sign-in is off, so OV3 can't be reached.",
+    "ended": "Your SideFX session ended. Sign in again, then approve.",
+    "unavailable": "The SideFX API isn't answering right now. Nothing was sent; try again shortly.",
+    "refused": "OV3 refused the run. Nothing is running.",
+    "uncertain": "OV3 didn't confirm the run. It may still be running.",
+    "not-found": "That conversation doesn't exist, or isn't yours."
+  },
+  "ui": {
+    "brand": "Workbench"
+  }
+}

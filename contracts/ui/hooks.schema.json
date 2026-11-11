@@ -1,65 +1,275 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/ui/hooks/v1.json",
+  "$id": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
   "title": "Client-script DOM hooks",
-  "description": "contracts/ui/hooks.json: everything public/js/site.js depends on or changes in server-rendered markup and stylesheets: the selectors it queries, the classes it toggles or checks, the attributes it reads and sets, and the custom properties it writes. The test suite proves the script uses exactly these hooks, that rendered markup provides them, and that toggled classes are styled.",
+  "description": "One file per client script (contracts/ui/hooks.json for public/js/site.js; contracts/ui/workbench-hooks.json and workbench-door-hooks.json for the workbench's scripts): everything the script depends on or changes in server-rendered markup and stylesheets: the selectors it queries, the classes it toggles or checks, the attributes it reads and sets, and the custom properties it writes. The test suite proves each script uses exactly its hooks, that rendered markup provides them, and that toggled classes are styled. v2: a hooks file per script (docs/workbench-plan.md).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "script", "selectors", "toggledClasses", "checkedClasses", "readAttributes", "setAttributes", "customProperties"],
+  "required": [
+    "$schema",
+    "script",
+    "selectors",
+    "toggledClasses",
+    "checkedClasses",
+    "readAttributes",
+    "setAttributes",
+    "customProperties"
+  ],
   "properties": {
-    "$schema": { "const": "../editor/ui/hooks.schema.json" },
-    "script": { "const": "public/js/site.js" },
-    "selectors": { "type": "array", "minItems": 1, "x-uniqueBy": "selector", "items": { "$ref": "#/$defs/selector" } },
-    "toggledClasses": { "type": "array", "x-uniqueBy": "class", "items": { "$ref": "#/$defs/toggledClass" } },
-    "checkedClasses": { "type": "array", "x-uniqueBy": "class", "items": { "$ref": "#/$defs/classHook" } },
-    "readAttributes": { "type": "array", "x-uniqueBy": "attribute", "items": { "$ref": "#/$defs/attribute" } },
-    "setAttributes": { "type": "array", "x-uniqueBy": "attribute", "items": { "$ref": "#/$defs/attribute" } },
-    "customProperties": { "type": "array", "x-uniqueBy": "name", "items": { "$ref": "#/$defs/customProperty" } }
+    "$schema": {
+      "const": "../editor/ui/hooks.schema.json"
+    },
+    "script": {
+      "enum": [
+        "public/js/site.js",
+        "public/js/workbench.js",
+        "public/js/workbench-door.js"
+      ],
+      "$comment": "site.js runs on every page; workbench.js on the signed-in workbench's pages; workbench-door.js on the public workbench page."
+    },
+    "selectors": {
+      "type": "array",
+      "x-uniqueBy": "selector",
+      "items": {
+        "$ref": "#/$defs/selector"
+      }
+    },
+    "toggledClasses": {
+      "type": "array",
+      "x-uniqueBy": "class",
+      "items": {
+        "$ref": "#/$defs/toggledClass"
+      }
+    },
+    "checkedClasses": {
+      "type": "array",
+      "x-uniqueBy": "class",
+      "items": {
+        "$ref": "#/$defs/classHook"
+      }
+    },
+    "readAttributes": {
+      "type": "array",
+      "x-uniqueBy": "attribute",
+      "items": {
+        "$ref": "#/$defs/attribute"
+      }
+    },
+    "setAttributes": {
+      "type": "array",
+      "x-uniqueBy": "attribute",
+      "items": {
+        "$ref": "#/$defs/attribute"
+      }
+    },
+    "customProperties": {
+      "type": "array",
+      "x-uniqueBy": "name",
+      "items": {
+        "$ref": "#/$defs/customProperty"
+      }
+    }
   },
+  "allOf": [
+    {
+      "$comment": "site.js runs on every page, so every class it toggles is styled in the stylesheet every page loads, and it hooks into at least one element.",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/site.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "selectors": {
+            "type": "array",
+            "minItems": 1
+          },
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "const": "/css/site.css"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "workbench.js runs only on the signed-in workbench, which loads workbench.css.",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/workbench.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "const": "/css/workbench.css"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "workbench-door.js runs only on the public workbench page, which loads workbench-door.css.",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/workbench-door.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "const": "/css/workbench-door.css"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
-    "purpose": { "type": "string", "minLength": 3, "maxLength": 200 },
-    "className": { "type": "string", "pattern": "^-?[_a-zA-Z][\\w-]*$", "maxLength": 60 },
+    "purpose": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200
+    },
+    "className": {
+      "type": "string",
+      "pattern": "^-?[_a-zA-Z][\\w-]*$",
+      "maxLength": 60
+    },
     "selector": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["selector", "purpose"],
+      "required": [
+        "selector",
+        "purpose"
+      ],
       "properties": {
-        "selector": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[^{}<>;]+$" },
-        "purpose": { "$ref": "#/$defs/purpose" }
+        "selector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^{}<>;]+$"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
       }
     },
     "classHook": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["class", "purpose"],
-      "properties": { "class": { "$ref": "#/$defs/className" }, "purpose": { "$ref": "#/$defs/purpose" } }
+      "required": [
+        "class",
+        "purpose"
+      ],
+      "properties": {
+        "class": {
+          "$ref": "#/$defs/className"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
+      }
     },
     "toggledClass": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["class", "styledIn", "purpose"],
+      "required": [
+        "class",
+        "styledIn",
+        "purpose"
+      ],
       "properties": {
-        "class": { "$ref": "#/$defs/className" },
-        "styledIn": { "const": "/css/site.css", "$comment": "site.js runs on every page, so every class it toggles is styled in the stylesheet every page loads." },
-        "purpose": { "$ref": "#/$defs/purpose" }
+        "class": {
+          "$ref": "#/$defs/className"
+        },
+        "styledIn": {
+          "enum": [
+            "/css/site.css",
+            "/css/workbench.css",
+            "/css/workbench-door.css"
+          ],
+          "$comment": "The stylesheet every page the script runs on loads: site.css for site.js (every page), workbench.css for workbench.js, workbench-door.css for workbench-door.js."
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
       }
     },
     "attribute": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["attribute", "purpose"],
+      "required": [
+        "attribute",
+        "purpose"
+      ],
       "properties": {
-        "attribute": { "type": "string", "pattern": "^[a-z][a-z0-9:-]*$", "maxLength": 60 },
-        "purpose": { "$ref": "#/$defs/purpose" }
+        "attribute": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9:-]*$",
+          "maxLength": 60
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
       }
     },
     "customProperty": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "purpose"],
+      "required": [
+        "name",
+        "purpose"
+      ],
       "properties": {
-        "name": { "type": "string", "pattern": "^--[a-z][a-z0-9-]*$" },
-        "purpose": { "$ref": "#/$defs/purpose" }
+        "name": {
+          "type": "string",
+          "pattern": "^--[a-z][a-z0-9-]*$"
+        },
+        "purpose": {
+          "$ref": "#/$defs/purpose"
+        }
       }
     }
   }

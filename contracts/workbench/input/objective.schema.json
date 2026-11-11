@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/objective/v1.json",
+  "title": "Objective post",
+  "description": "Stating an objective: on the workbench home or a project page it starts a conversation; on a conversation it adds a follow-up. The objective is proposed for approval; this post never runs anything (docs/workbench-plan.md, W1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "objective"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken" },
+    "intent": { "const": "objective" },
+    "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective" },
+    "project": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId",
+      "$comment": "Sent only from a project page: the new conversation starts in that project."
+    }
+  },
+  "examples": [{ "_token": "token", "intent": "objective", "objective": "Map the declared capabilities by namespace and flag any without an owner." }]
+}

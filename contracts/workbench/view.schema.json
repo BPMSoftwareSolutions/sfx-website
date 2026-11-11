@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/view/v1.json",
+  "title": "Workbench view data",
+  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js.",
+  "$defs": {
+    "token": { "type": "string", "minLength": 1, "maxLength": 200, "$comment": "The form token every post on the page carries, bound to the signed-in viewer." },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "projectId", "pinned", "archived", "updatedAt"],
+      "$comment": "A conversation as lists show it.",
+      "properties": {
+        "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId" },
+        "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title" },
+        "projectId": { "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }] },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "attention": { "enum": ["ready", "admitting", "running"], "$comment": "The latest turn waits for approval (ready) or is in flight: the sidebar marks it." },
+        "latest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase", "$comment": "The latest turn's phase (recent runs, project lists)." }
+      }
+    },
+    "nav": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pinned", "projects", "groups", "archivedCount"],
+      "$comment": "The sidebar: pinned conversations, every declared project with its conversations, and the rest by date. Archived conversations appear in none of them.",
+      "properties": {
+        "pinned": { "type": "array", "items": { "$ref": "#/$defs/summary" } },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "color", "count", "conversations"],
+            "properties": {
+              "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "color": { "enum": ["indigo", "green", "gold", "orchid"] },
+              "count": { "type": "integer", "minimum": 0, "$comment": "Its conversations, pinned ones included." },
+              "conversations": { "type": "array", "items": { "$ref": "#/$defs/summary" }, "$comment": "Its unpinned conversations, newest first." }
+            }
+          }
+        },
+        "groups": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "conversations"],
+            "properties": {
+              "key": { "enum": ["today", "yesterday", "week", "older"] },
+              "conversations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/summary" } }
+            }
+          },
+          "$comment": "Conversations in no project and not pinned, newest first, by when they last changed (UTC days)."
+        },
+        "archivedCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "capability", "namespace"],
+      "$comment": "The header's OV3 pill and the composer's network chip: the objective entry and the SideFX API's last known state (the client's last call; never a live probe).",
+      "properties": {
+        "state": { "enum": ["ok", "unavailable", "unknown", "disabled"] },
+        "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+        "namespace": { "type": "string", "minLength": 1, "maxLength": 100 }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canRun"],
+      "$comment": "Whether this viewer can approve runs: SideFX sign-in is on and they hold a SideFX session (W3).",
+      "properties": {
+        "canRun": { "type": "boolean" },
+        "reason": { "enum": ["disabled", "needs-identity"], "$comment": "Why not, when canRun is false." }
+      }
+    },
+    "composer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxChars"],
+      "properties": {
+        "maxChars": { "type": "integer", "minimum": 200, "maximum": 8000, "$comment": "The policy's objectiveMaxChars." },
+        "objective": { "type": "string", "maxLength": 8000, "$comment": "The objective to show again after a refused post, verbatim." },
+        "error": { "enum": ["empty", "too-long", "limit-conversations", "limit-turns", "busy"] }
+      }
+    },
+    "notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": { "$ref": "https://www.sidefx.io/contracts/query/workbench/v1.json#/properties/notice" },
+        "project": { "type": "string", "minLength": 1, "maxLength": 80, "$comment": "The project name a moved or removed notice names." },
+        "undo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["intent", "value"],
+          "$comment": "The post that reverses this change, one click away: move (project id or none), pin or archive (true or false).",
+          "properties": {
+            "intent": { "enum": ["move", "pin", "archive"] },
+            "value": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" }
+          }
+        }
+      }
+    },
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["turnId", "objective", "phase", "createdAt", "latest"],
+      "properties": {
+        "turnId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId" },
+        "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective" },
+        "phase": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase" },
+        "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "latest": { "type": "boolean", "$comment": "The conversation's latest turn: only it can be approved, cancelled or restored." },
+        "approvedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "admittedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+        "refusal": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v1.json#/$defs/turn/properties/refusal" },
+        "uncertain": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v1.json#/$defs/turn/properties/uncertain" },
+        "live": {
+          "type": "object",
+          "additionalProperties": false,
+          "$comment": "A running turn's current state, from the service's last read of its run.",
+          "properties": {
+            "runState": { "type": "string", "pattern": "^[a-z][a-z_-]{0,30}$" },
+            "elapsedSeconds": { "type": "integer", "minimum": 0 },
+            "unavailable": { "const": true }
+          }
+        },
+        "result": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/result" }
+      }
+    },
+    "base": {
+      "type": "object",
+      "required": ["token", "nav", "network"],
+      "$comment": "What every workbench view receives.",
+      "properties": {
+        "token": { "$ref": "#/$defs/token" },
+        "nav": { "$ref": "#/$defs/nav" },
+        "network": { "$ref": "#/$defs/network" },
+        "notice": { "$ref": "#/$defs/notice" }
+      }
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "nav", "network", "run", "composer"],
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": {
+        "token": true, "nav": true, "network": true, "notice": true,
+        "run": { "$ref": "#/$defs/run" },
+        "composer": { "$ref": "#/$defs/composer" }
+      }
+    },
+    "conversation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "nav", "network", "run", "composer", "conversation", "pollSeconds", "polling", "confirmDelete"],
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": {
+        "token": true, "nav": true, "network": true, "notice": true,
+        "run": { "$ref": "#/$defs/run" },
+        "composer": { "$ref": "#/$defs/composer" },
+        "conversation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "title", "projectId", "pinned", "archived", "createdAt", "updatedAt", "turns"],
+          "properties": {
+            "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId" },
+            "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title" },
+            "projectId": { "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }] },
+            "pinned": { "type": "boolean" },
+            "archived": { "type": "boolean" },
+            "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+            "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+            "turns": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/turn" } }
+          }
+        },
+        "pollSeconds": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "polling": { "type": "boolean", "$comment": "A turn is admitting or running: the page polls its state endpoint." },
+        "confirmDelete": { "type": "boolean", "$comment": "Show the delete confirmation (?confirm=delete)." }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "nav", "network", "run", "composer", "project", "conversations"],
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": {
+        "token": true, "nav": true, "network": true, "notice": true,
+        "run": { "$ref": "#/$defs/run" },
+        "composer": { "$ref": "#/$defs/composer" },
+        "project": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name", "color"],
+          "properties": {
+            "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+            "color": { "enum": ["indigo", "green", "gold", "orchid"] },
+            "description": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        "conversations": { "type": "array", "items": { "$ref": "#/$defs/summary" }, "$comment": "Every conversation in the project, archived ones excluded, newest first." }
+      }
+    },
+    "projects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "nav", "network"],
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "$comment": "The projects themselves are nav.projects.",
+      "properties": { "token": true, "nav": true, "network": true, "notice": true }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "nav", "network"],
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": { "token": true, "nav": true, "network": true, "notice": true }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "nav", "network", "entry", "catalog", "recent"],
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": {
+        "token": true, "nav": true, "network": true, "notice": true,
+        "entry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["capability", "namespace", "inputContract"],
+          "$comment": "The objective entry runs are admitted to (policy/workbench ov3).",
+          "properties": {
+            "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+            "namespace": { "type": "string", "minLength": 1, "maxLength": 100 },
+            "inputContract": { "type": "string", "minLength": 1, "maxLength": 100 }
+          }
+        },
+        "catalog": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state"],
+          "$comment": "The circuit catalog, read with the viewer's own session (readCircuits) and reused for catalogCacheSeconds: how many capabilities the estate declares, per namespace.",
+          "properties": {
+            "state": { "enum": ["ok", "unavailable", "disabled", "needs-identity"] },
+            "capabilities": { "type": "integer", "minimum": 0 },
+            "namespaces": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "count"],
+                "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 200 }, "count": { "type": "integer", "minimum": 1 } }
+              }
+            },
+            "readAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+            "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest" }
+          }
+        },
+        "recent": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/summary" }, "$comment": "The viewer's latest conversations with a run, newest first." }
+      }
+    },
+    "archived": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["token", "nav", "network", "conversations"],
+      "allOf": [{ "$ref": "#/$defs/base" }],
+      "properties": {
+        "token": true, "nav": true, "network": true, "notice": true,
+        "conversations": { "type": "array", "items": { "$ref": "#/$defs/summary" } }
+      }
+    }
+  }
+}

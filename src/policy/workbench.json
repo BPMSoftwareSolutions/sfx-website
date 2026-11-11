@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/editor/policy/workbench.schema.json",
+  "ov3": {
+    "object": "capability",
+    "operation": "observe",
+    "capability": "request-capability-from-objective-v3",
+    "namespace": "sidefx:capabilities",
+    "inputContract": "agent-objective-request.v1"
+  },
+  "limits": {
+    "objectiveMaxChars": 4000,
+    "titleMaxChars": 80,
+    "conversationsPerPrincipal": 200,
+    "turnsPerConversation": 20,
+    "admissionsPerHour": 30
+  },
+  "pollSeconds": 3,
+  "stateCacheSeconds": 2,
+  "catalogCacheSeconds": 600,
+  "retained": {
+    "replyMaxChars": 20000,
+    "stepsMax": 60,
+    "reasonMaxChars": 400
+  }
+}

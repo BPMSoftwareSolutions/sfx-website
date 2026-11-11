@@ -33,7 +33,7 @@ import { contractId, contractValidator } from './contracts.js';
 import { parseCsvExport } from './csv.js';
 import { formIds, storedLead, submissionFor } from './leads.js';
 import { DEV_KEY, fakeTableServer } from './table-fake.js';
-import { declaredHooks, readPublic, renderedClasses, renderedHooks, scriptHooks, selectorParts } from './markup.js';
+import { HOOK_FILES, declaredHooks, readPublic, renderedClasses, renderedHooks, scriptHooks, selectorParts } from './markup.js';
 import { ADMIN_PASSWORD, PUBLIC_DIR, decodeEntities, formToken, renderAllPages } from './real-app.js';
 import { crawlResponses } from './responses.js';
 import { observeCmsStorage } from './cms-storage.js';
@@ -43,6 +43,8 @@ import { observeSfxApi } from './sfx-api.js';
 import { observeIdentity } from './identity.js';
 import { observeReadingsAdmin } from './readings-admin.js';
 import { observeReadingsPublic } from './readings-public.js';
+import { observeWorkbenchAdmin } from './workbench-admin.js';
+import { observeWorkbenchPublic } from './workbench-public.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
 
 /** @typedef {{label: string, value: unknown}} Observation */
@@ -252,6 +254,9 @@ export async function observeSite(t) {
   // Estate readings: the capture in the editor, and public pages that cite a reading (Phase 2).
   await observeReadingsAdmin({ t, add });
   await observeReadingsPublic({ t, add });
+  // The agentic workbench (docs/workbench-plan.md): signed in, and its public front door.
+  await observeWorkbenchAdmin({ t, add });
+  await observeWorkbenchPublic({ t, add });
 
   // check-leads over a file store holding valid, legacy (one per declared migration), violating and corrupt records.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-observe-'));
@@ -280,17 +285,12 @@ export async function observeSite(t) {
   // Response headers of every response class, in every mode.
   for (const o of await crawlResponses(t)) add('observed/response-headers.schema.json', o.label, { class: o.class, production: o.production, https: o.https, headers: o.headers });
 
-  // Classes on every page the server can render, and the classes the client script adds. The script must
-  // use exactly the hooks contracts/ui/hooks.json declares, and every selector it queries must match markup.
+  // Classes on every page the server can render, and the classes each client script adds. Each script must
+  // use exactly the hooks its contracts/ui/ hooks file declares, and every selector it queries must match markup.
   const rendered = await renderAllPages(t);
   for (const page of rendered) add('observed/rendered-classes.schema.json', `${page.label} (${page.status})`, { source: 'page', classes: [...renderedClasses(page.html)] });
-  const declared = declaredHooks();
-  const used = scriptHooks(readPublic(`/${declared.script.replace(/^public\//, '')}`));
   /** @param {Iterable<string>} a */
   const sorted = (a) => [...new Set(a)].sort();
-  for (const k of /** @type {const} */ (['selectors', 'toggled', 'containsChecks', 'readAttrs', 'setAttrs', 'setVars'])) {
-    assert.deepEqual(sorted(used[k]), sorted(declared[k]), `${declared.script} uses exactly the ${k} contracts/ui/hooks.json declares`);
-  }
   const markup = { classes: new Set(), ids: new Set(), attrs: new Set(), tags: new Set() };
   for (const page of rendered) {
     renderedClasses(page.html).forEach((c) => markup.classes.add(c));
@@ -299,17 +299,24 @@ export async function observeSite(t) {
     hooks.attrs.forEach((v) => markup.attrs.add(v));
     hooks.tags.forEach((v) => markup.tags.add(v));
   }
-  const dangling = [...declared.selectors].filter((selector) => {
-    const p = selectorParts(selector);
-    return !(
-      p.classes.every((c) => markup.classes.has(c) || declared.toggled.has(c)) &&
-      p.ids.every((i) => markup.ids.has(i)) &&
-      p.attrs.every((a) => markup.attrs.has(a) || declared.setAttrs.has(a)) &&
-      p.tags.every((tag) => markup.tags.has(tag))
-    );
-  });
-  assert.deepEqual(dangling, [], `${declared.script} queries markup no page renders`);
-  add('observed/rendered-classes.schema.json', `${declared.script} (classes it adds)`, { source: 'script', classes: [...declared.toggled] });
+  for (const file of HOOK_FILES) {
+    const declared = declaredHooks(file);
+    const used = scriptHooks(readPublic(`/${declared.script.replace(/^public\//, '')}`));
+    for (const k of /** @type {const} */ (['selectors', 'toggled', 'containsChecks', 'readAttrs', 'setAttrs', 'setVars'])) {
+      assert.deepEqual(sorted(used[k]), sorted(declared[k]), `${declared.script} uses exactly the ${k} contracts/ui/${file} declares`);
+    }
+    const dangling = [...declared.selectors].filter((selector) => {
+      const p = selectorParts(selector);
+      return !(
+        p.classes.every((c) => markup.classes.has(c) || declared.toggled.has(c)) &&
+        p.ids.every((i) => markup.ids.has(i)) &&
+        p.attrs.every((a) => markup.attrs.has(a) || declared.setAttrs.has(a)) &&
+        p.tags.every((tag) => markup.tags.has(tag))
+      );
+    });
+    assert.deepEqual(dangling, [], `${declared.script} queries markup no page renders`);
+    add('observed/rendered-classes.schema.json', `${declared.script} (classes it adds)`, { source: 'script', classes: [...declared.toggled] });
+  }
 
   return seen;
 }

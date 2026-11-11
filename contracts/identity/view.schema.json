@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/identity/view/v1.json",
+  "$id": "https://www.sidefx.io/contracts/identity/view/v2.json",
   "title": "Admin identity view data",
   "description": "What the views receive about admin identity (contracts/page-context.schema.json): the sign-in page's data, and the signed-in viewer that admin and editor pages show with a sign-out button. No credential ever reaches a view: no bearer, password or session id (plan H5).",
   "$defs": {
@@ -11,7 +11,7 @@
       "properties": {
         "kind": { "enum": ["identity", "basic"], "$comment": "identity: signed in with a SideFX identity. basic: break-glass Basic authentication." },
         "name": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName" }, { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/basicName" }] },
-        "roles": { "type": "array", "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/role" } },
+        "roles": { "type": "array", "uniqueItems": true, "items": { "enum": ["content", "leads", "workbench"] }, "$comment": "v2: the roles of contracts/policy/access.schema.json, workbench included (docs/workbench-plan.md)." },
         "signOut": {
           "type": "object",
           "additionalProperties": false,

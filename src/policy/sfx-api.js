@@ -9,14 +9,20 @@ import { loadData } from '../lib/data.js';
  * @typedef {{method: 'GET'|'POST', path: string, retry: boolean}} SfxApiIdentityOperation
  * @typedef {{method: 'GET', path: string, retry: boolean, maxResponseBytes: number}} SfxApiEstateOperation
  *   an estate read (policy/estate-readings), with its own response bound
- * @typedef {SfxApiIdentityOperation | SfxApiEstateOperation} SfxApiOperation
+ * @typedef {{method: 'POST', path: string, retry: false, accept: number[], idempotencyHeader: string}} SfxApiAdmitOperation
+ *   the workbench's run admission (docs/workbench-plan.md, W2): never retried, answered 202 or 200
+ * @typedef {{method: 'GET', path: string, retry: boolean, maxResponseBytes?: number}} SfxApiRunReadOperation
+ *   a run read, whose path names {runId}
+ * @typedef {SfxApiIdentityOperation | SfxApiEstateOperation | SfxApiAdmitOperation | SfxApiRunReadOperation} SfxApiOperation
  * @typedef {'openSession'|'readSession'|'revokeSession'} SfxApiIdentityOperationName
  * @typedef {'readCircuits'} SfxApiEstateOperationName
- * @typedef {SfxApiIdentityOperationName | SfxApiEstateOperationName} SfxApiOperationName
+ * @typedef {'readRun'|'readRunOutput'} SfxApiRunReadOperationName
+ * @typedef {SfxApiIdentityOperationName | SfxApiEstateOperationName | 'admitRun' | SfxApiRunReadOperationName} SfxApiOperationName
  * @typedef {{name: string, path: '/', httpOnly: true, secure: true, sameSite: 'Strict'}} SessionCookie
  * @typedef {{
  *   prefix: string,
- *   operations: Record<SfxApiIdentityOperationName, SfxApiIdentityOperation> & Record<SfxApiEstateOperationName, SfxApiEstateOperation>,
+ *   operations: Record<SfxApiIdentityOperationName, SfxApiIdentityOperation> & Record<SfxApiEstateOperationName, SfxApiEstateOperation>
+ *     & {admitRun: SfxApiAdmitOperation} & Record<SfxApiRunReadOperationName, SfxApiRunReadOperation>,
  *   requestTimeoutSeconds: number,
  *   retryDelaysMs: number[],
  *   retryStatuses: number[],

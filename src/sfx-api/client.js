@@ -37,14 +37,43 @@ import { describeErrors } from '../lib/validate.js';
  */
 
 /**
+ * `params`: the values of a path's named parameters (policy/sfx-api v3: only {runId}); each must match its
+ * pattern, else nothing is sent. `idempotencyKey`: sent in the operation's declared idempotency header (admitRun).
  * @typedef {{
  *   answer: ContractName,
  *   request?: {contract: ContractName, body: Record<string, unknown>},
  *   token?: string,
  *   clientIp?: string | null,
  *   signal?: AbortSignal,
+ *   params?: {runId?: string},
+ *   idempotencyKey?: string,
  * }} CallOptions
  */
+
+/** What each path parameter may hold: an API run id (contracts/workbench/defs.schema.json runId). */
+const PATH_PARAMS = /** @type {const} */ ({ runId: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/ });
+
+/** An idempotency key: a lower-case UUID (contracts/workbench/defs.schema.json idempotencyKey). */
+const IDEMPOTENCY_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * The operation's path with its parameters filled, or null when one is missing or doesn't match its pattern.
+ * @param {string} template @param {{runId?: string} | undefined} params
+ * @returns {string | null}
+ */
+export function fillPath(template, params) {
+  let ok = true;
+  const path = template.replace(/\{([A-Za-z]+)\}/g, (_, name) => {
+    const pattern = /** @type {Record<string, RegExp>} */ (PATH_PARAMS)[name];
+    const value = /** @type {Record<string, string | undefined>} */ (params ?? {})[name];
+    if (!pattern || typeof value !== 'string' || !pattern.test(value)) {
+      ok = false;
+      return '';
+    }
+    return encodeURIComponent(value);
+  });
+  return ok ? path : null;
+}
 
 /** 'ok' when the API last answered within its contract, 'unavailable' when it didn't, 'unknown' before any call. */
 /** @typedef {'ok'|'unavailable'|'unknown'} LastOutcome */
@@ -78,22 +107,36 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
         return { kind: 'invalid-request' };
       }
     }
+    const path = fillPath(op.path, opts.params);
+    if (path === null) {
+      logger.debug('sfx-api path parameter refused; nothing sent', { operation: name });
+      return { kind: 'invalid-request' };
+    }
     /** @type {Record<string, string>} */
     const headers = { accept: 'application/json' };
     if (opts.request) headers['content-type'] = 'application/json';
     if (opts.token) headers.authorization = `Bearer ${opts.token}`;
     if (policy.forwardClientIp && opts.clientIp) headers['x-client-ip'] = opts.clientIp;
-    const url = `${base}${policy.prefix}${op.path}`;
+    if ('idempotencyHeader' in op) {
+      if (typeof opts.idempotencyKey !== 'string' || !IDEMPOTENCY_KEY.test(opts.idempotencyKey)) {
+        logger.debug('sfx-api idempotency key refused; nothing sent', { operation: name });
+        return { kind: 'invalid-request' };
+      }
+      headers[op.idempotencyHeader] = opts.idempotencyKey;
+    }
+    const url = `${base}${policy.prefix}${path}`;
     const delays = op.retry ? [0, ...policy.retryDelaysMs] : [0];
     // An estate read declares its own bound (a catalog is larger than any identity answer); the rest share the policy's.
-    const cap = 'maxResponseBytes' in op ? op.maxResponseBytes : policy.maxResponseBytes;
+    const cap = 'maxResponseBytes' in op && typeof op.maxResponseBytes === 'number' ? op.maxResponseBytes : policy.maxResponseBytes;
+    // The statuses that carry an answer: 200, or what the operation declares (an admission answers 202).
+    const accept = 'accept' in op ? op.accept : [200];
     const started = now();
 
     /** @type {Outcome} */
     let outcome = { kind: 'unavailable', reason: 'network' };
     for (let attempt = 0; attempt < delays.length; attempt++) {
       if (delays[attempt]) await sleep(delays[attempt]);
-      outcome = await attemptOnce(url, op.method, headers, cap, opts);
+      outcome = await attemptOnce(url, op.method, headers, cap, accept, opts);
       const retryable = outcome.kind === 'unavailable' && (outcome.reason === 'network' || outcome.reason === 'timeout' || (outcome.status !== undefined && policy.retryStatuses.includes(outcome.status)));
       const refusedTransient = outcome.kind === 'refused' && policy.retryStatuses.includes(outcome.status);
       if (!(retryable || refusedTransient) || opts.signal?.aborted) break;
@@ -116,10 +159,11 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
 
   /**
    * @param {string} url @param {string} method @param {Record<string, string>} headers @param {number} cap
+   * @param {number[]} accept the statuses whose body is an answer
    * @param {CallOptions} opts
    * @returns {Promise<Outcome>}
    */
-  async function attemptOnce(url, method, headers, cap, opts) {
+  async function attemptOnce(url, method, headers, cap, accept, opts) {
     const timeout = AbortSignal.timeout(policy.requestTimeoutSeconds * 1000);
     const signal = opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout;
     /** @type {Response} */
@@ -142,7 +186,7 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
     } catch {
       return { kind: 'unavailable', reason: 'not-json', status: res.status };
     }
-    if (res.status === 200) {
+    if (accept.includes(res.status)) {
       const validate = validators[opts.answer];
       if (validate(body)) return { kind: 'answer', status: res.status, body, digest: `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}` };
       logger.warn('sfx-api answer violates its contract', { contract: opts.answer, problems: describeErrors(validate.errors) });

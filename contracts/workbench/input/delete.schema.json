@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/delete/v1.json",
+  "title": "Delete post",
+  "description": "Deleting a conversation from the workbench, after confirmation. The estate keeps its runs' records; the workbench keeps nothing of the conversation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "confirm"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken" },
+    "intent": { "const": "delete" },
+    "confirm": { "const": "delete", "$comment": "Only the confirmation's own button sends it." }
+  },
+  "examples": [{ "_token": "token", "intent": "delete", "confirm": "delete" }]
+}

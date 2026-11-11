@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
+  "title": "Run output",
+  "description": "The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["status", "runId", "output"],
+  "properties": {
+    "status": { "const": "READ" },
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+    "output": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "contractId": { "type": "string", "maxLength": 100 },
+        "turnCount": { "type": "integer", "minimum": 0 },
+        "turns": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  },
+  "examples": [
+    {
+      "status": "READ",
+      "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "capabilities-by-namespace-20261111",
+        "disposition": "RETURNED",
+        "pursuitDisposition": "ANSWERED",
+        "objectiveFulfillment": "FULFILLED",
+        "reply": "The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.",
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "turnCount": 2,
+        "turns": [
+          { "turn": 1, "action": "CALL", "capability": "list-capabilities", "input": {}, "disposition": "RETURNED", "status": "SUCCEEDED", "reason": "The catalog answers every declared capability." },
+          { "turn": 2, "action": "ANSWER", "disposition": "RETURNED" }
+        ]
+      }
+    }
+  ]
+}

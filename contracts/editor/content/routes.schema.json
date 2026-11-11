@@ -281,7 +281,8 @@
         "asset",
         "contact",
         "editor",
-        "signin"
+        "signin",
+        "workbench"
       ]
     }
   }

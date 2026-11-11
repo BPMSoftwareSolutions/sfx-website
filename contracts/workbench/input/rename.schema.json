@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/rename/v1.json",
+  "title": "Rename post",
+  "description": "Renaming a conversation. The policy's titleMaxChars bounds the title further.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "title"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken" },
+    "intent": { "const": "rename" },
+    "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title" }
+  },
+  "examples": [{ "_token": "token", "intent": "rename", "title": "Capabilities by namespace" }]
+}

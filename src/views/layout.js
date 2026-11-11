@@ -47,7 +47,7 @@ function footerFeature(f) {
  * @property {import('../content/forms.js').FormState} [form] present on form pages
  * @property {any} [data]                        page-specific data supplied by the server (e.g. admin leads)
  * @property {number} [status]                   HTTP status being rendered (404/500 pages)
- * @property {{kind: 'identity'|'basic', name: string, roles: Array<'content'|'leads'>, signOut?: {action: string, token: string}}} [viewer]
+ * @property {{kind: 'identity'|'basic', name: string, roles: Array<'content'|'leads'|'workbench'>, signOut?: {action: string, token: string}}} [viewer]
  *   who is signed in, on admin-space pages only (contracts/identity/view.schema.json viewer; never on a public page)
  * @property {{href: string}} [signIn]          where the header's "Sign in" link goes; the same for every visitor
  * @property {Record<string, {value: string | number | boolean, observedAt: string}>} [readings]
@@ -62,6 +62,7 @@ function footerFeature(f) {
  * @property {string} [description]          overrides ctx.page.description
  * @property {string} [bodyClass]
  * @property {string[]} [styles]             extra stylesheets in /public, e.g. ['/css/product.css']
+ * @property {string[]} [scripts]            extra deferred scripts in /public, after site.js, e.g. ['/js/workbench.js']
  * @property {boolean} [noindex]
  * @property {boolean} [bare]                omit nav + footer (used by admin)
  * @property {SocialMeta} [social]           Open Graph / article metadata of a content page (articles)
@@ -150,6 +151,7 @@ ${image.alt ? html`<meta name="twitter:image:alt" content="${image.alt}">` : ''}
 ${styles.map((href) => html`<link rel="stylesheet" href="${ctx.asset(href)}">`)}
 ${(opts.jsonLd ?? []).map((d) => html`<script type="application/ld+json">${raw(jsonForScript(d))}</script>`)}
 <script src="${ctx.asset('/js/site.js')}" defer></script>
+${(opts.scripts ?? []).map((src) => html`<script src="${ctx.asset(src)}" defer></script>`)}
 </head>
 <body class="${cx(opts.bodyClass)}">
 <a class="skip-link" href="#main">Skip to content</a>

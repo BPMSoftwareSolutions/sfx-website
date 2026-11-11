@@ -44,10 +44,11 @@ import { schemas as requestSchemas, validators as requestValidators } from '../g
  *   feeds: import('./feeds.js').Feeds,
  *   cms: CmsRoutes,
  *   signIn: import('./sign-in.js').SignIn,
- * }} deps
+ *   workbench: {admin: (req: Req, res: Res, url: URL) => Promise<unknown>},
+ * }} deps  workbench: the agentic workbench (src/server/workbench/admin.js), everything at or below adminWorkbench.
  */
 export function createHandler(deps) {
-  const { config, endpoints, http, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds, cms, signIn } = deps;
+  const { config, endpoints, http, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds, cms, signIn, workbench } = deps;
   const { allow } = respond;
   const { redirect } = http;
   /** @typedef {(req: Req, res: Res, url: URL) => unknown} SystemRoute */
@@ -95,6 +96,8 @@ export function createHandler(deps) {
 
     // The content-management interface: everything at or below its endpoint (authentication is its own).
     if (pathname === endpoints.adminContent || pathname.startsWith(endpoints.adminContent + '/')) return cms.admin(req, res, url);
+    // The agentic workbench (docs/workbench-plan.md): everything at or below its endpoint (authentication is its own).
+    if (pathname === endpoints.adminWorkbench || pathname.startsWith(endpoints.adminWorkbench + '/')) return workbench.admin(req, res, url);
     if (pathname.startsWith(endpoints.media + '/')) {
       if (!allow(req, res, ['GET', 'HEAD'])) return;
       return cms.media(req, res, url);

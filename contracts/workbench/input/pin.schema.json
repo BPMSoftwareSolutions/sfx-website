@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/pin/v1.json",
+  "title": "Pin post",
+  "description": "Pinning a conversation to the top of the sidebar, or unpinning it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "intent", "pinned"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken" },
+    "intent": { "const": "pin" },
+    "pinned": { "enum": ["true", "false"] }
+  },
+  "examples": [{ "_token": "token", "intent": "pin", "pinned": "true" }]
+}
