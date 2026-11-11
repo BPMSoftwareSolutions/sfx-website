@@ -131,6 +131,7 @@ scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.i
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/architecture.md      architecture model: rings, boundaries, contract catalog
 docs/mission-plan.md      mission implementation plan: phases, invariants, decisions, status
+docs/sfx-api-integration-plan.md  SideFX API integration (editor identity, estate readings): invariants, decisions, phases
 docs/cms.md               content management and distribution: collections, lifecycle, visibility, editor, delivery
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide
