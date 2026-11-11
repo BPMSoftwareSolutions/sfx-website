@@ -342,6 +342,11 @@
       "schema": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json",
       "file": "src/policy/estate-readings.json",
       "description": "Estate reading kinds: which facts the website reads from the SideFX estate, through which API read, and the projection that turns an answer into one value; validated at load (src/policy/estate-readings.js). Empty declares none."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/estate-readings/v1.json",
+      "file": "src/content/estate-readings.json",
+      "description": "How a public page states an estate reading's provenance beside the number it backs (src/views/features/home.js stats): one line for every reading of every kind."
     }
   ],
   "enums": [

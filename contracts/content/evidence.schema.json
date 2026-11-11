@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/evidence/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/evidence/v2.json",
   "title": "Evidence for public claims",
-  "description": "Evidence records that back public claims in page content: quotes (contracts/content/blocks/quote.schema.json) and headline numbers (contracts/content/features/stats.schema.json). Evidence is content metadata: it is validated, never rendered.",
-  "$comment": "Mission invariant M2: every public quote needs recorded permission or a public source, and every public number needs a dated source. A claim without evidence cannot be published, because the block contracts require one of these records. The evidence itself (a permission email, a spreadsheet) is kept OUTSIDE the repository and is named here only by an opaque, non-identifying `ref`, so the repository can be public without exposing personal data. Dates are a strict YYYY-MM-DD pattern rather than `format: date`, which would need Ajv runtime helpers in the dependency-free generated validators.",
+  "description": "Evidence records that back public claims in page content: quotes (contracts/content/blocks/quote.schema.json) and headline numbers (contracts/content/features/stats.schema.json). A quote's permission and a number's source are content metadata: validated, never rendered. An estate reading is the exception: its provenance is rendered, generically, beside the number it backs (v2).",
+  "$comment": "Mission invariant M2: every public quote needs recorded permission or a public source, and every public number needs a dated source. A claim without evidence cannot be published, because the block contracts require one of these records. v2 adds `estateReading`: a number read from the SideFX estate, whose dated source is a stored reading (docs/sfx-api-integration-plan.md H12). The evidence itself (a permission email, a spreadsheet) is kept OUTSIDE the repository and is named here only by an opaque, non-identifying `ref`, so the repository can be public without exposing personal data. Dates are a strict YYYY-MM-DD pattern rather than `format: date`, which would need Ajv runtime helpers in the dependency-free generated validators.",
   "$defs": {
     "ref": {
       "description": "Opaque reference to evidence held outside the repository, e.g. ev-2026-001 (year, then a sequence number).",
@@ -44,6 +44,17 @@
       "properties": {
         "asOf": { "$ref": "#/$defs/date" },
         "source": { "$ref": "#/$defs/statSource" }
+      }
+    },
+    "estateReading": {
+      "description": "A number observed in the SideFX estate: the latest stored reading of a declared kind (src/policy/estate-readings.json), captured by an editor through the SideFX API with its value, when it was observed, a digest of the answer and who captured it (contracts/cms/estate-reading.schema.json). The page shows the reading's value and its provenance, when it was observed in the estate, rendered generically from src/content/estate-readings.json: a new reading is a capture, never a content edit (architecture rule 9). Until a kind has a reading, the number isn't shown.",
+      "$comment": "The page reads the stored reading, never the SideFX API (plan H6): src/app.js finds every record of this shape in a page's content and gives the page those kinds' latest stored readings (contracts/page-context.schema.json readings).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reading"],
+      "properties": {
+        "kind": { "const": "estate-reading" },
+        "reading": { "$ref": "https://www.sidefx.io/contracts/generated/reading-kinds.json" }
       }
     },
     "statSource": {

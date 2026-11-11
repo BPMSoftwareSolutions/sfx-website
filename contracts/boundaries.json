@@ -634,6 +634,14 @@
             "manifest-source",
             "editor-bundle"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/estate-readings/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
         }
       ]
     },

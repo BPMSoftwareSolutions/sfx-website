@@ -1,0 +1,4 @@
+{
+  "$schema": "../../contracts/editor/content/estate-readings.schema.json",
+  "provenance": "Observed in the SideFX estate, {date}"
+}
