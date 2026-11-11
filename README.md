@@ -49,9 +49,9 @@ All configuration is via environment variables. See [.env.example](.env.example)
 These rules are mandatory, and tests and CI enforce them. The model behind them is in [docs/architecture.md](docs/architecture.md): Ring 0 holds the foundational invariants, Ring 1 the contracts (JSON Schemas), and Ring 2 the variability (content). Variability depends on invariants, never the reverse.
 
 1. **Every boundary has a JSON Schema contract. No exceptions.** This covers:
-   - inputs: form posts, query parameters, environment;
-   - outputs: page data, form state, headers, health, feeds, CSV, logs;
-   - policy, storage records (written and read back) and external responses (Azure identity and Table);
+   - inputs: form posts, editor posts, query parameters, request headers, environment;
+   - outputs: page data, form state, headers, health, feeds, article structured data, media, CSV, logs;
+   - policy, storage records and content documents (written and read back) and external responses (Azure identity, Table and Blob);
    - every content and design file, and delivery settings.
 
    A contract that isn't enforced doesn't count.
@@ -95,7 +95,7 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
 server.js                 entry point (App Service runs `node server.js`)
 src/app.js                composition root: wires config, store, policy, content and views into src/server/*
 src/server/               router, rendering, form pipeline, admin, health, feeds (never reach content/views)
-src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage
+src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage, cms
 src/config.js             environment configuration, validated at startup against contracts/env.schema.json
 src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens,
                           markdown (safe subset), image (type from bytes), multipart, editor paths;

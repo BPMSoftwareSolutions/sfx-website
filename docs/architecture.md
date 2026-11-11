@@ -4,9 +4,15 @@
 **Lens:** separate **foundational invariants**, which are stable and enable everything downstream, from **variability**, where the end-user experience is expected to keep changing. Then define the **boundaries** and **contracts** between them.
 **Method:** four independent analyses (boundaries and modules, invariants, variability, contracts), cross-checked against a computed import graph. Every defect listed under "Defects found" was re-verified against the code or the running app.
 
+**Status (2026-11-11):** section 1 summarizes the system today and the original analysis. Sections 3, 7, 8 and 9 describe the system as built, content management included ([cms.md](cms.md)). Sections 2, 4, 5 and 6 are the original analysis (2026-11-10) that the restructuring acted on; each ends with its outcome. Section 9 lists what is still open.
+
 ---
 
 ## 1. Summary
+
+**Today:** the model in section 3 is built. Ring 0 code (`src/lib`, `src/server`, `src/store`) never reaches content or views, even transitively (guard G1). Every boundary has a registered, enforced JSON Schema contract: 27 boundaries, 143 authored contracts (section 9). Content is data: JSON files in `src/content/`, or stored documents (articles, videos, authors) edited at `/admin/content` with no commit and no deploy. Section 9 lists what is still open.
+
+**The original analysis (2026-11-10):**
 
 The core is in good shape where it matters most. The templating, HTTP, security and storage layers never import upward. HTML escaping is a small module with 27 dependents. One form schema drives both validation and rendering. Every page is checked against the CSP.
 
@@ -24,9 +30,13 @@ The fix has two parts:
 
 The defects in section 5 should be fixed first. They are small.
 
+**Outcome:** done in that order. Phase 0 fixed the defects, Phase 1 made the contracts the enforcement layer, and Phase 2 separated the invariants from the variability (section 9).
+
 ---
 
-## 2. System as built
+## 2. System as analyzed (before the restructuring)
+
+This is the system the analysis found. Today `src/app.js` is a 231-line composition root, page copy is JSON in `src/content/pages/`, and `src/views/pages/` holds only the admin, editor and CMS views. The current layout is in section 8.
 
 ```mermaid
 flowchart TD
@@ -72,13 +82,15 @@ What counts as a boundary (all of these need a contract):
 
 | Boundary | Examples |
 |---|---|
-| **Inputs** | form submissions, query parameters, request headers we interpret, environment and settings |
-| **Outputs we produce** | rendered page data, form state, JSON responses (health), response headers, CSV exports, feed data, log records, the web manifest |
-| **Storage** | records we write, records we read back (including older versions, through declared migrations) |
-| **External services** | every response we consume (managed-identity tokens, Azure Table queries) and every entity we send |
+| **Inputs** | form submissions, editor posts, query parameters, request headers we interpret, environment and settings |
+| **Outputs we produce** | rendered page data, form state, JSON responses (health), response headers, CSV exports, feed data, article structured data, served media, log records, the web manifest |
+| **Storage** | records we write, records we read back (including older versions, through declared migrations), content documents and media |
+| **External services** | every response we consume (managed-identity tokens, Azure Table queries, Azure Blob listings) and every entity we send |
 | **Policy** | security headers, CSP, caching, limits, timeouts and thresholds. Policy is data with a contract, never a literal in code |
 | **Content and design** | every content file, design tokens, editor bundles, client DOM hooks |
 | **Delivery** | settings across Dockerfile, deploy script, Bicep and CI; health and build identity |
+
+The deployment changes only when how the site is built, shipped or verified changes. A feature that needs infrastructure once (a role, a storage container, an app setting) gets it once, directly in Azure, and the feature's doc records it. The deployment gains no step and no check for it ([deploy.md](deploy.md#what-changes-the-deployment)).
 
 How a contract is enforced:
 - **At runtime** whenever data crosses a trust or process boundary: inputs, policy, content and settings at startup, storage reads and writes, external responses. Validators are generated from the schema; none are hand-written.
@@ -98,6 +110,7 @@ flowchart LR
     feat[one-off features · Toptal badge · product mocks]
     pcss[page stylesheets]
     msgs[labels · notices · validation messages]
+    stored[articles · videos · authors · categories · media<br/>stored content, edited at /admin/content]
   end
   subgraph R1["Ring 1 · Contracts = JSON Schemas (versioned, change deliberately)"]
     routes[route.schema.json]
@@ -105,6 +118,8 @@ flowchart LR
     pctx[page-context · form-state schemas]
     env[env.schema.json · health.schema.json]
     hooks[tokens · content · outbound-links schemas]
+    policy[policy/* schemas<br/>http · endpoints · crawlers · storage · cms]
+    cms[cms/* collections · cms/input/* editor posts]
   end
   subgraph R0["Ring 0 · Foundational invariants (rarely change)"]
     html[escaping · html/raw]
@@ -113,6 +128,8 @@ flowchart LR
     pipe[anti-abuse pipeline · validation engine]
     store2[LeadStore · record shape · keys]
     tokens[design tokens]
+    cstore[ContentStore · publishing lifecycle · visibility]
+    md[Markdown subset · image type from bytes · multipart]
   end
   R2 --> R1 --> R0
 ```
@@ -126,12 +143,17 @@ flowchart LR
 | HTTP edge: `send`, ETag, compression, asset fingerprinting | 0 | Every response depends on it |
 | Anti-abuse order: origin → type → size → rate limit → honeypot → token → validate → save | 0 | Security behavior. Must not move when a form's copy changes |
 | LeadStore interface, record shape, PartitionKey/RowKey scheme | 0 | Persisted data outlives code. Changing it is a migration |
+| ContentStore interface and document layout (`<collection>/<id>.json`, `binary/<id>`) | 0 | Stored content outlives code. Every store validates a document before writing it and after reading it |
+| Publishing rules: unique slugs that freeze on publication, references that exist, allowed transitions, visibility computed on read, stale edits refused | 0 | Permanent URLs, and what readers can see, depend on them ([cms.md](cms.md)) |
+| Editor post order: same-origin → content type → body limit → signed token → input contract | 0 | Security behavior, like the form pipeline |
+| Markdown subset (raw HTML never passes through), image type decided from the bytes, multipart parser | 0 | Everything an editor writes reaches readers through them |
 | Design tokens (`:root` custom properties) | 0 | Every stylesheet derives from them |
 | Route registry *schema* (path, key, form id, sitemap, noindex) | 1 | Drives routing and sitemap. Entries change; the shape must not |
 | Content meta-rules: every block and feature has a closed props contract; rich text is safe; links resolve to registered routes or the outbound allowlist; assets exist; claims carry evidence; fact collections are 0..n | 1 | Every page and feature depends on them. They change only through a reviewed decision |
 | Per-feature and per-block props contracts (`contracts/content/features/*`, `contracts/content/blocks/*`), including their layout limits | 2 | Feature-owned. They version like every contract, and a bump is a feature change made by whoever changes the feature (decided 2026-11-10, [test-analysis.md](test-analysis.md) section 3) |
 | Lead-form schema: form ids, field names, types, `max`, option *values* | 1 | Shared by validation, storage, CSV and admin. Field names are stored data |
 | PageContext, FormState | 1 | Server ↔ view boundary |
+| Content collections (`cms/*`), editor input (`cms/input/*`), publishing policy (`policy/cms`) | 1 | Shared by the content store, the publishing service, the editor and public delivery |
 | Env manifest, `/healthz` payload incl. `build`, `BUILD_ID` | 1 | App ↔ platform, deploy script and CI |
 | CSS class and JS hook names, outbound-link allowlist | 1 | View ↔ stylesheet/behavior, and a security policy |
 | Page copy, SEO titles and descriptions, nav, footer | 2 | Marketing evolves continuously |
@@ -140,6 +162,7 @@ flowchart LR
 | **Facts:** releases, open roles, integrations, customers, quotes, numbers | 2 | They record the state of the world. Their count and status change with reality, not with design (below) |
 | Toptal badge, product mocks, page sections | 2 | Features come and go |
 | Page stylesheets | 2 | Visual iteration |
+| Articles, blog posts, videos, authors, categories, media, publishing settings | 2 | Stored content: edited at `/admin/content`, with no commit and no deploy |
 
 ### Facts are variability: the room for optionality must persist
 
@@ -159,9 +182,9 @@ Some Ring 2 data records facts about the world: releases, open roles, integratio
 
 ---
 
-## 4. Where invariants sit in the blast radius today
+## 4. Where invariants sat in the blast radius (the original analysis)
 
-Ranked by risk. Each item names the coupling and the separation that removes it.
+Ranked by risk. Each item names the coupling and the separation that removes it. The outcome of each follows the list.
 
 1. **`app.js` mixes security logic with copy and form-specific rules.**
    - Same file: the anti-abuse pipeline, admin authentication, user-facing copy (`NOTICES`, error-page text, CSV column headers like "First agent task"), and form-specific business rules (contact prefill defaults).
@@ -213,6 +236,20 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
    - `raw()` is called 26 times. Insights and home build SVG strings by interpolation, which is safe only because the inputs are constants today.
    - **Enforce:** an escaping `svg` tag, unit tests for `html.js`, and a lint test that `raw()` receives only literals or allowlisted helpers.
 
+**Outcome (as built):**
+
+| # | Outcome |
+|---|---|
+| 1 | Done. `src/app.js` is the composition root (231 lines). The form pipeline, admin, admin authentication and health are modules in `src/server/`; notices and form copy are data (`messages.json`, `form-copy.json`) |
+| 2 | Resolved by contracts instead of lazy loading. Content is JSON that its contract checks in the editor, in `npm test` and at load, so a broken file fails CI before it can reach production. `src/app.js` is the only server module that imports content (G1) |
+| 3 | Done. The form ids are the files in `contracts/lead-form/` (generated `form-ids`); `LEAD_TYPES`, the CSV columns and the admin counts derive from them |
+| 4 | Done. Field names, types, limits and option values are the lead-form contracts, labels are `form-copy.json`, and the meta-contract `lead-form-definition` refuses the reserved names |
+| 5 | Done. `routes.json`, `navigation.json`, `footer.json`, `outbound-links.json` (a literal list) and `site.json`. A form route declares its thanks page, and the thanks path is derived from the form's path |
+| 6 | Done. `primitives.js`, `icons.js` (an unknown name throws) and `features/*`, the Toptal badge among them; the footer renders its features from content |
+| 7 | Partly. Brand colors are tokens (`design/tokens.json`) that generate the `:root` region of `site.css`, the JS colors, the favicon and the web manifest. Not built: splitting `site.css` (home and admin rules are still in it), and a check that every `var(--x)` is defined and raw colors appear only in an allowlist |
+| 8 | Done. `features/stage-nav.js` and `content/stages.json`; pages never import pages (G1) |
+| 9 | Open. `raw()` is used in 21 view files, there is no escaping `svg` tag, and nothing checks what `raw()` receives. G5 checks end to end that visitor-supplied values are escaped. A check on `raw()` would be a new Ring 0 guard, which needs the owner's approval ([testing.md](testing.md)) |
+
 ---
 
 ## 5. Defects found (verified)
@@ -227,9 +264,11 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 | D6 | **CSS contract gaps.** 16 classes used in views have no rule. Some dead rules are *required* by a test (`.tag-list`). Dynamic `p-bar-${…}` classes are invisible to checks | class scan across `views/**` vs the stylesheets each page loads | A class-name typo passes CI |
 | D7 | **Minor.** `role` means a job function in one form and a careers slug in the other, sharing one CSV column. Admin "counts" are capped at 500 by the list query. The deploy-test mock returns a `/healthz/ready` body unlike the real one | `content/forms.js`; `app.js` admin handler; `scripts/tests/deploy-container.tests.ps1` | Data quality and misleading admin totals |
 
+**Outcome:** D1–D5 were fixed in Phase 0. D6: every class a page renders must be styled or be a declared hook (`observed/rendered-classes`). D7: the contact form's careers field is now `position`; admin counts still cover only the most recent `admin.listLimit` leads (policy), and the view says so when the listing reaches that limit; the deploy script's self-test serves health bodies from `test/fixtures/`, which are validated against the health contracts.
+
 ---
 
-## 6. Contracts between boundaries
+## 6. Contracts between boundaries (the original analysis)
 
 | Contract | Between | Defined at | Enforced by | Status |
 |---|---|---|---|---|
@@ -250,6 +289,8 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 
 **Target:** every row becomes a JSON Schema from the catalog in section 7.2. Rows that link two parties (lead types, PRG targets, nav links) become references to generated enums (section 7.3), not hand-written cross-checks.
 
+**Outcome:** built. Every row is governed by a contract in the catalog (section 7.2). The hidden fields' names are reserved by the lead-form meta-contract, and port 8080 and the setting names are checked across `.env.example`, the Dockerfile, the deploy script and Bicep (`env-ports`, `env-settings`).
+
 ---
 
 ## 7. Enforcement model: JSON Schema contracts
@@ -269,8 +310,8 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 
 | Where | What | How |
 |---|---|---|
-| **Editor** | Content files (`content/*.json`) | Each file declares `"$schema"`, and VS Code validates and autocompletes while it's being edited. Mistakes appear before any commit |
-| **Runtime** | Everything that crosses a trust or process boundary: form submissions, query parameters, the environment, every policy and content file at load, lead records written and read back, and responses from Azure | Generated validators run on each crossing. `config.js` validates the environment at startup and fails fast. `src/lib/data.js` validates every data file as it loads and refuses a file with no contract |
+| **Editor** | Content files (`src/content/**/*.json`) | Each file declares `"$schema"`, and VS Code validates and autocompletes while it's being edited. Mistakes appear before any commit |
+| **Runtime** | Everything that crosses a trust or process boundary: form submissions, query parameters, the environment, every policy and content file at load, lead records and content documents written and read back, editor posts, and responses from Azure | Generated validators run on each crossing. `config.js` validates the environment at startup and fails fast. `src/lib/data.js` validates every data file as it loads and refuses a file with no contract |
 | **CI / tests** | Everything else: every content file, generated artifacts, and every observed contract (page context, form state, leads, health, headers, feeds, CSV, logs, Table entities, rendered classes) | One generic suite iterates `contracts/manifest.json` (data file → schema). One crawl (`test/helpers/observe.js`) produces the values of every observed contract, and the suite validates them. Adding a contract means adding a schema and a manifest line, not a test ([testing.md](testing.md)) |
 
 ### 7.2 Contract catalog
@@ -332,16 +373,18 @@ JSON Schema validates one document at a time, so it can't say "this nav `href` m
 
 | Generated schema | Source | Referenced by |
 |---|---|---|
-| `generated/route-paths.schema.json` (enum) | route registry | nav, footer, CTAs, stage links, `/thanks` targets |
-| `generated/form-ids.schema.json` (enum) | `lead-form/*` file names | `route.formId`, `lead.type`, admin filters |
-| `generated/icon-names.schema.json` (enum) | icon registry | every content `icon` field (no more silent "spark" fallback) |
-| `generated/role-slugs.schema.json` (enum) | careers content | contact prefill `role` (closes D2) |
+| `generated/route-paths.json` (enum) | route registry | nav, footer, CTAs, stage links, `/thanks` targets |
+| `generated/form-ids.json` (enum) | `lead-form/*` file names | `route.formId`, `lead.type`, admin filters |
+| `generated/icon-names.json` (enum) | icon registry | every content `icon` field (no more silent "spark" fallback) |
+| `generated/role-slugs.json` (enum) | careers content | contact prefill `role` (closes D2) |
 
 Duplicated lists disappear because they are **derived**, not declared:
 - `LEAD_TYPES`, CSV columns and admin columns come from the lead-form schemas.
 - `/thanks` routes are generated from form routes.
 
-Referential integrity then reduces to ordinary schema validation. CI regenerates and runs `git diff --exit-code`, so a stale generated file fails the build.
+As built, `contracts/generated/` holds 18 files, all listed in the manifest: 14 enums (the four above, plus block types, feature names, feature schemas, footer features, outbound links, env names, query names, public assets, CSS classes and UI hook classes), 3 dispatches (lead type → fields, block type → block, feature → props) and 1 fieldset (form copy covers exactly each form's fields).
+
+Referential integrity then reduces to ordinary schema validation. CI runs the generator with `--check`, so a stale generated file fails the build.
 
 ### 7.4 Tests: the contracts are the authority
 
@@ -365,22 +408,22 @@ A test never restates a contract. A rule a schema can state goes into the schema
 **Ajv** (the reference JavaScript implementation of JSON Schema) is added as a **devDependency only**:
 
 - **CI and tests** use Ajv directly, in strict mode (unknown keywords are errors).
-- **Runtime validators are generated, not written.** Ajv's standalone mode compiles each runtime schema (lead forms, env) into a plain ESM function under `src/generated/validators/`. The server imports those functions, so the production image still has no `node_modules`.
+- **Runtime validators are generated, not written.** Ajv's standalone mode compiles every runtime schema into plain ESM in `src/generated/`: bundles for the lead forms, queries, request headers and editor input; `data-contracts.js` for every data file; and one module per record or response in `validators/` (env, leads and their migrations, the seven content collections, Azure tokens, Table and Blob responses). The server imports those functions, so the production image still has no `node_modules`.
 - **Guards** keep the generated code self-contained:
   - Schemas avoid keywords that need Ajv's runtime helpers: use `pattern`, not `format`.
   - CI asserts the generated files import nothing.
   - CI regenerates and diffs them, so they can't drift from the schemas.
-- **Character counting:** for `maxLength`, choose deliberately between counting code points (today's behavior, which needs a small helper) and UTF-16 units (no helper). Record the decision in the schema's `$comment`.
-- **Code types:** JSDoc typedefs for these payloads are generated from the schemas too, and CI runs `tsc --noEmit --checkJs`. Code types and contracts then have one source.
-- **Local setup:** running the contract suite locally needs `npm ci`. The active local Node (20.19) has a broken npm; use Node 24, which matches production.
+- **Character counting:** `maxLength` counts Unicode code points, as the lead-form contracts state in their `$comment`.
+- **Code types:** every module in `src/` is `// @ts-check` with JSDoc types, and CI type-checks them (`npm run typecheck`: tsc, no emit). The types are written by hand, not generated from the schemas; the generated validators enforce the contracts.
+- **Local setup:** the gates need the dev dependencies (`npm ci`); see [README, Run locally](../README.md#run-locally).
 
 ### 7.6 Governance: keeping the invariants hard to change
 
 - **Versioned identity.** Every schema has an `$id` that includes its version, e.g. `https://www.sidefx.io/contracts/lead/v1.json`. A breaking change publishes a new version; it never edits a version in place.
-- **Breaking-change gate.** CI compares changed schemas with `main` and fails on removed properties, narrowed types, tighter limits or new required fields, unless the version is bumped.
-- **Ownership.** `CODEOWNERS` requires review for `contracts/**`, `src/generated/**`, `src/core/**` and `design/tokens.json`.
-- **Test layout.** `test/invariants/` (behavior, section 7.4) and `test/contracts/` (the generic schema suite) are separate. No copy-pinning tests at all: content correctness is a schema question.
-- **What a routine change looks like.** An edit in `content/*.json`: the editor validates it as it's typed, CI validates it again, and no test is touched.
+- **Breaking-change gate.** `scripts/contracts/compat.mjs` compares every authored contract with a base: in CI the PR's target branch or the commit before the push, locally `origin/main`. Under the same `$id`, any change except annotations (`title`, `description`, `$comment`, `examples`) fails, and so does a version that doesn't increase.
+- **Ownership (not yet in place).** A `CODEOWNERS` file requiring review for `contracts/**`, `src/generated/**`, `src/lib/**`, `src/server/**` and `design/tokens.json`. It needs a repository admin (section 9).
+- **Test layout.** `test/contracts/` (the generic schema suite), `test/critical/` (C1–C5) and `test/invariants/` (the guards, section 7.4) are separate. No copy-pinning tests at all: content correctness is a schema question.
+- **What a routine change looks like.** An edit in `src/content/**/*.json`: the editor validates it as it's typed, CI validates it again, and no test is touched. Articles, videos and authors are not files: they are edited at `/admin/content`, with no commit and no deploy ([cms.md](cms.md)).
 
 ---
 
@@ -391,6 +434,7 @@ Runtime data lives under `src/`, because the production image copies only `packa
 ```
 contracts/                        Ring 1: JSON Schemas only (versioned $id)
   manifest.json                   what is validated against what, and what is generated from what
+  boundaries.json                 every boundary, its contracts and how each is enforced
   lead-form/*.schema.json         one per form (fields, limits, options); the set of files IS the set of forms
   lead.schema.json  route.schema.json  page-context.schema.json  form-state.schema.json
   health.schema.json  health-ready.schema.json  env*.schema.json  lead-form-definition.schema.json
@@ -403,16 +447,26 @@ contracts/                        Ring 1: JSON Schemas only (versioned $id)
   cms/*.schema.json               one per content collection (article, revision, author, category, video, media, settings),
                                   shared definitions (defs), editor view data (editor-view)
   cms/input/*.schema.json         one per editor form post
+  policy/*.schema.json            one per policy file (http, endpoints, crawlers, storage, cms), plus youtube-csp
+  query/  request/                the query parameters each page reads; the request headers server code interprets
+  external/                       Azure responses (managed-identity and CLI tokens, Table queries, Blob listings),
+                                  Table entities
+  observed/                       what the running site emits, checked against one crawl (headers, feeds, CSV, logs, ...)
+  migrations/  method/            lead-record migrations; the published observation record format
+  ui/  assets/                    client hooks; the web manifest
+  editor/                         GENERATED: self-contained bundles that data files' "$schema" points at
   generated/                      GENERATED: enums (route paths, form ids, role slugs, icons, block types,
                                   feature names, footer features, outbound links, env names), dispatches
                                   (lead type -> fields, block type -> block, feature -> props), fieldsets
                                   (form copy must cover exactly each form's fields)
-design/tokens.json                design tokens: generates the :root region of public/css/site.css and src/generated/tokens.js
+design/tokens.json                design tokens: generate the :root region of public/css/site.css, src/generated/tokens.js
+                                  and, through design/templates/, the favicon and web manifest
 src/
   app.js                          composition root: the only server module that imports content; injects content
                                   and policy into every server module
   policy/                         contracted policy DATA: http.json (CSP, headers, caching, limits), endpoints.json,
-                                  crawlers.json, storage.json; no policy literals anywhere in code
+                                  crawlers.json, storage.json, cms.json (publishing bounds, YouTube origins); no policy
+                                  literals anywhere in code
   server/                         Ring 0 server modules (router, render, forms pipeline, admin, admin-auth, health, feeds,
                                   respond, views, url, text); may not reach content/ or views/ (tested, transitively)
   server/cms/                     publishing service (lifecycle, visibility, revisions), public delivery, editor
@@ -423,10 +477,12 @@ src/
   store/content/                  ContentStore implementations (memory, file, Azure Blob); documents.js validates every
                                   document against its collection's contract before writing and after reading
   config.js                       env validated at startup by the generated env validator
-  generated/                      GENERATED: lead-forms.js (schemas + validators), validators/env.js, tokens.js
+  generated/                      GENERATED: bundles (lead-forms.js, query.js, request.js, cms-input.js), data-contracts.js
+                                  (every data file), validators/ (env, leads, migrations, content collections, Azure
+                                  responses), tokens.js
   content/                        Ring 2 DATA (each file starts with "$schema" for editor validation)
     site.json routes.json navigation.json footer.json outbound-links.json form-copy.json messages.json
-    changelog.json careers.json integrations.json demo.json stages.json
+    changelog.json careers.json integrations.json demo.json stages.json lens.json articles.json cms-admin.json
     pages/<key>.json              each page = ordered list of typed blocks; no raw HTML (structured rich text)
     *.js                          thin loaders/derivations with stable exports (pages, forms, findRole, ...)
     load.js                       loadContent(): delegates to lib/data.js, which validates against the file's contract
@@ -443,13 +499,15 @@ src/
     cms/  admin/                  shared pieces of the CMS views and of the editor views
 public/css/                       site.css (tokens region generated), product.css, company.css, observe.css, articles.css,
                                   admin-content.css
-scripts/contracts/                lib.mjs (contract engine), generate.mjs (all generated outputs, --check), sources/
+scripts/contracts/                lib.mjs (contract engine), generate.mjs (all generated outputs, --check), sources/,
+                                  compat.mjs (schema version gate) and its self-test
 test/                             policy and register: docs/testing.md
   contracts/                      AUTHORITY: generic manifest- and registry-driven suite, and every observed contract
                                   checked against one crawl of the running site (helpers/observe.js)
   critical/                       the five owner-approved outage-critical checks (C1–C5)
   invariants/                     Ring 0 guards G1–G10: import direction, security, privacy, durable storage
-  helpers/                        crawls, contract-generated fixtures (exampleOf), fake Table service
+  helpers/                        crawls, contract-generated fixtures (exampleOf), fake Table and Blob services
+  fixtures/                       health bodies for the deploy script's self-test, validated against the health contracts
 ```
 
 **Change paths, as built:**
@@ -462,7 +520,12 @@ test/                             policy and register: docs/testing.md
 
 ## 9. Roadmap
 
-**Status (2026-11-10):** Phases 0, 1 and 2 are implemented. All defects D1–D5 are fixed. Phase 2 was a pure refactor: all 44 rendered page states are identical to the pre-refactor baseline, and no behavior test changed except for import paths.
+**Status (2026-11-11):** Phases 0, 1 and 2 are built, and so are A1, the breaking-change gate (Phase 3) and content management. The defects are fixed (section 5). Phase 2 was a pure refactor: all 44 rendered page states are identical to the pre-refactor baseline, and no behavior test changed except for import paths.
+
+**Open:**
+- **Governance (needs a repository admin):** a `CODEOWNERS` file naming the GitHub users or teams that must review `contracts/**`, `src/generated/**`, `src/lib/**`, `src/server/**` and `design/tokens.json`, plus branch protection on `main` requiring the CI checks. Both need decisions and permissions outside this repo's files.
+- **The `raw()` trust boundary** (section 4, item 9) is not enforced.
+- **The `site.css` split and the token check** (section 4, item 7) are not built.
 
 **Phase 2 delivered:**
 - **Content:** all copy and structured content is schema-validated JSON in `src/content/`, including every marketing page as a block list.
@@ -493,7 +556,11 @@ test/                             policy and register: docs/testing.md
 - All 40 rendered page states are identical before and after.
 - Adding a page is a route entry plus a page file.
 
-**Remaining governance (needs repository admin):** a `CODEOWNERS` file naming the GitHub users or teams that must review `contracts/**`, `src/server/**`, `src/lib/**` and `design/tokens.json`, plus branch protection on `main` requiring the CI checks. Both need decisions and permissions outside this repo's files.
+**Done (2026-11-10): content management and distribution** ([cms.md](cms.md)).
+- Articles, blog posts, videos, authors, categories, media and publishing settings are stored content (Azure Blob in production), edited at `/admin/content` behind the admin gate: no commit, no deploy.
+- Every content store validates each document against its collection's contract before writing it and after reading it. The publishing service owns what one document can't show: unique slugs that freeze on publication, references, transitions and stale edits.
+- Public delivery: `/articles`, article pages, `/videos`, the articles feed and the sitemap, with structured data and social metadata.
+- Production content storage was set up once, directly in Azure; the deployment did not change ([cms.md](cms.md#content-storage-one-time-setup)).
 
 **Every boundary contracted (the mandatory rule in section 3):**
 - **Coverage:** 27 boundaries in `contracts/boundaries.json`, 143 authored contracts, 61 manifest sources, 38 observed contracts, 1 published contract (2026-11-10, after the content-management system). Section 7.2 lists them.
@@ -513,16 +580,16 @@ test/                             policy and register: docs/testing.md
   - Rules: the lead type → form-fields mapping, block and feature dispatches, form-copy fieldsets.
   - Code: dependency-free runtime validators (forms, queries, env, records, external responses, every data file), editor bundles, design-token outputs.
 - **What remains hand-written:** behavior checks in `test/invariants/` (section 7.4). They verify that code *acts on* a contract, and read their expected values from the contracted data. They are not exemptions from it.
-- **Not yet done:** the repository-admin half of Phase 3 (CODEOWNERS and branch protection; see below). The breaking-change gate is implemented.
+- **Not yet done:** the items under **Open** above.
 
-**Phase 0: fix the defects** (small; do now)
+**Phase 0: fix the defects** (done)
 1. CI: pass `--build-arg BUILD_ID=<tag>` and poll `/healthz` until `build` matches (D1).
 2. Prefill: one implementation, slug semantics, and contact's `role` renamed to `position`; reconcile the two tests (D2).
 3. Production storage: fail readiness (and the deploy) unless the store is `azure-table` (D3).
 4. Release gate: `deploy-container.ps1` runs `node --test` first (D4).
 5. Mark the Bicep as fresh-environment only in `infra/README`, or align it to the container model (D5).
 
-**Phase 1: JSON Schema contracts become the enforcement layer** (no structural moves yet)
+**Phase 1: JSON Schema contracts become the enforcement layer** (done; the JSDoc types are hand-written rather than generated, section 7.5)
 1. Add Ajv as a devDependency. Add `contracts/manifest.json`, the generic contract suite, `assertContract()`, and `scripts/contracts/generate.mjs`, with CI steps for regenerate-and-diff and `npm ci`.
 2. Runtime-critical schemas first:
    - `lead-form/*` and `lead`. The generated validators replace `lib/validate.js`.
@@ -533,7 +600,7 @@ test/                             policy and register: docs/testing.md
 5. Delete hand-written tests that restate shapes or pin copy (exact hero copy, demo ids, testimonial count, field-name lists). Their coverage now comes from schemas.
 6. Add the remaining behavior checks from section 7.4: dependency direction, CSP over every route, class coverage, build identity, release gate.
 
-**Phase 2: separate invariants from variability** (one area per change; the contract suite stays green throughout)
+**Phase 2: separate invariants from variability** (done, one area per change with the contract suite green throughout; what was built differently is in section 4's outcome)
 1. Move content to `content/*.json` with `$schema`, starting with the most-edited files: changelog, careers, nav, SEO copy.
 2. Split `site.js` into `routes.json` and content files.
 3. Split `forms.js` into schemas and `form-copy.json`.
@@ -542,10 +609,10 @@ test/                             policy and register: docs/testing.md
 6. Move to design tokens as data, with `tokens.css` generated.
 7. Move page copy out of page modules, page by page.
 
-**Phase 3: governance**
-`CODEOWNERS` and branch protection on `contracts/**`, `src/core/**` and `src/generated/**`, plus the schema breaking-change gate (section 7.6).
+**Phase 3: governance** (the breaking-change gate is done; the rest is under **Open**)
+`CODEOWNERS` and branch protection on `contracts/**`, `src/generated/**`, `src/lib/**`, `src/server/**` and `design/tokens.json`, plus the schema breaking-change gate (section 7.6).
 
-**Expected outcome.**
-- Routine changes become data-only edits in `content/*.json`: copy, nav, changelog, roles, testimonials, SEO, form labels. The editor validates them as they're typed, CI validates them again, and no test needs editing.
+**Outcome.**
+- Routine changes are data-only edits in `src/content/**/*.json`: copy, nav, changelog, roles, testimonials, SEO, form labels. The editor validates them as they're typed, CI validates them again, and no test needs editing. Articles and videos are stored content, edited at `/admin/content`.
 - Those edits can't reach the security pipeline, storage keys, routing schema or delivery contracts.
 - Changing a foundation means deliberately changing a versioned, review-gated JSON Schema. The tests follow automatically, because they validate against it rather than restate it.
