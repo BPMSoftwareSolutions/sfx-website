@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/cms/editor-view/v2.json",
+  "$id": "https://www.sidefx.io/contracts/cms/editor-view/v3.json",
   "title": "Editor view data",
   "description": "ctx.data of every page of the content-management interface (src/views/pages/admin-content*.js), one definition per view key. src/server/cms/admin.js builds it; contracts/page-context.schema.json selects the definition by the page key, and the observation crawl checks every context the editor renders.",
   "$defs": {
@@ -11,12 +11,13 @@
         "categories",
         "videos",
         "media",
+        "readings",
         "settings"
       ],
       "$comment": "Which part of the editor a page belongs to (the navigation highlights it)."
     },
     "notice": {
-      "$ref": "https://www.sidefx.io/contracts/query/editor/v2.json#/properties/notice"
+      "$ref": "https://www.sidefx.io/contracts/query/editor/v3.json#/properties/notice"
     },
     "token": {
       "type": "string",
@@ -285,7 +286,7 @@
           "$ref": "#/$defs/notice"
         },
         "status": {
-          "$ref": "https://www.sidefx.io/contracts/query/editor/v2.json#/properties/status"
+          "$ref": "https://www.sidefx.io/contracts/query/editor/v3.json#/properties/status"
         },
         "counts": {
           "type": "object",
@@ -803,6 +804,116 @@
           "items": {
             "$ref": "#/$defs/fieldError"
           }
+        }
+      }
+    },
+    "captureRefusal": {
+      "enum": [
+        "disabled",
+        "needs-identity",
+        "ended",
+        "unavailable",
+        "unusable"
+      ],
+      "$comment": "Why a capture stored nothing (src/server/cms/readings.js CaptureResult): SideFX sign-in is off; the viewer holds no SideFX session (break-glass); the API no longer knows the session; the API is down, slow, refused or answered outside its contract; or a valid answer gave no storable value. src/content/cms-admin.json has a message for each."
+    },
+    "readings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "token",
+        "capture",
+        "kinds",
+        "errors"
+      ],
+      "properties": {
+        "section": {
+          "const": "readings"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "token": {
+          "$ref": "#/$defs/token"
+        },
+        "capture": {
+          "enum": [
+            "available",
+            "disabled",
+            "needs-identity"
+          ],
+          "$comment": "Whether this viewer can capture now: available (SideFX sign-in is on and the viewer signed in with it); disabled (SideFX sign-in is off, so there is no API to read); needs-identity (a break-glass or Basic viewer, who holds no SideFX session to read with)."
+        },
+        "kinds": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "title",
+              "operation",
+              "method",
+              "path",
+              "projection",
+              "history"
+            ],
+            "properties": {
+              "kind": {
+                "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/kind"
+              },
+              "title": {
+                "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/reading/properties/title"
+              },
+              "operation": {
+                "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/operation"
+              },
+              "method": {
+                "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json#/properties/source/properties/method"
+              },
+              "path": {
+                "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json#/properties/source/properties/path"
+              },
+              "projection": {
+                "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/projection"
+              },
+              "history": {
+                "type": "array",
+                "maxItems": 1000,
+                "items": {
+                  "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json"
+                },
+                "$comment": "The kind's stored readings, newest first, at most policy/cms admin.revisionsLimit: the first is the one public pages render."
+              }
+            }
+          },
+          "$comment": "Every kind src/policy/estate-readings.json declares, in its order (src/server/cms/readings.js kinds())."
+        },
+        "refused": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "disposition"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json#/$defs/kind"
+            },
+            "disposition": {
+              "$ref": "#/$defs/captureRefusal"
+            }
+          },
+          "$comment": "A capture that stored nothing, shown next to its kind."
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldError"
+          },
+          "$comment": "Form-level refusals: a capture form left open past its token lifetime (rule expired)."
         }
       }
     }

@@ -1,9 +1,11 @@
 // @ts-check
 /**
  * The content-management interface under the adminContent endpoint: authenticated editors create,
- * preview, publish, schedule, update, unpublish and archive articles, browse and restore revisions, and
- * manage authors, categories, videos, media and publishing settings. Every change goes through the
- * publishing service (./service.js); this module never touches the content store.
+ * preview, publish, schedule, update, unpublish and archive articles, browse and restore revisions,
+ * manage authors, categories, videos, media and publishing settings, and capture estate readings. Every
+ * change goes through the publishing service (./service.js) or the readings service (./readings.js); this
+ * module never touches the content store, and never sees an API answer: a capture hands the readings
+ * service the editor's bearer (editorBearer, from the sealed session) and shows only its disposition.
  *
  * Every request: admin enabled (else 404), method guard, the admin gate (the `content` role, Basic or a
  * signed-in SideFX identity, the lockout shared with /admin, X-Robots-Tag), private caching. Every page shows
@@ -588,6 +590,52 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     return render(req, res, url, 'admin-content-settings', 'settings', { section: 'settings', token, values, errors }, 422);
   }
 
+  // ------------------------------------------------------------------ estate readings
+
+  /**
+   * Whether a viewer can capture now (contracts/cms/editor-view.schema.json readings.capture): SideFX sign-in
+   * must be on, and the viewer signed in with it; a break-glass or Basic viewer holds no SideFX session.
+   * @param {Viewer} viewer @returns {'available'|'disabled'|'needs-identity'}
+   */
+  const captureState = (viewer) => (!readings.enabled() ? 'disabled' : viewer.kind === 'identity' ? 'available' : 'needs-identity');
+
+  /**
+   * The status of the page after a capture that stored nothing: the feature is off or the API failed (503), the
+   * viewer has no SideFX session to read with (403), the API ended that session (401), or a valid answer held
+   * no storable value (502).
+   * @type {Record<Exclude<import('./readings.js').CaptureResult['disposition'], 'captured'>, number>}
+   */
+  const CAPTURE_REFUSED = { disabled: 503, 'needs-identity': 403, ended: 401, unavailable: 503, unusable: 502 };
+
+  /**
+   * Every declared kind with its history, newest first (the first is what public pages render).
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer
+   * @param {{token: string, notice?: string, errors?: FieldError[], refused?: {kind: string, disposition: string}}} state
+   * @param {number} [status]
+   */
+  async function renderReadings(req, res, url, viewer, state, status = 200) {
+    const kinds = await Promise.all(readings.kinds().map(async (k) => ({ ...k, history: await readings.history(k.kind, policy.admin.revisionsLimit) })));
+    return render(req, res, url, 'admin-content-readings', 'readings', { section: 'readings', capture: captureState(viewer), kinds, errors: [], ...state }, status);
+  }
+
+  /**
+   * Capture a reading of one declared kind (the input contract allows no other) with the editor's own session.
+   * Success redirects with the `captured` notice; a refusal shows the page again with its reason, having stored
+   * nothing.
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer
+   */
+  async function postCapture(req, res, url, viewer) {
+    const post = await readPost(req, res, viewer, 'reading', 'form');
+    if (!post) return;
+    const token = tokens.issue(formId(viewer));
+    if (post.expired) return renderReadings(req, res, url, viewer, { token, errors: [EXPIRED] }, 422);
+    const kind = String(post.input.kind);
+    // The bearer goes from the sealed session straight to the readings service: never into view data, a URL or a log.
+    const result = await readings.capture(kind, { actor: actorOf(viewer), token: viewer.kind === 'identity' ? editorBearer(req) : null });
+    if (result.disposition === 'captured') return done(res, paths.readings(), 'captured');
+    return renderReadings(req, res, url, viewer, { token, refused: { kind, disposition: result.disposition } }, CAPTURE_REFUSED[result.disposition]);
+  }
+
   // ------------------------------------------------------------------ revisions
 
   /** @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id @param {number} n */
@@ -669,6 +717,8 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
       }
       case 'media':
         return renderMedia(req, res, url, { token, notice });
+      case 'readings':
+        return renderReadings(req, res, url, viewer, { token, notice });
       case 'settings': {
         const doc = await cms.adminGet('settings', 'publishing');
         return render(req, res, url, 'admin-content-settings', 'settings', { section: 'settings', notice, token, values: settingsValues(doc), errors: [] });
@@ -695,6 +745,8 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
         return postUpload(req, res, url, viewer);
       case 'mediaItem':
         return postMediaDelete(req, res, url, viewer, route.id);
+      case 'readings':
+        return postCapture(req, res, url, viewer);
       case 'settings':
         return postSettings(req, res, url, viewer);
       default:

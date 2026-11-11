@@ -160,12 +160,13 @@ export function refusedNotice(refused) {
 </div>`;
 }
 
-const SECTIONS = /** @type {const} */ (['articles', 'authors', 'categories', 'videos', 'media', 'settings']);
+const SECTIONS = /** @type {const} */ (['articles', 'authors', 'categories', 'videos', 'media', 'readings', 'settings']);
 
 /** @param {(typeof SECTIONS)[number]} section */
 function sectionHref(section) {
   if (section === 'articles') return paths.dashboard();
   if (section === 'media') return paths.media();
+  if (section === 'readings') return paths.readings();
   if (section === 'settings') return paths.settings();
   return paths.list(section);
 }

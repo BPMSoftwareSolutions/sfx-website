@@ -62,7 +62,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/editor/v2.json",
+          "schema": "https://www.sidefx.io/contracts/query/editor/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -628,7 +628,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/cms-admin/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/cms-admin/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -864,7 +864,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/cms/input/reading/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
