@@ -18,6 +18,7 @@
  *   | {kind: 'entity', section: EntitySection, id: string}
  *   | {kind: 'media'}
  *   | {kind: 'mediaItem', id: string}
+ *   | {kind: 'readings'}
  *   | {kind: 'settings'}} EditorRoute
  */
 
@@ -27,6 +28,7 @@ const NEW = 'new';
 const PREVIEW = 'preview';
 const REVISIONS = 'revisions';
 const MEDIA = 'media';
+const READINGS = 'readings';
 const SETTINGS = 'settings';
 /** @type {readonly EntitySection[]} */
 export const ENTITY_SECTIONS = Object.freeze(['authors', 'categories', 'videos']);
@@ -57,6 +59,8 @@ export function editorPaths(base) {
     media: () => `${base}/${MEDIA}`,
     /** @param {string} id */
     mediaItem: (id) => `${base}/${MEDIA}/${id}`,
+    /** Estate readings: every declared kind with its history (GET), and the capture post (POST). */
+    readings: () => `${base}/${READINGS}`,
     settings: () => `${base}/${SETTINGS}`,
     /**
      * A path with editor query parameters (contracts/query/editor.schema.json).
@@ -92,6 +96,7 @@ export function editorPaths(base) {
         if (a === undefined) return { kind: 'media' };
         return b === undefined ? { kind: 'mediaItem', id: a } : null;
       }
+      if (head === READINGS) return a === undefined ? { kind: 'readings' } : null;
       if (head === SETTINGS) return a === undefined ? { kind: 'settings' } : null;
       const section = ENTITY_SECTIONS.find((s) => s === head);
       if (!section || b !== undefined) return null;

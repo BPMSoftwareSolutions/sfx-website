@@ -10,8 +10,10 @@ import crypto from 'node:crypto';
 import { pages } from '../../src/content/site.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
+import { editorPaths } from '../../src/lib/editor-paths.js';
 import { bootReal } from '../helpers/real-app.js';
-import { startApp } from '../helpers/server-harness.js';
+import { FORM_HEADERS, startApp } from '../helpers/server-harness.js';
+import { formFields } from '../helpers/cms-admin.js';
 import { EDITOR, testPolicy } from '../helpers/sfx-api.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, setCookies, signIn, signOut } from '../helpers/identity.js';
 import { citedKinds, contentWithReading } from '../helpers/readings-public.js';
@@ -36,6 +38,13 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
   const first = /** @type {string} */ ((await signIn(app, { fetch, label: 'sign-in' })).cookie);
   await fetch('editor', { path: endpoints.adminContent, headers: { Cookie: first } });
   await fetch('leads', { path: endpoints.admin, headers: { Cookie: first } });
+  // An estate reading captured with the editor's session: the bearer reads the catalog, and never reaches the page.
+  const readingsPath = editorPaths(endpoints.adminContent).readings();
+  const captureForm = formFields((await fetch('readings', { path: readingsPath, headers: { Cookie: first } })).text, readingsPath);
+  assert.ok(captureForm, `${readingsPath} renders a capture form`);
+  const captured = await fetch('capture', { method: 'POST', path: readingsPath, headers: { ...FORM_HEADERS, Origin: app.origin, Cookie: first }, body: captureForm.toString() });
+  assert.equal(captured.status, 303, 'the capture stored a reading');
+  await fetch('readings after the capture', { path: String(captured.headers.location), headers: { Cookie: first } });
   clock.t += (sfxApiPolicy.session.recheckSeconds + 1) * 1000;
   const recheck = await fetch('editor after the recheck interval', { path: endpoints.adminContent, headers: { Cookie: first } });
   const current = sessionCookie(recheck) ?? first;
@@ -66,6 +75,7 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
     }
   }
   assert.ok(fake.requests.some((r) => /^Bearer /.test(String(r.headers.authorization ?? ''))), 'the recheck and sign-out carried the bearer in Authorization');
+  assert.ok(fake.requests.some((r) => r.path.endsWith('/circuits') && /^Bearer /.test(String(r.headers.authorization ?? ''))), 'the capture carried the bearer in Authorization');
 });
 
 test('G12: with the API down, slow, answering contract violations or a non-JSON 502, every page returns 200 (a page citing an estate reading with the stored reading), readiness status is unchanged, and sign-in answers unavailable', async (t) => {

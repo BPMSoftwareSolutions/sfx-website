@@ -259,6 +259,20 @@ test('G3 (identity sign-in): forged identity posts write no session, failures sh
   }
   assert.equal((await app.request({ path: endpoints.adminContent, headers: { Cookie: live } })).status, 200, 'the session survived every refused sign-out');
 
+  // Capturing an estate reading refuses the same posts: nothing is stored and nothing is read from the API.
+  const readingsPath = editorPaths(endpoints.adminContent).readings();
+  await app.request({ path: readingsPath, headers: { Cookie: live } });
+  const readingsData = app.views.last().ctx.data;
+  assert.ok(readingsData?.token && readingsData.kinds?.length, `${readingsPath} renders a capture form`);
+  const capture = { intent: 'capture', kind: readingsData.kinds[0].kind };
+  const apiCalls = fake.requests.length;
+  for (const a of attempts(app.origin, capture, readingsData.token)) {
+    const res = await app.request({ method: 'POST', path: readingsPath, headers: { ...FORM_HEADERS, Cookie: live, ...a.headers }, body: formBody(a.body) });
+    assert.equal(res.status, 403, `${readingsPath} refuses a ${a.label} post`);
+  }
+  assert.deepEqual(await app.content.list('readings'), [], 'no refused capture stored a reading');
+  assert.equal(fake.requests.slice(apiCalls).filter((r) => r.path.endsWith('/circuits')).length, 0, 'no refused capture read the API');
+
   // Rejected sign-ins count toward the one admin lockout: Basic and break-glass are locked out too.
   const { max } = httpPolicy.admin.authFailures;
   const locked = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD } });

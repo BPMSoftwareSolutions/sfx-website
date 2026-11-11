@@ -309,7 +309,7 @@
       "description": "The CSP in src/policy/http.json frames only the YouTube embed origin and allows the YouTube thumbnail origin of the publishing policy"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/cms-admin/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/cms-admin/v3.json",
       "file": "src/content/cms-admin.json",
       "description": "Content-management interface copy: page titles, labels, hints, actions, notices, and a message for every refusal rule and contract keyword"
     },
@@ -686,7 +686,7 @@
       "description": "GET and HEAD responses of the media endpoint for every seeded media item (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/editor/v2.json",
+      "schema": "https://www.sidefx.io/contracts/query/editor/v3.json",
       "description": "What the content-management pages read from every filter and notice link the editor renders, plus a hostile value for each declared parameter (test/helpers/cms-admin.js)"
     },
     {
@@ -764,6 +764,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
       "description": "The circuit catalog the fake API answers, read through the client (test/helpers/sfx-api.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/input/reading/v1.json",
+      "description": "Every capture post the readings page's form makes during the readings crawl (test/helpers/readings-admin.js)"
     }
   ],
   "dispatches": [

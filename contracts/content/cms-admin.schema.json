@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/cms-admin/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/cms-admin/v3.json",
   "title": "Content-management interface copy",
-  "description": "src/content/cms-admin.json: every string the editor shows: page titles (injected into src/server/cms/admin.js by src/app.js), navigation, labels and hints of every form field, button labels, status names, the notice after each kind of write, and a message for every reason an edit can be refused. The editor views (src/views/pages/admin-content*.js) read it directly. Placeholders in braces are filled at render time and must be present where the view supplies them.",
+  "description": "src/content/cms-admin.json: every string the editor shows: page titles (injected into src/server/cms/admin.js by src/app.js), navigation, labels and hints of every form field, button labels, status names, the notice after each kind of write, a message for every reason an edit can be refused, and the estate readings section (v3). The editor views (src/views/pages/admin-content*.js) read it directly. Placeholders in braces are filled at render time and must be present where the view supplies them.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,6 +18,7 @@
     "revisions",
     "entities",
     "media",
+    "readings",
     "settings",
     "errors"
   ],
@@ -43,6 +44,7 @@
         "videoNew",
         "videoEdit",
         "media",
+        "readings",
         "settings"
       ],
       "propertyNames": {
@@ -64,6 +66,7 @@
         "categories",
         "videos",
         "media",
+        "readings",
         "settings",
         "leads",
         "viewSite"
@@ -85,6 +88,9 @@
           "$ref": "#/$defs/short"
         },
         "media": {
+          "$ref": "#/$defs/short"
+        },
+        "readings": {
           "$ref": "#/$defs/short"
         },
         "settings": {
@@ -126,7 +132,7 @@
         "hidden"
       ],
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/visibility"
+        "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v3.json#/$defs/visibility"
       },
       "patternProperties": {
         "": {
@@ -162,10 +168,11 @@
         "archived",
         "restored",
         "deleted",
-        "uploaded"
+        "uploaded",
+        "captured"
       ],
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/query/editor/v2.json#/properties/notice"
+        "$ref": "https://www.sidefx.io/contracts/query/editor/v3.json#/properties/notice"
       },
       "patternProperties": {
         "": {
@@ -664,6 +671,127 @@
         }
       }
     },
+    "readings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intro",
+        "request",
+        "projection",
+        "latest",
+        "empty",
+        "noKinds",
+        "fields",
+        "historyCaption",
+        "columns",
+        "capture",
+        "captureHint",
+        "refusals"
+      ],
+      "properties": {
+        "intro": {
+          "$ref": "#/$defs/text",
+          "$comment": "What a reading is, above the kinds."
+        },
+        "request": {
+          "$ref": "#/$defs/short",
+          "$comment": "The request a kind makes; placeholders {method} and {path}."
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "value",
+            "root",
+            "at"
+          ],
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/short",
+              "$comment": "A count projection; placeholder {target}."
+            },
+            "value": {
+              "$ref": "#/$defs/short",
+              "$comment": "A value projection; placeholder {target}."
+            },
+            "root": {
+              "$ref": "#/$defs/short",
+              "$comment": "The {target} of a projection whose pointer is empty: the whole answer."
+            },
+            "at": {
+              "$ref": "#/$defs/short",
+              "$comment": "The {target} of a projection with a pointer; placeholder {pointer}."
+            }
+          },
+          "$comment": "How the value is computed from the answer, one sentence per projection of the closed set (contracts/policy/estate-readings.schema.json#/$defs/projection)."
+        },
+        "latest": {
+          "$ref": "#/$defs/short",
+          "$comment": "Heading of the latest reading, the one public pages render."
+        },
+        "empty": {
+          "$ref": "#/$defs/text",
+          "$comment": "A kind with no reading yet."
+        },
+        "noKinds": {
+          "$ref": "#/$defs/text",
+          "$comment": "No kind is declared (src/policy/estate-readings.json may declare none)."
+        },
+        "fields": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "value",
+            "observed",
+            "by",
+            "digest",
+            "origin"
+          ],
+          "$comment": "Labels of a reading's value and provenance."
+        },
+        "historyCaption": {
+          "$ref": "#/$defs/short"
+        },
+        "columns": {
+          "type": "object",
+          "$ref": "#/$defs/labels",
+          "required": [
+            "value",
+            "observed",
+            "by",
+            "digest"
+          ]
+        },
+        "capture": {
+          "$ref": "#/$defs/short",
+          "$comment": "The capture button."
+        },
+        "captureHint": {
+          "$ref": "#/$defs/text"
+        },
+        "refusals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "disabled",
+            "needs-identity",
+            "ended",
+            "unavailable",
+            "unusable"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v3.json#/$defs/captureRefusal"
+          },
+          "patternProperties": {
+            "": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "$comment": "A message for every reason a capture can store nothing (cms/editor-view captureRefusal), and nothing else. The disabled and needs-identity messages also explain, above the kinds, why capture is not offered."
+        }
+      }
+    },
     "settings": {
       "type": "object",
       "additionalProperties": false,
@@ -723,7 +851,7 @@
             "missing"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/fieldError/properties/rule"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v3.json#/$defs/fieldError/properties/rule"
           },
           "patternProperties": {
             "": {

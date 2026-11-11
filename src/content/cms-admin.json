@@ -16,6 +16,7 @@
     "videoNew": { "title": "New video", "description": "Add a YouTube video" },
     "videoEdit": { "title": "Edit video", "description": "Edit a YouTube video" },
     "media": { "title": "Media", "description": "Uploaded images and diagrams" },
+    "readings": { "title": "Estate readings", "description": "Facts read from the SideFX estate, with their provenance" },
     "settings": { "title": "Publishing settings", "description": "Channel and publishing settings" }
   },
   "nav": {
@@ -25,6 +26,7 @@
     "categories": "Categories",
     "videos": "Videos",
     "media": "Media",
+    "readings": "Readings",
     "settings": "Settings",
     "leads": "Leads",
     "viewSite": "View site"
@@ -41,7 +43,8 @@
     "archived": "Archived. The URL keeps working; the article is no longer listed.",
     "restored": "Revision restored as a new revision. The status did not change.",
     "deleted": "Deleted.",
-    "uploaded": "Uploaded."
+    "uploaded": "Uploaded.",
+    "captured": "Reading captured and stored. Public pages that cite it show the new value."
   },
   "dashboard": {
     "newArticle": "New article",
@@ -189,6 +192,31 @@
     "sizeNoDimensions": "{kilobytes} KB",
     "unused": "Not used",
     "delete": "Delete"
+  },
+  "readings": {
+    "intro": "Facts the site reads from the SideFX estate through the SideFX API. Each capture stores the value with when it was observed, a digest of the API’s answer and who captured it. Public pages that cite a reading show its latest value and date, and never call the API.",
+    "request": "Reads {method} {path}",
+    "projection": {
+      "count": "Value: the number of items in {target}",
+      "value": "Value: {target}",
+      "root": "the answer",
+      "at": "the answer at {pointer}"
+    },
+    "latest": "Latest reading",
+    "empty": "No reading captured yet. Public pages that cite this reading leave it out until one is captured.",
+    "noKinds": "No estate readings are declared for this site yet.",
+    "fields": { "value": "Value", "observed": "Observed", "by": "Captured by", "digest": "Answer digest (SHA-256)", "origin": "Source" },
+    "historyCaption": "Readings, newest first",
+    "columns": { "value": "Value", "observed": "Observed", "by": "Captured by", "digest": "Answer digest" },
+    "capture": "Capture now",
+    "captureHint": "Reads the SideFX API with your SideFX session and stores a new reading. Earlier readings are kept.",
+    "refusals": {
+      "disabled": "Capturing reads the SideFX API, and SideFX sign-in is not turned on for this site. Stored readings stay as they are.",
+      "needs-identity": "Capturing reads the SideFX API with your own SideFX session. You signed in with the emergency admin password, which has none: sign out, then sign in with your SideFX account.",
+      "ended": "Your SideFX session has ended, so nothing was captured. Sign in again, then capture.",
+      "unavailable": "The SideFX API could not be read just now, so nothing was captured. Try again in a few minutes.",
+      "unusable": "The SideFX API answered, but the answer held no value to store, so nothing was captured. The reading’s definition may need updating."
+    }
   },
   "settings": {
     "heading": "YouTube channel",

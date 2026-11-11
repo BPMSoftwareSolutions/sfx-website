@@ -62,7 +62,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/editor/v2.json",
+          "schema": "https://www.sidefx.io/contracts/query/editor/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -628,7 +628,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/cms-admin/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/cms-admin/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -811,7 +811,7 @@
       "id": "cms-editor-input",
       "from": "admin",
       "to": "server",
-      "carries": "Form posts of the authenticated content-management interface (articles, transitions, restores, authors, categories, videos, settings, uploads, deletes), after the token and same-origin checks",
+      "carries": "Form posts of the authenticated content-management interface (articles, transitions, restores, authors, categories, videos, settings, uploads, deletes, estate reading captures), after the token and same-origin checks",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/cms/input/article/v1.json",
@@ -872,7 +872,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/cms/input/reading/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
