@@ -8,7 +8,12 @@
     "identifierLabel": "Username",
     "passwordLabel": "Password",
     "submit": "Sign in",
-    "breakGlassLink": "Use the emergency admin password instead"
+    "breakGlassLink": "Use the emergency admin password instead",
+    "forgotPassword": { "label": "Forgot your password?", "href": "/contact" },
+    "noAccount": { "text": "Don't have an account?", "label": "Get started", "href": "/get-started" }
+  },
+  "header": {
+    "signIn": "Sign in"
   },
   "notices": {
     "input-invalid": "Enter your username and your password.",

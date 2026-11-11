@@ -59,6 +59,20 @@
     "viewer": {
       "$ref": "https://www.sidefx.io/contracts/identity/view/v1.json#/$defs/viewer",
       "$comment": "v6: who is signed in to the admin surfaces. Never on a public page."
+    },
+    "signIn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "href"
+      ],
+      "properties": {
+        "href": {
+          "type": "string",
+          "pattern": "^/admin/[a-z0-9-]+$"
+        }
+      },
+      "$comment": "v6: the header's \"Sign in\" link, on every page, to the sign-in page (policy/endpoints adminSignIn) whenever SideFX sign-in is enabled; absent otherwise. Decided by configuration alone, so it is the same for every visitor and never varies by session (plan H6, guard G13)."
     }
   },
   "allOf": [
@@ -1167,5 +1181,5 @@
       }
     }
   },
-  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1)."
+  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor."
 }

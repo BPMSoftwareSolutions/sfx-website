@@ -186,6 +186,12 @@ export function createSignIn({ sessions, renderer, signOutTokens: tokens, identi
     if (req.method === 'POST') return signInPost(req, res, url);
     const q = query(url.searchParams);
     const back = q.return ? validReturn(q.return, identityPaths) : undefined;
+    // Already signed in: go straight on, as any site does, instead of asking again.
+    const current = await sessions.read(req, res, { write: false });
+    if (current.state === 'viewer') {
+      res.setHeader('X-Robots-Tag', robots);
+      return http.redirect(res, 303, back ?? landing(current.viewer.roles));
+    }
     return page(req, res, url, { back, notice: /** @type {Disposition | undefined} */ (q.notice) });
   }
 

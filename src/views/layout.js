@@ -5,6 +5,10 @@ import { endpoints } from '../policy/endpoints.js';
 import { brandMark } from './primitives.js';
 import { toptalBadge } from './features/toptal-badge.js';
 import { articlesCopy } from '../content/articles.js';
+import { loadContent } from '../content/load.js';
+
+/** The header's "Sign in" label (contracts/content/identity.schema.json header). */
+const signInLabel = loadContent('identity.json').header.signIn;
 
 /**
  * Footer feature slot: content (src/content/site.js `footerFeatures`) decides WHICH named features
@@ -45,6 +49,7 @@ function footerFeature(f) {
  * @property {number} [status]                   HTTP status being rendered (404/500 pages)
  * @property {{kind: 'identity'|'basic', name: string, roles: Array<'content'|'leads'>, signOut?: {action: string, token: string}}} [viewer]
  *   who is signed in, on admin-space pages only (contracts/identity/view.schema.json viewer; never on a public page)
+ * @property {{href: string}} [signIn]          where the header's "Sign in" link goes; the same for every visitor
  */
 
 /**
@@ -166,6 +171,7 @@ function siteNav(ctx) {
       <a class="navlinks-secondary" href="/contact"${current('/contact') ? raw(' aria-current="page"') : ''}>Contact sales</a>
     </div>
     <div class="nav-actions">
+      ${ctx.signIn ? html`<a class="navsignin" href="${ctx.signIn.href}"${current(ctx.signIn.href) ? raw(' aria-current="page"') : ''}>${signInLabel}</a>` : ''}
       <a class="navcta" href="/get-started">Get started</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
         <span></span><span></span>

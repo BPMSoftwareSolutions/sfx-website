@@ -16,6 +16,12 @@ Plan and decisions: [sfx-api-integration-plan.md](sfx-api-integration-plan.md) (
 
 The browser never talks to the API (H2): the website calls it server to server, so the CSP is unchanged. Only `src/sfx-api/` imports the API's contracts, and only the composition root imports `src/sfx-api/` (G1): no other module can call the API.
 
+## How people sign in
+
+Every page's header has a **Sign in** link, next to Get started, whenever sign-in is enabled. It leads to the sign-in page, a normal page of the site with a **Forgot your password?** link (to Contact: the API offers no reset) and **Don't have an account? Get started** (accounts are set up with the team). After signing in you land where you were going, or on your admin page. Opening the sign-in page while signed in takes you straight there; opening `/admin` or `/admin/content` without a session takes you to sign-in and back afterwards.
+
+The link is decided by configuration, never by session (`page-context` `signIn`), so it is the same for every visitor: public pages never show who is signed in (H6, G13). While sign-in is disabled there is no sign-in page, so there is no link; the Basic password still works at `/admin` as before.
+
 ## Endpoints
 
 All under `/admin` (`src/policy/endpoints.json`, contract `policy/endpoints` v3), so the crawler rule covers them and no public route ever needs a session (H11). Each answers 404 while identity sign-in is disabled.

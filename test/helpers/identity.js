@@ -123,7 +123,9 @@ function renderedSignInFields(app, page) {
 export async function signIn(app, opts = {}) {
   const fetch = opts.fetch ?? ((/** @type {string} */ _l, /** @type {RequestOptions} */ req) => app.request(req));
   const cookie = opts.cookie ? { Cookie: opts.cookie } : {};
-  const page = await fetch(`${opts.label ?? 'sign-in'} (form)`, { path: opts.back ? `${endpoints.adminSignIn}?${new URLSearchParams({ return: opts.back })}` : endpoints.adminSignIn, headers: cookie });
+  // The form is fetched without the session: a signed-in visitor who opens the sign-in page is sent straight on,
+  // so signing in over a live session means posting a form opened earlier (another tab, say).
+  const page = await fetch(`${opts.label ?? 'sign-in'} (form)`, { path: opts.back ? `${endpoints.adminSignIn}?${new URLSearchParams({ return: opts.back })}` : endpoints.adminSignIn });
   const fields = renderedSignInFields(app, page);
   fields.set('identifier', opts.identifier ?? EDITOR.identifier);
   fields.set('password', opts.password ?? EDITOR.password);

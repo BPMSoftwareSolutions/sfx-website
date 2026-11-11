@@ -7,8 +7,6 @@
  */
 import { html } from '../../lib/html.js';
 import { layout } from '../layout.js';
-import { brandMark } from '../components.js';
-import { site } from '../../content/site.js';
 import { loadContent } from '../../content/load.js';
 
 /** Sign-in copy (contracts/content/identity.schema.json). */
@@ -24,10 +22,7 @@ export default function render(ctx) {
   const t = copy.signIn;
   const text = notice ? copy.notices[notice] : undefined;
 
-  const body = html`<div class="admin sign-in wrap">
-  <header class="admin-head">
-    <a class="brand" href="/">${brandMark()}<span>${site.name}</span></a>
-  </header>
+  const body = html`<div class="sign-in wrap">
   <section class="sign-in-card" aria-labelledby="sign-in-heading">
     <h1 id="sign-in-heading">${t.heading}</h1>
     <p class="sign-in-intro">${t.intro}</p>
@@ -45,8 +40,10 @@ export default function render(ctx) {
       </div>
       <button class="btn primary" type="submit">${t.submit}</button>
     </form>
+    <p class="sign-in-help"><a href="${t.forgotPassword.href}">${t.forgotPassword.label}</a></p>
     ${breakGlass ? html`<p class="sign-in-alt"><a href="${breakGlass}">${t.breakGlassLink}</a></p>` : ''}
   </section>
+  <p class="sign-in-signup">${t.noAccount.text} <a href="${t.noAccount.href}">${t.noAccount.label}</a></p>
 </div>`;
-  return layout(ctx, { body, bare: true, noindex: true, styles: ['/css/admin-sign-in.css'] });
+  return layout(ctx, { body, noindex: true, styles: ['/css/admin-sign-in.css'] });
 }

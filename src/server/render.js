@@ -33,9 +33,10 @@ import { parseUrl } from './url.js';
  *   errorPages: {notFound: ErrorPageDef, error: ErrorPageDef},
  *   respond: import('./respond.js').Responder,
  *   copy: RenderCopy,
- * }} deps
+ *   signInHref?: string | null,
+ * }} deps  signInHref: where the header's "Sign in" link goes (src/app.js decides it from configuration), or null
  */
-export function createRenderer({ http, loadView, assetUrl, siteUrl, logger, errorPages, respond, copy }) {
+export function createRenderer({ http, loadView, assetUrl, siteUrl, logger, errorPages, respond, copy, signInHref = null }) {
   const { sendHtml } = http;
   /** @param {Req} req */
   function origin(req) {
@@ -49,7 +50,8 @@ export function createRenderer({ http, loadView, assetUrl, siteUrl, logger, erro
   function buildCtx(req, url, page, extra) {
     // Views never receive the raw query string: query parameters reach a page only through its route's
     // query contract and declared prefill rules (form state), never as unvalidated input.
-    return { path: page.path, asset: assetUrl, origin: origin(req), page, ...extra };
+    // `signIn`: the header's sign-in link, decided by configuration alone: the same for every visitor (H6).
+    return { path: page.path, asset: assetUrl, origin: origin(req), page, ...(signInHref ? { signIn: { href: signInHref } } : {}), ...extra };
   }
 
   /** @param {string} key @param {PageContext} ctx */

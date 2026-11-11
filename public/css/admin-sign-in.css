@@ -1,7 +1,10 @@
-/* Admin sign-in page (src/views/pages/admin-sign-in.js). Fields, notices and buttons use the base styles. */
-.sign-in{max-width:480px}
-.sign-in-card{margin-top:32px;padding:28px;border:1px solid var(--line-2);border-radius:16px;background:var(--panel)}
-.sign-in-card h1{margin:0 0 6px}
+/* Sign-in page (src/views/pages/admin-sign-in.js), inside the site's header and footer. Fields, notices and buttons use the base styles. */
+.sign-in{max-width:440px;padding-top:72px;padding-bottom:96px}
+.sign-in-card{padding:28px;border:1px solid var(--line-2);border-radius:16px;background:var(--panel)}
+.sign-in-card h1{margin:0 0 6px;font-size:28px;text-align:left}
 .sign-in-intro{margin:0 0 18px;color:var(--muted)}
 .sign-in-form{display:grid;gap:16px;margin-top:16px}
-.sign-in-alt{margin:20px 0 0;font-size:13.5px;color:var(--muted)}
+.sign-in-form .btn{width:100%;justify-content:center}
+.sign-in-help{margin:16px 0 0;font-size:13.5px}
+.sign-in-alt{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
+.sign-in-signup{margin:20px 0 0;text-align:center;font-size:14px;color:var(--muted)}
