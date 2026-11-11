@@ -30,9 +30,22 @@ import { COLLECTIONS, ContentConflictError, ContentContractError, newContentRead
  *   title: string, summary: string, body: string, category?: string, tags: string[], authors: string[],
  *   heroImage?: {mediaId: string, alt: string}, videos: string[],
  *   seo: {title?: string, description?: string, image?: {mediaId: string, alt: string}, noindex?: boolean},
- *   publishAt?: string, publishedAt?: string, createdAt: string, updatedAt: string, updatedBy: string, revision: number,
+ *   publishAt?: string, publishedAt?: string, createdAt: string, updatedAt: string, updatedBy: Actor, revision: number,
  * }} Article
  */
+
+/**
+ * Who made a change (contracts/identity/actor.schema.json): a Basic user name, recorded exactly as before
+ * identity sign-in, or a SideFX identity {principalId, name}.
+ * @typedef {import('../viewer.js').Actor} Actor
+ */
+
+/**
+ * How a log record names an actor: a Basic user name as before, a SideFX identity by principal id only, never
+ * by name (contracts/observed/log-record.schema.json v2; docs/sfx-api-integration-plan.md H5).
+ * @param {Actor} actor
+ */
+const actorLabel = (actor) => (typeof actor === 'string' ? actor : `principal:${actor.principalId.toLowerCase()}`);
 
 /**
  * The fields an editor controls; the service owns id, status, dates, revision and updatedBy.
@@ -427,7 +440,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
    * revision snapshot.
    * @param {Article} next @param {{article: Article, etag: string} | null} prev
    * @param {'create'|'save'|'publish'|'schedule'|'unpublish'|'archive'|'restore'} action
-   * @param {{actor: string, restoredFrom?: number}} meta
+   * @param {{actor: Actor, restoredFrom?: number}} meta
    * @returns {Promise<Result<Article>>}
    */
   async function writeArticle(next, prev, action, meta) {
@@ -448,7 +461,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
       // The article is written; only its history entry is missing. Never fail the editor's save for it.
       logger.error('article revision snapshot failed', { articleId: next.id, revision: next.revision, ...errorFields(err) });
     }
-    logger.info('article written', { articleId: next.id, revision: next.revision, action, status: next.status, by: meta.actor });
+    logger.info('article written', { articleId: next.id, revision: next.revision, action, status: next.status, by: actorLabel(meta.actor) });
     return { ok: true, value: next };
   }
 
@@ -480,7 +493,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
 
   /**
    * A new draft.
-   * @param {ArticleInput} input @param {{actor: string}} meta
+   * @param {ArticleInput} input @param {{actor: Actor}} meta
    * @returns {Promise<Result<Article>>}
    */
   async function createArticle(input, { actor }) {
@@ -491,7 +504,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
 
   /**
    * Save an edit. The status is kept: editing a published article updates it live.
-   * @param {string} id @param {ArticleInput} input @param {{actor: string, revision: number}} meta
+   * @param {string} id @param {ArticleInput} input @param {{actor: Actor, revision: number}} meta
    * @returns {Promise<Result<Article>>}
    */
   async function saveArticle(id, input, { actor, revision: expected }) {
@@ -511,7 +524,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
    *   unpublish  back to draft; the URL stops resolving, the slug stays reserved and frozen
    *   archive    off listings, the permanent URL keeps working
    * @param {string} id @param {Transition} action
-   * @param {{actor: string, revision: number, publishAt?: string}} meta
+   * @param {{actor: Actor, revision: number, publishAt?: string}} meta
    * @returns {Promise<Result<Article>>}
    */
   async function transition(id, action, { actor, revision: expected, publishAt }) {
@@ -532,7 +545,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
   /**
    * Restore the editable content of an earlier revision as a new revision. The status, dates and slug lock
    * stay as they are now: restoring never publishes or unpublishes anything by itself.
-   * @param {string} id @param {number} from @param {{actor: string, revision: number}} meta
+   * @param {string} id @param {number} from @param {{actor: Actor, revision: number}} meta
    * @returns {Promise<Result<Article>>}
    */
   async function restoreRevision(id, from, { actor, revision: expected }) {
@@ -552,7 +565,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
    * createdAt. Settings use the single id `publishing`.
    * @param {'authors'|'categories'|'videos'|'settings'} collection
    * @param {Record<string, any>} input  the document's editable fields, including `id`
-   * @param {{actor: string, create: boolean}} meta
+   * @param {{actor: Actor, create: boolean}} meta
    * @returns {Promise<Result<any>>}
    */
   async function saveEntity(collection, input, { actor, create }) {
@@ -573,7 +586,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
       throw err;
     }
     invalidate();
-    logger.info('content document written', { collection, docId: id, by: actor });
+    logger.info('content document written', { collection, docId: id, by: actorLabel(actor) });
     return { ok: true, value: doc };
   }
 
@@ -594,7 +607,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
 
   /**
    * Delete an author, category, video or media item that no article references.
-   * @param {'authors'|'categories'|'videos'|'media'} collection @param {string} id @param {{actor: string}} meta
+   * @param {'authors'|'categories'|'videos'|'media'} collection @param {string} id @param {{actor: Actor}} meta
    * @returns {Promise<Result<null>>}
    */
   async function deleteEntity(collection, id, { actor }) {
@@ -605,14 +618,14 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
     // Media bytes go with their metadata; the bytes are removed second so a failure leaves only an orphan blob, never a dangling document.
     if (collection === 'media') await store.removeBinary(id);
     invalidate();
-    logger.info('content document deleted', { collection, docId: id, by: actor });
+    logger.info('content document deleted', { collection, docId: id, by: actorLabel(actor) });
     return { ok: true, value: null };
   }
 
   /**
    * Store an uploaded image. The type comes from the bytes; the id is the content hash, so uploading the
    * same file twice returns the existing item.
-   * @param {{bytes: Buffer, filename: string, alt: string}} upload @param {{actor: string}} meta
+   * @param {{bytes: Buffer, filename: string, alt: string}} upload @param {{actor: Actor}} meta
    * @returns {Promise<Result<any>>}
    */
   async function uploadMedia({ bytes, filename, alt }, { actor }) {
@@ -629,7 +642,7 @@ export function createCms({ store, policy, mediaPath, logger, now }) {
     await store.putBinary(id, bytes, image.contentType);
     await store.put('media', id, doc);
     invalidate();
-    logger.info('media uploaded', { docId: id, contentType: image.contentType, bytes: bytes.length, by: actor });
+    logger.info('media uploaded', { docId: id, contentType: image.contentType, bytes: bytes.length, by: actorLabel(actor) });
     return { ok: true, value: doc };
   }
 

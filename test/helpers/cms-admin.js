@@ -15,9 +15,21 @@ import { editorPaths } from '../../src/lib/editor-paths.js';
 import { readQuery } from '../../src/lib/validate.js';
 import { schemas as inputSchemas } from '../../src/generated/cms-input.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
-import { contractId, exampleOf } from './contracts.js';
+import { contractId, contractValidator, exampleOf } from './contracts.js';
 
 const paths = editorPaths(endpoints.adminContent);
+
+/**
+ * An editor signed in with a SideFX identity, as stored content records them: the object example of
+ * contracts/identity/actor.schema.json (a Basic actor is a plain user name, its other example).
+ * @returns {{principalId: string, name: string}}
+ */
+export function identityActor() {
+  const schema = /** @type {{examples?: unknown[]}} */ (contractValidator().getSchema(contractId('identity/actor.schema.json'))?.schema);
+  const found = schema?.examples?.find((e) => e !== null && typeof e === 'object');
+  if (!found) throw new Error('contracts/identity/actor.schema.json has no identity example');
+  return /** @type {{principalId: string, name: string}} */ (found);
+}
 
 /** A value no query contract accepts: markup, a newline, far too long. */
 const HOSTILE = `<x y="z">\n${'x'.repeat(300)}`;
@@ -241,6 +253,21 @@ async function driveEditor({ app, fetch, auth, prefix, seeded, observe }) {
   assert.ok(history.text.includes(paths.revision(articleId, 1)), 'the history lists the first revision');
   await follow('revision restore', await submit('revision restore', paths.revision(articleId, 2), paths.revision(articleId, 2), 'restore'));
   await get('revision (current)', paths.revisions(articleId));
+
+  // An editor signed in with a SideFX identity changes the article (through the publishing service, as the
+  // editor does once the gate admits them): every view that shows who made a change shows them by name, and
+  // the dashboard crawled below shows them as its last editor.
+  const actor = identityActor();
+  const before = await app.app.cms.adminArticle(articleId);
+  const republished = await app.app.cms.transition(articleId, 'publish', { actor, revision: before.revision });
+  assert.ok(republished.ok, 'the publishing service records an identity actor');
+  for (const [label, path] of [
+    ['article (identity actor)', edit],
+    ['revisions (identity actor)', paths.revisions(articleId)],
+    ['revision (identity actor)', paths.revision(articleId, republished.value.revision)],
+  ]) {
+    assert.ok((await get(label, path)).text.includes(actor.name), `${label}: shows the identity actor by name`);
+  }
 
   // Deletes refused while articles use the item.
   expect('author delete (in use)', await submit('author delete (in use)', paths.entity('authors', ids.author), paths.entity('authors', ids.author), 'delete', {}, ['intent', 'delete']), 409);

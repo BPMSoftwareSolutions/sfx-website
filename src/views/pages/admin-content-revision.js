@@ -4,7 +4,7 @@
  * the current revision). ctx.data: contracts/cms/editor-view.schema.json#/$defs/revision.
  */
 import { html } from '../../lib/html.js';
-import { copy, editorPage, fill, formatDate, paths, statusBadge, tokenInput } from '../admin/editor.js';
+import { actorName, copy, editorPage, fill, formatDate, paths, statusBadge, tokenInput } from '../admin/editor.js';
 
 const t = copy.revisions;
 const f = copy.article.fields;
@@ -28,7 +28,7 @@ export default function render(ctx) {
   <p class="editor-status">
     ${statusBadge(snap.status)}
     <span>${t.actions[r.action]}${r.restoredFrom ? ` ${fill(t.restoredFrom, { revision: r.restoredFrom })}` : ''}</span>
-    <span>${r.by}</span>
+    <span>${actorName(r.by)}</span>
     <span><time datetime="${r.at}">${formatDate(r.at)}</time></span>
   </p>
   ${restore}

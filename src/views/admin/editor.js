@@ -12,6 +12,9 @@ import { brandMark } from '../components.js';
 import { site } from '../../content/site.js';
 import { loadContent } from '../../content/load.js';
 import { endpoints } from '../../policy/endpoints.js';
+import { viewerBar } from './viewer.js';
+
+export { actorName } from './viewer.js';
 
 /** Editor copy (contracts/content/cms-admin.schema.json). */
 export const copy = loadContent('cms-admin.json');
@@ -176,6 +179,7 @@ export function editorPage(ctx, { heading, actions = '', body }) {
   const data = ctx.data ?? {};
   const notice = data.notice ? copy.notices[data.notice] : undefined;
   const shell = html`<div class="admin editor wrap">
+  ${viewerBar(ctx)}
   <header class="admin-head">
     <a class="brand" href="/">${brandMark()}<span>${site.name}</span></a>
     <nav class="editor-nav" aria-label="${copy.nav.label}">

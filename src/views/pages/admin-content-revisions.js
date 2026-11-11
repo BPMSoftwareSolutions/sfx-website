@@ -4,7 +4,7 @@
  * restore for every earlier one. ctx.data: contracts/cms/editor-view.schema.json#/$defs/revisions.
  */
 import { html } from '../../lib/html.js';
-import { copy, editorPage, fill, formatDate, paths, statusBadge, tokenInput } from '../admin/editor.js';
+import { actorName, copy, editorPage, fill, formatDate, paths, statusBadge, tokenInput } from '../admin/editor.js';
 
 const t = copy.revisions;
 
@@ -29,7 +29,7 @@ export default function render(ctx) {
         (/** @type {any} */ r) => html`<tr>
         <td class="cell-nowrap">${r.revision}${r.revision === a.revision ? html` <span class="status-badge">${t.current}</span>` : ''}</td>
         <td>${t.actions[r.action]}${r.restoredFrom ? html` <span class="editor-meta">${fill(t.restoredFrom, { revision: r.restoredFrom })}</span>` : ''} ${statusBadge(r.article.status)}</td>
-        <td>${r.by}</td>
+        <td>${actorName(r.by)}</td>
         <td class="cell-nowrap"><time datetime="${r.at}">${formatDate(r.at)}</time></td>
         <td class="row-actions">
           <a href="${paths.revision(a.id, r.revision)}">${t.view}</a>

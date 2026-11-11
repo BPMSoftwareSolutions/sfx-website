@@ -1,9 +1,9 @@
 // @ts-check
 /**
  * /admin and /admin/leads.csv: the lead listing and the CSV export, behind the admin gate (./admin-auth.js:
- * HTTP Basic auth, disabled unless ADMIN_PASSWORD is set, and the failed-attempt lockout shared with the
- * content-management interface). Which forms exist, their CSV columns and all copy are
- * injected by the composition root (src/app.js).
+ * the `leads` role, HTTP Basic or a signed-in SideFX identity, and the failed-attempt lockout shared with the
+ * content-management interface; 404 while the gate is disabled). The page shows who is signed in
+ * (`viewer`). Which forms exist, their CSV columns and all copy are injected by the composition root (src/app.js).
  */
 import { toCsv } from '../lib/csv.js';
 import { errorFields } from '../lib/logger.js';
@@ -44,7 +44,7 @@ export function csvColumns(formIds, forms, headers) {
  * `policy` is the HTTP policy (admin listing limits) and `endpoints` the system endpoints; both are
  * contracted data (contracts/policy/http.schema.json, contracts/policy/endpoints.schema.json).
  * @param {{
- *   config: {adminPassword: string | null},
+ *   config?: unknown,
  *   gate: import('./admin-auth.js').AdminGate,
  *   store: import('../store/keys.js').LeadStore,
  *   logger: import('../lib/logger.js').Logger,
@@ -60,16 +60,26 @@ export function csvColumns(formIds, forms, headers) {
  *   signOutForm: (viewer: import('./viewer.js').Viewer) => {action: string, token: string} | undefined,
  * }} deps  signOutForm: the sign-out form the page shows its viewer (src/server/viewer.js createSignOutForm)
  */
-export function createAdmin({ config, gate, store, logger, http, policy, endpoints, now, formIds, forms, copy, renderer, respond, signOutForm }) {
-  void signOutForm; // FOUNDATION: the viewer bar (plan I1.6) passes it into the page context.
+export function createAdmin({ gate, store, logger, http, policy, endpoints, now, formIds, forms, copy, renderer, respond, signOutForm }) {
   const { listLimit, csvExportLimit } = policy.admin;
   const columns = csvColumns(formIds, forms, copy.csvColumns);
 
+  /**
+   * Who is signed in, as the inbox shows it (contracts/identity/view.schema.json viewer): never a credential,
+   * only the name, the roles and the sign-out form when the viewer holds a session.
+   * @param {import('./viewer.js').Viewer} viewer
+   */
+  const viewerContext = (viewer) => {
+    const signOut = signOutForm(viewer);
+    return { kind: viewer.kind, name: viewer.name, roles: [...viewer.roles], ...(signOut ? { signOut } : {}) };
+  };
+
   /** @param {Req} req @param {Res} res @param {URL} url @param {'page'|'csv'} kind */
   return async function admin(req, res, url, kind) {
-    if (!config.adminPassword) return renderer.notFound(req, res, url);
+    if (!gate.enabled()) return renderer.notFound(req, res, url);
     if (!respond.allow(req, res, ['GET', 'HEAD'])) return;
-    if (!(await gate.authenticate(req, res, 'leads'))) return;
+    const viewer = await gate.authenticate(req, res, 'leads');
+    if (!viewer) return;
 
     // contracts/query/admin.schema.json: ?type is "all" or a lead form id; anything else is ignored.
     const query = readQuery(querySchemas.admin, /** @type {any} */ (queryValidators.admin), url.searchParams);
@@ -114,7 +124,7 @@ export function createAdmin({ config, gate, store, logger, http, policy, endpoin
     const counts = { all: all.length, ...Object.fromEntries(formIds.map((id) => [id, all.filter((l) => l.type === id).length])) };
     const page = { path: endpoints.admin, key: 'admin', title: copy.page.title, description: copy.page.description, sitemap: false, noindex: true };
     const data = { leads, type, counts, limit: listLimit, unreadable: report.unreadable, error };
-    return renderer.renderPage(req, res, url, page, { data }, error ? 503 : 200, {
+    return renderer.renderPage(req, res, url, page, { data, viewer: viewerContext(viewer) }, error ? 503 : 200, {
       'Cache-Control': http.cacheControl.private,
     });
   };

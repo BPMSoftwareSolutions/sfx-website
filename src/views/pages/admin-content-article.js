@@ -6,6 +6,7 @@
  */
 import { html, raw } from '../../lib/html.js';
 import {
+  actorName,
   copy,
   editorPage,
   field,
@@ -47,7 +48,7 @@ export default function render(ctx) {
   const status = a
     ? html`<div class="editor-status">
     ${statusBadge(a.status)}
-    <span>${fill(t.statusLine, { status: copy.status[a.status], visibility: copy.visibility[d.visibility], revision: a.revision, updated: formatDate(a.updatedAt), by: a.updatedBy })}</span>
+    <span>${fill(t.statusLine, { status: copy.status[a.status], visibility: copy.visibility[d.visibility], revision: a.revision, updated: formatDate(a.updatedAt), by: actorName(a.updatedBy) })}</span>
     ${a.publishedAt ? html`<span>${fill(t.publishedOn, { date: formatDate(a.publishedAt) })}</span>` : ''}
     ${a.status === 'scheduled' && a.publishAt ? html`<span>${fill(t.scheduledFor, { date: formatDate(a.publishAt) })}</span>` : ''}
   </div>`

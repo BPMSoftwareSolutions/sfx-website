@@ -5,8 +5,10 @@
  * manage authors, categories, videos, media and publishing settings. Every change goes through the
  * publishing service (./service.js); this module never touches the content store.
  *
- * Every request: admin enabled (else 404), method guard, the admin gate (Basic auth + the lockout shared
- * with /admin, X-Robots-Tag), private caching. Every POST, in this order: same-origin (Origin, else
+ * Every request: admin enabled (else 404), method guard, the admin gate (the `content` role, Basic or a
+ * signed-in SideFX identity, the lockout shared with /admin, X-Robots-Tag), private caching. Every page shows
+ * who is signed in (`viewer`), and every write records them (actorOf: a Basic user name as before, or a
+ * SideFX identity). Every POST, in this order: same-origin (Origin, else
  * Referer, must be present and match) -> content type -> bounded body -> signed form token bound to the
  * signed-in editor -> the post's input contract (contracts/cms/input/) -> mapping to service input.
  * Successful writes redirect (303, Post/Redirect/Get) with a notice code from the editor's query contract.
@@ -20,7 +22,9 @@ import { editorPaths, RESERVED_ID } from '../../lib/editor-paths.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 import { schemas as inputSchemas, validators as inputValidators } from '../../generated/cms-input.js';
 import { allowedTransitions, visibility } from './service.js';
-import { viewerKey } from '../viewer.js';
+import { actorOf, viewerKey } from '../viewer.js';
+
+/** @typedef {import('../viewer.js').Viewer} Viewer */
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -119,14 +123,27 @@ function editableKey(a) {
  *   signOutForm: the sign-out form every editor page shows its viewer (src/server/viewer.js createSignOutForm)
  */
 export function createCmsAdmin({ config, gate, cms, http, renderer, respond, logger, tokens, policy, endpoints, articlesPath, copy, protocol, now, signOutForm }) {
-  void signOutForm; // FOUNDATION: the viewer bar (plan I1.6) passes it into every editor page context.
   const paths = editorPaths(endpoints.adminContent);
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   /** Upload posts: the upload contract's fields plus the file part. */
   const maxUploadParts = Object.keys(/** @type {any} */ (inputSchemas).upload.properties ?? {}).length + 1;
 
-  /** @param {string} user */
-  const formId = (user) => `cms-editor|${user}`;
+  /** Form tokens are bound to the viewer who rendered the form (a Basic viewer by user name, as before). @param {Viewer} viewer */
+  const formId = (viewer) => `cms-editor|${viewerKey(viewer)}`;
+
+  /** The viewer of each request the gate admitted (set once, in the entry below), for the page chrome. @type {WeakMap<Req, Viewer>} */
+  const viewers = new WeakMap();
+
+  /**
+   * Who is signed in, as every editor page shows it (contracts/identity/view.schema.json viewer): never a
+   * credential, only the name, the roles and the sign-out form when the viewer holds a session.
+   * @param {Req} req
+   */
+  function viewerContext(req) {
+    const viewer = /** @type {Viewer} */ (viewers.get(req));
+    const signOut = signOutForm(viewer);
+    return { kind: viewer.kind, name: viewer.name, roles: [...viewer.roles], ...(signOut ? { signOut } : {}) };
+  }
 
   /**
    * @param {Req} req @param {Res} res @param {URL} url
@@ -136,7 +153,7 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
   function render(req, res, url, key, pageName, data, status = 200, override = {}) {
     const p = copy.pages[pageName];
     const page = { path: url.pathname, key, title: override.title ?? p.title, description: override.description ?? p.description, sitemap: false, noindex: true };
-    return renderer.renderPage(req, res, url, page, { data: compact(data) }, status, privateHeaders());
+    return renderer.renderPage(req, res, url, page, { data: compact(data), viewer: viewerContext(req) }, status, privateHeaders());
   }
 
   /** @param {Res} res @param {string} path @param {string} notice */
@@ -162,13 +179,13 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
   /**
    * The checks every editor POST passes before its handler sees it. Sends the refusal itself and returns
    * null; otherwise the post as the input contract accepted it.
-   * @param {Req} req @param {Res} res @param {string} user
+   * @param {Req} req @param {Res} res @param {Viewer} viewer
    * @param {string | ((fields: Map<string, string[]>) => string)} choose  the input contract, or how to pick it from
    *        the posted fields (a form whose buttons post different intents)
    * @param {'form'|'upload'} kind
    * @returns {Promise<{contract: string, input: Record<string, any>, files: import('../../lib/multipart.js').FilePart[], expired: boolean} | null>}
    */
-  async function readPost(req, res, user, choose, kind) {
+  async function readPost(req, res, viewer, choose, kind) {
     const source = firstHeader(req.headers.origin) || firstHeader(req.headers.referer);
     if (!source || !isSameOrigin(req, config.siteUrl)) {
       req.resume();
@@ -195,7 +212,7 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
       for (const [k, v] of new URLSearchParams(body.toString('utf8'))) fields.set(k, [...(fields.get(k) ?? []), v]);
     }
 
-    const token = tokens.verify(fields.get('_token')?.[0] ?? '', formId(user));
+    const token = tokens.verify(fields.get('_token')?.[0] ?? '', formId(viewer));
     if (!token.ok && token.reason !== 'expired') {
       logger.warn('editor post rejected: form token', { reason: token.reason });
       respond.sendSimple(req, res, 403, protocol.forbidden.title, protocol.forbidden.text);
@@ -325,27 +342,27 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
 
   /**
    * A refused write, shown on the form with what was posted.
-   * @param {Req} req @param {Res} res @param {URL} url @param {string} user
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer
    * @param {import('./service.js').Result<any>} result  a refusal (ok false)
    * @param {Record<string, any>} p @param {Article | undefined} article  the stored article (after any partial save)
    * @param {string} [notice]
    */
-  function refusedArticle(req, res, url, user, result, p, article, notice) {
+  function refusedArticle(req, res, url, viewer, result, p, article, notice) {
     const refusal = refusalOf(result);
     if (refusal.notFound) return renderer.notFound(req, res, url);
-    const state = { article, values: valuesFromPost(p), token: tokens.issue(formId(user)), notice };
+    const state = { article, values: valuesFromPost(p), token: tokens.issue(formId(viewer)), notice };
     if (refusal.conflict) return renderArticle(req, res, url, { ...state, conflict: true }, 409);
     return renderArticle(req, res, url, { ...state, errors: refusal.errors ?? [] }, 422);
   }
 
-  /** @param {Req} req @param {Res} res @param {URL} url @param {string} user @param {string | null} id null: a new article */
-  async function postArticle(req, res, url, user, id) {
-    const post = await readPost(req, res, user, 'article', 'form');
+  /** @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string | null} id null: a new article */
+  async function postArticle(req, res, url, viewer, id) {
+    const post = await readPost(req, res, viewer, 'article', 'form');
     if (!post) return;
     const p = post.input;
     const current = id ? await cms.adminArticle(id) : null;
     if (id && !current) return renderer.notFound(req, res, url);
-    if (post.expired) return renderArticle(req, res, url, { article: current ?? undefined, values: valuesFromPost(p), errors: [EXPIRED], token: tokens.issue(formId(user)) }, 422);
+    if (post.expired) return renderArticle(req, res, url, { article: current ?? undefined, values: valuesFromPost(p), errors: [EXPIRED], token: tokens.issue(formId(viewer)) }, 422);
 
     const mediaById = new Map((await cms.adminList('media')).map((m) => [m.id, m]));
     const input = articleInput(p, mediaById);
@@ -353,20 +370,20 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     const intent = p.intent;
     let article = current;
     if (!article) {
-      const created = await cms.createArticle(input, { actor: user });
-      if (!created.ok) return refusedArticle(req, res, url, user, created, p, undefined);
+      const created = await cms.createArticle(input, { actor: actorOf(viewer) });
+      if (!created.ok) return refusedArticle(req, res, url, viewer, created, p, undefined);
       article = created.value;
     } else if (intent === 'save' || editableKey(article) !== editableKey(input)) {
-      const saved = await cms.saveArticle(article.id, input, { actor: user, revision: Number(p.revision ?? 0) });
-      if (!saved.ok) return refusedArticle(req, res, url, user, saved, p, article);
+      const saved = await cms.saveArticle(article.id, input, { actor: actorOf(viewer), revision: Number(p.revision ?? 0) });
+      if (!saved.ok) return refusedArticle(req, res, url, viewer, saved, p, article);
       article = saved.value;
     } else if (Number(p.revision ?? 0) !== article.revision) {
-      return refusedArticle(req, res, url, user, { ok: false, conflict: true }, p, article);
+      return refusedArticle(req, res, url, viewer, { ok: false, conflict: true }, p, article);
     }
     if (intent !== 'save') {
-      const changed = await cms.transition(article.id, intent, { actor: user, revision: article.revision, publishAt: utcFromLocal(p.publishAt) });
+      const changed = await cms.transition(article.id, intent, { actor: actorOf(viewer), revision: article.revision, publishAt: utcFromLocal(p.publishAt) });
       // The edit may already be saved: the form then shows the saved article with the transition's refusal.
-      if (!changed.ok) return refusedArticle(req, res, url, user, changed, p, article, article.revision !== current?.revision ? (current ? 'saved' : 'created') : undefined);
+      if (!changed.ok) return refusedArticle(req, res, url, viewer, changed, p, article, article.revision !== current?.revision ? (current ? 'saved' : 'created') : undefined);
       article = changed.value;
     }
     return done(res, paths.article(article.id), current ? NOTICE_AFTER[intent] : intent === 'save' ? 'created' : NOTICE_AFTER[intent]);
@@ -467,22 +484,22 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     return render(req, res, url, 'admin-content-entity', pageName, { section, errors: [], options: { media: await mediaOptions() }, ...state }, status);
   }
 
-  /** @param {Req} req @param {Res} res @param {URL} url @param {string} user @param {EntitySection} section @param {string | null} id null: create */
-  async function postEntity(req, res, url, user, section, id) {
+  /** @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {EntitySection} section @param {string | null} id null: create */
+  async function postEntity(req, res, url, viewer, section, id) {
     const existing = id ? await cms.adminGet(section, id) : null;
     if (id && !existing) return renderer.notFound(req, res, url);
     // One form per entity, two buttons: delete posts intent=delete (its own contract); everything else saves.
-    const post = await readPost(req, res, user, (fields) => (id && fields.get('intent')?.[0] === 'delete' ? 'delete' : ENTITY_INPUT[section]), 'form');
+    const post = await readPost(req, res, viewer, (fields) => (id && fields.get('intent')?.[0] === 'delete' ? 'delete' : ENTITY_INPUT[section]), 'form');
     if (!post) return;
     const p = post.input;
     const isDelete = post.contract === 'delete';
     const mode = id ? 'edit' : 'new';
-    const token = tokens.issue(formId(user));
+    const token = tokens.issue(formId(viewer));
     if (post.expired) {
       return renderEntity(req, res, url, section, { mode, token, values: isDelete ? entityValues(section, existing) : entityValuesFromPost(section, { ...p, id: id ?? p.id }), errors: [EXPIRED] }, 422);
     }
     if (isDelete) {
-      const result = await cms.deleteEntity(section, /** @type {string} */ (id), { actor: user });
+      const result = await cms.deleteEntity(section, /** @type {string} */ (id), { actor: actorOf(viewer) });
       if (result.ok) return done(res, paths.list(section), 'deleted');
       if ('notFound' in result) return renderer.notFound(req, res, url);
       const inUse = 'errors' in result ? result.errors.find((e) => e.rule === 'inUse') : undefined;
@@ -493,7 +510,7 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     const doc = entityInput(section, p, id, mediaById);
     const values = entityValuesFromPost(section, { ...p, id: id ?? p.id });
     if (!id && doc.id === RESERVED_ID) return renderEntity(req, res, url, section, { mode, token, values, errors: [{ field: 'id', rule: 'unique' }] }, 422);
-    const result = await cms.saveEntity(section, doc, { actor: user, create: !id });
+    const result = await cms.saveEntity(section, doc, { actor: actorOf(viewer), create: !id });
     if (result.ok) return done(res, id ? paths.entity(section, id) : paths.list(section), id ? 'saved' : 'created');
     if ('notFound' in result) return renderer.notFound(req, res, url);
     if ('conflict' in result) return renderEntity(req, res, url, section, { mode, token, values, errors: [{ field: '', rule: 'unique' }] }, 409);
@@ -516,28 +533,28 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     return render(req, res, url, 'admin-content-media', 'media', { section: 'media', items, errors: [], values: { alt: '' }, maxBytes: policy.media.maxBytes, ...state }, status);
   }
 
-  /** @param {Req} req @param {Res} res @param {URL} url @param {string} user */
-  async function postUpload(req, res, url, user) {
-    const post = await readPost(req, res, user, 'upload', 'upload');
+  /** @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer */
+  async function postUpload(req, res, url, viewer) {
+    const post = await readPost(req, res, viewer, 'upload', 'upload');
     if (!post) return;
-    const token = tokens.issue(formId(user));
+    const token = tokens.issue(formId(viewer));
     const values = { alt: trim(post.input.alt) };
     if (post.expired) return renderMedia(req, res, url, { token, values, errors: [EXPIRED] }, 422);
     const file = post.files.find((f) => f.name === 'file' && f.data.length > 0);
     if (!file) return renderMedia(req, res, url, { token, values, errors: [{ field: 'file', rule: 'missing' }] }, 422);
-    const result = await cms.uploadMedia({ bytes: file.data, filename: file.filename, alt: values.alt }, { actor: user });
+    const result = await cms.uploadMedia({ bytes: file.data, filename: file.filename, alt: values.alt }, { actor: actorOf(viewer) });
     if (result.ok) return done(res, paths.media(), 'uploaded');
     return renderMedia(req, res, url, { token, values, errors: 'errors' in result ? result.errors : [] }, 422);
   }
 
-  /** @param {Req} req @param {Res} res @param {URL} url @param {string} user @param {string} id */
-  async function postMediaDelete(req, res, url, user, id) {
+  /** @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id */
+  async function postMediaDelete(req, res, url, viewer, id) {
     if (!(await cms.adminGet('media', id))) return renderer.notFound(req, res, url);
-    const post = await readPost(req, res, user, 'delete', 'form');
+    const post = await readPost(req, res, viewer, 'delete', 'form');
     if (!post) return;
-    const token = tokens.issue(formId(user));
+    const token = tokens.issue(formId(viewer));
     if (post.expired) return renderMedia(req, res, url, { token, errors: [EXPIRED] }, 422);
-    const result = await cms.deleteEntity('media', id, { actor: user });
+    const result = await cms.deleteEntity('media', id, { actor: actorOf(viewer) });
     if (result.ok) return done(res, paths.media(), 'deleted');
     if ('notFound' in result) return renderer.notFound(req, res, url);
     const inUse = 'errors' in result ? result.errors.find((e) => e.rule === 'inUse') : undefined;
@@ -550,17 +567,17 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
   /** @param {any} doc */
   const settingsValues = (doc) => ({ channelName: doc?.youtubeChannel?.name ?? '', channelUrl: doc?.youtubeChannel?.url ?? '' });
 
-  /** @param {Req} req @param {Res} res @param {URL} url @param {string} user */
-  async function postSettings(req, res, url, user) {
-    const post = await readPost(req, res, user, 'settings', 'form');
+  /** @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer */
+  async function postSettings(req, res, url, viewer) {
+    const post = await readPost(req, res, viewer, 'settings', 'form');
     if (!post) return;
     const p = post.input;
-    const token = tokens.issue(formId(user));
+    const token = tokens.issue(formId(viewer));
     const values = { channelName: trim(p.channelName), channelUrl: trim(p.channelUrl) };
     if (post.expired) return render(req, res, url, 'admin-content-settings', 'settings', { section: 'settings', token, values, errors: [EXPIRED] }, 422);
     const exists = Boolean(await cms.adminGet('settings', 'publishing'));
     const input = compact({ youtubeChannel: values.channelName || values.channelUrl ? { name: values.channelName, url: values.channelUrl } : undefined });
-    const result = await cms.saveEntity('settings', input, { actor: user, create: !exists });
+    const result = await cms.saveEntity('settings', input, { actor: actorOf(viewer), create: !exists });
     if (result.ok) return done(res, paths.settings(), 'saved');
     const errors = 'errors' in result ? result.errors : [{ field: '', rule: 'unique' }];
     return render(req, res, url, 'admin-content-settings', 'settings', { section: 'settings', token, values, errors }, 422);
@@ -568,15 +585,15 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
 
   // ------------------------------------------------------------------ revisions
 
-  /** @param {Req} req @param {Res} res @param {URL} url @param {string} user @param {string} id @param {number} n */
-  async function postRestore(req, res, url, user, id, n) {
+  /** @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id @param {number} n */
+  async function postRestore(req, res, url, viewer, id, n) {
     const [article, revision] = await Promise.all([cms.adminArticle(id), cms.revision(id, n)]);
     if (!article || !revision) return renderer.notFound(req, res, url);
-    const post = await readPost(req, res, user, 'restore', 'form');
+    const post = await readPost(req, res, viewer, 'restore', 'form');
     if (!post) return;
-    const token = tokens.issue(formId(user));
+    const token = tokens.issue(formId(viewer));
     if (post.expired) return render(req, res, url, 'admin-content-revision', 'revision', { section: 'articles', article, revision, token, conflict: false }, 422);
-    const result = await cms.restoreRevision(id, n, { actor: user, revision: Number(post.input.revision) });
+    const result = await cms.restoreRevision(id, n, { actor: actorOf(viewer), revision: Number(post.input.revision) });
     if (result.ok) return done(res, paths.article(id), 'restored');
     if ('notFound' in result) return renderer.notFound(req, res, url);
     const latest = (await cms.adminArticle(id)) ?? article;
@@ -596,11 +613,11 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     return ['GET', 'HEAD', 'POST'];
   }
 
-  /** @param {Req} req @param {Res} res @param {URL} url @param {EditorRoute} route @param {string} user */
-  async function get(req, res, url, route, user) {
+  /** @param {Req} req @param {Res} res @param {URL} url @param {EditorRoute} route @param {Viewer} viewer */
+  async function get(req, res, url, route, viewer) {
     const query = readQuery(/** @type {any} */ (querySchemas).editor, /** @type {any} */ (queryValidators).editor, url.searchParams);
     const notice = query.notice;
-    const token = tokens.issue(formId(user));
+    const token = tokens.issue(formId(viewer));
     switch (route.kind) {
       case 'dashboard': {
         const { articles, unreadable } = await cms.adminArticles();
@@ -624,7 +641,7 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
         if (!article) return renderer.notFound(req, res, url);
         const data = await cms.articleView(article, { visibility: visibility(article, now()), preview: true });
         const page = { path: url.pathname, key: 'article', title: article.title, description: article.summary, sitemap: false, noindex: true };
-        return renderer.renderPage(req, res, url, page, { data }, 200, privateHeaders());
+        return renderer.renderPage(req, res, url, page, { data, viewer: viewerContext(req) }, 200, privateHeaders());
       }
       case 'revisions': {
         const article = await cms.adminArticle(route.id);
@@ -656,25 +673,25 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     }
   }
 
-  /** @param {Req} req @param {Res} res @param {URL} url @param {EditorRoute} route @param {string} user */
-  async function post(req, res, url, route, user) {
+  /** @param {Req} req @param {Res} res @param {URL} url @param {EditorRoute} route @param {Viewer} viewer */
+  async function post(req, res, url, route, viewer) {
     switch (route.kind) {
       case 'articleNew':
-        return postArticle(req, res, url, user, null);
+        return postArticle(req, res, url, viewer, null);
       case 'article':
-        return postArticle(req, res, url, user, route.id);
+        return postArticle(req, res, url, viewer, route.id);
       case 'revision':
-        return postRestore(req, res, url, user, route.id, route.revision);
+        return postRestore(req, res, url, viewer, route.id, route.revision);
       case 'entityNew':
-        return postEntity(req, res, url, user, route.section, null);
+        return postEntity(req, res, url, viewer, route.section, null);
       case 'entity':
-        return postEntity(req, res, url, user, route.section, route.id);
+        return postEntity(req, res, url, viewer, route.section, route.id);
       case 'media':
-        return postUpload(req, res, url, user);
+        return postUpload(req, res, url, viewer);
       case 'mediaItem':
-        return postMediaDelete(req, res, url, user, route.id);
+        return postMediaDelete(req, res, url, viewer, route.id);
       case 'settings':
-        return postSettings(req, res, url, user);
+        return postSettings(req, res, url, viewer);
       default:
         req.resume();
         return renderer.notFound(req, res, url);
@@ -688,10 +705,10 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     if (!respond.allow(req, res, methodsFor(route))) return;
     const viewer = await gate.authenticate(req, res, 'content');
     if (!viewer) return;
-    // FOUNDATION: the viewer key (a Basic viewer's user name, exactly as before) binds form tokens and is
-    // recorded as the actor. Recording an identity viewer as actorOf(viewer) is plan item I1.6.
-    const user = viewerKey(viewer);
+    // Every page this request renders shows who is signed in; every write records actorOf(viewer), and every
+    // form token is bound to viewerKey(viewer) (a Basic viewer by user name, exactly as before).
+    viewers.set(req, viewer);
     if (!route) return renderer.notFound(req, res, url);
-    return req.method === 'POST' ? post(req, res, url, route, user) : get(req, res, url, route, user);
+    return req.method === 'POST' ? post(req, res, url, route, viewer) : get(req, res, url, route, viewer);
   };
 }

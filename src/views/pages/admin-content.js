@@ -4,7 +4,7 @@
  * edit, preview, history and the live page. ctx.data: contracts/cms/editor-view.schema.json#/$defs/dashboard.
  */
 import { html, raw } from '../../lib/html.js';
-import { copy, editorPage, fill, formatDate, paths, statusBadge } from '../admin/editor.js';
+import { actorName, copy, editorPage, fill, formatDate, paths, statusBadge } from '../admin/editor.js';
 
 const t = copy.dashboard;
 const STATUSES = /** @type {const} */ (['draft', 'scheduled', 'published', 'archived']);
@@ -31,7 +31,7 @@ export default function render(ctx) {
         (/** @type {{article: any, visibility: string, publicUrl?: string}} */ { article: a, visibility, publicUrl }) => html`<tr>
         <td><a href="${paths.article(a.id)}">${a.title}</a><div class="editor-meta">${copy.kinds[a.kind]} · /${a.slug}</div></td>
         <td>${statusBadge(a.status)}<div class="editor-meta">${copy.visibility[visibility]}</div></td>
-        <td class="cell-nowrap"><time datetime="${a.updatedAt}">${formatDate(a.updatedAt)}</time><div class="editor-meta">${a.updatedBy}</div></td>
+        <td class="cell-nowrap"><time datetime="${a.updatedAt}">${formatDate(a.updatedAt)}</time><div class="editor-meta">${actorName(a.updatedBy)}</div></td>
         <td class="cell-nowrap">${a.publishedAt ? html`<time datetime="${a.publishedAt}">${formatDate(a.publishedAt)}</time>` : a.publishAt ? html`<time datetime="${a.publishAt}">${formatDate(a.publishAt)}</time>` : ''}</td>
         <td class="row-actions">
           <a href="${paths.article(a.id)}">${t.edit}</a>

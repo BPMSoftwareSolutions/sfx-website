@@ -19,6 +19,7 @@ import { topics, formLabels, formIds } from '../../content/forms.js';
 import { findRole } from '../../content/careers.js';
 import { site } from '../../content/site.js';
 import { loadContent } from '../../content/load.js';
+import { viewerBar } from '../admin/viewer.js';
 
 /** Admin copy (contracts/content/messages.schema.json `admin`). */
 const copy = loadContent('messages.json').admin;
@@ -78,6 +79,7 @@ export default function render(ctx) {
 </div>`;
 
   const body = html`<div class="admin wrap">
+  ${viewerBar(ctx)}
   <header class="admin-head">
     <a class="brand" href="/">${brandMark()}<span>${site.name}</span></a>
     <h1>${copy.page.title}</h1>

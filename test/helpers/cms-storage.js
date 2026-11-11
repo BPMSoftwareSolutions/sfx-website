@@ -23,6 +23,7 @@ import { blobSharedKeyAuth, createBlobContentStore, parseBlobList } from '../../
 import { createFileContentStore } from '../../src/store/content/file.js';
 import { createMemoryContentStore } from '../../src/store/content/memory.js';
 import { contractId, exampleOf } from './contracts.js';
+import { identityActor } from './cms-admin.js';
 import { DEV_ACCOUNT, DEV_KEY, fakeBlobServer } from './blob-fake.js';
 import { PUBLIC_DIR } from './real-app.js';
 import { startApp } from './server-harness.js';
@@ -48,7 +49,10 @@ const UPLOAD = path.join(PUBLIC_DIR, 'img', 'og.png');
 async function exercise(store) {
   await store.init();
   const cms = createCms({ store, policy: cmsPolicy, mediaPath: endpoints.media, logger: createLogger({ level: 'silent' }), now: Date.now });
+  // Both kinds of actor are written and read back: a Basic user name (as before identity sign-in) and a
+  // SideFX identity (contracts/identity/actor.schema.json).
   const actor = 'observation';
+  const identity = identityActor();
   /** @template T @param {import('../../src/server/cms/service.js').Result<T>} r @param {string} step @returns {T} */
   const ok = (r, step) => {
     if (!r.ok) throw new Error(`cms-storage observation: ${step} was refused: ${JSON.stringify(r)}`);
@@ -57,17 +61,17 @@ async function exercise(store) {
   const example = (/** @type {string} */ file) => exampleOf(contractId(file));
 
   ok(await cms.saveEntity('authors', example(CONTRACT_FILE.authors), { actor, create: true }), 'author');
-  ok(await cms.saveEntity('categories', example(CONTRACT_FILE.categories), { actor, create: true }), 'category');
+  ok(await cms.saveEntity('categories', example(CONTRACT_FILE.categories), { actor: identity, create: true }), 'category');
   ok(await cms.saveEntity('videos', example(CONTRACT_FILE.videos), { actor, create: true }), 'video');
-  ok(await cms.saveEntity('settings', example(CONTRACT_FILE.settings), { actor, create: true }), 'settings');
-  const media = ok(await cms.uploadMedia({ bytes: fs.readFileSync(UPLOAD), filename: path.basename(UPLOAD), alt: example(CONTRACT_FILE.media).alt }, { actor }), 'media upload');
+  ok(await cms.saveEntity('settings', example(CONTRACT_FILE.settings), { actor: identity, create: true }), 'settings');
+  const media = ok(await cms.uploadMedia({ bytes: fs.readFileSync(UPLOAD), filename: path.basename(UPLOAD), alt: example(CONTRACT_FILE.media).alt }, { actor: identity }), 'media upload');
 
   const sample = example(CONTRACT_FILE.articles);
   const input = { ...sample, heroImage: { mediaId: media.id, alt: sample.heroImage?.alt ?? media.alt } };
   let article = ok(await cms.createArticle(input, { actor }), 'create');
-  article = ok(await cms.transition(article.id, 'publish', { actor, revision: article.revision }), 'publish');
+  article = ok(await cms.transition(article.id, 'publish', { actor: identity, revision: article.revision }), 'publish');
   article = ok(await cms.saveArticle(article.id, { ...input, summary: `${input.summary} (edited)` }, { actor, revision: article.revision }), 'save');
-  article = ok(await cms.transition(article.id, 'archive', { actor, revision: article.revision }), 'archive');
+  article = ok(await cms.transition(article.id, 'archive', { actor: identity, revision: article.revision }), 'archive');
   article = ok(await cms.restoreRevision(article.id, 1, { actor, revision: article.revision }), 'restore');
   await cms.revisions(article.id);
   await cms.mediaFile(media.id);
