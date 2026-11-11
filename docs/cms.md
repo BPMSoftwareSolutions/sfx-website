@@ -2,7 +2,7 @@
 
 The site's publishing system: editors create, preview, publish, schedule, update, unpublish and archive articles in an authenticated interface, and readers find them under Articles and Videos, in search, in the Atom feed and through shared links. Content is **data in a store**, never in the image: a routine edit needs no code change and no deploy.
 
-Requirements: the owner's "SideFX — Content Management & Distribution Requirements" (2026-11-10). Architecture rules: [README](../README.md#architecture-rules) and [architecture.md](architecture.md). Production storage: [Content storage (one-time setup)](#content-storage-one-time-setup).
+Requirements: the owner's ["SideFX — Content Management & Distribution Requirements"](content-management/%23%20SideFX%20%E2%80%94%20Content%20Management%20%26%20Distribu.md) (2026-11-10). Editorial standard: [Writing articles](#editorial-standard-and-briefs). Architecture rules: [README](../README.md#architecture-rules) and [architecture.md](architecture.md). Production storage: [Content storage (one-time setup)](#content-storage-one-time-setup).
 
 ## Rings
 
@@ -93,6 +93,14 @@ The body is Markdown, a deliberate subset rendered by `src/lib/markdown.js`. Raw
 | `::video[<YouTube id>]` on its own line | that associated video, embedded right there; associated videos not placed inline follow the body |
 
 A video is added once under Videos (paste its YouTube link or id) and then associated with any number of articles.
+
+### Editorial standard and briefs
+
+Articles are written and reviewed to the [SideFX Article Production Standard](content-management/sidefx-article-production-standard-v1.md) (v1.0; also as [HTML](content-management/sidefx-article-production-standard-v1.html)). Every article has a brief in [docs/content-management/](content-management/), started from the [brief template](content-management/sidefx-article-brief-template-v1.md) and named `<slug>-brief.md`. The brief holds the reader promise, source status, review record, CMS handoff and lessons learned. None of it goes into the public body.
+
+| Article | Brief | Status |
+|---|---|---|
+| Close the Loop. Open the Mind: A Foundation for Seeing Architecture | [close-the-loop-open-the-mind-brief.md](content-management/close-the-loop-open-the-mind-brief.md) | approved; not yet entered in the CMS |
 
 ## Public delivery (src/server/cms/public.js)
 

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SideFX — Article Production Standard v1.0</title><style>
+:root{--ink:#172b34;--muted:#5d6e77;--accent:#006b68;--paper:#fff;--ground:#edf2f2;--line:#dbe4e5;--wash:#eaf5f2;--max:980px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;color:var(--ink);background:var(--ground);font:17px/1.72 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.topbar{background:#123139;color:#e6f4ef;padding:15px 5%;letter-spacing:.13em;font-size:12px;font-weight:750;display:flex;justify-content:space-between;gap:20px}.shell{display:grid;grid-template-columns:235px minmax(0,var(--max));gap:35px;max-width:1320px;margin:38px auto 70px;padding:0 24px}nav{position:sticky;top:26px;align-self:start}nav .label{color:var(--accent);text-transform:uppercase;font-size:12px;letter-spacing:.12em;font-weight:750;margin-bottom:14px}nav a{display:block;color:var(--muted);text-decoration:none;padding:8px 0;font-size:13px;line-height:1.45}nav a:hover{color:var(--accent);text-decoration:underline}main{background:var(--paper);padding:50px 55px;border:1px solid var(--line);border-radius:6px;min-width:0}h1{font-size:clamp(32px,4vw,49px);line-height:1.13;letter-spacing:-.035em;margin:0 0 14px;font-weight:800}h2{font-size:25px;line-height:1.28;letter-spacing:-.02em;margin:42px 0 18px;padding-top:15px;border-top:1px solid var(--line)}h1+h2{font-size:21px;border:0;padding:0;margin-top:0;color:var(--accent)}h3{font-size:19px;line-height:1.4;margin:25px 0 8px}p{margin:13px 0}strong{font-weight:740}blockquote{margin:26px 0;padding:18px 23px;border-left:4px solid var(--accent);background:var(--wash);font-size:20px;line-height:1.5}blockquote p{margin:0}a{color:var(--accent)}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.55;margin:20px 0}thead{background:var(--wash)}th,td{vertical-align:top;text-align:left;padding:13px 12px;border:1px solid var(--line);overflow-wrap:anywhere}th{font-weight:740}tbody tr:nth-child(even){background:#fafcfc}pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f5f5;border:1px solid var(--line);padding:20px;border-radius:5px;font-size:13px;line-height:1.6}code{font: .9em ui-monospace,SFMono-Regular,Consolas,monospace}ul{padding-left:24px}li{margin:8px 0}.footer{max-width:1320px;margin:0 auto 35px;padding:0 24px;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;max-width:950px}nav{position:static;display:none}main{padding:35px}}@media(max-width:600px){body{font-size:16px}.topbar{display:block;padding:14px 20px}.topbar span{display:block;margin:4px 0}.shell{padding:0 10px;margin-top:15px}main{padding:25px 18px}h2{font-size:22px}blockquote{font-size:18px;padding:15px}table{font-size:12px;line-height:1.45}th,td{padding:8px 6px}pre{font-size:12px}}
+@media print{body{background:#fff;font-size:11pt}.topbar,nav,.footer{display:none}.shell{display:block;margin:0;padding:0;max-width:none}main{border:0;padding:0}h1{font-size:28pt}h2{break-after:avoid;font-size:17pt}h3{break-after:avoid}table{font-size:9pt}tr{break-inside:avoid}pre{font-size:9pt}a{text-decoration:none}}
+</style></head><body><header class="topbar"><span>SIDEFX / EDITORIAL OPERATIONS</span><span>VERSION 1.0 · WORKING BASELINE</span></header><div class="shell"><nav aria-label="Contents"><div class="label">Article production</div><a href="#1-begin-with-the-reader-and-the-freedom-the-articles-need">1. Begin with the reader and the freedom the articles need</a><a href="#2-foundational-editorial-invariants">2. Foundational editorial invariants</a><a href="#3-a-repeatable-reading-experience-not-a-repeated-template">3. A repeatable reading experience, not a repeated template</a><a href="#4-apply-the-standard-to-the-first-article">4. Apply the standard to the first article</a><a href="#5-close-the-production-boundaries-after-the-writing-obligations-are-clear">5. Close the production boundaries after the writing obligations are clear</a><a href="#6-the-reusable-article-brief">6. The reusable article brief</a><a href="#7-review-the-promise-before-preparing-publication">7. Review the promise before preparing publication</a><a href="#8-a-consistent-delivery-package-for-the-cms">8. A consistent delivery package for the CMS</a><a href="#9-make-learning-an-input-to-the-next-article">9. Make learning an input to the next article</a><a href="#10-learn-from-use-without-confusing-different-outcomes">10. Learn from use without confusing different outcomes</a><a href="#11-reusable-drafting-instruction">11. Reusable drafting instruction</a><a href="#12-what-is-closed-now">12. What is closed now</a></nav><main><h1>SideFX Article Production Standard</h1>
+<h2 id="close-the-loop-open-the-mind">Close the Loop. Open the Mind.</h2>
+<p><strong>Version:</strong> 1.0 — working editorial baseline<br />
+<strong>Purpose:</strong> Produce a growing collection of distinct, useful articles while carrying forward what we learn about writing them.<br />
+<strong>Basis:</strong> Sidney Jones’s approved integration article and the editorial corrections made while developing it. This document adds proposed production practices; it does not claim those practices are installed in the CMS.<br />
+<strong>Scope:</strong> Editorial production, review, packaging, and learning. This is not another public article and does not replace the approved first article.</p>
+<blockquote>
+<p>Preserve the reader promise, the meaning, and the integrity of the reasoning. Let the subject, story, literary form, depth, and media vary.</p>
+</blockquote>
+<h2 id="1-begin-with-the-reader-and-the-freedom-the-articles-need">1. Begin with the reader and the freedom the articles need</h2>
+<p>The reader is the consumer of this work. Before choosing headings or filling a template, ask:</p>
+<p><strong>What needs to be able to change so this article serves this reader?</strong></p>
+<p>An architect may need a detailed integration walkthrough. An engineer may need one concrete decision they can apply today. A client-facing consultant may need to understand what an architectural option makes possible. The same person may want a short field note on one occasion and a deeper exploration on another.</p>
+<p>Allow the audience, subject, example, technical depth, length, opening, narrative form, media, and emphasis to vary. A new article should contribute a distinct discovery, application, or useful explanation—not merely exchange vendor names in an existing piece.</p>
+<p>Then ask:</p>
+<p><strong>What must remain dependable so that freedom improves the experience rather than weakens it?</strong></p>
+<p>That is the first editorial loop to close. The shared standard protects the reader’s experience and the author’s meaning, not a fixed set of sentences or section headings.</p>
+<h2 id="2-foundational-editorial-invariants">2. Foundational editorial invariants</h2>
+<p>These are obligations to fulfill through writing and review, not headings to repeat publicly in every article.</p>
+<table>
+<thead>
+<tr>
+  <th>Invariant</th>
+  <th>What must remain dependable</th>
+  <th>What may vary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Reader promise</td>
+  <td>The title, summary, body, and ending serve a coherent reader need. The article delivers what its framing promises.</td>
+  <td>Audience, angle, title style, length, and depth.</td>
+</tr>
+<tr>
+  <td>Faithfulness of meaning</td>
+  <td>Preserve the author’s actual proposition. Do not introduce an unclaimed thesis and then argue with it. When teaching this lens, preserve its change-first sequence and repeated closures.</td>
+  <td>Voice, metaphors, storytelling form, and examples.</td>
+</tr>
+<tr>
+  <td>Concrete grounding</td>
+  <td>Give the reader a recognizable person, task, situation, or work problem. Abstract terms must connect to something the reader can follow.</td>
+  <td>Domain, project, consumer, technology, and scale.</td>
+</tr>
+<tr>
+  <td>Visible reasoning</td>
+  <td>Make clear what needs to change, what supports it, and why the resulting boundary, contract, or decision follows. Where the article claims a closure, identify the specific freedom it creates.</td>
+  <td>Number of closures, technical detail, and narrative presentation.</td>
+</tr>
+<tr>
+  <td>Honest evidence</td>
+  <td>Distinguish documented experience, illustrative scenarios, sourced claims, interpretation, and proposals. Never invent a client engagement, measurement, quotation, vendor behavior, or proven outcome.</td>
+  <td>Source types, evidence depth, and use of actual or illustrative cases.</td>
+</tr>
+<tr>
+  <td>Usable transfer</td>
+  <td>Leave the reader with something they can examine, try, or decide in their own work. Do not end with a slogan as a substitute for application.</td>
+  <td>Exercise, diagnostic question, next step, worked example, or technical procedure.</td>
+</tr>
+<tr>
+  <td>Readable delivery</td>
+  <td>Provide a coherent route through the material. Headings describe their sections; explanations carry meaning without relying only on a visual. Links and media refer to real, selected resources.</td>
+  <td>Layout, pacing, heading count, diagrams, images, code, and video.</td>
+</tr>
+</tbody>
+</table>
+<p>For an article teaching “Close the Loop. Open the Mind.”, the reasoning remains:</p>
+<p><strong>Human or consumer need → needed variability → supporting invariants → boundaries and contracts → concrete freedom → another closure wherever the work reveals a need.</strong></p>
+<p>The literary form is not fixed. A field note may explore one closure. A longer walkthrough may trace several. A short article does not need to reintroduce the entire philosophy to remain faithful to it.</p>
+<h2 id="3-a-repeatable-reading-experience-not-a-repeated-template">3. A repeatable reading experience, not a repeated template</h2>
+<p>Use this as an internal story guide. Write public headings for the actual story.</p>
+<h3 id="enter-a-situation-that-matters">Enter a situation that matters</h3>
+<p>Put the reader near a person doing work, a product experience, or a decision with a consequence. Avoid beginning with an inventory of architectural vocabulary.</p>
+<h3 id="reveal-what-needs-room-to-change">Reveal what needs room to change</h3>
+<p>Make the uncertainty, evolving need, or bottleneck specific. What would the person or team like to do differently? Why does that matter?</p>
+<h3 id="establish-what-supports-that-freedom">Establish what supports that freedom</h3>
+<p>Identify the stable obligations that make the desired variation dependable. Stay with the example long enough for the relationship to become clear.</p>
+<h3 id="show-the-next-closure">Show the next closure</h3>
+<p>Let responsibilities, boundaries, and contracts emerge from the relationship. Explain what they protect rather than merely naming them.</p>
+<h3 id="make-the-resulting-option-tangible">Make the resulting option tangible</h3>
+<p>Say what can now change independently and what no longer needs to change alongside it. Show the check or observation that would establish whether this freedom is real. Keep proposed results distinct from measured ones.</p>
+<h3 id="follow-the-work-and-return-the-insight-to-the-reader">Follow the work and return the insight to the reader</h3>
+<p>Continue into another layer only when it adds a new discovery. End with a practical way to apply the reasoning—not an obligation to buy SideFX or adopt a particular technology.</p>
+<p>These moves can appear in a first-person account, a project walkthrough, a compact field note, or a comparative explanation. They do not require identical openings, endings, section counts, or word counts. Do not invent complications merely to fill the guide.</p>
+<h2 id="4-apply-the-standard-to-the-first-article">4. Apply the standard to the first article</h2>
+<p><strong>Reference:</strong> <code>close-the-loop-open-the-mind-integration-revision.md</code><br />
+<strong>Article title:</strong> Close the Loop. Open the Mind: A Foundation for Seeing Architecture<br />
+<strong>Evidence status:</strong> Explicitly illustrative integration; no claim of a completed client engagement, verified vendor API behavior, or measured project results.</p>
+<p>The article begins with someone needing to move work forward. Its Salesforce-to-Oracle example then gives the principle concrete places to operate. J.P. Morgan is an illustrative connected organization, not a source of invented API details.</p>
+<table>
+<thead>
+<tr>
+  <th>Part of the story</th>
+  <th>What varies</th>
+  <th>What supports it</th>
+  <th>What the closure makes possible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Customer-data mapping</td>
+  <td>Selected fields and source translation.</td>
+  <td>Customer identity, agreed meaning, and source traceability.</td>
+  <td>Revise compatible mappings without redefining the business record.</td>
+</tr>
+<tr>
+  <td>Waiting for external work</td>
+  <td>Delivery timing and the waiting experience.</td>
+  <td>Request identity and truthful status; accepted is not completed.</td>
+  <td>Explore queues, progress views, and notifications without redefining completion.</td>
+</tr>
+<tr>
+  <td>Storage bottleneck</td>
+  <td>Batch size, scheduling, and persistence strategy.</td>
+  <td>Outcomes correspond to actual storage, including partial failures.</td>
+  <td>Optimize persistence without teaching the screen about batch internals.</td>
+</tr>
+</tbody>
+</table>
+<p>The reusable lesson is the reasoning relationship. The company names, number of scenes, and exact prose are not the standard.</p>
+<p><strong>Passage to retain as a positive example:</strong> The waiting-screen scene makes a technical distinction matter to a person: someone needs to know whether their work went through. That is how an invariant becomes relevant before the article names a contract.</p>
+<h2 id="5-close-the-production-boundaries-after-the-writing-obligations-are-clear">5. Close the production boundaries after the writing obligations are clear</h2>
+<p>The same person can perform several roles. These are responsibility boundaries, not a demand for a larger team.</p>
+<table>
+<thead>
+<tr>
+  <th>Boundary</th>
+  <th>Agreement</th>
+  <th>Freedom preserved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Reader brief → writer</td>
+  <td>Identify the reader, promise, specific situation, intended insight, and available evidence. Unknown details remain unknown.</td>
+  <td>The writer chooses how to tell the story.</td>
+</tr>
+<tr>
+  <td>Draft → editorial review</td>
+  <td>Preserve the proposition, show grounded reasoning, and distinguish evidence from illustration. Review by meaning, not keyword counts.</td>
+  <td>Voice, structure, length, and examples can change during revision.</td>
+</tr>
+<tr>
+  <td>Approved content → presentation</td>
+  <td>Render the approved content and chosen assets without silently changing its claims or source status.</td>
+  <td>Layout, typography, and placement can evolve.</td>
+</tr>
+<tr>
+  <td>Article → social post or video</td>
+  <td>Carry forward the central meaning and important qualifications. New unsupported claims are not introduced by shortening or adapting it.</td>
+  <td>Different channels can use different hooks, pacing, and formats.</td>
+</tr>
+<tr>
+  <td>Feedback → shared guidance</td>
+  <td>Record the observation, decide the scope of the lesson, approve the change, and make it an input to later work.</td>
+  <td>Improve the method without silently rewriting every article or turning one preference into a universal rule.</td>
+</tr>
+</tbody>
+</table>
+<p>A requirement such as “the example must be concrete” is not satisfied merely because the draft includes three vendor names. A writing contract needs editorial judgment alongside any mechanical checks.</p>
+<h2 id="6-the-reusable-article-brief">6. The reusable article brief</h2>
+<p>Complete this before drafting. Keep it compact; do not make authors fill irrelevant fields just to satisfy a form.</p>
+<pre><code class="language-text">ARTICLE BRIEF
+
+Working title:
+Reader and situation:
+Reader promise: After reading, the person should be able to...
+Distinct contribution: What does this add beyond existing articles?
+
+What needs room to change:
+What must remain stable to support it:
+Concrete scenario or observed work:
+Source status: documented / illustrative / research-based / mixed
+Evidence and important unknowns:
+
+Expected closure or discovery:
+Practical option or reader action:
+Preferred form and depth:
+Media that would genuinely help, if any:
+
+Editorial standard version:
+Relevant approved lessons:
+Related articles, if any:
+</code></pre>
+<p>The expected closure is a starting hypothesis for the draft, not permission to invent a successful result. Research and writing can change the brief; record a material change to the promise rather than letting it drift unnoticed.</p>
+<h3 id="worked-brief-for-the-first-article">Worked brief for the first article</h3>
+<p><strong>Reader and situation:</strong> Engineers, architects, and client-facing practitioners working through changing integration requirements.<br />
+<strong>Reader promise:</strong> Recognize and apply repeated closures between needed variability and stable support, then boundaries and contracts.<br />
+<strong>Distinct contribution:</strong> Make “closing the loop” visible during the work, rather than treating it as a feedback step at the end.<br />
+<strong>What changes:</strong> Mappings, delivery timing, user experience, and storage strategy.<br />
+<strong>What remains stable:</strong> Customer identity, meaning, traceability, truthful status, and truthful storage outcomes.<br />
+<strong>Scenario:</strong> The approved illustrative Salesforce-to-Oracle integration with a J.P. Morgan connection.<br />
+<strong>Evidence status:</strong> Illustrative, not a client case study.<br />
+<strong>Reader action:</strong> Take one proposed project change, identify its supporting obligations, and examine the boundary and contract that would protect them.<br />
+<strong>Form:</strong> Narrative walkthrough with several concrete closures.<br />
+<strong>Media:</strong> Optional; the current draft does not require an invented diagram, hero asset, or video.<br />
+<strong>Standard:</strong> Version 1.0, including the lessons captured below.</p>
+<h2 id="7-review-the-promise-before-preparing-publication">7. Review the promise before preparing publication</h2>
+<p>Use pass, revise, or not applicable with a short explanation. For a pass on a substantive requirement, point to the passage that satisfies it. Do not substitute a numerical quality score for review.</p>
+<table>
+<thead>
+<tr>
+  <th>Review question</th>
+  <th>Evidence the reviewer should find</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Does the article deliver its reader promise?</td>
+  <td>A clear connection between title, opening, main reasoning, and ending.</td>
+</tr>
+<tr>
+  <td>Is the author’s meaning preserved?</td>
+  <td>No substituted thesis, fabricated objection, or reversal of the change-first process.</td>
+</tr>
+<tr>
+  <td>Can the reader follow concrete work?</td>
+  <td>A person or consumer, a specific need, and enough project detail to understand the reasoning.</td>
+</tr>
+<tr>
+  <td>Is the relationship between variability and invariants visible?</td>
+  <td>Specific things that may change and specific obligations supporting that change.</td>
+</tr>
+<tr>
+  <td>Are the claimed closures useful?</td>
+  <td>An identifiable option, removed dependency, or addressed bottleneck—not just the words “boundary” and “contract.”</td>
+</tr>
+<tr>
+  <td>Are claims and examples honestly represented?</td>
+  <td>Sources for externally checkable claims where needed; illustrative and proposed outcomes not presented as observed results.</td>
+</tr>
+<tr>
+  <td>Can the reader apply something?</td>
+  <td>A meaningful next observation, question, decision, or exercise.</td>
+</tr>
+<tr>
+  <td>Is the delivered page usable?</td>
+  <td>Readable headings and paragraphs, working assets and links, and a checked rendering of the draft.</td>
+</tr>
+</tbody>
+</table>
+<p>Review is another closure: after meaning and evidence are settled, presentation can be refined without reopening the central claim. If a presentation edit changes that claim, return it to editorial review.</p>
+<h2 id="8-a-consistent-delivery-package-for-the-cms">8. A consistent delivery package for the CMS</h2>
+<p>Use the CMS fields the user supplied. This package specification does not assert that additional CMS features or internal metadata already exist.</p>
+<p>Each article handoff contains:</p>
+<ul>
+<li>Title, URL slug, Article/Blog post type, summary, and body in the CMS-supported Markdown.</li>
+<li>Category, lowercase hyphenated topics, and a selected author identity.</li>
+<li>Search/social title and description. Keep provided values within the form’s limits: 70 and 160 characters respectively.</li>
+<li>Hero image, alternative text, and social preview choice when assets are actually selected.</li>
+<li>Real associated YouTube video IDs when videos exist; use <code>::video[&lt;YouTube id&gt;]</code> only for an associated video. Images use <code>![alt text](media:&lt;id&gt;)</code> only with a real media ID.</li>
+<li>Indexing choice and draft/publication intention. Distinguish publication approval from publication being performed.</li>
+</ul>
+<p>Retain the published slug. The supplied form states that it becomes frozen after publication.</p>
+<p>No image or video is better than a fictitious asset reference. Multimedia is available variability, not a requirement to decorate every article.</p>
+<p>Internally, retain the brief, source notes, standard version, applied lessons, review result, and approval record. These can be companion files until a deliberate CMS extension supports them; do not insert internal production notes into the public body.</p>
+<p>The website article remains the main content destination. A Slack introduction, LinkedIn post, or YouTube companion can vary its presentation while preserving the article’s meaning and qualifications. External distribution still requires the applicable approval and channel rules.</p>
+<h2 id="9-make-learning-an-input-to-the-next-article">9. Make learning an input to the next article</h2>
+<p>A useful correction should not disappear into the conversation where it happened.</p>
+<p>For each reusable lesson, retain:</p>
+<pre><code class="language-text">LESSON RECORD
+
+Observation:
+Evidence or exact editorial correction:
+Scope: this article / a particular article form / shared editorial standard
+Change to make:
+Why it serves the reader or preserves meaning:
+Before-and-after example:
+Review check:
+Approval and version:
+Where it is applied next:
+</code></pre>
+<h3 id="initial-lessons-from-this-article-s-development">Initial lessons from this article’s development</h3>
+<p>These are editorial observations from this conversation, not claims about measured public readership.</p>
+<table>
+<thead>
+<tr>
+  <th>Lesson</th>
+  <th>Observation</th>
+  <th>Operational change</th>
+  <th>Review check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>L-001: Begin with the person</td>
+  <td>A vocabulary-first opening did not represent the author’s process.</td>
+  <td>Draft from a consumer need and needed change before introducing boundaries and contracts.</td>
+  <td>Can the reviewer identify the person or consumer and the change before the abstraction takes over?</td>
+</tr>
+<tr>
+  <td>L-002: Stay in the work</td>
+  <td>Abstract explanation did not provide the concrete project experience the author wanted.</td>
+  <td>Use a coherent situation and follow its consequences. Avoid merely inserting technology names.</td>
+  <td>Does the example actually carry the reasoning?</td>
+</tr>
+<tr>
+  <td>L-003: Close loops in stages</td>
+  <td>Treating closure only as final feedback missed the method.</td>
+  <td>Show the invariant–variability closure, then boundary/contract closure, repeating where discoveries call for it.</td>
+  <td>At each claimed closure, what freedom becomes available?</td>
+</tr>
+<tr>
+  <td>L-004: Preserve the actual proposition</td>
+  <td>Earlier drafts and discussions substituted claims the author had not made.</td>
+  <td>Check the draft against the agreed reader brief and source meaning before polishing style.</td>
+  <td>Has the author’s premise been replaced, expanded without permission, or contradicted by an invented objection?</td>
+</tr>
+</tbody>
+</table>
+<p>Each new brief names the standard version and relevant lessons. Drafting instructions receive those inputs. Review checks against the same version. When an approved lesson changes shared guidance, retain the change and its reason, then use the updated guidance for subsequent work.</p>
+<p>An observation does not need to become a new invariant. It may belong in the example bank, a specific article format, or one revision. That decision keeps the foundation focused while allowing learning everywhere else.</p>
+<p>This is the operational requirement for recursive improvement. A future publishing automation must explicitly load approved guidance; it cannot be assumed to learn merely because a conversation happened. This deliverable establishes the guidance and records, not that automation.</p>
+<h2 id="10-learn-from-use-without-confusing-different-outcomes">10. Learn from use without confusing different outcomes</h2>
+<p>Retain evidence appropriate to the question being asked:</p>
+<p><strong>Clarity:</strong> Reader questions and passages that repeatedly need explanation.<br />
+<strong>Applicability:</strong> Examples of readers applying the method to their own work.<br />
+<strong>Production:</strong> Repeated revision causes and the effort required to reach an approved draft.<br />
+<strong>Presentation:</strong> Where readers choose an overview, a deeper section, or a video, when those observations are available.<br />
+<strong>Distribution:</strong> Which channels bring relevant readers, alongside—not in place of—evidence of usefulness.</p>
+<p>Define targets after observing a baseline. Do not invent engagement results, numerical quality guarantees, or claims that a particular format has already improved comprehension.</p>
+<p>One practical improvement cycle could be: readers struggle with storage details in a general article; preserve the central reasoning in the main story; move implementation detail into a linked technical companion; observe whether the new arrangement serves both audiences. The invariant is the article’s promise and meaning. Depth and packaging remain variable.</p>
+<h2 id="11-reusable-drafting-instruction">11. Reusable drafting instruction</h2>
+<pre><code class="language-text">Use the SideFX Article Production Standard and the supplied article brief.
+
+Start with the reader or consumer and what needs room to change. Explore
+which foundational invariants support that change. Let boundaries and
+contracts emerge from the relationship. Where the article teaches repeated
+closure, show the specific freedom created at each stage and continue only
+where the work reveals another useful discovery.
+
+Use concrete project work. Preserve the author's actual proposition and the
+status of each example or claim. Do not invent client experiences, outcomes,
+metrics, source claims, vendor behavior, media IDs, or completed publication.
+
+Keep the meaning, reader promise, grounding, and evidentiary integrity stable.
+Vary the opening, story, depth, length, headings, and media to serve this brief.
+Do not turn the internal reasoning guide into identical public headings.
+
+Apply the approved lessons supplied with this brief. Finish with a practical
+transfer of understanding to the reader. Review the result against the same
+standard version before producing the CMS package.
+</code></pre>
+<h2 id="12-what-is-closed-now">12. What is closed now</h2>
+<p>We have a defined area of variability, supporting editorial obligations, a flexible reading progression, handoff agreements, a reusable brief, review checks, a CMS package, and a route for lessons to enter later production.</p>
+<p>This standard and its companion templates are working files. They have not been installed into the website, connected to analytics, or used to publish content. Publication and changes to the shared standard remain deliberate editorial actions.</p>
+<p><strong>The standard protects what makes the writing useful. It does not require the writing to repeat itself.</strong></p>
+</main></div><footer class="footer">Working editorial files only. No CMS settings or public articles were changed. Companion brief: sidefx-article-brief-template-v1.md</footer></body></html>
