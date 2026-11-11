@@ -127,6 +127,8 @@ contracts/generated/      GENERATED: enums and dispatches derived from sources o
 designs/tokens.json       design tokens (generate the CSS variables, JS colors, favicon and web manifest)
 designs/sign-in-experience/  the sign-in experience design: open index.html; edit walkthrough.json (steps, copy)
                           or page.html (layout), then run npm run design:sign-in to re-render it from the code
+designs/agentic-workbench/  proposed agentic workbench (OV3), for review: open index.html; workbench.html is the
+                          clickable prototype (sample data, never served or deployed)
 public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
                           is checked against one crawl of the running site (test/helpers/observe.js)
