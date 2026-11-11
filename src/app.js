@@ -49,6 +49,7 @@ import { createIdentity } from './sfx-api/identity.js';
 import { createSealer } from './lib/seal.js';
 import { createSessions } from './server/session.js';
 import { createSignIn } from './server/sign-in.js';
+import { createSignOutForm } from './server/viewer.js';
 import { createHttp } from './lib/http.js';
 import { createStaticAssets } from './lib/static.js';
 import { createSecurityHeaders } from './lib/security.js';
@@ -196,7 +197,16 @@ export function createApp(opts) {
     : null;
   const sessions = createSessions({ policy: apiPolicy.session, sealer, identity, access: accessPolicy, config, logger, now });
   const gate = createAdminGate({ config, logger, policy: httpPolicy, now, copy: messages.admin, respond, sessions });
-  const signIn = createSignIn({ sessions, renderer });
+  // Sign-out forms: issued on every admin and editor page, verified by the sign-out post (bound to the viewer).
+  const signOutTokens = createFormTokens({
+    secret: config.formSecret,
+    minSeconds: 0,
+    maxAgeSeconds: httpPolicy.formTokens.maxAgeSeconds,
+    maxClockSkewSeconds: httpPolicy.formTokens.maxClockSkewSeconds,
+    now,
+  });
+  const signOutForm = createSignOutForm({ tokens: signOutTokens, action: endpoints.adminSignOut });
+  const signIn = createSignIn({ sessions, renderer, signOutTokens });
   void identityCopy;
   const cmsAdmin = createCmsAdmin({
     config,
@@ -220,6 +230,7 @@ export function createApp(opts) {
     copy: cmsAdminCopy,
     protocol: copy,
     now,
+    signOutForm,
   });
 
   const handler = createHandler({
@@ -235,7 +246,7 @@ export function createApp(opts) {
     respond,
     renderer,
     forms: formPipeline,
-    admin: createAdmin({ config, gate, store, logger, http, policy: httpPolicy, endpoints, now, formIds, forms, copy: messages.admin, renderer, respond }),
+    admin: createAdmin({ config, gate, store, logger, http, policy: httpPolicy, endpoints, now, formIds, forms, copy: messages.admin, renderer, respond, signOutForm }),
     health: createHealth({ config, store, content, logger, http, policy: httpPolicy.health, endpoints, now, startedAt, identity }),
     feeds: createFeeds({
       pages,

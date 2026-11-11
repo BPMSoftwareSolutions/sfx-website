@@ -12,8 +12,10 @@
 
 /** @typedef {import('../policy/access.js').Role} Role */
 /**
- * @typedef {{kind: 'basic', name: string, roles: Role[]}
- *   | {kind: 'identity', principalId: string, name: string, roles: Role[]}} Viewer
+ * `session`: the viewer holds a sealed session the website can end with a sign-out (an identity viewer, or a
+ * break-glass session); false for Basic credentials a browser resends on its own, which no sign-out can end.
+ * @typedef {{kind: 'basic', name: string, roles: Role[], session: boolean}
+ *   | {kind: 'identity', principalId: string, name: string, roles: Role[], session: true}} Viewer
  */
 /** The actor stored content records (contracts/identity/actor.schema.json). @typedef {string | {principalId: string, name: string}} Actor */
 
@@ -45,4 +47,15 @@ export function viewerKey(viewer) {
  */
 export function signOutFormId(viewer) {
   return `admin-sign-out|${viewerKey(viewer)}`;
+}
+
+/**
+ * The sign-out form a page shows its viewer (contracts/identity/view.schema.json viewer.signOut): the action and
+ * a token bound to that viewer, issued by the same tokens the sign-out post is verified with (src/app.js
+ * injects both). Undefined when the viewer holds no session the website can end.
+ * @param {{tokens: ReturnType<typeof import('../lib/form-token.js').createFormTokens>, action: string}} deps
+ * @returns {(viewer: Viewer) => {action: string, token: string} | undefined}
+ */
+export function createSignOutForm({ tokens, action }) {
+  return (viewer) => (viewer.session ? { action, token: tokens.issue(signOutFormId(viewer)) } : undefined);
 }

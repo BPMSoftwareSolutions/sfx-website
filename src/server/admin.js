@@ -57,9 +57,11 @@ export function csvColumns(formIds, forms, headers) {
  *   copy: AdminCopy,
  *   renderer: import('./render.js').Renderer,
  *   respond: import('./respond.js').Responder,
- * }} deps
+ *   signOutForm: (viewer: import('./viewer.js').Viewer) => {action: string, token: string} | undefined,
+ * }} deps  signOutForm: the sign-out form the page shows its viewer (src/server/viewer.js createSignOutForm)
  */
-export function createAdmin({ config, gate, store, logger, http, policy, endpoints, now, formIds, forms, copy, renderer, respond }) {
+export function createAdmin({ config, gate, store, logger, http, policy, endpoints, now, formIds, forms, copy, renderer, respond, signOutForm }) {
+  void signOutForm; // FOUNDATION: the viewer bar (plan I1.6) passes it into the page context.
   const { listLimit, csvExportLimit } = policy.admin;
   const columns = csvColumns(formIds, forms, copy.csvColumns);
 

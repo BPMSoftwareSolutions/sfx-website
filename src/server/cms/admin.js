@@ -114,9 +114,12 @@ function editableKey(a) {
  *   copy: {pages: Record<string, PageCopy>},
  *   protocol: {badRequest: {title: string, text: string}, forbidden: {title: string, text: string}, unsupportedEncoding: {title: string, text: string}},
  *   now: () => number,
- * }} deps  articlesPath: the registered page listing the articles collection (its items live below it), if any
+ *   signOutForm: (viewer: import('../viewer.js').Viewer) => {action: string, token: string} | undefined,
+ * }} deps  articlesPath: the registered page listing the articles collection (its items live below it), if any.
+ *   signOutForm: the sign-out form every editor page shows its viewer (src/server/viewer.js createSignOutForm)
  */
-export function createCmsAdmin({ config, gate, cms, http, renderer, respond, logger, tokens, policy, endpoints, articlesPath, copy, protocol, now }) {
+export function createCmsAdmin({ config, gate, cms, http, renderer, respond, logger, tokens, policy, endpoints, articlesPath, copy, protocol, now, signOutForm }) {
+  void signOutForm; // FOUNDATION: the viewer bar (plan I1.6) passes it into every editor page context.
   const paths = editorPaths(endpoints.adminContent);
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   /** Upload posts: the upload contract's fields plus the file part. */

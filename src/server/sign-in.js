@@ -25,9 +25,12 @@
  * @param {{
  *   sessions: import('./session.js').Sessions,
  *   renderer: import('./render.js').Renderer,
- * }} deps
+ *   signOutTokens: ReturnType<typeof import('../lib/form-token.js').createFormTokens>,
+ * }} deps  signOutTokens: the tokens every sign-out form is issued with (src/server/viewer.js createSignOutForm);
+ *   a sign-out post is verified against signOutFormId(viewer)
  */
-export function createSignIn({ sessions, renderer }) {
+export function createSignIn({ sessions, renderer, signOutTokens }) {
+  void signOutTokens;
   /** @param {Req} req @param {Res} res @param {URL} url */
   const notYet = (req, res, url) => renderer.notFound(req, res, url);
   void sessions;

@@ -87,7 +87,7 @@ export function createAdminGate({ config, logger, policy, now, copy, respond, se
         });
         return null;
       }
-      return { kind: 'basic', name: config.adminUser, roles: [...ALL_ROLES] };
+      return { kind: 'basic', name: config.adminUser, roles: [...ALL_ROLES], session: false };
     },
   };
 }
