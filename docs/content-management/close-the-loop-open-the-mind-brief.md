@@ -1,7 +1,7 @@
 # SideFX Article Brief: Close the Loop. Open the Mind
 
 **Standard version:** 1.0 ([sidefx-article-production-standard-v1.md](sidefx-article-production-standard-v1.md))  
-**Status:** Approved article; ready to enter in the CMS as a draft, not published
+**Status:** Approved article; CMS draft (2026-11-10), not published
 
 ## Reader and promise
 
@@ -56,7 +56,7 @@ Reviewed 2026-11-10 by Claude (AI agent) against standard 1.0. Editorial approva
 
 **Editorial approval:** Sidney Jones. The standard (§Basis, §4) records this as the approved integration article.
 
-**Publication action and result, if performed:** none yet. Intention: a CMS draft; publishing is a separate decision.
+**Publication action and result, if performed:** draft created in the production CMS on 2026-11-10 through the editor (`/admin/content/articles/mwbgcj7nvxez89a0`), together with the author `sidney-jones` and the category `architecture`. Preview checked: all eight section headings render as section headings, no skipped levels, noindex. The public URL answers 404 until it is published; publishing is a separate decision.
 
 ## CMS handoff
 

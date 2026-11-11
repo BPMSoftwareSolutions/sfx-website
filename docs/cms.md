@@ -100,7 +100,7 @@ Articles are written and reviewed to the [SideFX Article Production Standard](co
 
 | Article | Brief | Status |
 |---|---|---|
-| Close the Loop. Open the Mind: A Foundation for Seeing Architecture | [close-the-loop-open-the-mind-brief.md](content-management/close-the-loop-open-the-mind-brief.md) | approved; not yet entered in the CMS |
+| Close the Loop. Open the Mind: A Foundation for Seeing Architecture | [close-the-loop-open-the-mind-brief.md](content-management/close-the-loop-open-the-mind-brief.md) | draft in the CMS (not published) |
 
 ## Public delivery (src/server/cms/public.js)
 
