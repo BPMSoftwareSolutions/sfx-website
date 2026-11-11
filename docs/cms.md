@@ -10,7 +10,7 @@ Requirements: the owner's ["SideFX — Content Management & Distribution Require
 |---|---|---|
 | 0 Invariants | content store boundary (validate before write, after read), lifecycle service, visibility, image sniffing, Markdown renderer, multipart parser, editor URL space | `src/store/content/`, `src/server/cms/service.js`, `src/lib/image.js`, `src/lib/markdown.js`, `src/lib/multipart.js`, `src/lib/editor-paths.js` |
 | 1 Contracts | one per collection (`cms/*`), editor input (`cms/input/*`), editor view data (`cms/editor-view`), policy (`policy/cms`, `policy/youtube-csp`), copy (`content/articles`, `content/cms-admin`), queries (`query/articles`, `query/editor`), observed outputs (`observed/articles-feed`, `observed/article-jsonld`, `observed/media-response`), Blob responses (`external/blob-list`); bumped `policy/endpoints` v2, `route` v4, `page-context` v5, `health-ready` v2, `env` v2, `policy/storage` v2 | `contracts/` |
-| 2 Variability | the articles, authors, categories, videos, media and settings themselves | the content store (Azure Blob in production) |
+| 2 Variability | the articles, authors, categories, videos, media and settings themselves, and estate readings | the content store (Azure Blob in production) |
 
 The routes `/articles` and `/videos` are ordinary registered pages (`src/content/routes.json`) that declare `"collection"`. That makes them navigable, linkable and in the sitemap like any page, while their content comes from the store.
 
@@ -25,6 +25,7 @@ The routes `/articles` and `/videos` are ordinary registered pages (`src/content
 | `videos` | `cms/video` v2 | YouTube id | title, description, topics, duration, thumbnail override |
 | `media` | `cms/media` v2 | SHA-256 prefix | metadata; bytes stored beside it under the same id |
 | `settings` | `cms/settings` v2 | `publishing` | YouTube channel |
+| `readings` | `cms/estate-reading` v1 | `<kind>.<sequence>` | estate readings: one immutable document per capture, with the value, when it was observed, the SHA-256 of the SideFX API's answer, where it came from and who captured it ([estate-readings.md](estate-readings.md)) |
 
 Shared definitions (slug, id, timestamp, single-line text, YouTube id, media id, https URL, image reference) are in `cms/defs` v1, so a rule cannot drift between collections. Who made a change (`updatedBy`, and `by` on revisions) is `identity/actor` (v2 of every collection, 2026-11-11): a Basic user name, exactly as before, or a SideFX identity `{principalId, name}` ([identity.md](identity.md)).
 
@@ -127,6 +128,7 @@ Under `/admin/content`, behind the same gate as `/admin` (`src/server/admin-auth
 | `/articles/<id>/revisions`, `.../revisions/<n>` | history (revision, action, who, when), each revision's content, and restore |
 | `/authors`, `/categories`, `/videos` (with `/new`, `/<id>`) | referenced documents; deleting one still in use is refused and names the articles |
 | `/media` | upload (multipart, type decided from the bytes, size limit from policy), the `media:<id>` snippet, delete when unused |
+| `/readings` | estate readings: every declared kind with its latest reading and history, and **Capture now** for an editor signed in with SideFX ([estate-readings.md](estate-readings.md)) |
 | `/settings` | the YouTube channel linked from the Videos page and every video |
 
 Every POST, in order: same-origin (Origin, else Referer, present and matching), content type, body limit (`policy/cms`), a signed token bound to the signed-in editor, then the post's input contract (`contracts/cms/input/`). Refusals appear next to their fields with the typed values kept; a stale save (someone saved in between) is refused with a reload link. Successful writes redirect (303) with a notice.

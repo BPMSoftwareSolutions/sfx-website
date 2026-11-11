@@ -61,6 +61,8 @@ Its value is sealed with `SESSION_KEY` (AES-256-GCM, `src/lib/seal.js`): the bro
 
 A tampered, foreign-key, expired or contract-violating cookie is refused and cleared. Two cookies of the same name are refused rather than guessed between. Public pages never read the cookie (G13).
 
+**The bearer is also how a capture reads the estate.** Capturing an estate reading in `/admin/content` reads the SideFX API with the editor's own bearer, taken from their sealed session on the server; it never reaches a page, a URL or a log. A break-glass session carries no bearer, so it can't capture ([estate-readings.md](estate-readings.md)).
+
 **The trade-off of a stateless session (HD4).** The website keeps no session store, so it learns that an API session ended only at the next recheck. A copy of a signed-out cookie therefore works for at most 30 s for writes and 120 s for reads, then is refused (verified end to end, 2026-11-11). The editor's own browser deletes the cookie at sign-out. Rotating `SESSION_KEY` ends every session at once.
 
 ## Outcomes

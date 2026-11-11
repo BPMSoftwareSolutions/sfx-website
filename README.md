@@ -97,18 +97,20 @@ server.js                 entry point (App Service runs `node server.js`)
 src/app.js                composition root: wires config, store, policy, content and views into src/server/*
 src/server/               router, rendering, form pipeline, admin, health, feeds (never reach content/views)
 src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage, cms,
-                          sfx-api (API client and admin session), access (who may use which admin surface)
+                          sfx-api (API client and admin session), access (who may use which admin surface),
+                          estate-readings (which facts are read from the SideFX estate, and how)
 src/config.js             environment configuration, validated at startup against contracts/env.schema.json
 src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens,
-                          markdown (safe subset), image (type from bytes), multipart, editor paths;
+                          markdown (safe subset), image (type from bytes), multipart, editor paths, projection;
                           data.js loads every JSON data file and validates it against its contract
 src/store/                lead storage: memory (tests), file (dev), Azure Table Storage (prod);
                           records.js + migrations/ validate records written and read back
 src/store/content/        CMS content storage: memory (tests), file (dev), Azure Blob (prod); documents.js validates
                           every document against its collection's contract before writing and after reading
-src/server/cms/           publishing service (lifecycle, visibility, revisions), public delivery, editor (/admin/content)
+src/server/cms/           publishing service (lifecycle, visibility, revisions), public delivery, editor (/admin/content),
+                          estate readings (readings.js: capture, history, the latest for public pages)
 src/server/session.js     admin identity: the sealed session, sign-in and sign-out (sign-in.js), the viewer (viewer.js)
-src/sfx-api/              the SideFX API client and identity operations (only the composition root imports it)
+src/sfx-api/              the SideFX API client, identity operations and estate reads (only the composition root imports it)
 src/content/*.json        content as data: site, routes, navigation, footer, forms copy, messages, changelog …
 src/content/pages/*.json  every page's copy as an ordered list of typed blocks
 src/views/                layout, primitives, icons, blocks (renderer), features (bespoke visuals), pages,
@@ -141,6 +143,7 @@ docs/mission-plan.md      mission implementation plan: phases, invariants, decis
 docs/sfx-api-integration-plan.md  SideFX API integration (editor identity, estate readings): invariants, decisions, phases
 docs/cms.md               content management and distribution: collections, lifecycle, visibility, editor, delivery
 docs/identity.md          admin sign-in with a SideFX identity: sessions, access, break-glass, one-time setup
+docs/estate-readings.md   facts read from the SideFX estate: capture in the editor, provenance, public stats
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide
 ```

@@ -10,7 +10,7 @@
 
 ## 1. Summary
 
-**Today:** the model in section 3 is built. Ring 0 code (`src/lib`, `src/server`, `src/store`, `src/sfx-api`) never reaches content or views, even transitively (guard G1). Every boundary has a registered, enforced JSON Schema contract: 30 boundaries, 159 authored contracts (section 9). Editors can sign in with a SideFX identity through the declared SideFX API; it is off until `SFX_API_ORIGIN` is set ([identity.md](identity.md)). Content is data: JSON files in `src/content/`, or stored documents (articles, videos, authors) edited at `/admin/content` with no commit and no deploy. Section 9 lists what is still open.
+**Today:** the model in section 3 is built. Ring 0 code (`src/lib`, `src/server`, `src/store`, `src/sfx-api`) never reaches content or views, even transitively (guard G1). Every boundary has a registered, enforced JSON Schema contract: 33 boundaries, 166 authored contracts (section 9). Editors sign in with a SideFX identity through the declared SideFX API ([identity.md](identity.md)), and capture estate readings with it: facts read from the SideFX estate, stored with their provenance and rendered on public pages from the store, never the API ([estate-readings.md](estate-readings.md)). Content is data: JSON files in `src/content/`, or stored documents (articles, videos, authors) edited at `/admin/content` with no commit and no deploy. Section 9 lists what is still open.
 
 **The original analysis (2026-11-10):**
 
@@ -149,6 +149,7 @@ flowchart LR
 | Admin sign-in order: same-origin → content type → body limit → shared admin lockout → signed token → input contract → SideFX API → access policy → sealed session | 0 | Security behavior; the editor post order with the lockout added, because it comes before authentication ([identity.md](identity.md)) |
 | The SideFX API client: named operations only, every request and answer validated, no redirects, timeouts, a size cap, retries only for retryable reads, value-free logs | 0 | The only way the website reaches estate and identity data (sfx-platform product contract: API projections only, never a database) |
 | The sealed admin session (AES-256-GCM, validated after unsealing, rechecked against the API within policy bounds), and the admin gate (one lockout, roles) | 0 | Who may change content and read leads. A stolen cookie is an admin session on this site only, never an API session |
+| Estate readings: read with the editor's own SideFX session (never a machine credential), the answer validated by its contract, one value by a closed projection, stored immutable with its provenance (SHA-256 digest of the answer, origin, operation, observed time, who captured it); public pages render the stored value, never the API | 0 | A public number from the estate carries its evidence (plan H12), and the public site stays independent of the API (H6, H7) ([estate-readings.md](estate-readings.md)) |
 | Markdown subset (raw HTML never passes through), image type decided from the bytes, multipart parser | 0 | Everything an editor writes reaches readers through them |
 | Design tokens (`:root` custom properties) | 0 | Every stylesheet derives from them |
 | Route registry *schema* (path, key, form id, sitemap, noindex) | 1 | Drives routing and sitemap. Entries change; the shape must not |
@@ -158,7 +159,9 @@ flowchart LR
 | PageContext, FormState | 1 | Server ↔ view boundary |
 | Content collections (`cms/*`), editor input (`cms/input/*`), publishing policy (`policy/cms`) | 1 | Shared by the content store, the publishing service, the editor and public delivery |
 | SideFX API contracts (`external/sfx-api/*`), client and session policy (`policy/sfx-api`), the sealed session, sign-in posts and view data (`identity/*`), the recorded actor (`identity/actor`) | 1 | Shared by the client, the session, the gate, the editor and stored content |
+| Estate reading contracts: the circuit catalog answer (`external/sfx-api/circuits`), the reading kinds (`policy/estate-readings`), the stored reading (`cms/estate-reading`), the capture post (`cms/input/reading`), the evidence kind `estate-reading` (`content/evidence`) | 1 | Shared by the client, the readings service, the editor and public pages |
 | Who may use which admin surface (`src/policy/access.json`) | 2 | Editors come and go; until the API projects grants (plan U3), a data edit and a deploy |
+| Which estate readings exist (`src/policy/estate-readings.json`), and the readings themselves | 2 | Facts. A new kind is a data edit; a reading changes with the estate and is captured in the editor, with no commit and no deploy |
 | Env manifest, `/healthz` payload incl. `build`, `BUILD_ID` | 1 | App ↔ platform, deploy script and CI |
 | CSS class and JS hook names, outbound-link allowlist | 1 | View ↔ stylesheet/behavior, and a security policy |
 | Page copy, SEO titles and descriptions, nav, footer | 2 | Marketing evolves continuously |
@@ -356,9 +359,10 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 | **Storage** ||||
 | Writes | `lead`, `external/table-entity` | Stored record: system fields plus exactly one form's fields | runtime-validator, observed |
 | Reads | `lead`, `migrations/lead`, `observed/lead-check-report` | Older records are upgraded only through declared migrations; anything else is reported, never silently dropped | runtime-validator, runtime-data, observed |
-| Content writes and reads | `cms/article`, `cms/revision`, `cms/author`, `cms/category`, `cms/video`, `cms/media`, `cms/settings` (shared definitions `cms/defs`; the recorded actor `identity/actor`: a Basic user name or a SideFX identity) | Every content store validates each document before writing it and after reading it. Scheduled and published articles have a body and an author; anything that has been public has a publication date. The publishing service adds what one document can't show: unique slugs that freeze on publication, references that exist, allowed transitions, stale edits refused | runtime-validator, observed |
+| Content writes and reads | `cms/article`, `cms/revision`, `cms/author`, `cms/category`, `cms/video`, `cms/media`, `cms/settings`, `cms/estate-reading` (shared definitions `cms/defs`; the recorded actor `identity/actor`: a Basic user name or a SideFX identity) | Every content store validates each document before writing it and after reading it. Scheduled and published articles have a body and an author; anything that has been public has a publication date. The publishing service adds what one document can't show: unique slugs that freeze on publication, references that exist, allowed transitions, stale edits refused | runtime-validator, observed |
 | **External services** ||||
 | SideFX API (identity) | `external/sfx-api/signin`, `session`, `whoami`, `signout`, `refusal` (shared `external/sfx-api-defs`); `policy/sfx-api` | The body sent is checked before it leaves; every answer and both refusal shapes are validated, and a violating answer counts as the API being unavailable. The operations are a closed set with const methods and paths; a POST is never retried; the session cookie's attributes are const ([identity.md](identity.md)) | runtime-validator, runtime-data, observed |
+| SideFX API (estate) | `external/sfx-api/circuits`; `policy/estate-readings`; `policy/sfx-api` `readCircuits` | The catalog is read only when an editor captures a reading, with the editor's own bearer and a response bound of its own; the answer is validated before a value is projected from it, and a violating answer is the API being unavailable, never a stored zero. Kinds name a declared read and a projection from a closed set, and each kind's projection is computed from its read's example answer at startup ([estate-readings.md](estate-readings.md)) | runtime-validator, runtime-data, manifest-source, editor-bundle, observed |
 | Azure identity | `external/msi-token`, `external/azure-cli-token` | Token responses; errors never echo the token | runtime-validator |
 | Azure Table | `external/table-query` | Query response shape; a violating response is rejected | runtime-validator |
 | Azure Blob | `external/blob-list` | List Blobs pages as the content store parses them, continuation included; a violating response is rejected | runtime-validator, observed |
@@ -416,7 +420,7 @@ A test never restates a contract. A rule a schema can state goes into the schema
 **Ajv** (the reference JavaScript implementation of JSON Schema) is added as a **devDependency only**:
 
 - **CI and tests** use Ajv directly, in strict mode (unknown keywords are errors).
-- **Runtime validators are generated, not written.** Ajv's standalone mode compiles every runtime schema into plain ESM in `src/generated/`: bundles for the lead forms, queries, request headers, editor input, admin sign-in posts and the SideFX API's requests and answers; `data-contracts.js` for every data file; and one module per record or response in `validators/` (env, leads and their migrations, the seven content collections, the sealed admin session, Azure tokens, Table and Blob responses). The server imports those functions, so the production image still has no `node_modules`.
+- **Runtime validators are generated, not written.** Ajv's standalone mode compiles every runtime schema into plain ESM in `src/generated/`: bundles for the lead forms, queries, request headers, editor input, admin sign-in posts and the SideFX API's requests and answers; `data-contracts.js` for every data file; and one module per record or response in `validators/` (env, leads and their migrations, the eight content collections, the sealed admin session, Azure tokens, Table and Blob responses). The server imports those functions, so the production image still has no `node_modules`.
 - **Guards** keep the generated code self-contained:
   - Schemas avoid keywords that need Ajv's runtime helpers: use `pattern`, not `format`.
   - CI asserts the generated files import nothing.
@@ -450,17 +454,21 @@ contracts/                        Ring 1: JSON Schemas only (versioned $id)
   content/blocks/*.schema.json    one per page block type (hero, section, steps, ctaBand, quote, ...)
   content/features/*.schema.json  props contract per named feature
   content/evidence.schema.json    evidence that quote blocks and stats items must carry (permission or public
-                                  source, opaque ref, date); validated, never rendered (mission invariant M2)
+                                  source, opaque ref, date; validated, never rendered), or an estate reading the item
+                                  cites, whose provenance is rendered (mission invariant M2, plan H12)
   design/tokens.schema.json  design/walkthrough.schema.json  design/walkthrough-screens.schema.json
-  cms/*.schema.json               one per content collection (article, revision, author, category, video, media, settings),
+  cms/*.schema.json               one per content collection (article, revision, author, category, video, media, settings,
+                                  estate-reading),
                                   shared definitions (defs), editor view data (editor-view)
   cms/input/*.schema.json         one per editor form post
-  policy/*.schema.json            one per policy file (http, endpoints, crawlers, storage, cms, sfx-api, access), plus youtube-csp
+  policy/*.schema.json            one per policy file (http, endpoints, crawlers, storage, cms, sfx-api, access,
+                                  estate-readings), plus youtube-csp
   identity/                       admin identity: shared defs, the sealed session, view data, the recorded actor,
                                   and input/ (sign-in and sign-out posts)
   query/  request/                the query parameters each page reads; the request headers server code interprets
   external/                       Azure responses (managed-identity and CLI tokens, Table queries, Blob listings),
-                                  Table entities; sfx-api/ (the SideFX API's sign-in body, answers and refusals)
+                                  Table entities; sfx-api/ (the SideFX API's sign-in body, answers and refusals, and the
+                                  circuit catalog)
   observed/                       what the running site emits, checked against one crawl (headers, feeds, CSV, logs, ...)
   migrations/  method/            lead-record migrations; the published observation record format
   ui/  assets/                    client hooks; the web manifest
@@ -479,17 +487,20 @@ src/
                                   and policy into every server module
   policy/                         contracted policy DATA: http.json (CSP, headers, caching, limits), endpoints.json,
                                   crawlers.json, storage.json, cms.json (publishing bounds, YouTube origins), sfx-api.json
-                                  (SideFX API client and session), access.json (who may use which admin surface); no
-                                  policy literals anywhere in code
+                                  (SideFX API client and session), access.json (who may use which admin surface),
+                                  estate-readings.json (which facts are read from the estate, and how); no policy
+                                  literals anywhere in code
   server/                         Ring 0 server modules (router, render, forms pipeline, admin, admin-auth, health, feeds,
                                   respond, views, url, text); may not reach content/ or views/ (tested, transitively)
-  server/cms/                     publishing service (lifecycle, visibility, revisions), public delivery, editor
+  server/cms/                     publishing service (lifecycle, visibility, revisions), public delivery, editor, and
+                                  readings.js (estate readings: capture, history, the latest for public pages)
                                   server/session.js, sign-in.js, viewer.js: the sealed admin session, sign-in, sign-out,
                                   break-glass and the viewer the admin gate resolves (identity.md)
-  sfx-api/                        Ring 0: the SideFX API client and identity operations; only the composition root
+  sfx-api/                        Ring 0: the SideFX API client, identity operations and estate reads; only the composition root
                                   imports it, and it never reaches policy/ (tested)
   lib/                            Ring 0 primitives: html escaping, http, static, security, validation engine, tokens,
                                   markdown (safe subset), image (type from bytes), multipart, editor-paths, seal (AES-256-GCM),
+                                  projection (one value from a validated answer),
                                   data.js (the contract-validating data loader); never reaches policy/ (tested)
   store/                          LeadStore implementations (memory, file, Azure Table); LEAD_TYPES derived from contracts
   store/content/                  ContentStore implementations (memory, file, Azure Blob); documents.js validates every
@@ -501,6 +512,7 @@ src/
   content/                        Ring 2 DATA (each file starts with "$schema" for editor validation)
     site.json routes.json navigation.json footer.json outbound-links.json form-copy.json messages.json
     changelog.json careers.json integrations.json demo.json stages.json lens.json articles.json cms-admin.json
+    estate-readings.json          how a public page states where an estate reading comes from
     pages/<key>.json              each page = ordered list of typed blocks; no raw HTML (structured rich text)
     *.js                          thin loaders/derivations with stable exports (pages, forms, findRole, ...)
     load.js                       loadContent(): delegates to lib/data.js, which validates against the file's contract
@@ -581,7 +593,7 @@ test/                             policy and register: docs/testing.md
 - Production content storage was set up once, directly in Azure; the deployment did not change ([cms.md](cms.md#content-storage-one-time-setup)).
 
 **Every boundary contracted (the mandatory rule in section 3):**
-- **Coverage:** 30 boundaries in `contracts/boundaries.json`, 159 authored contracts, 64 manifest sources, 47 observed contracts, 1 published contract (2026-11-11, after admin identity through the SideFX API; 27, 143, 61, 38 and 1 after the content-management system). Section 7.2 lists them.
+- **Coverage:** 33 boundaries in `contracts/boundaries.json`, 166 authored contracts, 68 manifest sources, 50 observed contracts, 1 published contract (2026-11-11, after estate readings; 30, 159, 64, 47 and 1 after admin identity through the SideFX API; 27, 143, 61, 38 and 1 after the content-management system). Section 7.2 lists them.
 - **Policy is data.** The literals that were left in code are now contracted policy files under `src/policy/`, injected by the composition root:
   - `http.json`: CSP, headers, caching, limits, form tokens, admin bounds, readiness timeout.
   - `endpoints.json`: system endpoint paths, the base stylesheet, aliases.
