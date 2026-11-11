@@ -10,8 +10,8 @@ const schema36 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id"
 const schema38 = {"type":"object","required":["name","email","company","topic","message"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$","examples":["grace@example.com"]},"company":{"type":"string","minLength":1,"maxLength":120},"topic":{"type":"string","enum":["sales","partnerships","careers","press","support","other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"position":{"type":"string","maxLength":80,"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","examples":["product-designer"],"$comment":"Stored-record rule: a well-formed careers role slug (the same pattern as contracts/content/careers.schema.json). Whether the role is currently open is checked only at submission (root `properties.position`)."},"message":{"type":"string","minLength":1,"maxLength":5000}}};
 const schema42 = {"type":"object","required":["name","email"],"properties":{"name":{"type":"string","minLength":1,"maxLength":100},"email":{"type":"string","minLength":3,"maxLength":254,"pattern":"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$","examples":["ada@example.com"]},"company":{"type":"string","minLength":1,"maxLength":120},"role":{"type":"string","enum":["Engineering","Product","Design","Leadership","Operations","Other"]},"teamSize":{"type":"string","enum":["1–10","11–50","51–200","201–1,000","1,000+"]},"useCase":{"type":"string","minLength":1,"maxLength":2000},"updates":{"type":"string","const":"yes"}}};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern19 = new RegExp("^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$", "u");
-const pattern20 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
+const pattern24 = new RegExp("^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$", "u");
+const pattern25 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
 
 function validate23(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/generated/lead-fields-by-type.json" */;
@@ -187,7 +187,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern19.test(data2)){
+if(!pattern24.test(data2)){
 const err13 = {instancePath:instancePath+"/email",schemaPath:"https://www.sidefx.io/contracts/lead-form/contact/v2.json#/$defs/fields/properties/email/pattern",keyword:"pattern",params:{pattern: "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},message:"must match pattern \""+"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -303,7 +303,7 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(!pattern20.test(data6)){
+if(!pattern25.test(data6)){
 const err23 = {instancePath:instancePath+"/position",schemaPath:"https://www.sidefx.io/contracts/lead-form/contact/v2.json#/$defs/fields/properties/position/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -528,7 +528,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern19.test(data10)){
+if(!pattern24.test(data10)){
 const err40 = {instancePath:instancePath+"/email",schemaPath:"https://www.sidefx.io/contracts/lead-form/get-started/v1.json#/$defs/fields/properties/email/pattern",keyword:"pattern",params:{pattern: "^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"},message:"must match pattern \""+"^[^\\s@<>()[\\]\\\\,;:\"]+@[^\\s@<>()[\\]\\\\,;:\"]+\\.[^\\s@<>()[\\]\\\\,;:\".]{2,}$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -739,9 +739,9 @@ return errors === 0;
 }
 validate23.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const pattern25 = new RegExp("^[0-9]{13}-[0-9a-f]{8}$", "u");
-const pattern26 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
-const pattern27 = new RegExp("^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$", "u");
+const pattern30 = new RegExp("^[0-9]{13}-[0-9a-f]{8}$", "u");
+const pattern31 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$", "u");
+const pattern32 = new RegExp("^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$", "u");
 
 function validate22(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/lead/v1.json" */;
@@ -813,7 +813,7 @@ props0.userAgent = true;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern25.test(data0)){
+if(!pattern30.test(data0)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[0-9]{13}-[0-9a-f]{8}$"},message:"must match pattern \""+"^[0-9]{13}-[0-9a-f]{8}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -861,7 +861,7 @@ errors++;
 if(data.createdAt !== undefined){
 let data2 = data.createdAt;
 if(typeof data2 === "string"){
-if(!pattern26.test(data2)){
+if(!pattern31.test(data2)){
 const err8 = {instancePath:instancePath+"/createdAt",schemaPath:"#/properties/createdAt/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{3})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -896,7 +896,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern27.test(data3)){
+if(!pattern32.test(data3)){
 const err11 = {instancePath:instancePath+"/source",schemaPath:"#/properties/source/pattern",keyword:"pattern",params:{pattern: "^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$"},message:"must match pattern \""+"^/(?:[a-z0-9-]+(?:/[a-z0-9-]+)*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err11];

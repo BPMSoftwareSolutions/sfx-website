@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/cms/article/v1.json",
+  "$id": "https://www.sidefx.io/contracts/cms/article/v2.json",
   "title": "Article",
   "description": "A CMS article or blog post as stored (collection `articles`). The body is Markdown (the subset src/lib/markdown.js renders). Status drives visibility: draft is private; scheduled becomes public at publishAt; published is public and listed; archived stays reachable at its permanent URL but is not listed. Every write is validated against this contract before it is stored, and every read after.",
   "type": "object",
@@ -140,7 +140,7 @@
       "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
     },
     "updatedBy": {
-      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor"
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
     },
     "revision": {
       "type": "integer",
@@ -251,5 +251,6 @@
       "updatedBy": "admin",
       "revision": 3
     }
-  ]
+  ],
+  "$comment": "v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."
 }

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/response-headers/v2.json",
+  "$id": "https://www.sidefx.io/contracts/observed/response-headers/v3.json",
   "title": "Observed response headers",
   "description": "What a real response must carry, per response class. Tests capture actual responses from the running app (every route, assets, health, feeds, admin, protocol and error pages, redirects; development, HTTPS and production modes) and validate {class, production, https, headers} against this contract. Header names are lower-case (as Node reports them).",
-  "$comment": "Independent of the policy DATA: these are the invariants any policy within contracts/policy/http.schema.json must produce on the wire. v2: no response ever sets a cookie (the privacy policy promises this; previously a hand-written test).",
+  "$comment": "Independent of the policy DATA: these are the invariants any policy within contracts/policy/http.schema.json must produce on the wire. v2: no response ever sets a cookie (the privacy policy promises this; previously a hand-written test). v3: admin responses may set exactly one cookie, the sealed admin session; every other response still sets none (docs/sfx-api-integration-plan.md, H6 and HD3).",
   "type": "object",
   "additionalProperties": false,
   "required": ["class", "production", "https", "headers"],
@@ -26,8 +26,7 @@
         "cross-origin-resource-policy"
       ],
       "allOf": [
-        { "not": { "required": ["x-powered-by"] }, "$comment": "No server fingerprinting." },
-        { "not": { "required": ["set-cookie"] }, "$comment": "The site sets no cookies: the privacy policy promises this." }
+        { "not": { "required": ["x-powered-by"] }, "$comment": "No server fingerprinting." }
       ],
       "properties": {
         "content-security-policy": {
@@ -71,6 +70,22 @@
     }
   },
   "allOf": [
+    {
+      "$comment": "v3: visitors get no cookies (the privacy policy's promise). Only an admin response may set one, and only the sealed admin session (src/lib/seal.js), with exactly the attributes contracts/policy/sfx-api.schema.json fixes as const: the __Host- prefix, Path=/, HttpOnly, Secure, SameSite=Strict. Max-Age=0 with an empty value clears it.",
+      "if": { "type": "object", "properties": { "class": { "const": "admin" } } },
+      "then": {
+        "type": "object",
+        "properties": {
+          "headers": {
+            "type": "object",
+            "properties": {
+              "set-cookie": { "type": "string", "pattern": "^__Host-[A-Za-z0-9-]{1,40}=[A-Za-z0-9._~-]{0,4000}; Path=/; Max-Age=[0-9]{1,6}; HttpOnly; Secure; SameSite=Strict$" }
+            }
+          }
+        }
+      },
+      "else": { "type": "object", "properties": { "headers": { "type": "object", "not": { "required": ["set-cookie"] } } } }
+    },
     {
       "$comment": "HSTS on every production response and on every HTTPS response; never over plain-HTTP development.",
       "if": { "type": "object", "anyOf": [{ "type": "object", "properties": { "production": { "const": true } } }, { "type": "object", "properties": { "https": { "const": true } } }] },

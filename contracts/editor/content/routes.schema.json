@@ -280,7 +280,8 @@
         "articles",
         "asset",
         "contact",
-        "editor"
+        "editor",
+        "signin"
       ]
     }
   }

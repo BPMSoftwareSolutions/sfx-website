@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/editor/policy/sfx-api.schema.json",
+  "prefix": "/sfx/v1",
+  "operations": {
+    "openSession": { "method": "POST", "path": "/session", "retry": false },
+    "readSession": { "method": "GET", "path": "/session", "retry": true },
+    "revokeSession": { "method": "POST", "path": "/session/logout", "retry": false }
+  },
+  "requestTimeoutSeconds": 15,
+  "retryDelaysMs": [300],
+  "retryStatuses": [502, 503, 504],
+  "maxResponseBytes": 65536,
+  "forwardClientIp": true,
+  "signIn": { "maxBodyBytes": 4096 },
+  "session": {
+    "cookie": { "name": "__Host-sfx-web-session", "path": "/", "httpOnly": true, "secure": true, "sameSite": "Strict" },
+    "maxAgeSeconds": 43200,
+    "recheckSeconds": 120,
+    "writeRecheckSeconds": 30
+  }
+}

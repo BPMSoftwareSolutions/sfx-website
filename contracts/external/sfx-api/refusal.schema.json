@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json",
+  "title": "SideFX API refusal",
+  "description": "A refusal the API answers with a 4xx or 5xx status and a JSON body. Two shapes exist: the sign-in answers {status: CODE} (LOGIN_INPUT_INVALID, AUTHENTICATION_REJECTED, THROTTLED, IDENTITY_UNAVAILABLE), and the declared frontdoor answers {error: {code, message?}} (CALLER_REQUIRED, OPERATION_NOT_DECLARED, ...). The client maps the HTTP status and code to a typed outcome; a refusal body that matches neither shape counts as the API being unavailable.",
+  "$comment": "Observed on sfx-api-test on 2026-11-11 (plan I0.1): the frontdoor's refusals carry no message, so message is optional. A 502 from App Service's front end, when a kernel fails, has a body that is not JSON; the client never validates it here.",
+  "type": "object",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["status"],
+      "not": { "required": ["error"] },
+      "properties": { "status": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code" } }
+    },
+    {
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code"],
+          "properties": {
+            "code": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code" },
+            "message": { "type": "string", "maxLength": 2000 }
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    { "status": "LOGIN_INPUT_INVALID" },
+    { "status": "AUTHENTICATION_REJECTED" },
+    { "error": { "code": "CALLER_REQUIRED" } },
+    { "error": { "code": "OPERATION_NOT_DECLARED" } }
+  ]
+}

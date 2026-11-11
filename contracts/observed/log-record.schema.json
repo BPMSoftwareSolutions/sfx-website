@@ -1,23 +1,73 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/log-record/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/log-record/v2.json",
   "title": "Log record",
   "description": "One JSON line written by src/lib/logger.js (App Service captures stdout into AppServiceConsoleLogs). Observed in the tests: every line the server emits while exercising forms, admin and storage is validated here.",
-  "$comment": "Privacy invariant: log records never carry lead content (names, emails, companies, messages, ...) or secrets. Lead ids, types, store kinds, error summaries and the client IP of a failed admin sign-in (security audit) are allowed.",
+  "$comment": "Privacy invariant: log records never carry lead content (names, emails, companies, messages, ...) or secrets. Lead ids, types, store kinds, error summaries and the client IP of a failed admin sign-in (security audit) are allowed. v2: no record names a sign-in identifier, an API bearer or session id, a sealed session or a session key (docs/sfx-api-integration-plan.md, H5). A principal id, an API operation, its status, duration and refusal code are allowed.",
   "type": "object",
-  "required": ["level", "time", "msg"],
+  "required": [
+    "level",
+    "time",
+    "msg"
+  ],
   "properties": {
-    "level": { "enum": ["debug", "info", "warn", "error"] },
-    "time": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$" },
-    "msg": { "type": "string", "minLength": 1, "maxLength": 200 },
-    "id": { "type": "string", "pattern": "^[0-9]{13}-[0-9a-f]{8}$" },
-    "ids": { "type": "array", "items": { "type": "string", "maxLength": 80 } }
+    "level": {
+      "enum": [
+        "debug",
+        "info",
+        "warn",
+        "error"
+      ]
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "msg": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9]{13}-[0-9a-f]{8}$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      }
+    }
   },
   "propertyNames": {
     "not": {
       "enum": [
-        "name", "email", "company", "message", "useCase", "position", "role", "teamSize", "topic", "userAgent",
-        "password", "adminPassword", "formSecret", "token", "accessToken", "access_token", "authorization", "cookie", "secret"
+        "name",
+        "email",
+        "company",
+        "message",
+        "useCase",
+        "position",
+        "role",
+        "teamSize",
+        "topic",
+        "userAgent",
+        "password",
+        "adminPassword",
+        "formSecret",
+        "token",
+        "accessToken",
+        "access_token",
+        "authorization",
+        "cookie",
+        "secret",
+        "identifier",
+        "bearer",
+        "sessionId",
+        "sealed",
+        "sessionKey",
+        "set-cookie"
       ]
     }
   }

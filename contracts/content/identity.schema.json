@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/identity/v1.json",
+  "title": "Admin sign-in copy",
+  "description": "src/content/identity.json: every string of the admin sign-in page, the signed-in viewer's bar and the break-glass challenge, and a message for every sign-in outcome (contracts/identity/defs.schema.json disposition). The views read it directly; src/app.js injects the page titles and the break-glass realm and challenge text into the server.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "signIn", "notices", "viewer", "breakGlass"],
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/content/identity.schema.json" },
+    "signIn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description", "heading", "intro", "identifierLabel", "passwordLabel", "submit", "breakGlassLink"],
+      "properties": {
+        "title": { "$ref": "#/$defs/line" },
+        "description": { "$ref": "#/$defs/line" },
+        "heading": { "$ref": "#/$defs/line" },
+        "intro": { "$ref": "#/$defs/line" },
+        "identifierLabel": { "$ref": "#/$defs/line" },
+        "passwordLabel": { "$ref": "#/$defs/line" },
+        "submit": { "$ref": "#/$defs/line" },
+        "breakGlassLink": { "$ref": "#/$defs/line" }
+      }
+    },
+    "notices": {
+      "type": "object",
+      "$comment": "Exactly one message per disposition: the required list and propertyNames together are the disposition enum.",
+      "required": ["input-invalid", "rejected", "throttled", "unavailable", "not-admitted", "ended", "expired-form", "signed-out", "revocation-unconfirmed"],
+      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition" },
+      "additionalProperties": { "$ref": "#/$defs/line" }
+    },
+    "viewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signedInAs", "signOut"],
+      "properties": {
+        "signedInAs": { "$ref": "#/$defs/line", "type": "string", "pattern": "\\{name\\}", "$comment": "{name} is replaced with the viewer's name." },
+        "signOut": { "$ref": "#/$defs/line" }
+      }
+    },
+    "breakGlass": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["realm", "title", "text"],
+      "properties": {
+        "realm": { "type": "string", "pattern": "^[A-Za-z0-9 ._-]{1,60}$", "$comment": "The Basic realm, put in a quoted header parameter: no quotes or backslashes." },
+        "title": { "$ref": "#/$defs/line" },
+        "text": { "$ref": "#/$defs/line" }
+      }
+    }
+  },
+  "$defs": {
+    "line": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[^\\u0000-\\u001f\\u007f]*$" }
+  }
+}

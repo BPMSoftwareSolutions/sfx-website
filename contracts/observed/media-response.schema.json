@@ -1,24 +1,57 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/media-response/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/media-response/v2.json",
   "title": "Media response",
   "description": "A response of the media endpoint (<media>/<id><extension>), as served: uploaded files are served as the type decided from their bytes, cached forever (the id is the content hash), never sniffed, and sandboxed when opened directly, so an uploaded SVG can never run script in this origin (contracts/cms/media.schema.json). Observed in the tests for every seeded media item, GET and HEAD.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["method", "status", "headers"],
+  "required": [
+    "method",
+    "status",
+    "headers"
+  ],
   "properties": {
-    "method": { "enum": ["GET", "HEAD"] },
-    "status": { "const": 200 },
+    "method": {
+      "enum": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    "status": {
+      "const": 200
+    },
     "headers": {
       "type": "object",
-      "required": ["content-type", "cache-control", "content-security-policy", "x-content-type-options", "etag"],
+      "required": [
+        "content-type",
+        "cache-control",
+        "content-security-policy",
+        "x-content-type-options",
+        "etag"
+      ],
       "properties": {
-        "content-type": { "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/contentType" },
-        "cache-control": { "type": "string", "pattern": "^public, max-age=[1-9][0-9]*, immutable$", "$comment": "The URL changes whenever the bytes do." },
-        "content-security-policy": { "type": "string", "pattern": "(?:^|; )sandbox$", "$comment": "Opened directly, the file renders in a sandbox: no script, a unique origin." },
-        "x-content-type-options": { "const": "nosniff" },
-        "etag": { "type": "string", "minLength": 3 }
+        "content-type": {
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/contentType"
+        },
+        "cache-control": {
+          "type": "string",
+          "pattern": "^public, max-age=[1-9][0-9]*, immutable$",
+          "$comment": "The URL changes whenever the bytes do."
+        },
+        "content-security-policy": {
+          "type": "string",
+          "pattern": "(?:^|; )sandbox$",
+          "$comment": "Opened directly, the file renders in a sandbox: no script, a unique origin."
+        },
+        "x-content-type-options": {
+          "const": "nosniff"
+        },
+        "etag": {
+          "type": "string",
+          "minLength": 3
+        }
       }
     }
-  }
+  },
+  "$comment": "v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6)."
 }

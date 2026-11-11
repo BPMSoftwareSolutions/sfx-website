@@ -20,6 +20,7 @@ import { editorPaths, RESERVED_ID } from '../../lib/editor-paths.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 import { schemas as inputSchemas, validators as inputValidators } from '../../generated/cms-input.js';
 import { allowedTransitions, visibility } from './service.js';
+import { viewerKey } from '../viewer.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -682,8 +683,11 @@ export function createCmsAdmin({ config, gate, cms, http, renderer, respond, log
     if (!gate.enabled()) return renderer.notFound(req, res, url);
     const route = paths.parse(url.pathname);
     if (!respond.allow(req, res, methodsFor(route))) return;
-    const user = gate.authenticate(req, res);
-    if (!user) return;
+    const viewer = await gate.authenticate(req, res, 'content');
+    if (!viewer) return;
+    // FOUNDATION: the viewer key (a Basic viewer's user name, exactly as before) binds form tokens and is
+    // recorded as the actor. Recording an identity viewer as actorOf(viewer) is plan item I1.6.
+    const user = viewerKey(viewer);
     if (!route) return renderer.notFound(req, res, url);
     return req.method === 'POST' ? post(req, res, url, route, user) : get(req, res, url, route, user);
   };

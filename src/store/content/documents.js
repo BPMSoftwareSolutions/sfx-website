@@ -26,13 +26,13 @@ import { describeErrors } from '../../lib/validate.js';
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
 export const COLLECTIONS = Object.freeze({
-  articles: { contract: 'https://www.sidefx.io/contracts/cms/article/v1.json', validate: /** @type {Validator} */ (validateArticle) },
-  revisions: { contract: 'https://www.sidefx.io/contracts/cms/revision/v1.json', validate: /** @type {Validator} */ (validateRevision) },
-  authors: { contract: 'https://www.sidefx.io/contracts/cms/author/v1.json', validate: /** @type {Validator} */ (validateAuthor) },
-  categories: { contract: 'https://www.sidefx.io/contracts/cms/category/v1.json', validate: /** @type {Validator} */ (validateCategory) },
-  videos: { contract: 'https://www.sidefx.io/contracts/cms/video/v1.json', validate: /** @type {Validator} */ (validateVideo) },
-  media: { contract: 'https://www.sidefx.io/contracts/cms/media/v1.json', validate: /** @type {Validator} */ (validateMedia) },
-  settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v1.json', validate: /** @type {Validator} */ (validateSettings) },
+  articles: { contract: 'https://www.sidefx.io/contracts/cms/article/v2.json', validate: /** @type {Validator} */ (validateArticle) },
+  revisions: { contract: 'https://www.sidefx.io/contracts/cms/revision/v2.json', validate: /** @type {Validator} */ (validateRevision) },
+  authors: { contract: 'https://www.sidefx.io/contracts/cms/author/v2.json', validate: /** @type {Validator} */ (validateAuthor) },
+  categories: { contract: 'https://www.sidefx.io/contracts/cms/category/v2.json', validate: /** @type {Validator} */ (validateCategory) },
+  videos: { contract: 'https://www.sidefx.io/contracts/cms/video/v2.json', validate: /** @type {Validator} */ (validateVideo) },
+  media: { contract: 'https://www.sidefx.io/contracts/cms/media/v2.json', validate: /** @type {Validator} */ (validateMedia) },
+  settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
 });
 
 /** @type {readonly Collection[]} */

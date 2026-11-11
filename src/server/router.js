@@ -43,10 +43,11 @@ import { schemas as requestSchemas, validators as requestValidators } from '../g
  *   health: (req: Req, res: Res, pathname: string) => Promise<unknown>,
  *   feeds: import('./feeds.js').Feeds,
  *   cms: CmsRoutes,
+ *   signIn: import('./sign-in.js').SignIn,
  * }} deps
  */
 export function createHandler(deps) {
-  const { config, endpoints, http, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds, cms } = deps;
+  const { config, endpoints, http, logger, assets, applySecurityHeaders, findPage, hasForm, copy, respond, renderer, forms, admin, health, feeds, cms, signIn } = deps;
   const { allow } = respond;
   const { redirect } = http;
   /** @typedef {(req: Req, res: Res, url: URL) => unknown} SystemRoute */
@@ -58,6 +59,10 @@ export function createHandler(deps) {
   systemRoutes.set(endpoints.articlesFeed, (req, res) => allow(req, res, ['GET', 'HEAD']) && cms.feed(req, res));
   systemRoutes.set(endpoints.admin, (req, res, url) => admin(req, res, url, 'page'));
   systemRoutes.set(endpoints.adminCsv, (req, res, url) => admin(req, res, url, 'csv'));
+  // Admin identity (docs/sfx-api-integration-plan.md): each endpoint checks its own methods.
+  systemRoutes.set(endpoints.adminSignIn, (req, res, url) => signIn.signIn(req, res, url));
+  systemRoutes.set(endpoints.adminSignOut, (req, res, url) => signIn.signOut(req, res, url));
+  systemRoutes.set(endpoints.adminBreakGlass, (req, res, url) => signIn.breakGlass(req, res, url));
   const healthPaths = new Set([endpoints.health, endpoints.ready]);
 
   /** @param {Req} req @param {Res} res */

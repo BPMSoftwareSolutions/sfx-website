@@ -1,19 +1,37 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/env-settings/v2.json",
+  "$id": "https://www.sidefx.io/contracts/env-settings/v3.json",
   "title": "Delivery settings source",
-  "description": "Setting names and literal values extracted (scripts/contracts/sources/env.mjs) from a file that configures the app: .env.example, Dockerfile, scripts/deploy-container.ps1, infra/resources.bicep. Every name must be an app variable from env/v2.json or an allowed platform setting, so a misspelled or stale setting fails CI. Literal values must satisfy the same rules the app enforces at startup. Values computed at deploy time are listed by name only.",
+  "description": "Setting names and literal values extracted (scripts/contracts/sources/env.mjs) from a file that configures the app: .env.example, Dockerfile, scripts/deploy-container.ps1, infra/resources.bicep. Every name must be an app variable from env/v3.json or an allowed platform setting, so a misspelled or stale setting fails CI. Literal values must satisfy the same rules the app enforces at startup. Values computed at deploy time are listed by name only.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["file", "names", "literals"],
+  "required": [
+    "file",
+    "names",
+    "literals"
+  ],
   "properties": {
-    "file": { "type": "string", "minLength": 1 },
+    "file": {
+      "type": "string",
+      "minLength": 1
+    },
     "names": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/generated/env-names.json" }, { "$ref": "#/$defs/platformSettingName" }] }
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "https://www.sidefx.io/contracts/generated/env-names.json"
+          },
+          {
+            "$ref": "#/$defs/platformSettingName"
+          }
+        ]
+      }
     },
-    "literals": { "$ref": "#/$defs/literals" },
+    "literals": {
+      "$ref": "#/$defs/literals"
+    },
     "undocumented": {
       "description": "App variables the file does not mention. Only reported for .env.example, which must document every one.",
       "type": "array",
@@ -36,18 +54,53 @@
     },
     "literals": {
       "type": "object",
-      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/env/v2.json#/$defs/appVars" }],
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/env/v3.json#/$defs/appVars"
+        }
+      ],
       "properties": {
-        "WEBSITES_PORT": { "type": "string", "pattern": "^[0-9]{1,5}$" },
-        "WEBSITES_ENABLE_APP_SERVICE_STORAGE": { "enum": ["true", "false"] },
-        "DOCKER_REGISTRY_SERVER_URL": { "type": "string", "pattern": "^https://" },
-        "SCM_DO_BUILD_DURING_DEPLOYMENT": { "enum": ["true", "false"] },
-        "ENABLE_ORYX_BUILD": { "enum": ["true", "false"] },
-        "APPLICATIONINSIGHTS_CONNECTION_STRING": { "type": "string", "minLength": 1 },
-        "ApplicationInsightsAgent_EXTENSION_VERSION": { "type": "string", "pattern": "^~[0-9]+$" },
-        "WEBSITE_HEALTHCHECK_MAXPINGFAILURES": { "type": "string", "pattern": "^[0-9]+$" }
+        "WEBSITES_PORT": {
+          "type": "string",
+          "pattern": "^[0-9]{1,5}$"
+        },
+        "WEBSITES_ENABLE_APP_SERVICE_STORAGE": {
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        "DOCKER_REGISTRY_SERVER_URL": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "SCM_DO_BUILD_DURING_DEPLOYMENT": {
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        "ENABLE_ORYX_BUILD": {
+          "enum": [
+            "true",
+            "false"
+          ]
+        },
+        "APPLICATIONINSIGHTS_CONNECTION_STRING": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ApplicationInsightsAgent_EXTENSION_VERSION": {
+          "type": "string",
+          "pattern": "^~[0-9]+$"
+        },
+        "WEBSITE_HEALTHCHECK_MAXPINGFAILURES": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
       },
       "unevaluatedProperties": false
     }
-  }
+  },
+  "$comment": "v3: references env v3 (SFX_API_ORIGIN, SESSION_KEY, SESSION_KEY_PREVIOUS)."
 }

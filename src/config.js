@@ -32,6 +32,9 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf
  * @property {number} rateLimitWindowSeconds
  * @property {{tableEndpoint: string | null, blobEndpoint: string | null, contentContainer: string, connectionString: string | null, clientId: string | null, tableName: string, dataDir: string}} storage
  * @property {{endpoint: string | null, header: string | null}} identity   App Service managed identity endpoint
+ * @property {{origin: string | null, sessionKey: string | null, previousSessionKey: string | null}} sfxApi
+ *   the declared SideFX API (docs/sfx-api-integration-plan.md): admin sign-in with a SideFX identity is
+ *   enabled exactly when `origin` is set, and the env contract then requires `sessionKey`
  * @property {string} adminUser
  * @property {string | null} adminPassword     admin UI is disabled when null
  * @property {number} trustProxyHops
@@ -82,6 +85,11 @@ export function loadConfig(env = process.env) {
       endpoint: str(env.IDENTITY_ENDPOINT),
       header: str(env.IDENTITY_HEADER),
     },
+    sfxApi: {
+      origin: str(env.SFX_API_ORIGIN),
+      sessionKey: str(env.SESSION_KEY),
+      previousSessionKey: str(env.SESSION_KEY_PREVIOUS),
+    },
     adminUser: str(env.ADMIN_USER) ?? 'admin',
     adminPassword: env.ADMIN_PASSWORD ? env.ADMIN_PASSWORD : null,
     trustProxyHops: int(env.TRUST_PROXY_HOPS, onAppService ? 1 : 0),
@@ -92,7 +100,7 @@ export function loadConfig(env = process.env) {
 }
 
 /** Values the error message may show; anything secret-looking is reported by name only. */
-const SECRET = /SECRET|PASSWORD|CONNECTION_STRING|HEADER/;
+const SECRET = /SECRET|PASSWORD|CONNECTION_STRING|HEADER|KEY/;
 
 /**
  * Validate the app's environment against contracts/env.schema.json. Blank values count as unset,

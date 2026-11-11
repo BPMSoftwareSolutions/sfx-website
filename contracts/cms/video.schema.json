@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/cms/video/v1.json",
+  "$id": "https://www.sidefx.io/contracts/cms/video/v2.json",
   "title": "Video",
   "description": "A YouTube video (collection `videos`, keyed by its YouTube id). Articles associate videos by id; the Videos page lists them with their thumbnail, description, topics and the articles that feature them.",
   "type": "object",
@@ -60,7 +60,7 @@
       "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
     },
     "updatedBy": {
-      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor"
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
     }
   },
   "examples": [
@@ -77,5 +77,6 @@
       "updatedAt": "2026-10-30T12:00:00.000Z",
       "updatedBy": "admin"
     }
-  ]
+  ],
+  "$comment": "v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."
 }

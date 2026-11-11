@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/cms/editor-view/v1.json",
+  "$id": "https://www.sidefx.io/contracts/cms/editor-view/v2.json",
   "title": "Editor view data",
   "description": "ctx.data of every page of the content-management interface (src/views/pages/admin-content*.js), one definition per view key. src/server/cms/admin.js builds it; contracts/page-context.schema.json selects the definition by the page key, and the observation crawl checks every context the editor renders.",
   "$defs": {
@@ -16,7 +16,7 @@
       "$comment": "Which part of the editor a page belongs to (the navigation highlights it)."
     },
     "notice": {
-      "$ref": "https://www.sidefx.io/contracts/query/editor/v1.json#/properties/notice"
+      "$ref": "https://www.sidefx.io/contracts/query/editor/v2.json#/properties/notice"
     },
     "token": {
       "type": "string",
@@ -131,7 +131,7 @@
       ],
       "properties": {
         "media": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json"
         },
         "url": {
           "type": "string",
@@ -149,7 +149,7 @@
       ],
       "properties": {
         "article": {
-          "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
         },
         "visibility": {
           "$ref": "#/$defs/visibility"
@@ -285,7 +285,7 @@
           "$ref": "#/$defs/notice"
         },
         "status": {
-          "$ref": "https://www.sidefx.io/contracts/query/editor/v1.json#/properties/status"
+          "$ref": "https://www.sidefx.io/contracts/query/editor/v2.json#/properties/status"
         },
         "counts": {
           "type": "object",
@@ -409,7 +409,7 @@
           "$comment": "The permanent URL; null until the article has a slug and a route lists articles."
         },
         "article": {
-          "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
         },
         "visibility": {
           "$ref": "#/$defs/visibility"
@@ -427,19 +427,19 @@
             "authors": {
               "type": "array",
               "items": {
-                "$ref": "https://www.sidefx.io/contracts/cms/author/v1.json"
+                "$ref": "https://www.sidefx.io/contracts/cms/author/v2.json"
               }
             },
             "categories": {
               "type": "array",
               "items": {
-                "$ref": "https://www.sidefx.io/contracts/cms/category/v1.json"
+                "$ref": "https://www.sidefx.io/contracts/cms/category/v2.json"
               }
             },
             "videos": {
               "type": "array",
               "items": {
-                "$ref": "https://www.sidefx.io/contracts/cms/video/v1.json"
+                "$ref": "https://www.sidefx.io/contracts/cms/video/v2.json"
               }
             },
             "media": {
@@ -506,12 +506,12 @@
           "$ref": "#/$defs/notice"
         },
         "article": {
-          "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
         },
         "revisions": {
           "type": "array",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/cms/revision/v1.json"
+            "$ref": "https://www.sidefx.io/contracts/cms/revision/v2.json"
           },
           "$comment": "Newest first, up to the policy's revisionsLimit."
         },
@@ -535,11 +535,11 @@
           "const": "articles"
         },
         "article": {
-          "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json",
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json",
           "$comment": "The current article."
         },
         "revision": {
-          "$ref": "https://www.sidefx.io/contracts/cms/revision/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/cms/revision/v2.json"
         },
         "token": {
           "$ref": "#/$defs/token"
@@ -598,7 +598,7 @@
               "items": {
                 "type": "array",
                 "items": {
-                  "$ref": "https://www.sidefx.io/contracts/cms/author/v1.json"
+                  "$ref": "https://www.sidefx.io/contracts/cms/author/v2.json"
                 }
               }
             }
@@ -622,7 +622,7 @@
               "items": {
                 "type": "array",
                 "items": {
-                  "$ref": "https://www.sidefx.io/contracts/cms/category/v1.json"
+                  "$ref": "https://www.sidefx.io/contracts/cms/category/v2.json"
                 }
               }
             }
@@ -646,7 +646,7 @@
               "items": {
                 "type": "array",
                 "items": {
-                  "$ref": "https://www.sidefx.io/contracts/cms/video/v1.json"
+                  "$ref": "https://www.sidefx.io/contracts/cms/video/v2.json"
                 }
               }
             }
@@ -806,5 +806,6 @@
         }
       }
     }
-  }
+  },
+  "$comment": "v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6)."
 }

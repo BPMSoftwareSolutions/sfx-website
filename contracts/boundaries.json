@@ -62,7 +62,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/editor/v1.json",
+          "schema": "https://www.sidefx.io/contracts/query/editor/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -77,7 +77,7 @@
       "carries": "The request headers server code interprets: hosts and forwarding headers, origin and referer, content type and length, credentials, conditional and encoding headers, user agent",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/request/headers/v1.json",
+          "schema": "https://www.sidefx.io/contracts/request/headers/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -97,7 +97,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v5.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v6.json",
           "enforcedBy": [
             "observed"
           ]
@@ -131,19 +131,19 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v2.json",
+          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v3.json",
           "enforcedBy": [
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/youtube-csp/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/youtube-csp/v2.json",
           "enforcedBy": [
             "manifest-source"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/media-response/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/media-response/v2.json",
           "enforcedBy": [
             "observed"
           ]
@@ -164,7 +164,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/health-ready/v2.json",
+          "schema": "https://www.sidefx.io/contracts/health-ready/v3.json",
           "enforcedBy": [
             "observed",
             "manifest-source"
@@ -233,7 +233,7 @@
       "carries": "JSON log records written to stdout (App Service console logs)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/log-record/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/log-record/v2.json",
           "enforcedBy": [
             "observed"
           ]
@@ -296,49 +296,49 @@
       "carries": "CMS documents the publishing service writes: articles and their revision snapshots, authors, categories, videos, media metadata and publishing settings",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/article/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/revision/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/author/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/category/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/video/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/media/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/settings/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -353,49 +353,49 @@
       "carries": "Stored CMS documents read back for the public site and the editor; documents that violate their contract are excluded and counted",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/article/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/revision/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/author/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/category/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/video/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/media/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
+          "schema": "https://www.sidefx.io/contracts/cms/settings/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -410,7 +410,7 @@
       "carries": "Listing, search and feed sizes, the public cache bound, media limits and extensions, editor body limits and the YouTube origins",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/cms/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/cms/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -476,13 +476,13 @@
       "carries": "Process environment / App Service app settings, and every place that declares them (.env.example, Dockerfile, deploy script, Bicep)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/env/v2.json",
+          "schema": "https://www.sidefx.io/contracts/env/v3.json",
           "enforcedBy": [
             "runtime-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
+          "schema": "https://www.sidefx.io/contracts/env-settings/v3.json",
           "enforcedBy": [
             "manifest-source"
           ]
@@ -614,7 +614,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/cms-admin/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/cms-admin/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -694,7 +694,7 @@
       "carries": "This registry: every boundary, its contracts and their enforcement",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/boundaries/v1.json",
+          "schema": "https://www.sidefx.io/contracts/boundaries/v2.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"
@@ -709,7 +709,7 @@
       "carries": "Paths of the health, feed and admin endpoints and the alias redirects; App Service health checks, the deploy script, CI, crawlers and the page layout depend on them",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/endpoints/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -815,6 +815,112 @@
           "enforcedBy": [
             "runtime-validator",
             "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-api-identity",
+      "from": "sfx-api",
+      "to": "server",
+      "carries": "Sign-in, session reads and sign-out against the declared SideFX API: the body the website sends, every answer and refusal it reads, and the client policy that bounds the calls",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/session/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-session",
+      "from": "browser",
+      "to": "server",
+      "carries": "The admin sign-in and sign-out posts, the return path, and the sealed session cookie the browser sends back",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/identity/input/signin/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/identity/input/signout/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/signin/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/identity/session/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-access",
+      "from": "operator",
+      "to": "server",
+      "carries": "Which SideFX principals may use the admin surfaces, and the copy of the sign-in page",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/access/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/identity/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
           ]
         }
       ]

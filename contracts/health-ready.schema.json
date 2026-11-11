@@ -1,31 +1,136 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/health-ready/v2.json",
+  "$id": "https://www.sidefx.io/contracts/health-ready/v3.json",
   "title": "GET /healthz/ready (readiness)",
-  "description": "Readiness: can this instance store leads and read and write CMS content? `store` names the LeadStore and `content` the ContentStore in use, so a deploy can refuse a production instance that silently fell back to a local file store. HTTP 200 when status is 'ok', 503 when 'degraded'. No error details are exposed.",
+  "description": "Readiness: can this instance store leads and read and write CMS content? `store` names the LeadStore and `content` the ContentStore in use, so a deploy can refuse a production instance that silently fell back to a local file store. HTTP 200 when status is 'ok', 503 when 'degraded'. No error details are exposed. v3: `identity` reports admin sign-in through the SideFX API, for operators only: it never changes `status` (docs/sfx-api-integration-plan.md, H7), so an API outage can never stall a website deploy.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["status", "store", "content", "checks"],
+  "required": [
+    "status",
+    "store",
+    "content",
+    "checks",
+    "identity"
+  ],
   "properties": {
-    "status": { "enum": ["ok", "degraded"] },
-    "store": { "enum": ["azure-table", "file", "memory"] },
-    "content": { "enum": ["azure-blob", "file", "memory"], "$comment": "v2: the content store kind (src/store/content/index.js). Production requires azure-blob (scripts/deploy-container.ps1 refuses anything else)." },
+    "status": {
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "store": {
+      "enum": [
+        "azure-table",
+        "file",
+        "memory"
+      ]
+    },
+    "content": {
+      "enum": [
+        "azure-blob",
+        "file",
+        "memory"
+      ],
+      "$comment": "v2: the content store kind (src/store/content/index.js). Production requires azure-blob (scripts/deploy-container.ps1 refuses anything else)."
+    },
     "checks": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["storage", "content"],
+      "required": [
+        "storage",
+        "content"
+      ],
       "properties": {
-        "storage": { "enum": ["ok", "error"] },
-        "content": { "enum": ["ok", "error"], "$comment": "v2: the content store answered an authenticated request." }
+        "storage": {
+          "enum": [
+            "ok",
+            "error"
+          ]
+        },
+        "content": {
+          "enum": [
+            "ok",
+            "error"
+          ],
+          "$comment": "v2: the content store answered an authenticated request."
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "last"
+      ],
+      "$comment": "v3. kind: sfx-api when SFX_API_ORIGIN is set, else disabled. last: the outcome of the most recent API call (ok when the API answered within its contract, unavailable otherwise, unknown before any call). Read from the client, never a live probe: a readiness probe must not add load to the API.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "sfx-api",
+            "disabled"
+          ]
+        },
+        "last": {
+          "enum": [
+            "ok",
+            "unavailable",
+            "unknown"
+          ]
+        }
       }
     }
   },
   "allOf": [
     {
       "$comment": "status is 'ok' exactly when every check is 'ok'.",
-      "if": { "type": "object", "required": ["status"], "properties": { "status": { "const": "ok" } } },
-      "then": { "type": "object", "properties": { "checks": { "type": "object", "properties": { "storage": { "const": "ok" }, "content": { "const": "ok" } } } } },
-      "else": { "type": "object", "properties": { "checks": { "type": "object", "not": { "type": "object", "properties": { "storage": { "const": "ok" }, "content": { "const": "ok" } } } } } }
+      "if": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "object",
+            "properties": {
+              "storage": {
+                "const": "ok"
+              },
+              "content": {
+                "const": "ok"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "properties": {
+                "storage": {
+                  "const": "ok"
+                },
+                "content": {
+                  "const": "ok"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

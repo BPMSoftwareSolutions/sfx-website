@@ -5,5 +5,9 @@
   "checks": {
     "storage": "ok",
     "content": "ok"
+  },
+  "identity": {
+    "kind": "sfx-api",
+    "last": "ok"
   }
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/cms-admin/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/cms-admin/v2.json",
   "title": "Content-management interface copy",
   "description": "src/content/cms-admin.json: every string the editor shows: page titles (injected into src/server/cms/admin.js by src/app.js), navigation, labels and hints of every form field, button labels, status names, the notice after each kind of write, and a message for every reason an edit can be refused. The editor views (src/views/pages/admin-content*.js) read it directly. Placeholders in braces are filled at render time and must be present where the view supplies them.",
   "type": "object",
@@ -108,7 +108,7 @@
         "archived"
       ],
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json#/properties/status"
+        "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json#/properties/status"
       },
       "patternProperties": {
         "": {
@@ -126,7 +126,7 @@
         "hidden"
       ],
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/visibility"
+        "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/visibility"
       },
       "patternProperties": {
         "": {
@@ -142,7 +142,7 @@
         "post"
       ],
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json#/properties/kind"
+        "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json#/properties/kind"
       },
       "patternProperties": {
         "": {
@@ -165,7 +165,7 @@
         "uploaded"
       ],
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/query/editor/v1.json#/properties/notice"
+        "$ref": "https://www.sidefx.io/contracts/query/editor/v2.json#/properties/notice"
       },
       "patternProperties": {
         "": {
@@ -456,7 +456,7 @@
             "restore"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/cms/revision/v1.json#/properties/action"
+            "$ref": "https://www.sidefx.io/contracts/cms/revision/v2.json#/properties/action"
           },
           "patternProperties": {
             "": {
@@ -723,7 +723,7 @@
             "missing"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/fieldError/properties/rule"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/fieldError/properties/rule"
           },
           "patternProperties": {
             "": {
@@ -878,5 +878,6 @@
         }
       }
     }
-  }
+  },
+  "$comment": "v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6)."
 }

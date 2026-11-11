@@ -39,6 +39,8 @@ import { crawlResponses } from './responses.js';
 import { observeCmsStorage } from './cms-storage.js';
 import { observeCmsPublic } from './cms-public.js';
 import { observeCmsAdmin } from './cms-admin.js';
+import { observeSfxApi } from './sfx-api.js';
+import { observeIdentity } from './identity.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
 
 /** @typedef {{label: string, value: unknown}} Observation */
@@ -241,6 +243,10 @@ export async function observeSite(t) {
 
   // The durable content stores: what they write and read back.
   await observeCmsStorage({ t, add });
+
+  // The SideFX API boundary: the client against the fake API (Phase 0), then the admin identity flows.
+  await observeSfxApi({ t, add });
+  await observeIdentity({ t, add });
 
   // check-leads over a file store holding valid, legacy (one per declared migration), violating and corrupt records.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-observe-'));

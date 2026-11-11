@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v5.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v6.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -55,6 +55,10 @@
         404,
         500
       ]
+    },
+    "viewer": {
+      "$ref": "https://www.sidefx.io/contracts/identity/view/v1.json#/$defs/viewer",
+      "$comment": "v6: who is signed in to the admin surfaces. Never on a public page."
     }
   },
   "allOf": [
@@ -242,7 +246,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/dashboard"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/dashboard"
           }
         }
       }
@@ -274,7 +278,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/articleEditor"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/articleEditor"
           }
         }
       }
@@ -306,7 +310,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/revisions"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/revisions"
           }
         }
       }
@@ -338,7 +342,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/revision"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/revision"
           }
         }
       }
@@ -370,7 +374,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/entities"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/entities"
           }
         }
       }
@@ -402,7 +406,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/entity"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/entity"
           }
         }
       }
@@ -434,7 +438,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/media"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/media"
           }
         }
       }
@@ -466,7 +470,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v1.json#/$defs/settings"
+            "$ref": "https://www.sidefx.io/contracts/cms/editor-view/v2.json#/$defs/settings"
           }
         }
       }
@@ -499,7 +503,8 @@
                         "admin-content-entities",
                         "admin-content-entity",
                         "admin-content-media",
-                        "admin-content-settings"
+                        "admin-content-settings",
+                        "admin-sign-in"
                       ]
                     }
                   }
@@ -556,6 +561,75 @@
         "not": {
           "required": [
             "status"
+          ]
+        }
+      }
+    },
+    {
+      "$comment": "v6: the admin sign-in view always receives its form data, in this shape, and never a viewer (nobody is signed in yet).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "admin-sign-in"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/identity/view/v1.json#/$defs/signIn"
+          }
+        },
+        "not": {
+          "required": [
+            "viewer"
+          ]
+        }
+      }
+    },
+    {
+      "$comment": "v6: only pages in the admin URL space may show a viewer. A public page renders the same for everyone, signed in or not (plan H6).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "not": {
+                  "pattern": "^/admin(?:/|$)"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "viewer"
           ]
         }
       }
@@ -769,31 +843,31 @@
       ],
       "properties": {
         "id": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/id"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/id"
         },
         "contentType": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/contentType"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/contentType"
         },
         "bytes": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/bytes"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/bytes"
         },
         "width": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/width"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/width"
         },
         "height": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/height"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/height"
         },
         "filename": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/filename"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/filename"
         },
         "alt": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/alt"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/alt"
         },
         "createdAt": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/createdAt"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/createdAt"
         },
         "updatedBy": {
-          "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/updatedBy"
+          "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/updatedBy"
         },
         "url": {
           "type": "string",
@@ -817,7 +891,7 @@
           "type": "null"
         },
         {
-          "$ref": "https://www.sidefx.io/contracts/cms/settings/v1.json#/properties/youtubeChannel"
+          "$ref": "https://www.sidefx.io/contracts/cms/settings/v2.json#/properties/youtubeChannel"
         }
       ],
       "$comment": "v5: the YouTube channel from the publishing settings, or null when none is set."
@@ -839,7 +913,7 @@
       ],
       "properties": {
         "article": {
-          "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
         },
         "visibility": {
           "enum": [
@@ -855,7 +929,7 @@
         "authors": {
           "type": "array",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/cms/author/v1.json"
+            "$ref": "https://www.sidefx.io/contracts/cms/author/v2.json"
           }
         },
         "category": {
@@ -864,14 +938,14 @@
               "type": "null"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/cms/category/v1.json"
+              "$ref": "https://www.sidefx.io/contracts/cms/category/v2.json"
             }
           ]
         },
         "videos": {
           "type": "array",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/cms/video/v1.json"
+            "$ref": "https://www.sidefx.io/contracts/cms/video/v2.json"
           }
         },
         "media": {
@@ -880,7 +954,7 @@
         "related": {
           "type": "array",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+            "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
           }
         },
         "channel": {
@@ -955,7 +1029,7 @@
             "items": {
               "type": "array",
               "items": {
-                "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+                "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
               }
             },
             "total": {
@@ -983,7 +1057,7 @@
             ],
             "properties": {
               "tag": {
-                "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json#/properties/tags/items"
+                "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json#/properties/tags/items"
               },
               "count": {
                 "type": "integer",
@@ -995,7 +1069,7 @@
         "categories": {
           "type": "array",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/cms/category/v1.json"
+            "$ref": "https://www.sidefx.io/contracts/cms/category/v2.json"
           }
         },
         "media": {
@@ -1024,12 +1098,12 @@
             ],
             "properties": {
               "video": {
-                "$ref": "https://www.sidefx.io/contracts/cms/video/v1.json"
+                "$ref": "https://www.sidefx.io/contracts/cms/video/v2.json"
               },
               "articles": {
                 "type": "array",
                 "items": {
-                  "$ref": "https://www.sidefx.io/contracts/cms/article/v1.json"
+                  "$ref": "https://www.sidefx.io/contracts/cms/article/v2.json"
                 }
               }
             }
@@ -1070,7 +1144,8 @@
             "admin-content-entity",
             "admin-content-media",
             "admin-content-settings",
-            "article"
+            "article",
+            "admin-sign-in"
           ]
         },
         "title": {
@@ -1091,5 +1166,6 @@
         }
       }
     }
-  }
+  },
+  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1)."
 }

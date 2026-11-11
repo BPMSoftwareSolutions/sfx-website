@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/identity/input/signin/v1.json",
+  "title": "Sign-in post",
+  "description": "The sign-in form post (endpoint adminSignIn). Read only after the same-origin check, the content type, the body limit (policy/sfx-api signIn.maxBodyBytes), the shared admin lockout and the signed form token (plan section 4.3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_token", "identifier", "password"],
+  "properties": {
+    "_token": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken" },
+    "identifier": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier" },
+    "password": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password" },
+    "return": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath" }
+  },
+  "examples": [{ "_token": "1762884000000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "identifier": "editor@example.com", "password": "correct horse battery staple", "return": "/admin/content" }]
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/cms/media/v1.json",
+  "$id": "https://www.sidefx.io/contracts/cms/media/v2.json",
   "title": "Media item",
   "description": "Metadata of an uploaded image (collection `media`); the bytes are stored separately under the same id. Served at <media endpoint>/<id><extension> with immutable caching, because the id is the content hash.",
   "type": "object",
@@ -61,7 +61,7 @@
       "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp"
     },
     "updatedBy": {
-      "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/actor"
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
     }
   },
   "examples": [
@@ -76,5 +76,6 @@
       "createdAt": "2026-10-30T12:00:00.000Z",
       "updatedBy": "admin"
     }
-  ]
+  ],
+  "$comment": "v2: the actor is contracts/identity/actor (a Basic user name, or a SideFX identity), docs/sfx-api-integration-plan.md I1.6."
 }

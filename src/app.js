@@ -42,6 +42,13 @@ import { httpPolicy } from './policy/http.js';
 import { cmsPolicy } from './policy/cms.js';
 import { endpoints } from './policy/endpoints.js';
 import { crawlerPolicy } from './policy/crawlers.js';
+import { sfxApiPolicy } from './policy/sfx-api.js';
+import { accessPolicy } from './policy/access.js';
+import { createSfxApiClient } from './sfx-api/client.js';
+import { createIdentity } from './sfx-api/identity.js';
+import { createSealer } from './lib/seal.js';
+import { createSessions } from './server/session.js';
+import { createSignIn } from './server/sign-in.js';
 import { createHttp } from './lib/http.js';
 import { createStaticAssets } from './lib/static.js';
 import { createSecurityHeaders } from './lib/security.js';
@@ -97,6 +104,9 @@ const messages = loadContent('messages.json');
 /** Content-management interface copy (contracts/content/cms-admin.schema.json); the server uses the page titles. */
 const cmsAdminCopy = loadContent('cms-admin.json');
 
+/** Admin sign-in copy (contracts/content/identity.schema.json): page titles, outcome messages, the break-glass challenge. */
+const identityCopy = loadContent('identity.json');
+
 /** The registered page that lists the articles collection; articles live at <its path>/<slug>. */
 const articlesPath = pages.find((p) => p.collection === 'articles')?.path ?? null;
 
@@ -115,7 +125,9 @@ export const NOTICES = messages.notices;
  *   loadView?: ViewLoader,
  *   publicDir?: string,
  *   now?: () => number,
- * }} opts
+ *   sfxApiPolicy?: import('./policy/sfx-api.js').SfxApiPolicy,
+ * }} opts  sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
+ *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it)
  */
 export function createApp(opts) {
   const { config, store, content, logger } = opts;
@@ -173,7 +185,19 @@ export function createApp(opts) {
     feedCopy: articlesCopy.feed,
     lastmod,
   });
-  const gate = createAdminGate({ config, logger, policy: httpPolicy, now, copy: messages.admin, respond });
+  // The declared SideFX API (docs/sfx-api-integration-plan.md): admin sign-in with a SideFX identity is enabled
+  // exactly when SFX_API_ORIGIN is set; the env contract then requires SESSION_KEY. Unset, admin is Basic only.
+  const apiPolicy = opts.sfxApiPolicy ?? sfxApiPolicy;
+  const identity = config.sfxApi.origin
+    ? createIdentity({ client: createSfxApiClient({ origin: config.sfxApi.origin, policy: apiPolicy, logger, now }), now })
+    : null;
+  const sealer = config.sfxApi.sessionKey
+    ? createSealer({ keys: [config.sfxApi.sessionKey, ...(config.sfxApi.previousSessionKey ? [config.sfxApi.previousSessionKey] : [])] })
+    : null;
+  const sessions = createSessions({ policy: apiPolicy.session, sealer, identity, access: accessPolicy, config, logger, now });
+  const gate = createAdminGate({ config, logger, policy: httpPolicy, now, copy: messages.admin, respond, sessions });
+  const signIn = createSignIn({ sessions, renderer });
+  void identityCopy;
   const cmsAdmin = createCmsAdmin({
     config,
     gate,
@@ -212,7 +236,7 @@ export function createApp(opts) {
     renderer,
     forms: formPipeline,
     admin: createAdmin({ config, gate, store, logger, http, policy: httpPolicy, endpoints, now, formIds, forms, copy: messages.admin, renderer, respond }),
-    health: createHealth({ config, store, content, logger, http, policy: httpPolicy.health, endpoints, now, startedAt }),
+    health: createHealth({ config, store, content, logger, http, policy: httpPolicy.health, endpoints, now, startedAt, identity }),
     feeds: createFeeds({
       pages,
       changelogEntries,
@@ -225,6 +249,7 @@ export function createApp(opts) {
       contentUrls: cmsPublic.contentUrls,
     }),
     cms: { listing: cmsPublic.listing, item: cmsPublic.item, media: cmsPublic.media, feed: cmsPublic.feed, admin: cmsAdmin },
+    signIn,
   });
 
   return { handler, assets, store, content, cms, cmsPublic, config };

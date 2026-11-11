@@ -10,6 +10,10 @@
  *   - src/lib/** never reaches src/policy/** (policy values are injected, so lib stays policy-free)
  *   - page modules never import other page modules (shared pieces live in views/ or content/)
  *   - nothing under src/ imports scripts/ or test/ (the production image ships src/ only)
+ *   - the SideFX API client (src/sfx-api/**) is a foundation too: it never reaches content, views, server or
+ *     policy; only the composition root imports it (everything else receives it injected), and only it
+ *     imports the API's contracts (src/generated/sfx-api.js), so no other module can call the API
+ *     (docs/sfx-api-integration-plan.md H1–H3; G1 extension approved 2026-11-11)
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -64,8 +68,8 @@ test('the import graph was read (sanity)', () => {
   assert.ok(all.length > 50, `found ${all.length} runtime imports`);
 });
 
-test('foundations (lib, store, generated) never import content or views', () => {
-  const foundation = /^src\/(lib|store|generated)\//;
+test('foundations (lib, store, generated, sfx-api) never import content or views', () => {
+  const foundation = /^src\/(lib|store|generated|sfx-api)\//;
   const variable = /^src\/(content|views)\//;
   assert.deepEqual(violations((from, to) => foundation.test(from) && variable.test(to)), []);
 });
@@ -77,7 +81,7 @@ test('server modules never import content or views (the composition root injects
 });
 
 test('foundations never import server modules', () => {
-  const foundation = /^src\/(lib|store|generated)\//;
+  const foundation = /^src\/(lib|store|generated|sfx-api)\//;
   assert.deepEqual(violations((from, to) => foundation.test(from) && /^src\/server\//.test(to)), []);
 });
 
@@ -111,11 +115,18 @@ const transitiveViolations = (fromRe, toRe) =>
 test('foundations and server modules never reach content or views, even transitively', () => {
   // Re-exports and helper modules can smuggle variability into a foundation; the direct-edge rules above
   // would miss that. Ring 0/server code must stay out of the blast radius of content and view changes.
-  assert.deepEqual(transitiveViolations(/^src\/(lib|store|generated|server)\//, /^src\/(content|views)\//), []);
+  assert.deepEqual(transitiveViolations(/^src\/(lib|store|generated|server|sfx-api)\//, /^src\/(content|views)\//), []);
 });
 
-test('lib never depends on policy (policy values are injected by their callers)', () => {
-  assert.deepEqual(transitiveViolations(/^src\/lib\//, /^src\/policy\//), []);
+test('lib and the SideFX API client never depend on policy (policy values are injected by their callers)', () => {
+  assert.deepEqual(transitiveViolations(/^src\/(lib|sfx-api)\//, /^src\/policy\//), []);
+});
+
+test('only the composition root imports the SideFX API client, and only the client imports its contracts', () => {
+  // Everything else receives the client injected (src/app.js), so no module can call the API on its own, and
+  // the API's request and answer contracts are used in exactly one place (plan H3: no generic proxy).
+  assert.deepEqual(violations((from, to) => /^src\/sfx-api\//.test(to) && !/^src\/sfx-api\//.test(from) && from !== 'src/app.js'), []);
+  assert.deepEqual(violations((from, to) => to === 'src/generated/sfx-api.js' && !/^src\/sfx-api\//.test(from)), []);
 });
 
 test('page modules never import other page modules', () => {

@@ -67,7 +67,7 @@ export function createAdmin({ config, gate, store, logger, http, policy, endpoin
   return async function admin(req, res, url, kind) {
     if (!config.adminPassword) return renderer.notFound(req, res, url);
     if (!respond.allow(req, res, ['GET', 'HEAD'])) return;
-    if (!gate.authenticate(req, res)) return;
+    if (!(await gate.authenticate(req, res, 'leads'))) return;
 
     // contracts/query/admin.schema.json: ?type is "all" or a lead form id; anything else is ignored.
     const query = readQuery(querySchemas.admin, /** @type {any} */ (queryValidators.admin), url.searchParams);

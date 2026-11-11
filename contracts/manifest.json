@@ -7,7 +7,7 @@
       "description": "HTTP policy: CSP, security headers, HSTS, cache classes, compression, static types, limits, form tokens, admin brute-force bounds. The contract encodes the security invariants; validated at load (src/policy/http.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/cms/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/cms/v2.json",
       "file": "src/policy/cms.json",
       "description": "Publishing policy: listing, search and feed sizes, public cache bound, media size and extensions, editor body limits, YouTube origins; validated at load (src/policy/cms.js)."
     },
@@ -17,7 +17,7 @@
       "description": "Server and admin copy: form notices, protocol pages, admin realm/CSV/view strings, and the label every product-UI mock shows"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/boundaries/v1.json",
+      "schema": "https://www.sidefx.io/contracts/boundaries/v2.json",
       "file": "contracts/boundaries.json",
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
@@ -78,25 +78,25 @@
       "description": "Lead-form labels, controls, CSV columns, option labels, form names and validation messages"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
+      "schema": "https://www.sidefx.io/contracts/env-settings/v3.json",
       "module": "scripts/contracts/sources/env.mjs",
       "export": "dotenvExample",
       "description": ".env.example documents every app variable with valid example values"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
+      "schema": "https://www.sidefx.io/contracts/env-settings/v3.json",
       "module": "scripts/contracts/sources/env.mjs",
       "export": "dockerfileEnv",
       "description": "Dockerfile ENV names and values"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
+      "schema": "https://www.sidefx.io/contracts/env-settings/v3.json",
       "module": "scripts/contracts/sources/env.mjs",
       "export": "deployScriptSettings",
       "description": "App settings written by scripts/deploy-container.ps1"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/env-settings/v2.json",
+      "schema": "https://www.sidefx.io/contracts/env-settings/v3.json",
       "module": "scripts/contracts/sources/env.mjs",
       "export": "bicepSettings",
       "description": "App settings provisioned by infra/resources.bicep"
@@ -113,7 +113,7 @@
       "description": "/healthz body used by the deploy-script tests"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/health-ready/v2.json",
+      "schema": "https://www.sidefx.io/contracts/health-ready/v3.json",
       "file": "test/fixtures/healthz-ready.json",
       "description": "/healthz/ready body used by the deploy-script tests"
     },
@@ -263,7 +263,7 @@
       "description": "Home page copy (demo rows live in src/content/demo.json)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/endpoints/v2.json",
+      "schema": "https://www.sidefx.io/contracts/policy/endpoints/v3.json",
       "file": "src/policy/endpoints.json",
       "description": "System endpoint paths (health, readiness, robots, sitemap, feed, admin, CSV), the base stylesheet and alias redirects"
     },
@@ -303,15 +303,30 @@
       "description": "Copy of the public CMS pages (articles listing, article, videos, feed) and the share targets under every article"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/youtube-csp/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/youtube-csp/v2.json",
       "module": "scripts/contracts/sources/csp.mjs",
       "export": "youtubeCsp",
       "description": "The CSP in src/policy/http.json frames only the YouTube embed origin and allows the YouTube thumbnail origin of the publishing policy"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/cms-admin/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/cms-admin/v2.json",
       "file": "src/content/cms-admin.json",
       "description": "Content-management interface copy: page titles, labels, hints, actions, notices, and a message for every refusal rule and contract keyword"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v1.json",
+      "file": "src/policy/sfx-api.json",
+      "description": "SideFX API client and session policy: the closed set of operations, timeouts, retries, response size, the sign-in body limit and the sealed session cookie with its recheck bounds; validated at load (src/policy/sfx-api.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/access/v1.json",
+      "file": "src/policy/access.json",
+      "description": "Admin access policy: which SideFX principals may use the content and lead surfaces; validated at load (src/policy/access.js). Empty admits nobody."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/identity/v1.json",
+      "file": "src/content/identity.json",
+      "description": "Admin sign-in copy: the sign-in page, a message per sign-in outcome, the viewer bar and the break-glass challenge."
     }
   ],
   "enums": [
@@ -444,7 +459,7 @@
   ],
   "validators": [
     {
-      "schema": "https://www.sidefx.io/contracts/env/v2.json",
+      "schema": "https://www.sidefx.io/contracts/env/v3.json",
       "out": "src/generated/validators/env.js",
       "description": "Startup validation of the process environment (src/config.js)"
     },
@@ -474,37 +489,37 @@
       "description": "Every Azure Table query response page (src/store/table.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/article/v2.json",
       "out": "src/generated/validators/cms-article.js",
       "description": "Every article is validated before the publishing service writes it and after any store reads it (src/store/content/documents.js); editor input that violates it comes back as field errors"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/revision/v2.json",
       "out": "src/generated/validators/cms-revision.js",
       "description": "Every revision snapshot is validated before it is written and after it is read (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/author/v2.json",
       "out": "src/generated/validators/cms-author.js",
       "description": "Every author document is validated before it is written and after it is read (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/category/v2.json",
       "out": "src/generated/validators/cms-category.js",
       "description": "Every category document is validated before it is written and after it is read (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/video/v2.json",
       "out": "src/generated/validators/cms-video.js",
       "description": "Every video document is validated before it is written and after it is read (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/media/v2.json",
       "out": "src/generated/validators/cms-media.js",
       "description": "Every media item is validated before it is written and after it is read (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/settings/v2.json",
       "out": "src/generated/validators/cms-settings.js",
       "description": "The publishing settings document is validated before it is written and after it is read (src/store/content/documents.js)"
     },
@@ -512,11 +527,16 @@
       "schema": "https://www.sidefx.io/contracts/external/blob-list/v1.json",
       "out": "src/generated/validators/blob-list.js",
       "description": "Every Azure Blob List Blobs page, parsed (src/store/content/blob.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/identity/session/v1.json",
+      "out": "src/generated/validators/identity-session.js",
+      "description": "Every sealed admin session is validated after it is unsealed, before anything reads it (src/server/session.js)"
     }
   ],
   "observed": [
     {
-      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v2.json",
+      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v3.json",
       "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages) in development, HTTPS and production modes (test/contracts/observed.test.js)"
     },
     {
@@ -528,11 +548,11 @@
       "description": "GET /healthz responses (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/health-ready/v2.json",
+      "schema": "https://www.sidefx.io/contracts/health-ready/v3.json",
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v5.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v6.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -556,7 +576,7 @@
       "description": "Every entity the Table store writes (captured by a fake Table service) (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/log-record/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/log-record/v2.json",
       "description": "Every log line the server writes while the site is crawled, forms are submitted and admin is used (test/contracts/observed.test.js)"
     },
     {
@@ -584,31 +604,31 @@
       "description": "The class names of every page the server renders, and the classes public/js/site.js adds at runtime (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/article/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/article/v2.json",
       "description": "Every article document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/revision/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/revision/v2.json",
       "description": "Every revision document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/author/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/author/v2.json",
       "description": "Every author document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/category/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/category/v2.json",
       "description": "Every category document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/video/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/video/v2.json",
       "description": "Every video document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/media/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/media/v2.json",
       "description": "Every media document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/cms/settings/v1.json",
+      "schema": "https://www.sidefx.io/contracts/cms/settings/v2.json",
       "description": "Every settings document the content stores write (captured by a fake Blob service) and read back from the Blob and file stores, driven through the publishing service (test/helpers/cms-storage.js)"
     },
     {
@@ -628,11 +648,11 @@
       "description": "The JSON-LD block of real article pages, parsed from the served HTML (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/media-response/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/media-response/v2.json",
       "description": "GET and HEAD responses of the media endpoint for every seeded media item (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/editor/v1.json",
+      "schema": "https://www.sidefx.io/contracts/query/editor/v2.json",
       "description": "What the content-management pages read from every filter and notice link the editor renders, plus a hostile value for each declared parameter (test/helpers/cms-admin.js)"
     },
     {
@@ -666,6 +686,26 @@
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/video/v1.json",
       "description": "Every video form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json",
+      "description": "What the SideFX API client sends against the fake API (test/helpers/sfx-api.js): every sign-in body, recorded by the fake"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/session/v1.json",
+      "description": "What the SideFX API client reads against the fake API (test/helpers/sfx-api.js): every answer of this shape, as the client received it"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json",
+      "description": "What the SideFX API client reads against the fake API (test/helpers/sfx-api.js): every answer of this shape, as the client received it"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json",
+      "description": "What the SideFX API client reads against the fake API (test/helpers/sfx-api.js): every answer of this shape, as the client received it"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json",
+      "description": "What the SideFX API client reads against the fake API (test/helpers/sfx-api.js): every answer of this shape, as the client received it"
     }
   ],
   "dispatches": [
@@ -741,6 +781,22 @@
       },
       "out": "src/generated/cms-input.js",
       "description": "Editor form-post contracts and compiled validators; src/server/cms/admin.js validates every post against its form contract before mapping it to the publishing service"
+    },
+    {
+      "from": {
+        "dir": "contracts/external/sfx-api",
+        "suffix": ".schema.json"
+      },
+      "out": "src/generated/sfx-api.js",
+      "description": "SideFX API request and answer contracts with compiled validators; the client validates every body it sends and every answer it reads (src/sfx-api/)"
+    },
+    {
+      "from": {
+        "dir": "contracts/identity/input",
+        "suffix": ".schema.json"
+      },
+      "out": "src/generated/identity-input.js",
+      "description": "Admin sign-in and sign-out post contracts with compiled validators (src/server/sign-in.js)"
     }
   ],
   "tokens": [

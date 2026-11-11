@@ -1,28 +1,64 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/cms/v1.json",
+  "$id": "https://www.sidefx.io/contracts/policy/cms/v2.json",
   "title": "Publishing policy",
   "description": "src/policy/cms.json: the limits and protocol facts of the content system: listing and feed sizes, how long a public read may be cached, media size and extensions, admin request-body bounds, and the YouTube origins embeds and thumbnails load from (which the CSP in src/policy/http.json must allow).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "listing", "cache", "media", "admin", "youtube"],
+  "required": [
+    "$schema",
+    "listing",
+    "cache",
+    "media",
+    "admin",
+    "youtube"
+  ],
   "properties": {
-    "$schema": { "const": "../../contracts/editor/policy/cms.schema.json" },
+    "$schema": {
+      "const": "../../contracts/editor/policy/cms.schema.json"
+    },
     "listing": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pageSize", "relatedCount", "feedSize", "searchMaxTerms"],
+      "required": [
+        "pageSize",
+        "relatedCount",
+        "feedSize",
+        "searchMaxTerms"
+      ],
       "properties": {
-        "pageSize": { "type": "integer", "minimum": 1, "maximum": 50, "$comment": "Articles per listing page." },
-        "relatedCount": { "type": "integer", "minimum": 0, "maximum": 12, "$comment": "Related articles shown under an article." },
-        "feedSize": { "type": "integer", "minimum": 1, "maximum": 100, "$comment": "Newest articles in the Atom feed." },
-        "searchMaxTerms": { "type": "integer", "minimum": 1, "maximum": 16, "$comment": "Search words considered; the rest are ignored, which bounds the cost of a query." }
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "Articles per listing page."
+        },
+        "relatedCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12,
+          "$comment": "Related articles shown under an article."
+        },
+        "feedSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "Newest articles in the Atom feed."
+        },
+        "searchMaxTerms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "$comment": "Search words considered; the rest are ignored, which bounds the cost of a query."
+        }
       }
     },
     "cache": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["publicTtlSeconds"],
+      "required": [
+        "publicTtlSeconds"
+      ],
       "properties": {
         "publicTtlSeconds": {
           "type": "integer",
@@ -35,14 +71,33 @@
     "media": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["maxBytes", "extensions"],
+      "required": [
+        "maxBytes",
+        "extensions"
+      ],
       "properties": {
-        "maxBytes": { "type": "integer", "minimum": 1024, "maximum": 10485760, "$comment": "Largest accepted upload; the media contract's ceiling bounds it." },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 10485760,
+          "$comment": "Largest accepted upload; the media contract's ceiling bounds it."
+        },
         "extensions": {
           "type": "object",
-          "required": ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"],
-          "propertyNames": { "$ref": "https://www.sidefx.io/contracts/cms/media/v1.json#/properties/contentType" },
-          "additionalProperties": { "type": "string", "pattern": "^\\.[a-z0-9]{2,5}$" },
+          "required": [
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+            "image/gif",
+            "image/svg+xml"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/cms/media/v2.json#/properties/contentType"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^\\.[a-z0-9]{2,5}$"
+          },
           "$comment": "URL extension for each accepted content type: exactly the media contract's types, so a type can never be stored without a way to serve it."
         }
       }
@@ -50,22 +105,55 @@
     "admin": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["formBodyBytes", "uploadBodyBytes", "revisionsLimit"],
+      "required": [
+        "formBodyBytes",
+        "uploadBodyBytes",
+        "revisionsLimit"
+      ],
       "properties": {
-        "formBodyBytes": { "type": "integer", "minimum": 4096, "maximum": 1048576, "$comment": "Largest editor form post (an article body is at most 200,000 characters, up to 3 bytes each once encoded)." },
-        "uploadBodyBytes": { "type": "integer", "minimum": 4096, "maximum": 11534336, "$comment": "Largest multipart upload: the media limit plus room for the form fields and boundaries." },
-        "revisionsLimit": { "type": "integer", "minimum": 1, "maximum": 1000, "$comment": "Newest revisions listed for one article." }
+        "formBodyBytes": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 1048576,
+          "$comment": "Largest editor form post (an article body is at most 200,000 characters, up to 3 bytes each once encoded)."
+        },
+        "uploadBodyBytes": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 11534336,
+          "$comment": "Largest multipart upload: the media limit plus room for the form fields and boundaries."
+        },
+        "revisionsLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "$comment": "Newest revisions listed for one article."
+        }
       }
     },
     "youtube": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["embedOrigin", "watchUrl", "thumbnailOrigin"],
+      "required": [
+        "embedOrigin",
+        "watchUrl",
+        "thumbnailOrigin"
+      ],
       "properties": {
-        "embedOrigin": { "const": "https://www.youtube-nocookie.com", "$comment": "Privacy-enhanced embeds: no YouTube cookies until the reader plays the video. The CSP frame-src must list exactly this origin." },
-        "watchUrl": { "const": "https://www.youtube.com/watch?v=", "$comment": "Link to the original video; the id is appended." },
-        "thumbnailOrigin": { "const": "https://i.ytimg.com", "$comment": "YouTube thumbnails; the CSP img-src must list this origin." }
+        "embedOrigin": {
+          "const": "https://www.youtube-nocookie.com",
+          "$comment": "Privacy-enhanced embeds: no YouTube cookies until the reader plays the video. The CSP frame-src must list exactly this origin."
+        },
+        "watchUrl": {
+          "const": "https://www.youtube.com/watch?v=",
+          "$comment": "Link to the original video; the id is appended."
+        },
+        "thumbnailOrigin": {
+          "const": "https://i.ytimg.com",
+          "$comment": "YouTube thumbnails; the CSP img-src must list this origin."
+        }
       }
     }
-  }
+  },
+  "$comment": "v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6)."
 }

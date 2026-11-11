@@ -21,9 +21,10 @@ import { errorFields } from '../lib/logger.js';
  *   endpoints: {health: string},
  *   now: () => number,
  *   startedAt: number,
+ *   identity: {last: () => 'ok'|'unavailable'|'unknown'} | null,
  * }} deps
  */
-export function createHealth({ config, store, content, logger, http, policy, endpoints, now, startedAt }) {
+export function createHealth({ config, store, content, logger, http, policy, endpoints, now, startedAt, identity }) {
   const readyTimeoutMs = policy.readinessTimeoutSeconds * 1000;
 
   /**
@@ -51,7 +52,10 @@ export function createHealth({ config, store, content, logger, http, policy, end
     // details stay in the logs.
     const [storage, contentCheck] = await Promise.all([run('storage', store.kind, () => store.check()), run('content', content.kind, () => content.check())]);
     const ok = storage === 'ok' && contentCheck === 'ok';
-    http.sendJson(req, res, ok ? 200 : 503, { status: ok ? 'ok' : 'degraded', store: store.kind, content: content.kind, checks: { storage, content: contentCheck } });
+    // Identity is reported for operators and never moves `status` (docs/sfx-api-integration-plan.md, H7): an API
+    // outage must never stall a website deploy. `last` is the client's most recent outcome, never a live probe.
+    const identityState = { kind: identity ? 'sfx-api' : 'disabled', last: identity ? identity.last() : 'unknown' };
+    http.sendJson(req, res, ok ? 200 : 503, { status: ok ? 'ok' : 'degraded', store: store.kind, content: content.kind, checks: { storage, content: contentCheck }, identity: identityState });
   };
 }
 

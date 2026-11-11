@@ -1,0 +1,4 @@
+{
+  "$schema": "../../contracts/editor/policy/access.schema.json",
+  "principals": []
+}

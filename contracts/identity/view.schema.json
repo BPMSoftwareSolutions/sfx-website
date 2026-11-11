@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/identity/view/v1.json",
+  "title": "Admin identity view data",
+  "description": "What the views receive about admin identity (contracts/page-context.schema.json): the sign-in page's data, and the signed-in viewer that admin and editor pages show with a sign-out button. No credential ever reaches a view: no bearer, password or session id (plan H5).",
+  "$defs": {
+    "viewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "roles"],
+      "properties": {
+        "kind": { "enum": ["identity", "basic"], "$comment": "identity: signed in with a SideFX identity. basic: break-glass Basic authentication." },
+        "name": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName" }, { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/basicName" }] },
+        "roles": { "type": "array", "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/role" } },
+        "signOut": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "token"],
+          "$comment": "Present when the viewer holds a session the website can end (not for Basic credentials a browser resends by itself).",
+          "properties": {
+            "action": { "type": "string", "pattern": "^/admin/[a-z0-9-]+$" },
+            "token": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken" }
+          }
+        }
+      }
+    },
+    "signIn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "token", "identifier"],
+      "properties": {
+        "action": { "type": "string", "pattern": "^/admin/[a-z0-9-]+$" },
+        "token": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken" },
+        "identifier": { "type": "string", "maxLength": 254, "$comment": "What the person typed, kept after a refusal. The password is never sent back." },
+        "return": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath" },
+        "notice": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition" },
+        "breakGlass": {
+          "type": "string",
+          "pattern": "^/admin/[a-z0-9-]+(?:\\?[A-Za-z0-9._~=&%/+-]*)?$",
+          "$comment": "The break-glass link, present only while ADMIN_PASSWORD is set (decision HD6)."
+        }
+      }
+    }
+  }
+}

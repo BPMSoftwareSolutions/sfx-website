@@ -16,6 +16,7 @@ import { startApp, formBody, FORM_HEADERS } from './server-harness.js';
 import { formIds, storedLead } from './leads.js';
 import { renderCmsPublicPages } from './cms-public.js';
 import { renderCmsAdminPages } from './cms-admin.js';
+import { renderIdentityPages } from './identity.js';
 
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const ADMIN_PASSWORD = 'invariants-admin-pw';
@@ -121,6 +122,7 @@ export async function renderAllPages(t) {
   // The content system: public delivery and the editor.
   await renderCmsPublicPages({ t, grab, bootReal });
   await renderCmsAdminPages({ t, grab, bootReal, adminPassword: ADMIN_PASSWORD });
+  await renderIdentityPages({ t, grab, bootReal });
 
   // 404 and 500 views.
   await grab(app, '404', { path: '/definitely-not-a-page' });
