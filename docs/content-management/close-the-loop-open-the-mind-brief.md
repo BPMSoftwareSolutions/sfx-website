@@ -96,20 +96,6 @@ From [close-the-loop-open-the-mind-cms-fields-integration-revision.txt](close-th
 
 ## Learning record
 
-**Observation:** the article's Markdown uses `##` for its sections; the CMS renders `#` as the section heading, so `##` would make every section a sub-heading of nothing.
-
-**Evidence or exact editorial correction:** the local rendering check of this article (2026-11-10).
-
-**Scope — this article / article form / shared standard:** the approved content → presentation boundary (standard §5), for every article entered into this CMS.
-
-**Change to make and why:** enter section headings as `#` in the CMS body; heading markers are presentation, so the approved words stay unchanged and the page keeps a correct outline.
-
-**Before-and-after example:** `## Start with an integration people actually need` → `# Start with an integration people actually need`
-
-**Review check:** in the rendered draft, every section heading is a section heading (h2) and none is skipped.
-
-**Approval and version:** pending the author's approval.
-
-**Where applied next:** every article handoff.
+No new lesson. L-001 to L-004 were applied. Entering section headings as `#` follows the CMS's documented Markdown ([cms.md](../cms.md#writing-an-article)); it is not an editorial lesson.
 
 Internal brief, review, and learning notes are not part of the public article body.
