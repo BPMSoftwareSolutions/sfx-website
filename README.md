@@ -62,7 +62,8 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
 3. **Invariants are schema constraints,** not code checks or comments. Use `const`, `pattern`, `enum`, `not`, `contains` and bounds. Examples: the CSP schema forbids `'unsafe-inline'`, `/healthz` is a `const`, and retryable statuses exclude client errors. Weakening an invariant is then a schema change: a version bump and a review, not a data edit.
 4. **No policy literals in code.** Limits, timeouts, paths, headers, cache rules, status codes, API versions and thresholds live in `src/policy/*.json`, each with a contract in `contracts/policy/`. `src/app.js` injects them into `src/server/*` and `src/lib/*`. Protocol facts (HTTP status meanings, date formats) are not policy.
 5. **Dependencies point inward,** checked over the whole import graph, transitively:
-   - `lib`, `store`, `generated` and `server` never reach `content/` or `views/`;
+   - `lib`, `store`, `generated`, `server` and `sfx-api` never reach `content/` or `views/`;
+   - only the composition root imports `sfx-api` (the SideFX API client), and only it imports the API's contracts;
    - `lib` never reaches `policy/`;
    - pages never import pages;
    - `src/` never imports `scripts/` or `test/`.
@@ -95,7 +96,8 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
 server.js                 entry point (App Service runs `node server.js`)
 src/app.js                composition root: wires config, store, policy, content and views into src/server/*
 src/server/               router, rendering, form pipeline, admin, health, feeds (never reach content/views)
-src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage, cms
+src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage, cms,
+                          sfx-api (API client and admin session), access (who may use which admin surface)
 src/config.js             environment configuration, validated at startup against contracts/env.schema.json
 src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens,
                           markdown (safe subset), image (type from bytes), multipart, editor paths;
@@ -105,6 +107,8 @@ src/store/                lead storage: memory (tests), file (dev), Azure Table 
 src/store/content/        CMS content storage: memory (tests), file (dev), Azure Blob (prod); documents.js validates
                           every document against its collection's contract before writing and after reading
 src/server/cms/           publishing service (lifecycle, visibility, revisions), public delivery, editor (/admin/content)
+src/server/session.js     admin identity: the sealed session, sign-in and sign-out (sign-in.js), the viewer (viewer.js)
+src/sfx-api/              the SideFX API client and identity operations (only the composition root imports it)
 src/content/*.json        content as data: site, routes, navigation, footer, forms copy, messages, changelog …
 src/content/pages/*.json  every page's copy as an ordered list of typed blocks
 src/views/                layout, primitives, icons, blocks (renderer), features (bespoke visuals), pages,
@@ -133,6 +137,7 @@ docs/architecture.md      architecture model: rings, boundaries, contract catalo
 docs/mission-plan.md      mission implementation plan: phases, invariants, decisions, status
 docs/sfx-api-integration-plan.md  SideFX API integration (editor identity, estate readings): invariants, decisions, phases
 docs/cms.md               content management and distribution: collections, lifecycle, visibility, editor, delivery
+docs/identity.md          admin sign-in with a SideFX identity: sessions, access, break-glass, one-time setup
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide
 ```

@@ -2,7 +2,7 @@
 
 **Implementation plan**
 
-**Status:** Phase 0 is built (the API client, its contracts and the fake API), except the part of I0.1 that needs an account. Phase 1 is in progress. Production stays off until HD2 and HD3 are settled: identity is disabled while `SFX_API_ORIGIN` is unset.
+**Status:** Phase 0 is built (the API client, its contracts and the fake API), except the part of I0.1 that needs an account. Phase 1 is built and verified against the fake API (2026-11-11): everything except I1.8, the owner's production steps. Production stays off until HD2 and HD3 are settled: identity is disabled while `SFX_API_ORIGIN` is unset. How it works: [identity.md](identity.md).
 **Created:** 2026-11-11. **Owner:** Sidney Jones.
 **Sources, as read on 2026-11-11:**
 - `C:\lab\repos\sfx-api` at `f97bd66`: the README, `features/`, `sej/` and the host bundle `authorities/host-bundle/`. The working tree also held uncommitted edits to the bundle; section 2.1 says where a fact comes only from them.
@@ -170,7 +170,7 @@ sequenceDiagram
   participant W as Website
   participant A as sfx-api
   E->>W: GET /admin/sign-in?return=…
-  W-->>E: form (signed time-trap token; return path checked against query contract)
+  W-->>E: form (signed form token; return path checked against query contract)
   E->>W: POST identifier, password, token
   Note over W: same-origin → content type → size → rate limit (shared admin lockout) → token → input contract
   W->>A: POST /sfx/v1/session {identifier, password} (request contract)
@@ -186,7 +186,7 @@ sequenceDiagram
 
 **The order** is the editor post order (architecture.md, section 3), with two differences, because sign-in comes before authentication:
 - The admin lockout runs before the token check, as the rate limit does in the lead-form pipeline.
-- The token is the signed time-trap form token, as on the lead forms, because there is no editor yet to bind it to.
+- The token is a signed form token with no viewer to bind it to. As built it has no minimum fill time, unlike the lead forms: a password manager submits within a second, and the lockout already damps guessing (decision log, 2026-11-11).
 
 Sign-out is an ordinary editor post.
 
@@ -333,15 +333,15 @@ Nothing user-visible changes. Production runs with `SFX_API_ORIGIN` unset and be
 
 | ID | Item | Done when | Status |
 |---|---|---|---|
-| I1.1 | `src/lib/seal.js` (AES-256-GCM, key ids, policy-free) and `identity/session` v1 | A tampered, expired or foreign-key value unseals to a typed refusal | Not started |
-| I1.2 | `src/server/session.js`: read the one cookie on the session surface only, unseal, validate, recheck per policy, re-seal, clear on `ended`; `request/headers` v2 | The recheck reaches the API at most once per `recheckSeconds` per session | Not started |
-| I1.3 | Sign-in and sign-out under the admin URL space (`policy/endpoints` v3, `cms/input/sign-in`, `query/sign-in`, `observed/response-headers` v3). Pipeline order as in section 4.3 | The full flow passes against the fake, including every disposition in 4.5 | Not started |
-| I1.4 | The admin gate accepts a verified session as a second authenticator and returns an actor. Unauthenticated requests redirect to sign-in when identity is enabled. Basic auth is reachable only at its break-glass route (HD6) | One gate, one lockout, two authenticators | Not started |
-| I1.5 | `src/policy/access.json` and its contract; roles `content` (`/admin/content`) and `leads` (`/admin`) | A principal without a role is refused that surface | Not started |
-| I1.6 | `cms/defs` v2 actor and its cascade; `page-context` v6 viewer; sign-in copy in `cms-admin.json` and `messages.json`, coverage generated | Stored v1 documents read back unchanged; new revisions record `{principalId, name}` | Not started |
-| I1.7 | `health-ready` v3 and `test/fixtures/healthz-ready.json` | Readiness reports identity without changing `status` | Not started |
-| I1.8 | **[owner]** HD2 and HD3 decided; the privacy text updated (counsel). **[site]** A new feature doc, `docs/identity.md` (sign-in, sessions, access, one-time setup), in the shape of [cms.md](cms.md). **[owner, once, directly in Azure]** `SESSION_KEY` as a Key Vault secret; the web app's identity granted Key Vault Secrets User on that vault; the app settings `SFX_API_ORIGIN` and the `SESSION_KEY` reference. The deployment doesn't change | The owner signs in at `https://www.sidefx.io/admin/sign-in`, and a revision records the principal | Not started |
-| I1.9 | **[owner]** HD10 approved; G11–G13 and the G1 and G3 extensions written and registered | `npm test` runs them | Not started |
+| I1.1 | `src/lib/seal.js` (AES-256-GCM, key ids, policy-free) and `identity/session` v1 | A tampered, expired or foreign-key value unseals to a typed refusal | Done: `src/lib/seal.js` (foundation); the session refuses and clears a tampered, foreign-key, expired or contract-violating cookie (G3 extension) |
+| I1.2 | `src/server/session.js`: read the one cookie on the session surface only, unseal, validate, recheck per policy, re-seal, clear on `ended`; `request/headers` v2 | The recheck reaches the API at most once per `recheckSeconds` per session | Done: `src/server/session.js`. Verified end to end: a copy of a signed-out cookie is refused once its recheck is due, after 30 s for writes and 120 s for reads (H9) |
+| I1.3 | Sign-in and sign-out under the admin URL space (`policy/endpoints` v3, `cms/input/sign-in`, `query/sign-in`, `observed/response-headers` v3). Pipeline order as in section 4.3 | The full flow passes against the fake, including every disposition in 4.5 | Done: `src/server/sign-in.js`, `src/views/pages/admin-sign-in.js`; the posts are `identity/input/*` and the query `query/signin` (with `notice`). Every disposition is crawled and observed |
+| I1.4 | The admin gate accepts a verified session as a second authenticator and returns an actor. Unauthenticated requests redirect to sign-in when identity is enabled. Basic auth is reachable only at its break-glass route (HD6) | One gate, one lockout, two authenticators | Done: one gate, one lockout; valid Basic credentials are accepted whenever presented, but only `/admin/break-glass` asks for them, and it issues a break-glass session |
+| I1.5 | `src/policy/access.json` and its contract; roles `content` (`/admin/content`) and `leads` (`/admin`) | A principal without a role is refused that surface | Done: a viewer without the surface's role gets 403 (G3 extension) |
+| I1.6 | `cms/defs` v2 actor and its cascade; `page-context` v6 viewer; sign-in copy in `src/content/identity.json` (contract `content/identity`, one message per disposition) | Stored v1 documents read back unchanged; new revisions record `{principalId, name}` | Done: the viewer bar on the inbox and every editor page (`src/views/admin/viewer.js`); writes record `actorOf(viewer)`, contract `identity/actor` (not a `cms/defs` v2, section 5); copy in `src/content/identity.json` |
+| I1.7 | `health-ready` v3 and `test/fixtures/healthz-ready.json` | Readiness reports identity without changing `status` | Done: `identity: {kind, last}`, never a live probe, never moves `status` (G12) |
+| I1.8 | **[owner]** HD2 and HD3 decided; the privacy text updated (counsel). **[site]** A new feature doc, `docs/identity.md` (sign-in, sessions, access, one-time setup), in the shape of [cms.md](cms.md). **[owner, once, directly in Azure]** `SESSION_KEY` as a Key Vault secret; the web app's identity granted Key Vault Secrets User on that vault; the app settings `SFX_API_ORIGIN` and the `SESSION_KEY` reference. The deployment doesn't change | The owner signs in at `https://www.sidefx.io/admin/sign-in`, and a revision records the principal | In progress: `docs/identity.md` is written, with the setup steps. The owner's steps (HD2, HD3, the privacy text, the key, the access entry, the app settings) are not started |
+| I1.9 | **[owner]** HD10 approved; G11–G13 and the G1 and G3 extensions written and registered | `npm test` runs them | Done: approved 2026-11-11; G11–G13 in `test/invariants/identity.test.js`, the G3 extension in `security.test.js`, G1 in `deps.test.js`. Each was mutation-checked against a deliberately broken build |
 
 **Phase 1 is done when:** editors use their SideFX identity in production; an API outage leaves the public site, readiness and deploys unaffected; and Basic auth is where HD6 put it.
 
@@ -413,5 +413,6 @@ Both append manifest and registry entries at array ends. Merge them one at a tim
 | Date | Decision | Source |
 |---|---|---|
 | 2026-11-11 | Plan created from research into sfx-api, sfx-platform and this repository. The website consumes API projections only (product contract v1.7). sfx-platform is a reference for behavior, not for structure | The owner's request |
+| 2026-11-11 | **Phase 1 built** by two agents on the shared foundation (`95afdf7`, `0ad9a5b`): identity server (`b798d97`) and admin chrome and attribution (`9ef5afd`), merged as `ba56851`; all gates green (222 tests). Departure from the plan: the sign-in form token has no minimum fill time (password managers submit at once; the lockout damps guessing). Verified end to end on the merged tree: an identity editor's writes record `{principalId, name}`, and a signed-out cookie is refused within the H9 bounds | Build and verification |
 | 2026-11-11 | **HD4–HD7 decided as recommended:** sealed AES-256-GCM cookie; `src/policy/access.json`; Basic auth as break-glass at its own route (`adminBreakGlass`, which issues a break-glass session so every browser reaches every admin path); recheck 120 s (schema max 300), writes 30 s. **HD10 approved:** G11–G13 and the G1 and G3 extensions, recorded in [testing.md](testing.md). **Scope now:** Phase 0 and Phase 1. Design change: the recorded actor is a new contract `identity/actor`, not a `cms/defs` v2 (section 5) | The owner |
 | 2026-11-11 | Aligned with architecture.md as revised in `823b898`. New settings change `env`, `env-settings` and `.env.example` only; the delivery files don't change, and one-time setup goes in `docs/identity.md`. Sign-in follows the editor post order. Section 10 names the architecture.md sections to update | architecture.md section 3; [deploy.md](deploy.md#what-changes-the-deployment) |

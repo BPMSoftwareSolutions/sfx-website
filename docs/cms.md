@@ -18,15 +18,15 @@ The routes `/articles` and `/videos` are ordinary registered pages (`src/content
 
 | Collection | Contract | Key | Notes |
 |---|---|---|---|
-| `articles` | `cms/article` v1 | generated id | slug (permanent URL), kind (article/post), status, Markdown body, category, tags (topics), authors, hero image, videos, SEO/social fields, dates, revision |
-| `revisions` | `cms/revision` v1 | `<articleId>.<rev 6 digits>` | immutable snapshot after every write: action, who, when, the article |
-| `authors` | `cms/author` v1 | slug | bylines, structured data |
-| `categories` | `cms/category` v1 | slug | primary topic |
-| `videos` | `cms/video` v1 | YouTube id | title, description, topics, duration, thumbnail override |
-| `media` | `cms/media` v1 | SHA-256 prefix | metadata; bytes stored beside it under the same id |
-| `settings` | `cms/settings` v1 | `publishing` | YouTube channel |
+| `articles` | `cms/article` v2 | generated id | slug (permanent URL), kind (article/post), status, Markdown body, category, tags (topics), authors, hero image, videos, SEO/social fields, dates, revision |
+| `revisions` | `cms/revision` v2 | `<articleId>.<rev 6 digits>` | immutable snapshot after every write: action, who, when, the article |
+| `authors` | `cms/author` v2 | slug | bylines, structured data |
+| `categories` | `cms/category` v2 | slug | primary topic |
+| `videos` | `cms/video` v2 | YouTube id | title, description, topics, duration, thumbnail override |
+| `media` | `cms/media` v2 | SHA-256 prefix | metadata; bytes stored beside it under the same id |
+| `settings` | `cms/settings` v2 | `publishing` | YouTube channel |
 
-Shared definitions (slug, id, timestamp, single-line text, YouTube id, media id, https URL, image reference, actor) are in `cms/defs` v1, so a rule cannot drift between collections.
+Shared definitions (slug, id, timestamp, single-line text, YouTube id, media id, https URL, image reference) are in `cms/defs` v1, so a rule cannot drift between collections. Who made a change (`updatedBy`, and `by` on revisions) is `identity/actor` (v2 of every collection, 2026-11-11): a Basic user name, exactly as before, or a SideFX identity `{principalId, name}` ([identity.md](identity.md)).
 
 ## The content store (Ring 0)
 
@@ -117,7 +117,7 @@ YouTube embeds use `https://www.youtube-nocookie.com/embed/<id>` (CSP `frame-src
 
 ## Editor (src/server/cms/admin.js)
 
-Under `/admin/content`, behind the same Basic authentication as `/admin` (one gate, `src/server/admin-auth.js`, with a shared lockout), `X-Robots-Tag: noindex`, private caching. No JavaScript is required.
+Under `/admin/content`, behind the same gate as `/admin` (`src/server/admin-auth.js`, one shared lockout): HTTP Basic while identity sign-in is off; once it is on, a SideFX identity with the `content` role, or the break-glass password ([identity.md](identity.md)). `X-Robots-Tag: noindex`, private caching. Every editor page shows who is signed in, with a sign-out button when the viewer holds a session. No JavaScript is required.
 
 | Path (below `/admin/content`) | What |
 |---|---|
