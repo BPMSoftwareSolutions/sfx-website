@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/assets/webmanifest/v1.json",
   "title": "Web app manifest",
-  "description": "public/site.webmanifest (generated from design/templates/site.webmanifest with design-token colors). The W3C Web App Manifest members this site uses. Icons must reference files that exist in public/ (generated public-assets enum); start_url must be a registered page.",
+  "description": "public/site.webmanifest (generated from designs/templates/site.webmanifest with design-token colors). The W3C Web App Manifest members this site uses. Icons must reference files that exist in public/ (generated public-assets enum); start_url must be a registered page.",
   "type": "object",
   "additionalProperties": false,
   "required": ["name", "short_name", "start_url", "display", "background_color", "theme_color", "icons"],

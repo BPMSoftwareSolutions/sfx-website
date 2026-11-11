@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/design/walkthrough-screens/v1.json",
   "title": "Walkthrough screens",
-  "description": "design/sign-in-experience/screens.json: the real pages the app rendered for the sign-in walkthrough, captured by scripts/design/sign-in-experience.mjs from the code at one commit, against the test stand-in for the SideFX API (no real account). GENERATED: rerun the script, never edit it. Each page and stylesheet is stored one line per array item, so a change to the sign-in markup or styles shows as a readable diff.",
+  "description": "designs/sign-in-experience/screens.json: the real pages the app rendered for the sign-in walkthrough, captured by scripts/design/sign-in-experience.mjs from the code at one commit, against the test stand-in for the SideFX API (no real account). GENERATED: rerun the script, never edit it. Each page and stylesheet is stored one line per array item, so a change to the sign-in markup or styles shows as a readable diff.",
   "$comment": "The invariants on html say what a committed design may never carry: a script, a live form token, or a local origin.",
   "type": "object",
   "additionalProperties": false,
@@ -50,7 +50,7 @@
       "items": { "type": "string", "minLength": 1, "maxLength": 100 },
       "$comment": "The people src/policy/access.json admits; the first one is the signed-in person on the screens."
     },
-    "highlight": { "type": "string", "pattern": "^#[0-9a-f]{6}$", "$comment": "The outline on annotated elements: the gold design token (design/tokens.json)." },
+    "highlight": { "type": "string", "pattern": "^#[0-9a-f]{6}$", "$comment": "The outline on annotated elements: the gold design token (designs/tokens.json)." },
     "css": {
       "type": "object",
       "minProperties": 1,

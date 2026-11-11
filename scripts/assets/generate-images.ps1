@@ -19,11 +19,11 @@ $root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $public = Join-Path $root 'public'
 New-Item -ItemType Directory -Force (Join-Path $public 'img') | Out-Null
 
-# Brand colors come from the design tokens (design/tokens.json): the single source for every brand color.
+# Brand colors come from the design tokens (designs/tokens.json): the single source for every brand color.
 $tokenValues = @{}
-foreach ($tok in (Get-Content (Join-Path $root 'design\tokens.json') -Raw -Encoding UTF8 | ConvertFrom-Json).tokens) { $tokenValues[$tok.name] = $tok.value }
+foreach ($tok in (Get-Content (Join-Path $root 'designs\tokens.json') -Raw -Encoding UTF8 | ConvertFrom-Json).tokens) { $tokenValues[$tok.name] = $tok.value }
 function Token([string]$name) {
-  if (-not $tokenValues.ContainsKey($name)) { throw "Unknown design token '$name' (design/tokens.json)" }
+  if (-not $tokenValues.ContainsKey($name)) { throw "Unknown design token '$name' (designs/tokens.json)" }
   return [string]$tokenValues[$name]
 }
 

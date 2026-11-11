@@ -16,7 +16,7 @@ import { tokens } from '../generated/tokens.js';
 
 /**
  * Brand metadata (site.json) plus the browser theme color, which is the background design token
- * (design/tokens.json) rather than a second copy of the value.
+ * (designs/tokens.json) rather than a second copy of the value.
  * @type {{name: string, tagline: string, description: string, legalName: string, themeColor: string, ogImage: string, verification?: {google?: string}}}
  */
 export const site = (({ $schema, ...meta }) => ({ ...meta, themeColor: tokens.bg }))(loadContent('site.json'));

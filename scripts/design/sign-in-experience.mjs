@@ -6,7 +6,7 @@
  * Renders the real sign-in screens with this checkout's code: server.js, started with a minimal environment
  * (local storage only), against the test stand-in for the SideFX API (test/helpers/sfx-api-fake.js). The
  * stand-in's one account carries the first principal of src/policy/access.json, so the screens show that
- * person signed in exactly as production would. Then writes, in design/sign-in-experience/:
+ * person signed in exactly as production would. Then writes, in designs/sign-in-experience/:
  *
  *   screens.json  the captured pages and stylesheets, one line per array item so a change to the sign-in
  *                 markup or styles reads as a diff (contract design/walkthrough-screens)
@@ -26,7 +26,7 @@ import { ROOT, createAjv } from '../contracts/lib.mjs';
 import { fakeSfxApi } from '../../test/helpers/sfx-api-fake.js';
 import { html, raw } from '../../src/lib/html.js';
 
-const DIR = path.join(ROOT, 'design', 'sign-in-experience');
+const DIR = path.join(ROOT, 'designs', 'sign-in-experience');
 const WALKTHROUGH = 'https://www.sidefx.io/contracts/design/walkthrough/v1.json';
 const SCREENS = 'https://www.sidefx.io/contracts/design/walkthrough-screens/v1.json';
 const SCREENS_POINTER = '../../contracts/editor/design/walkthrough-screens.schema.json';
@@ -60,13 +60,13 @@ const freePort = () =>
   });
 
 // ---------------------------------------------------------------- inputs
-const definition = readJson('design/sign-in-experience/walkthrough.json');
-check(WALKTHROUGH, definition, 'design/sign-in-experience/walkthrough.json');
+const definition = readJson('designs/sign-in-experience/walkthrough.json');
+check(WALKTHROUGH, definition, 'designs/sign-in-experience/walkthrough.json');
 const access = readJson('src/policy/access.json');
 const people = /** @type {{principalId: string, name: string}[]} */ (access.principals);
 if (!people.length) throw new Error('src/policy/access.json admits nobody: the walkthrough needs someone to sign in as');
 const notices = /** @type {Record<string, string>} */ (readJson('src/content/identity.json').notices);
-const highlight = readJson('design/tokens.json').tokens.find((/** @type {{name: string}} */ t) => t.name === 'gold')?.value;
+const highlight = readJson('designs/tokens.json').tokens.find((/** @type {{name: string}} */ t) => t.name === 'gold')?.value;
 const build = git('rev-parse', '--short=7', 'HEAD') + (git('status', '--porcelain', '--', 'server.js', 'src', 'public') ? '+changes' : '');
 const date = new Date().toISOString().slice(0, 10);
 
@@ -211,7 +211,7 @@ try {
   // ---------------------------------------------------------------- screens.json
   const names = people.map((p) => p.name);
   const captured = { $schema: SCREENS_POINTER, build, date, names, highlight, css, screens, notices: noticePages };
-  check(SCREENS, captured, 'design/sign-in-experience/screens.json');
+  check(SCREENS, captured, 'designs/sign-in-experience/screens.json');
   fs.writeFileSync(path.join(DIR, 'screens.json'), `${JSON.stringify(captured, null, 2)}\n`);
 
   // ---------------------------------------------------------------- index.html
@@ -272,7 +272,7 @@ try {
   fs.writeFileSync(path.join(DIR, 'index.html'), out);
 
   console.log(`build ${build}, ${date}: ${Object.keys(screens).length} screens, ${Object.keys(noticePages).length} messages, ${Object.keys(css).length} stylesheets`);
-  console.log(`wrote design/sign-in-experience/screens.json and index.html (${Math.round(out.length / 1024)} KB)`);
+  console.log(`wrote designs/sign-in-experience/screens.json and index.html (${Math.round(out.length / 1024)} KB)`);
 } catch (err) {
   console.error(err instanceof Error ? err.message : err);
   process.exitCode = 1;

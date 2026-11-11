@@ -124,8 +124,8 @@ contracts/manifest.json   what validates what, and what is generated from what
 contracts/boundaries.json every boundary, its contracts and how each is enforced
 contracts/editor/         GENERATED: self-contained bundles that data files' "$schema" points at
 contracts/generated/      GENERATED: enums and dispatches derived from sources of truth (routes, forms, icons …)
-design/tokens.json        design tokens (generate the CSS variables, JS colors, favicon and web manifest)
-design/sign-in-experience/  the sign-in experience design: open index.html; edit walkthrough.json (steps, copy)
+designs/tokens.json       design tokens (generate the CSS variables, JS colors, favicon and web manifest)
+designs/sign-in-experience/  the sign-in experience design: open index.html; edit walkthrough.json (steps, copy)
                           or page.html (layout), then run npm run design:sign-in to re-render it from the code
 public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
@@ -163,7 +163,7 @@ All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` poi
 2. Create `src/content/pages/<key>.json`: its blocks, plus optional `styles` and `headSpacing`. That's all. A page made only of blocks needs no code; only a page with behavior blocks can't express (admin) has a module in `src/views/pages/`.
 3. If you need a new block type or a bespoke visual, add a block schema in `contracts/content/blocks/` (or a feature in `src/views/features/` with its props schema in `contracts/content/features/`), then run `node scripts/contracts/generate.mjs`.
 
-No inline `style=` attributes or inline `<script>`: the Content-Security-Policy blocks them. Put styles in `public/css/` and behavior in `public/js/site.js`. Brand colors are design tokens (`design/tokens.json`).
+No inline `style=` attributes or inline `<script>`: the Content-Security-Policy blocks them. Put styles in `public/css/` and behavior in `public/js/site.js`. Brand colors are design tokens (`designs/tokens.json`).
 
 ### Changing policy
 

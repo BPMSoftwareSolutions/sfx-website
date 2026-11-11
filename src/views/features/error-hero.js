@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Hero for the 404/500 pages: small orbit mark, status code chip, title, actions and quick links.
- * Orbit colors come from design/tokens.json.
+ * Orbit colors come from designs/tokens.json.
  */
 import { html } from '../../lib/html.js';
 import { tokens } from '../../generated/tokens.js';

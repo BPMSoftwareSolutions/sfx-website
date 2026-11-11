@@ -664,7 +664,7 @@
       "id": "design-walkthrough",
       "from": "design",
       "to": "generator",
-      "carries": "The sign-in experience design (design/sign-in-experience/walkthrough.json): copy, frame sizes, steps and message meanings the walkthrough page is built from",
+      "carries": "The sign-in experience design (designs/sign-in-experience/walkthrough.json): copy, frame sizes, steps and message meanings the walkthrough page is built from",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/design/walkthrough/v1.json",
@@ -679,7 +679,7 @@
       "id": "walkthrough-screens",
       "from": "server",
       "to": "design",
-      "carries": "The real sign-in pages and stylesheets the app renders, captured into design/sign-in-experience/screens.json by scripts/design/sign-in-experience.mjs",
+      "carries": "The real sign-in pages and stylesheets the app renders, captured into designs/sign-in-experience/screens.json by scripts/design/sign-in-experience.mjs",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/design/walkthrough-screens/v1.json",
@@ -732,7 +732,7 @@
       "carries": "The contract manifest that drives generation, runtime validators and the generic suite",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/manifest/v4.json",
+          "schema": "https://www.sidefx.io/contracts/manifest/v5.json",
           "enforcedBy": [
             "suite"
           ]

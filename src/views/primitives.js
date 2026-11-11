@@ -10,7 +10,7 @@ import { html, cx } from '../lib/html.js';
 import { tokens } from '../generated/tokens.js';
 import { icon } from './icons.js';
 
-/** SideFX brand mark (from the original design). Colors come from design/tokens.json. */
+/** SideFX brand mark (from the original design). Colors come from designs/tokens.json. */
 export function brandMark() {
   return html`<svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="${tokens.accent2}" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4" fill="${tokens.accent2}"/><circle cx="12" cy="3" r="1.6" fill="${tokens.gold}"/></svg>`;
 }

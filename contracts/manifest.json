@@ -149,7 +149,7 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/design/tokens/v2.json",
-      "file": "design/tokens.json",
+      "file": "designs/tokens.json",
       "description": "Design tokens: the single source of the :root custom properties and JS color constants"
     },
     {
@@ -330,12 +330,12 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/design/walkthrough/v1.json",
-      "file": "design/sign-in-experience/walkthrough.json",
+      "file": "designs/sign-in-experience/walkthrough.json",
       "description": "The sign-in experience design: the walkthrough page's copy, frame sizes, steps and what each sign-in message means; scripts/design/sign-in-experience.mjs validates it before rendering."
     },
     {
       "schema": "https://www.sidefx.io/contracts/design/walkthrough-screens/v1.json",
-      "file": "design/sign-in-experience/screens.json",
+      "file": "designs/sign-in-experience/screens.json",
       "description": "The real sign-in screens captured from the app by scripts/design/sign-in-experience.mjs (generated; validated before it is written)."
     },
     {
@@ -863,20 +863,20 @@
   ],
   "tokens": [
     {
-      "source": "design/tokens.json",
+      "source": "designs/tokens.json",
       "css": "public/css/site.css",
       "js": "src/generated/tokens.js",
       "templates": [
         {
-          "from": "design/templates/favicon.svg",
+          "from": "designs/templates/favicon.svg",
           "to": "public/favicon.svg"
         },
         {
-          "from": "design/templates/site.webmanifest",
+          "from": "designs/templates/site.webmanifest",
           "to": "public/site.webmanifest"
         }
       ],
-      "description": "The :root region of site.css and the JS color constants are generated from design/tokens.json"
+      "description": "The :root region of site.css and the JS color constants are generated from designs/tokens.json"
     }
   ],
   "published": [
