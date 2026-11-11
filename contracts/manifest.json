@@ -327,6 +327,16 @@
       "schema": "https://www.sidefx.io/contracts/content/identity/v1.json",
       "file": "src/content/identity.json",
       "description": "Admin sign-in copy: the sign-in page, a message per sign-in outcome, the viewer bar and the break-glass challenge."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/design/walkthrough/v1.json",
+      "file": "design/sign-in-experience/walkthrough.json",
+      "description": "The sign-in experience design: the walkthrough page's copy, frame sizes, steps and what each sign-in message means; scripts/design/sign-in-experience.mjs validates it before rendering."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/design/walkthrough-screens/v1.json",
+      "file": "design/sign-in-experience/screens.json",
+      "description": "The real sign-in screens captured from the app by scripts/design/sign-in-experience.mjs (generated; validated before it is written)."
     }
   ],
   "enums": [

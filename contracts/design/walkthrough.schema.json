@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/design/walkthrough/v1.json",
+  "title": "Design walkthrough",
+  "description": "design/sign-in-experience/walkthrough.json: the design of the sign-in experience as a walkthrough page. It holds the page's copy, the frame sizes screens are shown at, the steps in order, and what each sign-in message means. The screens themselves are never written here: scripts/design/sign-in-experience.mjs captures them from the app (design/walkthrough-screens) and builds the page from both.",
+  "$comment": "Copy may mark code with backticks. Templates may use only the placeholders the generator fills: {build} the commit rendered, {date} the day it was rendered, {names} the people on src/policy/access.json, {notAdmitted} the site's own message for an account the access list doesn't admit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "title", "eyebrow", "heading", "lede", "access", "frames", "steps", "messages", "footer"],
+  "$defs": {
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^[^\\u0000-\\u001f\\u007f{}<>]*\\S[^\\u0000-\\u001f\\u007f{}<>]*$",
+      "$comment": "Plain text: no markup and no braces (placeholders are only for templates)."
+    },
+    "template": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^(?:[^\\u0000-\\u001f\\u007f{}<>]|\\{(?:build|date|names|notAdmitted)\\})+$"
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "width", "height"],
+      "properties": {
+        "label": { "$ref": "#/$defs/line" },
+        "width": { "type": "integer", "minimum": 320, "maximum": 1920, "$comment": "CSS pixels: the screen is laid out at this width, as a browser window of that width lays it out." },
+        "height": { "type": "integer", "minimum": 480, "maximum": 1400, "$comment": "The window height. A longer page extends the frame; a cropped step stops here." }
+      }
+    },
+    "screen": {
+      "enum": ["home", "sign-in", "refused", "landing", "leads", "signed-out"],
+      "$comment": "The screens the generator captures. home and sign-in: as any visitor sees them. refused: after a wrong password. landing: where signing in leads. leads: the lead inbox, signed in. signed-out: after Sign out."
+    },
+    "selector": {
+      "type": "string",
+      "maxLength": 60,
+      "pattern": "^[.#]?[a-z][a-z0-9-]*$",
+      "$comment": "One class, id or element of the screen to outline."
+    }
+  },
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/design/walkthrough.schema.json", "description": "Editor validation pointer; pinned so moving the file can't silently disable it." },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^\\u0000-\\u001f\\u007f{}<>]+$", "$comment": "The page's name (its <title>)." },
+    "eyebrow": { "$ref": "#/$defs/template" },
+    "heading": { "$ref": "#/$defs/line" },
+    "lede": { "$ref": "#/$defs/line" },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "text", "other"],
+      "description": "Who can get in: the people on the access list, and what anyone else sees.",
+      "properties": {
+        "label": { "$ref": "#/$defs/line" },
+        "text": { "$ref": "#/$defs/template" },
+        "other": { "$ref": "#/$defs/template" }
+      }
+    },
+    "frames": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "note", "desktop", "phone"],
+      "description": "The two widths every screen can be shown at, and the switch between them.",
+      "properties": {
+        "label": { "$ref": "#/$defs/line" },
+        "note": { "$ref": "#/$defs/line" },
+        "desktop": { "$ref": "#/$defs/frame" },
+        "phone": { "$ref": "#/$defs/frame" }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "x-uniqueBy": "id",
+      "description": "The flow in the order a person goes through it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "screen", "title", "caption"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" },
+          "screen": { "$ref": "#/$defs/screen" },
+          "title": { "$ref": "#/$defs/line" },
+          "caption": { "$ref": "#/$defs/line" },
+          "annotate": { "$ref": "#/$defs/selector" },
+          "crop": { "type": "boolean", "$comment": "true: show only the first window of the screen." }
+        }
+      }
+    },
+    "messages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "intro", "initial", "annotate", "when"],
+      "description": "Every message the sign-in page can show. The text is the site's own copy (src/content/identity.json); this says when each appears.",
+      "properties": {
+        "heading": { "$ref": "#/$defs/line" },
+        "intro": { "$ref": "#/$defs/line" },
+        "initial": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition" },
+        "annotate": { "$ref": "#/$defs/selector" },
+        "when": {
+          "type": "object",
+          "$comment": "Exactly one explanation per disposition, in the order the page lists them: the required list and propertyNames together are the disposition enum.",
+          "required": ["input-invalid", "rejected", "throttled", "unavailable", "not-admitted", "ended", "expired-form", "signed-out", "revocation-unconfirmed"],
+          "propertyNames": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition" },
+          "additionalProperties": { "$ref": "#/$defs/line" }
+        }
+      }
+    },
+    "footer": { "$ref": "#/$defs/template" }
+  }
+}

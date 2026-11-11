@@ -123,6 +123,8 @@ contracts/boundaries.json every boundary, its contracts and how each is enforced
 contracts/editor/         GENERATED: self-contained bundles that data files' "$schema" points at
 contracts/generated/      GENERATED: enums and dispatches derived from sources of truth (routes, forms, icons …)
 design/tokens.json        design tokens (generate the CSS variables, JS colors, favicon and web manifest)
+design/sign-in-experience/  the sign-in experience design: open index.html; edit walkthrough.json (steps, copy)
+                          or page.html (layout), then run npm run design:sign-in to re-render it from the code
 public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
                           is checked against one crawl of the running site (test/helpers/observe.js)
@@ -131,6 +133,7 @@ test/invariants/          Ring 0 guards: import direction, security, privacy, du
 Dockerfile                production container (node:24-alpine + app files)
 infra/                    Bicep for a fresh environment only (see infra/README.md)
 scripts/contracts/        generate.mjs (all generated outputs, --check), compat.mjs (version gate), lib.mjs
+scripts/design/           sign-in-experience.mjs (renders the sign-in walkthrough from the running code)
 scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.io app
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/architecture.md      architecture model: rings, boundaries, contract catalog

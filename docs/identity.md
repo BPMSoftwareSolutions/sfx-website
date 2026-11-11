@@ -20,6 +20,8 @@ The browser never talks to the API (H2): the website calls it server to server, 
 
 Every page's header has a **Sign in** link, next to Get started, whenever admin has a way in. It leads to the sign-in page, a normal page of the site with a **Forgot your password?** link (to Contact: the API offers no reset) and **Don't have an account? Get started** (accounts are set up with the team). After signing in you land where you were going, or on your admin page. Opening the sign-in page while signed in takes you straight there; opening `/admin` or `/admin/content` without a session takes you to sign-in and back afterwards.
 
+**The design** is [design/sign-in-experience/index.html](../design/sign-in-experience/index.html): every step and every sign-in message on the real screens, at desktop and phone width (open it in a browser). Its steps and copy are `walkthrough.json` and its layout `page.html`; `npm run design:sign-in` re-renders the screens from the current code, so a change to sign-in shows up as a diff in `screens.json`.
+
 The link is decided by configuration, never by session (`page-context` `signIn`), so it is the same for every visitor: public pages never show who is signed in (H6, G13). While SideFX sign-in is disabled but `ADMIN_PASSWORD` is set, the link is still there and `/admin/sign-in` hands over (303) to `/admin`, whose Basic challenge is the way in, as before. With neither set there is no admin, so there is no link.
 
 ## Endpoints

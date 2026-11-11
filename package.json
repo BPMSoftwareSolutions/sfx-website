@@ -12,7 +12,8 @@
     "start": "node server.js",
     "dev": "node --watch-path=src --watch-path=public server.js",
     "test": "node --test",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "design:sign-in": "node scripts/design/sign-in-experience.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
