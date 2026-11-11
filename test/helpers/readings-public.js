@@ -16,7 +16,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
-import { defaultViewLoader } from '../../src/app.js';
+import { citedReadings, defaultViewLoader } from '../../src/app.js';
 import { pages } from '../../src/content/site.js';
 import { contentExists, loadContent } from '../../src/content/load.js';
 import { createMemoryContentStore } from '../../src/store/content/index.js';
@@ -51,24 +51,11 @@ export function unreadableContent() {
 }
 
 /**
- * Every estate reading kind a content value cites: an evidence record {kind: 'estate-reading', reading}
- * (contracts/content/evidence.schema.json estateReading) anywhere in it.
- * @param {unknown} value @param {Set<string>} [out]
- * @returns {Set<string>}
+ * The kinds a registered page's content cites, by the app's own walk (src/app.js citedReadings): empty for a page
+ * with code, or citing none. @param {{key: string}} page
  */
-function cited(value, out = new Set()) {
-  if (Array.isArray(value)) for (const v of value) cited(v, out);
-  else if (value !== null && typeof value === 'object') {
-    const v = /** @type {Record<string, unknown>} */ (value);
-    if (v.kind === 'estate-reading' && typeof v.reading === 'string') out.add(v.reading);
-    for (const child of Object.values(v)) cited(child, out);
-  }
-  return out;
-}
-
-/** The kinds a registered page's content cites (empty for a page with code, or citing none). @param {{key: string}} page */
 export function citedKinds(page) {
-  return contentExists(`pages/${page.key}.json`) ? cited(loadContent(`pages/${page.key}.json`)) : new Set();
+  return contentExists(`pages/${page.key}.json`) ? citedReadings(loadContent(`pages/${page.key}.json`)) : new Set();
 }
 
 /** Registered pages whose content cites an estate reading. */

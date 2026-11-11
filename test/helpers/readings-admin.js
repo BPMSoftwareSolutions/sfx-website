@@ -24,7 +24,8 @@ import { httpPolicy } from '../../src/policy/http.js';
 import { editorPaths } from '../../src/lib/editor-paths.js';
 import { readQuery } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
-import { contractId, contractValidator } from './contracts.js';
+import { assertContract, contractId, contractValidator } from './contracts.js';
+import { estateReadingsPolicy } from '../../src/policy/estate-readings.js';
 import { formFields } from './cms-admin.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, signIn } from './identity.js';
 import { FORM_HEADERS, startApp } from './server-harness.js';
@@ -36,6 +37,16 @@ const paths = editorPaths(endpoints.adminContent);
 /** @typedef {{status: number, text: string, headers: import('node:http').IncomingHttpHeaders}} Response */
 /** @typedef {(label: string, req: RequestOptions) => Promise<Response>} Fetch */
 /** @typedef {(t: import('node:test').TestContext, opts?: any) => Promise<any>} Boot */
+
+/**
+ * Reading kinds, proven against contracts/policy/estate-readings.schema.json like the shipped file.
+ * @param {import('../../src/policy/estate-readings.js').EstateReadingsPolicy['readings']} readings
+ */
+function readingsPolicy(readings) {
+  const policy = { readings };
+  assertContract(contractId('policy/estate-readings.schema.json'), { $schema: '../../contracts/editor/policy/estate-readings.schema.json', ...policy }, 'test estate-readings policy');
+  return policy;
+}
 
 /** The circuit catalog's contract example (an array), as the fake answers it by default. @returns {Record<string, unknown>[]} */
 const catalogExample = () => structuredClone(/** @type {any} */ (contractValidator().getSchema(contractId('external/sfx-api/circuits.schema.json')))?.schema.examples[0]);
@@ -126,7 +137,26 @@ async function driveReadings({ t, boot, bootOpts = {}, fetchFor, onPost, onRedir
   const expired = await offFetch('readings: capture form left open too long', { method: 'POST', path: paths.readings(), headers: { ...FORM_HEADERS, Origin: off.origin, ...offAuth }, body: new URLSearchParams(offBody).toString() });
   assert.equal(expired.status, 422, 'an expired capture form is shown again, not accepted');
   assert.deepEqual(await off.content.list('readings'), [], 'nothing was captured with SideFX sign-in off');
-  return [app, off];
+
+  // A kind whose projection finds nothing in a valid answer: the shipped kind, reading the first capability's id
+  // (which the example answer has, so the server starts) from an empty catalog (which the contract allows).
+  const [kind, def] = /** @type {[string, any]} */ (Object.entries(estateReadingsPolicy.readings)[0]);
+  const valueOfFirst = readingsPolicy({ [kind]: { ...def, projection: { kind: 'value', pointer: '/0/capabilityId' } } });
+  const empty = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, boot: { ...bootOpts, estateReadingsPolicy: valueOfFirst } });
+  const emptyFetch = fetchFor(empty.app);
+  const emptySession = { Cookie: /** @type {string} */ ((await signIn(empty.app)).cookie) };
+  empty.fake.setCatalog([]);
+  const page = await emptyFetch('readings: an answer with no value (form)', { path: paths.readings(), headers: emptySession });
+  const fields = /** @type {URLSearchParams} */ (formFields(page.text, paths.readings()));
+  onPost?.('readings: an answer with no value', Object.fromEntries(fields));
+  const unusable = await emptyFetch('readings: an answer with no value', { method: 'POST', path: paths.readings(), headers: { ...FORM_HEADERS, Origin: empty.app.origin, ...emptySession }, body: fields.toString() });
+  assert.equal(unusable.status, 502, 'an answer the projection finds nothing in stores nothing');
+  assert.deepEqual(await empty.app.content.list('readings'), [], 'nothing was captured from an empty catalog');
+
+  // No kinds declared (0..n, architecture rule 9): the section says so.
+  const none = await boot(t, { ...bootOpts, env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, estateReadingsPolicy: readingsPolicy({}) });
+  await fetchFor(none)('readings: no kinds declared', { path: paths.readings(), headers: breakGlassAuth(none) });
+  return [app, off, empty.app, none];
 }
 
 /**

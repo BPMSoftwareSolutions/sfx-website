@@ -128,11 +128,11 @@ const READING_CITATIONS = new Map(
 );
 
 /**
- * Every estate reading kind a content value cites.
+ * Every estate reading kind a content value cites (also the crawls' and guards' source for which pages cite one).
  * @param {unknown} value @param {Set<string>} [out]
  * @returns {Set<string>}
  */
-function citedReadings(value, out = new Set()) {
+export function citedReadings(value, out = new Set()) {
   if (Array.isArray(value)) for (const v of value) citedReadings(v, out);
   else if (value !== null && typeof value === 'object') {
     const v = /** @type {Record<string, unknown>} */ (value);
