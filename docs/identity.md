@@ -4,7 +4,7 @@ Editors sign in to the lead inbox (`/admin`) and the content-management interfac
 
 Plan and decisions: [sfx-api-integration-plan.md](sfx-api-integration-plan.md) (invariants H1–H12, decisions HD1–HD10). Architecture rules: [README](../README.md#architecture-rules) and [architecture.md](architecture.md). Checks: [testing.md](testing.md) (G1, G3, G11–G13).
 
-**Off until it is configured.** Identity sign-in is enabled exactly when `SFX_API_ORIGIN` is set. Until then admin uses HTTP Basic with `ADMIN_PASSWORD`, exactly as before, and the site sets no cookies. Production stays off until the owner settles HD2 (production depends on `sfx-api-test`) and HD3 (the privacy page says the site uses no cookies). See [One-time setup](#one-time-setup).
+**Off until it is configured.** Identity sign-in is enabled exactly when `SFX_API_ORIGIN` is set. Until then admin uses HTTP Basic with `ADMIN_PASSWORD`, exactly as before, and the site sets no cookies. Production depends on `sfx-api-test`, the only API host (HD2, accepted 2026-11-11: an outage leaves the public site untouched and admin reachable by break-glass), and the privacy page names the admin session cookie (HD3). See [One-time setup](#one-time-setup).
 
 ## Rings
 
@@ -18,13 +18,13 @@ The browser never talks to the API (H2): the website calls it server to server, 
 
 ## How people sign in
 
-Every page's header has a **Sign in** link, next to Get started, whenever sign-in is enabled. It leads to the sign-in page, a normal page of the site with a **Forgot your password?** link (to Contact: the API offers no reset) and **Don't have an account? Get started** (accounts are set up with the team). After signing in you land where you were going, or on your admin page. Opening the sign-in page while signed in takes you straight there; opening `/admin` or `/admin/content` without a session takes you to sign-in and back afterwards.
+Every page's header has a **Sign in** link, next to Get started, whenever admin has a way in. It leads to the sign-in page, a normal page of the site with a **Forgot your password?** link (to Contact: the API offers no reset) and **Don't have an account? Get started** (accounts are set up with the team). After signing in you land where you were going, or on your admin page. Opening the sign-in page while signed in takes you straight there; opening `/admin` or `/admin/content` without a session takes you to sign-in and back afterwards.
 
-The link is decided by configuration, never by session (`page-context` `signIn`), so it is the same for every visitor: public pages never show who is signed in (H6, G13). While sign-in is disabled there is no sign-in page, so there is no link; the Basic password still works at `/admin` as before.
+The link is decided by configuration, never by session (`page-context` `signIn`), so it is the same for every visitor: public pages never show who is signed in (H6, G13). While SideFX sign-in is disabled but `ADMIN_PASSWORD` is set, the link is still there and `/admin/sign-in` hands over (303) to `/admin`, whose Basic challenge is the way in, as before. With neither set there is no admin, so there is no link.
 
 ## Endpoints
 
-All under `/admin` (`src/policy/endpoints.json`, contract `policy/endpoints` v3), so the crawler rule covers them and no public route ever needs a session (H11). Each answers 404 while identity sign-in is disabled.
+All under `/admin` (`src/policy/endpoints.json`, contract `policy/endpoints` v3), so the crawler rule covers them and no public route ever needs a session (H11). While identity sign-in is disabled, a GET of `/admin/sign-in` hands over to the Basic challenge (404 without `ADMIN_PASSWORD`) and everything else answers 404.
 
 | Path | What |
 |---|---|
@@ -80,26 +80,15 @@ Every sign-in outcome has its own message (`src/content/identity.json`, contract
 
 ## One-time setup
 
-Done once, directly in Azure, and recorded here. The deployment gains no step and no check for it ([deploy.md](deploy.md#what-changes-the-deployment)). **Prerequisites:** the owner's decisions HD2 and HD3, and the updated privacy text live in production.
+Done once, directly in Azure, and recorded here. The deployment gains no step and no check for it ([deploy.md](deploy.md#what-changes-the-deployment)). **Prerequisite:** the code with the updated privacy text is live in production.
 
-1. **The access list.** Find your principal id: `sfx-api whoami --json` (the installed CLI), or `GET https://sfx-api-test.azurewebsites.net/sfx/v1/session` with your bearer. Add an entry to `src/policy/access.json` (`principalId` in lower case, `name`, `roles`), commit and deploy. An empty list admits nobody.
-2. **The session key.** Generate 32 random bytes as base64 and store them as a Key Vault secret:
+1. **The access list.** Find your principal id: `sfx-api whoami --json` (the installed CLI), or `GET https://sfx-api-test.azurewebsites.net/sfx/v1/session` with your bearer. Add an entry to `src/policy/access.json` (`principalId` in lower case, `name`, `roles`), commit and deploy. An empty list admits nobody. The owner's entry was added 2026-11-11.
+2. **The app settings** (production slot). `SESSION_KEY` is 32 random bytes as base64, kept as an app setting like `FORM_SECRET` and `ADMIN_PASSWORD`. Changing an app setting restarts the app; `-o none` keeps the other settings, and the key, out of the output:
    ```powershell
    $key = node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
-   az keyvault secret set --vault-name <vault> -n sfx-website-session-key --value $key -o none
+   az webapp config appsettings set -g sidefx_group -n sidefx --settings "SFX_API_ORIGIN=https://sfx-api-test.azurewebsites.net" "SESSION_KEY=$key" -o none
    ```
-3. **Access to the key.** Grant the web app's system-assigned identity read access to the secret (a repository admin runs this):
-   ```powershell
-   $principal = az webapp identity show -g sidefx_group -n sidefx --query principalId -o tsv
-   $vaultId = az keyvault show -n <vault> --query id -o tsv
-   az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal --role 'Key Vault Secrets User' --scope $vaultId -o none
-   ```
-4. **The app settings** (production slot). Changing an app setting restarts the app; `-o none` keeps the other settings out of the output:
-   ```powershell
-   $uri = az keyvault secret show --vault-name <vault> -n sfx-website-session-key --query id -o tsv
-   az webapp config appsettings set -g sidefx_group -n sidefx --settings "SFX_API_ORIGIN=https://sfx-api-test.azurewebsites.net" "SESSION_KEY=@Microsoft.KeyVault(SecretUri=$uri)" -o none
-   ```
-5. **Verify.** Sign in at `https://www.sidefx.io/admin/sign-in`, save a draft, and check that its revision records your principal. `/healthz/ready` then reports `identity.kind: sfx-api`.
+3. **Verify.** Sign in at `https://www.sidefx.io/admin/sign-in`, save a draft, and check that its revision records your principal. `/healthz/ready` then reports `identity.kind: sfx-api`.
 
 Rotating the key: set `SESSION_KEY_PREVIOUS` to the old value and `SESSION_KEY` to a new one; sessions sealed with the old key are still read and resealed with the new one. Remove `SESSION_KEY_PREVIOUS` after `maxAgeSeconds`.
 

@@ -17,8 +17,10 @@
  *                    303 to the return path (decision HD6).
  *
  * Every refusal is a disposition with copy (src/content/identity.json). The identifier is kept on a refusal;
- * the password is never rendered again (H5). Rejected credentials count toward the shared lockout. All three
- * answer 404 while identity sign-in is disabled (SFX_API_ORIGIN unset): admin then works exactly as before.
+ * the password is never rendered again (H5). Rejected credentials count toward the shared lockout. While identity
+ * sign-in is disabled (SFX_API_ORIGIN unset) admin works exactly as before: a GET of adminSignIn hands over (303)
+ * to the admin surface asked for, whose Basic challenge is the way in, and everything else answers 404 (as does
+ * adminSignIn when no ADMIN_PASSWORD is set either).
  *
  * The sign-in form token carries no minimum fill time (unlike the lead forms): a password manager fills and
  * submits a sign-in form within a second, and the shared lockout already damps guessing.
@@ -181,7 +183,15 @@ export function createSignIn({ sessions, renderer, signOutTokens: tokens, identi
 
   /** @param {Req} req @param {Res} res @param {URL} url */
   async function signIn(req, res, url) {
-    if (!sessions.enabled) return renderer.notFound(req, res, url);
+    if (!sessions.enabled) {
+      // SideFX sign-in is off: the header's link still leads somewhere, to the admin surface asked for, whose
+      // Basic challenge is the way in (the password, as before). With no password there is no admin to enter.
+      if (!config.adminPassword) return renderer.notFound(req, res, url);
+      if (!respond.allow(req, res, ['GET', 'HEAD'])) return;
+      const q = query(url.searchParams);
+      res.setHeader('X-Robots-Tag', robots);
+      return http.redirect(res, 303, (q.return ? validReturn(q.return, identityPaths) : undefined) ?? endpoints.admin);
+    }
     if (!respond.allow(req, res, ['GET', 'HEAD', 'POST'])) return;
     if (req.method === 'POST') return signInPost(req, res, url);
     const q = query(url.searchParams);

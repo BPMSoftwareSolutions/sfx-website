@@ -72,7 +72,7 @@
           "pattern": "^/admin/[a-z0-9-]+$"
         }
       },
-      "$comment": "v6: the header's \"Sign in\" link, on every page, to the sign-in page (policy/endpoints adminSignIn) whenever SideFX sign-in is enabled; absent otherwise. Decided by configuration alone, so it is the same for every visitor and never varies by session (plan H6, guard G13)."
+      "$comment": "v6: the header's \"Sign in\" link, on every page, to the sign-in endpoint (policy/endpoints adminSignIn) whenever admin has a way in: SideFX sign-in enabled, or the admin password set (the endpoint then hands over to the Basic challenge); absent when admin is off. Decided by configuration alone, so it is the same for every visitor and never varies by session (plan H6, guard G13)."
     }
   },
   "allOf": [

@@ -143,10 +143,10 @@ export function createApp(opts) {
   const copy = messages.protocol;
 
   const respond = createResponder({ http, assetUrl: assets.url, stylesheet: endpoints.stylesheet, siteName: site.name, copy });
-  // The header's "Sign in" link, the same for every visitor: the sign-in page whenever SideFX sign-in is enabled
-  // (SFX_API_ORIGIN, which the env contract pairs with SESSION_KEY). Without it there is no sign-in page, and a link to
-  // the browser's Basic-auth dialog is not one, so the header offers none.
-  const signInHref = config.sfxApi.origin ? endpoints.adminSignIn : null;
+  // The header's "Sign in" link, the same for every visitor, whenever admin has a way in: SideFX sign-in
+  // (SFX_API_ORIGIN, which the env contract pairs with SESSION_KEY) or the admin password. The sign-in endpoint
+  // decides where it leads: its page, or the Basic challenge while SideFX sign-in is off.
+  const signInHref = config.sfxApi.origin || config.adminPassword ? endpoints.adminSignIn : null;
   const renderer = createRenderer({ http, loadView, assetUrl: assets.url, siteUrl: config.siteUrl, logger, errorPages, respond, copy, signInHref });
 
   const formPipeline = createFormPipeline({

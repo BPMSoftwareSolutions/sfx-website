@@ -10,7 +10,7 @@
         "How ",
         { "var": "legalName" },
         " collects, uses and protects information submitted through this website. Effective ",
-        { "text": "November 10, 2026", "time": "2026-11-10" },
+        { "text": "November 11, 2026", "time": "2026-11-11" },
         "."
       ]
     },
@@ -43,7 +43,7 @@
             { "h3": "Information collected automatically" },
             { "p": "Like most websites, our hosting infrastructure records standard technical information when you visit, such as your IP address, browser user agent, the pages you request, the referring page, and the date and time of the request. We also collect operational telemetry — for example request timings and error reports — through Microsoft Azure Application Insights so that we can keep the site fast, available and secure." },
             { "h3": "What we don’t collect" },
-            { "p": "This website does not use cookies. We do not use advertising networks, third-party analytics or tracking pixels, social media widgets, or externally hosted fonts or scripts, and we do not build profiles of visitors." }
+            { "p": "This website sets no cookies for visitors. Its only cookie is a strictly necessary session cookie, set when a member of our team signs in to the site’s administration area and removed when they sign out. We do not use advertising networks, third-party analytics or tracking pixels, social media widgets, or externally hosted fonts or scripts, and we do not build profiles of visitors." }
           ]
         },
         {
