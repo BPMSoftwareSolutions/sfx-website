@@ -55608,18 +55608,587 @@ validate770.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract23 = validate784;
-const schema263 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/http/v1.json","title":"HTTP policy","description":"src/policy/http.json: every HTTP policy value the server applies — Content-Security-Policy, security headers, HSTS, cache policy per response class, compression, static content types, request/limiter bounds, form-token lifetime and admin brute-force limits. The server reads ONLY this file for these values (no literals in code), validates it at startup with a validator generated from this contract, and refuses to start on any violation.","$comment":"The security invariants are constraints HERE, not values in the data: weakening any of them (e.g. allowing 'unsafe-inline', framing, a shorter HSTS, public caching of HTML) is a change to this contract, which the schema version gate forces to be a new, reviewed version. Data edits within the allowed space need no code or test change. Only standard JSON Schema keywords are used so the runtime validator compiles dependency-free.","type":"object","additionalProperties":false,"required":["$schema","csp","headers","cache","compression","static","limits","formTokens","admin","health"],"properties":{"$schema":{"const":"../../contracts/editor/policy/http.schema.json"},"csp":{"type":"object","additionalProperties":false,"required":["directives","productionDirectives"],"properties":{"directives":{"description":"Content-Security-Policy directives, serialized in this order as `<name> <sources joined by space>`, joined by `; `.","type":"object","required":["default-src","script-src","style-src","img-src","font-src","connect-src","form-action","frame-ancestors","base-uri","object-src"],"propertyNames":{"pattern":"^[a-z]+(?:-[a-z]+)*$","not":{"enum":["report-uri","report-to","sandbox","require-trusted-types-for","trusted-types","upgrade-insecure-requests","block-all-mixed-content"]}},"properties":{"default-src":{"const":["'self'"],"$comment":"Everything not listed is same-origin only."},"script-src":{"const":["'self'"],"$comment":"Scripts only from this origin: no inline, no eval, no CDNs. The views are built for this (test/invariants/csp.test.js)."},"style-src":{"const":["'self'"],"$comment":"Styles only from this origin: no inline style attributes or <style> blocks."},"img-src":{"$ref":"#/$defs/imageSources"},"font-src":{"$ref":"#/$defs/sources"},"connect-src":{"$ref":"#/$defs/sources"},"form-action":{"const":["'self'"],"$comment":"Lead forms can only submit to this origin (phishing / exfiltration guard)."},"frame-ancestors":{"const":["'none'"],"$comment":"Never framed: clickjacking protection (with X-Frame-Options: DENY for old browsers)."},"base-uri":{"const":["'self'"],"$comment":"A <base> tag cannot re-point relative URLs off-site."},"object-src":{"const":["'none'"],"$comment":"No plugins/objects at all."}},"additionalProperties":{"$ref":"#/$defs/sources"}},"productionDirectives":{"description":"Value-less directives appended only in production, after the directives above.","type":"array","uniqueItems":true,"items":{"enum":["upgrade-insecure-requests"]},"contains":{"const":"upgrade-insecure-requests"},"$comment":"Production must upgrade any accidental http:// subresource to https://."}}},"headers":{"type":"object","additionalProperties":false,"required":["contentTypeOptions","referrerPolicy","frameOptions","permissionsPolicy","crossOriginOpenerPolicy","crossOriginResourcePolicy","hsts","privateRobots"],"properties":{"contentTypeOptions":{"const":"nosniff","$comment":"X-Content-Type-Options: browsers never MIME-sniff (pairs with the exact static content types below)."},"referrerPolicy":{"$ref":"#/$defs/referrerPolicy"},"frameOptions":{"const":"DENY","$comment":"X-Frame-Options for browsers without frame-ancestors support."},"permissionsPolicy":{"description":"Permissions-Policy, serialized in this order as `<feature>=(<allowlist>)`, joined by `, `.","type":"object","required":["camera","microphone","geolocation","payment","usb","browsing-topics"],"propertyNames":{"pattern":"^[a-z]+(?:-[a-z]+)*$"},"properties":{"camera":{"const":[],"$comment":"The site uses no device or payment APIs: disabled for the page and any embedded content."},"microphone":{"const":[]},"geolocation":{"const":[]},"payment":{"const":[]},"usb":{"const":[]},"browsing-topics":{"const":[],"$comment":"No interest-based ad tracking (the privacy policy promises no trackers)."}},"additionalProperties":{"type":"array","maxItems":1,"items":{"const":"self"},"$comment":"Any other feature may at most be allowed for this origin, never for '*' or third parties."}},"crossOriginOpenerPolicy":{"const":"same-origin","$comment":"Isolates the browsing context from cross-origin openers."},"crossOriginResourcePolicy":{"const":"same-origin","$comment":"Our responses are not embeddable by other origins."},"hsts":{"type":"object","additionalProperties":false,"required":["maxAgeSeconds","includeSubDomains","preload","appliesWhen"],"properties":{"maxAgeSeconds":{"type":"integer","minimum":31536000,"maximum":63072000,"$comment":"At least one year (HSTS best practice and preload minimum), at most two."},"includeSubDomains":{"type":"boolean","$comment":"Off by default: forcing HTTPS on every subdomain of a custom domain is the domain owner's decision."},"preload":{"type":"boolean"},"appliesWhen":{"const":"production-or-https","$comment":"Sent on every production response and on any HTTPS request; HSTS can never be switched off."}},"if":{"properties":{"preload":{"const":true}},"required":["preload"]},"then":{"properties":{"includeSubDomains":{"const":true}},"$comment":"The HSTS preload list requires includeSubDomains."}},"privateRobots":{"description":"X-Robots-Tag for private responses (admin page and CSV export).","type":"string","pattern":"^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$","$comment":"Private responses must never be indexed."}}},"cache":{"description":"Cache-Control per response class.","type":"object","additionalProperties":false,"required":["page","private","versionedAsset","unversionedAsset","feed"],"properties":{"page":{"$ref":"#/$defs/uncached","$comment":"HTML pages: never cached publicly (they carry fresh form tokens and per-request origins); revalidated via ETag."},"private":{"const":{"noStore":true},"$comment":"Form pages, admin, CSV, health, protocol/error pages, PRG redirects: never stored anywhere."},"versionedAsset":{"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds","immutable"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":31536000,"maximum":31536000,"$comment":"Fingerprinted (?v=<hash>) URLs change with their content, so they are cached for a year."},"immutable":{"const":true}}},"unversionedAsset":{"$ref":"#/$defs/shortPublic","$comment":"Unfingerprinted URLs cannot be busted, so they are cached briefly."},"feed":{"$ref":"#/$defs/shortPublic","$comment":"robots.txt, sitemap.xml, the Atom feed."}}},"compression":{"type":"object","additionalProperties":false,"required":["encodings","dynamic","static"],"properties":{"encodings":{"description":"Content-codings offered, in preference order.","type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["br","gzip"]}},"dynamic":{"$ref":"#/$defs/compressionLevels","$comment":"Rendered responses: fast levels, compressed per request."},"static":{"$ref":"#/$defs/compressionLevels","$comment":"Static assets: compressed once at startup, so maximum levels."}}},"static":{"type":"object","additionalProperties":false,"required":["contentTypes","defaultContentType","compressibleExtensions"],"properties":{"contentTypes":{"description":"Content-Type per file extension in public/.","type":"object","required":[".css",".js"],"propertyNames":{"pattern":"^\\.[a-z0-9]+$"},"properties":{".css":{"const":"text/css; charset=utf-8","$comment":"With nosniff, a wrong type would block every stylesheet."},".js":{"const":"text/javascript; charset=utf-8","$comment":"With nosniff, a wrong type would block every script."}},"additionalProperties":{"type":"string","pattern":"^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$"}},"defaultContentType":{"const":"application/octet-stream","$comment":"Unknown files are downloaded, never rendered or sniffed as HTML/script."},"compressibleExtensions":{"type":"array","uniqueItems":true,"items":{"type":"string","pattern":"^\\.[a-z0-9]+$"}}}},"limits":{"type":"object","additionalProperties":false,"required":["formBodyBytes","rateLimiterMaxKeys"],"properties":{"formBodyBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"Largest accepted form POST body (413 above). Forms are a few KB; the cap bounds memory per request."},"rateLimiterMaxKeys":{"type":"integer","minimum":1000,"maximum":1000000,"$comment":"Bounded memory for in-process rate-limit windows."}}},"formTokens":{"type":"object","additionalProperties":false,"required":["maxAgeSeconds","maxClockSkewSeconds"],"properties":{"maxAgeSeconds":{"type":"integer","minimum":600,"maximum":604800,"$comment":"A rendered form stays submittable for this long (10 minutes to 7 days)."},"maxClockSkewSeconds":{"type":"integer","minimum":0,"maximum":300,"$comment":"Tokens 'issued in the future' beyond this skew are invalid."}}},"health":{"type":"object","additionalProperties":false,"required":["readinessTimeoutSeconds"],"properties":{"readinessTimeoutSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"/healthz/ready reports degraded if the storage check takes longer; must stay well under the platform probe timeout."}}},"admin":{"type":"object","additionalProperties":false,"required":["authFailures","listLimit","csvExportLimit"],"properties":{"listLimit":{"type":"integer","minimum":50,"maximum":2000,"$comment":"Most recent leads listed (and counted) on /admin; bounds the page size and the storage read."},"csvExportLimit":{"type":"integer","minimum":100,"maximum":100000,"$comment":"Most recent leads in one /admin/leads.csv export; bounds memory and response size."},"authFailures":{"type":"object","additionalProperties":false,"required":["max","windowSeconds"],"properties":{"max":{"type":"integer","minimum":1,"maximum":20,"$comment":"Failed Basic-auth attempts per client IP before 429. Brute-force damping can't be disabled."},"windowSeconds":{"type":"integer","minimum":60,"maximum":86400,"$comment":"Window for the failure count; also the 429 Retry-After."}}}}}},"$defs":{"source":{"$comment":"A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.","anyOf":[{"enum":["'self'","'none'"]},{"type":"string","pattern":"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"}]},"sources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/source"},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1,"$comment":"'none' must stand alone."}},"imageSources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"anyOf":[{"$ref":"#/$defs/source"},{"const":"data:","$comment":"Inline SVG/data images only; data: is never allowed for scripts, styles or frames."}]},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1}},"referrerPolicy":{"enum":["no-referrer","same-origin","strict-origin","strict-origin-when-cross-origin"],"$comment":"Never leak full URLs (paths, query strings) to other origins or over downgrades."},"uncached":{"oneOf":[{"type":"object","additionalProperties":false,"required":["noCache"],"properties":{"noCache":{"const":true}}},{"type":"object","additionalProperties":false,"required":["noStore"],"properties":{"noStore":{"const":true}}}]},"shortPublic":{"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":0,"maximum":86400}}},"compressionLevels":{"type":"object","additionalProperties":false,"required":["compressAboveBytes","brotliQuality","gzipLevel"],"properties":{"compressAboveBytes":{"type":"integer","minimum":0,"maximum":65536,"$comment":"Bodies larger than this are compressed (tiny bodies grow when compressed)."},"brotliQuality":{"type":"integer","minimum":0,"maximum":11},"gzipLevel":{"type":"integer","minimum":1,"maximum":9}}}}};
-const pattern149 = new RegExp("^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$", "u");
-const pattern150 = new RegExp("^\\.[a-z0-9]+$", "u");
-const pattern151 = new RegExp("^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$", "u");
-const schema264 = {"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/source"},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1,"$comment":"'none' must stand alone."}};
-const schema265 = {"$comment":"A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.","anyOf":[{"enum":["'self'","'none'"]},{"type":"string","pattern":"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"}]};
-const pattern147 = new RegExp("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$", "u");
+const schema263 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/estate-readings/v1.json","title":"Estate reading kinds","description":"src/policy/estate-readings.json: the facts the website can read from the SideFX estate, each through a named SideFX API read and a projection that turns one answer into one value (docs/sfx-api-integration-plan.md, section 4.6, H12). An editor captures a reading of a kind in /admin/content with their own session; public pages cite a kind and render its latest stored reading, never the API (H6).","$comment":"A new kind is a data edit here. A new operation or a new projection is a schema change: each operation has its own answer contract (contracts/external/sfx-api/) and its own entry in policy/sfx-api, and a projection is code (src/lib/projection.js).","type":"object","additionalProperties":false,"required":["$schema","readings"],"properties":{"$schema":{"const":"../../contracts/editor/policy/estate-readings.schema.json"},"readings":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/kind"},"additionalProperties":{"$ref":"#/$defs/reading"},"$comment":"0..n kinds (architecture rule 9): an empty object is a valid state. Removing a kind stops new captures and public citations of it; its stored readings stay in the content store."}},"$defs":{"kind":{"type":"string","maxLength":40,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","$comment":"A reading kind's id: lower-case words joined by hyphens. It names the kind in the editor's URLs and posts, in page content that cites it, and as the prefix of every stored reading's id.","examples":["declared-capabilities"]},"operation":{"enum":["readCircuits"],"$comment":"The estate reads src/policy/sfx-api.json declares (contracts/policy/sfx-api.schema.json), each with its answer contract. The set is closed here as it is there (plan H3): naming another read is a schema change in both."},"reading":{"type":"object","additionalProperties":false,"required":["title","operation","projection"],"properties":{"title":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\x00-\\x1F\\x7F<>{}]+$","$comment":"What the editor sees the kind called in /admin/content. Public pages label a reading with their own copy."},"operation":{"$ref":"#/$defs/operation"},"projection":{"$ref":"#/$defs/projection"}}},"projection":{"oneOf":[{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"count"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The number of items in the array at `pointer`."},{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"value"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The string, number or boolean at `pointer`."}],"$comment":"The closed set of projections src/lib/projection.js computes. A projection that can't be computed from its operation's example answer stops the server at startup (src/server/cms/readings.js)."},"pointer":{"type":"string","maxLength":200,"pattern":"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$","$comment":"An RFC 6901 JSON pointer into the operation's answer; the empty string is the whole answer.","examples":["","/summary/capabilityTotal"]}}};
+const schema264 = {"type":"string","maxLength":40,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","$comment":"A reading kind's id: lower-case words joined by hyphens. It names the kind in the editor's URLs and posts, in page content that cites it, and as the prefix of every stored reading's id.","examples":["declared-capabilities"]};
+const pattern146 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
 
-function validate786(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate785(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate786.evaluated;
+const evaluated0 = validate785.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(typeof data === "string"){
+if(func2(data) > 40){
+const err0 = {instancePath,schemaPath:"#/maxLength",keyword:"maxLength",params:{limit: 40},message:"must NOT have more than 40 characters"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(!pattern146.test(data)){
+const err1 = {instancePath,schemaPath:"#/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+else {
+const err2 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+validate785.errors = vErrors;
+return errors === 0;
+}
+validate785.evaluated = {"dynamicProps":false,"dynamicItems":false};
+
+const schema265 = {"type":"object","additionalProperties":false,"required":["title","operation","projection"],"properties":{"title":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\x00-\\x1F\\x7F<>{}]+$","$comment":"What the editor sees the kind called in /admin/content. Public pages label a reading with their own copy."},"operation":{"$ref":"#/$defs/operation"},"projection":{"$ref":"#/$defs/projection"}}};
+const pattern147 = new RegExp("^[^\\x00-\\x1F\\x7F<>{}]+$", "u");
+const schema266 = {"enum":["readCircuits"],"$comment":"The estate reads src/policy/sfx-api.json declares (contracts/policy/sfx-api.schema.json), each with its answer contract. The set is closed here as it is there (plan H3): naming another read is a schema change in both."};
+
+function validate788(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate788.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(!(data === "readCircuits")){
+const err0 = {instancePath,schemaPath:"#/enum",keyword:"enum",params:{allowedValues: schema266.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+validate788.errors = vErrors;
+return errors === 0;
+}
+validate788.evaluated = {"dynamicProps":false,"dynamicItems":false};
+
+const schema267 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"count"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The number of items in the array at `pointer`."},{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"value"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The string, number or boolean at `pointer`."}],"$comment":"The closed set of projections src/lib/projection.js computes. A projection that can't be computed from its operation's example answer stops the server at startup (src/server/cms/readings.js)."};
+const schema268 = {"type":"string","maxLength":200,"pattern":"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$","$comment":"An RFC 6901 JSON pointer into the operation's answer; the empty string is the whole answer.","examples":["","/summary/capabilityTotal"]};
+const pattern148 = new RegExp("^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$", "u");
+
+function validate791(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate791.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(typeof data === "string"){
+if(func2(data) > 200){
+const err0 = {instancePath,schemaPath:"#/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(!pattern148.test(data)){
+const err1 = {instancePath,schemaPath:"#/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$"+"\""};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+else {
+const err2 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+validate791.errors = vErrors;
+return errors === 0;
+}
+validate791.evaluated = {"dynamicProps":false,"dynamicItems":false};
+
+
+function validate790(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate790.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+const _errs1 = errors;
+let valid0 = false;
+let passing0 = null;
+const _errs2 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.kind === undefined){
+const err0 = {instancePath,schemaPath:"#/oneOf/0/required",keyword:"required",params:{missingProperty: "kind"},message:"must have required property '"+"kind"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.pointer === undefined){
+const err1 = {instancePath,schemaPath:"#/oneOf/0/required",keyword:"required",params:{missingProperty: "pointer"},message:"must have required property '"+"pointer"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+for(const key0 in data){
+if(!((key0 === "kind") || (key0 === "pointer"))){
+const err2 = {instancePath,schemaPath:"#/oneOf/0/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+if(data.kind !== undefined){
+if("count" !== data.kind){
+const err3 = {instancePath:instancePath+"/kind",schemaPath:"#/oneOf/0/properties/kind/const",keyword:"const",params:{allowedValue: "count"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.pointer !== undefined){
+if(!(validate791(data.pointer, {instancePath:instancePath+"/pointer",parentData:data,parentDataProperty:"pointer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate791.errors : vErrors.concat(validate791.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err4 = {instancePath,schemaPath:"#/oneOf/0/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+var _valid0 = _errs2 === errors;
+if(_valid0){
+valid0 = true;
+passing0 = 0;
+var props0 = true;
+}
+const _errs8 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.kind === undefined){
+const err5 = {instancePath,schemaPath:"#/oneOf/1/required",keyword:"required",params:{missingProperty: "kind"},message:"must have required property '"+"kind"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.pointer === undefined){
+const err6 = {instancePath,schemaPath:"#/oneOf/1/required",keyword:"required",params:{missingProperty: "pointer"},message:"must have required property '"+"pointer"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+for(const key1 in data){
+if(!((key1 === "kind") || (key1 === "pointer"))){
+const err7 = {instancePath,schemaPath:"#/oneOf/1/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+if(data.kind !== undefined){
+if("value" !== data.kind){
+const err8 = {instancePath:instancePath+"/kind",schemaPath:"#/oneOf/1/properties/kind/const",keyword:"const",params:{allowedValue: "value"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+if(data.pointer !== undefined){
+if(!(validate791(data.pointer, {instancePath:instancePath+"/pointer",parentData:data,parentDataProperty:"pointer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate791.errors : vErrors.concat(validate791.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err9 = {instancePath,schemaPath:"#/oneOf/1/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+var _valid0 = _errs8 === errors;
+if(_valid0 && valid0){
+valid0 = false;
+passing0 = [passing0, 1];
+}
+else {
+if(_valid0){
+valid0 = true;
+passing0 = 1;
+if(props0 !== true){
+props0 = true;
+}
+}
+}
+if(!valid0){
+const err10 = {instancePath,schemaPath:"#/oneOf",keyword:"oneOf",params:{passingSchemas: passing0},message:"must match exactly one schema in oneOf"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+else {
+errors = _errs1;
+if(vErrors !== null){
+if(_errs1){
+vErrors.length = _errs1;
+}
+else {
+vErrors = null;
+}
+}
+}
+validate790.errors = vErrors;
+evaluated0.props = props0;
+return errors === 0;
+}
+validate790.evaluated = {"dynamicProps":true,"dynamicItems":false};
+
+
+function validate787(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate787.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.title === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.operation === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "operation"},message:"must have required property '"+"operation"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.projection === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "projection"},message:"must have required property '"+"projection"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(((key0 === "title") || (key0 === "operation")) || (key0 === "projection"))){
+const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.title !== undefined){
+let data0 = data.title;
+if(typeof data0 === "string"){
+if(func2(data0) > 80){
+const err4 = {instancePath:instancePath+"/title",schemaPath:"#/properties/title/maxLength",keyword:"maxLength",params:{limit: 80},message:"must NOT have more than 80 characters"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(func2(data0) < 1){
+const err5 = {instancePath:instancePath+"/title",schemaPath:"#/properties/title/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(!pattern147.test(data0)){
+const err6 = {instancePath:instancePath+"/title",schemaPath:"#/properties/title/pattern",keyword:"pattern",params:{pattern: "^[^\\x00-\\x1F\\x7F<>{}]+$"},message:"must match pattern \""+"^[^\\x00-\\x1F\\x7F<>{}]+$"+"\""};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+else {
+const err7 = {instancePath:instancePath+"/title",schemaPath:"#/properties/title/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+if(data.operation !== undefined){
+if(!(validate788(data.operation, {instancePath:instancePath+"/operation",parentData:data,parentDataProperty:"operation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate788.errors : vErrors.concat(validate788.errors);
+errors = vErrors.length;
+}
+}
+if(data.projection !== undefined){
+if(!(validate790(data.projection, {instancePath:instancePath+"/projection",parentData:data,parentDataProperty:"projection",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate790.errors : vErrors.concat(validate790.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err8 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+validate787.errors = vErrors;
+return errors === 0;
+}
+validate787.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+
+function validate784(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/policy/estate-readings/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate784.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.$schema === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "$schema"},message:"must have required property '"+"$schema"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.readings === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "readings"},message:"must have required property '"+"readings"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+for(const key0 in data){
+if(!((key0 === "$schema") || (key0 === "readings"))){
+const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+if(data.$schema !== undefined){
+if("../../contracts/editor/policy/estate-readings.schema.json" !== data.$schema){
+const err3 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/const",keyword:"const",params:{allowedValue: "../../contracts/editor/policy/estate-readings.schema.json"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.readings !== undefined){
+let data1 = data.readings;
+if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
+if(Object.keys(data1).length > 20){
+const err4 = {instancePath:instancePath+"/readings",schemaPath:"#/properties/readings/maxProperties",keyword:"maxProperties",params:{limit: 20},message:"must NOT have more than 20 properties"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+for(const key1 in data1){
+const _errs7 = errors;
+if(!(validate785(key1, {instancePath:instancePath+"/readings",parentData:data1,parentDataProperty:"readings",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+errors = vErrors.length;
+}
+var valid1 = _errs7 === errors;
+if(!valid1){
+const err5 = {instancePath:instancePath+"/readings",schemaPath:"#/properties/readings/propertyNames",keyword:"propertyNames",params:{propertyName: key1},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+for(const key2 in data1){
+if(!(validate787(data1[key2], {instancePath:instancePath+"/readings/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data1,parentDataProperty:key2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate787.errors : vErrors.concat(validate787.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err6 = {instancePath:instancePath+"/readings",schemaPath:"#/properties/readings/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+}
+else {
+const err7 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+validate784.errors = vErrors;
+return errors === 0;
+}
+validate784.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const contract24 = validate796;
+const schema269 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/http/v1.json","title":"HTTP policy","description":"src/policy/http.json: every HTTP policy value the server applies — Content-Security-Policy, security headers, HSTS, cache policy per response class, compression, static content types, request/limiter bounds, form-token lifetime and admin brute-force limits. The server reads ONLY this file for these values (no literals in code), validates it at startup with a validator generated from this contract, and refuses to start on any violation.","$comment":"The security invariants are constraints HERE, not values in the data: weakening any of them (e.g. allowing 'unsafe-inline', framing, a shorter HSTS, public caching of HTML) is a change to this contract, which the schema version gate forces to be a new, reviewed version. Data edits within the allowed space need no code or test change. Only standard JSON Schema keywords are used so the runtime validator compiles dependency-free.","type":"object","additionalProperties":false,"required":["$schema","csp","headers","cache","compression","static","limits","formTokens","admin","health"],"properties":{"$schema":{"const":"../../contracts/editor/policy/http.schema.json"},"csp":{"type":"object","additionalProperties":false,"required":["directives","productionDirectives"],"properties":{"directives":{"description":"Content-Security-Policy directives, serialized in this order as `<name> <sources joined by space>`, joined by `; `.","type":"object","required":["default-src","script-src","style-src","img-src","font-src","connect-src","form-action","frame-ancestors","base-uri","object-src"],"propertyNames":{"pattern":"^[a-z]+(?:-[a-z]+)*$","not":{"enum":["report-uri","report-to","sandbox","require-trusted-types-for","trusted-types","upgrade-insecure-requests","block-all-mixed-content"]}},"properties":{"default-src":{"const":["'self'"],"$comment":"Everything not listed is same-origin only."},"script-src":{"const":["'self'"],"$comment":"Scripts only from this origin: no inline, no eval, no CDNs. The views are built for this (test/invariants/csp.test.js)."},"style-src":{"const":["'self'"],"$comment":"Styles only from this origin: no inline style attributes or <style> blocks."},"img-src":{"$ref":"#/$defs/imageSources"},"font-src":{"$ref":"#/$defs/sources"},"connect-src":{"$ref":"#/$defs/sources"},"form-action":{"const":["'self'"],"$comment":"Lead forms can only submit to this origin (phishing / exfiltration guard)."},"frame-ancestors":{"const":["'none'"],"$comment":"Never framed: clickjacking protection (with X-Frame-Options: DENY for old browsers)."},"base-uri":{"const":["'self'"],"$comment":"A <base> tag cannot re-point relative URLs off-site."},"object-src":{"const":["'none'"],"$comment":"No plugins/objects at all."}},"additionalProperties":{"$ref":"#/$defs/sources"}},"productionDirectives":{"description":"Value-less directives appended only in production, after the directives above.","type":"array","uniqueItems":true,"items":{"enum":["upgrade-insecure-requests"]},"contains":{"const":"upgrade-insecure-requests"},"$comment":"Production must upgrade any accidental http:// subresource to https://."}}},"headers":{"type":"object","additionalProperties":false,"required":["contentTypeOptions","referrerPolicy","frameOptions","permissionsPolicy","crossOriginOpenerPolicy","crossOriginResourcePolicy","hsts","privateRobots"],"properties":{"contentTypeOptions":{"const":"nosniff","$comment":"X-Content-Type-Options: browsers never MIME-sniff (pairs with the exact static content types below)."},"referrerPolicy":{"$ref":"#/$defs/referrerPolicy"},"frameOptions":{"const":"DENY","$comment":"X-Frame-Options for browsers without frame-ancestors support."},"permissionsPolicy":{"description":"Permissions-Policy, serialized in this order as `<feature>=(<allowlist>)`, joined by `, `.","type":"object","required":["camera","microphone","geolocation","payment","usb","browsing-topics"],"propertyNames":{"pattern":"^[a-z]+(?:-[a-z]+)*$"},"properties":{"camera":{"const":[],"$comment":"The site uses no device or payment APIs: disabled for the page and any embedded content."},"microphone":{"const":[]},"geolocation":{"const":[]},"payment":{"const":[]},"usb":{"const":[]},"browsing-topics":{"const":[],"$comment":"No interest-based ad tracking (the privacy policy promises no trackers)."}},"additionalProperties":{"type":"array","maxItems":1,"items":{"const":"self"},"$comment":"Any other feature may at most be allowed for this origin, never for '*' or third parties."}},"crossOriginOpenerPolicy":{"const":"same-origin","$comment":"Isolates the browsing context from cross-origin openers."},"crossOriginResourcePolicy":{"const":"same-origin","$comment":"Our responses are not embeddable by other origins."},"hsts":{"type":"object","additionalProperties":false,"required":["maxAgeSeconds","includeSubDomains","preload","appliesWhen"],"properties":{"maxAgeSeconds":{"type":"integer","minimum":31536000,"maximum":63072000,"$comment":"At least one year (HSTS best practice and preload minimum), at most two."},"includeSubDomains":{"type":"boolean","$comment":"Off by default: forcing HTTPS on every subdomain of a custom domain is the domain owner's decision."},"preload":{"type":"boolean"},"appliesWhen":{"const":"production-or-https","$comment":"Sent on every production response and on any HTTPS request; HSTS can never be switched off."}},"if":{"properties":{"preload":{"const":true}},"required":["preload"]},"then":{"properties":{"includeSubDomains":{"const":true}},"$comment":"The HSTS preload list requires includeSubDomains."}},"privateRobots":{"description":"X-Robots-Tag for private responses (admin page and CSV export).","type":"string","pattern":"^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$","$comment":"Private responses must never be indexed."}}},"cache":{"description":"Cache-Control per response class.","type":"object","additionalProperties":false,"required":["page","private","versionedAsset","unversionedAsset","feed"],"properties":{"page":{"$ref":"#/$defs/uncached","$comment":"HTML pages: never cached publicly (they carry fresh form tokens and per-request origins); revalidated via ETag."},"private":{"const":{"noStore":true},"$comment":"Form pages, admin, CSV, health, protocol/error pages, PRG redirects: never stored anywhere."},"versionedAsset":{"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds","immutable"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":31536000,"maximum":31536000,"$comment":"Fingerprinted (?v=<hash>) URLs change with their content, so they are cached for a year."},"immutable":{"const":true}}},"unversionedAsset":{"$ref":"#/$defs/shortPublic","$comment":"Unfingerprinted URLs cannot be busted, so they are cached briefly."},"feed":{"$ref":"#/$defs/shortPublic","$comment":"robots.txt, sitemap.xml, the Atom feed."}}},"compression":{"type":"object","additionalProperties":false,"required":["encodings","dynamic","static"],"properties":{"encodings":{"description":"Content-codings offered, in preference order.","type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["br","gzip"]}},"dynamic":{"$ref":"#/$defs/compressionLevels","$comment":"Rendered responses: fast levels, compressed per request."},"static":{"$ref":"#/$defs/compressionLevels","$comment":"Static assets: compressed once at startup, so maximum levels."}}},"static":{"type":"object","additionalProperties":false,"required":["contentTypes","defaultContentType","compressibleExtensions"],"properties":{"contentTypes":{"description":"Content-Type per file extension in public/.","type":"object","required":[".css",".js"],"propertyNames":{"pattern":"^\\.[a-z0-9]+$"},"properties":{".css":{"const":"text/css; charset=utf-8","$comment":"With nosniff, a wrong type would block every stylesheet."},".js":{"const":"text/javascript; charset=utf-8","$comment":"With nosniff, a wrong type would block every script."}},"additionalProperties":{"type":"string","pattern":"^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$"}},"defaultContentType":{"const":"application/octet-stream","$comment":"Unknown files are downloaded, never rendered or sniffed as HTML/script."},"compressibleExtensions":{"type":"array","uniqueItems":true,"items":{"type":"string","pattern":"^\\.[a-z0-9]+$"}}}},"limits":{"type":"object","additionalProperties":false,"required":["formBodyBytes","rateLimiterMaxKeys"],"properties":{"formBodyBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"Largest accepted form POST body (413 above). Forms are a few KB; the cap bounds memory per request."},"rateLimiterMaxKeys":{"type":"integer","minimum":1000,"maximum":1000000,"$comment":"Bounded memory for in-process rate-limit windows."}}},"formTokens":{"type":"object","additionalProperties":false,"required":["maxAgeSeconds","maxClockSkewSeconds"],"properties":{"maxAgeSeconds":{"type":"integer","minimum":600,"maximum":604800,"$comment":"A rendered form stays submittable for this long (10 minutes to 7 days)."},"maxClockSkewSeconds":{"type":"integer","minimum":0,"maximum":300,"$comment":"Tokens 'issued in the future' beyond this skew are invalid."}}},"health":{"type":"object","additionalProperties":false,"required":["readinessTimeoutSeconds"],"properties":{"readinessTimeoutSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"/healthz/ready reports degraded if the storage check takes longer; must stay well under the platform probe timeout."}}},"admin":{"type":"object","additionalProperties":false,"required":["authFailures","listLimit","csvExportLimit"],"properties":{"listLimit":{"type":"integer","minimum":50,"maximum":2000,"$comment":"Most recent leads listed (and counted) on /admin; bounds the page size and the storage read."},"csvExportLimit":{"type":"integer","minimum":100,"maximum":100000,"$comment":"Most recent leads in one /admin/leads.csv export; bounds memory and response size."},"authFailures":{"type":"object","additionalProperties":false,"required":["max","windowSeconds"],"properties":{"max":{"type":"integer","minimum":1,"maximum":20,"$comment":"Failed Basic-auth attempts per client IP before 429. Brute-force damping can't be disabled."},"windowSeconds":{"type":"integer","minimum":60,"maximum":86400,"$comment":"Window for the failure count; also the 429 Retry-After."}}}}}},"$defs":{"source":{"$comment":"A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.","anyOf":[{"enum":["'self'","'none'"]},{"type":"string","pattern":"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"}]},"sources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/source"},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1,"$comment":"'none' must stand alone."}},"imageSources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"anyOf":[{"$ref":"#/$defs/source"},{"const":"data:","$comment":"Inline SVG/data images only; data: is never allowed for scripts, styles or frames."}]},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1}},"referrerPolicy":{"enum":["no-referrer","same-origin","strict-origin","strict-origin-when-cross-origin"],"$comment":"Never leak full URLs (paths, query strings) to other origins or over downgrades."},"uncached":{"oneOf":[{"type":"object","additionalProperties":false,"required":["noCache"],"properties":{"noCache":{"const":true}}},{"type":"object","additionalProperties":false,"required":["noStore"],"properties":{"noStore":{"const":true}}}]},"shortPublic":{"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":0,"maximum":86400}}},"compressionLevels":{"type":"object","additionalProperties":false,"required":["compressAboveBytes","brotliQuality","gzipLevel"],"properties":{"compressAboveBytes":{"type":"integer","minimum":0,"maximum":65536,"$comment":"Bodies larger than this are compressed (tiny bodies grow when compressed)."},"brotliQuality":{"type":"integer","minimum":0,"maximum":11},"gzipLevel":{"type":"integer","minimum":1,"maximum":9}}}}};
+const pattern152 = new RegExp("^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$", "u");
+const pattern153 = new RegExp("^\\.[a-z0-9]+$", "u");
+const pattern154 = new RegExp("^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$", "u");
+const schema270 = {"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/source"},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1,"$comment":"'none' must stand alone."}};
+const schema271 = {"$comment":"A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.","anyOf":[{"enum":["'self'","'none'"]},{"type":"string","pattern":"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"}]};
+const pattern150 = new RegExp("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$", "u");
+
+function validate798(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate798.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -55630,7 +56199,7 @@ const _errs1 = errors;
 let valid0 = false;
 const _errs2 = errors;
 if(!((data === "'self'") || (data === "'none'"))){
-const err0 = {instancePath,schemaPath:"#/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema265.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err0 = {instancePath,schemaPath:"#/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema271.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -55643,7 +56212,7 @@ var _valid0 = _errs2 === errors;
 valid0 = valid0 || _valid0;
 const _errs3 = errors;
 if(typeof data === "string"){
-if(!pattern147.test(data)){
+if(!pattern150.test(data)){
 const err1 = {instancePath,schemaPath:"#/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -55687,16 +56256,16 @@ vErrors = null;
 }
 }
 }
-validate786.errors = vErrors;
+validate798.errors = vErrors;
 return errors === 0;
 }
-validate786.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate798.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate785(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate797(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate785.evaluated;
+const evaluated0 = validate797.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -55798,8 +56367,8 @@ errors++;
 }
 const len1 = data.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate786(data[i1], {instancePath:instancePath+"/" + i1,parentData:data,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate786.errors : vErrors.concat(validate786.errors);
+if(!(validate798(data[i1], {instancePath:instancePath+"/" + i1,parentData:data,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate798.errors : vErrors.concat(validate798.errors);
 errors = vErrors.length;
 }
 }
@@ -55834,17 +56403,17 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate785.errors = vErrors;
+validate797.errors = vErrors;
 return errors === 0;
 }
-validate785.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate797.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema266 = {"type":"array","minItems":1,"uniqueItems":true,"items":{"anyOf":[{"$ref":"#/$defs/source"},{"const":"data:","$comment":"Inline SVG/data images only; data: is never allowed for scripts, styles or frames."}]},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1}};
+const schema272 = {"type":"array","minItems":1,"uniqueItems":true,"items":{"anyOf":[{"$ref":"#/$defs/source"},{"const":"data:","$comment":"Inline SVG/data images only; data: is never allowed for scripts, styles or frames."}]},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1}};
 
-function validate789(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate801(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate789.evaluated;
+const evaluated0 = validate801.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -55950,8 +56519,8 @@ let data1 = data[i1];
 const _errs7 = errors;
 let valid4 = false;
 const _errs8 = errors;
-if(!(validate786(data1, {instancePath:instancePath+"/" + i1,parentData:data,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate786.errors : vErrors.concat(validate786.errors);
+if(!(validate798(data1, {instancePath:instancePath+"/" + i1,parentData:data,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate798.errors : vErrors.concat(validate798.errors);
 errors = vErrors.length;
 }
 var _valid1 = _errs8 === errors;
@@ -56022,17 +56591,17 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate789.errors = vErrors;
+validate801.errors = vErrors;
 return errors === 0;
 }
-validate789.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate801.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema267 = {"enum":["no-referrer","same-origin","strict-origin","strict-origin-when-cross-origin"],"$comment":"Never leak full URLs (paths, query strings) to other origins or over downgrades."};
+const schema273 = {"enum":["no-referrer","same-origin","strict-origin","strict-origin-when-cross-origin"],"$comment":"Never leak full URLs (paths, query strings) to other origins or over downgrades."};
 
-function validate794(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate806(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate794.evaluated;
+const evaluated0 = validate806.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -56040,7 +56609,7 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(!((((data === "no-referrer") || (data === "same-origin")) || (data === "strict-origin")) || (data === "strict-origin-when-cross-origin"))){
-const err0 = {instancePath,schemaPath:"#/enum",keyword:"enum",params:{allowedValues: schema267.enum},message:"must be equal to one of the allowed values"};
+const err0 = {instancePath,schemaPath:"#/enum",keyword:"enum",params:{allowedValues: schema273.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -56049,17 +56618,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate794.errors = vErrors;
+validate806.errors = vErrors;
 return errors === 0;
 }
-validate794.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate806.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const schema268 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["noCache"],"properties":{"noCache":{"const":true}}},{"type":"object","additionalProperties":false,"required":["noStore"],"properties":{"noStore":{"const":true}}}]};
+const schema274 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["noCache"],"properties":{"noCache":{"const":true}}},{"type":"object","additionalProperties":false,"required":["noStore"],"properties":{"noStore":{"const":true}}}]};
 
-function validate796(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate808(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate796.evaluated;
+const evaluated0 = validate808.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -56204,18 +56773,18 @@ vErrors = null;
 }
 }
 }
-validate796.errors = vErrors;
+validate808.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate796.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate808.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema269 = {"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":0,"maximum":86400}}};
+const schema275 = {"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":0,"maximum":86400}}};
 
-function validate798(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate810(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate798.evaluated;
+const evaluated0 = validate810.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -56313,17 +56882,17 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate798.errors = vErrors;
+validate810.errors = vErrors;
 return errors === 0;
 }
-validate798.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate810.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema270 = {"type":"object","additionalProperties":false,"required":["compressAboveBytes","brotliQuality","gzipLevel"],"properties":{"compressAboveBytes":{"type":"integer","minimum":0,"maximum":65536,"$comment":"Bodies larger than this are compressed (tiny bodies grow when compressed)."},"brotliQuality":{"type":"integer","minimum":0,"maximum":11},"gzipLevel":{"type":"integer","minimum":1,"maximum":9}}};
+const schema276 = {"type":"object","additionalProperties":false,"required":["compressAboveBytes","brotliQuality","gzipLevel"],"properties":{"compressAboveBytes":{"type":"integer","minimum":0,"maximum":65536,"$comment":"Bodies larger than this are compressed (tiny bodies grow when compressed)."},"brotliQuality":{"type":"integer","minimum":0,"maximum":11},"gzipLevel":{"type":"integer","minimum":1,"maximum":9}}};
 
-function validate801(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate813(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate801.evaluated;
+const evaluated0 = validate813.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -56489,17 +57058,17 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate801.errors = vErrors;
+validate813.errors = vErrors;
 return errors === 0;
 }
-validate801.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate813.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate784(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate796(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/http/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate784.evaluated;
+const evaluated0 = validate796.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -56608,7 +57177,7 @@ vErrors.push(err9);
 errors++;
 }
 for(const key0 in data){
-if(!(func1.call(schema263.properties, key0))){
+if(!(func1.call(schema269.properties, key0))){
 const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
@@ -56830,16 +57399,16 @@ errors++;
 }
 }
 for(const key3 in data2){
-if(!(func1.call(schema263.properties.csp.properties.directives.properties, key3))){
-if(!(validate785(data2[key3], {instancePath:instancePath+"/csp/directives/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data2,parentDataProperty:key3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+if(!(func1.call(schema269.properties.csp.properties.directives.properties, key3))){
+if(!(validate797(data2[key3], {instancePath:instancePath+"/csp/directives/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data2,parentDataProperty:key3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate797.errors : vErrors.concat(validate797.errors);
 errors = vErrors.length;
 }
 }
 }
 if(data2["default-src"] !== undefined){
-if(!func0(data2["default-src"], schema263.properties.csp.properties.directives.properties["default-src"].const)){
-const err29 = {instancePath:instancePath+"/csp/directives/default-src",schemaPath:"#/properties/csp/properties/directives/properties/default-src/const",keyword:"const",params:{allowedValue: schema263.properties.csp.properties.directives.properties["default-src"].const},message:"must be equal to constant"};
+if(!func0(data2["default-src"], schema269.properties.csp.properties.directives.properties["default-src"].const)){
+const err29 = {instancePath:instancePath+"/csp/directives/default-src",schemaPath:"#/properties/csp/properties/directives/properties/default-src/const",keyword:"const",params:{allowedValue: schema269.properties.csp.properties.directives.properties["default-src"].const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -56850,8 +57419,8 @@ errors++;
 }
 }
 if(data2["script-src"] !== undefined){
-if(!func0(data2["script-src"], schema263.properties.csp.properties.directives.properties["script-src"].const)){
-const err30 = {instancePath:instancePath+"/csp/directives/script-src",schemaPath:"#/properties/csp/properties/directives/properties/script-src/const",keyword:"const",params:{allowedValue: schema263.properties.csp.properties.directives.properties["script-src"].const},message:"must be equal to constant"};
+if(!func0(data2["script-src"], schema269.properties.csp.properties.directives.properties["script-src"].const)){
+const err30 = {instancePath:instancePath+"/csp/directives/script-src",schemaPath:"#/properties/csp/properties/directives/properties/script-src/const",keyword:"const",params:{allowedValue: schema269.properties.csp.properties.directives.properties["script-src"].const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -56862,8 +57431,8 @@ errors++;
 }
 }
 if(data2["style-src"] !== undefined){
-if(!func0(data2["style-src"], schema263.properties.csp.properties.directives.properties["style-src"].const)){
-const err31 = {instancePath:instancePath+"/csp/directives/style-src",schemaPath:"#/properties/csp/properties/directives/properties/style-src/const",keyword:"const",params:{allowedValue: schema263.properties.csp.properties.directives.properties["style-src"].const},message:"must be equal to constant"};
+if(!func0(data2["style-src"], schema269.properties.csp.properties.directives.properties["style-src"].const)){
+const err31 = {instancePath:instancePath+"/csp/directives/style-src",schemaPath:"#/properties/csp/properties/directives/properties/style-src/const",keyword:"const",params:{allowedValue: schema269.properties.csp.properties.directives.properties["style-src"].const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -56874,26 +57443,26 @@ errors++;
 }
 }
 if(data2["img-src"] !== undefined){
-if(!(validate789(data2["img-src"], {instancePath:instancePath+"/csp/directives/img-src",parentData:data2,parentDataProperty:"img-src",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate789.errors : vErrors.concat(validate789.errors);
+if(!(validate801(data2["img-src"], {instancePath:instancePath+"/csp/directives/img-src",parentData:data2,parentDataProperty:"img-src",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate801.errors : vErrors.concat(validate801.errors);
 errors = vErrors.length;
 }
 }
 if(data2["font-src"] !== undefined){
-if(!(validate785(data2["font-src"], {instancePath:instancePath+"/csp/directives/font-src",parentData:data2,parentDataProperty:"font-src",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+if(!(validate797(data2["font-src"], {instancePath:instancePath+"/csp/directives/font-src",parentData:data2,parentDataProperty:"font-src",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate797.errors : vErrors.concat(validate797.errors);
 errors = vErrors.length;
 }
 }
 if(data2["connect-src"] !== undefined){
-if(!(validate785(data2["connect-src"], {instancePath:instancePath+"/csp/directives/connect-src",parentData:data2,parentDataProperty:"connect-src",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+if(!(validate797(data2["connect-src"], {instancePath:instancePath+"/csp/directives/connect-src",parentData:data2,parentDataProperty:"connect-src",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate797.errors : vErrors.concat(validate797.errors);
 errors = vErrors.length;
 }
 }
 if(data2["form-action"] !== undefined){
-if(!func0(data2["form-action"], schema263.properties.csp.properties.directives.properties["form-action"].const)){
-const err32 = {instancePath:instancePath+"/csp/directives/form-action",schemaPath:"#/properties/csp/properties/directives/properties/form-action/const",keyword:"const",params:{allowedValue: schema263.properties.csp.properties.directives.properties["form-action"].const},message:"must be equal to constant"};
+if(!func0(data2["form-action"], schema269.properties.csp.properties.directives.properties["form-action"].const)){
+const err32 = {instancePath:instancePath+"/csp/directives/form-action",schemaPath:"#/properties/csp/properties/directives/properties/form-action/const",keyword:"const",params:{allowedValue: schema269.properties.csp.properties.directives.properties["form-action"].const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -56904,8 +57473,8 @@ errors++;
 }
 }
 if(data2["frame-ancestors"] !== undefined){
-if(!func0(data2["frame-ancestors"], schema263.properties.csp.properties.directives.properties["frame-ancestors"].const)){
-const err33 = {instancePath:instancePath+"/csp/directives/frame-ancestors",schemaPath:"#/properties/csp/properties/directives/properties/frame-ancestors/const",keyword:"const",params:{allowedValue: schema263.properties.csp.properties.directives.properties["frame-ancestors"].const},message:"must be equal to constant"};
+if(!func0(data2["frame-ancestors"], schema269.properties.csp.properties.directives.properties["frame-ancestors"].const)){
+const err33 = {instancePath:instancePath+"/csp/directives/frame-ancestors",schemaPath:"#/properties/csp/properties/directives/properties/frame-ancestors/const",keyword:"const",params:{allowedValue: schema269.properties.csp.properties.directives.properties["frame-ancestors"].const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -56916,8 +57485,8 @@ errors++;
 }
 }
 if(data2["base-uri"] !== undefined){
-if(!func0(data2["base-uri"], schema263.properties.csp.properties.directives.properties["base-uri"].const)){
-const err34 = {instancePath:instancePath+"/csp/directives/base-uri",schemaPath:"#/properties/csp/properties/directives/properties/base-uri/const",keyword:"const",params:{allowedValue: schema263.properties.csp.properties.directives.properties["base-uri"].const},message:"must be equal to constant"};
+if(!func0(data2["base-uri"], schema269.properties.csp.properties.directives.properties["base-uri"].const)){
+const err34 = {instancePath:instancePath+"/csp/directives/base-uri",schemaPath:"#/properties/csp/properties/directives/properties/base-uri/const",keyword:"const",params:{allowedValue: schema269.properties.csp.properties.directives.properties["base-uri"].const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -56928,8 +57497,8 @@ errors++;
 }
 }
 if(data2["object-src"] !== undefined){
-if(!func0(data2["object-src"], schema263.properties.csp.properties.directives.properties["object-src"].const)){
-const err35 = {instancePath:instancePath+"/csp/directives/object-src",schemaPath:"#/properties/csp/properties/directives/properties/object-src/const",keyword:"const",params:{allowedValue: schema263.properties.csp.properties.directives.properties["object-src"].const},message:"must be equal to constant"};
+if(!func0(data2["object-src"], schema269.properties.csp.properties.directives.properties["object-src"].const)){
+const err35 = {instancePath:instancePath+"/csp/directives/object-src",schemaPath:"#/properties/csp/properties/directives/properties/object-src/const",keyword:"const",params:{allowedValue: schema269.properties.csp.properties.directives.properties["object-src"].const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -56957,7 +57526,7 @@ if(Array.isArray(data14)){
 const len0 = data14.length;
 for(let i0=0; i0<len0; i0++){
 if(!(data14[i0] === "upgrade-insecure-requests")){
-const err37 = {instancePath:instancePath+"/csp/productionDirectives/" + i0,schemaPath:"#/properties/csp/properties/productionDirectives/items/enum",keyword:"enum",params:{allowedValues: schema263.properties.csp.properties.productionDirectives.items.enum},message:"must be equal to one of the allowed values"};
+const err37 = {instancePath:instancePath+"/csp/productionDirectives/" + i0,schemaPath:"#/properties/csp/properties/productionDirectives/items/enum",keyword:"enum",params:{allowedValues: schema269.properties.csp.properties.productionDirectives.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -57159,8 +57728,8 @@ errors++;
 }
 }
 if(data17.referrerPolicy !== undefined){
-if(!(validate794(data17.referrerPolicy, {instancePath:instancePath+"/headers/referrerPolicy",parentData:data17,parentDataProperty:"referrerPolicy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate794.errors : vErrors.concat(validate794.errors);
+if(!(validate806(data17.referrerPolicy, {instancePath:instancePath+"/headers/referrerPolicy",parentData:data17,parentDataProperty:"referrerPolicy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate806.errors : vErrors.concat(validate806.errors);
 errors = vErrors.length;
 }
 }
@@ -57306,8 +57875,8 @@ errors++;
 }
 }
 if(data21.camera !== undefined){
-if(!func0(data21.camera, schema263.properties.headers.properties.permissionsPolicy.properties.camera.const)){
-const err65 = {instancePath:instancePath+"/headers/permissionsPolicy/camera",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/camera/const",keyword:"const",params:{allowedValue: schema263.properties.headers.properties.permissionsPolicy.properties.camera.const},message:"must be equal to constant"};
+if(!func0(data21.camera, schema269.properties.headers.properties.permissionsPolicy.properties.camera.const)){
+const err65 = {instancePath:instancePath+"/headers/permissionsPolicy/camera",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/camera/const",keyword:"const",params:{allowedValue: schema269.properties.headers.properties.permissionsPolicy.properties.camera.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -57318,8 +57887,8 @@ errors++;
 }
 }
 if(data21.microphone !== undefined){
-if(!func0(data21.microphone, schema263.properties.headers.properties.permissionsPolicy.properties.microphone.const)){
-const err66 = {instancePath:instancePath+"/headers/permissionsPolicy/microphone",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/microphone/const",keyword:"const",params:{allowedValue: schema263.properties.headers.properties.permissionsPolicy.properties.microphone.const},message:"must be equal to constant"};
+if(!func0(data21.microphone, schema269.properties.headers.properties.permissionsPolicy.properties.microphone.const)){
+const err66 = {instancePath:instancePath+"/headers/permissionsPolicy/microphone",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/microphone/const",keyword:"const",params:{allowedValue: schema269.properties.headers.properties.permissionsPolicy.properties.microphone.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err66];
 }
@@ -57330,8 +57899,8 @@ errors++;
 }
 }
 if(data21.geolocation !== undefined){
-if(!func0(data21.geolocation, schema263.properties.headers.properties.permissionsPolicy.properties.geolocation.const)){
-const err67 = {instancePath:instancePath+"/headers/permissionsPolicy/geolocation",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/geolocation/const",keyword:"const",params:{allowedValue: schema263.properties.headers.properties.permissionsPolicy.properties.geolocation.const},message:"must be equal to constant"};
+if(!func0(data21.geolocation, schema269.properties.headers.properties.permissionsPolicy.properties.geolocation.const)){
+const err67 = {instancePath:instancePath+"/headers/permissionsPolicy/geolocation",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/geolocation/const",keyword:"const",params:{allowedValue: schema269.properties.headers.properties.permissionsPolicy.properties.geolocation.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err67];
 }
@@ -57342,8 +57911,8 @@ errors++;
 }
 }
 if(data21.payment !== undefined){
-if(!func0(data21.payment, schema263.properties.headers.properties.permissionsPolicy.properties.payment.const)){
-const err68 = {instancePath:instancePath+"/headers/permissionsPolicy/payment",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/payment/const",keyword:"const",params:{allowedValue: schema263.properties.headers.properties.permissionsPolicy.properties.payment.const},message:"must be equal to constant"};
+if(!func0(data21.payment, schema269.properties.headers.properties.permissionsPolicy.properties.payment.const)){
+const err68 = {instancePath:instancePath+"/headers/permissionsPolicy/payment",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/payment/const",keyword:"const",params:{allowedValue: schema269.properties.headers.properties.permissionsPolicy.properties.payment.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err68];
 }
@@ -57354,8 +57923,8 @@ errors++;
 }
 }
 if(data21.usb !== undefined){
-if(!func0(data21.usb, schema263.properties.headers.properties.permissionsPolicy.properties.usb.const)){
-const err69 = {instancePath:instancePath+"/headers/permissionsPolicy/usb",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/usb/const",keyword:"const",params:{allowedValue: schema263.properties.headers.properties.permissionsPolicy.properties.usb.const},message:"must be equal to constant"};
+if(!func0(data21.usb, schema269.properties.headers.properties.permissionsPolicy.properties.usb.const)){
+const err69 = {instancePath:instancePath+"/headers/permissionsPolicy/usb",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/usb/const",keyword:"const",params:{allowedValue: schema269.properties.headers.properties.permissionsPolicy.properties.usb.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err69];
 }
@@ -57366,8 +57935,8 @@ errors++;
 }
 }
 if(data21["browsing-topics"] !== undefined){
-if(!func0(data21["browsing-topics"], schema263.properties.headers.properties.permissionsPolicy.properties["browsing-topics"].const)){
-const err70 = {instancePath:instancePath+"/headers/permissionsPolicy/browsing-topics",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/browsing-topics/const",keyword:"const",params:{allowedValue: schema263.properties.headers.properties.permissionsPolicy.properties["browsing-topics"].const},message:"must be equal to constant"};
+if(!func0(data21["browsing-topics"], schema269.properties.headers.properties.permissionsPolicy.properties["browsing-topics"].const)){
+const err70 = {instancePath:instancePath+"/headers/permissionsPolicy/browsing-topics",schemaPath:"#/properties/headers/properties/permissionsPolicy/properties/browsing-topics/const",keyword:"const",params:{allowedValue: schema269.properties.headers.properties.permissionsPolicy.properties["browsing-topics"].const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err70];
 }
@@ -57628,7 +58197,7 @@ errors++;
 if(data17.privateRobots !== undefined){
 let data39 = data17.privateRobots;
 if(typeof data39 === "string"){
-if(!pattern149.test(data39)){
+if(!pattern152.test(data39)){
 const err90 = {instancePath:instancePath+"/headers/privateRobots",schemaPath:"#/properties/headers/properties/privateRobots/pattern",keyword:"pattern",params:{pattern: "^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$"},message:"must match pattern \""+"^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$"+"\""};
 if(vErrors === null){
 vErrors = [err90];
@@ -57728,14 +58297,14 @@ errors++;
 }
 }
 if(data40.page !== undefined){
-if(!(validate796(data40.page, {instancePath:instancePath+"/cache/page",parentData:data40,parentDataProperty:"page",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate796.errors : vErrors.concat(validate796.errors);
+if(!(validate808(data40.page, {instancePath:instancePath+"/cache/page",parentData:data40,parentDataProperty:"page",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate808.errors : vErrors.concat(validate808.errors);
 errors = vErrors.length;
 }
 }
 if(data40.private !== undefined){
-if(!func0(data40.private, schema263.properties.cache.properties.private.const)){
-const err99 = {instancePath:instancePath+"/cache/private",schemaPath:"#/properties/cache/properties/private/const",keyword:"const",params:{allowedValue: schema263.properties.cache.properties.private.const},message:"must be equal to constant"};
+if(!func0(data40.private, schema269.properties.cache.properties.private.const)){
+const err99 = {instancePath:instancePath+"/cache/private",schemaPath:"#/properties/cache/properties/private/const",keyword:"const",params:{allowedValue: schema269.properties.cache.properties.private.const},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err99];
 }
@@ -57862,14 +58431,14 @@ errors++;
 }
 }
 if(data40.unversionedAsset !== undefined){
-if(!(validate798(data40.unversionedAsset, {instancePath:instancePath+"/cache/unversionedAsset",parentData:data40,parentDataProperty:"unversionedAsset",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate798.errors : vErrors.concat(validate798.errors);
+if(!(validate810(data40.unversionedAsset, {instancePath:instancePath+"/cache/unversionedAsset",parentData:data40,parentDataProperty:"unversionedAsset",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate810.errors : vErrors.concat(validate810.errors);
 errors = vErrors.length;
 }
 }
 if(data40.feed !== undefined){
-if(!(validate798(data40.feed, {instancePath:instancePath+"/cache/feed",parentData:data40,parentDataProperty:"feed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate798.errors : vErrors.concat(validate798.errors);
+if(!(validate810(data40.feed, {instancePath:instancePath+"/cache/feed",parentData:data40,parentDataProperty:"feed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate810.errors : vErrors.concat(validate810.errors);
 errors = vErrors.length;
 }
 }
@@ -57947,7 +58516,7 @@ const len3 = data50.length;
 for(let i4=0; i4<len3; i4++){
 let data51 = data50[i4];
 if(!((data51 === "br") || (data51 === "gzip"))){
-const err116 = {instancePath:instancePath+"/compression/encodings/" + i4,schemaPath:"#/properties/compression/properties/encodings/items/enum",keyword:"enum",params:{allowedValues: schema263.properties.compression.properties.encodings.items.enum},message:"must be equal to one of the allowed values"};
+const err116 = {instancePath:instancePath+"/compression/encodings/" + i4,schemaPath:"#/properties/compression/properties/encodings/items/enum",keyword:"enum",params:{allowedValues: schema269.properties.compression.properties.encodings.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err116];
 }
@@ -57990,14 +58559,14 @@ errors++;
 }
 }
 if(data49.dynamic !== undefined){
-if(!(validate801(data49.dynamic, {instancePath:instancePath+"/compression/dynamic",parentData:data49,parentDataProperty:"dynamic",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate801.errors : vErrors.concat(validate801.errors);
+if(!(validate813(data49.dynamic, {instancePath:instancePath+"/compression/dynamic",parentData:data49,parentDataProperty:"dynamic",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate813.errors : vErrors.concat(validate813.errors);
 errors = vErrors.length;
 }
 }
 if(data49.static !== undefined){
-if(!(validate801(data49.static, {instancePath:instancePath+"/compression/static",parentData:data49,parentDataProperty:"static",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate801.errors : vErrors.concat(validate801.errors);
+if(!(validate813(data49.static, {instancePath:instancePath+"/compression/static",parentData:data49,parentDataProperty:"static",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate813.errors : vErrors.concat(validate813.errors);
 errors = vErrors.length;
 }
 }
@@ -58084,7 +58653,7 @@ errors++;
 for(const key12 in data55){
 const _errs121 = errors;
 if(typeof key12 === "string"){
-if(!pattern150.test(key12)){
+if(!pattern153.test(key12)){
 const err126 = {instancePath:instancePath+"/static/contentTypes",schemaPath:"#/properties/static/properties/contentTypes/propertyNames/pattern",keyword:"pattern",params:{pattern: "^\\.[a-z0-9]+$"},message:"must match pattern \""+"^\\.[a-z0-9]+$"+"\"",propertyName:key12};
 if(vErrors === null){
 vErrors = [err126];
@@ -58111,7 +58680,7 @@ for(const key13 in data55){
 if(!((key13 === ".css") || (key13 === ".js"))){
 let data56 = data55[key13];
 if(typeof data56 === "string"){
-if(!pattern151.test(data56)){
+if(!pattern154.test(data56)){
 const err128 = {instancePath:instancePath+"/static/contentTypes/" + key13.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/static/properties/contentTypes/additionalProperties/pattern",keyword:"pattern",params:{pattern: "^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$"},message:"must match pattern \""+"^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$"+"\""};
 if(vErrors === null){
 vErrors = [err128];
@@ -58189,7 +58758,7 @@ const len4 = data60.length;
 for(let i6=0; i6<len4; i6++){
 let data61 = data60[i6];
 if(typeof data61 === "string"){
-if(!pattern150.test(data61)){
+if(!pattern153.test(data61)){
 const err134 = {instancePath:instancePath+"/static/compressibleExtensions/" + i6,schemaPath:"#/properties/static/properties/compressibleExtensions/items/pattern",keyword:"pattern",params:{pattern: "^\\.[a-z0-9]+$"},message:"must match pattern \""+"^\\.[a-z0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err134];
@@ -58820,21 +59389,21 @@ vErrors.push(err186);
 }
 errors++;
 }
-validate784.errors = vErrors;
+validate796.errors = vErrors;
 return errors === 0;
 }
-validate784.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate796.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract24 = validate804;
-const schema271 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/sfx-api/v1.json","title":"SideFX API client and session policy","description":"src/policy/sfx-api.json: how the website talks to the declared SideFX API (sfx-api) and how it holds an editor's session (docs/sfx-api-integration-plan.md). The operations are a closed set with fixed methods and paths, so the website can never become a generic proxy (plan H3). Retries, timeouts, sizes and the session's cookie are bounded here, so a value that would weaken an invariant can't be configured.","type":"object","additionalProperties":false,"required":["$schema","prefix","operations","requestTimeoutSeconds","retryDelaysMs","retryStatuses","maxResponseBytes","forwardClientIp","signIn","session"],"properties":{"$schema":{"const":"../../contracts/editor/policy/sfx-api.schema.json"},"prefix":{"const":"/sfx/v1","$comment":"The API version the contracts in contracts/external/sfx-api/ are written against. Moving to another version means re-validating every one of them: a schema change."},"operations":{"type":"object","additionalProperties":false,"required":["openSession","readSession","revokeSession"],"$comment":"Every operation the website calls (plan H3). Each answer is validated by the contract the client names for it (src/sfx-api/identity.js). A POST is never retried: a repeated sign-in spends the API's throttle, and a repeated sign-out proves nothing.","properties":{"openSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"POST"},"path":{"const":"/session"},"retry":{"const":false}}},"readSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"GET"},"path":{"const":"/session"},"retry":{"type":"boolean"}}},"revokeSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"POST"},"path":{"const":"/session/logout"},"retry":{"const":false}}}}},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"Per attempt. At most 30 s: the API itself waits at most 30 s for a free kernel, and an editor shouldn't wait longer than that for an answer."},"retryDelaysMs":{"type":"array","maxItems":3,"items":{"type":"integer","minimum":50,"maximum":5000},"$comment":"Delay before each retry of an operation whose `retry` is true; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"enum":[502,503,504]},"$comment":"Only gateway and availability failures are transient. A 4xx is an answer (refused, ended, throttled), never retried; 500 is the API's own failure of that request, not retried either."},"maxResponseBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"A larger answer is refused unread past this bound: no operation the website calls answers more than a few hundred bytes."},"forwardClientIp":{"type":"boolean","$comment":"Send the visitor's address as X-Client-IP on sign-in, which sfx-api uses as its throttle key. Without it every sign-in through the website shares the website's outbound address. Whether App Service rewrites the header is plan item I0.1 (upstream request U4)."},"signIn":{"type":"object","additionalProperties":false,"required":["maxBodyBytes"],"properties":{"maxBodyBytes":{"type":"integer","minimum":512,"maximum":16384,"$comment":"Sign-in and sign-out form posts. The identifier (254) and password (1024) fit with room for the token and return path."}}},"session":{"type":"object","additionalProperties":false,"required":["cookie","maxAgeSeconds","recheckSeconds","writeRecheckSeconds"],"properties":{"cookie":{"type":"object","additionalProperties":false,"required":["name","path","httpOnly","secure","sameSite"],"$comment":"The sealed session cookie (src/lib/seal.js, contracts/identity/session.schema.json). Every attribute is a security invariant, so each is const: weakening one is a schema change. The __Host- prefix makes the browser refuse it unless it is Secure, has Path=/ and no Domain.","properties":{"name":{"type":"string","pattern":"^__Host-[A-Za-z0-9-]{1,40}$"},"path":{"const":"/"},"httpOnly":{"const":true},"secure":{"const":true},"sameSite":{"const":"Strict"}}},"maxAgeSeconds":{"type":"integer","minimum":300,"maximum":86400,"$comment":"Upper bound on a session's life on the website: the cookie lives until the API's expiry or this, whichever is sooner. A break-glass (Basic) session has no API expiry, so this is its whole life."},"recheckSeconds":{"type":"integer","minimum":10,"maximum":300,"$comment":"A revoked or expired API session stops working on the website within this long (plan H9). At most 300 s, the same bound as the CMS public cache (policy/cms)."},"writeRecheckSeconds":{"type":"integer","minimum":0,"maximum":60,"$comment":"A write (any POST under the admin URL space) needs a verification no older than this. Keep it at or below recheckSeconds."}}}}};
-const pattern153 = new RegExp("^__Host-[A-Za-z0-9-]{1,40}$", "u");
+export const contract25 = validate816;
+const schema277 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/sfx-api/v2.json","title":"SideFX API client and session policy","description":"src/policy/sfx-api.json: how the website talks to the declared SideFX API (sfx-api) and how it holds an editor's session (docs/sfx-api-integration-plan.md). The operations are a closed set with fixed methods and paths, so the website can never become a generic proxy (plan H3). Retries, timeouts, sizes and the session's cookie are bounded here, so a value that would weaken an invariant can't be configured.","type":"object","additionalProperties":false,"required":["$schema","prefix","operations","requestTimeoutSeconds","retryDelaysMs","retryStatuses","maxResponseBytes","forwardClientIp","signIn","session"],"properties":{"$schema":{"const":"../../contracts/editor/policy/sfx-api.schema.json"},"prefix":{"const":"/sfx/v1","$comment":"The API version the contracts in contracts/external/sfx-api/ are written against. Moving to another version means re-validating every one of them: a schema change."},"operations":{"type":"object","additionalProperties":false,"required":["openSession","readSession","revokeSession","readCircuits"],"$comment":"Every operation the website calls (plan H3): the identity operations, and the estate reads an editor captures readings with (plan section 4.6). Each answer is validated by the contract the client names for it (src/sfx-api/identity.js, src/sfx-api/estate.js). A POST is never retried: a repeated sign-in spends the API's throttle, and a repeated sign-out proves nothing. An estate read is a GET with its own response bound.","properties":{"openSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"POST"},"path":{"const":"/session"},"retry":{"const":false}}},"readSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"GET"},"path":{"const":"/session"},"retry":{"type":"boolean"}}},"revokeSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"POST"},"path":{"const":"/session/logout"},"retry":{"const":false}}},"readCircuits":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes"],"$comment":"The circuit catalog, every declared capability (contract external/sfx-api/circuits). Called only when an editor captures a reading (policy/estate-readings), with the editor's own bearer; never while a page renders (plan H6).","properties":{"method":{"const":"GET"},"path":{"const":"/circuits"},"retry":{"type":"boolean"},"maxResponseBytes":{"type":"integer","minimum":1024,"maximum":8388608,"$comment":"At most 8 MiB. The catalog was about 0.6 MB for 740 capabilities (2026-10-31); the bound leaves room to grow without letting one answer exhaust the website's memory."}}}}},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"Per attempt. At most 30 s: the API itself waits at most 30 s for a free kernel, and an editor shouldn't wait longer than that for an answer."},"retryDelaysMs":{"type":"array","maxItems":3,"items":{"type":"integer","minimum":50,"maximum":5000},"$comment":"Delay before each retry of an operation whose `retry` is true; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"enum":[502,503,504]},"$comment":"Only gateway and availability failures are transient. A 4xx is an answer (refused, ended, throttled), never retried; 500 is the API's own failure of that request, not retried either."},"maxResponseBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"A larger answer is refused unread past this bound. It applies to the identity operations, which answer a few hundred bytes; an estate read declares its own bound."},"forwardClientIp":{"type":"boolean","$comment":"Send the visitor's address as X-Client-IP on sign-in, which sfx-api uses as its throttle key. Without it every sign-in through the website shares the website's outbound address. Whether App Service rewrites the header is plan item I0.1 (upstream request U4)."},"signIn":{"type":"object","additionalProperties":false,"required":["maxBodyBytes"],"properties":{"maxBodyBytes":{"type":"integer","minimum":512,"maximum":16384,"$comment":"Sign-in and sign-out form posts. The identifier (254) and password (1024) fit with room for the token and return path."}}},"session":{"type":"object","additionalProperties":false,"required":["cookie","maxAgeSeconds","recheckSeconds","writeRecheckSeconds"],"properties":{"cookie":{"type":"object","additionalProperties":false,"required":["name","path","httpOnly","secure","sameSite"],"$comment":"The sealed session cookie (src/lib/seal.js, contracts/identity/session.schema.json). Every attribute is a security invariant, so each is const: weakening one is a schema change. The __Host- prefix makes the browser refuse it unless it is Secure, has Path=/ and no Domain.","properties":{"name":{"type":"string","pattern":"^__Host-[A-Za-z0-9-]{1,40}$"},"path":{"const":"/"},"httpOnly":{"const":true},"secure":{"const":true},"sameSite":{"const":"Strict"}}},"maxAgeSeconds":{"type":"integer","minimum":300,"maximum":86400,"$comment":"Upper bound on a session's life on the website: the cookie lives until the API's expiry or this, whichever is sooner. A break-glass (Basic) session has no API expiry, so this is its whole life."},"recheckSeconds":{"type":"integer","minimum":10,"maximum":300,"$comment":"A revoked or expired API session stops working on the website within this long (plan H9). At most 300 s, the same bound as the CMS public cache (policy/cms)."},"writeRecheckSeconds":{"type":"integer","minimum":0,"maximum":60,"$comment":"A write (any POST under the admin URL space) needs a verification no older than this. Keep it at or below recheckSeconds."}}}}};
+const pattern156 = new RegExp("^__Host-[A-Za-z0-9-]{1,40}$", "u");
 
-function validate804(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/policy/sfx-api/v1.json" */;
+function validate816(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/policy/sfx-api/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate804.evaluated;
+const evaluated0 = validate816.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -58943,7 +59512,7 @@ vErrors.push(err9);
 errors++;
 }
 for(const key0 in data){
-if(!(func1.call(schema271.properties, key0))){
+if(!(func1.call(schema277.properties, key0))){
 const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
@@ -59011,9 +59580,8 @@ vErrors.push(err15);
 }
 errors++;
 }
-for(const key1 in data2){
-if(!(((key1 === "openSession") || (key1 === "readSession")) || (key1 === "revokeSession"))){
-const err16 = {instancePath:instancePath+"/operations",schemaPath:"#/properties/operations/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(data2.readCircuits === undefined){
+const err16 = {instancePath:instancePath+"/operations",schemaPath:"#/properties/operations/required",keyword:"required",params:{missingProperty: "readCircuits"},message:"must have required property '"+"readCircuits"+"'"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -59022,12 +59590,9 @@ vErrors.push(err16);
 }
 errors++;
 }
-}
-if(data2.openSession !== undefined){
-let data3 = data2.openSession;
-if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
-if(data3.method === undefined){
-const err17 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/required",keyword:"required",params:{missingProperty: "method"},message:"must have required property '"+"method"+"'"};
+for(const key1 in data2){
+if(!((((key1 === "openSession") || (key1 === "readSession")) || (key1 === "revokeSession")) || (key1 === "readCircuits"))){
+const err17 = {instancePath:instancePath+"/operations",schemaPath:"#/properties/operations/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -59036,8 +59601,12 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(data3.path === undefined){
-const err18 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
+}
+if(data2.openSession !== undefined){
+let data3 = data2.openSession;
+if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
+if(data3.method === undefined){
+const err18 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/required",keyword:"required",params:{missingProperty: "method"},message:"must have required property '"+"method"+"'"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -59046,8 +59615,8 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(data3.retry === undefined){
-const err19 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/required",keyword:"required",params:{missingProperty: "retry"},message:"must have required property '"+"retry"+"'"};
+if(data3.path === undefined){
+const err19 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -59056,9 +59625,8 @@ vErrors.push(err19);
 }
 errors++;
 }
-for(const key2 in data3){
-if(!(((key2 === "method") || (key2 === "path")) || (key2 === "retry"))){
-const err20 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(data3.retry === undefined){
+const err20 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/required",keyword:"required",params:{missingProperty: "retry"},message:"must have required property '"+"retry"+"'"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -59067,10 +59635,9 @@ vErrors.push(err20);
 }
 errors++;
 }
-}
-if(data3.method !== undefined){
-if("POST" !== data3.method){
-const err21 = {instancePath:instancePath+"/operations/openSession/method",schemaPath:"#/properties/operations/properties/openSession/properties/method/const",keyword:"const",params:{allowedValue: "POST"},message:"must be equal to constant"};
+for(const key2 in data3){
+if(!(((key2 === "method") || (key2 === "path")) || (key2 === "retry"))){
+const err21 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -59080,9 +59647,9 @@ vErrors.push(err21);
 errors++;
 }
 }
-if(data3.path !== undefined){
-if("/session" !== data3.path){
-const err22 = {instancePath:instancePath+"/operations/openSession/path",schemaPath:"#/properties/operations/properties/openSession/properties/path/const",keyword:"const",params:{allowedValue: "/session"},message:"must be equal to constant"};
+if(data3.method !== undefined){
+if("POST" !== data3.method){
+const err22 = {instancePath:instancePath+"/operations/openSession/method",schemaPath:"#/properties/operations/properties/openSession/properties/method/const",keyword:"const",params:{allowedValue: "POST"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -59092,9 +59659,9 @@ vErrors.push(err22);
 errors++;
 }
 }
-if(data3.retry !== undefined){
-if(false !== data3.retry){
-const err23 = {instancePath:instancePath+"/operations/openSession/retry",schemaPath:"#/properties/operations/properties/openSession/properties/retry/const",keyword:"const",params:{allowedValue: false},message:"must be equal to constant"};
+if(data3.path !== undefined){
+if("/session" !== data3.path){
+const err23 = {instancePath:instancePath+"/operations/openSession/path",schemaPath:"#/properties/operations/properties/openSession/properties/path/const",keyword:"const",params:{allowedValue: "/session"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -59104,9 +59671,9 @@ vErrors.push(err23);
 errors++;
 }
 }
-}
-else {
-const err24 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data3.retry !== undefined){
+if(false !== data3.retry){
+const err24 = {instancePath:instancePath+"/operations/openSession/retry",schemaPath:"#/properties/operations/properties/openSession/properties/retry/const",keyword:"const",params:{allowedValue: false},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -59116,11 +59683,9 @@ vErrors.push(err24);
 errors++;
 }
 }
-if(data2.readSession !== undefined){
-let data7 = data2.readSession;
-if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
-if(data7.method === undefined){
-const err25 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/required",keyword:"required",params:{missingProperty: "method"},message:"must have required property '"+"method"+"'"};
+}
+else {
+const err25 = {instancePath:instancePath+"/operations/openSession",schemaPath:"#/properties/operations/properties/openSession/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -59129,8 +59694,12 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(data7.path === undefined){
-const err26 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
+}
+if(data2.readSession !== undefined){
+let data7 = data2.readSession;
+if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
+if(data7.method === undefined){
+const err26 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/required",keyword:"required",params:{missingProperty: "method"},message:"must have required property '"+"method"+"'"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -59139,8 +59708,8 @@ vErrors.push(err26);
 }
 errors++;
 }
-if(data7.retry === undefined){
-const err27 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/required",keyword:"required",params:{missingProperty: "retry"},message:"must have required property '"+"retry"+"'"};
+if(data7.path === undefined){
+const err27 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -59149,9 +59718,8 @@ vErrors.push(err27);
 }
 errors++;
 }
-for(const key3 in data7){
-if(!(((key3 === "method") || (key3 === "path")) || (key3 === "retry"))){
-const err28 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(data7.retry === undefined){
+const err28 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/required",keyword:"required",params:{missingProperty: "retry"},message:"must have required property '"+"retry"+"'"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -59160,10 +59728,9 @@ vErrors.push(err28);
 }
 errors++;
 }
-}
-if(data7.method !== undefined){
-if("GET" !== data7.method){
-const err29 = {instancePath:instancePath+"/operations/readSession/method",schemaPath:"#/properties/operations/properties/readSession/properties/method/const",keyword:"const",params:{allowedValue: "GET"},message:"must be equal to constant"};
+for(const key3 in data7){
+if(!(((key3 === "method") || (key3 === "path")) || (key3 === "retry"))){
+const err29 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -59173,9 +59740,9 @@ vErrors.push(err29);
 errors++;
 }
 }
-if(data7.path !== undefined){
-if("/session" !== data7.path){
-const err30 = {instancePath:instancePath+"/operations/readSession/path",schemaPath:"#/properties/operations/properties/readSession/properties/path/const",keyword:"const",params:{allowedValue: "/session"},message:"must be equal to constant"};
+if(data7.method !== undefined){
+if("GET" !== data7.method){
+const err30 = {instancePath:instancePath+"/operations/readSession/method",schemaPath:"#/properties/operations/properties/readSession/properties/method/const",keyword:"const",params:{allowedValue: "GET"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -59185,9 +59752,9 @@ vErrors.push(err30);
 errors++;
 }
 }
-if(data7.retry !== undefined){
-if(typeof data7.retry !== "boolean"){
-const err31 = {instancePath:instancePath+"/operations/readSession/retry",schemaPath:"#/properties/operations/properties/readSession/properties/retry/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(data7.path !== undefined){
+if("/session" !== data7.path){
+const err31 = {instancePath:instancePath+"/operations/readSession/path",schemaPath:"#/properties/operations/properties/readSession/properties/path/const",keyword:"const",params:{allowedValue: "/session"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -59197,9 +59764,9 @@ vErrors.push(err31);
 errors++;
 }
 }
-}
-else {
-const err32 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data7.retry !== undefined){
+if(typeof data7.retry !== "boolean"){
+const err32 = {instancePath:instancePath+"/operations/readSession/retry",schemaPath:"#/properties/operations/properties/readSession/properties/retry/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -59209,11 +59776,9 @@ vErrors.push(err32);
 errors++;
 }
 }
-if(data2.revokeSession !== undefined){
-let data11 = data2.revokeSession;
-if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
-if(data11.method === undefined){
-const err33 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/required",keyword:"required",params:{missingProperty: "method"},message:"must have required property '"+"method"+"'"};
+}
+else {
+const err33 = {instancePath:instancePath+"/operations/readSession",schemaPath:"#/properties/operations/properties/readSession/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err33];
 }
@@ -59222,8 +59787,12 @@ vErrors.push(err33);
 }
 errors++;
 }
-if(data11.path === undefined){
-const err34 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
+}
+if(data2.revokeSession !== undefined){
+let data11 = data2.revokeSession;
+if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
+if(data11.method === undefined){
+const err34 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/required",keyword:"required",params:{missingProperty: "method"},message:"must have required property '"+"method"+"'"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -59232,8 +59801,8 @@ vErrors.push(err34);
 }
 errors++;
 }
-if(data11.retry === undefined){
-const err35 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/required",keyword:"required",params:{missingProperty: "retry"},message:"must have required property '"+"retry"+"'"};
+if(data11.path === undefined){
+const err35 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
 if(vErrors === null){
 vErrors = [err35];
 }
@@ -59242,9 +59811,8 @@ vErrors.push(err35);
 }
 errors++;
 }
-for(const key4 in data11){
-if(!(((key4 === "method") || (key4 === "path")) || (key4 === "retry"))){
-const err36 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+if(data11.retry === undefined){
+const err36 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/required",keyword:"required",params:{missingProperty: "retry"},message:"must have required property '"+"retry"+"'"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -59253,10 +59821,9 @@ vErrors.push(err36);
 }
 errors++;
 }
-}
-if(data11.method !== undefined){
-if("POST" !== data11.method){
-const err37 = {instancePath:instancePath+"/operations/revokeSession/method",schemaPath:"#/properties/operations/properties/revokeSession/properties/method/const",keyword:"const",params:{allowedValue: "POST"},message:"must be equal to constant"};
+for(const key4 in data11){
+if(!(((key4 === "method") || (key4 === "path")) || (key4 === "retry"))){
+const err37 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -59266,9 +59833,9 @@ vErrors.push(err37);
 errors++;
 }
 }
-if(data11.path !== undefined){
-if("/session/logout" !== data11.path){
-const err38 = {instancePath:instancePath+"/operations/revokeSession/path",schemaPath:"#/properties/operations/properties/revokeSession/properties/path/const",keyword:"const",params:{allowedValue: "/session/logout"},message:"must be equal to constant"};
+if(data11.method !== undefined){
+if("POST" !== data11.method){
+const err38 = {instancePath:instancePath+"/operations/revokeSession/method",schemaPath:"#/properties/operations/properties/revokeSession/properties/method/const",keyword:"const",params:{allowedValue: "POST"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -59278,9 +59845,9 @@ vErrors.push(err38);
 errors++;
 }
 }
-if(data11.retry !== undefined){
-if(false !== data11.retry){
-const err39 = {instancePath:instancePath+"/operations/revokeSession/retry",schemaPath:"#/properties/operations/properties/revokeSession/properties/retry/const",keyword:"const",params:{allowedValue: false},message:"must be equal to constant"};
+if(data11.path !== undefined){
+if("/session/logout" !== data11.path){
+const err39 = {instancePath:instancePath+"/operations/revokeSession/path",schemaPath:"#/properties/operations/properties/revokeSession/properties/path/const",keyword:"const",params:{allowedValue: "/session/logout"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err39];
 }
@@ -59290,9 +59857,9 @@ vErrors.push(err39);
 errors++;
 }
 }
-}
-else {
-const err40 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data11.retry !== undefined){
+if(false !== data11.retry){
+const err40 = {instancePath:instancePath+"/operations/revokeSession/retry",schemaPath:"#/properties/operations/properties/revokeSession/properties/retry/const",keyword:"const",params:{allowedValue: false},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -59304,7 +59871,7 @@ errors++;
 }
 }
 else {
-const err41 = {instancePath:instancePath+"/operations",schemaPath:"#/properties/operations/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err41 = {instancePath:instancePath+"/operations/revokeSession",schemaPath:"#/properties/operations/properties/revokeSession/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -59314,10 +59881,11 @@ vErrors.push(err41);
 errors++;
 }
 }
-if(data.requestTimeoutSeconds !== undefined){
-let data15 = data.requestTimeoutSeconds;
-if(!(((typeof data15 == "number") && (!(data15 % 1) && !isNaN(data15))) && (isFinite(data15)))){
-const err42 = {instancePath:instancePath+"/requestTimeoutSeconds",schemaPath:"#/properties/requestTimeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data2.readCircuits !== undefined){
+let data15 = data2.readCircuits;
+if(data15 && typeof data15 == "object" && !Array.isArray(data15)){
+if(data15.method === undefined){
+const err42 = {instancePath:instancePath+"/operations/readCircuits",schemaPath:"#/properties/operations/properties/readCircuits/required",keyword:"required",params:{missingProperty: "method"},message:"must have required property '"+"method"+"'"};
 if(vErrors === null){
 vErrors = [err42];
 }
@@ -59326,9 +59894,8 @@ vErrors.push(err42);
 }
 errors++;
 }
-if((typeof data15 == "number") && (isFinite(data15))){
-if(data15 > 30 || isNaN(data15)){
-const err43 = {instancePath:instancePath+"/requestTimeoutSeconds",schemaPath:"#/properties/requestTimeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 30},message:"must be <= 30"};
+if(data15.path === undefined){
+const err43 = {instancePath:instancePath+"/operations/readCircuits",schemaPath:"#/properties/operations/properties/readCircuits/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
 if(vErrors === null){
 vErrors = [err43];
 }
@@ -59337,8 +59904,8 @@ vErrors.push(err43);
 }
 errors++;
 }
-if(data15 < 1 || isNaN(data15)){
-const err44 = {instancePath:instancePath+"/requestTimeoutSeconds",schemaPath:"#/properties/requestTimeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+if(data15.retry === undefined){
+const err44 = {instancePath:instancePath+"/operations/readCircuits",schemaPath:"#/properties/operations/properties/readCircuits/required",keyword:"required",params:{missingProperty: "retry"},message:"must have required property '"+"retry"+"'"};
 if(vErrors === null){
 vErrors = [err44];
 }
@@ -59347,13 +59914,8 @@ vErrors.push(err44);
 }
 errors++;
 }
-}
-}
-if(data.retryDelaysMs !== undefined){
-let data16 = data.retryDelaysMs;
-if(Array.isArray(data16)){
-if(data16.length > 3){
-const err45 = {instancePath:instancePath+"/retryDelaysMs",schemaPath:"#/properties/retryDelaysMs/maxItems",keyword:"maxItems",params:{limit: 3},message:"must NOT have more than 3 items"};
+if(data15.maxResponseBytes === undefined){
+const err45 = {instancePath:instancePath+"/operations/readCircuits",schemaPath:"#/properties/operations/properties/readCircuits/required",keyword:"required",params:{missingProperty: "maxResponseBytes"},message:"must have required property '"+"maxResponseBytes"+"'"};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -59362,11 +59924,9 @@ vErrors.push(err45);
 }
 errors++;
 }
-const len0 = data16.length;
-for(let i0=0; i0<len0; i0++){
-let data17 = data16[i0];
-if(!(((typeof data17 == "number") && (!(data17 % 1) && !isNaN(data17))) && (isFinite(data17)))){
-const err46 = {instancePath:instancePath+"/retryDelaysMs/" + i0,schemaPath:"#/properties/retryDelaysMs/items/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+for(const key5 in data15){
+if(!((((key5 === "method") || (key5 === "path")) || (key5 === "retry")) || (key5 === "maxResponseBytes"))){
+const err46 = {instancePath:instancePath+"/operations/readCircuits",schemaPath:"#/properties/operations/properties/readCircuits/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -59375,9 +59935,10 @@ vErrors.push(err46);
 }
 errors++;
 }
-if((typeof data17 == "number") && (isFinite(data17))){
-if(data17 > 5000 || isNaN(data17)){
-const err47 = {instancePath:instancePath+"/retryDelaysMs/" + i0,schemaPath:"#/properties/retryDelaysMs/items/maximum",keyword:"maximum",params:{comparison: "<=", limit: 5000},message:"must be <= 5000"};
+}
+if(data15.method !== undefined){
+if("GET" !== data15.method){
+const err47 = {instancePath:instancePath+"/operations/readCircuits/method",schemaPath:"#/properties/operations/properties/readCircuits/properties/method/const",keyword:"const",params:{allowedValue: "GET"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -59386,8 +59947,10 @@ vErrors.push(err47);
 }
 errors++;
 }
-if(data17 < 50 || isNaN(data17)){
-const err48 = {instancePath:instancePath+"/retryDelaysMs/" + i0,schemaPath:"#/properties/retryDelaysMs/items/minimum",keyword:"minimum",params:{comparison: ">=", limit: 50},message:"must be >= 50"};
+}
+if(data15.path !== undefined){
+if("/circuits" !== data15.path){
+const err48 = {instancePath:instancePath+"/operations/readCircuits/path",schemaPath:"#/properties/operations/properties/readCircuits/properties/path/const",keyword:"const",params:{allowedValue: "/circuits"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -59397,10 +59960,9 @@ vErrors.push(err48);
 errors++;
 }
 }
-}
-}
-else {
-const err49 = {instancePath:instancePath+"/retryDelaysMs",schemaPath:"#/properties/retryDelaysMs/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(data15.retry !== undefined){
+if(typeof data15.retry !== "boolean"){
+const err49 = {instancePath:instancePath+"/operations/readCircuits/retry",schemaPath:"#/properties/operations/properties/readCircuits/properties/retry/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -59410,14 +59972,10 @@ vErrors.push(err49);
 errors++;
 }
 }
-if(data.retryStatuses !== undefined){
-let data18 = data.retryStatuses;
-if(Array.isArray(data18)){
-const len1 = data18.length;
-for(let i1=0; i1<len1; i1++){
-let data19 = data18[i1];
-if(!(((data19 === 502) || (data19 === 503)) || (data19 === 504))){
-const err50 = {instancePath:instancePath+"/retryStatuses/" + i1,schemaPath:"#/properties/retryStatuses/items/enum",keyword:"enum",params:{allowedValues: schema271.properties.retryStatuses.items.enum},message:"must be equal to one of the allowed values"};
+if(data15.maxResponseBytes !== undefined){
+let data19 = data15.maxResponseBytes;
+if(!(((typeof data19 == "number") && (!(data19 % 1) && !isNaN(data19))) && (isFinite(data19)))){
+const err50 = {instancePath:instancePath+"/operations/readCircuits/maxResponseBytes",schemaPath:"#/properties/operations/properties/readCircuits/properties/maxResponseBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -59426,15 +59984,9 @@ vErrors.push(err50);
 }
 errors++;
 }
-}
-let i2 = data18.length;
-let j0;
-if(i2 > 1){
-outer0:
-for(;i2--;){
-for(j0 = i2; j0--;){
-if(func0(data18[i2], data18[j0])){
-const err51 = {instancePath:instancePath+"/retryStatuses",schemaPath:"#/properties/retryStatuses/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"};
+if((typeof data19 == "number") && (isFinite(data19))){
+if(data19 > 8388608 || isNaN(data19)){
+const err51 = {instancePath:instancePath+"/operations/readCircuits/maxResponseBytes",schemaPath:"#/properties/operations/properties/readCircuits/properties/maxResponseBytes/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8388608},message:"must be <= 8388608"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -59442,14 +59994,9 @@ else {
 vErrors.push(err51);
 }
 errors++;
-break outer0;
 }
-}
-}
-}
-}
-else {
-const err52 = {instancePath:instancePath+"/retryStatuses",schemaPath:"#/properties/retryStatuses/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(data19 < 1024 || isNaN(data19)){
+const err52 = {instancePath:instancePath+"/operations/readCircuits/maxResponseBytes",schemaPath:"#/properties/operations/properties/readCircuits/properties/maxResponseBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1024},message:"must be >= 1024"};
 if(vErrors === null){
 vErrors = [err52];
 }
@@ -59459,10 +60006,10 @@ vErrors.push(err52);
 errors++;
 }
 }
-if(data.maxResponseBytes !== undefined){
-let data20 = data.maxResponseBytes;
-if(!(((typeof data20 == "number") && (!(data20 % 1) && !isNaN(data20))) && (isFinite(data20)))){
-const err53 = {instancePath:instancePath+"/maxResponseBytes",schemaPath:"#/properties/maxResponseBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+}
+}
+else {
+const err53 = {instancePath:instancePath+"/operations/readCircuits",schemaPath:"#/properties/operations/properties/readCircuits/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -59471,9 +60018,10 @@ vErrors.push(err53);
 }
 errors++;
 }
-if((typeof data20 == "number") && (isFinite(data20))){
-if(data20 > 1048576 || isNaN(data20)){
-const err54 = {instancePath:instancePath+"/maxResponseBytes",schemaPath:"#/properties/maxResponseBytes/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1048576},message:"must be <= 1048576"};
+}
+}
+else {
+const err54 = {instancePath:instancePath+"/operations",schemaPath:"#/properties/operations/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -59482,8 +60030,11 @@ vErrors.push(err54);
 }
 errors++;
 }
-if(data20 < 1024 || isNaN(data20)){
-const err55 = {instancePath:instancePath+"/maxResponseBytes",schemaPath:"#/properties/maxResponseBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1024},message:"must be >= 1024"};
+}
+if(data.requestTimeoutSeconds !== undefined){
+let data20 = data.requestTimeoutSeconds;
+if(!(((typeof data20 == "number") && (!(data20 % 1) && !isNaN(data20))) && (isFinite(data20)))){
+const err55 = {instancePath:instancePath+"/requestTimeoutSeconds",schemaPath:"#/properties/requestTimeoutSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -59492,11 +60043,9 @@ vErrors.push(err55);
 }
 errors++;
 }
-}
-}
-if(data.forwardClientIp !== undefined){
-if(typeof data.forwardClientIp !== "boolean"){
-const err56 = {instancePath:instancePath+"/forwardClientIp",schemaPath:"#/properties/forwardClientIp/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if((typeof data20 == "number") && (isFinite(data20))){
+if(data20 > 30 || isNaN(data20)){
+const err56 = {instancePath:instancePath+"/requestTimeoutSeconds",schemaPath:"#/properties/requestTimeoutSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 30},message:"must be <= 30"};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -59505,12 +60054,8 @@ vErrors.push(err56);
 }
 errors++;
 }
-}
-if(data.signIn !== undefined){
-let data22 = data.signIn;
-if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
-if(data22.maxBodyBytes === undefined){
-const err57 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/required",keyword:"required",params:{missingProperty: "maxBodyBytes"},message:"must have required property '"+"maxBodyBytes"+"'"};
+if(data20 < 1 || isNaN(data20)){
+const err57 = {instancePath:instancePath+"/requestTimeoutSeconds",schemaPath:"#/properties/requestTimeoutSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err57];
 }
@@ -59519,9 +60064,13 @@ vErrors.push(err57);
 }
 errors++;
 }
-for(const key5 in data22){
-if(!(key5 === "maxBodyBytes")){
-const err58 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+}
+}
+if(data.retryDelaysMs !== undefined){
+let data21 = data.retryDelaysMs;
+if(Array.isArray(data21)){
+if(data21.length > 3){
+const err58 = {instancePath:instancePath+"/retryDelaysMs",schemaPath:"#/properties/retryDelaysMs/maxItems",keyword:"maxItems",params:{limit: 3},message:"must NOT have more than 3 items"};
 if(vErrors === null){
 vErrors = [err58];
 }
@@ -59530,11 +60079,11 @@ vErrors.push(err58);
 }
 errors++;
 }
-}
-if(data22.maxBodyBytes !== undefined){
-let data23 = data22.maxBodyBytes;
-if(!(((typeof data23 == "number") && (!(data23 % 1) && !isNaN(data23))) && (isFinite(data23)))){
-const err59 = {instancePath:instancePath+"/signIn/maxBodyBytes",schemaPath:"#/properties/signIn/properties/maxBodyBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+const len0 = data21.length;
+for(let i0=0; i0<len0; i0++){
+let data22 = data21[i0];
+if(!(((typeof data22 == "number") && (!(data22 % 1) && !isNaN(data22))) && (isFinite(data22)))){
+const err59 = {instancePath:instancePath+"/retryDelaysMs/" + i0,schemaPath:"#/properties/retryDelaysMs/items/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err59];
 }
@@ -59543,9 +60092,9 @@ vErrors.push(err59);
 }
 errors++;
 }
-if((typeof data23 == "number") && (isFinite(data23))){
-if(data23 > 16384 || isNaN(data23)){
-const err60 = {instancePath:instancePath+"/signIn/maxBodyBytes",schemaPath:"#/properties/signIn/properties/maxBodyBytes/maximum",keyword:"maximum",params:{comparison: "<=", limit: 16384},message:"must be <= 16384"};
+if((typeof data22 == "number") && (isFinite(data22))){
+if(data22 > 5000 || isNaN(data22)){
+const err60 = {instancePath:instancePath+"/retryDelaysMs/" + i0,schemaPath:"#/properties/retryDelaysMs/items/maximum",keyword:"maximum",params:{comparison: "<=", limit: 5000},message:"must be <= 5000"};
 if(vErrors === null){
 vErrors = [err60];
 }
@@ -59554,8 +60103,8 @@ vErrors.push(err60);
 }
 errors++;
 }
-if(data23 < 512 || isNaN(data23)){
-const err61 = {instancePath:instancePath+"/signIn/maxBodyBytes",schemaPath:"#/properties/signIn/properties/maxBodyBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 512},message:"must be >= 512"};
+if(data22 < 50 || isNaN(data22)){
+const err61 = {instancePath:instancePath+"/retryDelaysMs/" + i0,schemaPath:"#/properties/retryDelaysMs/items/minimum",keyword:"minimum",params:{comparison: ">=", limit: 50},message:"must be >= 50"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -59568,7 +60117,7 @@ errors++;
 }
 }
 else {
-const err62 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err62 = {instancePath:instancePath+"/retryDelaysMs",schemaPath:"#/properties/retryDelaysMs/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -59578,11 +60127,14 @@ vErrors.push(err62);
 errors++;
 }
 }
-if(data.session !== undefined){
-let data24 = data.session;
-if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
-if(data24.cookie === undefined){
-const err63 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/required",keyword:"required",params:{missingProperty: "cookie"},message:"must have required property '"+"cookie"+"'"};
+if(data.retryStatuses !== undefined){
+let data23 = data.retryStatuses;
+if(Array.isArray(data23)){
+const len1 = data23.length;
+for(let i1=0; i1<len1; i1++){
+let data24 = data23[i1];
+if(!(((data24 === 502) || (data24 === 503)) || (data24 === 504))){
+const err63 = {instancePath:instancePath+"/retryStatuses/" + i1,schemaPath:"#/properties/retryStatuses/items/enum",keyword:"enum",params:{allowedValues: schema277.properties.retryStatuses.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err63];
 }
@@ -59591,8 +60143,15 @@ vErrors.push(err63);
 }
 errors++;
 }
-if(data24.maxAgeSeconds === undefined){
-const err64 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/required",keyword:"required",params:{missingProperty: "maxAgeSeconds"},message:"must have required property '"+"maxAgeSeconds"+"'"};
+}
+let i2 = data23.length;
+let j0;
+if(i2 > 1){
+outer0:
+for(;i2--;){
+for(j0 = i2; j0--;){
+if(func0(data23[i2], data23[j0])){
+const err64 = {instancePath:instancePath+"/retryStatuses",schemaPath:"#/properties/retryStatuses/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"};
 if(vErrors === null){
 vErrors = [err64];
 }
@@ -59600,9 +60159,14 @@ else {
 vErrors.push(err64);
 }
 errors++;
+break outer0;
 }
-if(data24.recheckSeconds === undefined){
-const err65 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/required",keyword:"required",params:{missingProperty: "recheckSeconds"},message:"must have required property '"+"recheckSeconds"+"'"};
+}
+}
+}
+}
+else {
+const err65 = {instancePath:instancePath+"/retryStatuses",schemaPath:"#/properties/retryStatuses/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -59611,8 +60175,11 @@ vErrors.push(err65);
 }
 errors++;
 }
-if(data24.writeRecheckSeconds === undefined){
-const err66 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/required",keyword:"required",params:{missingProperty: "writeRecheckSeconds"},message:"must have required property '"+"writeRecheckSeconds"+"'"};
+}
+if(data.maxResponseBytes !== undefined){
+let data25 = data.maxResponseBytes;
+if(!(((typeof data25 == "number") && (!(data25 % 1) && !isNaN(data25))) && (isFinite(data25)))){
+const err66 = {instancePath:instancePath+"/maxResponseBytes",schemaPath:"#/properties/maxResponseBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err66];
 }
@@ -59621,9 +60188,9 @@ vErrors.push(err66);
 }
 errors++;
 }
-for(const key6 in data24){
-if(!((((key6 === "cookie") || (key6 === "maxAgeSeconds")) || (key6 === "recheckSeconds")) || (key6 === "writeRecheckSeconds"))){
-const err67 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
+if((typeof data25 == "number") && (isFinite(data25))){
+if(data25 > 1048576 || isNaN(data25)){
+const err67 = {instancePath:instancePath+"/maxResponseBytes",schemaPath:"#/properties/maxResponseBytes/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1048576},message:"must be <= 1048576"};
 if(vErrors === null){
 vErrors = [err67];
 }
@@ -59632,12 +60199,8 @@ vErrors.push(err67);
 }
 errors++;
 }
-}
-if(data24.cookie !== undefined){
-let data25 = data24.cookie;
-if(data25 && typeof data25 == "object" && !Array.isArray(data25)){
-if(data25.name === undefined){
-const err68 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
+if(data25 < 1024 || isNaN(data25)){
+const err68 = {instancePath:instancePath+"/maxResponseBytes",schemaPath:"#/properties/maxResponseBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1024},message:"must be >= 1024"};
 if(vErrors === null){
 vErrors = [err68];
 }
@@ -59646,8 +60209,11 @@ vErrors.push(err68);
 }
 errors++;
 }
-if(data25.path === undefined){
-const err69 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
+}
+}
+if(data.forwardClientIp !== undefined){
+if(typeof data.forwardClientIp !== "boolean"){
+const err69 = {instancePath:instancePath+"/forwardClientIp",schemaPath:"#/properties/forwardClientIp/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
 if(vErrors === null){
 vErrors = [err69];
 }
@@ -59656,8 +60222,12 @@ vErrors.push(err69);
 }
 errors++;
 }
-if(data25.httpOnly === undefined){
-const err70 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "httpOnly"},message:"must have required property '"+"httpOnly"+"'"};
+}
+if(data.signIn !== undefined){
+let data27 = data.signIn;
+if(data27 && typeof data27 == "object" && !Array.isArray(data27)){
+if(data27.maxBodyBytes === undefined){
+const err70 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/required",keyword:"required",params:{missingProperty: "maxBodyBytes"},message:"must have required property '"+"maxBodyBytes"+"'"};
 if(vErrors === null){
 vErrors = [err70];
 }
@@ -59666,8 +60236,9 @@ vErrors.push(err70);
 }
 errors++;
 }
-if(data25.secure === undefined){
-const err71 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "secure"},message:"must have required property '"+"secure"+"'"};
+for(const key6 in data27){
+if(!(key6 === "maxBodyBytes")){
+const err71 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err71];
 }
@@ -59676,8 +60247,11 @@ vErrors.push(err71);
 }
 errors++;
 }
-if(data25.sameSite === undefined){
-const err72 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "sameSite"},message:"must have required property '"+"sameSite"+"'"};
+}
+if(data27.maxBodyBytes !== undefined){
+let data28 = data27.maxBodyBytes;
+if(!(((typeof data28 == "number") && (!(data28 % 1) && !isNaN(data28))) && (isFinite(data28)))){
+const err72 = {instancePath:instancePath+"/signIn/maxBodyBytes",schemaPath:"#/properties/signIn/properties/maxBodyBytes/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err72];
 }
@@ -59686,9 +60260,9 @@ vErrors.push(err72);
 }
 errors++;
 }
-for(const key7 in data25){
-if(!(((((key7 === "name") || (key7 === "path")) || (key7 === "httpOnly")) || (key7 === "secure")) || (key7 === "sameSite"))){
-const err73 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
+if((typeof data28 == "number") && (isFinite(data28))){
+if(data28 > 16384 || isNaN(data28)){
+const err73 = {instancePath:instancePath+"/signIn/maxBodyBytes",schemaPath:"#/properties/signIn/properties/maxBodyBytes/maximum",keyword:"maximum",params:{comparison: "<=", limit: 16384},message:"must be <= 16384"};
 if(vErrors === null){
 vErrors = [err73];
 }
@@ -59697,12 +60271,8 @@ vErrors.push(err73);
 }
 errors++;
 }
-}
-if(data25.name !== undefined){
-let data26 = data25.name;
-if(typeof data26 === "string"){
-if(!pattern153.test(data26)){
-const err74 = {instancePath:instancePath+"/session/cookie/name",schemaPath:"#/properties/session/properties/cookie/properties/name/pattern",keyword:"pattern",params:{pattern: "^__Host-[A-Za-z0-9-]{1,40}$"},message:"must match pattern \""+"^__Host-[A-Za-z0-9-]{1,40}$"+"\""};
+if(data28 < 512 || isNaN(data28)){
+const err74 = {instancePath:instancePath+"/signIn/maxBodyBytes",schemaPath:"#/properties/signIn/properties/maxBodyBytes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 512},message:"must be >= 512"};
 if(vErrors === null){
 vErrors = [err74];
 }
@@ -59712,8 +60282,10 @@ vErrors.push(err74);
 errors++;
 }
 }
+}
+}
 else {
-const err75 = {instancePath:instancePath+"/session/cookie/name",schemaPath:"#/properties/session/properties/cookie/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err75 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err75];
 }
@@ -59723,9 +60295,11 @@ vErrors.push(err75);
 errors++;
 }
 }
-if(data25.path !== undefined){
-if("/" !== data25.path){
-const err76 = {instancePath:instancePath+"/session/cookie/path",schemaPath:"#/properties/session/properties/cookie/properties/path/const",keyword:"const",params:{allowedValue: "/"},message:"must be equal to constant"};
+if(data.session !== undefined){
+let data29 = data.session;
+if(data29 && typeof data29 == "object" && !Array.isArray(data29)){
+if(data29.cookie === undefined){
+const err76 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/required",keyword:"required",params:{missingProperty: "cookie"},message:"must have required property '"+"cookie"+"'"};
 if(vErrors === null){
 vErrors = [err76];
 }
@@ -59734,10 +60308,8 @@ vErrors.push(err76);
 }
 errors++;
 }
-}
-if(data25.httpOnly !== undefined){
-if(true !== data25.httpOnly){
-const err77 = {instancePath:instancePath+"/session/cookie/httpOnly",schemaPath:"#/properties/session/properties/cookie/properties/httpOnly/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+if(data29.maxAgeSeconds === undefined){
+const err77 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/required",keyword:"required",params:{missingProperty: "maxAgeSeconds"},message:"must have required property '"+"maxAgeSeconds"+"'"};
 if(vErrors === null){
 vErrors = [err77];
 }
@@ -59746,10 +60318,8 @@ vErrors.push(err77);
 }
 errors++;
 }
-}
-if(data25.secure !== undefined){
-if(true !== data25.secure){
-const err78 = {instancePath:instancePath+"/session/cookie/secure",schemaPath:"#/properties/session/properties/cookie/properties/secure/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+if(data29.recheckSeconds === undefined){
+const err78 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/required",keyword:"required",params:{missingProperty: "recheckSeconds"},message:"must have required property '"+"recheckSeconds"+"'"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -59758,10 +60328,8 @@ vErrors.push(err78);
 }
 errors++;
 }
-}
-if(data25.sameSite !== undefined){
-if("Strict" !== data25.sameSite){
-const err79 = {instancePath:instancePath+"/session/cookie/sameSite",schemaPath:"#/properties/session/properties/cookie/properties/sameSite/const",keyword:"const",params:{allowedValue: "Strict"},message:"must be equal to constant"};
+if(data29.writeRecheckSeconds === undefined){
+const err79 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/required",keyword:"required",params:{missingProperty: "writeRecheckSeconds"},message:"must have required property '"+"writeRecheckSeconds"+"'"};
 if(vErrors === null){
 vErrors = [err79];
 }
@@ -59770,10 +60338,9 @@ vErrors.push(err79);
 }
 errors++;
 }
-}
-}
-else {
-const err80 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/type",keyword:"type",params:{type: "object"},message:"must be object"};
+for(const key7 in data29){
+if(!((((key7 === "cookie") || (key7 === "maxAgeSeconds")) || (key7 === "recheckSeconds")) || (key7 === "writeRecheckSeconds"))){
+const err80 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err80];
 }
@@ -59783,10 +60350,11 @@ vErrors.push(err80);
 errors++;
 }
 }
-if(data24.maxAgeSeconds !== undefined){
-let data31 = data24.maxAgeSeconds;
-if(!(((typeof data31 == "number") && (!(data31 % 1) && !isNaN(data31))) && (isFinite(data31)))){
-const err81 = {instancePath:instancePath+"/session/maxAgeSeconds",schemaPath:"#/properties/session/properties/maxAgeSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data29.cookie !== undefined){
+let data30 = data29.cookie;
+if(data30 && typeof data30 == "object" && !Array.isArray(data30)){
+if(data30.name === undefined){
+const err81 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
 if(vErrors === null){
 vErrors = [err81];
 }
@@ -59795,9 +60363,8 @@ vErrors.push(err81);
 }
 errors++;
 }
-if((typeof data31 == "number") && (isFinite(data31))){
-if(data31 > 86400 || isNaN(data31)){
-const err82 = {instancePath:instancePath+"/session/maxAgeSeconds",schemaPath:"#/properties/session/properties/maxAgeSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 86400},message:"must be <= 86400"};
+if(data30.path === undefined){
+const err82 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "path"},message:"must have required property '"+"path"+"'"};
 if(vErrors === null){
 vErrors = [err82];
 }
@@ -59806,8 +60373,8 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(data31 < 300 || isNaN(data31)){
-const err83 = {instancePath:instancePath+"/session/maxAgeSeconds",schemaPath:"#/properties/session/properties/maxAgeSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 300},message:"must be >= 300"};
+if(data30.httpOnly === undefined){
+const err83 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "httpOnly"},message:"must have required property '"+"httpOnly"+"'"};
 if(vErrors === null){
 vErrors = [err83];
 }
@@ -59816,12 +60383,8 @@ vErrors.push(err83);
 }
 errors++;
 }
-}
-}
-if(data24.recheckSeconds !== undefined){
-let data32 = data24.recheckSeconds;
-if(!(((typeof data32 == "number") && (!(data32 % 1) && !isNaN(data32))) && (isFinite(data32)))){
-const err84 = {instancePath:instancePath+"/session/recheckSeconds",schemaPath:"#/properties/session/properties/recheckSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data30.secure === undefined){
+const err84 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "secure"},message:"must have required property '"+"secure"+"'"};
 if(vErrors === null){
 vErrors = [err84];
 }
@@ -59830,9 +60393,8 @@ vErrors.push(err84);
 }
 errors++;
 }
-if((typeof data32 == "number") && (isFinite(data32))){
-if(data32 > 300 || isNaN(data32)){
-const err85 = {instancePath:instancePath+"/session/recheckSeconds",schemaPath:"#/properties/session/properties/recheckSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 300},message:"must be <= 300"};
+if(data30.sameSite === undefined){
+const err85 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/required",keyword:"required",params:{missingProperty: "sameSite"},message:"must have required property '"+"sameSite"+"'"};
 if(vErrors === null){
 vErrors = [err85];
 }
@@ -59841,8 +60403,9 @@ vErrors.push(err85);
 }
 errors++;
 }
-if(data32 < 10 || isNaN(data32)){
-const err86 = {instancePath:instancePath+"/session/recheckSeconds",schemaPath:"#/properties/session/properties/recheckSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 10},message:"must be >= 10"};
+for(const key8 in data30){
+if(!(((((key8 === "name") || (key8 === "path")) || (key8 === "httpOnly")) || (key8 === "secure")) || (key8 === "sameSite"))){
+const err86 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err86];
 }
@@ -59852,11 +60415,11 @@ vErrors.push(err86);
 errors++;
 }
 }
-}
-if(data24.writeRecheckSeconds !== undefined){
-let data33 = data24.writeRecheckSeconds;
-if(!(((typeof data33 == "number") && (!(data33 % 1) && !isNaN(data33))) && (isFinite(data33)))){
-const err87 = {instancePath:instancePath+"/session/writeRecheckSeconds",schemaPath:"#/properties/session/properties/writeRecheckSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data30.name !== undefined){
+let data31 = data30.name;
+if(typeof data31 === "string"){
+if(!pattern156.test(data31)){
+const err87 = {instancePath:instancePath+"/session/cookie/name",schemaPath:"#/properties/session/properties/cookie/properties/name/pattern",keyword:"pattern",params:{pattern: "^__Host-[A-Za-z0-9-]{1,40}$"},message:"must match pattern \""+"^__Host-[A-Za-z0-9-]{1,40}$"+"\""};
 if(vErrors === null){
 vErrors = [err87];
 }
@@ -59865,9 +60428,9 @@ vErrors.push(err87);
 }
 errors++;
 }
-if((typeof data33 == "number") && (isFinite(data33))){
-if(data33 > 60 || isNaN(data33)){
-const err88 = {instancePath:instancePath+"/session/writeRecheckSeconds",schemaPath:"#/properties/session/properties/writeRecheckSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 60},message:"must be <= 60"};
+}
+else {
+const err88 = {instancePath:instancePath+"/session/cookie/name",schemaPath:"#/properties/session/properties/cookie/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err88];
 }
@@ -59876,8 +60439,10 @@ vErrors.push(err88);
 }
 errors++;
 }
-if(data33 < 0 || isNaN(data33)){
-const err89 = {instancePath:instancePath+"/session/writeRecheckSeconds",schemaPath:"#/properties/session/properties/writeRecheckSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+if(data30.path !== undefined){
+if("/" !== data30.path){
+const err89 = {instancePath:instancePath+"/session/cookie/path",schemaPath:"#/properties/session/properties/cookie/properties/path/const",keyword:"const",params:{allowedValue: "/"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err89];
 }
@@ -59887,10 +60452,9 @@ vErrors.push(err89);
 errors++;
 }
 }
-}
-}
-else {
-const err90 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data30.httpOnly !== undefined){
+if(true !== data30.httpOnly){
+const err90 = {instancePath:instancePath+"/session/cookie/httpOnly",schemaPath:"#/properties/session/properties/cookie/properties/httpOnly/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err90];
 }
@@ -59900,9 +60464,9 @@ vErrors.push(err90);
 errors++;
 }
 }
-}
-else {
-const err91 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data30.secure !== undefined){
+if(true !== data30.secure){
+const err91 = {instancePath:instancePath+"/session/cookie/secure",schemaPath:"#/properties/session/properties/cookie/properties/secure/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err91];
 }
@@ -59911,20 +60475,173 @@ vErrors.push(err91);
 }
 errors++;
 }
-validate804.errors = vErrors;
+}
+if(data30.sameSite !== undefined){
+if("Strict" !== data30.sameSite){
+const err92 = {instancePath:instancePath+"/session/cookie/sameSite",schemaPath:"#/properties/session/properties/cookie/properties/sameSite/const",keyword:"const",params:{allowedValue: "Strict"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err92];
+}
+else {
+vErrors.push(err92);
+}
+errors++;
+}
+}
+}
+else {
+const err93 = {instancePath:instancePath+"/session/cookie",schemaPath:"#/properties/session/properties/cookie/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err93];
+}
+else {
+vErrors.push(err93);
+}
+errors++;
+}
+}
+if(data29.maxAgeSeconds !== undefined){
+let data36 = data29.maxAgeSeconds;
+if(!(((typeof data36 == "number") && (!(data36 % 1) && !isNaN(data36))) && (isFinite(data36)))){
+const err94 = {instancePath:instancePath+"/session/maxAgeSeconds",schemaPath:"#/properties/session/properties/maxAgeSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err94];
+}
+else {
+vErrors.push(err94);
+}
+errors++;
+}
+if((typeof data36 == "number") && (isFinite(data36))){
+if(data36 > 86400 || isNaN(data36)){
+const err95 = {instancePath:instancePath+"/session/maxAgeSeconds",schemaPath:"#/properties/session/properties/maxAgeSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 86400},message:"must be <= 86400"};
+if(vErrors === null){
+vErrors = [err95];
+}
+else {
+vErrors.push(err95);
+}
+errors++;
+}
+if(data36 < 300 || isNaN(data36)){
+const err96 = {instancePath:instancePath+"/session/maxAgeSeconds",schemaPath:"#/properties/session/properties/maxAgeSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 300},message:"must be >= 300"};
+if(vErrors === null){
+vErrors = [err96];
+}
+else {
+vErrors.push(err96);
+}
+errors++;
+}
+}
+}
+if(data29.recheckSeconds !== undefined){
+let data37 = data29.recheckSeconds;
+if(!(((typeof data37 == "number") && (!(data37 % 1) && !isNaN(data37))) && (isFinite(data37)))){
+const err97 = {instancePath:instancePath+"/session/recheckSeconds",schemaPath:"#/properties/session/properties/recheckSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err97];
+}
+else {
+vErrors.push(err97);
+}
+errors++;
+}
+if((typeof data37 == "number") && (isFinite(data37))){
+if(data37 > 300 || isNaN(data37)){
+const err98 = {instancePath:instancePath+"/session/recheckSeconds",schemaPath:"#/properties/session/properties/recheckSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 300},message:"must be <= 300"};
+if(vErrors === null){
+vErrors = [err98];
+}
+else {
+vErrors.push(err98);
+}
+errors++;
+}
+if(data37 < 10 || isNaN(data37)){
+const err99 = {instancePath:instancePath+"/session/recheckSeconds",schemaPath:"#/properties/session/properties/recheckSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 10},message:"must be >= 10"};
+if(vErrors === null){
+vErrors = [err99];
+}
+else {
+vErrors.push(err99);
+}
+errors++;
+}
+}
+}
+if(data29.writeRecheckSeconds !== undefined){
+let data38 = data29.writeRecheckSeconds;
+if(!(((typeof data38 == "number") && (!(data38 % 1) && !isNaN(data38))) && (isFinite(data38)))){
+const err100 = {instancePath:instancePath+"/session/writeRecheckSeconds",schemaPath:"#/properties/session/properties/writeRecheckSeconds/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err100];
+}
+else {
+vErrors.push(err100);
+}
+errors++;
+}
+if((typeof data38 == "number") && (isFinite(data38))){
+if(data38 > 60 || isNaN(data38)){
+const err101 = {instancePath:instancePath+"/session/writeRecheckSeconds",schemaPath:"#/properties/session/properties/writeRecheckSeconds/maximum",keyword:"maximum",params:{comparison: "<=", limit: 60},message:"must be <= 60"};
+if(vErrors === null){
+vErrors = [err101];
+}
+else {
+vErrors.push(err101);
+}
+errors++;
+}
+if(data38 < 0 || isNaN(data38)){
+const err102 = {instancePath:instancePath+"/session/writeRecheckSeconds",schemaPath:"#/properties/session/properties/writeRecheckSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err102];
+}
+else {
+vErrors.push(err102);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err103 = {instancePath:instancePath+"/session",schemaPath:"#/properties/session/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err103];
+}
+else {
+vErrors.push(err103);
+}
+errors++;
+}
+}
+}
+else {
+const err104 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err104];
+}
+else {
+vErrors.push(err104);
+}
+errors++;
+}
+validate816.errors = vErrors;
 return errors === 0;
 }
-validate804.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate816.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract25 = validate805;
-const schema272 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/storage/v2.json","title":"Storage client policy","description":"src/policy/storage.json: how the lead stores (Azure Table) and the content store (Azure Blob) talk to Azure (API versions, timeouts, retries, token refresh) and their listing defaults. External protocol limits are encoded as constraints here, so a value Azure would reject can't be configured.","type":"object","additionalProperties":false,"required":["$schema","listing","table","blob","managedIdentity","azureCli","tokens"],"properties":{"$schema":{"const":"../../contracts/editor/policy/storage.schema.json"},"listing":{"type":"object","additionalProperties":false,"required":["defaultLimit"],"properties":{"defaultLimit":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Leads returned by store.list() when the caller passes no limit."}}},"table":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","maxPageSize"],"properties":{"apiVersion":{"const":"2019-02-02","$comment":"x-ms-version the Table client and its contracts (contracts/external/table-*.schema.json) are written against. Changing it means re-validating those contracts: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: retrying a client error such as 409 Conflict or 412 Precondition Failed could duplicate or clobber a lead, so the schema refuses them."},"maxPageSize":{"type":"integer","minimum":1,"maximum":1000,"$comment":"$top per query page; Azure Table storage returns at most 1000 entities per page."}}},"blob":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","listPageSize","readConcurrency"],"$comment":"v2: the CMS content store (src/store/content/blob.js).","properties":{"apiVersion":{"const":"2021-12-02","$comment":"x-ms-version the Blob client and contracts/external/blob-list.schema.json are written against (bearer tokens need 2017-11-09 or later; Azurite accepts it). Changing it means re-validating that contract: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: 409 and 412 are how a conditional write reports a lost race, and retrying them would overwrite another editor's change, so the schema refuses them."},"listPageSize":{"type":"integer","minimum":1,"maximum":5000,"$comment":"maxresults per List Blobs page; the service returns at most 5000."},"readConcurrency":{"type":"integer","minimum":1,"maximum":32,"$comment":"Documents fetched in parallel when a listing reads a collection."}}},"managedIdentity":{"type":"object","additionalProperties":false,"required":["apiVersion","resource","requestTimeoutSeconds"],"properties":{"apiVersion":{"const":"2019-08-01","$comment":"App Service managed identity endpoint version; contracts/external/msi-token.schema.json describes its response."},"resource":{"const":"https://storage.azure.com/","$comment":"Entra ID resource for Azure Storage data-plane tokens."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60}}},"azureCli":{"type":"object","additionalProperties":false,"required":["timeoutSeconds"],"properties":{"timeoutSeconds":{"type":"integer","minimum":5,"maximum":120,"$comment":"Local development only: `az account get-access-token`."}}},"tokens":{"type":"object","additionalProperties":false,"required":["refreshMarginSeconds"],"properties":{"refreshMarginSeconds":{"type":"integer","minimum":30,"maximum":1800,"$comment":"Refresh a cached token this long before it expires."}}}}};
+export const contract26 = validate817;
+const schema278 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/storage/v2.json","title":"Storage client policy","description":"src/policy/storage.json: how the lead stores (Azure Table) and the content store (Azure Blob) talk to Azure (API versions, timeouts, retries, token refresh) and their listing defaults. External protocol limits are encoded as constraints here, so a value Azure would reject can't be configured.","type":"object","additionalProperties":false,"required":["$schema","listing","table","blob","managedIdentity","azureCli","tokens"],"properties":{"$schema":{"const":"../../contracts/editor/policy/storage.schema.json"},"listing":{"type":"object","additionalProperties":false,"required":["defaultLimit"],"properties":{"defaultLimit":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Leads returned by store.list() when the caller passes no limit."}}},"table":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","maxPageSize"],"properties":{"apiVersion":{"const":"2019-02-02","$comment":"x-ms-version the Table client and its contracts (contracts/external/table-*.schema.json) are written against. Changing it means re-validating those contracts: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: retrying a client error such as 409 Conflict or 412 Precondition Failed could duplicate or clobber a lead, so the schema refuses them."},"maxPageSize":{"type":"integer","minimum":1,"maximum":1000,"$comment":"$top per query page; Azure Table storage returns at most 1000 entities per page."}}},"blob":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","listPageSize","readConcurrency"],"$comment":"v2: the CMS content store (src/store/content/blob.js).","properties":{"apiVersion":{"const":"2021-12-02","$comment":"x-ms-version the Blob client and contracts/external/blob-list.schema.json are written against (bearer tokens need 2017-11-09 or later; Azurite accepts it). Changing it means re-validating that contract: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: 409 and 412 are how a conditional write reports a lost race, and retrying them would overwrite another editor's change, so the schema refuses them."},"listPageSize":{"type":"integer","minimum":1,"maximum":5000,"$comment":"maxresults per List Blobs page; the service returns at most 5000."},"readConcurrency":{"type":"integer","minimum":1,"maximum":32,"$comment":"Documents fetched in parallel when a listing reads a collection."}}},"managedIdentity":{"type":"object","additionalProperties":false,"required":["apiVersion","resource","requestTimeoutSeconds"],"properties":{"apiVersion":{"const":"2019-08-01","$comment":"App Service managed identity endpoint version; contracts/external/msi-token.schema.json describes its response."},"resource":{"const":"https://storage.azure.com/","$comment":"Entra ID resource for Azure Storage data-plane tokens."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60}}},"azureCli":{"type":"object","additionalProperties":false,"required":["timeoutSeconds"],"properties":{"timeoutSeconds":{"type":"integer","minimum":5,"maximum":120,"$comment":"Local development only: `az account get-access-token`."}}},"tokens":{"type":"object","additionalProperties":false,"required":["refreshMarginSeconds"],"properties":{"refreshMarginSeconds":{"type":"integer","minimum":30,"maximum":1800,"$comment":"Refresh a cached token this long before it expires."}}}}};
 
-function validate805(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate817(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/storage/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate805.evaluated;
+const evaluated0 = validate817.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -60291,7 +61008,7 @@ const _errs26 = errors;
 let valid7 = false;
 const _errs27 = errors;
 if(!((data9 === 408) || (data9 === 429))){
-const err31 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema272.properties.table.properties.retryStatuses.items.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err31 = {instancePath:instancePath+"/table/retryStatuses/" + i1,schemaPath:"#/properties/table/properties/retryStatuses/items/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema278.properties.table.properties.retryStatuses.items.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -60635,7 +61352,7 @@ const _errs50 = errors;
 let valid14 = false;
 const _errs51 = errors;
 if(!((data17 === 408) || (data17 === 429))){
-const err58 = {instancePath:instancePath+"/blob/retryStatuses/" + i4,schemaPath:"#/properties/blob/properties/retryStatuses/items/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema272.properties.blob.properties.retryStatuses.items.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err58 = {instancePath:instancePath+"/blob/retryStatuses/" + i4,schemaPath:"#/properties/blob/properties/retryStatuses/items/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema278.properties.blob.properties.retryStatuses.items.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err58];
 }
@@ -61082,10 +61799,10 @@ vErrors.push(err93);
 }
 errors++;
 }
-validate805.errors = vErrors;
+validate817.errors = vErrors;
 return errors === 0;
 }
-validate805.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate817.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /**
  * Contract validators for every data file the image ships, keyed by repo-relative path.
@@ -61136,8 +61853,9 @@ export const dataContracts = Object.freeze({
   "src/policy/cms.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/cms/v2.json", validate: contract20 })]),
   "src/policy/crawlers.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/crawlers/v1.json", validate: contract21 })]),
   "src/policy/endpoints.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/endpoints/v3.json", validate: contract22 })]),
-  "src/policy/http.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/http/v1.json", validate: contract23 })]),
-  "src/policy/sfx-api.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/sfx-api/v1.json", validate: contract24 })]),
-  "src/policy/storage.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/storage/v2.json", validate: contract25 })]),
+  "src/policy/estate-readings.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/estate-readings/v1.json", validate: contract23 })]),
+  "src/policy/http.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/http/v1.json", validate: contract24 })]),
+  "src/policy/sfx-api.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/sfx-api/v2.json", validate: contract25 })]),
+  "src/policy/storage.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/storage/v2.json", validate: contract26 })]),
   "src/store/migrations/lead.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/migrations/lead/v1.json", validate: contract18 })]),
 });

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v6.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v7.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -73,6 +73,21 @@
         }
       },
       "$comment": "v6: the header's \"Sign in\" link, on every page, to the sign-in endpoint (policy/endpoints adminSignIn) whenever admin has a way in: SideFX sign-in enabled, or the admin password set (the endpoint then hands over to the Basic challenge); absent when admin is off. Decided by configuration alone, so it is the same for every visitor and never varies by session (plan H6, guard G13)."
+    },
+    "readings": {
+      "type": "object",
+      "maxProperties": 20,
+      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/generated/reading-kinds.json" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "observedAt"],
+        "properties": {
+          "value": { "$ref": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json#/properties/value" },
+          "observedAt": { "$ref": "https://www.sidefx.io/contracts/cms/defs/v1.json#/$defs/timestamp" }
+        }
+      },
+      "$comment": "v7: the latest stored estate reading of each declared kind (src/server/cms/readings.js), on a public page whose content cites one (content/evidence estate-reading). Read from the content store, never from the API, so the page renders the same while the API is down (plan H6, H7, H12). A kind with no reading yet, or one the store can't give, is absent: the page renders without it."
     }
   },
   "allOf": [
@@ -647,6 +662,21 @@
           ]
         }
       }
+    },
+    {
+      "$comment": "v7: estate readings reach public pages only; the editor shows readings in its own view data (cms/editor-view).",
+      "if": {
+        "type": "object",
+        "required": ["page"],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": ["path"],
+            "properties": { "path": { "type": "string", "pattern": "^/admin(?:/|$)" } }
+          }
+        }
+      },
+      "then": { "not": { "required": ["readings"] } }
     }
   ],
   "$defs": {

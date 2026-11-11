@@ -1,9 +1,11 @@
 // @ts-check
 /**
- * A stand-in for the declared SideFX API (sfx-api) on loopback: the three identity operations the website
- * calls (src/policy/sfx-api.json), answering exactly as sfx-api-test answered on 2026-11-11 (plan item I0.1)
- * and as its contracts describe (contracts/external/sfx-api/). Test tooling only: the env contract refuses a
- * loopback or plain-http SFX_API_ORIGIN in production.
+ * A stand-in for the declared SideFX API (sfx-api) on loopback: the identity operations the website calls
+ * (src/policy/sfx-api.json), answering exactly as sfx-api-test answered on 2026-11-11 (plan item I0.1) and as
+ * their contracts describe (contracts/external/sfx-api/), and the circuit catalog estate read, which answers
+ * a live caller with the catalog (by default its contract's example; setCatalog replaces it) and anyone else
+ * with 401 CALLER_REQUIRED. Test tooling only: the env contract refuses a loopback or plain-http
+ * SFX_API_ORIGIN in production.
  *
  * Every request is recorded (method, path, headers, parsed body), so guards can prove what left the website:
  * that the bearer travels only in Authorization, that a password reaches only the sign-in body.
@@ -20,6 +22,7 @@
  */
 import crypto from 'node:crypto';
 import http from 'node:http';
+import { contractId, contractValidator } from './contracts.js';
 
 /** @typedef {'normal'|'down'|'slow'|'garbage'|'html502'|'unavailable'|'throttled'} FakeMode */
 /** @typedef {{method: string, path: string, headers: import('node:http').IncomingHttpHeaders, body: unknown}} FakeRequest */
@@ -47,6 +50,8 @@ export async function fakeSfxApi(t, opts = {}) {
   const requests = [];
   /** @type {FakeMode} */
   let mode = 'normal';
+  /** The circuit catalog GET /sfx/v1/circuits answers a live caller: its contract's own example (an array). @type {unknown} */
+  let catalog = structuredClone(/** @type {any} */ (contractValidator().getSchema(contractId('external/sfx-api/circuits.schema.json')))?.schema.examples[0]);
 
   /** @param {import('node:http').ServerResponse} res @param {number} status @param {unknown} body */
   const json = (res, status, body) => {
@@ -111,6 +116,10 @@ export async function fakeSfxApi(t, opts = {}) {
       caller.session.revoked = true;
       return json(res, 200, { status: 'REVOKED' });
     }
+    if (req.method === 'GET' && path === '/sfx/v1/circuits') {
+      if (!live(req)) return json(res, 401, callerRequired);
+      return json(res, 200, catalog);
+    }
     return json(res, 404, { error: { code: 'OPERATION_NOT_DECLARED' } });
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
@@ -134,6 +143,10 @@ export async function fakeSfxApi(t, opts = {}) {
     /** @param {FakeMode} next */
     setMode(next) {
       mode = next;
+    },
+    /** Replace the circuit catalog live callers read (default: the circuits contract's example). @param {unknown} next */
+    setCatalog(next) {
+      catalog = next;
     },
     /** End a session as the identity service would (revoked elsewhere). @param {string} token */
     revoke(token) {

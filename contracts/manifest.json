@@ -314,9 +314,9 @@
       "description": "Content-management interface copy: page titles, labels, hints, actions, notices, and a message for every refusal rule and contract keyword"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v2.json",
       "file": "src/policy/sfx-api.json",
-      "description": "SideFX API client and session policy: the closed set of operations, timeouts, retries, response size, the sign-in body limit and the sealed session cookie with its recheck bounds; validated at load (src/policy/sfx-api.js)."
+      "description": "SideFX API client and session policy: the closed set of operations (the identity operations and the estate reads), timeouts, retries, response sizes, the sign-in body limit and the sealed session cookie with its recheck bounds; validated at load (src/policy/sfx-api.js)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/policy/access/v1.json",
@@ -337,6 +337,11 @@
       "schema": "https://www.sidefx.io/contracts/design/walkthrough-screens/v1.json",
       "file": "design/sign-in-experience/screens.json",
       "description": "The real sign-in screens captured from the app by scripts/design/sign-in-experience.mjs (generated; validated before it is written)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json",
+      "file": "src/policy/estate-readings.json",
+      "description": "Estate reading kinds: which facts the website reads from the SideFX estate, through which API read, and the projection that turns an answer into one value; validated at load (src/policy/estate-readings.js). Empty declares none."
     }
   ],
   "enums": [
@@ -465,6 +470,15 @@
       },
       "pick": "self",
       "description": "Every class the stylesheets in public/css define a rule for; rendered pages and the client script may only use styled classes (or declared script hooks)"
+    },
+    {
+      "name": "reading-kinds",
+      "from": {
+        "module": "src/policy/estate-readings.js",
+        "export": "readingKinds"
+      },
+      "pick": "self",
+      "description": "Estate reading kinds declared in src/policy/estate-readings.json; the capture post and page content that cites a reading may only name one of these"
     }
   ],
   "validators": [
@@ -542,6 +556,11 @@
       "schema": "https://www.sidefx.io/contracts/identity/session/v1.json",
       "out": "src/generated/validators/identity-session.js",
       "description": "Every sealed admin session is validated after it is unsealed, before anything reads it (src/server/session.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json",
+      "out": "src/generated/validators/cms-estate-reading.js",
+      "description": "Every estate reading is validated before the readings service writes it and after any store reads it (src/store/content/documents.js)"
     }
   ],
   "observed": [
@@ -562,7 +581,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v6.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v7.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -732,6 +751,14 @@
     {
       "schema": "https://www.sidefx.io/contracts/identity/session/v1.json",
       "description": "Every sealed session the server sets during the identity crawl (sign-in, recheck, break-glass), unsealed with the test key (test/helpers/identity.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json",
+      "description": "Every estate reading the content stores write and read back (test/helpers/cms-storage.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
+      "description": "The circuit catalog the fake API answers, read through the client (test/helpers/sfx-api.js)"
     }
   ],
   "dispatches": [

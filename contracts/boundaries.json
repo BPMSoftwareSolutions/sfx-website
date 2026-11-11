@@ -97,7 +97,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v6.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v7.json",
           "enforcedBy": [
             "observed"
           ]
@@ -343,6 +343,13 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -396,6 +403,13 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/cms/settings/v2.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -846,6 +860,12 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/cms/input/reading/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
         }
       ]
     },
@@ -891,7 +911,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -954,6 +974,29 @@
           "schema": "https://www.sidefx.io/contracts/content/identity/v1.json",
           "enforcedBy": [
             "runtime-data",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-api-estate",
+      "from": "sfx-api",
+      "to": "server",
+      "carries": "Estate reads an editor captures readings with, through the declared SideFX API with the editor's own session: every answer the website reads, and the kinds of reading it may capture",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
             "editor-bundle"
           ]
         }

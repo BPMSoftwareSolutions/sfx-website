@@ -50,6 +50,9 @@ function footerFeature(f) {
  * @property {{kind: 'identity'|'basic', name: string, roles: Array<'content'|'leads'>, signOut?: {action: string, token: string}}} [viewer]
  *   who is signed in, on admin-space pages only (contracts/identity/view.schema.json viewer; never on a public page)
  * @property {{href: string}} [signIn]          where the header's "Sign in" link goes; the same for every visitor
+ * @property {Record<string, {value: string | number | boolean, observedAt: string}>} [readings]
+ *   the latest stored estate reading of each kind the page's content cites (contracts/page-context.schema.json
+ *   readings; src/server/cms/readings.js); a kind with no reading yet is absent
  */
 
 /**

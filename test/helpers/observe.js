@@ -41,6 +41,8 @@ import { observeCmsPublic } from './cms-public.js';
 import { observeCmsAdmin } from './cms-admin.js';
 import { observeSfxApi } from './sfx-api.js';
 import { observeIdentity } from './identity.js';
+import { observeReadingsAdmin } from './readings-admin.js';
+import { observeReadingsPublic } from './readings-public.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
 
 /** @typedef {{label: string, value: unknown}} Observation */
@@ -247,6 +249,9 @@ export async function observeSite(t) {
   // The SideFX API boundary: the client against the fake API (Phase 0), then the admin identity flows.
   await observeSfxApi({ t, add });
   await observeIdentity({ t, add });
+  // Estate readings: the capture in the editor, and public pages that cite a reading (Phase 2).
+  await observeReadingsAdmin({ t, add });
+  await observeReadingsPublic({ t, add });
 
   // check-leads over a file store holding valid, legacy (one per declared migration), violating and corrupt records.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-observe-'));

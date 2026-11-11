@@ -119,10 +119,15 @@ function editableKey(a) {
  *   protocol: {badRequest: {title: string, text: string}, forbidden: {title: string, text: string}, unsupportedEncoding: {title: string, text: string}},
  *   now: () => number,
  *   signOutForm: (viewer: import('../viewer.js').Viewer) => {action: string, token: string} | undefined,
+ *   readings: import('./readings.js').Readings,
+ *   editorBearer: (req: import('node:http').IncomingMessage) => string | null,
  * }} deps  articlesPath: the registered page listing the articles collection (its items live below it), if any.
- *   signOutForm: the sign-out form every editor page shows its viewer (src/server/viewer.js createSignOutForm)
+ *   signOutForm: the sign-out form every editor page shows its viewer (src/server/viewer.js createSignOutForm).
+ *   readings: estate readings (src/server/cms/readings.js), captured with the editor's own SideFX session.
+ *   editorBearer: the signed-in editor's API bearer, read from their sealed session after the gate admitted the
+ *   request; null for a viewer without a SideFX session. It never reaches a view, a URL or a log (plan H5).
  */
-export function createCmsAdmin({ config, gate, cms, http, renderer, respond, logger, tokens, policy, endpoints, articlesPath, copy, protocol, now, signOutForm }) {
+export function createCmsAdmin({ config, gate, cms, http, renderer, respond, logger, tokens, policy, endpoints, articlesPath, copy, protocol, now, signOutForm, readings, editorBearer }) {
   const paths = editorPaths(endpoints.adminContent);
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   /** Upload posts: the upload contract's fields plus the file part. */

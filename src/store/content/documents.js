@@ -19,9 +19,10 @@ import { validate as validateMedia } from '../../generated/validators/cms-media.
 import { validate as validateRevision } from '../../generated/validators/cms-revision.js';
 import { validate as validateSettings } from '../../generated/validators/cms-settings.js';
 import { validate as validateVideo } from '../../generated/validators/cms-video.js';
+import { validate as validateReading } from '../../generated/validators/cms-estate-reading.js';
 import { describeErrors } from '../../lib/validate.js';
 
-/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'} Collection */
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -33,6 +34,7 @@ export const COLLECTIONS = Object.freeze({
   videos: { contract: 'https://www.sidefx.io/contracts/cms/video/v2.json', validate: /** @type {Validator} */ (validateVideo) },
   media: { contract: 'https://www.sidefx.io/contracts/cms/media/v2.json', validate: /** @type {Validator} */ (validateMedia) },
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
+  readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
 });
 
 /** @type {readonly Collection[]} */

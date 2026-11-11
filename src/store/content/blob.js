@@ -23,8 +23,11 @@ import { storagePolicy } from '../../policy/storage.js';
 const POLICY = storagePolicy.blob;
 const TRANSIENT = new Set(POLICY.retryStatuses);
 const BINARY_PREFIX = 'binary/';
-/** Collections whose documents this instance keeps in memory between listings (revisions grow without bound). */
-const CACHED = new Set(['articles', 'authors', 'categories', 'videos', 'media', 'settings']);
+/**
+ * Collections whose documents this instance keeps in memory between listings (revisions grow without bound;
+ * estate readings are immutable and small, and grow only by an editor's capture).
+ */
+const CACHED = new Set(['articles', 'authors', 'categories', 'videos', 'media', 'settings', 'readings']);
 
 export class BlobError extends Error {
   /** @param {number} status @param {string} code @param {string} message */

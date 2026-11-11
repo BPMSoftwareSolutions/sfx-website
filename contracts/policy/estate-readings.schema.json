@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/estate-readings/v1.json",
+  "title": "Estate reading kinds",
+  "description": "src/policy/estate-readings.json: the facts the website can read from the SideFX estate, each through a named SideFX API read and a projection that turns one answer into one value (docs/sfx-api-integration-plan.md, section 4.6, H12). An editor captures a reading of a kind in /admin/content with their own session; public pages cite a kind and render its latest stored reading, never the API (H6).",
+  "$comment": "A new kind is a data edit here. A new operation or a new projection is a schema change: each operation has its own answer contract (contracts/external/sfx-api/) and its own entry in policy/sfx-api, and a projection is code (src/lib/projection.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "readings"],
+  "properties": {
+    "$schema": { "const": "../../contracts/editor/policy/estate-readings.schema.json" },
+    "readings": {
+      "type": "object",
+      "maxProperties": 20,
+      "propertyNames": { "$ref": "#/$defs/kind" },
+      "additionalProperties": { "$ref": "#/$defs/reading" },
+      "$comment": "0..n kinds (architecture rule 9): an empty object is a valid state. Removing a kind stops new captures and public citations of it; its stored readings stay in the content store."
+    }
+  },
+  "$defs": {
+    "kind": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "$comment": "A reading kind's id: lower-case words joined by hyphens. It names the kind in the editor's URLs and posts, in page content that cites it, and as the prefix of every stored reading's id.",
+      "examples": ["declared-capabilities"]
+    },
+    "operation": {
+      "enum": ["readCircuits"],
+      "$comment": "The estate reads src/policy/sfx-api.json declares (contracts/policy/sfx-api.schema.json), each with its answer contract. The set is closed here as it is there (plan H3): naming another read is a schema change in both."
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "operation", "projection"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\x00-\\x1F\\x7F<>{}]+$",
+          "$comment": "What the editor sees the kind called in /admin/content. Public pages label a reading with their own copy."
+        },
+        "operation": { "$ref": "#/$defs/operation" },
+        "projection": { "$ref": "#/$defs/projection" }
+      }
+    },
+    "projection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "pointer"],
+          "properties": { "kind": { "const": "count" }, "pointer": { "$ref": "#/$defs/pointer" } },
+          "$comment": "The number of items in the array at `pointer`."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "pointer"],
+          "properties": { "kind": { "const": "value" }, "pointer": { "$ref": "#/$defs/pointer" } },
+          "$comment": "The string, number or boolean at `pointer`."
+        }
+      ],
+      "$comment": "The closed set of projections src/lib/projection.js computes. A projection that can't be computed from its operation's example answer stops the server at startup (src/server/cms/readings.js)."
+    },
+    "pointer": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$",
+      "$comment": "An RFC 6901 JSON pointer into the operation's answer; the empty string is the whole answer.",
+      "examples": ["", "/summary/capabilityTotal"]
+    }
+  }
+}

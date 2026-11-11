@@ -3,8 +3,8 @@
  * The SideFX API boundary for the contract crawl (test/helpers/observe.js; docs/sfx-api-integration-plan.md
  * Phase 0): the real client (src/sfx-api/) against the fake API (sfx-api-fake.js), through every operation
  * and every failure mode. It observes what the client sends (external/sfx-api/signin) and every answer and
- * refusal it reads (session, whoami, signout, refusal), and every log line the client writes (log-record),
- * so those contracts are proven against real traffic.
+ * refusal it reads (session, whoami, signout, circuits, refusal), and every log line the client writes
+ * (log-record), so those contracts are proven against real traffic.
  *
  * testPolicy() is the contract-valid policy tests use against the fake: the shipped policy with a short
  * timeout, checked against contracts/policy/sfx-api.schema.json like the shipped file.
@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { createSfxApiClient } from '../../src/sfx-api/client.js';
 import { createIdentity } from '../../src/sfx-api/identity.js';
+import { createEstate } from '../../src/sfx-api/estate.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { assertContract, contractId } from './contracts.js';
 import { fakeSfxApi } from './sfx-api-fake.js';
@@ -57,7 +58,9 @@ export async function observeSfxApi({ t, add }) {
     answers.push({ mode, method: String(init?.method ?? 'GET'), path: new URL(String(input)).pathname, status: res.status, body });
     return res;
   };
-  const identity = createIdentity({ client: createSfxApiClient({ origin: fake.origin, policy: testPolicy(), logger, fetch: recordingFetch }) });
+  const client = createSfxApiClient({ origin: fake.origin, policy: testPolicy(), logger, fetch: recordingFetch });
+  const identity = createIdentity({ client });
+  const estate = createEstate({ client });
   /** @param {import('./sfx-api-fake.js').FakeMode} next */
   const switchTo = (next) => {
     mode = next;
@@ -87,8 +90,19 @@ export async function observeSfxApi({ t, add }) {
     assert.equal(identity.last(), 'unavailable', `readiness learns the API is ${failure}`);
   }
   switchTo('normal');
-  assert.equal((await identity.openSession(EDITOR)).disposition, 'signed-in');
+  const again = await identity.openSession(EDITOR);
+  assert.equal(again.disposition, 'signed-in');
   assert.equal(identity.last(), 'ok');
+
+  // The estate read: the catalog with a live bearer (its digest is the SHA-256 of the bytes), refused without one.
+  const live = again.disposition === 'signed-in' ? again.session.token : '';
+  const catalog = await estate.read('readCircuits', live);
+  assert.equal(catalog.disposition, 'answer', 'a live editor reads the circuit catalog');
+  assert.match(catalog.disposition === 'answer' ? catalog.digest : '', /^sha256:[0-9a-f]{64}$/);
+  assert.equal((await estate.read('readCircuits', token)).disposition, 'ended', 'a revoked bearer reads nothing');
+  switchTo('garbage');
+  assert.equal((await estate.read('readCircuits', live)).disposition, 'unavailable', 'an answer outside its contract is never used');
+  switchTo('normal');
 
   // What the client sent: every sign-in body.
   fake.requests
@@ -100,6 +114,7 @@ export async function observeSfxApi({ t, add }) {
     const label = `answer ${i + 1}: ${a.method} ${a.path} ${a.status} (${a.mode})`;
     if (a.status >= 400) add('external/sfx-api/refusal.schema.json', label, a.body);
     else if (a.path.endsWith('/logout')) add('external/sfx-api/signout.schema.json', label, a.body);
+    else if (a.path.endsWith('/circuits')) add('external/sfx-api/circuits.schema.json', label, a.body);
     else if (a.method === 'POST') add('external/sfx-api/session.schema.json', label, a.body);
     else add('external/sfx-api/whoami.schema.json', label, a.body);
   }

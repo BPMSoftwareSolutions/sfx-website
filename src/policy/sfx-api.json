@@ -4,7 +4,8 @@
   "operations": {
     "openSession": { "method": "POST", "path": "/session", "retry": false },
     "readSession": { "method": "GET", "path": "/session", "retry": true },
-    "revokeSession": { "method": "POST", "path": "/session/logout", "retry": false }
+    "revokeSession": { "method": "POST", "path": "/session/logout", "retry": false },
+    "readCircuits": { "method": "GET", "path": "/circuits", "retry": true, "maxResponseBytes": 4194304 }
   },
   "requestTimeoutSeconds": 15,
   "retryDelaysMs": [300],

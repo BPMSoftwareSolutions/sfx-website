@@ -34,7 +34,7 @@ import { ROOT_DIR } from './config.js';
 import { pages, errorPages, findPage, thanksPath, site } from './content/site.js';
 import { forms, formIds, validationMessage } from './content/forms.js';
 import { entries as changelogEntries } from './content/changelog.js';
-import { loadContent } from './content/load.js';
+import { contentExists, loadContent } from './content/load.js';
 import { articlesCopy } from './content/articles.js';
 import { validators } from './generated/lead-forms.js';
 import { schemas as querySchemas } from './generated/query.js';
@@ -44,8 +44,10 @@ import { endpoints } from './policy/endpoints.js';
 import { crawlerPolicy } from './policy/crawlers.js';
 import { sfxApiPolicy } from './policy/sfx-api.js';
 import { accessPolicy } from './policy/access.js';
+import { estateReadingsPolicy } from './policy/estate-readings.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
+import { createEstate, estateExample } from './sfx-api/estate.js';
 import { createSealer } from './lib/seal.js';
 import { createSessions } from './server/session.js';
 import { createSignIn } from './server/sign-in.js';
@@ -68,6 +70,7 @@ import { createHandler } from './server/router.js';
 import { createCms } from './server/cms/service.js';
 import { createCmsPublic } from './server/cms/public.js';
 import { createCmsAdmin } from './server/cms/admin.js';
+import { createReadings } from './server/cms/readings.js';
 
 export { ViewNotFoundError, parseUrl };
 
@@ -111,6 +114,34 @@ const identityCopy = loadContent('identity.json');
 /** The registered page that lists the articles collection; articles live at <its path>/<slug>. */
 const articlesPath = pages.find((p) => p.collection === 'articles')?.path ?? null;
 
+/**
+ * The estate reading kinds each content page cites (contracts/content/evidence.schema.json estate-reading, an
+ * evidence record {kind: 'estate-reading', reading: <kind>} anywhere in its blocks), by page key. Only these pages
+ * read the stored readings while rendering.
+ * @type {ReadonlyMap<string, ReadonlySet<string>>}
+ */
+const READING_CITATIONS = new Map(
+  pages
+    .filter((p) => contentExists(`pages/${p.key}.json`))
+    .map((p) => /** @type {const} */ ([p.key, citedReadings(loadContent(`pages/${p.key}.json`))]))
+    .filter(([, kinds]) => kinds.size > 0)
+);
+
+/**
+ * Every estate reading kind a content value cites.
+ * @param {unknown} value @param {Set<string>} [out]
+ * @returns {Set<string>}
+ */
+function citedReadings(value, out = new Set()) {
+  if (Array.isArray(value)) for (const v of value) citedReadings(v, out);
+  else if (value !== null && typeof value === 'object') {
+    const v = /** @type {Record<string, unknown>} */ (value);
+    if (v.kind === 'estate-reading' && typeof v.reading === 'string') out.add(v.reading);
+    for (const child of Object.values(v)) citedReadings(child, out);
+  }
+  return out;
+}
+
 // Cross-contract check (route prefill rules vs lead-form and query contracts): fail fast at startup.
 assertPrefillRules(pages, forms, /** @type {any} */ (querySchemas));
 
@@ -128,10 +159,12 @@ export const NOTICES = messages.notices;
  *   now?: () => number,
  *   sfxApiPolicy?: import('./policy/sfx-api.js').SfxApiPolicy,
  *   accessPolicy?: import('./policy/access.js').AccessPolicy,
+ *   estateReadingsPolicy?: import('./policy/estate-readings.js').EstateReadingsPolicy,
  * }} opts  sfxApiPolicy: tests only, e.g. a short timeout against the fake API; it must satisfy
  *   contracts/policy/sfx-api.schema.json like the shipped file (test/helpers/sfx-api.js checks it).
  *   accessPolicy: tests only, e.g. admitting the fake API's account; it must satisfy
  *   contracts/policy/access.schema.json like the shipped file (test/helpers/identity.js checks it)
+ *   estateReadingsPolicy: tests only, e.g. no kinds; it must satisfy contracts/policy/estate-readings.schema.json
  */
 export function createApp(opts) {
   const { config, store, content, logger } = opts;
@@ -147,7 +180,32 @@ export function createApp(opts) {
   // (SFX_API_ORIGIN, which the env contract pairs with SESSION_KEY) or the admin password. The sign-in endpoint
   // decides where it leads: its page, or the Basic challenge while SideFX sign-in is off.
   const signInHref = config.sfxApi.origin || config.adminPassword ? endpoints.adminSignIn : null;
-  const renderer = createRenderer({ http, loadView, assetUrl: assets.url, siteUrl: config.siteUrl, logger, errorPages, respond, copy, signInHref });
+  // The declared SideFX API (docs/sfx-api-integration-plan.md): admin sign-in with a SideFX identity is enabled
+  // exactly when SFX_API_ORIGIN is set; the env contract then requires SESSION_KEY. Unset, admin is Basic only.
+  const apiPolicy = opts.sfxApiPolicy ?? sfxApiPolicy;
+  const apiClient = config.sfxApi.origin ? createSfxApiClient({ origin: config.sfxApi.origin, policy: apiPolicy, logger, now }) : null;
+  const identity = apiClient ? createIdentity({ client: apiClient, now }) : null;
+  // Estate readings (plan section 4.6): captured by an editor with their own session, rendered from the store.
+  const readings = createReadings({
+    store: content,
+    estate: apiClient ? createEstate({ client: apiClient }) : null,
+    policy: opts.estateReadingsPolicy ?? estateReadingsPolicy,
+    api: { prefix: apiPolicy.prefix, operations: apiPolicy.operations },
+    origin: config.sfxApi.origin ?? null,
+    example: estateExample,
+    ttlSeconds: cmsPolicy.cache.publicTtlSeconds,
+    logger,
+    now,
+  });
+  // A page whose content cites an estate reading renders its latest stored value: from the store, never the API.
+  /** @param {import('./content/site.js').PageDef} page */
+  const pageReadings = async (page) => {
+    const cited = READING_CITATIONS.get(page.key);
+    if (!cited) return undefined;
+    const latest = await readings.latest();
+    return Object.fromEntries([...cited].filter((kind) => Object.hasOwn(latest, kind)).map((kind) => [kind, latest[kind]]));
+  };
+  const renderer = createRenderer({ http, loadView, assetUrl: assets.url, siteUrl: config.siteUrl, logger, errorPages, respond, copy, signInHref, pageReadings });
 
   const formPipeline = createFormPipeline({
     config,
@@ -193,12 +251,6 @@ export function createApp(opts) {
     feedCopy: articlesCopy.feed,
     lastmod,
   });
-  // The declared SideFX API (docs/sfx-api-integration-plan.md): admin sign-in with a SideFX identity is enabled
-  // exactly when SFX_API_ORIGIN is set; the env contract then requires SESSION_KEY. Unset, admin is Basic only.
-  const apiPolicy = opts.sfxApiPolicy ?? sfxApiPolicy;
-  const identity = config.sfxApi.origin
-    ? createIdentity({ client: createSfxApiClient({ origin: config.sfxApi.origin, policy: apiPolicy, logger, now }), now })
-    : null;
   const sealer = config.sfxApi.sessionKey
     ? createSealer({ keys: [config.sfxApi.sessionKey, ...(config.sfxApi.previousSessionKey ? [config.sfxApi.previousSessionKey] : [])] })
     : null;
@@ -252,6 +304,12 @@ export function createApp(opts) {
     protocol: copy,
     now,
     signOutForm,
+    readings,
+    // The editor's own bearer, for an estate read: only from a sealed identity session, never from the request.
+    editorBearer: (req) => {
+      const p = sessions.peek(req);
+      return p?.kind === 'identity' ? p.token : null;
+    },
   });
 
   const handler = createHandler({
@@ -284,5 +342,5 @@ export function createApp(opts) {
     signIn,
   });
 
-  return { handler, assets, store, content, cms, cmsPublic, config };
+  return { handler, assets, store, content, cms, cmsPublic, readings, config };
 }

@@ -34,9 +34,12 @@ import { parseUrl } from './url.js';
  *   respond: import('./respond.js').Responder,
  *   copy: RenderCopy,
  *   signInHref?: string | null,
- * }} deps  signInHref: where the header's "Sign in" link goes (src/app.js decides it from configuration), or null
+ *   pageReadings?: (page: PageDef) => Promise<PageContext['readings'] | undefined>,
+ * }} deps  signInHref: where the header's "Sign in" link goes (src/app.js decides it from configuration), or null.
+ *   pageReadings: the stored estate readings a registered page's content cites (src/app.js), undefined for a page
+ *   that cites none. It never throws: a reading the store can't give is left out (src/server/cms/readings.js).
  */
-export function createRenderer({ http, loadView, assetUrl, siteUrl, logger, errorPages, respond, copy, signInHref = null }) {
+export function createRenderer({ http, loadView, assetUrl, siteUrl, logger, errorPages, respond, copy, signInHref = null, pageReadings }) {
   const { sendHtml } = http;
   /** @param {Req} req */
   function origin(req) {
@@ -68,9 +71,11 @@ export function createRenderer({ http, loadView, assetUrl, siteUrl, logger, erro
    * @param {Record<string, string>} [headers]
    */
   async function renderPage(req, res, url, page, extra, status, headers = {}) {
+    // Estate readings come from the content store, never the API, and are the same for every visitor (plan H6).
+    const readings = pageReadings ? await pageReadings(page) : undefined;
     let body;
     try {
-      body = await renderKey(page.key, buildCtx(req, url, page, extra));
+      body = await renderKey(page.key, buildCtx(req, url, page, readings ? { ...extra, readings } : extra));
     } catch (err) {
       if (err instanceof ViewNotFoundError) {
         logger.warn('view module missing; serving 404', { key: page.key });

@@ -6,12 +6,17 @@
 import { loadData } from '../lib/data.js';
 
 /**
- * @typedef {{method: 'GET'|'POST', path: string, retry: boolean}} SfxApiOperation
- * @typedef {'openSession'|'readSession'|'revokeSession'} SfxApiOperationName
+ * @typedef {{method: 'GET'|'POST', path: string, retry: boolean}} SfxApiIdentityOperation
+ * @typedef {{method: 'GET', path: string, retry: boolean, maxResponseBytes: number}} SfxApiEstateOperation
+ *   an estate read (policy/estate-readings), with its own response bound
+ * @typedef {SfxApiIdentityOperation | SfxApiEstateOperation} SfxApiOperation
+ * @typedef {'openSession'|'readSession'|'revokeSession'} SfxApiIdentityOperationName
+ * @typedef {'readCircuits'} SfxApiEstateOperationName
+ * @typedef {SfxApiIdentityOperationName | SfxApiEstateOperationName} SfxApiOperationName
  * @typedef {{name: string, path: '/', httpOnly: true, secure: true, sameSite: 'Strict'}} SessionCookie
  * @typedef {{
  *   prefix: string,
- *   operations: Record<SfxApiOperationName, SfxApiOperation>,
+ *   operations: Record<SfxApiIdentityOperationName, SfxApiIdentityOperation> & Record<SfxApiEstateOperationName, SfxApiEstateOperation>,
  *   requestTimeoutSeconds: number,
  *   retryDelaysMs: number[],
  *   retryStatuses: number[],

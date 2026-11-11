@@ -15,6 +15,7 @@
  *
  * The policy is injected (src/app.js), so this module never reaches src/policy/ (G1).
  */
+import crypto from 'node:crypto';
 import { validators } from '../generated/sfx-api.js';
 import { describeErrors } from '../lib/validate.js';
 
@@ -25,10 +26,11 @@ import { describeErrors } from '../lib/validate.js';
  */
 
 /**
- * The outcome of one call. `answer`: a 200 whose body satisfies the answer contract. `refused`: a 4xx/5xx
- * whose body satisfies the refusal contract. `unavailable`: anything else. `invalid-request`: the body
+ * The outcome of one call. `answer`: a 200 whose body satisfies the answer contract, with the SHA-256 of its
+ * bytes exactly as received (`sha256:<hex>`, the provenance of an estate reading, plan H12). `refused`: a
+ * 4xx/5xx whose body satisfies the refusal contract. `unavailable`: anything else. `invalid-request`: the body
  * violated its request contract and nothing was sent.
- * @typedef {{kind: 'answer', status: number, body: Record<string, unknown>}
+ * @typedef {{kind: 'answer', status: number, body: unknown, digest: string}
  *   | {kind: 'refused', status: number, code: string}
  *   | {kind: 'unavailable', reason: 'timeout'|'network'|'status'|'not-json'|'too-large'|'contract', status?: number}
  *   | {kind: 'invalid-request'}} Outcome
@@ -83,13 +85,15 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
     if (policy.forwardClientIp && opts.clientIp) headers['x-client-ip'] = opts.clientIp;
     const url = `${base}${policy.prefix}${op.path}`;
     const delays = op.retry ? [0, ...policy.retryDelaysMs] : [0];
+    // An estate read declares its own bound (a catalog is larger than any identity answer); the rest share the policy's.
+    const cap = 'maxResponseBytes' in op ? op.maxResponseBytes : policy.maxResponseBytes;
     const started = now();
 
     /** @type {Outcome} */
     let outcome = { kind: 'unavailable', reason: 'network' };
     for (let attempt = 0; attempt < delays.length; attempt++) {
       if (delays[attempt]) await sleep(delays[attempt]);
-      outcome = await attemptOnce(url, op.method, headers, opts);
+      outcome = await attemptOnce(url, op.method, headers, cap, opts);
       const retryable = outcome.kind === 'unavailable' && (outcome.reason === 'network' || outcome.reason === 'timeout' || (outcome.status !== undefined && policy.retryStatuses.includes(outcome.status)));
       const refusedTransient = outcome.kind === 'refused' && policy.retryStatuses.includes(outcome.status);
       if (!(retryable || refusedTransient) || opts.signal?.aborted) break;
@@ -111,10 +115,11 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
   }
 
   /**
-   * @param {string} url @param {string} method @param {Record<string, string>} headers @param {CallOptions} opts
+   * @param {string} url @param {string} method @param {Record<string, string>} headers @param {number} cap
+   * @param {CallOptions} opts
    * @returns {Promise<Outcome>}
    */
-  async function attemptOnce(url, method, headers, opts) {
+  async function attemptOnce(url, method, headers, cap, opts) {
     const timeout = AbortSignal.timeout(policy.requestTimeoutSeconds * 1000);
     const signal = opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout;
     /** @type {Response} */
@@ -124,22 +129,22 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
     } catch {
       return { kind: 'unavailable', reason: timeout.aborted ? 'timeout' : 'network' };
     }
-    let text;
+    let bytes;
     try {
-      text = await readCapped(res, policy.maxResponseBytes);
+      bytes = await readCapped(res, cap);
     } catch {
       return { kind: 'unavailable', reason: timeout.aborted ? 'timeout' : 'network', status: res.status };
     }
-    if (text === null) return { kind: 'unavailable', reason: 'too-large', status: res.status };
+    if (bytes === null) return { kind: 'unavailable', reason: 'too-large', status: res.status };
     let body;
     try {
-      body = JSON.parse(text);
+      body = JSON.parse(bytes.toString('utf8'));
     } catch {
       return { kind: 'unavailable', reason: 'not-json', status: res.status };
     }
     if (res.status === 200) {
       const validate = validators[opts.answer];
-      if (validate(body)) return { kind: 'answer', status: res.status, body };
+      if (validate(body)) return { kind: 'answer', status: res.status, body, digest: `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}` };
       logger.warn('sfx-api answer violates its contract', { contract: opts.answer, problems: describeErrors(validate.errors) });
       return { kind: 'unavailable', reason: 'contract', status: res.status };
     }
@@ -159,9 +164,9 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
 }
 
 /**
- * The body as text, or null when it exceeds `cap` bytes (refused unread past the bound).
+ * The body's bytes, or null when it exceeds `cap` bytes (refused unread past the bound).
  * @param {Response} res @param {number} cap
- * @returns {Promise<string | null>}
+ * @returns {Promise<Buffer | null>}
  */
 async function readCapped(res, cap) {
   const declared = Number(res.headers.get('content-length'));
@@ -169,7 +174,7 @@ async function readCapped(res, cap) {
     await res.body?.cancel();
     return null;
   }
-  if (!res.body) return '';
+  if (!res.body) return Buffer.alloc(0);
   const reader = res.body.getReader();
   /** @type {Uint8Array[]} */
   const chunks = [];
@@ -184,7 +189,7 @@ async function readCapped(res, cap) {
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString('utf8');
+  return Buffer.concat(chunks);
 }
 
 /** @typedef {ReturnType<typeof createSfxApiClient>} SfxApiClient */

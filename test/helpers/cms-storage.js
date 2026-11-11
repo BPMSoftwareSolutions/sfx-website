@@ -37,6 +37,7 @@ const CONTRACT_FILE = {
   videos: 'cms/video.schema.json',
   media: 'cms/media.schema.json',
   settings: 'cms/settings.schema.json',
+  readings: 'cms/estate-reading.schema.json',
 };
 
 /** A real image shipped in public/ (the upload input). */
@@ -75,6 +76,9 @@ async function exercise(store) {
   article = ok(await cms.restoreRevision(article.id, 1, { actor, revision: article.revision }), 'restore');
   await cms.revisions(article.id);
   await cms.mediaFile(media.id);
+  // An estate reading, as a capture stores it: create-only, never rewritten (src/server/cms/readings.js).
+  const reading = example(CONTRACT_FILE.readings);
+  await store.put('readings', reading.id, reading, { ifMatch: null });
   return { article };
 }
 

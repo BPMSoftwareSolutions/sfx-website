@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
+  "title": "SideFX API circuit catalog",
+  "description": "What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). An editor captures readings from it (src/policy/estate-readings.json); the website reads it only then, with the editor's own bearer, never while a page renders (docs/sfx-api-integration-plan.md, H6).",
+  "$comment": "Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). Other members (definitionDigest, name, mode, declaredRootCount, declaredRootScenarioId, scenarioCount, userStory as a string holding JSON, promise, circuitAvailable) are tolerated, typed or absent, since no reading uses them; a member whose value is null is left out, never sent as null. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB. Not yet observed with a real account (plan I0.1). An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero.",
+  "type": "array",
+  "maxItems": 100000,
+  "items": {
+    "type": "object",
+    "required": ["capabilityId", "namespaceId"],
+    "properties": {
+      "capabilityId": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "namespaceId": { "type": "string", "minLength": 1, "maxLength": 200 }
+    }
+  },
+  "examples": [
+    [
+      {
+        "capabilityId": "admit-canonical-circuit-blueprint",
+        "namespaceId": "sidefx:capabilities",
+        "definitionDigest": "sha256:eac40d649a770f104853afb899453b377a09a13f1cf3f051e4461b9afb621781",
+        "name": "admit-canonical-circuit-blueprint",
+        "mode": "capability",
+        "declaredRootCount": 1,
+        "declaredRootScenarioId": "admit-canonical-circuit-blueprint",
+        "scenarioCount": 5,
+        "userStory": "{\"actor\":\"role\",\"intent\":\"admit one canonical circuit blueprint\",\"outcome\":\"immutable blueprint authority with a stable digest is emitted\"}",
+        "promise": "immutable blueprint authority is emitted only when every obligation closes",
+        "circuitAvailable": false
+      },
+      {
+        "capabilityId": "list-capabilities",
+        "namespaceId": "sidefx:platform-capabilities",
+        "declaredRootCount": 0,
+        "scenarioCount": 0,
+        "circuitAvailable": true
+      }
+    ]
+  ]
+}

@@ -17,6 +17,8 @@ import { formIds, storedLead } from './leads.js';
 import { renderCmsPublicPages } from './cms-public.js';
 import { renderCmsAdminPages } from './cms-admin.js';
 import { renderIdentityPages } from './identity.js';
+import { renderReadingsAdminPages } from './readings-admin.js';
+import { renderReadingsPublicPages } from './readings-public.js';
 
 export const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const ADMIN_PASSWORD = 'invariants-admin-pw';
@@ -123,6 +125,9 @@ export async function renderAllPages(t) {
   await renderCmsPublicPages({ t, grab, bootReal });
   await renderCmsAdminPages({ t, grab, bootReal, adminPassword: ADMIN_PASSWORD });
   await renderIdentityPages({ t, grab, bootReal });
+  // Estate readings: captured in the editor, rendered on public pages (Phase 2).
+  await renderReadingsAdminPages({ t, grab, bootReal });
+  await renderReadingsPublicPages({ t, grab, bootReal });
 
   // 404 and 500 views.
   await grab(app, '404', { path: '/definitely-not-a-page' });
