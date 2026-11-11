@@ -14,6 +14,7 @@ import { bootReal } from '../helpers/real-app.js';
 import { startApp } from '../helpers/server-harness.js';
 import { EDITOR, testPolicy } from '../helpers/sfx-api.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, setCookies, signIn, signOut } from '../helpers/identity.js';
+import { citedKinds, contentWithReading } from '../helpers/readings-public.js';
 
 /** @typedef {{status: number, text: string, headers: import('node:http').IncomingHttpHeaders}} Response */
 
@@ -67,14 +68,21 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
   assert.ok(fake.requests.some((r) => /^Bearer /.test(String(r.headers.authorization ?? ''))), 'the recheck and sign-out carried the bearer in Authorization');
 });
 
-test('G12: with the API down, slow, answering contract violations or a non-JSON 502, every page returns 200, readiness status is unchanged, and sign-in answers unavailable', async (t) => {
+test('G12: with the API down, slow, answering contract violations or a non-JSON 502, every page returns 200 (a page citing an estate reading with the stored reading), readiness status is unchanged, and sign-in answers unavailable', async (t) => {
   const timeoutMs = testPolicy().requestTimeoutSeconds * 1000;
-  const { app, fake } = await bootIdentity(t, startApp, { slowMs: timeoutMs + 500 });
+  const { content, reading } = await contentWithReading();
+  const { app, fake } = await bootIdentity(t, startApp, { slowMs: timeoutMs + 500, boot: { content } });
   const baseline = JSON.parse((await app.request({ path: endpoints.ready })).text).status;
 
   for (const mode of /** @type {const} */ (['down', 'slow', 'garbage', 'html502'])) {
     fake.setMode(mode);
-    for (const page of pages) assert.equal((await app.request({ path: page.path })).status, 200, `${page.path} while the API is ${mode}`);
+    for (const page of pages) {
+      assert.equal((await app.request({ path: page.path })).status, 200, `${page.path} while the API is ${mode}`);
+      // Estate readings come from the store, never the API (plan H6, H7): the stored one still reaches the page.
+      if (citedKinds(page).has(reading.kind)) {
+        assert.deepEqual(app.views.last().ctx.readings?.[reading.kind], { value: reading.value, observedAt: reading.observedAt }, `${page.path} renders the stored reading while the API is ${mode}`);
+      }
+    }
     const attempt = await signIn(app);
     assert.equal(attempt.res.status, 503, `sign-in answers unavailable while the API is ${mode}`);
     assert.equal(app.views.last().ctx.data?.notice, 'unavailable', `the sign-in page says sign-in is unavailable (${mode})`);
@@ -86,7 +94,9 @@ test('G12: with the API down, slow, answering contract violations or a non-JSON 
 
 test('G13: every registered page is byte-identical with and without a valid session cookie, and no public response sets a cookie', async (t) => {
   const fixed = Date.now();
-  const { app } = await bootIdentity(t, bootReal, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, now: () => fixed });
+  // A stored estate reading, so a page that cites one renders it in both cases.
+  const { content } = await contentWithReading();
+  const { app } = await bootIdentity(t, bootReal, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, now: () => fixed, boot: { content } });
   const identity = (await signIn(app)).cookie;
   const glass = sessionCookie(await app.request({ path: endpoints.adminBreakGlass, headers: breakGlassAuth(app) }));
   assert.ok(identity && glass, 'both kinds of session were issued');

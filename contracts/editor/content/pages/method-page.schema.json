@@ -394,7 +394,7 @@
             }
           },
           "then": {
-            "$ref": "#/$defs/bundled:content.blocks.quote.v2"
+            "$ref": "#/$defs/bundled:content.blocks.quote.v3"
           }
         },
         {
@@ -776,10 +776,10 @@
         }
       }
     },
-    "bundled:content.blocks.quote.v2": {
+    "bundled:content.blocks.quote.v3": {
       "title": "Quote block",
       "description": "A pull quote with attribution, and the evidence that it may be published (validated, never rendered).",
-      "$comment": "Mission invariant M2: every public quote needs recorded permission or a public source, so `evidence` is required (contracts/content/evidence.schema.json $defs.quote). v1 accepted a quote with no evidence.",
+      "$comment": "Mission invariant M2: every public quote needs recorded permission or a public source, so `evidence` is required (contracts/content/evidence.schema.json $defs.quote). v1 accepted a quote with no evidence. v3: the evidence record is content/evidence v2's, unchanged for quotes.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -803,7 +803,7 @@
           "maxLength": 60
         },
         "evidence": {
-          "$ref": "#/$defs/bundled:content.evidence.v1/$defs/quote"
+          "$ref": "#/$defs/bundled:content.evidence.v2/$defs/quote"
         }
       }
     },
@@ -1938,7 +1938,7 @@
             }
           },
           "then": {
-            "$ref": "#/$defs/bundled:content.features.stats.v2"
+            "$ref": "#/$defs/bundled:content.features.stats.v3"
           }
         },
         {
@@ -2023,10 +2023,10 @@
         }
       ]
     },
-    "bundled:content.evidence.v1": {
+    "bundled:content.evidence.v2": {
       "title": "Evidence for public claims",
-      "description": "Evidence records that back public claims in page content: quotes (contracts/content/blocks/quote.schema.json) and headline numbers (contracts/content/features/stats.schema.json). Evidence is content metadata: it is validated, never rendered.",
-      "$comment": "Mission invariant M2: every public quote needs recorded permission or a public source, and every public number needs a dated source. A claim without evidence cannot be published, because the block contracts require one of these records. The evidence itself (a permission email, a spreadsheet) is kept OUTSIDE the repository and is named here only by an opaque, non-identifying `ref`, so the repository can be public without exposing personal data. Dates are a strict YYYY-MM-DD pattern rather than `format: date`, which would need Ajv runtime helpers in the dependency-free generated validators.",
+      "description": "Evidence records that back public claims in page content: quotes (contracts/content/blocks/quote.schema.json) and headline numbers (contracts/content/features/stats.schema.json). A quote's permission and a number's source are content metadata: validated, never rendered. An estate reading is the exception: its provenance is rendered, generically, beside the number it backs (v2).",
+      "$comment": "Mission invariant M2: every public quote needs recorded permission or a public source, and every public number needs a dated source. A claim without evidence cannot be published, because the block contracts require one of these records. v2 adds `estateReading`: a number read from the SideFX estate, whose dated source is a stored reading (docs/sfx-api-integration-plan.md H12). The evidence itself (a permission email, a spreadsheet) is kept OUTSIDE the repository and is named here only by an opaque, non-identifying `ref`, so the repository can be public without exposing personal data. Dates are a strict YYYY-MM-DD pattern rather than `format: date`, which would need Ajv runtime helpers in the dependency-free generated validators.",
       "$defs": {
         "ref": {
           "description": "Opaque reference to evidence held outside the repository, e.g. ev-2026-001 (year, then a sequence number).",
@@ -2061,13 +2061,13 @@
               ]
             },
             "ref": {
-              "$ref": "#/$defs/bundled:content.evidence.v1/$defs/ref"
+              "$ref": "#/$defs/bundled:content.evidence.v2/$defs/ref"
             },
             "verifiedOn": {
-              "$ref": "#/$defs/bundled:content.evidence.v1/$defs/date"
+              "$ref": "#/$defs/bundled:content.evidence.v2/$defs/date"
             },
             "url": {
-              "$ref": "#/$defs/bundled:content.evidence.v1/$defs/publicUrl"
+              "$ref": "#/$defs/bundled:content.evidence.v2/$defs/publicUrl"
             }
           },
           "if": {
@@ -2100,10 +2100,28 @@
           ],
           "properties": {
             "asOf": {
-              "$ref": "#/$defs/bundled:content.evidence.v1/$defs/date"
+              "$ref": "#/$defs/bundled:content.evidence.v2/$defs/date"
             },
             "source": {
-              "$ref": "#/$defs/bundled:content.evidence.v1/$defs/statSource"
+              "$ref": "#/$defs/bundled:content.evidence.v2/$defs/statSource"
+            }
+          }
+        },
+        "estateReading": {
+          "description": "A number observed in the SideFX estate: the latest stored reading of a declared kind (src/policy/estate-readings.json), captured by an editor through the SideFX API with its value, when it was observed, a digest of the answer and who captured it (contracts/cms/estate-reading.schema.json). The page shows the reading's value and its provenance, when it was observed in the estate, rendered generically from src/content/estate-readings.json: a new reading is a capture, never a content edit (architecture rule 9). Until a kind has a reading, the number isn't shown.",
+          "$comment": "The page reads the stored reading, never the SideFX API (plan H6): src/app.js finds every record of this shape in a page's content and gives the page those kinds' latest stored readings (contracts/page-context.schema.json readings).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "reading"
+          ],
+          "properties": {
+            "kind": {
+              "const": "estate-reading"
+            },
+            "reading": {
+              "$ref": "#/$defs/bundled:generated.reading-kinds"
             }
           }
         },
@@ -2113,10 +2131,10 @@
           "additionalProperties": false,
           "properties": {
             "ref": {
-              "$ref": "#/$defs/bundled:content.evidence.v1/$defs/ref"
+              "$ref": "#/$defs/bundled:content.evidence.v2/$defs/ref"
             },
             "url": {
-              "$ref": "#/$defs/bundled:content.evidence.v1/$defs/publicUrl"
+              "$ref": "#/$defs/bundled:content.evidence.v2/$defs/publicUrl"
             }
           },
           "oneOf": [
@@ -5394,10 +5412,10 @@
         }
       }
     },
-    "bundled:content.features.stats.v2": {
+    "bundled:content.features.stats.v3": {
       "title": "Stats",
-      "description": "Headline numbers with labels (src/views/features/home.js), each with the evidence behind it (validated, never rendered).",
-      "$comment": "Mission invariant M2: no public number without a dated source, so every item requires `evidence` (contracts/content/evidence.schema.json $defs.stat). v1 accepted numbers with no evidence.",
+      "description": "Headline numbers with labels (src/views/features/home.js), each with the evidence behind it. An item either states its number, with a dated source (validated, never rendered), or cites an estate reading, whose number and provenance come from the latest stored reading of that kind (v3).",
+      "$comment": "Mission invariant M2: no public number without a dated source, so every item requires `evidence` (contracts/content/evidence.schema.json): $defs.stat beside a stated `value`, or $defs.estateReading with no `value` at all, because the number is the reading's. v1 accepted numbers with no evidence. v3 adds the estate-reading item. An item whose kind has no reading yet is left out, and a block with no number left renders nothing, so a page reads the same before the first capture as without the block.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -5417,29 +5435,55 @@
           "minItems": 1,
           "maxItems": 6,
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "value",
-              "label",
-              "evidence"
-            ],
-            "properties": {
-              "value": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 10
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "label",
+                  "evidence"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10
+                  },
+                  "label": {
+                    "$ref": "#/$defs/bundled:content.features.stats.v3/$defs/label"
+                  },
+                  "evidence": {
+                    "$ref": "#/$defs/bundled:content.evidence.v2/$defs/stat"
+                  }
+                }
               },
-              "label": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 40
-              },
-              "evidence": {
-                "$ref": "#/$defs/bundled:content.evidence.v1/$defs/stat"
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "evidence"
+                ],
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/bundled:content.features.stats.v3/$defs/label"
+                  },
+                  "evidence": {
+                    "$ref": "#/$defs/bundled:content.evidence.v2/$defs/estateReading"
+                  }
+                },
+                "$comment": "The number is the latest stored reading of `evidence.reading` (contracts/page-context.schema.json readings), shown with when it was observed in the estate."
               }
-            }
+            ]
           }
+        }
+      },
+      "$defs": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
         }
       }
     },
@@ -5899,6 +5943,14 @@
           }
         }
       }
+    },
+    "bundled:generated.reading-kinds": {
+      "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",
+      "description": "Estate reading kinds declared in src/policy/estate-readings.json; the capture post and page content that cites a reading may only name one of these",
+      "type": "string",
+      "enum": [
+        "declared-capabilities"
+      ]
     }
   }
 }

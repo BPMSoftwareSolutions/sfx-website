@@ -51,6 +51,13 @@
             { "icon": "orbit", "fig": "Fig 0.2", "title": "Powered by agents", "text": "Agents triage, draft, build and verify inside declared scopes. People set direction and approve outcomes at the gates that matter." },
             { "icon": "bolt", "fig": "Fig 0.3", "title": "Designed for speed", "text": "Keyboard-first and quiet by default. Status updates itself from the work, so nobody spends Friday writing it." }
           ]
+        },
+        {
+          "type": "feature",
+          "name": "stats",
+          "items": [
+            { "label": "Declared capabilities", "evidence": { "kind": "estate-reading", "reading": "declared-capabilities" } }
+          ]
         }
       ]
     },

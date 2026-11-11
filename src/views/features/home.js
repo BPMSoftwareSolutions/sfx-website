@@ -1,15 +1,21 @@
 // @ts-check
 /**
  * Home page features. Markup only; copy comes from src/content/pages/home.json, demo data from
- * src/content/demo.json and stages from src/content/stages.json.
+ * src/content/demo.json and stages from src/content/stages.json. Stats can also appear on other pages, and
+ * cite estate readings, whose provenance line comes from src/content/estate-readings.json.
  * Contracts: contracts/content/features/{home-hero,stages-strip,agents-orbit,evidence-split,stats}.schema.json
  */
 import { html, raw, cx } from '../../lib/html.js';
 import { issueRow, agentLine, mockWindow, illustrativeLabel, button } from '../components.js';
 import { demoTabs } from '../../content/demo.js';
 import { stages } from '../../content/stages.js';
+import { loadContent } from '../../content/load.js';
 import { tokens } from '../../generated/tokens.js';
 import { rich } from '../blocks/rich.js';
+import { time } from '../cms/parts.js';
+
+/** How a number read from the SideFX estate states where it comes from (contracts/content/estate-readings.schema.json). */
+const readingsCopy = /** @type {{provenance: string}} */ (loadContent('estate-readings.json'));
 
 /** @typedef {import('../../content/demo.js').DemoItem} DemoItem */
 /** @typedef {{label: string, tabsLabel: string, progressLabel: string, progressAria: string}} PreviewCopy */
@@ -180,9 +186,45 @@ export function evidenceSplit(p) {
   </div>`;
 }
 
-/** Headline numbers. @param {{items: {value: string, label: string}[]}} p */
-export function stats(p) {
+/**
+ * @typedef {{value: string, label: string}} StatedStat  a number the content states (its source is validated, never rendered)
+ * @typedef {{label: string, evidence: {kind: 'estate-reading', reading: string}}} ReadingStat  a number read from the SideFX estate
+ */
+
+/**
+ * A reading's value as a page shows it: a number with thousands separators (740, 1,204), anything else as stored.
+ * The separators are English's, the language every page is in.
+ * @param {string | number | boolean} value
+ */
+const readingValue = (value) => (typeof value === 'number' ? value.toLocaleString('en-US') : String(value));
+
+/**
+ * Where an estate reading comes from and when it was observed: the provenance line, its {date} as a <time>.
+ * @param {string} observedAt
+ */
+function provenance(observedAt) {
+  const at = readingsCopy.provenance.indexOf('{date}');
+  return html`${readingsCopy.provenance.slice(0, at)}${time(observedAt)}${readingsCopy.provenance.slice(at + '{date}'.length)}`;
+}
+
+/**
+ * Headline numbers. An item states its number, or cites an estate reading: the number is then the latest stored
+ * reading of that kind (ctx.readings, from the content store, never the API), shown with its provenance. An item
+ * whose kind has no reading yet is left out, and a block with nothing left renders nothing, so the page reads the
+ * same before the first capture as without the block.
+ * @param {{items: Array<StatedStat | ReadingStat>}} p @param {import('../blocks/index.js').Env} env
+ */
+export function stats(p, env) {
+  const shown = p.items.flatMap((s) => {
+    if ('value' in s) return [{ value: s.value, label: s.label, observedAt: undefined }];
+    const reading = env.ctx.readings?.[s.evidence.reading];
+    return reading ? [{ value: readingValue(reading.value), label: s.label, observedAt: reading.observedAt }] : [];
+  });
+  if (!shown.length) return '';
   return html`<div class="stats" data-reveal>
-    ${p.items.map((s, i) => html`${i ? raw('\n    ') : ''}<div class="stat"><div class="n">${s.value}</div><div class="l">${s.label}</div></div>`)}
+    ${shown.map(
+      (s, i) =>
+        html`${i ? raw('\n    ') : ''}<div class="stat"><div class="n">${s.value}</div><div class="l">${s.label}</div>${s.observedAt ? html`<div class="src">${provenance(s.observedAt)}</div>` : ''}</div>`
+    )}
   </div>`;
 }
