@@ -457,7 +457,7 @@
       "stateText": {
         "declared": "Its declaration states no promise.",
         "not-declared": "The estate doesn’t declare this capability, so it can’t be started.",
-        "unavailable": "Its declaration couldn’t be read just now. You can still start it: nothing runs until you approve."
+        "unavailable": "Its declaration hasn’t been read, so none of its words are shown. You can still start it: nothing runs until you approve."
       },
       "scenarioOne": "1 declared scenario",
       "scenarioMany": "{count} declared scenarios",
