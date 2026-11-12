@@ -431,12 +431,13 @@ Referential integrity then reduces to ordinary schema validation. CI runs the ge
   - It validates every data file and editor bundle.
   - It validates every **observed** contract against what one crawl of the running site emits (`test/helpers/observe.js`).
   - A contract that is never observed fails, so an `observed` claim can't be empty.
+  - A JSON file in a folder the manifest closes must have a contract, and every folder source must match a file.
 - **Outage-critical checks** C1–C5: approved by the owner, and the only ones.
 - **Ring 0 guards** G1–G14: behavior no schema can express, whose failure is silent and severe.
   - The guards cover import direction, security, privacy, durable lead storage, credential containment, outage isolation, public pages that don't vary by session, and verified bytes (G14: the workbench's review never serves a page whose digest differs from the one its outcome named).
   - They are written generically: paths from the registry and policy, fixtures generated from the contracts (`exampleOf`), values from policy.
   - No UX change touches them.
-- **Tool self-tests** (the version gate and the deploy script) run only when their tool changes. Every gate runs once in CI.
+- **Tool self-tests** (the version gate, the deploy script and the GCP capability builder) run only when their tool changes. Every gate runs once in CI.
 
 A test never restates a contract. A rule a schema can state goes into the schema. Adding a check needs the owner's approval, recorded in the register.
 

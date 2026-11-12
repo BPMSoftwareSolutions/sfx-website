@@ -12,10 +12,10 @@ Decided 2026-11-10. This file is the decision record: it resolves every open poi
 
 | Class | Where | What it is | Who decides what's in it |
 |---|---|---|---|
-| **Contract suite** | `test/contracts/` | Generic over `contracts/manifest.json` and `contracts/boundaries.json`. It validates every data file, editor bundle and registry claim, and every **observed** contract against what the running site actually emits | Grows only with contracts; never names a file, field, path or value |
+| **Contract suite** | `test/contracts/` | Generic over `contracts/manifest.json` and `contracts/boundaries.json`. It validates every data file, editor bundle and registry claim, and every **observed** contract against what the running site actually emits. Every folder source must match at least one file, and every JSON file in a folder the manifest closes (`closedDirectories`, or a folder a source covers) must be accepted by some source, so a record or tool input can't exist without a contract (registered 2026-11-12, see below) | Grows only with contracts; never names a file, field, path or value |
 | **Outage-critical checks** | `test/critical/outage.test.js` | C1–C5 below | The owner (approved 2026-11-10) |
 | **Ring 0 guards** | `test/invariants/` | G1–G14 below | The owner's approval for every addition |
-| **Tool self-tests** | `scripts/contracts/compat.selftest.mjs`, `scripts/tests/deploy-container.tests.ps1` | Tests of the version gate and of the deploy script | Run in CI **only when that tool changes** |
+| **Tool self-tests** | `scripts/contracts/compat.selftest.mjs`, `scripts/tests/deploy-container.tests.ps1`, `node scripts/gcp-integration/capabilities/build.mjs check` | Tests of the version gate, of the deploy script, and of the GCP capability builder (its canonical text against the estate's recorded digests, its reused program fragments against the proven programs, and its drafted sources, the generated operations file included, against what it builds) | Run in CI **only when that tool changes** |
 | **Production smoke** | CI deploy job, `scripts/deploy-container.ps1` | C2 and C3 against production at deploy time | The owner (approved 2026-11-10) |
 
 **Gates. Each runs once in CI.**
@@ -26,6 +26,8 @@ Decided 2026-11-10. This file is the decision record: it resolves every open poi
 | `npm run typecheck` | CI step |
 | `node scripts/contracts/compat.mjs` | CI step (base: the PR's target, or the previous push) |
 | `npm test` (the three classes above) | CI step and release gate |
+
+**Registered 2026-11-12, with the owner's approval** ("If these do not violate the architecture model, I'm fine with it."), after a review found both had been written without being listed here: the contract suite's folder rule above, which is generic over the manifest (it reads `closedDirectories` and the folder sources and names no path), and the GCP capability builder's self-test, which runs only when `scripts/gcp-integration/`, `contracts/gcp-integration/` or `contracts/external/sfx-estate/` changes. Neither adds a class: they belong to the contract suite and the tool self-tests.
 
 ---
 
