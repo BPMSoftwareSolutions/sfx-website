@@ -11,10 +11,9 @@
  * state answer's progress revision or observation changes (GD9): this module is that card's one renderer.
  */
 import { html, cx } from '../../lib/html.js';
-import { ui, fill, fillHtml } from './copy.js';
+import { ui, fill, fillHtml, counted } from './copy.js';
 import { icon } from './icons.js';
 import { time, seconds, exactSecondsBetween, shortDigest } from './format.js';
-import { counted } from './services.js';
 
 /** Each step state's look (journey stepState): its class and what its node shows. */
 const STEP = /** @type {Record<string, {cls: string, node: string | null}>} */ ({

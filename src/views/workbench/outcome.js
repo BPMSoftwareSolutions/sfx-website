@@ -8,11 +8,10 @@
  * evidence holds something to show (X8). "As delivered" renders from what was stored when the run ended (X6).
  */
 import { html, cx } from '../../lib/html.js';
-import { ui, fill, fillHtml } from './copy.js';
+import { ui, fill, fillHtml, counted } from './copy.js';
 import { icon } from './icons.js';
 import { paths } from './menus.js';
 import { time, shortDigest } from './format.js';
-import { counted } from './services.js';
 
 /**
  * A value's copy button: site.js shows it where the clipboard is available, and public/js/workbench.js arms the

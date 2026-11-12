@@ -12,14 +12,11 @@
  *   fromChip(service)          "From the service: <name>" on a person's message (view turn.service)
  */
 import { html, cx } from '../../lib/html.js';
-import { ui, fill, fillHtml } from './copy.js';
+import { ui, fill, fillHtml, counted } from './copy.js';
 import { icon } from './icons.js';
 import { hidden } from './forms.js';
 import { paths } from './menus.js';
 import { shortDigest } from './format.js';
-
-/** A count in the copy's words: "1 service", "3 services". @param {number} n @param {string} one @param {string} many */
-export const counted = (n, one, many) => (n === 1 ? one : fill(many, { count: n }));
 
 /** The tag each service state wears. @param {string} state */
 const tagClass = (state) => cx('wb-tag', state === 'not-declared' && 'wb-tag-gold', state === 'unavailable' && 'wb-tag-muted');
