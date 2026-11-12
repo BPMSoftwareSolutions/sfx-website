@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/content/workbench-programs/v1.json",
   "title": "Workbench programs",
-  "description": "src/content/workbench-programs.json: a plan run from the workbench as a project (docs/gcp-integration-plan.md GD7, section 6.10): its source, what done means, the questions it must answer, its demonstrations with their units, the owner inputs, and what comes after the MVP. Declared data, written from the plan it names, in the plan's own words: nothing the plan does not say is added. The states on the board are never typed here: they are derived from the conversations started for each unit (src/server/workbench/programs.js).",
+  "description": "src/content/workbench-programs.json: a plan run from the workbench as a project (docs/gcp-integration-plan.md GD7, section 6.10): its source, what done means, the questions it must answer, its demonstrations with their units, the owner inputs, and what comes after the MVP. Declared data, written from the plan it names, in the plan's own words: nothing the plan does not say is added, except that a unit's request also says which unit it is and where the plan is kept (a request cannot attach the plan yet). The states on the board are never typed here: they are derived from the conversations started for each unit (src/server/workbench/programs.js).",
   "$comment": "Which programs exist is a fact about the world, so the list is 0..n (architecture rule 9). Source of the generated enum workbench-program-ids.",
   "type": "object",
   "additionalProperties": false,
@@ -170,7 +170,7 @@
                       },
                       "request": {
                         "$ref": "#/$defs/request",
-                        "$comment": "The objective a conversation for this unit starts with: the composer is pre-filled with it, and the person may edit it before sending. It is proposed for approval like any objective (W1)."
+                        "$comment": "The objective a conversation for this unit starts with: which demonstration and unit it is, the plan's text for the unit, and where the plan is kept (the plan has OV3 receive one request per unit with the plan attached; attaching files is coming soon). The composer is pre-filled with it, and the person may edit it before sending. It is proposed for approval like any objective (W1)."
                       }
                     },
                     "if": {
