@@ -141,8 +141,9 @@ designs/sign-in-experience/  the sign-in experience design: open index.html; edi
                           or page.html (layout), then run npm run design:sign-in to re-render it from the code
 designs/agentic-workbench/  the agentic workbench design (approved 2026-11-11): open index.html; workbench.html is
                           the clickable prototype (sample data, never served or deployed)
-designs/gcp-integration/  sfx-platform's GCP integration plan in the workbench (draft 1, 2026-11-11): open index.html;
-                          workbench.html is the clickable prototype (sample data, never served or deployed)
+designs/gcp-integration/  the GCP integration program's plan (docs/gcp-integration/) in the workbench (draft 1,
+                          2026-11-11): open index.html; workbench.html is the clickable prototype (sample data,
+                          never served or deployed)
 public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
                           is checked against one crawl of the running site (test/helpers/observe.js)
@@ -151,10 +152,15 @@ test/invariants/          Ring 0 guards: import direction, security, privacy, du
                           containment, outage isolation, public pages that don't vary by session, verified bytes
 Dockerfile                production container (node:24-alpine + app files)
 infra/                    Bicep for a fresh environment only (see infra/README.md)
+infra/gcp-integration/    the GCP environment's OpenTofu profile, planned and applied only through the estate's
+                          infrastructure capabilities by owner-approved flights (README.md there)
 scripts/contracts/        generate.mjs (all generated outputs, --check), compat.mjs (version gate), lib.mjs
 scripts/design/           sign-in-experience.mjs (renders the sign-in walkthrough from the running code)
 scripts/records/          p0-2-evidence.mjs: the GCP integration plan's first evidence against the SideFX API,
                           run by the owner from a terminal (docs/records/README.md)
+scripts/gcp-integration/  the GCP integration program's tooling, run by the owner: bootstrap/ (owner bootstrap
+                          runbooks) and capabilities/ (the builder of the estate's GCP plan and apply capabilities
+                          and their flights, carried out through the installed sfx-api CLI)
 scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.io app
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/architecture.md      architecture model: rings, boundaries, contract catalog
@@ -169,6 +175,9 @@ docs/workbench.md         the agentic workbench as built: objectives, declared s
 docs/workbench-plan.md    the workbench's build plan: decisions WD1-WD6, invariants W1-W9, routes, contracts
 docs/outcome-views-plan.md  outcome views: how a workbench answer is drawn (W10, V1-V9, VD1-VD9), stages, contracts
 docs/gcp-integration-plan.md  GCP integration in the workbench: build plan and its status: decisions GD1-GD15, invariants X1-X11 and the ones it changes, contracts as built, items, upstream requests
+docs/gcp-integration/     the GCP integration program's plan set, maintained here: the implementation plan, its
+                          realization and provider verticals, the owner's directions and sources; records/ holds
+                          the dated records of its units
 docs/records/             dated evidence records, one file per run (none yet); README.md describes the P0.2 record's format
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide

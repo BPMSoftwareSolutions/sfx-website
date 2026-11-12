@@ -8,16 +8,18 @@
 > Its phase numbers and its ordering no longer apply.
 
 **Status when written:** proposal, 2026-11-11. Nothing in it is declared, provisioned or qualified yet.
-[`docs/sla/`](../sla/README.md) governs; where this document disagrees, correct this document.
+What governs it now is what governs this folder ([README](README.md)); where this document disagrees,
+correct this document.
 
-**Kind of work:** estate database work, carried out by OV3 under the
-[authoring SLA](../sla/authoring-sla.md), plus Google Cloud configuration that the estate declares and
-the runtime kernel applies. Phases 0 to 5, 7 and 8 are designed to need no SFX platform, API host or
-runtime kernel implementation change. Phase 6 is the API host's to take.
+**Kind of work:** estate database work, carried out by OV3 through the estate's governed paths
+(capability authoring and owner-approved flights, through the SideFX API and the installed `sfx-api`
+CLI), plus Google Cloud configuration that the estate declares and the runtime kernel applies. Phases
+0 to 5, 7 and 8 are designed to need no consumer, API host or runtime kernel implementation change.
+Phase 6 is the API host's to take.
 
 **Basis:**
 
-- The [design discussion](../gcp-integration-discussion.md) and its three source documents, indexed in
+- The [design discussion](discussion.md) and its three source documents, indexed in
   this folder's [README](README.md).
 - The live capability catalogue on 2026-11-11, read through published reads that admit no run. The
   [catalogue baseline](catalogue-baseline-2026-11-11.json) keeps the identity of each declaration this
@@ -53,9 +55,8 @@ Capability identifiers in this plan are proposed names. None is installed.
 
 ## Where Google Cloud sits
 
-The product has five architecture components and no others
-([product contract](../sla/product-contract.md#architecture-components-and-vocabulary)). Each has one
-part in this integration.
+The plan names five architecture components and no others: the four of the SideFX estate, and its
+consumer. Each has one part in this integration.
 
 | Component | Its part |
 | --- | --- |
@@ -63,7 +64,7 @@ part in this integration.
 | Identity database | Owns identity, the runs and the evidence. Evidence copied to Cloud Storage is still owned here and is named by reference. |
 | Runtime kernel | Runs the declared provider profiles: the HTTP exchanges with Google Cloud and Kubernetes, and the declared OpenTofu and Helm programs. It gains no mechanic and no Google-specific code. |
 | API host | Admits the requests and projects the runs, events and results. Publishing the declared API through Apigee is its decision. |
-| SFX platform | Submits the requests and shows the published results with the primitives it has today. It holds no Google credential and no Google client library. |
+| Consumer | Submits the requests and shows the published results with the primitives it has today. It holds no Google credential and no Google client library. |
 
 Google Cloud is where declared providers are physically realized and observed: the project, the
 cluster, the workloads, the telemetry and the buckets. It is not a sixth component, and it owns no
@@ -86,8 +87,9 @@ These are proposed. Each becomes real only as an estate declaration.
 
 ### Where the discussion and the product contract differ
 
-The discussion was written without this repository's governing documents or the live catalogue. The
-plan keeps its outcome, capabilities, invariants and experiments, and changes these points.
+The discussion was written without the governing documents this plan was written against, or the
+live catalogue. The plan keeps its outcome, capabilities, invariants and experiments, and changes
+these points.
 
 | The discussion says | In this product |
 | --- | --- |
@@ -121,19 +123,18 @@ at a digest; it is not evidence that the capability passes today.
 | Present a result | `render-markdown-html-page`, `author-workspace-file` | A verified HTML page from retained Markdown, or a workspace file with a delivery receipt. |
 | Attribute time inside a SideFX run | `assess-run-timing` | Where one stored run spent its time: model cells, HTTP exchanges, each provider profile and the unattributed spans. |
 | Build and qualify a capability | `draft-capability-from-spec`, `plan-capability-flight`, `approve-flight-plan`, `fly-flight-plan`, `read-flight-closure`; `compile-capability-dsl` with `apply-declared-change` | The proven chain: a build flight, then a first-call flight. |
-| Wire a new provider | `model-declare-semantic-object`, `model-declare-platform-capability`, `model-declare-provider-identity`, `model-declare-port-overlay-rule` | The five declarations recorded under [build flight mechanics](../python-source-capability-authoring.md#build-flight-mechanics). |
+| Wire a new provider | `model-declare-semantic-object`, `model-declare-platform-capability`, `model-declare-provider-identity`, `model-declare-port-overlay-rule` | The five declarations of a build flight's mechanics, as sfx-platform's python-source authoring notes recorded them (read on 2026-11-11). |
 
 ## What is missing
 
-The route column follows the authoring SLA's order: reuse, promote, compose, then author only what is
-missing.
+The route column follows the order reuse, promote, compose, then author only what is missing.
 
 | Proposed capability | Phase | Route | Outcome contract and variants |
 | --- | --- | --- | --- |
 | `plan-gcp-infrastructure` | 0 | Author by copying `plan-azure-infrastructure` | `infrastructure-plan.v1`, reused: `PLANNED`, `PLAN_FAILED`; refusal `VAULT_CREDENTIAL_NOT_READ` |
 | `apply-gcp-infrastructure-plan` | 0 | Author by copying `apply-azure-infrastructure-plan` | `infrastructure-apply.v1`, reused: `APPLIED`, `APPLY_FAILED`; a plan digest mismatch is refused |
 | `observe-provider-workload` | 1 | Compose: SQL plans the exchanges, `http-exchange` runs them, SQL composes the set | `provider-observation-set.v1`: `CAPTURED`, `NOT_CAPTURED` |
-| `evaluate-provider-readiness` | 1 | Author one read-only procedure on the [invariant SQL scaffold](../../tools/capability-composition/README.md#invariants-the-procedures-enforce) | `provider-readiness-assessment.v1`: `READY`, `NOT_READY`, `INDETERMINATE`; `NOT_EVALUATED` |
+| `evaluate-provider-readiness` | 1 | Author one read-only procedure on the invariant SQL scaffold (as sfx-platform's capability composition stated it, read on 2026-11-11) | `provider-readiness-assessment.v1`: `READY`, `NOT_READY`, `INDETERMINATE`; `NOT_EVALUATED` |
 | `assess-provider-workload-readiness` | 1 | Compose the two above and declare the assessment | `provider-readiness-assessment.v1`: `READY`, `NOT_READY`, `INDETERMINATE`; `NOT_ASSESSED` |
 | `exchange-google-credential` | 2 | Author a provider operation with the five-declaration wiring | `google-access.v1`: `SEALED` with the reference name, expiry and scopes; `NOT_SEALED` |
 | `plan-provider-release` | 3 | Author over a new dependency `helm-cli`, declared by the `opentofu-cli` pattern | `provider-release-plan.v1`: `PLANNED` with chart, values, image and rendered-manifest digests; `PLAN_FAILED` |
@@ -178,9 +179,9 @@ route then uses.
 2. **After the cluster exists.** The namespace, the assessor's ServiceAccount with a read role in that
    namespace, the first subject workload, and the assessor's token, stored with `store-credential`.
 
-Each is a short owner runbook in the source package. Phase 2 replaces the assessor token, and Phase 3
-moves the namespace and the workload under the release route. After that a new environment needs only
-step 1.
+Each is a short owner runbook in `scripts/gcp-integration/bootstrap/`. Phase 2 replaces the assessor
+token, and Phase 3 moves the namespace and the workload under the release route. After that a new
+environment needs only step 1.
 
 ### Identity paths
 
@@ -191,7 +192,7 @@ step 1.
 | Runtime kernel, `http-exchange` | Kubernetes API; Cloud Build, Cloud Trace, Cloud Logging, Cloud Monitoring and Cloud Storage | Short-lived access token from `exchange-google-credential`, for one named Google identity, applied by reference | Vault, sealed | Phase 2 | Not retired |
 | Runtime kernel, declared Helm provider | Kubernetes API | A releaser Google identity with a namespace write role, through the same sealed token. A namespace token serves if Phase 3 starts before Phase 2 closes | Vault | Phase 3 | Not retired |
 | Provider workload on GKE | The Google Cloud resources it is granted | Workload Identity Federation for GKE; no key exists | Nowhere | Phase 5 | Not retired |
-| SFX platform | The API host only | The `sfx login` session | The operating system's protected store | Today | Not retired |
+| Consumer | The API host only | The person's own session, from their sign-in | The consumer's own protected store | Today | Not retired |
 
 ### Credential and disclosure rules
 
@@ -412,9 +413,8 @@ plan supplies the realization route and the consumer-side check. The phase start
 - A quota refusal arrives as a named code, and an interrupted event stream reports its gap.
 - The backend release changes while the consumer receives the same contract.
 
-Making the Apigee origin the governed API origin is a separate accepted change. It would change the
-platform's configured origin and the SLO catalogue's governed environment under
-[platform SLA section 10](../sla/product-sla.md#10-changing-this-agreement).
+Making the Apigee origin the governed API origin is a separate accepted change. It would change each
+consumer's configured origin and the environment the service objectives are measured in.
 
 ### Phase 7: evidence retention
 
@@ -444,7 +444,7 @@ Each experiment answers one question and then stops. Neither becomes a system of
 | Experiment | Question | Shape | Exit evidence | Trigger |
 | --- | --- | --- | --- | --- |
 | Cache, Memorystore | Can a read be faster and keep its meaning and its authorization? | Memorystore has no public endpoint, so its only caller is a provider workload on GKE. The provider caches an immutable completed result by content identity. A mutable status view is a separate declared case with a timestamp and a freshness rule. | A hit, a miss and a cache failure each return the declared result. A stale mutable read states its age. | A measured read whose latency matters to a named user. |
-| Read model, Spanner | Can a read model be rebuilt from its declared sources, and does its query behavior serve an experience the published reads do not? | An execution-summary model in Spanner, written and read by declared capabilities through `http-exchange`. The SFX platform never reads it directly. | The model is dropped and rebuilt from its sources. A consumer can read its age. | A named query that the published reads cannot serve. |
+| Read model, Spanner | Can a read model be rebuilt from its declared sources, and does its query behavior serve an experience the published reads do not? | An execution-summary model in Spanner, written and read by declared capabilities through `http-exchange`. No consumer reads it directly. | The model is dropped and rebuilt from its sources. A consumer can read its age. | A named query that the published reads cannot serve. |
 
 ## The first capability
 
@@ -530,10 +530,9 @@ Both are `INDETERMINATE`.
 
 ### Traceability
 
-The route taxonomy requires
-[these fields](../sla/objective-routing-taxonomy.md#mandatory-traceability-for-every-engineering-unit)
-in every unit's canonical estate definition. This is the mapping for the first capability; each later
-unit carries its own.
+The objective routing taxonomy, as read on 2026-11-11, asked for these fields in every unit's
+canonical estate definition; what the estate accepts is what the SideFX API enforces. This is the
+mapping for the first capability; each later unit carries its own.
 
 | Field | `assess-provider-workload-readiness` |
 | --- | --- |
@@ -563,61 +562,63 @@ who enforces it.
 | Credential custody | No credential, assertion or token appears in a run input, result, trace, configuration, plan or state. | The vault ports; credential rules 1 to 3 | The non-disclosure sweep |
 | One controlling source | Each piece of Google Cloud or Kubernetes configuration has one controlling source: the environment profile, the release profile or a Kubernetes controller. | The profile boundaries | No resource appears in two profiles |
 | Evidence ownership | The identity database owns runs and evidence. A Cloud Storage object is a copy named by reference. | The `retain-execution-evidence` contract | The evidence record holds the digest and the object reference |
-| API-only consumer | The SFX platform reaches all of this only through what the API projects. | This repository's dependency manifests and deployed configuration | No Google credential or client library in either |
+| API-only consumer | The consumer reaches all of this only through what the API projects. | This repository's dependency manifests and deployed configuration | No Google credential or client library in either |
 | Read purity | Opening, refreshing or selecting an assessment admits no run. | The consumer and the API host's read handlers | Existing release acceptance |
 
 ## Change independence
 
-The product objective counts accepted product changes that are delivered through estate and identity
-data alone. This integration is designed to add to that count and to leave the exception allowance
-untouched.
+The change-independence measure counts accepted product changes that are delivered through estate
+and identity data alone. This integration is designed to add to that count and to leave the exception
+allowance untouched.
 
 - The capabilities, contracts, provider profiles, dependencies, profiles and readiness contracts are
   estate declarations. Runs and evidence are identity data. Google Cloud configuration is content the
   estate declares.
 - The runtime kernel gains no mechanic. `helm-cli` and the Google credential exchange are dependencies
   and provider profiles, declared the way `opentofu-cli` and `http-client` are.
-- The SFX platform uses what its [primitive inventory](../sla/primitive-inventory.v1.json) already
-  has: explicit run admission, run-scoped evidence and the sandboxed generated page.
+- The consumer uses what its primitives already offer: explicit run admission, run-scoped evidence
+  and the sandboxed generated page.
 
 These would be implementation changes. Each is named here so that it is counted if it happens.
 
 | Change | Component | In this plan |
 | --- | --- | --- |
-| A new interaction, such as a link from an assessment out to a Google Cloud console page, if the supported primitives cannot express it | SFX platform | Not planned. The assessment carries trace and log references as data. Qualify against the primitive inventory before proposing one. |
+| A new interaction, such as a link from an assessment out to a Google Cloud console page, if the supported primitives cannot express it | Consumer | Not planned. The assessment carries trace and log references as data. Qualify against the consumer's primitives before proposing one. |
 | Whatever the API host must change to be served behind Apigee | API host | Phase 6, and the API host's decision. |
-| Adopting the Apigee origin as the governed API origin | SFX platform and API host | A separate accepted change after Phase 6. |
+| Adopting the Apigee origin as the governed API origin | Consumers and API host | A separate accepted change after Phase 6. |
 | An Azure identity for federation, if kernel delivery does not already provide one | Runtime kernel; its delivery belongs to sfx-api | Asked in Phase 2. |
 | Running the runtime kernel on GKE | Runtime kernel; its delivery belongs to sfx-api | Outside this plan. |
 
-A unit that finds no conformant provider declaration can realize what it needs records that with the
-four elements the authoring SLA requires under
-[blocker classification](../sla/authoring-sla.md#blocker-classification), before any implementation
-work is claimed in another component.
+A unit that finds no conformant provider declaration can realize what it needs records a blocker
+before any implementation work is claimed in another component, with four elements: the passing
+precedent, the observed failure, the comparison, and why no admissible route exists.
 
 ## This repository's part
 
-- This folder: the plan, the baseline and the dated phase records.
-- `tools/gcp-integration/`, created when Phase 0 starts and following
-  [capability composition](../../tools/capability-composition/README.md): the sources for the estate
-  changes and the Google Cloud configuration, their offline generators and their qualification inputs.
+- This folder: the plan, the baseline, and the dated phase records in [records/](records/).
+- `scripts/gcp-integration/` and `infra/gcp-integration/`: the sources for the estate changes and the
+  Google Cloud configuration, their offline generators and their qualification inputs. The estate
+  changes are carried out through the estate's governed paths: capability authoring and
+  owner-approved flights, through the SideFX API and the installed `sfx-api` CLI.
 
 | Path | Holds |
 | --- | --- |
-| `environment/` | The OpenTofu configuration of the environment profile |
-| `bootstrap/` | The two owner bootstrap runbooks and the step 2 manifest |
-| `contracts/` | The request, outcome, readiness contract and observation set schemas |
-| `capabilities/` | Each unit's specification or DSL source, and its first-call proofs |
-| `fixtures/` | Observation sets for the evaluator's verdict cases |
-| `chart/`, `workload/` | The Helm chart from Phase 3 and the instrumented provider from Phase 4 |
-| `delivery/`, `RUNBOOK.md` | The generated live inputs and the owner's steps |
+| `infra/gcp-integration/` | The OpenTofu configuration of the environment profile |
+| `scripts/gcp-integration/bootstrap/` | The two owner bootstrap runbooks and the step 2 manifest |
+| `scripts/gcp-integration/capabilities/contracts/` | The request, outcome, readiness contract and observation set schemas |
+| `scripts/gcp-integration/capabilities/` | Each unit's specification or DSL source, and its first-call proofs |
+| `scripts/gcp-integration/fixtures/` | Observation sets for the evaluator's verdict cases |
+| `scripts/gcp-integration/chart/`, `scripts/gcp-integration/workload/` | The Helm chart from Phase 3 and the instrumented provider from Phase 4 |
+| `scripts/gcp-integration/delivery/`, `scripts/gcp-integration/RUNBOOK.md` | The generated live inputs and the owner's steps |
+
+Each path is made when its phase needs it; the first four exist.
 
 - It never holds a database client, a connection string, a Google credential or key file, or a Google
-  client library in a shipped surface. Nothing in the browser, the desktop or the CLI names one of
-  these capabilities.
+  client library in a shipped surface. Nothing in the workbench's code or the CLI names one of these
+  capabilities.
 - People and agents call these capabilities as they call any other, with
-  `sfx-api capability observe <capability> --input - --input-type json --json`, and open the run in
-  Explorer.
+  `sfx-api capability observe <capability> --input - --input-type json --json`, and read the run back
+  with `sfx-api run <runId> --json`.
 
 ## Decision ledger
 
@@ -627,20 +628,20 @@ proposal" marks a choice this plan makes that no governing text or owner instruc
 | Decision | Authority and scope | Necessary now? | Benefit and burden | Disposition and revisit trigger |
 | --- | --- | --- | --- | --- |
 | Start with one assessment, one provider workload, one bounded operation and one receipt. | The rubric's starting constraint; the discussion's first milestone. | Yes. Without it there is no observable outcome to check anything against. | The earliest credible run. Narrow coverage that later phases widen. | Needed now. Phases 0 and 1. |
-| Google Cloud is realization behind declared provider profiles, not a component. | Product contract, architecture components. | Yes. Any other framing puts estate meaning somewhere the contract does not have. | None beyond the contract's own. | Applied throughout. |
-| Reuse `http-exchange` and copy the OpenTofu pair instead of adding mechanics. | Authoring SLA: reuse before authoring; adding a provider is estate work. | Yes. | No kernel change, and a proven non-disclosure path. Bound by those contracts' limits, which Phase 0 unit 2 reads. | Applied. Revisit if a limit prevents a required exchange. |
+| Google Cloud is realization behind declared provider profiles, not a component. | The architecture components above. | Yes. Any other framing puts estate meaning somewhere the components do not have it. | None beyond the components' own. | Applied throughout. |
+| Reuse `http-exchange` and copy the OpenTofu pair instead of adding mechanics. | Reuse before authoring; adding a provider is estate work. | Yes. | No kernel change, and a proven non-disclosure path. Bound by those contracts' limits, which Phase 0 unit 2 reads. | Applied. Revisit if a limit prevents a required exchange. |
 | Realize the environment through the estate from Phase 0, ahead of the discussion's order. | Agent proposal, supported by the live Azure pair. | Yes. The cluster has to exist, and the declared route already does. | No hand-built environment to replace later. Phase 0 depends on reading the pair first. | Proposed. The owner confirms it by approving the first plan. |
 | Order the work as assess, Google identity, release, then telemetry. | Agent proposal. Reading telemetry needs a Google identity, and deploying an instrumented provider needs the release route. | Yes, for the order. | Each phase uses only routes that already exist. Cloud telemetry arrives after the first two milestones, not with the first. | Proposed. Phase 3 can start before Phase 2 closes. |
 | Reach Kubernetes with a namespace ServiceAccount token in Phase 1. | Agent proposal. Google recommends IAM credentials unless the use requires otherwise. | Yes. It is the only path that needs no new declaration. | Phase 1 with existing exchanges only. One standing token to rotate. | Useful now. Retired in Phase 2. |
 | Hold the Google credential as a service-account key in the vault first. | Agent proposal. Precedent: the Azure pair's client secret. | Yes, for OpenTofu. | The proven vault path. One standing key. | Needed now. Federate and delete the key when sfx-api can state the kernel's Azure identity. |
-| Split the assessment into capture and evaluation. | Discussion section 3, determinism; AUT-DETERMINISTIC-REPLAY. | Yes. Without it the replay criterion cannot be tested. | Fixture-qualified verdicts and replay. One more capability. | Needed now. |
+| Split the assessment into capture and evaluation. | Discussion section 3, determinism and replay. | Yes. Without it the replay criterion cannot be tested. | Fixture-qualified verdicts and replay. One more capability. | Needed now. |
 | Use Google's published sample workload as the first subject. | Agent proposal. Rubric: providers only as the outcome requires. | Useful. No image is built before the first receipt or the first release change. | The sample's operation has no SideFX meaning. | Phases 1 to 3. Replaced by the instrumented provider in Phase 4. |
-| Run Helm as a declared dependency, `helm-cli`. The alternatives are OpenTofu's Helm provider and an in-cluster controller that reconciles a declared release object. | Agent proposal. Authoring SLA: adding a provider is estate work. | Not before Phase 3. | Typed plan, release, history and rollback operations behind the same digest gate. One dependency, five declarations and a releaser credential. | Decide at Phase 3 unit 1. Revisit the in-cluster controller if kernel-run releases meet run time limits, or if several teams release at once. |
+| Run Helm as a declared dependency, `helm-cli`. The alternatives are OpenTofu's Helm provider and an in-cluster controller that reconciles a declared release object. | Agent proposal. Adding a provider is estate work. | Not before Phase 3. | Typed plan, release, history and rollback operations behind the same digest gate. One dependency, five declarations and a releaser credential. | Decide at Phase 3 unit 1. Revisit the in-cluster controller if kernel-run releases meet run time limits, or if several teams release at once. |
 | Use OpenTofu, not a second tool, for Terraform configuration. | The existing declaration `opentofu-cli`. | Yes. | No new dependency. | Applied. A HashiCorp Terraform binary only on the owner's instruction. |
-| Apigee waits for the API host, and for capabilities worth publishing. | Product contract: the API host owns the declared API. Discussion section 6. | No. | Starting early costs money and adds a second origin with nothing to protect. | Deferred to Phase 6. Trigger: the Phase 3 exit evidence and sfx-api's decision. |
+| Apigee waits for the API host, and for capabilities worth publishing. | The API host (sfx-api) owns the declared API. Discussion section 6. | No. | Starting early costs money and adds a second origin with nothing to protect. | Deferred to Phase 6. Trigger: the Phase 3 exit evidence and sfx-api's decision. |
 | Cloud Storage, Memorystore and Spanner each wait for a stated need. | Rubric: defer what depends on a future scenario. | No. | None until the need exists. | Deferred. The triggers are in Phases 7 and 8. |
-| Add no SFX platform interaction. | Product contract; change admission rule 2. | Yes, as a constraint. | Keeps the delivery estate-only. | Applied. |
-| Keep the sources in `tools/gcp-integration/`. | Precedent: the capability composition and estate engineering packages. | Useful. | One reviewable home for sources and generated inputs. | Applied when Phase 0 starts. |
+| Add no consumer interaction. | Agent proposal. | Yes, as a constraint. | Keeps the delivery estate-only. | Applied. |
+| Keep the sources in `scripts/gcp-integration/`, and the environment profile in `infra/gcp-integration/`. | This repository's layout ([architecture.md](../architecture.md), section 8). | Useful. | One reviewable home for sources and generated inputs. | Applied. |
 
 ## Owner inputs
 
@@ -665,8 +666,8 @@ Phase 0 units 1 and 2 and the Phase 1 fixture design need none of them.
 - Each phase records three measures and sets no target: the time from starting the phase to its first
   credible end-to-end run; successful runs out of attempts, with the main failure reasons; and the
   effort to deliver the next comparable unit.
-- Each phase closes with a dated record in this folder. Documentation goes straight to `main` with
-  `[skip ci]`.
+- Each phase closes with a dated record in this folder. Documentation reaches `main` under this
+  repository's release rule ([the build plan, section 10](../gcp-integration-plan.md#10-delivery)).
 
 ## Not in this plan
 

@@ -112,6 +112,6 @@ The cookie is `Secure`, so browsers keep it only over https or on `localhost`. T
 ## Known gaps
 
 - The API projects no display name or grants, so names and roles come from `src/policy/access.json`, and changing an editor needs a commit and deploy until upstream request U3 lands.
-- The success shapes of sign-in, session read and sign-out are from sfx-api's sources and sfx-platform's client, not yet observed with a real account (plan I0.1).
+- The success shapes of sign-in, session read and sign-out are from sfx-api's sources and sfx-platform's client as read on 2026-11-11, not yet observed with a real account (plan I0.1).
 - Whether App Service rewrites `X-Client-IP` on the way to the API, which decides whether the API's throttle keys on the visitor or on the website (U4), is unverified.
 - `sfx-api-test` is the only API host (U1); its sign-in has had outages, which `unavailable` and break-glass cover.

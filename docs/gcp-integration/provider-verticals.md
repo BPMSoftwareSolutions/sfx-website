@@ -3,7 +3,10 @@
 **Status:** proposal, 2026-11-11, written with the fifth revision of the
 [implementation plan](implementation-plan.md). These are candidate realizations. Nothing in this
 document is declared, provisioned or qualified, and nothing here recommends deploying every service.
-[`docs/sla/`](../sla/README.md) governs.
+This repository's [README architecture rules](../../README.md#architecture-rules),
+[architecture.md](../architecture.md) and the build plan,
+[gcp-integration-plan.md](../gcp-integration-plan.md), govern; what the estate accepts is what the
+SideFX API publishes and enforces.
 
 The plan says what the MVP has to make dependable. [Realization](realization.md) says how the MVP is
 realized. This document goes deeper into the machinery: the Google Cloud providers the reporting
@@ -48,9 +51,8 @@ The machinery does not redefine the application. Six rules hold in every vertica
    completed are each one observation. Fulfillment is still verified against the promised outcome.
 4. **Reach confers no authority.** A network path, a cloud identity, an event and a cache hit grant
    nothing. Authorization is decided where it is decided today.
-5. **Reuse comes first.** Each vertical names what the estate already declares, because the
-   [authoring SLA](../sla/authoring-sla.md) takes reuse before composition and composition before
-   anything new.
+5. **Reuse comes first.** Each vertical names what the estate already declares, because the plan
+   takes reuse before composition and composition before anything new.
 6. **A vertical waits for its trigger.** It starts with its first experiment, and it is qualified by
    its own question. The [plan's progression](implementation-plan.md#the-progression) orders them:
    one worker, then many workers, then the data they share, then distributed processing over that

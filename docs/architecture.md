@@ -149,7 +149,7 @@ flowchart LR
 | Publishing rules: unique slugs that freeze on publication, references that exist, allowed transitions, visibility computed on read, stale edits refused | 0 | Permanent URLs, and what readers can see, depend on them ([cms.md](cms.md)) |
 | Editor post order: same-origin → content type → body limit → signed token → input contract | 0 | Security behavior, like the form pipeline |
 | Admin sign-in order: same-origin → content type → body limit → shared admin lockout → signed token → input contract → SideFX API → access policy → sealed session | 0 | Security behavior; the editor post order with the lockout added, because it comes before authentication ([identity.md](identity.md)) |
-| The SideFX API client: named operations only, every request and answer validated, no redirects, timeouts, a size cap, retries only for retryable reads, value-free logs | 0 | The only way the website reaches estate and identity data (sfx-platform product contract: API projections only, never a database) |
+| The SideFX API client: named operations only, every request and answer validated, no redirects, timeouts, a size cap, retries only for retryable reads, value-free logs | 0 | The only way the website reaches estate and identity data (plan H1: API projections only, never a database) |
 | The sealed admin session (AES-256-GCM, validated after unsealing, rechecked against the API within policy bounds), and the admin gate (one lockout, roles) | 0 | Who may change content and read leads. A stolen cookie is an admin session on this site only, never an API session |
 | Estate readings: read with the editor's own SideFX session (never a machine credential), the answer validated by its contract, one value by a closed projection, stored immutable with its provenance (SHA-256 digest of the answer, origin, operation, observed time, who captured it); public pages render the stored value, never the API | 0 | A public number from the estate carries its evidence (plan H12), and the public site stays independent of the API (H6, H7) ([estate-readings.md](estate-readings.md)) |
 | Which capabilities the workbench may admit: the OV3 entry, and declared actions as a closed map (none declared yet), each capability `const` in `policy/workbench`; only an approval post admits, once | 0 | A run spends the person's session and changes the estate: adding a capability is a schema change, never a data edit ([workbench.md](workbench.md)) |
@@ -507,11 +507,19 @@ designs/sign-in-experience/       the sign-in experience design: walkthrough.jso
 designs/agentic-workbench/        the agentic workbench design (approved 2026-11-11, built per docs/workbench-plan.md):
                                   index.html (the review page) and workbench.html (the clickable prototype with sample
                                   data; never served or deployed)
-designs/gcp-integration/          sfx-platform's GCP integration plan in the workbench (draft 1, 2026-11-11; its eight
-                                  decisions were taken on 2026-11-12 as GD1-GD8 of docs/gcp-integration-plan.md, which
-                                  builds it): index.html (the review page) and workbench.html (the clickable prototype
-                                  with sample data; never served or deployed); css/site.css and css/workbench.css are
-                                  snapshots of the live stylesheets
+designs/gcp-integration/          the GCP integration program's plan (docs/gcp-integration/) in the workbench (draft 1,
+                                  2026-11-11; its eight decisions were taken on 2026-11-12 as GD1-GD8 of
+                                  docs/gcp-integration-plan.md, which builds it): index.html (the review page) and
+                                  workbench.html (the clickable prototype with sample data; never served or deployed);
+                                  css/site.css and css/workbench.css are snapshots of the live stylesheets
+docs/gcp-integration/             the GCP integration program's plan set, maintained here: the implementation plan
+                                  (fifth revision), its realization and provider verticals, the superseded first plan,
+                                  the owner's directions, the source material and the catalogue baseline; records/
+                                  holds the dated records of the units carried out through the estate. The workbench
+                                  that runs its units is built by docs/gcp-integration-plan.md
+infra/gcp-integration/            the GCP environment's OpenTofu profile (revision-1a/, revision-1b/), planned and
+                                  applied only through the estate's infrastructure capabilities, by owner-approved
+                                  flights; never deployed with the site
 src/
   app.js                          composition root: the only server module that imports content; injects content
                                   and policy into every server module
@@ -592,6 +600,11 @@ scripts/contracts/                lib.mjs (contract engine), generate.mjs (all g
                                   compat.mjs (schema version gate) and its self-test
 scripts/records/                  p0-2-evidence.mjs: the GCP integration plan's first evidence against the API, run by
                                   the owner from a terminal; its record format is docs/records/README.md
+scripts/gcp-integration/          the GCP integration program's tooling, run by the owner: bootstrap/ (the owner
+                                  bootstrap runbooks, with the owner's own Google identity) and capabilities/ (the
+                                  offline builder of the estate's GCP plan and apply capabilities and their flights,
+                                  carried out through the installed sfx-api CLI); records go to
+                                  docs/gcp-integration/records/
 test/                             policy and register: docs/testing.md
   contracts/                      AUTHORITY: generic manifest- and registry-driven suite, and every observed contract
                                   checked against one crawl of the running site (helpers/observe.js)
