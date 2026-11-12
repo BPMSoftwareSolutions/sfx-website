@@ -6102,7 +6102,7 @@
           "required": [
             "fields"
           ],
-          "$comment": "A run's declared outcome as answered, beside OV3's output (plan 6.4; J3): its contract, its status (the outcome variant), the variant's declared meaning when the declaration was readable, and the codes, digests, sizes and revisions found at its top level, bounded by policy/workbench evidence.fieldsMax. Generic: no code names a variant (GD4).",
+          "$comment": "A run's declared outcome as answered, beside OV3's output (plan 6.4; J3): its contract, its status (the outcome variant), the variant's declared meaning when the declaration was readable, and the codes, digests, sizes and revisions found at its top level and one level down, bounded by policy/workbench evidence.fieldsMax. Generic: no code names a variant (GD4).",
           "properties": {
             "contractId": {
               "$ref": "#/$defs/bundled:workbench.defs.v1/$defs/code"

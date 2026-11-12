@@ -18,9 +18,9 @@
  * URLs (og:url, og:image, twitter:image) are made relative before a page is pushed; the engine's crawl covers
  * them with the real origin.
  *
- * One fixture waits on a guard: the Page tab in state verified frames the review's page route, which G2 accepts
- * only once its approved extension for the review page lands (docs/testing.md G2, GD12). Until G2's helper accepts
- * the rendered page, that fixture is held back from the crawl and the run says so (a diagnostic), never silently.
+ * The Page tab in state verified frames the review's page route, which G2 accepts on the review page alone (its
+ * approved extension, docs/testing.md G2, GD12). A fixture whose frame G2's helper refused would be held back from
+ * the crawl and the run would say so (a diagnostic), never silently; none is.
  */
 import fs from 'node:fs';
 import path from 'node:path';

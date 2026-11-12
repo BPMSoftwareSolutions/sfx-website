@@ -278,7 +278,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 60,
-          "$comment": "Outcome fields kept from the top level of a run's declared outcome; at most the journey contract's bound (60)."
+          "$comment": "Outcome fields kept from the top level of a run's declared outcome and one level down; at most the journey contract's bound (60)."
         }
       }
     },

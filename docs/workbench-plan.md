@@ -174,7 +174,7 @@ The workbench crawl (`test/helpers/workbench-admin.js`) asserts the states it re
 ## 11. Known gaps
 
 - The admission and read shapes are from sfx-platform's sources and retained evidence, not yet read with the website's own call (section 2). The first production run is that check.
-- The API does not honor idempotency keys yet, so a lost answer leaves an `uncertain` turn. The person decides whether to run again.
+- A lost answer leaves an `uncertain` turn, and the person decides whether to run again. (2026-11-12: sfx-api's sources show the live admission replays a key it has seen, without comparing the input; the workbench still never re-sends, and a retry with the same key waits for the live evidence of P0.2(h): [gcp-integration-plan.md](gcp-integration-plan.md) GD13 and section 5.1.)
 - A follow-up starts a new OV3 run. Passing OV3's `conversationId` to continue the estate's conversation waits on a published input contract that accepts it.
 - Live progress is the run state, polled. Streaming the run's events (`/events/stream`) is a later step.
 - The hourly admission count comes from stored turns, so deleting a conversation forgets its admissions.

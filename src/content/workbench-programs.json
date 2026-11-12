@@ -78,19 +78,6 @@
               "owner": true,
               "evidence": [
                 {
-                  "label": "Owner bootstrap step 1: project, billing, services, the 100 USD budget alert, the protected state bucket and the infrastructure account, each read back",
-                  "outcome": "COMPLETED",
-                  "result": "passed",
-                  "at": "2026-11-12T14:31:56Z",
-                  "ref": {
-                    "kind": "record",
-                    "id": "docs/gcp-integration/records/2026-11-12-owner-bootstrap-step-1-143156Z.json",
-                    "repository": "sfx-platform",
-                    "revision": "3a6546c"
-                  },
-                  "digest": "sha256:93b86ae962570e222a12060627f87e963457858bffde7c4edf7ff8d594c5b70c"
-                },
-                {
                   "label": "The estate's OpenTofu dependency acquires and runs (1.13.2)",
                   "outcome": "READ",
                   "result": "passed",
@@ -113,6 +100,19 @@
                   "digest": "sha256:ebf017bbe6fdcc12444f69ed1a6089f64c25543d06a8333f9c2170b995a41dc8"
                 },
                 {
+                  "label": "Owner bootstrap step 1: project, billing, services, the 100 USD budget alert, the protected state bucket and the infrastructure account, each read back",
+                  "outcome": "COMPLETED",
+                  "result": "passed",
+                  "at": "2026-11-12T14:31:56Z",
+                  "ref": {
+                    "kind": "record",
+                    "id": "docs/gcp-integration/records/2026-11-12-owner-bootstrap-step-1-143156Z.json",
+                    "repository": "sfx-platform",
+                    "revision": "3a6546c"
+                  },
+                  "digest": "sha256:93b86ae962570e222a12060627f87e963457858bffde7c4edf7ff8d594c5b70c"
+                },
+                {
                   "label": "Planning the network through the estate: no Google credential reaches OpenTofu",
                   "outcome": "PLAN_FAILED",
                   "result": "blocked",
@@ -122,6 +122,39 @@
                     "id": "90f09442-d3eb-89c4-2ab9-05b172f15321"
                   },
                   "digest": "sha256:1473e93a83dd91f373341b518ea2026c3fb7ec880d9d65657b742ee5912944be"
+                },
+                {
+                  "label": "A sentinel stored through store-credential stays out of its run's retained evidence (23 events, no gaps)",
+                  "outcome": "CREDENTIAL_STORED",
+                  "result": "passed",
+                  "at": "2026-11-12T14:51:47.523Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "7e300c39-ea7f-065e-e986-93ecf1011e65"
+                  }
+                },
+                {
+                  "label": "The infrastructure account's key stored in the vault as gcp-sidefx-514513-infrastructure",
+                  "outcome": "CREDENTIAL_STORED",
+                  "result": "passed",
+                  "at": "2026-11-12T14:51:59.203Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "d62f549e-befe-4f8a-6200-c90f0d31205c"
+                  }
+                },
+                {
+                  "label": "The key's record: run ids, receipts and the key's id, never the key",
+                  "outcome": "COMPLETED",
+                  "result": "passed",
+                  "at": "2026-11-12T14:51:59.203Z",
+                  "ref": {
+                    "kind": "record",
+                    "id": "docs/gcp-integration/records/2026-11-12-infrastructure-key-145134Z.json",
+                    "repository": "sfx-platform",
+                    "revision": "3a08d6e"
+                  },
+                  "digest": "sha256:2fd2a5fc97f48ab3a1b08b974860128a82060cf038155a80e0e0ededa45034c5"
                 }
               ]
             },
