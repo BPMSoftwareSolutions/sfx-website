@@ -74,13 +74,13 @@ export function resultTile(conversationId, turn) {
 }
 
 /**
- * On return (screen 13): the latest finished turn with an outcome or evidence renders as it was delivered, from the
- * store. Nothing is read to show it, so nothing in it can have changed since. Shown while no turn is in flight.
+ * On return (screen 13): the latest run that completed with an outcome or evidence renders as it was delivered, from
+ * the store. Nothing is read to show it, so nothing in it can have changed since. Shown while no turn is in flight.
  * @param {any} d ctx.data (conversation, polling)
  */
 export function asDelivered(d) {
   if (d.polling) return '';
-  const delivered = d.conversation.turns.filter((/** @type {any} */ t) => t.result && (t.outcome || t.evidence));
+  const delivered = d.conversation.turns.filter((/** @type {any} */ t) => t.result?.runState === 'completed' && (t.outcome || t.evidence));
   const last = delivered[delivered.length - 1];
   if (!last) return '';
   const at = last.result.endedAt ?? last.result.readAt;

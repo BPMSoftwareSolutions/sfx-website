@@ -37,14 +37,43 @@
 
   /* ------------------------------------------------------------- local times */
   var today = new Date().toDateString();
-  list(doc.querySelectorAll('time[data-wb-time]')).forEach(function (t) {
-    var d = new Date(t.getAttribute('datetime') || '');
-    if (isNaN(d.getTime())) return;
-    t.textContent = d.toDateString() === today
-      ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      : d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    t.title = d.toLocaleString();
-  });
+  // Also run on markup the server rendered later (a running card or the review panel swapped in).
+  function localize(root) {
+    list(root.querySelectorAll('time[data-wb-time]')).forEach(function (t) {
+      var d = new Date(t.getAttribute('datetime') || '');
+      if (isNaN(d.getTime())) return;
+      t.textContent = d.toDateString() === today
+        ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      t.title = d.toLocaleString();
+    });
+  }
+  localize(doc);
+
+  /* -------------------------------------------- copy buttons swapped in later */
+  // site.js shows and arms the page's copy buttons when it loads; markup swapped in afterwards is armed the same way.
+  function armCopy(root) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    list(root.querySelectorAll('[data-copy]')).forEach(function (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        navigator.clipboard.writeText(btn.getAttribute('data-copy') || '').then(function () {
+          btn.classList.add('is-copied');
+          window.setTimeout(function () { btn.classList.remove('is-copied'); }, 2500);
+        });
+      });
+    });
+  }
+
+  // Fetch a page of this workbench as the server renders it, for parts of it to be swapped in (never built here).
+  function fetchPage(href) {
+    return window.fetch(href, { headers: { Accept: 'text/html' }, credentials: 'same-origin', cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('page ' + res.status);
+        return res.text();
+      })
+      .then(function (text) { return new window.DOMParser().parseFromString(text, 'text/html'); });
+  }
 
   /* ------------------------------------------------------------------- menus */
   var openMenus = function () { return list(doc.querySelectorAll('details.wb-menu[open]')); };
@@ -388,12 +417,48 @@
 
   /* --------------------------------------------------------- the review panel */
   // The panel's tabs are links (docs/gcp-integration-plan.md 6.7): this adds the tablist's keys (arrows, Home, End
-  // move focus; Enter or Space opens a tab), Esc to close it (its close link), focus on the open tab when the page
-  // opens, and on a phone, where the panel is a full-screen sheet, the page behind it out of reach.
+  // move focus; Enter or Space opens a tab), opens a tab in place (the panel as the server renders that tab is
+  // swapped in, the conversation keeps its scroll, and the address and history follow), Esc to close the panel (its
+  // close link), focus on the open tab when the page opens, and on a phone, where the panel is a full-screen sheet,
+  // the page behind it out of reach.
   var review = doc.querySelector('[data-wb-review]');
   if (review) {
-    var tabs = list(review.querySelectorAll('[data-wb-tab]'));
-    var closer = review.querySelector('[data-wb-review-close]');
+    var tabs = [];
+    // Without a script every tab is a Tab stop; with one, the open tab is the tablist's only one (a roving tabindex).
+    var bindTabs = function () {
+      tabs = list(review.querySelectorAll('[data-wb-tab]'));
+      tabs.forEach(function (t) { t.setAttribute('tabindex', t.getAttribute('aria-selected') === 'true' ? '0' : '-1'); });
+    };
+    bindTabs();
+    // The address the panel shows: a history step that changes only the hash (an in-page link) loads nothing.
+    var where = function () { return window.location.pathname + window.location.search; };
+    var shown = where();
+    var openTab = function (href, remember) {
+      if (!window.fetch || !window.DOMParser || !window.history || !window.history.pushState) { window.location.assign(href); return; }
+      var focused = review.contains(doc.activeElement) ? doc.activeElement.id : '';
+      fetchPage(href)
+        .then(function (page) {
+          var next = page.querySelector('[data-wb-review]');
+          if (!next) throw new Error('no review panel');
+          while (review.firstChild) review.removeChild(review.firstChild);
+          list(next.childNodes).forEach(function (n) { review.appendChild(doc.importNode(n, true)); });
+          if (remember) window.history.pushState({ wbReview: true }, '', href);
+          shown = where();
+          bindTabs();
+          localize(review);
+          armCopy(review);
+          var again = focused ? doc.getElementById(focused) : null;
+          if (again) again.focus();
+        })
+        .catch(function () { window.location.assign(href); });
+    };
+    review.addEventListener('click', function (e) {
+      var tab = e.target.closest ? e.target.closest('[data-wb-tab]') : null;
+      if (!tab || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (tab.getAttribute('aria-selected') !== 'true') openTab(tab.href, true);
+    });
+    window.addEventListener('popstate', function () { if (where() !== shown) openTab(window.location.href, false); });
     review.addEventListener('keydown', function (e) {
       var i = tabs.indexOf(e.target);
       if (i < 0) return;
@@ -409,6 +474,7 @@
       }
     });
     doc.addEventListener('keydown', function (e) {
+      var closer = review.querySelector('[data-wb-review-close]');
       if (e.key !== 'Escape' || e.defaultPrevented || !closer || editable(e.target)) return;
       if (doc.querySelector('dialog[open]') || doc.querySelector('details.wb-menu[open]') || doc.querySelector('[data-wb-confirm]')) return;
       e.preventDefault();
@@ -498,19 +564,6 @@
       });
     }, 1000);
   }
-  // A copy button in a card swapped in after site.js armed the page's: shown and armed the same way.
-  var armCopy = function (root) {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
-    list(root.querySelectorAll('[data-copy]')).forEach(function (btn) {
-      btn.hidden = false;
-      btn.addEventListener('click', function () {
-        navigator.clipboard.writeText(btn.getAttribute('data-copy') || '').then(function () {
-          btn.classList.add('is-copied');
-          window.setTimeout(function () { btn.classList.remove('is-copied'); }, 2500);
-        });
-      });
-    });
-  };
   var poll = doc.querySelector('[data-wb-poll]');
   if (poll && window.fetch) {
     var stateUrl = poll.getAttribute('data-wb-poll');
@@ -535,6 +588,7 @@
       var node = doc.importNode(next, true);
       now.parentNode.replaceChild(node, now);
       list(node.querySelectorAll('[data-wb-elapsed]')).forEach(syncClock);
+      localize(node);
       armCopy(node);
       if (at >= 0) {
         var again = list(node.querySelectorAll('a[href], button'))[at];
@@ -548,13 +602,8 @@
     var refreshCards = function (changed) {
       if (fetching || !changed.length || !window.DOMParser) return;
       fetching = true;
-      window.fetch(window.location.href, { headers: { Accept: 'text/html' }, credentials: 'same-origin', cache: 'no-store' })
-        .then(function (res) {
-          if (!res.ok) throw new Error('page ' + res.status);
-          return res.text();
-        })
-        .then(function (text) {
-          var page = new window.DOMParser().parseFromString(text, 'text/html');
+      fetchPage(window.location.href)
+        .then(function (page) {
           changed.forEach(function (c) {
             var now = cardOf(doc, c.id);
             var next = cardOf(page, c.id);

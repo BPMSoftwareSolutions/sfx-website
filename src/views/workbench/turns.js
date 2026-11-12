@@ -79,12 +79,20 @@ function approval(ctx, d, turn, action) {
   </section>`;
 }
 
-/** What a run card is called: an objective's run, or a declared action's. @param {any} turn @param {'running'|'completed'|'failed'} what */
+/**
+ * What a run card is called: the declared service's name when the objective came from one (X1), else an objective's
+ * run or a declared action's, by how far it got.
+ * @param {any} turn @param {'running'|'completed'|'failed'} what
+ */
 function runTitle(turn, what) {
+  if (turn.service?.name) return turn.service.name;
   if (turn.kind === 'action') return ui.action[what];
   if (what === 'running') return turn.phase === 'admitting' ? ui.turn.admitting : ui.turn.running;
   return ui.turn[what];
 }
+
+/** A run card's icon: a declared service's route, or the OV3 network. @param {any} turn */
+const runIcon = (turn) => icon(turn.service ? 'route' : 'network', 'wb-i-sm');
 
 /**
  * "Check now" (J2): a read of this page, which reads the run's state again; it runs nothing. A GET form, so it loads
@@ -107,7 +115,7 @@ function runLive(d, turn, action) {
   const p = turn.progress;
   return html`<section class="${cx('wb-run', 'wb-run-live', p && p.observation !== 'following' && 'wb-stale')}" aria-label="${ui.turn.details}" data-wb-live="${turn.turnId}" data-wb-revision="${p ? String(p.revision) : ''}" data-wb-observation="${p ? p.observation : ''}">
     <div class="wb-run-head">
-      <span class="wb-run-ico">${icon('network', 'wb-i-sm')}</span>
+      <span class="wb-run-ico">${runIcon(turn)}</span>
       <div class="wb-run-ttl"><b>${runTitle(turn, 'running')}</b><span class="wb-run-id">${turn.runId ?? ui.turn.admittingSub}</span></div>
       ${phasePill(turn.phase)}
       ${seconds !== undefined ? html`<span class="wb-run-elapsed" title="${ui.turn.elapsed}" data-wb-elapsed="${turn.turnId}" data-wb-seconds="${seconds}">${duration(seconds)}</span>` : ''}
@@ -189,7 +197,7 @@ function runResult(d, turn) {
   ].filter((x) => x !== null);
   return html`<section class="${cx('wb-run', failed ? 'wb-run-failed' : 'wb-run-done')}" aria-labelledby="${id}">
       <div class="wb-run-head">
-        <span class="wb-run-ico">${icon('network', 'wb-i-sm')}</span>
+        <span class="wb-run-ico">${runIcon(turn)}</span>
         <div class="wb-run-ttl"><b id="${id}">${runTitle(turn, failed ? 'failed' : 'completed')}</b><span class="wb-run-id">${turn.runId ?? ''}</span></div>
         ${phasePill(r.runState)}
         ${took !== null ? html`<span class="wb-run-elapsed" title="${ui.turn.duration}">${duration(took)}</span>` : ''}

@@ -4,8 +4,10 @@
  * delivered turn's Page, Basis and Timing, from the stored evidence and the page's verified state (view review).
  * Opening it runs nothing.
  *
- *   The tabs are an ARIA tablist whose tabs are plain links (?tab=&turn=), so they work without a script;
- *   public/js/workbench.js moves between them with the arrow keys, Home and End. The close button is a link back to
+ *   The tabs are an ARIA tablist whose tabs are plain links (?tab=&turn=), so they work without a script, each one
+ *   reachable with Tab; public/js/workbench.js makes the open tab the tablist's one Tab stop, moves between the tabs
+ *   with the arrow keys, Home and End, and opens a tab in place by swapping in this panel as the server renders it
+ *   for that tab (the conversation keeps its scroll; the address and history follow). The close button is a link back to
  *   the conversation at that turn, and Esc follows it. On a desktop the sidebar folds while the panel is open; on a
  *   phone the panel is a full-screen sheet with its tabs at the top (public/css/workbench.css).
  *
@@ -97,7 +99,7 @@ export function reviewPanel(d) {
     <div class="wb-tabs" role="tablist" aria-label="${ui.review.label}">
       ${tabs.map((tab) => {
         const on = tab === r.tab;
-        return html`<a class="wb-tab" role="tab" id="wb-tab-${tab}" href="${reviewHref(id, r.turnId, tab)}" aria-selected="${on ? 'true' : 'false'}" tabindex="${on ? '0' : '-1'}"${on ? html` aria-controls="wb-rd-panel"` : ''} data-wb-tab>${icon(TAB_ICON[tab] ?? 'page', 'wb-i-sm')}${ui.review.tabs[tab]}</a>`;
+        return html`<a class="wb-tab" role="tab" id="wb-tab-${tab}" href="${reviewHref(id, r.turnId, tab)}" aria-selected="${on ? 'true' : 'false'}"${on ? html` aria-controls="wb-rd-panel"` : ''} data-wb-tab>${icon(TAB_ICON[tab] ?? 'page', 'wb-i-sm')}${ui.review.tabs[tab]}</a>`;
       })}
       ${verified ? html`<span class="wb-tab-end">${icon('verified', 'wb-i-xs')}${ui.review.page.verified}</span>` : ''}
     </div>
