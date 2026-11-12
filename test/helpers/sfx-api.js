@@ -2,20 +2,23 @@
 /**
  * The SideFX API boundary for the contract crawl (test/helpers/observe.js; docs/sfx-api-integration-plan.md
  * Phase 0): the real client (src/sfx-api/) against the fake API (sfx-api-fake.js), through every operation
- * and every failure mode. It observes what the client sends (external/sfx-api/signin) and every answer and
- * refusal it reads (session, whoami, signout, circuits, refusal), and every log line the client writes
- * (log-record), so those contracts are proven against real traffic.
+ * and every failure mode. It observes what the client sends (external/sfx-api/signin, admission) and every
+ * answer and refusal it reads (session, whoami, signout, circuits, admitted, run, output, refusal), and every
+ * log line the client writes (log-record), so those contracts are proven against real traffic.
  *
  * testPolicy() is the contract-valid policy tests use against the fake: the shipped policy with a short
  * timeout, checked against contracts/policy/sfx-api.schema.json like the shipped file.
  */
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
+import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { createSfxApiClient } from '../../src/sfx-api/client.js';
 import { createIdentity } from '../../src/sfx-api/identity.js';
 import { createEstate } from '../../src/sfx-api/estate.js';
+import { createRuns } from '../../src/sfx-api/runs.js';
 import { createLogger } from '../../src/lib/logger.js';
-import { assertContract, contractId } from './contracts.js';
+import { assertContract, contractId, contractValidator } from './contracts.js';
 import { fakeSfxApi } from './sfx-api-fake.js';
 
 /**
@@ -104,10 +107,40 @@ export async function observeSfxApi({ t, add }) {
   assert.equal((await estate.read('readCircuits', live)).disposition, 'unavailable', 'an answer outside its contract is never used');
   switchTo('normal');
 
-  // What the client sent: every sign-in body.
+  // Objective runs (docs/workbench-plan.md section 2): an admission with its idempotency key, the run read until it
+  // ends (not written yet, running, completed), and its output; then every disposition the run client gives.
+  const runs = createRuns({ client, policy: workbenchPolicy });
+  const objective = /** @type {any} */ (contractValidator().getSchema(contractId('external/sfx-api/admission.schema.json')))?.schema.examples[0].input.payload.objective;
+  const key = crypto.randomUUID();
+  const admission = await runs.admit({ objective, token: live, idempotencyKey: key });
+  assert.equal(admission.kind, 'admitted', 'a live caller admits a run');
+  assert.equal(fake.admissions.at(-1)?.idempotencyKey, key, 'the admission carries its idempotency key');
+  const runId = admission.kind === 'admitted' ? admission.runId : '';
+  for (const state of [null, 'running', 'completed']) {
+    const read = await runs.read({ runId, token: live });
+    assert.equal(read.kind === 'run' ? (read.run?.state ?? null) : read.kind, state, `the run reads ${state ?? 'not written yet'}`);
+  }
+  assert.equal((await runs.readOutput({ runId, token: live })).kind, 'output', 'an ended run has its output read');
+  assert.equal((await runs.read({ runId: crypto.randomUUID(), token: live })).kind, 'not-found', 'an unknown run is not found');
+  assert.equal((await runs.read({ runId, token })).kind, 'ended', 'a revoked bearer reads no run');
+  assert.equal((await runs.admit({ objective, token, idempotencyKey: crypto.randomUUID() })).kind, 'ended', 'a revoked bearer admits nothing');
+  assert.equal((await runs.admit({ objective: ' ', token: live, idempotencyKey: crypto.randomUUID() })).kind, 'invalid-request', 'a body its contract refuses is never sent');
+  switchTo('throttled');
+  assert.equal((await runs.admit({ objective, token: live, idempotencyKey: crypto.randomUUID() })).kind, 'refused', 'a 4xx refusal is refused');
+  for (const failure of /** @type {const} */ (['unavailable', 'garbage', 'down'])) {
+    switchTo(failure);
+    assert.equal((await runs.admit({ objective, token: live, idempotencyKey: crypto.randomUUID() })).kind, 'uncertain', `an admission while the API is ${failure} is uncertain (W2)`);
+    assert.equal((await runs.read({ runId, token: live })).kind, 'unavailable', `a run read while the API is ${failure} is unavailable`);
+  }
+  switchTo('normal');
+
+  // What the client sent: every sign-in body, every admission body.
   fake.requests
     .filter((r) => r.method === 'POST' && r.path === '/sfx/v1/session')
     .forEach((r, i) => add('external/sfx-api/signin.schema.json', `sign-in body ${i + 1} the client sent`, r.body));
+  fake.requests
+    .filter((r) => r.method === 'POST' && r.path === '/sfx/v1/runs')
+    .forEach((r, i) => add('external/sfx-api/admission.schema.json', `admission body ${i + 1} the client sent`, r.body));
   // What it read: every answer outside the deliberately broken modes, by operation.
   for (const [i, a] of answers.entries()) {
     if (a.mode === 'garbage' || a.mode === 'html502' || a.mode === 'down' || a.body === undefined) continue;
@@ -115,6 +148,9 @@ export async function observeSfxApi({ t, add }) {
     if (a.status >= 400) add('external/sfx-api/refusal.schema.json', label, a.body);
     else if (a.path.endsWith('/logout')) add('external/sfx-api/signout.schema.json', label, a.body);
     else if (a.path.endsWith('/circuits')) add('external/sfx-api/circuits.schema.json', label, a.body);
+    else if (a.path === '/sfx/v1/runs') add('external/sfx-api/admitted.schema.json', label, a.body);
+    else if (/^\/sfx\/v1\/runs\/[^/]+\/output$/.test(a.path)) add('external/sfx-api/output.schema.json', label, a.body);
+    else if (/^\/sfx\/v1\/runs\/[^/]+$/.test(a.path)) add('external/sfx-api/run.schema.json', label, a.body);
     else if (a.method === 'POST') add('external/sfx-api/session.schema.json', label, a.body);
     else add('external/sfx-api/whoami.schema.json', label, a.body);
   }

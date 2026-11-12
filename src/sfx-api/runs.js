@@ -6,7 +6,16 @@
  * validated by its contract in contracts/external/sfx-api/ (H3, H4); only the composition root imports this
  * module (G1). A credential never reaches a disposition.
  *
- * FOUNDATION STUB: the interface below is fixed; agent A (engine) builds the operations.
+ * Each operation turns the transport's outcome (./client.js) into one disposition, so no caller sees an HTTP
+ * status it has to interpret, a refusal body or an unvalidated member:
+ *
+ *   admit       an answer: admitted, with the run id. 401: ended (the person's API session is over; nothing was
+ *               admitted). Another 4xx refusal: refused, with its status and code (nothing runs). A 5xx, a
+ *               timeout, a network failure or an answer outside its contract: uncertain, because the request
+ *               was sent and nothing settles whether the run exists (plan section 6; W2). A body its contract
+ *               refuses: invalid-request, and nothing was sent.
+ *   read        an answer naming the run asked for (both run ids): run, with the digest of its bytes; any other
+ *   readOutput  run id: unavailable. 404: not-found. 401: ended. Anything else: unavailable.
  */
 
 /**
@@ -16,9 +25,10 @@
  *   | {kind: 'ended'}
  *   | {kind: 'uncertain', reason: UnavailableReason}
  *   | {kind: 'invalid-request'}} Admission
- *   admitted: the API answered a run id. refused: it answered a contracted refusal (nothing runs). ended: 401,
- *   the person's API session ended. uncertain: no contracted answer arrived after the request was sent, so the
- *   run may exist (W2). invalid-request: the body violated its contract and nothing was sent.
+ *   admitted: the API answered a run id. refused: it answered a contracted 4xx refusal (nothing runs). ended: 401,
+ *   the person's API session ended. uncertain: the request was sent and no answer settles it (a 5xx, a timeout,
+ *   a network failure, an answer outside its contract), so the run may exist (W2). invalid-request: the body
+ *   violated its contract and nothing was sent.
  * @typedef {{kind: 'run', run: Record<string, unknown> | null, digest: string}
  *   | {kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable'}} RunRead
  *   run: the run store's answer (external/sfx-api/run); null while the run's document isn't written yet.
@@ -28,18 +38,75 @@
  */
 
 /**
+ * A read that brought no answer, as its disposition.
+ * @param {import('./client.js').Outcome} outcome
+ * @returns {{kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable'}}
+ */
+function notRead(outcome) {
+  if (outcome.kind === 'refused' && outcome.status === 404) return { kind: 'not-found' };
+  if (outcome.kind === 'refused' && outcome.status === 401) return { kind: 'ended' };
+  return { kind: 'unavailable' };
+}
+
+/**
  * @param {{client: import('./client.js').SfxApiClient, policy: import('../policy/workbench.js').WorkbenchPolicy}} deps
  */
-export function createRuns(deps) {
-  void deps;
-  const notBuilt = () => Promise.reject(new Error('src/sfx-api/runs.js: not built yet (docs/workbench-plan.md, agent A)'));
+export function createRuns({ client, policy }) {
+  const entry = policy.ov3;
   return {
-    /** @param {{objective: string, token: string, idempotencyKey: string}} req @returns {Promise<Admission>} */
-    admit: (req) => (void req, notBuilt()),
-    /** @param {{runId: string, token: string}} req @returns {Promise<RunRead>} */
-    read: (req) => (void req, notBuilt()),
-    /** @param {{runId: string, token: string}} req @returns {Promise<OutputRead>} */
-    readOutput: (req) => (void req, notBuilt()),
+    /**
+     * Admit one approved objective to OV3, exactly once: the policy declares admitRun never retried, and the
+     * caller records the outcome whatever it is (W2).
+     * @param {{objective: string, token: string, idempotencyKey: string}} req
+     * @returns {Promise<Admission>}
+     */
+    async admit({ objective, token, idempotencyKey }) {
+      // Everything but the objective is the policy's fixed entry; the admission contract pins the same values.
+      const body = {
+        object: entry.object,
+        operation: entry.operation,
+        subject: entry.capability,
+        namespace: entry.namespace,
+        input: { contractId: entry.inputContract, payload: { objective } },
+      };
+      const outcome = await client.call('admitRun', { answer: 'admitted', request: { contract: 'admission', body }, token, idempotencyKey });
+      if (outcome.kind === 'answer') return { kind: 'admitted', runId: /** @type {{runId: string}} */ (outcome.body).runId };
+      if (outcome.kind === 'refused') {
+        if (outcome.status === 401) return { kind: 'ended' };
+        // A 5xx refusal comes from in front of the run store (a gateway, an outage): nothing settles whether the run exists.
+        if (outcome.status >= 500) return { kind: 'uncertain', reason: 'status' };
+        return { kind: 'refused', status: outcome.status, code: outcome.code };
+      }
+      if (outcome.kind === 'unavailable') return { kind: 'uncertain', reason: outcome.reason };
+      return { kind: 'invalid-request' };
+    },
+
+    /**
+     * Read one run's state.
+     * @param {{runId: string, token: string}} req
+     * @returns {Promise<RunRead>}
+     */
+    async read({ runId, token }) {
+      const outcome = await client.call('readRun', { answer: 'run', token, params: { runId } });
+      if (outcome.kind !== 'answer') return notRead(outcome);
+      const body = /** @type {{runId: string, run: (Record<string, unknown> & {runId: string}) | null}} */ (outcome.body);
+      // An answer about another run is never used (H4).
+      if (body.runId !== runId || (body.run !== null && body.run.runId !== runId)) return { kind: 'unavailable' };
+      return { kind: 'run', run: body.run, digest: outcome.digest };
+    },
+
+    /**
+     * Read one run's output.
+     * @param {{runId: string, token: string}} req
+     * @returns {Promise<OutputRead>}
+     */
+    async readOutput({ runId, token }) {
+      const outcome = await client.call('readRunOutput', { answer: 'output', token, params: { runId } });
+      if (outcome.kind !== 'answer') return notRead(outcome);
+      const body = /** @type {{runId: string, output: Record<string, unknown>}} */ (outcome.body);
+      if (body.runId !== runId) return { kind: 'unavailable' };
+      return { kind: 'output', output: body.output, digest: outcome.digest };
+    },
   };
 }
 

@@ -71,7 +71,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/query/workbench/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -360,7 +361,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -430,7 +432,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -1062,55 +1065,64 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/objective/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/approve/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/cancel/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/restore/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/rename/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/move/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/pin/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/archive/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/delete/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -1124,7 +1136,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/state/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -1138,25 +1151,29 @@
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-api/run/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {

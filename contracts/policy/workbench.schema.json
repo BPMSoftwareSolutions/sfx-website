@@ -5,7 +5,7 @@
   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3) and the workbench's bounds (docs/workbench-plan.md, invariant W7). The entry's fields are const, so pointing the workbench at another capability is a schema change.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "ov3", "limits", "pollSeconds", "stateCacheSeconds", "catalogCacheSeconds", "retained"],
+  "required": ["$schema", "ov3", "limits", "pollSeconds", "stateCacheSeconds", "catalogCacheSeconds", "admittingMaxSeconds", "formBodyBytes", "retained"],
   "properties": {
     "$schema": { "const": "../../contracts/editor/policy/workbench.schema.json" },
     "ov3": {
@@ -36,6 +36,8 @@
     "pollSeconds": { "type": "integer", "minimum": 1, "maximum": 30, "$comment": "How often an open conversation asks for the state of its running turns." },
     "stateCacheSeconds": { "type": "integer", "minimum": 1, "maximum": 30, "$comment": "A run is read from the API at most once per this many seconds, however many pages poll it." },
     "catalogCacheSeconds": { "type": "integer", "minimum": 30, "maximum": 3600, "$comment": "How long the network page reuses the circuit catalog it read." },
+    "admittingMaxSeconds": { "type": "integer", "minimum": 30, "maximum": 3600, "$comment": "How long a turn may stay admitting before a refresh records it as uncertain (reason timeout): the admission's answer never reached the store, e.g. the server restarted during the call (W2). Well beyond the API client's request timeout (policy/sfx-api requestTimeoutSeconds), so an admission still in flight is never overtaken." },
+    "formBodyBytes": { "type": "integer", "minimum": 4096, "maximum": 262144, "$comment": "The largest workbench post read (larger ones answer 413 unread): an objective of objectiveMaxChars characters, URL-encoded (up to 12 bytes each), with the form's other fields." },
     "retained": {
       "type": "object",
       "additionalProperties": false,

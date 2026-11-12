@@ -17,6 +17,8 @@
   "pollSeconds": 3,
   "stateCacheSeconds": 2,
   "catalogCacheSeconds": 600,
+  "admittingMaxSeconds": 120,
+  "formBodyBytes": 65536,
   "retained": {
     "replyMaxChars": 20000,
     "stepsMax": 60,
