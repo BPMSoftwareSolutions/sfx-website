@@ -3,5 +3,82 @@
   "hero": {
     "title": "What’s the objective?",
     "sub": "Describe an outcome. The OV3 agentic network pursues it once you approve, and shows every turn and its outcome."
+  },
+  "composer": {
+    "label": "Objective",
+    "placeholder": "Describe the outcome you want…",
+    "hint": "Sign in to send",
+    "send": "Sign in and send"
+  },
+  "starters": {
+    "label": "Example objectives",
+    "items": [
+      {
+        "icon": "branch",
+        "title": "Survey a change",
+        "text": "What changed in a commit, and what does it touch?",
+        "objective": "Survey what changed in the latest commit to the website, and what it touches."
+      },
+      {
+        "icon": "route",
+        "title": "Draft a flight plan",
+        "text": "Bind a service objective, scope and observation points.",
+        "objective": "Draft a flight plan for the reporting path: bind a service objective, a workload scope and its observation points."
+      },
+      {
+        "icon": "shield",
+        "title": "Review evidence",
+        "text": "Check the gates and receipts of the last deploy.",
+        "objective": "Review the quality gates on the last deploy and tell me which receipts are missing."
+      },
+      {
+        "icon": "layers",
+        "title": "Plan an integration",
+        "text": "Stage it into a workplan with gates and a handoff.",
+        "objective": "Stage an integration into a workplan with gates and an intent packet for handoff."
+      }
+    ]
+  },
+  "strip": {
+    "name": "OV3",
+    "link": "How it works"
+  },
+  "note": {
+    "text": "By sending an objective, you agree to the SideFX {terms} and {privacy}.",
+    "terms": { "label": "Terms", "href": "/terms" },
+    "privacy": { "label": "Privacy policy", "href": "/privacy" }
+  },
+  "how": {
+    "kicker": "How it works",
+    "title": "You approve. OV3 runs. You see every turn.",
+    "sub": "The workbench never acts on its own. An objective runs only after you approve it, with your own access, and comes back as OV3 answered it.",
+    "steps": [
+      {
+        "icon": "target",
+        "title": "State an objective",
+        "text": "Describe the outcome you want in plain words. Start from an example, or write your own."
+      },
+      {
+        "icon": "gate",
+        "title": "Approve the workplan",
+        "text": "Nothing runs until you approve that exact objective. Cancel it, and it never starts."
+      },
+      {
+        "icon": "orbit",
+        "title": "OV3 runs with your SideFX session",
+        "text": "The OV3 network pursues it as you, with your own SideFX session, never with anyone else’s access."
+      },
+      {
+        "icon": "receipt",
+        "title": "See every turn and the outcome",
+        "text": "Each turn and the outcome come back as OV3 answered them, kept with a receipt: the run, a digest of its answer, and when it was read."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Bring your first objective",
+    "sub": "Sign in with your SideFX account to send it. New to SideFX? Get started, and we’ll set up your account with you.",
+    "signIn": "Sign in",
+    "getStarted": { "label": "Get started", "href": "/get-started" }
   }
 }
