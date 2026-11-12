@@ -16,13 +16,31 @@ SFX_API_ORIGIN=https://<sfx-api-test host> node scripts/records/p0-2-evidence.mj
 
 With `--cli-session` the script uses the user session the installed SideFX CLI already holds (`sfx-api login`, kept
 in the operating system's protected store), opened in the script's process only, against that session's endpoint;
-sign-in and sign-out are not exercised (`signIn.disposition` is `cli-session`), so the CLI stays signed in. `--yes`
+sign-in and sign-out are not exercised (`signIn.disposition` is `cli-session`), so the CLI stays signed in. The
+session is opened from the module the `sfx-api` command launches: the first directory on `PATH` that holds the
+command's shim (`sfx-api.cmd`, which runs the `sfx-api.ps1` beside it, or `sfx-api.ps1`) names that module by its
+absolute path, and the script refuses one that is not `%LOCALAPPDATA%\sfx\api-client\<hex>\sfx-api.mjs`; it never picks
+a directory by name (`scripts/records/cli-session.mjs`). The session's endpoint and bearer are validated against
+`records/cli-session` before either is used: the endpoint by the environment contract's rules for `SFX_API_ORIGIN`
+(an https origin with no path, never loopback), the bearer by the API's bearer rule. A session that violates it is not
+used and nothing is run; the message names the rules broken, never a value. `--yes`
 admits the suggested objective and replays the admission without asking. Without `--cli-session` the script asks for
 the SideFX identifier and the password on the terminal (the password is not shown), signs in through the website's
 own client, asks before it admits the one OV3 run and before it replays that admission with the same idempotency
 key, and signs out at the end, whatever happened. Either way every read and the admission go through the website's
 own client (`src/sfx-api/`, with the website's policy and contracts). A second run on the same day writes `-2`, and
-so on.
+so on. How long the script follows the stream, how often it then reads the run, and after how many events it drops
+the stream to prove a resume are `scripts/records/p0-2-evidence.config.json` (contract `records/p0-2-evidence-config`),
+validated before anything is read or run.
+
+**Why the installed CLI, and why it is not a dependency on another repository** (decided 2026-11-12). The owner's GCP
+request said: "Use the established SideFX credential custody path." The installed SideFX CLI is that path: `sfx-api
+login` keeps the user session in the operating system's protected store, and the GCP tooling already runs every
+estate call through the same installed command. Opening that session, from the module the installed `sfx-api` command
+itself launches, is using an installed tool, as the tooling uses gcloud: it reads, follows and waits on no other
+repository's documents, and the script validates what it takes from the tool before it uses it. The decision is
+recorded in
+[gcp-integration-plan.md](../gcp-integration-plan.md), section 13.
 
 | Member | What it holds |
 |---|---|

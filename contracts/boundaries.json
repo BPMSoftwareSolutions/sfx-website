@@ -865,7 +865,7 @@
       "carries": "This registry: every boundary, its contracts and their enforcement",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/boundaries/v3.json",
+          "schema": "https://www.sidefx.io/contracts/boundaries/v4.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"
@@ -1432,7 +1432,7 @@
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-config/v1.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source",
             "editor-bundle"
           ]
@@ -1440,8 +1440,16 @@
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-record/v1.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/limits/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]
@@ -1455,7 +1463,7 @@
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-config/v1.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source",
             "editor-bundle"
           ]
@@ -1463,16 +1471,24 @@
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-manifest/v1.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source",
             "editor-bundle"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v1.json",
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v2.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/limits/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]
@@ -1486,26 +1502,42 @@
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/store-credential-request/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/store-credential-receipt/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v1.json",
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v2.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/assessor-token-record/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/environment/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/limits/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]
@@ -1519,7 +1551,7 @@
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source",
             "editor-bundle"
           ]
@@ -1527,51 +1559,59 @@
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/estate-call/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/flight-plan/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/flight-promise/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/apply-manifest/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/limits/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]
@@ -1580,30 +1620,46 @@
       "id": "gcp-infrastructure-runs",
       "from": "operator",
       "to": "sfx-api",
-      "carries": "Plan and apply requests of the estate capabilities plan-gcp-infrastructure and apply-gcp-infrastructure-plan, checked against the declared contracts before they are sent, and the plan and apply outcomes read back",
+      "carries": "Plan and apply requests of plan-gcp-infrastructure and apply-gcp-infrastructure-plan, with the environment's facts they are composed from, checked against the declared contracts before they are sent, and the outcomes read back",
       "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/environment/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-plan/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-apply/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/limits/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]
@@ -1617,8 +1673,16 @@
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/non-disclosure-record/v1.json",
           "enforcedBy": [
-            "runtime-validator",
+            "tool-validator",
             "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/limits/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
           ]
         }
       ]
@@ -1646,7 +1710,163 @@
         {
           "schema": "https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-answers",
+      "from": "gcp",
+      "to": "operator",
+      "carries": "What the owner's gcloud and the cluster's Kubernetes API answer the bootstrap runbooks and the credential scripts, each validated before a member is read; one that violates its contract is never partly used",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-auth-list/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-account/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-project/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-services/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-budgets/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-bucket/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-iam-policy/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-version/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-cluster/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-access-token/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account-keys/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account-key-file/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-status/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-deployment/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-pod-list/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-access-review/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-token-secret/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p0-2-cli-session",
+      "from": "sfx-cli",
+      "to": "operator",
+      "carries": "The installed SideFX CLI's user session (its endpoint and bearer), opened in the P0.2 script with --cli-session from the module the sfx-api command launches; the bearer never printed, logged or written",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/records/cli-session/v1.json",
+          "enforcedBy": [
+            "tool-validator"
           ]
         }
       ]

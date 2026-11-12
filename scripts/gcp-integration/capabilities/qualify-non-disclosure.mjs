@@ -19,6 +19,8 @@
  * Q4  apply-gcp-infrastructure-plan on the probe workspace with a digest that is not its saved plan's: expect a failure
  *     before anything is applied, and no infrastructure-apply.v1 outcome; the marker is counted again.
  *
+ * How long the CLI waits for each run, and how much output it may print, are scripts/gcp-integration/limits.json's.
+ *
  * Contracts (../contracts.mjs): the four requests are validated before Q1 (Q3 must be refused), each one again before
  * it is sent; every answer against its outcome contract (store-credential receipt, infrastructure-plan.v1,
  * infrastructure-apply.v1) before it is read, and one that violates it is not used; the record against
@@ -34,9 +36,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contractId, violations } from '../contracts.mjs';
+import { readLimits } from '../config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
+const limits = readLimits('nothing is sent');
 const startedAt = new Date().toISOString();
 const marker = `SFX-SENTINEL-${crypto.randomBytes(12).toString('hex')}`;
 const reference = `sentinel-gcp-opentofu-${startedAt.slice(0, 10).replace(/-/g, '')}`;
@@ -65,8 +69,8 @@ if (unready.length) {
 
 const sh = (line, input) =>
   os.platform() === 'win32'
-    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 256 * 1024 * 1024 })
-    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: limits.processOutputBytes })
+    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: limits.processOutputBytes });
 /**
  * One governed run as the owner; the input goes on stdin, only when it satisfies its contract, and the outcome is used
  * only when it satisfies its own.
@@ -78,7 +82,7 @@ const observe = (capability, input, inputContract, outcomeContract) => {
     console.log(`${capability}: the input violates ${contractId(inputContract)}; nothing was sent:\n  ${refused.join('\n  ')}`);
     return { runId: null, exit: null, outcome: null, text: '' };
   }
-  const r = sh(`sfx-api capability observe ${capability} --input=- --input-type json --json --timeout 1800`, JSON.stringify(input));
+  const r = sh(`sfx-api capability observe ${capability} --input=- --input-type json --json --timeout ${limits.cliRunTimeoutSeconds}`, JSON.stringify(input));
   const runId = RUN.exec(r.stderr ?? '')?.[1] ?? null;
   let outcome = null;
   try { outcome = JSON.parse(r.stdout); } catch { outcome = null; }

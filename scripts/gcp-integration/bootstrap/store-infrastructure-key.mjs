@@ -23,6 +23,11 @@
  * send (gcp-integration/store-credential-request) are validated before anything is made; every request again before
  * it is sent; every answer against gcp-integration/store-credential-receipt before it is read (one that violates it
  * is no receipt, so the new key is deleted); the record against gcp-integration/infrastructure-key-record before it is written.
+ * The vault reference is infra/gcp-integration/environment.json's (--reference overrides it), and step-1.config.json must
+ * name the project, region and state bucket that file names; the output bound is scripts/gcp-integration/limits.json's.
+ * gcloud's answers are validated by their contracts before any member is read: the account's key list
+ * (gcloud-service-account-keys) and the key file (gcloud-service-account-key-file: its key id only, never the key). One
+ * that violates its contract is never used: its step records `failed` with the contract's verdict, never a value.
  */
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -30,17 +35,20 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { contractId, refuseUnless, violations } from '../contracts.mjs';
+import { contractId, readContracted, refuseUnless, verdict, violations } from '../contracts.mjs';
+import { readEnvironment, readLimits, refuseOtherEnvironment } from '../config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
-const config = JSON.parse(fs.readFileSync(path.join(HERE, 'step-1.config.json'), 'utf8'));
-refuseUnless('bootstrap-step-1-config', config, 'scripts/gcp-integration/bootstrap/step-1.config.json', 'no key is made');
+const config = readContracted(path.join(HERE, 'step-1.config.json'), 'bootstrap-step-1-config', 'scripts/gcp-integration/bootstrap/step-1.config.json', 'no key is made');
+const environment = readEnvironment('no key is made');
+refuseOtherEnvironment({ project: config.project, region: config.region, stateBucket: config.stateBucket.name }, environment, 'scripts/gcp-integration/bootstrap/step-1.config.json', 'no key is made');
+const limits = readLimits('no key is made');
 const arg = (name) => {
   const i = process.argv.indexOf(name);
   return i > 0 ? process.argv[i + 1] : undefined;
 };
-const REFERENCE = arg('--reference') ?? `gcp-${config.project}-infrastructure`;
+const REFERENCE = arg('--reference') ?? environment.credentialReference;
 const SENTINEL_FIRST = process.argv.includes('--sentinel-first');
 const SA = `${config.infrastructureAccount.id}@${config.project}.iam.gserviceaccount.com`;
 const SCOPE = `Google Cloud: ${SA}, the infrastructure identity of ${config.project}`;
@@ -61,8 +69,8 @@ if (SENTINEL_FIRST) refuseUnless('store-credential-request', request(SENTINEL_RE
 /** Run a command line through the shell (Windows .cmd launchers), stdin optional. @param {string} line @param {string} [input] */
 const sh = (line, input) =>
   os.platform() === 'win32'
-    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 256 * 1024 * 1024 })
-    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: limits.processOutputBytes })
+    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: limits.processOutputBytes });
 const gcloud = (/** @type {string} */ args) => sh(`"${GCLOUD}" ${args}`);
 
 /** One store-credential run: the receipt (never a secret) and the run id. @param {string} referenceName @param {string} secret @param {string} scope */
@@ -129,14 +137,18 @@ if (SENTINEL_FIRST) {
 
 // ------------------------------------------------------------------ the key: created, stored, removed from disk
 const existing = gcloud(`iam service-accounts keys list --iam-account=${SA} --managed-by=user --format=json`);
-let userKeys = [];
-try {
-  userKeys = JSON.parse(existing.stdout);
-} catch {
-  userKeys = [];
+/** @type {any} */
+let listed = null;
+try { listed = existing.status === 0 ? JSON.parse(existing.stdout) : null; } catch { listed = null; }
+const listBroken = existing.status !== 0 ? "the account's user-managed keys could not be listed" : verdict('gcloud-service-account-keys', listed);
+if (listBroken) {
+  // The count only informs the owner; a key is still made, and the list is never partly used.
+  record.steps.push({ step: 'existing user-managed keys', result: 'failed', detail: listBroken });
+  console.log(`note: ${listBroken}`);
+} else {
+  record.steps.push({ step: 'existing user-managed keys', count: listed.length });
+  if (listed.length) console.log(`note: ${SA} already has ${listed.length} user-managed key(s); a key's private part cannot be read again, so a new one is made.`);
 }
-record.steps.push({ step: 'existing user-managed keys', count: userKeys.length });
-if (userKeys.length) console.log(`note: ${SA} already has ${userKeys.length} user-managed key(s); a key's private part cannot be read again, so a new one is made.`);
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-key-'));
 const keyFile = path.join(tmp, 'key.json');
@@ -153,7 +165,18 @@ try {
     finish(1);
   }
   const secret = fs.readFileSync(keyFile, 'utf8');
-  keyId = JSON.parse(secret).private_key_id ?? null;
+  /** @type {any} */
+  let keyDoc = null;
+  try { keyDoc = JSON.parse(secret); } catch { keyDoc = null; }
+  // Only the key's id is read, after the file is validated; the key itself is only ever sent to the vault.
+  const keyBroken = verdict('gcloud-service-account-key-file', keyDoc);
+  if (keyBroken) {
+    record.steps.push({ step: 'key created', result: 'failed', detail: `the key file: ${keyBroken}` });
+    record.steps.push({ step: 'key deleted (not stored)', result: 'failed' });
+    console.log(`the key file gcloud wrote violates its contract, so it is not stored, and the key cannot be named to delete it: delete ${SA}'s newest user-managed key by hand (gcloud iam service-accounts keys list --iam-account=${SA} --managed-by=user).`);
+    finish(2);
+  }
+  keyId = keyDoc.private_key_id;
   record.steps.push({ step: 'key created', result: 'created', keyId });
   const s = store(REFERENCE, secret, SCOPE);
   record.steps.push({ step: 'stored', runId: s.runId, receipt: s.receipt });

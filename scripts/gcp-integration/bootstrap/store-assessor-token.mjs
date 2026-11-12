@@ -23,8 +23,12 @@
  * will send (gcp-integration/store-credential-request) are validated before anything is read; every request again
  * before it is sent; every answer against gcp-integration/store-credential-receipt before it is read (one that violates
  * it is no receipt, so the token Secret is deleted); the record against gcp-integration/assessor-token-record before it
- * is written. The cluster's and the Kubernetes API's answers have no contract here (no recorded sample to derive one
- * from): only the members named are read.
+ * is written. The configuration must name the project and region infra/gcp-integration/environment.json names, and the
+ * output bound is scripts/gcp-integration/limits.json's. Every answer is validated by its contract before any member of
+ * it is read: the cluster (gcloud-cluster), the owner's access token (gcloud-access-token) and the token Secret
+ * (k8s-token-secret: only that it is a service-account token Secret, that its token is present and well-formed, and its
+ * uid). An answer that violates its contract is never used: the token read records `failed` with the contract's
+ * verdict, which names places and rules, never a value.
  */
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -32,12 +36,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { contractId, refuseUnless, violations } from '../contracts.mjs';
+import { contractId, readContracted, refuseUnless, verdict, violations } from '../contracts.mjs';
+import { readEnvironment, readLimits, refuseOtherEnvironment } from '../config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
-const config = JSON.parse(fs.readFileSync(path.join(HERE, 'step-2.config.json'), 'utf8'));
-refuseUnless('bootstrap-step-2-config', config, 'scripts/gcp-integration/bootstrap/step-2.config.json', 'the token is not read');
+const config = readContracted(path.join(HERE, 'step-2.config.json'), 'bootstrap-step-2-config', 'scripts/gcp-integration/bootstrap/step-2.config.json', 'the token is not read');
+refuseOtherEnvironment({ project: config.project, region: config.region }, readEnvironment('the token is not read'), 'scripts/gcp-integration/bootstrap/step-2.config.json', 'the token is not read');
+const limits = readLimits('the token is not read');
 const SENTINEL_FIRST = process.argv.includes('--sentinel-first');
 const REFERENCE = config.assessor.credentialReference;
 const ACCOUNT = `system:serviceaccount:${config.namespace}:${config.assessor.serviceAccount}`;
@@ -59,8 +65,8 @@ if (SENTINEL_FIRST) refuseUnless('store-credential-request', request(SENTINEL_RE
 /** Run a command line through the shell (Windows .cmd launchers), stdin optional. @param {string} line @param {string} [input] */
 const sh = (line, input) =>
   os.platform() === 'win32'
-    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 256 * 1024 * 1024 })
-    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: limits.processOutputBytes })
+    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: limits.processOutputBytes });
 const gcloud = (/** @type {string} */ args) => sh(`"${GCLOUD}" ${args}`);
 
 /** One store-credential run: the receipt (never a secret) and the run id. @param {string} referenceName @param {string} secret @param {string} scope */
@@ -123,25 +129,36 @@ if (SENTINEL_FIRST) {
 }
 
 // ------------------------------------------------------------------ the token: read once, stored, dropped
-const described = gcloud(`container clusters describe ${config.cluster} --location=${config.region} --project=${config.project} --format=json`);
-let endpoint = null;
-try { endpoint = JSON.parse(described.stdout ?? '').controlPlaneEndpointsConfig?.dnsEndpointConfig?.endpoint ?? null; } catch { endpoint = null; }
-const accessToken = (gcloud('auth print-access-token').stdout ?? '').trim();
-if (!endpoint || !accessToken) {
-  record.steps.push({ step: 'token read', result: 'blocked', detail: 'the cluster or a Google access token could not be had (is gcloud signed in as the owner?)' });
-  console.log('the cluster or a Google access token could not be had (is gcloud signed in as the owner?)');
+/** A failed token read: recorded with why (never a value), and the run ends. @param {'blocked'|'failed'} result @param {string} detail */
+const unread = (result, detail) => {
+  record.steps.push({ step: 'token read', result, detail });
+  console.log(detail);
   finish(1);
-}
+};
+const described = gcloud(`container clusters describe ${config.cluster} --location=${config.region} --project=${config.project} --format=json`);
+/** @type {any} */
+let cluster = null;
+try { cluster = described.status === 0 ? JSON.parse(described.stdout ?? '') : null; } catch { cluster = null; }
+if (cluster === null) unread('blocked', 'the cluster could not be read (is gcloud signed in as the owner?)');
+const clusterBroken = verdict('gcloud-cluster', cluster);
+if (clusterBroken) unread('failed', `the cluster: ${clusterBroken}`);
+const endpoint = cluster.controlPlaneEndpointsConfig.dnsEndpointConfig.endpoint;
+const tokenRun = gcloud('auth print-access-token');
+const accessToken = (tokenRun.stdout ?? '').trim();
+if (tokenRun.status !== 0 || !accessToken) unread('blocked', 'no Google access token could be had (is gcloud signed in as the owner?)');
+const accessBroken = verdict('gcloud-access-token', accessToken);
+if (accessBroken) unread('failed', `the owner's access token: ${accessBroken}`);
 const secretPath = `/api/v1/namespaces/${config.namespace}/secrets/${config.assessor.tokenSecret}`;
 const res = await fetch(`https://${endpoint}${secretPath}`, { headers: { authorization: `Bearer ${accessToken}`, accept: 'application/json' }, redirect: 'error' });
-const body = /** @type {any} */ (res.status === 200 ? await res.json() : null);
-const encoded = body?.type === 'kubernetes.io/service-account-token' ? body?.data?.token : null;
-if (!encoded) {
-  record.steps.push({ step: 'token read', result: 'failed', detail: `the token Secret answered ${res.status}${body ? ' without a filled token' : ''}` });
-  console.log(`the token Secret answered ${res.status}${body ? ' without a filled token' : ''}: run owner-bootstrap-step-2.mjs --execute first.`);
-  finish(1);
+/** @type {any} */
+let body = null;
+if (res.status === 200) {
+  try { body = await res.json(); } catch { body = null; }
 }
-let token = Buffer.from(encoded, 'base64').toString('utf8');
+if (res.status !== 200) unread('failed', `the token Secret answered ${res.status}: run owner-bootstrap-step-2.mjs --execute first`);
+const secretBroken = verdict('k8s-token-secret', body);
+if (secretBroken) unread('failed', `the token Secret: ${secretBroken}`);
+let token = Buffer.from(body.data.token, 'base64').toString('utf8');
 record.steps.push({ step: 'token read', result: 'read', secret: `${config.namespace}/${config.assessor.tokenSecret}`, uid: body.metadata?.uid ?? null });
 const s = store(REFERENCE, token, SCOPE);
 token = '';

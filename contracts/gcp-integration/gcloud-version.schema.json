@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-version/v1.json",
+  "title": "gcloud answer: its version",
+  "description": "What `gcloud version --format=json` prints for owner-bootstrap-step-1.mjs and owner-bootstrap-step-2.mjs: the Google Cloud SDK's version, which each record keeps. An answer that violates this contract is not used: the record keeps null. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "properties": {
+    "Google Cloud SDK": { "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$" }
+  },
+  "examples": [{ "Google Cloud SDK": "593.0.0", "bq": "2.1.25", "core": "2026.11.07" }]
+}

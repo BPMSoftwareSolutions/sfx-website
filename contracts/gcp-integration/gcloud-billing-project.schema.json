@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-project/v1.json",
+  "title": "gcloud answer: the project's billing",
+  "description": "What `gcloud billing projects describe <project> --format=json` prints for owner-bootstrap-step-1.mjs, before and after it links the project: whether billing is enabled, and which billing account it names. The runbook compares that name with the supplied account and keeps only the answer's SHA-256 as evidence. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the billing step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": ["billingEnabled"],
+  "properties": {
+    "billingEnabled": { "type": "boolean" },
+    "billingAccountName": {
+      "type": "string",
+      "pattern": "^(?:billingAccounts/[0-9A-Za-z]{6}-[0-9A-Za-z]{6}-[0-9A-Za-z]{6})?$",
+      "$comment": "Empty when no account is linked."
+    }
+  },
+  "examples": [{ "billingEnabled": false, "billingAccountName": "", "projectId": "sidefx-514513" }]
+}

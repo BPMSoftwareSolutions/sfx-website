@@ -1,6 +1,6 @@
 {
   "$schema": "../../../contracts/editor/gcp-integration/wiring.schema.json",
-  "$comment": "The declarations build.mjs assembles for the GCP OpenTofu path (docs: the build plan in the session scratchpad, 2026-11-12). Every digest marked known was read from the estate on the date given; build.mjs checks the live values again before it writes anything.",
+  "$comment": "The declarations build.mjs assembles for the GCP OpenTofu path (its flights are recorded in docs/gcp-integration/records/2026-11-12-phase-0-flights-f1.md and 2026-11-12-phase-0-flight-f2.md). Every digest marked known was read from the estate on the date given; build.mjs checks the live values again before it writes anything. firstCall is the input build flight F3 flew, kept as flown so the build stays reproducible; the environment's current workspace and vault reference are infra/gcp-integration/environment.json's.",
   "owner": "565de6d4-ebcd-408b-9359-04d21dc62183",
   "dependency": {
     "objectKind": "DEPENDENCY",

@@ -1,0 +1,7 @@
+{
+  "$schema": "../../contracts/editor/records/p0-2-evidence-config.schema.json",
+  "$comment": "The P0.2 evidence script's waits and thresholds (contract records/p0-2-evidence-config): the values it used as literals until 2026-11-12.",
+  "followSeconds": 900,
+  "runPollSeconds": 3,
+  "dropAfterEvents": 5
+}

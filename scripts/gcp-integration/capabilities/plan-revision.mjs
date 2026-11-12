@@ -9,11 +9,14 @@
  *   node scripts/gcp-integration/capabilities/plan-revision.mjs <revisionDir> <outFile> [--workspace <name>]
  *
  * The request: the revision's .tf files, sorted by name, line ends made LF, joined by "\n" (the configuration the
- * records cite by its SHA-256); the infrastructure key's vault reference, gcp-<project>-infrastructure as
- * store-infrastructure-key.mjs stores it (step-1.config.json); the workspace, sidefx-514513-development-google7 unless
- * --workspace names another (the estate keeps each workspace's provider lock file: infra/gcp-integration/README.md).
+ * records cite by its SHA-256); the infrastructure key's vault reference and the workspace, both from
+ * infra/gcp-integration/environment.json (the workspace unless --workspace names another: the estate keeps each
+ * workspace's provider lock file, infra/gcp-integration/README.md). The configuration must state the environment that
+ * file states, its gcs backend's bucket and prefix and the defaults of its project and region variables, or nothing is
+ * sent.
  *
- * Contracts (../contracts.mjs): step-1.config.json against gcp-integration/bootstrap-step-1-config, and the request
+ * Contracts (../contracts.mjs): infra/gcp-integration/environment.json against gcp-integration/environment, the output
+ * bound from scripts/gcp-integration/limits.json (gcp-integration/limits), and the request
  * against the estate's own gcp-infrastructure-plan-request.v1 (contracts/external/sfx-estate/) before it is sent: a
  * configuration with a line that sets credentials or access_token is refused here, because the estate's admission does
  * not refuse it (docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md). The answer is used, and written to
@@ -29,11 +32,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { contractId, refuseUnless, violations } from '../contracts.mjs';
+import { contractId, violations } from '../contracts.mjs';
+import { environmentDifferences, readEnvironment, readLimits } from '../config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
-const DEFAULT_WORKSPACE = 'sidefx-514513-development-google7';
 const PLAN_REQUEST = 'sfx-estate/gcp-infrastructure-plan-request';
 const PLAN_OUTCOME = 'sfx-estate/infrastructure-plan';
 const RUN = /Run ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/;
@@ -46,7 +49,9 @@ const usage = (m) => {
 const args = process.argv.slice(2);
 /** @type {string[]} */
 const positional = [];
-let workspace = DEFAULT_WORKSPACE;
+const environment = readEnvironment('nothing is sent');
+const limits = readLimits('nothing is sent');
+let workspace = environment.workspace;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--workspace') workspace = args[++i] ?? usage('--workspace needs a name');
   else if (args[i].startsWith('--')) usage(`unknown option ${args[i]}`);
@@ -55,15 +60,12 @@ for (let i = 0; i < args.length; i++) {
 if (positional.length !== 2) usage('name the revision directory and the file the outcome goes to');
 const [revisionDir, outFile] = positional.map((p) => path.resolve(p));
 
-const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'gcp-integration', 'bootstrap', 'step-1.config.json'), 'utf8'));
-refuseUnless('bootstrap-step-1-config', config, 'scripts/gcp-integration/bootstrap/step-1.config.json', 'nothing is sent');
-
 // ------------------------------------------------------------------ the request, checked before it is sent
 if (!fs.existsSync(revisionDir) || !fs.statSync(revisionDir).isDirectory()) usage(`${revisionDir} is not a directory`);
 const files = fs.readdirSync(revisionDir).filter((f) => f.endsWith('.tf')).sort();
 if (!files.length) usage(`${revisionDir} holds no .tf file`);
 const configuration = files.map((f) => fs.readFileSync(path.join(revisionDir, f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
-const request = { workspace, configuration, credentialReference: `gcp-${config.project}-infrastructure` };
+const request = { workspace, configuration, credentialReference: environment.credentialReference };
 /** A path as the repository names it, when it is in the repository. @param {string} p */
 const shown = (p) => {
   const r = path.relative(ROOT, p);
@@ -71,6 +73,16 @@ const shown = (p) => {
 };
 console.log(`configuration: ${shown(revisionDir)}/{${files.join(',')}}, ${configuration.length} characters, SHA-256 ${crypto.createHash('sha256').update(configuration, 'utf8').digest('hex')}`);
 console.log(`workspace ${workspace}, credential reference ${request.credentialReference}`);
+
+// The configuration states the environment environment.json states, or nothing is sent: the backend its state lives in,
+// and the project and region every resource is made in.
+{
+  const differs = environmentDifferences(configuration, environment);
+  if (differs.length) {
+    console.error(`The configuration does not state the environment infra/gcp-integration/environment.json states, so nothing is sent:\n  ${differs.join('\n  ')}`);
+    process.exit(1);
+  }
+}
 const refused = violations(PLAN_REQUEST, request);
 if (refused.length) {
   const guard = refused.some((v) => v.startsWith('/configuration must NOT be valid'));
@@ -82,8 +94,8 @@ if (refused.length) {
 /** Run a command line through the shell (Windows .cmd launchers), stdin optional. @param {string} line @param {string} [input] */
 const sh = (line, input) =>
   os.platform() === 'win32'
-    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 256 * 1024 * 1024 })
-    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: limits.processOutputBytes })
+    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: limits.processOutputBytes });
 console.log('planning (nothing is applied) ...');
 const r = sh('sfx-api capability observe plan-gcp-infrastructure --input=- --input-type json --json', JSON.stringify(request));
 const runId = RUN.exec(r.stderr ?? '')?.[1] ?? null;

@@ -17,7 +17,7 @@
       "description": "Server and admin copy: form notices, protocol pages, admin realm/CSV/view strings, and the label every product-UI mock shows"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/boundaries/v3.json",
+      "schema": "https://www.sidefx.io/contracts/boundaries/v4.json",
       "file": "contracts/boundaries.json",
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
@@ -440,7 +440,7 @@
       "description": "Owner bootstrap step 1 records, both modes, written by owner-bootstrap-step-1.mjs after it validated them."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v1.json",
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v2.json",
       "dir": "docs/gcp-integration/records",
       "match": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-infrastructure-key-[0-9]{6}Z\\.json$",
       "description": "Infrastructure key records, written by store-infrastructure-key.mjs after it validated them: run ids, receipts, the key id, never the key."
@@ -464,10 +464,28 @@
       "description": "The six Kubernetes objects owner bootstrap step 2 applies, each kind strict; the token Secret can carry no data. owner-bootstrap-step-2.mjs validates them, and checks them against the configuration, before any call."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v1.json",
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v2.json",
       "dir": "docs/gcp-integration/records",
       "match": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-owner-bootstrap-step-2(?:-inspection)?-[0-9]{6}Z\\.json$",
       "description": "Owner bootstrap step 2 records, both modes, written by owner-bootstrap-step-2.mjs after it validated them."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/environment/v1.json",
+      "dir": "infra/gcp-integration",
+      "match": "^environment.json$",
+      "description": "The GCP environment's facts, stated once (project, region, state bucket and prefix, the current and earlier workspaces, the infrastructure key's vault reference); plan-revision.mjs, store-infrastructure-key.mjs and build.mjs apply validate it before they read it."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/limits/v1.json",
+      "dir": "scripts/gcp-integration",
+      "match": "^limits.json$",
+      "description": "The GCP tooling's waits, timeouts and limits, as data; every script that uses one validates the file first."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json",
+      "dir": "scripts/records",
+      "match": "^p0-2-evidence.config.json$",
+      "description": "The P0.2 evidence script's waits and thresholds, as data; the script validates the file before anything is read or run."
     }
   ],
   "enums": [

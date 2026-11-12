@@ -55,7 +55,7 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
    - every content and design file, and delivery settings.
 
    A contract that isn't enforced doesn't count.
-2. **Every contract is registered** in [`contracts/boundaries.json`](contracts/boundaries.json) with the boundary it governs and how it's enforced (`runtime-validator`, `runtime-data`, `manifest-source`, `editor-bundle`, `observed`). The contract suite fails if:
+2. **Every contract is registered** in [`contracts/boundaries.json`](contracts/boundaries.json) with the boundary it governs and how it's enforced (`runtime-validator` in the server, `tool-validator` in a repository tool, `runtime-data`, `manifest-source`, `editor-bundle`, `observed`). The contract suite fails if:
    - an enforced contract is missing from the registry;
    - an authored schema is neither registered nor referenced by a registered one (an orphan);
    - an entry claims an enforcement that doesn't exist.
@@ -67,7 +67,7 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
    - `lib` never reaches `policy/`;
    - pages never import pages;
    - `src/` never imports `scripts/` or `test/`.
-6. **Generated, never hand-written.** Validators, enums, dispatches, editor bundles and token outputs come from `scripts/contracts/generate.mjs`. Don't edit `contracts/generated/`, `contracts/editor/` or `src/generated/` by hand.
+6. **Generated, never hand-written.** Validators, enums, dispatches, editor bundles and token outputs come from `scripts/contracts/generate.mjs`. Don't edit `contracts/generated/`, `contracts/editor/`, `src/generated/` or a tool's `scripts/<tool>/generated/` by hand.
 7. **Schemas are versioned and immutable.** The `$id` ends in `/vN.json`. Any rule change publishes `vN+1`; only annotation edits (`description`, `$comment`) keep the version. `compat.mjs` enforces this against `origin/main`.
 8. **Contracts are the authority; tests are not.** See [docs/testing.md](docs/testing.md), the policy and the register of every check.
    - **No test restates a contract.** A rule a schema can state goes in the schema.
@@ -152,15 +152,18 @@ test/invariants/          Ring 0 guards: import direction, security, privacy, du
                           containment, outage isolation, public pages that don't vary by session, verified bytes
 Dockerfile                production container (node:24-alpine + app files)
 infra/                    Bicep for a fresh environment only (see infra/README.md)
-infra/gcp-integration/    the GCP environment's OpenTofu profile, planned and applied only through the estate's
-                          infrastructure capabilities by owner-approved flights (README.md there)
+infra/gcp-integration/    the GCP environment: environment.json (its facts, stated once) and its OpenTofu profile,
+                          planned and applied only through the estate's infrastructure capabilities by owner-approved
+                          flights (README.md there)
 scripts/contracts/        generate.mjs (all generated outputs, --check), compat.mjs (version gate), lib.mjs
 scripts/design/           sign-in-experience.mjs (renders the sign-in walkthrough from the running code)
 scripts/records/          p0-2-evidence.mjs: the GCP integration plan's first evidence against the SideFX API,
-                          run by the owner from a terminal (docs/records/README.md)
+                          run by the owner from a terminal (docs/records/README.md); its waits and thresholds are
+                          p0-2-evidence.config.json
 scripts/gcp-integration/  the GCP integration program's tooling, run by the owner: bootstrap/ (owner bootstrap
                           runbooks) and capabilities/ (the builder of the estate's GCP plan and apply capabilities
-                          and their flights, carried out through the installed sfx-api CLI)
+                          and their flights, carried out through the installed sfx-api CLI); limits.json (its
+                          waits, timeouts and limits); every input, output and answer validated by its contract
 scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.io app
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/architecture.md      architecture model: rings, boundaries, contract catalog

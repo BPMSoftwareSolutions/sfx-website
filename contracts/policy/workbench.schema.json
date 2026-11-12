@@ -37,7 +37,7 @@
         "namespace",
         "inputContract"
       ],
-      "$comment": "The fixed parts of the admission body (contracts/external/sfx-api/admission.schema.json pins the same values): the objective entry's capability, its namespace, and the input contract sfx-platform's browser client admits objectives with.",
+      "$comment": "The fixed parts of the admission body (contracts/external/sfx-api/admission.schema.json pins the same values): the objective entry's capability, its namespace, and its input contract (agent-objective-request.v1, the one sfx-platform's browser client admitted objectives with when recorded on 2026-10-26; provenance only).",
       "properties": {
         "object": {
           "const": "capability"

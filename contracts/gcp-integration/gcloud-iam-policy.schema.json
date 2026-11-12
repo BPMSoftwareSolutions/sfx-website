@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-iam-policy/v1.json",
+  "title": "gcloud answer: an IAM policy",
+  "description": "What `gcloud projects get-iam-policy`, `gcloud storage buckets get-iam-policy` and `gcloud iam service-accounts get-iam-policy` print with --format=json for owner-bootstrap-step-1.mjs: the bindings, each a role, its members and whether a condition limits it. The runbook decides whether the infrastructure account holds a role from them, after it validated the answer: an answer that violates this contract is never partly used, and the role step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "properties": {
+    "bindings": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["role"],
+        "properties": {
+          "role": { "type": "string", "maxLength": 300, "pattern": "^(?:roles|projects/[^/\\s]+/roles|organizations/[0-9]+/roles)/[A-Za-z0-9_.]+$" },
+          "members": { "type": "array", "maxItems": 2000, "items": { "type": "string", "maxLength": 512 } },
+          "condition": { "type": "object" }
+        }
+      }
+    }
+  },
+  "examples": [{ "bindings": [{ "role": "roles/compute.networkAdmin", "members": ["serviceAccount:sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com"] }], "etag": "BwYhZx0=", "version": 1 }]
+}

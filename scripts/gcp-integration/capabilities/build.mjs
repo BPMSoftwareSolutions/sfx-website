@@ -15,13 +15,17 @@
  *       Writes opentofu-cli.vault-google.operations.json, the two new DEPENDENCY operations, from this file.
  *   node build.mjs build <dependency-read.out.json> <out dir> [--limit <chars>] [--tag <tag>] [--keep-vocabulary]
  *       <dependency-read.out.json> is the saved output of sql-database-reader with read-dependency.request.json.
- *       Writes the build flights (F1 parts, F2), the compile checks, the first-call flight (F3) and manifest.json.
- *   node build.mjs apply <plan-outcome.json> <out dir> [--run <planRunId>] [--tag <tag>]
- *       Writes the apply flight (F4) for exactly the saved plan the infrastructure-plan.v1 outcome names, and prints
+ *       Writes the build flights (F1 parts, F2), the compile checks, the first-call flight (F3, as flown: wiring.json
+ *       `firstCall`) and manifest.json. --limit defaults to scripts/gcp-integration/limits.json's flightStepsChars.
+ *   node build.mjs apply <plan-outcome.json> <out dir> [--run <planRunId>] [--tag <tag>] [--reference <name>]
+ *       Writes the apply flight (F4) for exactly the saved plan the infrastructure-plan.v1 outcome names, with the key
+ *       under infra/gcp-integration/environment.json's vault reference unless --reference names another, and prints
  *       the plan's resource changes for the owner to read before approving.
  *
- * Contracts (../contracts.mjs; contracts/gcp-integration/ and contracts/external/sfx-estate/): wiring.json is validated
- * before anything else is read; the dependency read and the plan outcome before they are used; the operations before
+ * Contracts (../contracts.mjs; contracts/gcp-integration/ and contracts/external/sfx-estate/): wiring.json and
+ * scripts/gcp-integration/limits.json are validated
+ * before anything else is read (and environment.json before an apply flight is made); the dependency read and the plan
+ * outcome before they are used; the operations before
  * they are written or compared; every flight's promise and plan before they are serialized; every capability input
  * (gcp-integration/estate-call: a plan or apply request is the estate's own request contract, its configuration guard
  * included) and both manifests before any file is written: nothing is written unless everything holds. The estate's
@@ -33,6 +37,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { contractId, estateSchema, violations } from '../contracts.mjs';
+import { readEnvironment, readLimits } from '../config.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const at = (f) => (path.isAbsolute(f) ? f : path.join(HERE, f));
@@ -47,6 +52,8 @@ const holds = (name, value, label) => {
   return value;
 };
 const wiring = holds('wiring', readJson('wiring.json'), 'wiring.json');
+// The flight size and the estate's DSL limit are scripts/gcp-integration/limits.json's (gcp-integration/limits).
+const limits = readLimits('nothing is built or written');
 const OWNER = wiring.owner;
 const DEP = wiring.dependency;
 
@@ -366,7 +373,7 @@ function capabilitySources() {
   return wiring.capabilities.map((c) => {
     const source = read(c.dsl).replace(/\r\n/g, '\n');
     if (/[^\x00-\x7F]/.test(source)) fail(`${c.dsl} is not ASCII`);
-    if (source.length > 65536) fail(`${c.dsl} exceeds compile-capability-dsl's 65,536 characters`);
+    if (source.length > limits.dslMaxChars) fail(`${c.dsl} exceeds compile-capability-dsl's ${limits.dslMaxChars} characters`);
     const lines = source.split('\n');
     const contractLine = (kind, id) => {
       const line = lines.find((l) => l.startsWith(`${kind} contract ${id} `));
@@ -503,7 +510,7 @@ function reviseDependency(current, keepVocabulary) {
 }
 
 function build(depFile, out, opts) {
-  const tag = opts.tag ?? 'r1', limit = Number(opts.limit ?? 55000);
+  const tag = opts.tag ?? 'r1', limit = Number(opts.limit ?? limits.flightStepsChars);
   const current = readDependency(depFile);
   if (current.definitionDigest !== DEP.knownDefinitionDigest) console.warn(`note: the DEPENDENCY is ${current.definitionDigest}, not the known ${DEP.knownDefinitionDigest}; building on the read definition`);
   const { semantics, changes } = reviseDependency(current.semantics, opts.keepVocabulary);
@@ -648,7 +655,7 @@ function applyFlight(planFile, out, opts) {
   for (const c of changes) console.log(`  ${c}`);
   console.log(`  ${JSON.stringify(counts)}`);
   const short = sha(outcome.planDigest).slice(0, 12), tag = opts.tag ?? 'r1';
-  const request = holds('sfx-estate/gcp-infrastructure-apply-request', { workspace: outcome.workspace, planDigest: outcome.planDigest, credentialReference: opts.reference ?? wiring.firstCall.credentialReference }, 'the apply request');
+  const request = holds('sfx-estate/gcp-infrastructure-apply-request', { workspace: outcome.workspace, planDigest: outcome.planDigest, credentialReference: opts.reference ?? readEnvironment('no apply flight is written').credentialReference }, 'the apply request');
   const f4 = flightFiles('F4', {
     agentId: `gcp-opentofu-apply-${tag}-${short}`, promiseId: `gcp-opentofu-apply-${tag}-${short}`,
     objective: `GCP OpenTofu path: apply exactly saved plan ${outcome.planDigest} of workspace ${outcome.workspace}${opts.run ? ` (plan run ${opts.run})` : ''}: ${JSON.stringify(counts)}.`,

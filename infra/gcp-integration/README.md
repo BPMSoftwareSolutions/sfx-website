@@ -18,6 +18,11 @@ google 6.50.0, so a configuration that asks for `~> 7.0` fails there (run `5f9df
 is `sidefx-514513-development-google7`, whose lock file selected google 7.46.2. Both read and write the same state:
 the backend in the configuration names it, not the workspace.
 
+**The environment's facts** are stated once, in [environment.json](environment.json) (contract
+`gcp-integration/environment`): the project, the region, the state bucket and prefix, the workspace the estate plans
+in now, each workspace it left and why, and the infrastructure key's vault reference. A fact changing is an edit of
+that file; the scripts read it and validate it first.
+
 **Planning a revision.** As the owner, signed in to the SideFX CLI:
 
 ```
@@ -25,9 +30,9 @@ node scripts/gcp-integration/capabilities/plan-revision.mjs infra/gcp-integratio
 ```
 
 It composes the request the records cite: the revision's `.tf` files sorted by name, line ends made LF, joined by a
-line break (revision 1c: 4,347 characters, SHA-256 `873560d8…`), the infrastructure key's vault reference
-`gcp-sidefx-514513-infrastructure` and the workspace (`sidefx-514513-development-google7` unless `--workspace` names
-another). It validates the request against the estate's `gcp-infrastructure-plan-request.v1`
+line break (revision 1c: 4,347 characters, SHA-256 `873560d8…`), and the infrastructure key's vault reference and the
+workspace from environment.json (the workspace unless `--workspace` names another). It sends nothing for a revision
+whose gcs backend bucket or prefix, or whose project or region variable defaults, differ from environment.json. It validates the request against the estate's `gcp-infrastructure-plan-request.v1`
 (`contracts/external/sfx-estate/`), so a configuration with a line that sets `credentials` or `access_token` is refused
 before it is sent, then runs `sfx-api capability observe plan-gcp-infrastructure`. An answer is used only when it
 satisfies `infrastructure-plan.v1`; it is written to `<out.json>`, and the run id, the status, the saved-plan digest
@@ -40,7 +45,7 @@ Rules (first plan, "Credential and disclosure rules"):
 - The configuration declares nothing that bears a secret: no such resource, data source or output, because
   `tofu show -json` prints sensitive values in plain text and the plan and apply outcomes return it.
 - State lives in the protected bucket `gs://sidefx-bucket` that owner bootstrap step 1 created, under the
-  prefix `environments/development`.
+  prefix `environments/development` (environment.json).
 - The provider's credential is not here: the estate's plan and apply capabilities supply it from the vault.
 - No workload is exposed to the internet: no ingress, no load balancer; nodes are private and reach Google
   APIs through Private Google Access.
