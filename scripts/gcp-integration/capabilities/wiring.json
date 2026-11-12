@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../contracts/editor/gcp-integration/wiring.schema.json",
   "$comment": "The declarations build.mjs assembles for the GCP OpenTofu path (docs: the build plan in the session scratchpad, 2026-11-12). Every digest marked known was read from the estate on the date given; build.mjs checks the live values again before it writes anything.",
   "owner": "565de6d4-ebcd-408b-9359-04d21dc62183",
   "dependency": {
@@ -48,8 +49,8 @@
     {
       "capabilityId": "plan-gcp-infrastructure",
       "dsl": "plan-gcp-infrastructure.dsl",
-      "inputContract": { "id": "gcp-infrastructure-plan-request.v1", "file": "contracts/gcp-infrastructure-plan-request.v1.json" },
-      "outputContract": { "id": "infrastructure-plan.v1", "file": "contracts/infrastructure-plan.v1.reused.json", "knownSchemaDigest": "6dfcefdb207ff3b00ec6ee66c0b070816e34b7662f8cfb89d5c454c07b0b29d3", "knownDefinitionDigest": "33332d600bd9bdaac84b190b1864ac17e17e4888b90deafb2cacebf1c043b46c" },
+      "inputContract": { "id": "gcp-infrastructure-plan-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json" },
+      "outputContract": { "id": "infrastructure-plan.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-plan/v1.json", "knownSchemaDigest": "6dfcefdb207ff3b00ec6ee66c0b070816e34b7662f8cfb89d5c454c07b0b29d3", "knownDefinitionDigest": "33332d600bd9bdaac84b190b1864ac17e17e4888b90deafb2cacebf1c043b46c" },
       "operationPorts": ["plan-gcp-infrastructure-acquire", "plan-gcp-infrastructure-vault", "plan-gcp-infrastructure-plan"],
       "isMcpTooling": false,
       "variants": [
@@ -60,8 +61,8 @@
     {
       "capabilityId": "apply-gcp-infrastructure-plan",
       "dsl": "apply-gcp-infrastructure-plan.dsl",
-      "inputContract": { "id": "gcp-infrastructure-apply-request.v1", "file": "contracts/gcp-infrastructure-apply-request.v1.json" },
-      "outputContract": { "id": "infrastructure-apply.v1", "file": "contracts/infrastructure-apply.v1.reused.json", "knownSchemaDigest": "26f1fbbe34f505bcdc84adf3ebf838b3e15f91241bde7efd4d6bbb8a8a600feb", "knownDefinitionDigest": "20c79f77aab4e1203e2581c7e85b444297839319cca9fc315ad5d1670fdd1adb" },
+      "inputContract": { "id": "gcp-infrastructure-apply-request.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json" },
+      "outputContract": { "id": "infrastructure-apply.v1", "schema": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-apply/v1.json", "knownSchemaDigest": "26f1fbbe34f505bcdc84adf3ebf838b3e15f91241bde7efd4d6bbb8a8a600feb", "knownDefinitionDigest": "20c79f77aab4e1203e2581c7e85b444297839319cca9fc315ad5d1670fdd1adb" },
       "operationPorts": ["apply-gcp-infrastructure-plan-acquire", "apply-gcp-infrastructure-plan-vault", "apply-gcp-infrastructure-plan-apply"],
       "isMcpTooling": false,
       "variants": [

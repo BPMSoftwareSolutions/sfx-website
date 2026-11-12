@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json",
+  "title": "GCP OpenTofu path wiring",
+  "description": "scripts/gcp-integration/capabilities/wiring.json: the declarations build.mjs assembles for the GCP OpenTofu path: the DEPENDENCY it revises, the operations it adds with their mechanics and PROVIDERs, the runner they are bound on, the capabilities declared from DSL with their input and outcome contracts (by their $id in this repository's catalog, contracts/external/sfx-estate/), what must stay untouched, and the first call. build.mjs validates it before it reads anything else. A digest marked known was read from the estate on the date given; build.mjs checks the live values again before it writes anything.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "owner", "dependency", "operations", "runner", "capabilities", "untouched", "firstCall"],
+  "properties": {
+    "$schema": { "const": "../../../contracts/editor/gcp-integration/wiring.schema.json" },
+    "$comment": { "$ref": "#/$defs/note" },
+    "owner": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid", "$comment": "The owner's principal, who records, approves and flies every flight." },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectKind", "namespace", "id", "knownDefinitionDigest", "knownAt", "existingOperations", "meaningAddition", "vocabularyCorrection"],
+      "properties": {
+        "objectKind": { "const": "DEPENDENCY" },
+        "namespace": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+        "id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+        "knownDefinitionDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+        "knownAt": { "$ref": "#/$defs/note" },
+        "existingOperations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/operationId" },
+          "$comment": "Operations the DEPENDENCY must already have; the build changes nothing in them but their meaning text."
+        },
+        "meaningAddition": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose", "$comment": "Appended to the DEPENDENCY's meaning; it begins with a space." },
+        "vocabularyCorrection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": {
+            "from": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "to": { "type": "string", "maxLength": 200 }
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "operationId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["operationId", "mechanicId", "providerId", "label", "effectClassification", "type", "assembly", "conformanceCapability", "userStory"],
+        "properties": {
+          "operationId": { "$ref": "#/$defs/operationId" },
+          "mechanicId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "providerId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+          "effectClassification": { "enum": ["effect", "observation"] },
+          "type": { "$ref": "#/$defs/dotnetName" },
+          "assembly": { "$ref": "#/$defs/dotnetName" },
+          "conformanceCapability": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "userStory": { "$ref": "#/$defs/userStory" }
+        }
+      }
+    },
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace_id", "port_id"],
+      "properties": {
+        "namespace_id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+        "port_id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "capabilityId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capabilityId", "dsl", "inputContract", "outputContract", "operationPorts", "isMcpTooling", "variants"],
+        "properties": {
+          "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "dsl": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.dsl$", "$comment": "The DSL source beside build.mjs." },
+          "inputContract": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "schema"],
+            "properties": {
+              "id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId" },
+              "schema": { "$ref": "#/$defs/catalogId" }
+            }
+          },
+          "outputContract": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "schema", "knownSchemaDigest", "knownDefinitionDigest"],
+            "properties": {
+              "id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId" },
+              "schema": { "$ref": "#/$defs/catalogId" },
+              "knownSchemaDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex", "$comment": "The SHA-256 of the declared schema text: the outcome contract is reused, never redeclared." },
+              "knownDefinitionDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" }
+            }
+          },
+          "operationPorts": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+            "$comment": "Acquire, the vault read, then the operation itself: the DSL binds each, and the declared document's third operation is read back."
+          },
+          "isMcpTooling": { "type": "boolean" },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "x-uniqueBy": "variantId",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["variantId", "classification", "terminal"],
+              "properties": {
+                "variantId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" },
+                "classification": { "enum": ["success", "failure"] },
+                "terminal": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "untouched": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providers", "capabilities"],
+      "properties": {
+        "$comment": { "$ref": "#/$defs/note" },
+        "providers": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["definitionDigest", "profileDigest", "mechanicId"],
+            "properties": {
+              "definitionDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+              "profileDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+              "mechanicId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" }
+            }
+          }
+        },
+        "capabilities": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" } }
+      }
+    },
+    "firstCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workspace", "configuration", "credentialReference"],
+      "properties": {
+        "workspace": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace" },
+        "configuration": { "type": "string", "maxLength": 200, "pattern": "^(?:\\.\\./)*infra/gcp-integration/[a-z0-9][a-z0-9._/-]*\\.tf$", "$comment": "The OpenTofu configuration planned first, relative to build.mjs." },
+        "credentialReference": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference" }
+      }
+    }
+  },
+  "$defs": {
+    "note": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "operationId": { "type": "string", "maxLength": 80, "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+    "dotnetName": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$" },
+    "catalogId": {
+      "type": "string",
+      "pattern": "^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$",
+      "$comment": "A contract the estate declares, by its $id in this repository's catalog: build.mjs derives the declared text from it."
+    },
+    "userStory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "intent", "outcome"],
+      "properties": {
+        "actor": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "intent": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "outcome": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }
+      }
+    }
+  }
+}

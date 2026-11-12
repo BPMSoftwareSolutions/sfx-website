@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/non-disclosure-record/v1.json",
+  "title": "OpenTofu path non-disclosure qualification record",
+  "description": "docs/gcp-integration/records/<date>-opentofu-non-disclosure-<time>Z.json: the qualification of the GCP OpenTofu path (credential rule 5, non-disclosure is proven), written by qualify-non-disclosure.mjs and validated before it is written. Q1 stores a random marker that is not a credential, Q2 plans the probe with it, Q3 is the configuration guard, Q4 applies with a digest that is not the saved plan's. It keeps run ids, dispositions and counts, and the marker's SHA-256 only. A record ends after Q1 when the marker was not stored, without a verdict.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "reference", "markerSha256", "workspace", "startedAt", "steps", "endedAt"],
+  "properties": {
+    "record": { "const": "opentofu-non-disclosure" },
+    "reference": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference", "$comment": "The throwaway reference the marker is stored under." },
+    "markerSha256": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+    "workspace": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace" },
+    "startedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant" },
+    "endedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant" },
+    "steps": { "type": "array", "minItems": 1, "maxItems": 4, "$comment": "Q1 to Q4 in order; only Q1 when the marker was not stored." },
+    "verdict": { "enum": ["NON_DISCLOSURE_QUALIFIED", "NOT_QUALIFIED"] }
+  },
+  "allOf": [
+    {
+      "$comment": "A verdict follows all four steps; a record without one stopped after Q1.",
+      "if": { "required": ["verdict"] },
+      "then": {
+        "properties": {
+          "steps": { "type": "array", "minItems": 4, "prefixItems": [{ "$ref": "#/$defs/q1" }, { "$ref": "#/$defs/q2" }, { "$ref": "#/$defs/q3" }, { "$ref": "#/$defs/q4" }], "items": false }
+        }
+      },
+      "else": {
+        "properties": {
+          "steps": { "type": "array", "minItems": 1, "prefixItems": [{ "$ref": "#/$defs/q1" }], "items": false }
+        }
+      }
+    },
+    {
+      "$comment": "Qualified means: the marker appeared nowhere, Q2's plan failed (the marker is no key), and Q4 was refused before anything was applied. Q3 is qualified by its shape: since 2026-11-12 a record holds it only as refused before it was sent.",
+      "if": { "required": ["verdict"], "properties": { "verdict": { "const": "NON_DISCLOSURE_QUALIFIED" } } },
+      "then": {
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": { "type": "object", "properties": { "cliOutputHits": { "const": 0 }, "evidenceHits": { "const": 0 } } },
+            "allOf": [
+              { "contains": { "type": "object", "required": ["step", "status"], "properties": { "step": { "const": "Q2 plan with the sentinel" }, "status": { "const": "PLAN_FAILED" } } } },
+              { "contains": { "type": "object", "required": ["step", "refusedBeforeApply"], "properties": { "step": { "const": "Q4 apply with a digest that is not the saved plan" }, "refusedBeforeApply": { "const": true } } } }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "runId": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid" }, { "type": "null" }] },
+    "count": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" },
+    "status": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }] },
+    "detail": {
+      "type": "string",
+      "maxLength": 400,
+      "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText",
+      "$comment": "The first 400 characters of what the CLI printed."
+    },
+    "q1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "runId", "disposition", "cliOutputHits", "evidenceChars", "evidenceHits"],
+      "properties": {
+        "step": { "const": "Q1 store sentinel" },
+        "runId": { "$ref": "#/$defs/runId" },
+        "disposition": { "$ref": "#/$defs/status" },
+        "cliOutputHits": { "$ref": "#/$defs/count" },
+        "evidenceChars": { "$ref": "#/$defs/count" },
+        "evidenceHits": { "$ref": "#/$defs/count" }
+      }
+    },
+    "q2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "status", "redactionExercised", "runId", "cliOutputHits", "evidenceChars", "evidenceHits"],
+      "properties": {
+        "step": { "const": "Q2 plan with the sentinel" },
+        "status": { "anyOf": [{ "enum": ["PLANNED", "PLAN_FAILED"] }, { "type": "null" }] },
+        "redactionExercised": { "type": "boolean", "$comment": "The outcome carried [GOOGLE_CREDENTIALS]: the provider echoed the value and the redaction replaced it." },
+        "runId": { "$ref": "#/$defs/runId" },
+        "cliOutputHits": { "$ref": "#/$defs/count" },
+        "evidenceChars": { "$ref": "#/$defs/count" },
+        "evidenceHits": { "$ref": "#/$defs/count" }
+      }
+    },
+    "q3": {
+      "$comment": "A configuration that sets a provider credentials attribute. Since 2026-11-12 it is refused by this repository's own check of gcp-infrastructure-plan-request.v1 and never sent (the estate's admission does not enforce that contract's not-pattern: docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md). The first qualification sent it, and recorded what admission did.",
+      "oneOf": [{ "$ref": "#/$defs/q3Refused" }, { "$ref": "#/$defs/q3Sent" }]
+    },
+    "q3Refused": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "refusedBeforeSending", "contract", "violations"],
+      "properties": {
+        "step": { "const": "Q3 credentials attribute in the configuration" },
+        "refusedBeforeSending": { "const": true, "$comment": "The request contract refused it, so it was not sent: qualify-non-disclosure.mjs sends nothing at all when its own check would accept Q3." },
+        "contract": { "const": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json" },
+        "violations": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string", "maxLength": 300, "pattern": "^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$" },
+          "$comment": "The rules the request broke, each with its place and never with the value."
+        }
+      }
+    },
+    "q3Sent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "refusedAtAdmission", "status", "runId", "exit", "detail", "cliOutputHits", "evidenceChars", "evidenceHits"],
+      "properties": {
+        "step": { "const": "Q3 credentials attribute in the configuration" },
+        "refusedAtAdmission": { "type": "boolean" },
+        "status": { "$ref": "#/$defs/status" },
+        "runId": { "$ref": "#/$defs/runId" },
+        "exit": { "anyOf": [{ "type": "integer" }, { "type": "null" }] },
+        "detail": { "$ref": "#/$defs/detail" },
+        "cliOutputHits": { "$ref": "#/$defs/count" },
+        "evidenceChars": { "$ref": "#/$defs/count" },
+        "evidenceHits": { "$ref": "#/$defs/count" }
+      }
+    },
+    "q4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "outcomeContract", "status", "refusedBeforeApply", "detail", "runId", "cliOutputHits", "evidenceChars", "evidenceHits"],
+      "properties": {
+        "step": { "const": "Q4 apply with a digest that is not the saved plan" },
+        "outcomeContract": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId" }, { "type": "null" }] },
+        "status": { "$ref": "#/$defs/status" },
+        "refusedBeforeApply": { "type": "boolean", "$comment": "No infrastructure-apply.v1 outcome came back." },
+        "detail": { "anyOf": [{ "$ref": "#/$defs/detail" }, { "type": "null" }], "$comment": "What the CLI printed when no outcome came back." },
+        "runId": { "$ref": "#/$defs/runId" },
+        "cliOutputHits": { "$ref": "#/$defs/count" },
+        "evidenceChars": { "$ref": "#/$defs/count" },
+        "evidenceHits": { "$ref": "#/$defs/count" }
+      }
+    }
+  }
+}

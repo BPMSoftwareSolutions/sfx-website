@@ -1,8 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/manifest/v6.json",
+  "$id": "https://www.sidefx.io/contracts/manifest/v7.json",
   "title": "Contract manifest",
   "description": "Declares what is validated against which schema, what is generated from what, and which schemas compile into runtime validators. The generic contract suite (test/contracts) is driven entirely by this file.",
+  "$comment": "v7: a source may name a directory (dir + match) instead of one file, so a directory of dated records, or of a tool's inputs, holds no JSON file without a contract.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +16,7 @@
       "type": "string"
     },
     "sources": {
-      "description": "Data that must validate against a schema: a JSON file, or an export of a JS module (until content moves to JSON).",
+      "description": "Data that must validate against a schema: a JSON file, an export of a JS module (until content moves to JSON), or (v7) every file of a directory whose name `match` accepts (dated records, or a tool's inputs). Every JSON file in a directory a source names must be accepted by some source of that directory: a file with no contract is refused.",
       "type": "array",
       "items": {
         "type": "object",
@@ -34,6 +35,12 @@
               "module",
               "export"
             ]
+          },
+          {
+            "required": [
+              "dir",
+              "match"
+            ]
           }
         ],
         "properties": {
@@ -51,6 +58,16 @@
           "export": {
             "type": "string",
             "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+          },
+          "dir": {
+            "type": "string",
+            "pattern": "^(?!src/)[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$",
+            "description": "v7: a directory (repo-relative) of dated records or of a tool's inputs. Every file directly in it whose name `match` accepts satisfies the schema, at least one does, and every JSON file in it is accepted by some source of the same directory. Never under src/: data the image ships is registered file by file (runtime-data)."
+          },
+          "match": {
+            "type": "string",
+            "pattern": "^\\^.+\\$$",
+            "description": "v7: an anchored regular expression over the file names in `dir`: one record kind's dated names, or one input's exact name."
           },
           "description": {
             "type": "string"

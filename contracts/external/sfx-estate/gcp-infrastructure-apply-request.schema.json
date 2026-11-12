@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json",
+  "title": "Estate contract gcp-infrastructure-apply-request.v1",
+  "description": "The input of the estate capability apply-gcp-infrastructure-plan, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/apply-gcp-infrastructure-plan.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every apply request against it before the request is written or sent.",
+  "examples": [
+    {
+      "workspace": "sidefx-514513-development",
+      "planDigest": "uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4=",
+      "credentialReference": "gcp-sidefx-514513-infrastructure"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workspace", "planDigest", "credentialReference"],
+  "properties": {
+    "workspace": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "planDigest": { "type": "string", "pattern": "^[A-Za-z0-9+/]{43}=$" },
+    "credentialReference": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "storeLocator": { "const": "%LOCALAPPDATA%\\sfx\\vault" }
+  }
+}

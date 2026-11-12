@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json",
+  "title": "DEPENDENCY read",
+  "description": "The row read-dependency.request.json selects through sql-database-reader: the DEPENDENCY opentofu-cli's selected definition (its id, its definition digest and its semantics). `build.mjs build` takes the saved answer, unwraps the row (the answer's value, as JSON text or an object, or the row itself) and validates it before anything is built on it; it then proves the digest by recomputing it from the semantics. The semantics are the estate's: the build relies on their meaning and their operations, and passes every other member through unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["declaredId", "definitionDigest", "semantics"],
+  "properties": {
+    "declaredId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+    "definitionDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+    "semantics": { "$ref": "#/$defs/semantics" }
+  },
+  "$defs": {
+    "semantics": {
+      "type": "object",
+      "required": ["meaning", "operations"],
+      "properties": {
+        "meaning": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "x-uniqueBy": "operationId",
+          "items": {
+            "type": "object",
+            "required": ["operationId"],
+            "properties": {
+              "operationId": { "type": "string", "maxLength": 80, "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+              "meaning": { "type": "string", "maxLength": 65536 }
+            }
+          }
+        }
+      },
+      "$comment": "A DEPENDENCY definition as the estate holds it: open beyond the members the build reads or changes, because its definition digest covers it whole."
+    }
+  }
+}

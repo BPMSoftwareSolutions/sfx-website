@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/boundaries/v2.json",
+  "$id": "https://www.sidefx.io/contracts/boundaries/v3.json",
   "title": "System boundary registry",
   "description": "contracts/boundaries.json: every boundary of the system (where data crosses between two parties), the JSON Schema contract(s) governing it, and HOW each contract is enforced. The contract suite proves every listed contract exists and is enforced the way it claims, and that every contract the manifest enforces belongs to some boundary. This is the meta-contract that the architecture principles apply to everything.",
   "type": "object",
@@ -12,8 +12,8 @@
   },
   "$defs": {
     "party": {
-      "enum": ["browser", "client-script", "server", "content", "design", "storage", "azure-platform", "azure-table", "operator", "deploy", "ci", "editor", "crawler", "admin", "log-analytics", "generator", "sfx-api"],
-      "$comment": "v2: sfx-api, the declared SideFX API (docs/sfx-api-integration-plan.md)."
+      "enum": ["browser", "client-script", "server", "content", "design", "storage", "azure-platform", "azure-table", "operator", "deploy", "ci", "editor", "crawler", "admin", "log-analytics", "generator", "sfx-api", "gcp"],
+      "$comment": "v2: sfx-api, the declared SideFX API (docs/sfx-api-integration-plan.md). v3: gcp, Google Cloud as the owner's gcloud reaches it (the GCP integration's owner bootstrap, docs/gcp-integration-plan.md)."
     },
     "boundary": {
       "type": "object",

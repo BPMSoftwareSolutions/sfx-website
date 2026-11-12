@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import standaloneImport from 'ajv/dist/standalone/index.js';
-import { ROOT, DRAFT, ID_BASE, GENERATED_BANNER, GENERATED_SCHEMA_DIR, EDITOR_DIR, RUNTIME_DATA_OUT, GENERATING, createAjv, loadManifest, loadSchemaFiles, loadSource, rel } from './lib.mjs';
+import { ROOT, DRAFT, ID_BASE, GENERATED_BANNER, GENERATED_SCHEMA_DIR, EDITOR_DIR, RUNTIME_DATA_OUT, GENERATING, createAjv, expandSources, loadManifest, loadSchemaFiles, loadSource, rel } from './lib.mjs';
 
 /** @type {typeof import('ajv/dist/standalone/index.js').default} */
 // @ts-ignore - CJS default interop
@@ -264,7 +264,8 @@ export async function buildGenerated() {
 export function editorTargets(manifest, relById) {
   /** @type {{dataFile: string, schemaId: string, out: string, pointer: string}[]} */
   const out = [];
-  for (const src of manifest.sources) {
+  // Directory sources (manifest v7) count file by file: a file one of them accepts may point at its bundle too.
+  for (const src of expandSources(manifest.sources)) {
     if (!src.file) continue;
     const dataFile = path.join(ROOT, src.file);
     const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));

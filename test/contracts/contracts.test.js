@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DRAFT, ROOT, VERSIONED_ID, createAjv, formatErrors, loadManifest, loadSchemaFiles, loadSource } from '../../scripts/contracts/lib.mjs';
+import { DRAFT, ROOT, VERSIONED_ID, createAjv, expandSources, formatErrors, loadManifest, loadSchemaFiles, loadSource, sourceDirectories } from '../../scripts/contracts/lib.mjs';
 import { editorTargets } from '../../scripts/contracts/generate.mjs';
 
 const schemas = loadSchemaFiles();
@@ -79,13 +79,22 @@ test('every example a contract declares satisfies the schema it annotates', () =
   assert.deepEqual(invalid, []);
 });
 
-for (const src of manifest.sources) {
+for (const src of expandSources(manifest.sources)) {
   const name = src.file ?? `${src.module}#${src.export}`;
   test(`source ${name} satisfies ${src.schema}`, async () => {
     const validate = ajv.getSchema(src.schema);
     assert.ok(validate, `unknown schema ${src.schema}`);
     const value = await loadSource(src);
     assert.ok(validate(value), `${name} violates ${src.schema}:\n${formatErrors(validate.errors)}`);
+  });
+}
+
+// Directory sources (manifest v7: dated records, a tool's inputs): every source accepts at least one file, so its claim
+// is never empty, and every JSON file in the directory is accepted by one of them, so none is committed without a contract.
+for (const { dir, accepted, unaccepted } of sourceDirectories(manifest.sources)) {
+  test(`directory ${dir}: every source accepts a file, and every JSON file has a contract`, () => {
+    assert.deepEqual(accepted.filter((a) => a.files === 0).map((a) => `${a.match} (${a.schema})`), [], 'a directory source that accepts no file');
+    assert.deepEqual(unaccepted, [], 'JSON files no source of this directory accepts: add a contract and a manifest source for their kind');
   });
 }
 

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/catalogue-baseline/v1.json",
+  "title": "GCP integration catalogue baseline",
+  "description": "docs/gcp-integration/catalogue-baseline-<date>.json (format sidefx.gcp-integration.catalogue-baseline.v1): a dated record of the live estate declarations the GCP integration plan builds on, read from the declared API's published reads only (no run admitted, nothing changed). Each capability is identified by its definition digest; each details read keeps its route, when it was read, the SHA-256 of the answer, the declaration's contracts with their digests, its scenario and its operations. It records identities, not execution evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "purpose", "limits", "source", "absentFromCatalogue", "capabilities", "details"],
+  "properties": {
+    "schema": { "const": "sidefx.gcp-integration.catalogue-baseline.v1" },
+    "purpose": { "$ref": "#/$defs/sentence" },
+    "limits": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/sentence" } },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiHost", "catalogue", "admittedRuns"],
+      "properties": {
+        "apiHost": { "type": "string", "maxLength": 200, "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$" },
+        "catalogue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["route", "readAt", "responseSha256", "capabilityCount"],
+          "properties": {
+            "route": { "const": "GET /sfx/v1/circuits" },
+            "readAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant" },
+            "responseSha256": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+            "capabilityCount": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" }
+          }
+        },
+        "admittedRuns": { "const": 0, "$comment": "Published reads only: no run was admitted." }
+      }
+    },
+    "absentFromCatalogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["searched", "result"],
+      "properties": {
+        "searched": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sentence" } },
+        "result": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sentence" } }
+      },
+      "$comment": "Each search over every catalogue entry, and what it found, in the same order."
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "capabilityId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["group", "need", "capabilityId", "namespaceId", "definitionDigest", "intent", "outcome"],
+        "properties": {
+          "group": { "type": "string", "maxLength": 60, "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+          "need": { "$ref": "#/$defs/sentence" },
+          "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "namespaceId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+          "definitionDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" },
+          "intent": { "$ref": "#/$defs/declaration" },
+          "outcome": { "$ref": "#/$defs/declaration" }
+        }
+      }
+    },
+    "details": {
+      "type": "array",
+      "minItems": 1,
+      "x-uniqueBy": "capabilityId",
+      "items": { "$ref": "#/$defs/details" }
+    }
+  },
+  "$defs": {
+    "sentence": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+    "declaration": { "type": "string", "minLength": 1, "maxLength": 4000, "pattern": "^[^\\u0000-\\u001f\\u007f]+$", "$comment": "A declaration's own words, as the catalogue publishes them." },
+    "details": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "route", "contractId", "status", "readAt", "responseSha256", "estateModelPk", "capabilityVersionPk", "publishedConformance", "scenarioCount", "contracts", "scenario", "operationCount", "operations"],
+      "properties": {
+        "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+        "route": { "type": "string", "maxLength": 200, "pattern": "^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$" },
+        "contractId": { "const": "capability-details.v1" },
+        "status": { "const": "READ" },
+        "readAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant" },
+        "responseSha256": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+        "estateModelPk": { "type": "integer", "minimum": 1 },
+        "capabilityVersionPk": { "type": "integer", "minimum": 1 },
+        "publishedConformance": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code", "$comment": "The conformance status the details read reports for the declaration; not a run result." },
+        "scenarioCount": { "type": "integer", "minimum": 1 },
+        "contracts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scenarioId", "role", "contractId", "definitionDigest", "schemaDigest"],
+            "properties": {
+              "scenarioId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+              "role": { "enum": ["INPUT", "OUTCOME"] },
+              "contractId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId" },
+              "definitionDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" },
+              "schemaDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" }
+            }
+          }
+        },
+        "scenario": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["given", "when", "then", "variants"],
+          "properties": {
+            "given": { "$ref": "#/$defs/declaration" },
+            "when": { "$ref": "#/$defs/declaration" },
+            "then": { "$ref": "#/$defs/declaration" },
+            "variants": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" } }
+          },
+          "$comment": "For a capability with several scenarios, the last one the read lists; the contracts carry their scenario."
+        },
+        "operationCount": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scenarioId", "ordinal", "kind", "operationId", "mechanic", "providerOverlayId"],
+            "properties": {
+              "scenarioId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+              "ordinal": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" },
+              "kind": { "enum": ["invoke-port", "invoke-scenario", "for-each"] },
+              "operationId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+              "mechanic": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" }, { "type": "null" }] },
+              "providerOverlayId": {
+                "anyOf": [{ "type": "string", "maxLength": 120, "pattern": "^[A-Za-z0-9][A-Za-z0-9./:_-]*$" }, { "type": "null" }],
+                "$comment": "The provider overlay bound to the operation, or null."
+              }
+            },
+            "if": { "properties": { "kind": { "const": "invoke-port" } } },
+            "then": { "properties": { "mechanic": { "type": "string" } }, "$comment": "A port is invoked through its mechanic." },
+            "else": { "properties": { "mechanic": { "type": "null" }, "providerOverlayId": { "type": "null" } }, "$comment": "A scenario or a loop is invoked through no mechanic and no provider." }
+          }
+        }
+      }
+    }
+  }
+}
