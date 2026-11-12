@@ -1,7 +1,12 @@
 # GCP integration: implementation plan
 
 **Status:** proposal, fifth revision, 2026-11-11. Nothing in it is declared, provisioned or qualified
-yet. [`docs/sla/`](../sla/README.md) governs; where this document disagrees, correct this document.
+yet. This repository's [README architecture rules](../../README.md#architecture-rules),
+[architecture.md](../architecture.md) and the build plan,
+[gcp-integration-plan.md](../gcp-integration-plan.md), govern; what the estate accepts is what the
+SideFX API publishes and enforces. Where this document disagrees, correct this document. Its
+consumer, its governance and its homes were restated on 2026-11-12
+([the build plan's decision log](../gcp-integration-plan.md#13-decision-log)).
 
 **Directions.** The owner set the plan's direction four times on 2026-11-11. This revision applies
 all four, and [Coverage of the directions](#coverage-of-the-directions) shows where.
@@ -19,9 +24,11 @@ rationale for each choice. The [provider verticals](provider-verticals.md) go de
 machinery: the Google Cloud candidates the journey can grow into, each with its responsibility, its
 boundary and its first experiment. The second and third are the part that is free to change.
 
-**Kind of work:** estate database work, carried out by OV3 under the
-[authoring SLA](../sla/authoring-sla.md), and one provider service on Google Cloud with its own
-delivery. The MVP is designed to need no SFX platform, API host or runtime kernel implementation change.
+**Kind of work:** estate database work, carried out by OV3 through the estate's governed paths
+(capability authoring and owner-approved flights, through the SideFX API and the installed `sfx-api`
+CLI) and run from the workbench's program board; and one provider service on Google Cloud with its
+own delivery. The MVP is designed to need no API host or runtime kernel implementation change. Its
+consumer, the workbench, is built by the [build plan](../gcp-integration-plan.md).
 
 **Basis:** the four directions and their source documents ([README](README.md)); the live capability
 catalogue on 2026-11-11, read through published reads that admit no run and kept in the
@@ -111,12 +118,12 @@ The promise is more than a generated report:
 
 | Step | Who does it |
 | --- | --- |
-| The user requests a review | SFX platform: Explorer's objective composer, or the installed CLI |
+| The user requests a review | The workbench: its composer, starting from the declared service, or the installed CLI |
 | The published API receives the request | API host: admission, with a run identifier or a named refusal |
 | SideFX retains it, resolves authority and executes the declared circuit | Identity database: the retained run. Estate database: the declared route. Runtime kernel: execution. |
 | One required operation runs through a provider on GKE | The rendering provider, reached through the registry's connection |
 | SideFX verifies the result and retains its evidence | Estate database: the delivery verification. Identity database: the evidence. |
-| The authorized consumer presents the result | SFX platform: Content, or the installed CLI |
+| The authorized consumer presents the result | The workbench: its review panel, or the installed CLI |
 | Runtime evidence and user feedback inform the next governed change | The improvement loop in [section 5](#5-evidence-feedback-and-the-two-loops) |
 
 ### What the estate already has for it
@@ -137,9 +144,9 @@ Nothing declared today records a person's feedback on a result.
 | Moment | What the user experiences | Carried by |
 | --- | --- | --- |
 | At submission | They understand the scope: which company, which period, which sources and what the review will contain. The request is retained and they receive its identity, or they are told why it cannot be accepted. | The route's declared promise and input contract, read through the published capability reads. Admission returns a run identifier or a named refusal. |
-| While work is underway | They see meaningful state: gathering evidence, preparing the review, checking the result, or waiting for a named requirement. No percentage is invented. | Run events on the stream. Explorer follows the admitted run on its circuit, operation by operation, and the operations carry the names the estate declares. |
+| While work is underway | They see meaningful state: gathering evidence, preparing the review, checking the result, or waiting for a named requirement. No percentage is invented. | Run events on the stream. The workbench follows the admitted run operation by operation, and the operations carry the names the estate declares. |
 | When something goes wrong | They know whether the work failed, is still in progress, needs their input, or has an uncertain outcome that is being reconciled. A disconnected browser is not a failed operation. | Named outcome variants and refusals; the run's state read by identifier; stream gap signals; resuming reads the existing run. |
-| At delivery | They open the actual result. Verified source facts, derived calculations, interpretation and missing information are distinguishable. | The report's own sections: inputs and sources with the evidence chain; computed tables; commentary with its model testimony; data caveats and missing inputs. The page opens in Content, and the CLI retrieves the same bytes. |
+| At delivery | They open the actual result. Verified source facts, derived calculations, interpretation and missing information are distinguishable. | The report's own sections: inputs and sources with the evidence chain; computed tables; commentary with its model testimony; data caveats and missing inputs. The page opens in the workbench's review panel, and the CLI retrieves the same bytes. |
 | On return | They retrieve the same request and its history. Opening the page runs nothing, and the bytes are the ones that were delivered. Yesterday's review is never regenerated with today's sources and shown as the original. | Run-scoped reads by identifier, the conversation OV3 retains, and the page's digest. |
 | After use | They say what would make the next review more useful, and that feedback stays with the result they actually received. | New. A small declaration over an existing identity writer. |
 
@@ -150,8 +157,9 @@ structured results and reliable observation. The person using it needs clarity, 
 result and confidence about what happened. A valid API response can still be a confusing experience,
 so the MVP checks both.
 
-- **The primary surface is the signed-in hosted browser.** Explorer's objective composer submits the
-  request and follows the run. Content opens the page privately.
+- **The primary surface is the workbench**, the signed-in OV3 workbench of this repository (the
+  build plan's GD1). Its composer submits the request and follows the run. Its review panel opens the
+  page privately.
 - **The second consumer is the installed CLI.** It runs the same operation, to check that acceptance,
   progress, completion and failure mean the same thing in both.
 
@@ -162,12 +170,13 @@ connection:
 | --- | --- | --- |
 | Admission | Submits one logical request and learns whether it was durably accepted, with its retained identity | Run admission with an idempotency key |
 | Observation | Reads or subscribes to the request's evolving state | The run's state, its retained events, and its event stream with cursors and gap signals |
-| Retrieval | Obtains the completed result under current authorization | The run's output; the page through Content; the artifact's bytes through the CLI |
+| Retrieval | Obtains the completed result under current authorization | The run's output; the artifact's bytes through the CLI. The page has no published read for the workbench yet (the build plan's U8) |
 
-Content is live on staging from the content delivery work. It is not on `main`, and the
-[content delivery boundary](../sla/content-delivery-boundary.v1.json) makes the API host accountable
-for delivering it. The pilot uses it as it is deployed. Promoting it is separate work under that
-boundary.
+The workbench shows the page only as bytes it has checked against the digest the outcome named (the
+build plan's GD3). Delivering those bytes is the API host's: a published, run-scoped read of a
+delivered page under the person's session, which does not exist yet (the build plan's U8, owned by
+sfx-api). Until it does, the review panel shows the page's digest and size and says the page is not
+published to this consumer.
 
 ### What "approved source statements" means in the pilot
 
@@ -182,7 +191,7 @@ We establish invariants so that these things can vary, not so that everything is
 
 | What we want to improve or vary | What must remain dependable | The boundary that protects it |
 | --- | --- | --- |
-| Inputs and presentation: report detail, ordering, summary length, forms, available actions | The consumer understands the declaration. Required information is not silently omitted. An unsupported interaction is explicit. | Versioned presentation and data declarations, rendered with the [supported primitives](../sla/primitive-inventory.v1.json) |
+| Inputs and presentation: report detail, ordering, summary length, forms, available actions | The consumer understands the declaration. Required information is not silently omitted. An unsupported interaction is explicit. | Versioned presentation and data declarations, rendered with the consumer's [supported primitives](../outcome-views-plan.md#43-the-primitive-inventory-v1) |
 | Capability composition: specialists, operation order, parallel work, required checks | The promised outcome and its required evidence | The route's scenario, input, outcome and fulfillment contracts |
 | Models and providers: models, provider releases, execution locations | Authority, the accepted meaning of a result, provenance and quality criteria | Provider contracts and admission in the registry; model roles in the identity database |
 | Delivery timing: one response, retained asynchronous work, progressive presentation | Accepted is never confused with fulfilled. Partial is never confused with complete. | The request lifecycle and the run observation contract |
@@ -202,16 +211,17 @@ a consumer change.
 | Property | Shown by |
 | --- | --- |
 | Clearer progress messages need no provider rebuild | Demonstration 3, when the finding is about presentation: the provider's image digest is unchanged |
-| A renderer improvement needs no new frontend | Every provider release: the platform's build identities are unchanged. The first planned revision is after the MVP. |
+| A renderer improvement needs no new frontend | Every provider release: the consumers' build identities are unchanged. The first planned revision is after the MVP. |
 | More execution capacity changes no authorization | Demonstration 2's bounded burst: the authority tests of invariant D pass again afterwards |
 | Reorganizing the report changes no source facts | Demonstration 3, when the finding is about content: the sources and computed values in the basis are identical |
 
 ## 3. Foundational invariants
 
 These are correctness and authority obligations. They have no error budget, and "no unauthorized
-effect" never becomes a 99% target. The [product contract](../sla/product-contract.md#invariants-enforcement-and-evidence)
-states them as requirements to enforce. The tests below are how the pilot finds out where
-enforcement holds on the real consumer path.
+effect" never becomes a 99% target. Each is a requirement to enforce. The third column names its
+counterpart in the product contract the plan was first written against (sfx-platform's, as read on
+2026-11-11), for provenance only. The tests below are how the pilot finds out where enforcement holds
+on the real consumer path.
 
 | Invariant | Predicate | Product contract counterpart | MVP test | Shown in |
 | --- | --- | --- | --- | --- |
@@ -250,9 +260,9 @@ Four qualifications keep these honest:
 
 ## 4. Service expectations
 
-**Everything in this section is a proposal for discussion with pilot users.** It is not governing, it
-claims nothing about current performance, and it does not replace `docs/sla/`. Adopting it is the
-owner's decision, recorded under `docs/sla/` when the pilot starts.
+**Everything in this section is a proposal for discussion with pilot users.** It is not governing,
+and it claims nothing about current performance. Adopting it is the owner's decision, recorded in the
+build plan's [decision log](../gcp-integration-plan.md#13-decision-log) when the pilot starts.
 
 ### The service profile
 
@@ -307,8 +317,8 @@ illustration, take 100 requests whose deadlines have elapsed. 94 were verified a
 - Missing telemetry is not success.
 - At pilot volume the report shows the counts and the failures beside the percentages.
 
-This is the counting the [authoring workloads](../sla/authoring-workloads.md#workload-objectives-and-indicators)
-already require for deadlines.
+This is the counting for deadlines that sfx-platform's authoring workloads required when read on
+2026-11-11.
 
 ### From records to a decision
 
@@ -342,9 +352,10 @@ Evaluation and alerting                          Cloud Monitoring
 ### Two questions on the scorecard
 
 - **Does the service reliably help users today?** The four objectives above.
-- **Can we improve it without changing every downstream component?** `PLT-CHANGE-INDEPENDENCE`,
-  which already governs: at least 99.9% of accepted product changes delivered through estate and
-  identity data alone.
+- **Can we improve it without changing every downstream component?** Change independence: at least
+  99.9% of accepted product changes delivered through estate and identity data alone. The program
+  keeps it as a measure. It was first stated as `PLT-CHANGE-INDEPENDENCE` among sfx-platform's
+  service-level objectives (read on 2026-11-11).
 
 ### The pilot agreement
 
@@ -473,8 +484,8 @@ providers come after it, in [the progression](#the-progression).
   `render-markdown-html-page` on its Markdown digest. Record the outcomes, the durations and where
   the time went. Keep the Markdown digest and the page as the reference the new renderer's page is
   compared with. This is also the fulfillment objective's first data point.
-- Open that page as the pilot user in Content, record the route that served it, and retrieve the same
-  bytes with the CLI.
+- Open that page as the pilot user in the workbench's review panel, record the read that served it,
+  and retrieve the same bytes with the CLI.
 - What the page capability's own verification establishes, whether it depends on the Python renderer,
   and what repeating it on the same digest does, so that the acceptance checks and the recovery
   behavior add only what is missing.
@@ -510,8 +521,8 @@ providers come after it, in [the progression](#the-progression).
 9. The service-level evaluation, its checkpointed export, the Cloud Monitoring objectives and the
    alert that reaches the responsible owner.
 10. The access checks.
-11. The pilot user's journey in the hosted browser: submit, follow, open the review, inspect its
-    basis, return later, give feedback. Then the same operation from the CLI.
+11. The pilot user's journey in the workbench: submit, follow, open the review, inspect its basis,
+    return later, give feedback. Then the same operation from the CLI.
 
 **Exit evidence.**
 
@@ -519,11 +530,11 @@ providers come after it, in [the progression](#the-progression).
   its reason.
 - **Underway.** The states the user sees are events in the retained trace. Nothing is shown that the
   trace does not contain.
-- **Delivery.** The outcome is `DELIVERED`. The page opens for the user in Content, and its digest is
-  the receipt's. The required content and source references survived rendering, checked
-  independently of the provider. The review separates source facts, calculations, interpretation and
-  missing information. The basis names the route and capability revisions, the provider release, the
-  presentation profile, the sources and the run (invariant E).
+- **Delivery.** The outcome is `DELIVERED`. The page opens for the user in the workbench's review
+  panel, and its digest is the receipt's. The required content and source references survived
+  rendering, checked independently of the provider. The review separates source facts, calculations,
+  interpretation and missing information. The basis names the route and capability revisions, the
+  provider release, the presentation profile, the sources and the run (invariant E).
 - **Execution.** For each profile tried, on the same qualified workload: the correct completions,
   the tail latency and the resource consumption. The operating envelope and the three limits are
   declared from them.
@@ -618,7 +629,7 @@ adaptable product, and it tests the rationale as well as the delivery.
 - The finding, its evidence and its explanation are recorded before the change.
 - The candidate's digest, the writer's result and the readback agree, and the closure is
   `PROMISE_CLOSED`.
-- For a declaration change, the SFX platform, API host and runtime kernel build identities and the
+- For a declaration change, the workbench, API host and runtime kernel build identities and the
   provider's image digest are unchanged (invariant G).
 - **Evolution.** The change is a qualified provider revision or a presentation revision. A provider
   revision is a new image digest that the same scenarios accept, with both consumers unchanged. A
@@ -698,16 +709,16 @@ Demonstration 1's first evidence needs only the first company.
 
 ## How the work is delivered
 
-- **Estate units.** OV3 receives one request per unit, in order, with this document attached. The
-  owner approves exact flight-plan revisions. Progress lives in the estate's retained receipts and a
-  managed-conversation checkpoint.
+- **Estate units.** Each is started from the workbench's program board: OV3 receives one request per
+  unit, in order, with this document attached. The owner approves exact flight-plan revisions.
+  Progress lives in the estate's retained receipts and a managed-conversation checkpoint.
 - **Provider and infrastructure.** Pull requests in the provider's repository. A GitHub environment
   approval admits an apply.
 - A completed unit stays completed when a later one fails. Repair goes forward under the original unit.
 - Each demonstration closes with a dated record in this folder: run identifiers, plan revisions and
   digests, closures, image digests, verifications, the objectives' counts, and what stayed unverified.
-- Each change to these documents is committed when it is made and goes straight to `main` with
-  `[skip ci]`.
+- Each change to these documents is committed when it is made, and reaches `main` under this
+  repository's release rule ([the build plan, section 10](../gcp-integration-plan.md#10-delivery)).
 
 The program also keeps the shift's measures. It sets no target for them.
 
@@ -785,5 +796,5 @@ Technical sources are in [Realization](realization.md#sources).
 | A request-based SLI is a ratio of good to total requests, defined by a good filter and a total filter over delta or cumulative metrics. Custom metric types are allowed, and high-cardinality metrics are warned against. | [Creating custom SLIs](https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/api/identifying-custom-sli) | Yes |
 | A burn rate says how fast an error budget is consumed. A fast-burn and a slow-burn alert are recommended, and a short lookback is oversensitive at low traffic. | [Alerting on your burn rate](https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring/alerting-on-budget-burn-rate) | Yes |
 | The example error budget policy applies release decisions to "releases (including data changes)". | [Example error budget policy](https://sre.google/workbook/error-budget-policy/) | Yes |
-| Content is deployed to staging from the content delivery branch and is not on `main`. | [Platform SLA, not covered](../sla/product-sla.md#not-covered); [delivery record, 2026-11-08](../analysis/financial-capability-authoring-2026-11-08/delivery-progress.md) | Yes |
+| Content is deployed to staging from the content delivery branch and is not on `main`. | sfx-platform's platform SLA ("Not covered") and its delivery record of 2026-11-08, as read on 2026-11-11 | Yes |
 | Service objectives defined around critical user journeys. | [Implementing SLOs](https://sre.google/workbook/implementing-slos/) | No. Cited by the preferred experience. |

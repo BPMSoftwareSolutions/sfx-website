@@ -25,7 +25,7 @@ Plan and decisions: [sfx-api-integration-plan.md](sfx-api-integration-plan.md) (
 4. **A page cites a kind** in its content, as the evidence of a stat: `{"label": "Declared capabilities", "evidence": {"kind": "estate-reading", "reading": "declared-capabilities"}}` (`features/stats` v3, `content/evidence` v2). The composition root finds every page whose content cites a kind, and only those pages read the store while rendering. The page receives the latest reading of each kind it cites as `ctx.readings`.
 5. **The stat renders** the value and the provenance line from `src/content/estate-readings.json`, with the date in the site's date format: "Observed in the SideFX estate, November 11, 2026". The provenance is rendered generically, so a new reading, or a new kind, is never a content edit.
 
-The digest and `observedAt` follow sfx-platform's `ui-claim.v1` source kind `reader-observation` (`sha256:` and 64 lowercase hex digits, an RFC 3339 instant), so both projects describe this evidence the same way.
+The digest (`sha256:` and 64 lowercase hex digits) and `observedAt` (an RFC 3339 instant) are this site's own contract, `cms/estate-reading` v1. The pair was chosen on 2026-11-11 to match the source kind `reader-observation` of sfx-platform's `ui-claim.v1` as read then; the contract follows no other project's vocabulary.
 
 ## The catalog read
 
@@ -72,6 +72,6 @@ With SideFX sign-in off, or for a break-glass viewer, the button isn't offered, 
 
 ## Known gaps
 
-- The catalog's shape comes from sfx-api's sources, sfx-platform's client and a recorded catalog; it has not been read with a real account yet (plan I0.1). The first capture in production is that check: if the answer violates the contract, the capture is refused and nothing is published.
+- The catalog's shape comes from sfx-api's sources, sfx-platform's client as read on 2026-11-11 and a recorded catalog; it has not been read with a real account yet (plan I0.1). The first capture in production is that check: if the answer violates the contract, the capture is refused and nothing is published.
 - `declared-capabilities` counts every namespace, including `sidefx:platform-capabilities`. Counting one namespace would be a new projection.
-- A reading has no freshness rule on the website. sfx-platform treats a `reader-observation` older than 30 days as stale; the site shows the date instead.
+- A reading has no freshness rule on the website. sfx-platform treated a `reader-observation` older than 30 days as stale when read on 2026-11-11; the site shows the date instead.

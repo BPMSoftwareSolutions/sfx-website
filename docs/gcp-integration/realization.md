@@ -2,7 +2,10 @@
 
 **Status:** proposal, 2026-11-11, written with the fifth revision of the
 [implementation plan](implementation-plan.md). Nothing in it is declared, provisioned or qualified
-yet. [`docs/sla/`](../sla/README.md) governs.
+yet. This repository's [README architecture rules](../../README.md#architecture-rules),
+[architecture.md](../architecture.md) and the build plan,
+[gcp-integration-plan.md](../gcp-integration-plan.md), govern; what the estate accepts is what the
+SideFX API publishes and enforces.
 
 The plan says what the MVP has to make dependable. This document says how the MVP is realized today.
 Everything here may change, provided the plan's invariants and service expectations still hold. The
@@ -14,8 +17,8 @@ after the MVP.
 
 ## Where Google Cloud sits
 
-The product has five architecture components and no others
-([product contract](../sla/product-contract.md#architecture-components-and-vocabulary)).
+The plan names five architecture components and no others: the four of the SideFX estate, and its
+consumer.
 
 | Component | Its part |
 | --- | --- |
@@ -23,7 +26,7 @@ The product has five architecture components and no others
 | Identity database | Owns identity, the runs and the evidence, including the conversation and the user's feedback. |
 | Runtime kernel | Runs the declared capabilities and reaches the provider through the exchange it already has. It gains no mechanic. |
 | API host | Admits the requests and projects the runs, events, results and the page. |
-| SFX platform | Submits the requests and shows the published results with the primitives it has today. It holds no Google credential and no Google client library. |
+| Consumer | The workbench, the primary surface (the build plan's GD1), and the installed CLI. Each submits the requests and shows the published results, reaching the estate only through what the API projects. Neither holds a Google credential or a Google client library. |
 
 Google Cloud is a provider environment. It is not a sixth component, and it owns no meaning. To the
 estate, a provider on GKE is an outside service whose connection, admission and required behavior the
@@ -469,7 +472,7 @@ identities, so the three stay distinguishable.
 | The renderer workload | Secret Manager, for its own copy of that credential and nothing else | Workload Identity Federation for GKE. No key exists. | Nowhere |
 | Delivery workflow | Artifact Registry, GKE, Cloud Monitoring and the environment's resources | Workload Identity Federation with GitHub's OIDC token. No key exists. | Nowhere |
 | Delivery workflow | The API host, for the acceptance step and the metric export | The machine credential the installed CLI supports | A GitHub environment secret |
-| SFX platform | The API host only | The `sfx login` session | The operating system's protected store |
+| The workbench | The API host only | The person's own session, from their sign-in | Inside the sealed session cookie, and in the website's memory while it follows a run (the API plan's H5, the build plan's X11) |
 
 Rules:
 
@@ -518,9 +521,9 @@ These are hypotheses to investigate, not conclusions from one metric. They lead 
 more renderer CPU does not fix a consumer that never updates its displayed status.
 
 The inspection has three steps: select a delayed operation in the run, inspect its provider attempt,
-then inspect the corresponding cloud execution. Explorer gives the first two. An operator takes the
-third in Google Cloud, with the trace reference from the second. The user-facing status and the
-operator's diagnostics describe the same execution at different levels of detail.
+then inspect the corresponding cloud execution. The workbench's Timing tab gives the first two. An
+operator takes the third in Google Cloud, with the trace reference from the second. The user-facing
+status and the operator's diagnostics describe the same execution at different levels of detail.
 
 ### Where each signal originates
 
@@ -565,7 +568,7 @@ storage and caching. The items below continue this document's subject, the one r
 
 A compatible provider revision, built once, released to a second environment, accepted there, then
 promoted by the same digest to `pilot`. Compatible means the acceptance holds. The route, its
-consumers and every platform build stay as they are. A workflow from another repository is refused,
+consumers and their builds stay as they are. A workflow from another repository is refused,
 and a release made to fail its acceptance is restored. This is where the hypotheses about resources
 and a faster renderer are tested.
 
@@ -593,42 +596,47 @@ The [first plan](first-plan-2026-11-11.md) holds three designs that wait for the
 Kubernetes-level diagnostic assessment of the workload, a Google identity for exchanges so that the
 estate can read telemetry itself, and infrastructure and release as estate capabilities.
 
-The [design discussion](../gcp-integration-discussion.md) adds a fourth: a declared diagnostic
-capture for a Java provider, with an explicit duration, target process, permitted capture type and
-evidence destination. It waits for a diagnosis that has to run without a person.
+The [design discussion](discussion.md) adds a fourth: a declared diagnostic capture for a Java
+provider, with an explicit duration, target process, permitted capture type and evidence
+destination. It waits for a diagnosis that has to run without a person.
 
 ## Change independence
 
-The MVP is estate declarations, identity data and the releases of an outside provider. No
-component's build changes, which is what the product objective counts.
+The MVP is estate declarations, identity data and the releases of an outside provider, with the
+workbench as its consumer, built once by the [build plan](../gcp-integration-plan.md). Beyond that,
+no component's build changes, which is what the change-independence measure counts.
 
 These would be implementation changes. Each is named here so that it is counted if it happens.
 
 | Change | Component | In this plan |
 | --- | --- | --- |
-| A new interaction, if one of the six moments cannot be expressed with the supported primitives, or a link from a run out to Google Cloud | SFX platform | Not planned. Qualify against the [primitive inventory](../sla/primitive-inventory.v1.json) first, under [change admission](../sla/change-admission.md). |
-| Promoting Content to `main` and binding it to the content delivery boundary | SFX platform and API host | Separate work under that boundary. The pilot uses Content as deployed. |
+| A new interaction, if one of the six moments cannot be expressed with the supported primitives, or a link from a run out to Google Cloud | The workbench | Not planned. Qualify against the workbench's [supported primitives](../outcome-views-plan.md#43-the-primitive-inventory-v1) first; a new one is a contract change under this repository's [architecture rules](../../README.md#architecture-rules). |
+| A published, run-scoped read of a delivered page's bytes under the person's session | API host | The build plan's U8, owned by sfx-api. Until it lands, the workbench shows the page's digest and size, not its bytes. |
 | Publishing the declared API through a managed gateway | API host | After the MVP, and the API host's decision |
 | A mechanic for a new database engine | Runtime kernel | Not planned. A candidate in the [provider verticals](provider-verticals.md#5-operational-databases) enters through the registry first. |
 
-A unit that finds no declaration can realize what it needs records that with the four elements the
-authoring SLA requires under [blocker classification](../sla/authoring-sla.md#blocker-classification),
-before any implementation work is claimed in a component.
+A unit that finds no declaration can realize what it needs records a blocker before any
+implementation work is claimed in a component, with four elements: the passing precedent, the
+observed failure, the comparison, and why no admissible route exists.
 
 ## This repository's part
 
 - This folder: the plan, this document, the provider verticals, the baseline, a dated record for
-  each demonstration, and the pilot agreement while it is a proposal.
-- `tools/gcp-integration/`, created when Demonstration 1 starts and following
-  [capability composition](../../tools/capability-composition/README.md): the estate-side sources.
-  These are the reference reviews, the route, feedback and evaluation declarations, the scenario
-  declarations, the candidate revisions, the generated live inputs and the owner's runbook.
-- The consumer's check: the journey in the hosted browser and from the installed CLI, with no
-  platform change.
-- The provider's source, its chart, its infrastructure configuration and its workflows are not in
-  this repository. This repository is the consumer.
+  each demonstration in [records/](records/), and the pilot agreement while it is a proposal.
+- `scripts/gcp-integration/`: the estate-side sources, as each unit makes them. These are the
+  reference reviews, the route, feedback and evaluation declarations, the scenario declarations, the
+  candidate revisions, the generated live inputs and the owner's runbook. It holds the owner
+  bootstrap (`bootstrap/`) and the sources of the GCP plan and apply capabilities (`capabilities/`)
+  so far, and the environment's OpenTofu profile is in `infra/gcp-integration/`. Each is carried out
+  through the estate's governed paths: capability authoring and owner-approved flights, through the
+  SideFX API and the installed `sfx-api` CLI.
+- The consumer: the workbench, built by the [build plan](../gcp-integration-plan.md), whose program
+  board starts this plan's units. The consumer's check: the journey in the workbench and from the
+  installed CLI.
+- The provider's source, its chart, its own infrastructure configuration and its workflows are not
+  in this repository: they are in the provider's repository. This repository is the consumer.
 - It never holds a database client, a connection string, a Google credential or a Google client
-  library in a shipped surface. Nothing in the browser, the desktop or the CLI names one of these
+  library in a shipped surface. Nothing in the workbench's code or the CLI names one of these
   capabilities.
 
 ## Decision ledger
@@ -746,21 +754,24 @@ what observation would make us reconsider.
 - *Reconsider when:* an agent has to request an infrastructure or release change through a governed
   capability, or a named responsibility appears that the workflow cannot supply.
 
-**Open the review in Content on staging.** Agent proposal.
+**Open the review in the workbench's review panel.** Owner decision: the build plan's GD1 and GD3,
+2026-11-12, in place of the earlier agent proposal, Content on staging.
 
 - *Purpose:* the user reads the actual result in the primary surface.
 - *Invariant:* the user reaches the page only through what the API projects, under their own
   authorization, and reading runs nothing.
 - *Permitted variation:* the surface that presents it.
-- *Alternative considered:* deliver a workspace file through the CLI or the desktop, which is proven
-  for Markdown; or wait until Content is on `main`.
-- *Expected benefit:* a working experience that exists, and no platform change.
-- *Accepted burden:* it is not on `main`, its boundary work is unfinished and owned elsewhere, and
-  the pilot depends on it as deployed.
+- *Alternative considered:* deliver a workspace file through the CLI, which is proven for Markdown;
+  or link out to Content on staging, with the bytes unverified by the workbench (GD3's alternative).
+- *Expected benefit:* the bytes are checked against the digest the outcome named before they are
+  shown, in the surface the person already uses.
+- *Accepted burden:* it needs a published, run-scoped read of the delivered page under the person's
+  session, which the API does not offer yet (the build plan's U8, owned by sfx-api). Until then the
+  review panel shows the page's digest and size, not the page.
 - *Evidence sought:* Demonstration 1's first evidence: the page opens for the pilot user, and the
-  route that served it is recorded.
+  read that served it is recorded.
 - *Reconsider when:* the page cannot be opened there for the pilot user. The CLI's retrieval is then
-  the delivery, and the browser shows the run.
+  the delivery, and the workbench shows the run.
 
 ### Other decisions
 
@@ -776,16 +787,16 @@ what observation would make us reconsider.
 | Three concurrency limits are declared separately. | Owner direction. | Yes. | Each has its own evidence. Three numbers to maintain. | Applied. |
 | The retained run carries accepted work. The MVP adds no Google Cloud queue. | Agent proposal within the direction: completion is tracked separately from task creation. | Yes. | Nothing new to operate. Dispatch is not rate-controlled outside admission. | Proposed. Revisit on the Cloud Tasks trigger. |
 | The pilot's approved source set is the two declared statement sources. | Agent proposal, reading the journey's wording against what is declared. | Yes. The service profile needs it. | No new acquisition work. User-supplied statements wait. | Proposed. The owner confirms or names another set. |
-| The primary surface is the signed-in hosted browser, and the second consumer is the installed CLI. | The owner: one primary surface and an existing second consumer. The browser is an agent proposal. | Yes. | Explorer and Content exist. | Proposed. |
-| Feedback is retained through an existing identity writer. | Agent proposal. Product contract: the identity database owns evidence. | Yes. Demonstration 3 needs it. | No new writer. One small declaration. | Proposed. Confirm the writer in the first evidence. |
+| The primary surface is the workbench, and the second consumer is the installed CLI. | The owner: one primary surface and an existing second consumer. The owner chose the workbench on 2026-11-12 (the build plan's GD1). | Yes. | The workbench is live, signed in and built around OV3. | Applied. |
+| Feedback is retained through an existing identity writer. | Agent proposal. The identity database owns evidence. | Yes. Demonstration 3 needs it. | No new writer. One small declaration. | Proposed. Confirm the writer in the first evidence. |
 | Interaction evidence comes from existing read records. Nothing new is collected in the consumer. | Agent proposal. The owner: collect only what the experiment needs. | Useful. | No consumer change. Hesitation inside a page is not visible. | Proposed. Revisit if Demonstration 3 cannot find a real finding. |
-| The service objectives are proposals until adopted under `docs/sla/`. | Governing rule: keep proposed targets distinct from governing requirements. | Yes. | Definitions are fixed early. Numbers move with pilot evidence. | Applied. |
-| The invariants have no error budget. | Owner direction; product contract. | Yes. | A violation is an incident, not a percentage. | Applied. |
+| The service objectives are proposals until the owner adopts them, in the build plan's decision log. | The plan's rule: keep proposed targets distinct from governing requirements. | Yes. | Definitions are fixed early. Numbers move with pilot evidence. | Applied. |
+| The invariants have no error budget. | Owner direction. | Yes. | A violation is an incident, not a percentage. | Applied. |
 | The provider's source and delivery live in a repository separate from this one. | Agent proposal. This repository is the consumer. | Yes, before the provider is built. | Explicit service ownership. One more repository. | Proposed. The owner names the repository. |
 | One Google Cloud environment for the MVP. | Agent proposal. | Yes. | The least to provision. A provider change during the pilot has nowhere to be qualified first. | Proposed. The second environment arrives with the first provider revision. |
 | OpenTofu is the infrastructure tool. | The shift names Terraform or OpenTofu. The estate's own dependency is OpenTofu. | Yes. | One tool across the estate and the delivery. | Applied. |
 | No sample workload. | The shift: a sample is a connectivity test, not the subject. | Yes. | The first thing deployed is the real provider. | Applied. |
-| Add no SFX platform interaction. | Product contract; change admission rule 2. | Yes, as a constraint. | Keeps the delivery estate-only. | Applied. |
+| Add no interaction to the consumer for this journey: the workbench's generic screens carry it. | Agent proposal, held by the build plan's GD4: nothing in the workbench's code names the review's capabilities. | Yes, as a constraint. | Keeps the delivery estate-only. | Applied. |
 
 ## Sources
 

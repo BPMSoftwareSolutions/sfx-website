@@ -13,7 +13,7 @@ People state an **objective**. The SideFX estate's objective entry, **OV3**, pur
 
 ## 2. What OV3 is
 
-OV3 is the estate capability `request-capability-from-objective-v3` in namespace `sidefx:capabilities` (sfx-platform `docs/sla/objective-turn-control.md` and `objective-routing-taxonomy.md`). Given a person's objective:
+OV3 is the estate capability `request-capability-from-objective-v3` in namespace `sidefx:capabilities`, as sfx-platform's objective turn control and objective routing taxonomy described it when read on 2026-11-11. Given a person's objective:
 1. System One selects a capability per needed action.
 2. DeepSeek supplies bounded arguments.
 3. The selected capability runs.
@@ -30,8 +30,8 @@ The boundary is the declared SideFX API (sfx-api), with the person's own session
 | `readRunOutput` | `GET /sfx/v1/runs/{runId}/output` | `{status: "READ", runId, output}`. OV3's output is `objective-pursuit.v1`: `conversationId`, `disposition`, `pursuitDisposition`, `objectiveFulfillment`, `reply`/`summary`, `turnCount`, `turns[{turn, action, capability, disposition, status, reason}]`, `callsFailed`, `callsDeviated` |
 
 **Where these shapes come from:**
-- The admission body is the one sfx-platform's browser client sends: `live-circuit/circuit/objective-run.js`, and a recorded browser admission in `docs/analysis/browser-sign-in-2026-10-26/observe-request.json`.
-- The read shapes come from `clients/api/run-response.mjs` and retained runs (`docs/sla/agent-loop-baseline-2026-11-08.json`).
+- The admission body is the one sfx-platform's browser client sent, recorded 2026-10-26.
+- The read shapes come from sfx-platform's shared API client and its retained runs of 2026-11-08, as read on 2026-11-11.
 - None has been read with the website's own call yet. The first production run is that check (as plan I0.1 was for the catalog): an answer outside its contract is reported as unavailable, never partly used (H4).
 
 ## 3. Decisions (owner, 2026-11-11)
