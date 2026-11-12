@@ -9,9 +9,15 @@
  * contract counts as the API being unavailable and is never partly used. A credential never appears in a
  * log record (H5): only the operation, status, duration, outcome and refusal code do.
  *
- * Calls never follow a redirect (a bearer must not travel elsewhere), time out per attempt, refuse an
- * answer larger than the policy's bound unread, and retry only an operation the policy marks retryable,
- * only on a gateway or availability status or a network failure.
+ * Calls never follow a redirect (a bearer must not travel elsewhere), time out per attempt (the operation's own
+ * timeoutSeconds, else the policy's requestTimeoutSeconds), refuse an answer larger than the operation's bound
+ * unread, and retry only an operation the policy marks retryable, only on a gateway or availability status or a
+ * network failure. A path parameter or a query parameter is sent only when the policy's pattern for it accepts
+ * the value, and a query parameter only when the operation lists it.
+ *
+ * A stream operation (policy kind `stream`, the run event stream) is opened, not called: open() answers the
+ * response itself once its head arrived with the operation's media type, and the stream reader (./stream.js)
+ * reads the frames. Its refusals are mapped exactly as a call's are.
  *
  * The policy is injected (src/app.js), so this module never reaches src/policy/ (G1).
  */
@@ -22,50 +28,59 @@ import { describeErrors } from '../lib/validate.js';
 /**
  * @typedef {import('../policy/sfx-api.js').SfxApiPolicy} SfxApiPolicy
  * @typedef {import('../policy/sfx-api.js').SfxApiOperationName} OperationName
+ * @typedef {import('../policy/sfx-api.js').SfxApiPathName} PathName
+ * @typedef {import('../policy/sfx-api.js').SfxApiQueryName} QueryName
  * @typedef {keyof typeof validators} ContractName
  */
 
 /**
  * The outcome of one call. `answer`: a 200 whose body satisfies the answer contract, with the SHA-256 of its
  * bytes exactly as received (`sha256:<hex>`, the provenance of an estate reading, plan H12). `refused`: a
- * 4xx/5xx whose body satisfies the refusal contract. `unavailable`: anything else. `invalid-request`: the body
- * violated its request contract and nothing was sent.
+ * 4xx/5xx whose body satisfies the refusal contract, with its code and, when the body named one, its message
+ * (a failed dispatch's reason: the code is then the generic CELL_EXECUTION_FAILED). `unavailable`: anything
+ * else. `invalid-request`: the body, a path or a query parameter violated its contract or pattern and nothing
+ * was sent.
  * @typedef {{kind: 'answer', status: number, body: unknown, digest: string}
- *   | {kind: 'refused', status: number, code: string}
+ *   | {kind: 'refused', status: number, code: string, message?: string}
  *   | {kind: 'unavailable', reason: 'timeout'|'network'|'status'|'not-json'|'too-large'|'contract', status?: number}
  *   | {kind: 'invalid-request'}} Outcome
  */
 
 /**
- * `params`: the values of a path's named parameters (policy/sfx-api v3: only {runId}); each must match its
- * pattern, else nothing is sent. `idempotencyKey`: sent in the operation's declared idempotency header (admitRun).
+ * The outcome of opening a stream operation: `stream` with the response, whose body the caller reads and cancels;
+ * otherwise a call's outcome (a refusal, unavailable, invalid-request).
+ * @typedef {{kind: 'stream', response: Response} | Exclude<Outcome, {kind: 'answer'}>} OpenOutcome
+ */
+
+/**
+ * `params`: the values of a path's named parameters; each must match its policy pattern, else nothing is sent.
+ * `query`: query parameters, each one the operation lists and matching its pattern. `idempotencyKey`: sent in the
+ * operation's declared idempotency header (admitRun).
  * @typedef {{
  *   answer: ContractName,
  *   request?: {contract: ContractName, body: Record<string, unknown>},
  *   token?: string,
  *   clientIp?: string | null,
  *   signal?: AbortSignal,
- *   params?: {runId?: string},
+ *   params?: Partial<Record<PathName, string>>,
+ *   query?: Partial<Record<QueryName, string>>,
  *   idempotencyKey?: string,
  * }} CallOptions
  */
-
-/** What each path parameter may hold: an API run id (contracts/workbench/defs.schema.json runId). */
-const PATH_PARAMS = /** @type {const} */ ({ runId: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/ });
 
 /** An idempotency key: a lower-case UUID (contracts/workbench/defs.schema.json idempotencyKey). */
 const IDEMPOTENCY_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * The operation's path with its parameters filled, or null when one is missing or doesn't match its pattern.
- * @param {string} template @param {{runId?: string} | undefined} params
+ * @param {string} template @param {Partial<Record<string, string>> | undefined} params @param {Readonly<Record<string, RegExp>>} patterns
  * @returns {string | null}
  */
-export function fillPath(template, params) {
+export function fillPath(template, params, patterns) {
   let ok = true;
   const path = template.replace(/\{([A-Za-z]+)\}/g, (_, name) => {
-    const pattern = /** @type {Record<string, RegExp>} */ (PATH_PARAMS)[name];
-    const value = /** @type {Record<string, string | undefined>} */ (params ?? {})[name];
+    const pattern = patterns[name];
+    const value = (params ?? {})[name];
     if (!pattern || typeof value !== 'string' || !pattern.test(value)) {
       ok = false;
       return '';
@@ -92,6 +107,45 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
   const base = new URL(origin).origin;
   /** @type {LastOutcome} */
   let last = 'unknown';
+  // The policy's patterns, compiled once: a value they refuse is never sent.
+  const pathPatterns = Object.freeze(Object.fromEntries(Object.entries(policy.pathParameters).map(([name, source]) => [name, new RegExp(source, 'u')])));
+  const queryPatterns = Object.freeze(Object.fromEntries(Object.entries(policy.queryParameters).map(([name, source]) => [name, new RegExp(source, 'u')])));
+
+  /**
+   * The operation's URL, or null when a parameter is refused.
+   * @param {OperationName} name @param {CallOptions | Omit<CallOptions, 'answer'>} opts
+   */
+  function urlOf(name, opts) {
+    const op = /** @type {Record<string, any>} */ (policy.operations[name]);
+    const path = fillPath(op.path, opts.params, pathPatterns);
+    if (path === null) return null;
+    const allowed = /** @type {string[]} */ (op.query ?? []);
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(opts.query ?? {})) {
+      if (value === undefined) continue;
+      const pattern = /** @type {Record<string, RegExp>} */ (queryPatterns)[key];
+      if (!allowed.includes(key) || !pattern || !pattern.test(value)) return null;
+      params.set(key, value);
+    }
+    const qs = params.toString();
+    return `${base}${policy.prefix}${path}${qs ? `?${qs}` : ''}`;
+  }
+
+  /** The request headers every call carries. @param {CallOptions | Omit<CallOptions, 'answer'>} opts @param {string} accept */
+  function headersOf(opts, accept) {
+    /** @type {Record<string, string>} */
+    const headers = { accept };
+    if ('request' in opts && opts.request) headers['content-type'] = 'application/json';
+    if (opts.token) headers.authorization = `Bearer ${opts.token}`;
+    if (policy.forwardClientIp && opts.clientIp) headers['x-client-ip'] = opts.clientIp;
+    return headers;
+  }
+
+  /** The operation's timeout per attempt, in ms. @param {OperationName} name */
+  const timeoutOf = (name) => {
+    const op = /** @type {{timeoutSeconds?: number}} */ (policy.operations[name]);
+    return (op.timeoutSeconds ?? policy.requestTimeoutSeconds) * 1000;
+  };
 
   /**
    * @param {OperationName} name
@@ -99,7 +153,11 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
    * @returns {Promise<Outcome>}
    */
   async function call(name, opts) {
-    const op = policy.operations[name];
+    const op = /** @type {Record<string, any>} */ (policy.operations[name]);
+    if (!op) {
+      logger.debug('sfx-api operation not declared; nothing sent', { operation: name });
+      return { kind: 'invalid-request' };
+    }
     if (opts.request) {
       const validate = validators[opts.request.contract];
       if (!validate(opts.request.body)) {
@@ -107,16 +165,12 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
         return { kind: 'invalid-request' };
       }
     }
-    const path = fillPath(op.path, opts.params);
-    if (path === null) {
-      logger.debug('sfx-api path parameter refused; nothing sent', { operation: name });
+    const url = urlOf(name, opts);
+    if (url === null) {
+      logger.debug('sfx-api parameter refused; nothing sent', { operation: name });
       return { kind: 'invalid-request' };
     }
-    /** @type {Record<string, string>} */
-    const headers = { accept: 'application/json' };
-    if (opts.request) headers['content-type'] = 'application/json';
-    if (opts.token) headers.authorization = `Bearer ${opts.token}`;
-    if (policy.forwardClientIp && opts.clientIp) headers['x-client-ip'] = opts.clientIp;
+    const headers = headersOf(opts, 'application/json');
     if ('idempotencyHeader' in op) {
       if (typeof opts.idempotencyKey !== 'string' || !IDEMPOTENCY_KEY.test(opts.idempotencyKey)) {
         logger.debug('sfx-api idempotency key refused; nothing sent', { operation: name });
@@ -124,24 +178,31 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
       }
       headers[op.idempotencyHeader] = opts.idempotencyKey;
     }
-    const url = `${base}${policy.prefix}${path}`;
     const delays = op.retry ? [0, ...policy.retryDelaysMs] : [0];
-    // An estate read declares its own bound (a catalog is larger than any identity answer); the rest share the policy's.
-    const cap = 'maxResponseBytes' in op && typeof op.maxResponseBytes === 'number' ? op.maxResponseBytes : policy.maxResponseBytes;
+    // An estate or run read declares its own bound (a catalog is larger than any identity answer); the rest share the policy's.
+    const cap = typeof op.maxResponseBytes === 'number' ? op.maxResponseBytes : policy.maxResponseBytes;
     // The statuses that carry an answer: 200, or what the operation declares (an admission answers 202).
-    const accept = 'accept' in op ? op.accept : [200];
+    const accept = Array.isArray(op.accept) ? op.accept : [200];
     const started = now();
 
     /** @type {Outcome} */
     let outcome = { kind: 'unavailable', reason: 'network' };
     for (let attempt = 0; attempt < delays.length; attempt++) {
       if (delays[attempt]) await sleep(delays[attempt]);
-      outcome = await attemptOnce(url, op.method, headers, cap, accept, opts);
+      outcome = await attemptOnce(url, op.method, headers, cap, accept, timeoutOf(name), opts);
       const retryable = outcome.kind === 'unavailable' && (outcome.reason === 'network' || outcome.reason === 'timeout' || (outcome.status !== undefined && policy.retryStatuses.includes(outcome.status)));
       const refusedTransient = outcome.kind === 'refused' && policy.retryStatuses.includes(outcome.status);
       if (!(retryable || refusedTransient) || opts.signal?.aborted) break;
     }
+    record(name, outcome, started);
+    return outcome;
+  }
 
+  /**
+   * Log one call's outcome (operation, status, duration, code; never a credential, H5) and keep the API's state.
+   * @param {OperationName} name @param {Outcome | OpenOutcome} outcome @param {number} started
+   */
+  function record(name, outcome, started) {
     const failed = outcome.kind === 'unavailable' || (outcome.kind === 'refused' && outcome.status >= 500);
     last = failed ? 'unavailable' : 'ok';
     const fields = {
@@ -154,17 +215,16 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
     };
     if (failed) logger.warn('sfx-api call failed', fields);
     else logger.debug('sfx-api call', fields);
-    return outcome;
   }
 
   /**
    * @param {string} url @param {string} method @param {Record<string, string>} headers @param {number} cap
-   * @param {number[]} accept the statuses whose body is an answer
+   * @param {number[]} accept the statuses whose body is an answer @param {number} timeoutMs
    * @param {CallOptions} opts
    * @returns {Promise<Outcome>}
    */
-  async function attemptOnce(url, method, headers, cap, accept, opts) {
-    const timeout = AbortSignal.timeout(policy.requestTimeoutSeconds * 1000);
+  async function attemptOnce(url, method, headers, cap, accept, timeoutMs, opts) {
+    const timeout = AbortSignal.timeout(timeoutMs);
     const signal = opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout;
     /** @type {Response} */
     let res;
@@ -192,18 +252,86 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
       logger.warn('sfx-api answer violates its contract', { contract: opts.answer, problems: describeErrors(validate.errors) });
       return { kind: 'unavailable', reason: 'contract', status: res.status };
     }
-    if (res.status >= 400 && validators.refusal(body)) {
-      const code = typeof body.status === 'string' ? body.status : body.error.code;
-      return { kind: 'refused', status: res.status, code };
+    return refusalOf(res.status, body);
+  }
+
+  /**
+   * A non-answer status as its outcome: a refusal within its contract, else the API unavailable.
+   * @param {number} status @param {unknown} body
+   * @returns {Exclude<Outcome, {kind: 'answer'}>}
+   */
+  function refusalOf(status, body) {
+    if (status >= 400 && validators.refusal(body)) {
+      const b = /** @type {any} */ (body);
+      if (typeof b.status === 'string') return { kind: 'refused', status, code: b.status };
+      return { kind: 'refused', status, code: b.error.code, ...(typeof b.error.message === 'string' ? { message: b.error.message } : {}) };
     }
-    if (res.status >= 400) logger.warn('sfx-api refusal violates its contract', { status: res.status, problems: describeErrors(validators.refusal.errors) });
-    return { kind: 'unavailable', reason: res.status >= 400 ? 'contract' : 'status', status: res.status };
+    if (status >= 400) logger.warn('sfx-api refusal violates its contract', { status, problems: describeErrors(validators.refusal.errors) });
+    return { kind: 'unavailable', reason: status >= 400 ? 'contract' : 'status', status };
+  }
+
+  /**
+   * Open a stream operation (policy kind `stream`): one GET with the bearer in Authorization only, never retried
+   * (the follower decides a reconnect). The response is answered once its head arrived with a 200 and the
+   * operation's media type; the caller reads its body and cancels it. Anything else is a call's outcome. The
+   * operation's timeout bounds the wait for the head only.
+   * @param {'streamRunEvents'} name
+   * @param {{token: string, params: Partial<Record<PathName, string>>, query?: Partial<Record<QueryName, string>>, signal?: AbortSignal}} opts
+   * @returns {Promise<OpenOutcome>}
+   */
+  async function open(name, opts) {
+    const op = policy.operations[name];
+    const url = urlOf(name, opts);
+    if (url === null) {
+      logger.debug('sfx-api parameter refused; nothing sent', { operation: name });
+      return { kind: 'invalid-request' };
+    }
+    const started = now();
+    const head = new AbortController();
+    const timer = setTimeout(() => head.abort(), timeoutOf(name));
+    timer.unref?.();
+    const signal = opts.signal ? AbortSignal.any([head.signal, opts.signal]) : head.signal;
+    /** @type {OpenOutcome} */
+    let outcome;
+    try {
+      const res = await doFetch(url, { method: op.method, headers: headersOf(opts, op.accept), redirect: 'error', signal });
+      clearTimeout(timer);
+      const type = String(res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+      if (res.status === 200 && type === op.accept) outcome = { kind: 'stream', response: res };
+      else if (res.status === 200) {
+        await res.body?.cancel();
+        logger.warn('sfx-api stream answered another media type', { operation: name });
+        outcome = { kind: 'unavailable', reason: 'contract', status: 200 };
+      } else {
+        let bytes = null;
+        try {
+          bytes = await readCapped(res, policy.maxResponseBytes);
+        } catch {
+          bytes = null;
+        }
+        let body;
+        try {
+          body = bytes === null ? undefined : JSON.parse(bytes.toString('utf8'));
+        } catch {
+          body = undefined;
+        }
+        outcome = body === undefined ? { kind: 'unavailable', reason: 'not-json', status: res.status } : refusalOf(res.status, body);
+      }
+    } catch {
+      clearTimeout(timer);
+      outcome = { kind: 'unavailable', reason: head.signal.aborted ? 'timeout' : 'network' };
+    }
+    record(name, outcome, started);
+    return outcome;
   }
 
   return {
     call,
+    open,
     /** @returns {LastOutcome} */
     last: () => last,
+    /** Whether the policy declares an operation (an optional one, readRunPage, only when a read exists). @param {OperationName} name */
+    declares: (name) => Boolean(policy.operations[name]),
   };
 }
 

@@ -49,7 +49,18 @@
   "declarationCacheSeconds": 600,
   "inspection": {
     "sectionsMax": 20,
-    "rowsMax": 100
+    "rowsMax": 100,
+    "valueMaxChars": 600,
+    "resultSets": [
+      "provider_identity",
+      "provider_configuration",
+      "provider_mechanics",
+      "provider_bindings",
+      "provider_credentials",
+      "provider_summary",
+      "provider_engagements",
+      "provider_reference_joins"
+    ]
   },
   "actions": {}
 }

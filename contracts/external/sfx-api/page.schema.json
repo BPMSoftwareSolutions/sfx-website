@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/page/v1.json",
+  "title": "Delivered page bytes",
+  "description": "The answer of a delivered page's read (operation readRunPage), in the declared API's own non-executable byte carrier, content-bytes.v1: the page's original bytes as canonical base64, with their SHA-256, their length, their media type and their encoding. The privileged API serves HTML only this way, never as an executable document (sfx-api features/read-api-content-body.feature).",
+  "$comment": "No such read is published yet (upstream request U8, docs/gcp-integration-plan.md section 11): GET /sfx/v1/runs/{runId}/delivery is the run's execution delivery, not its page, and answers 501. So the shipped policy declares no readRunPage, the review's Page tab answers not-published without any call, and the page route serves nothing. The fake API serves this carrier so the verification path is built and guarded before U8 lands (X3, G14): the reader decodes the base64, requires its canonical form, the declared length and the declared digest, and the review serves bytes only when their SHA-256 also equals a digest the retained outcome named. Strict on every member, since the reader uses each one. Source: sfx-api providers/hosted/ContentProjection.cs (content-bytes.v1, contentDigest sha256:<hex>, at most 8 MiB, text/html in utf-8); the example is a page made for this contract, with its own digest.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["contractId", "contentDigest", "byteLength", "mediaType", "encoding", "base64"],
+  "properties": {
+    "contractId": { "const": "content-bytes.v1" },
+    "contentDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "byteLength": { "type": "integer", "minimum": 1, "maximum": 8388608 },
+    "mediaType": { "const": "text/html", "$comment": "A delivered page is HTML; any other media type is not a page the review frames." },
+    "encoding": { "const": "utf-8" },
+    "base64": { "type": "string", "minLength": 4, "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$" }
+  },
+  "examples": [
+    {
+      "contractId": "content-bytes.v1",
+      "contentDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
+      "byteLength": 332,
+      "mediaType": "text/html",
+      "encoding": "utf-8",
+      "base64": "PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj48aGVhZD48bWV0YSBjaGFyc2V0PSJ1dGYtOCI+PHRpdGxlPkV4ZWN1dGl2ZSBmaW5hbmNpYWwgcmV2aWV3PC90aXRsZT48c3R5bGU+Ym9keXtmb250LWZhbWlseTpHZW9yZ2lhLHNlcmlmO21hcmdpbjoycmVtfWgxe2ZvbnQtc2l6ZToxLjZyZW19PC9zdHlsZT48L2hlYWQ+PGJvZHk+PGgxPkV4ZWN1dGl2ZSBmaW5hbmNpYWwgcmV2aWV3PC9oMT48cD5QcmVwYXJlZCBmcm9tIHRoZSByZXRhaW5lZCByZXZpZXcuIFJlbmRlcmVkIHdpdGggdGhlIGFwcHJvdmVkIHByZXNlbnRhdGlvbiBwcm9maWxlLjwvcD48L2JvZHk+PC9odG1sPgo="
+    }
+  ]
+}

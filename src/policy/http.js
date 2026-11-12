@@ -23,6 +23,14 @@ import { loadData } from '../lib/data.js';
  *     hsts: {maxAgeSeconds: number, includeSubDomains: boolean, preload: boolean, appliesWhen: 'production-or-https'},
  *     privateRobots: string,
  *   },
+ *   responseClasses: {
+ *     deliveredDocument: {
+ *       csp: {sandbox: string[], directives: Record<string, string[]>},
+ *       frameOptions: string, cacheControl: string, contentTypeOptions: string, contentType: string,
+ *       disposition: {inline: string, download: string},
+ *     },
+ *     reviewPage: {frameSrc: string[]},
+ *   },
  *   cache: {page: CacheDirective, private: CacheDirective, versionedAsset: CacheDirective, unversionedAsset: CacheDirective, feed: CacheDirective},
  *   compression: {encodings: string[], dynamic: CompressionLevels, static: CompressionLevels},
  *   static: {contentTypes: Record<string, string>, defaultContentType: string, compressibleExtensions: string[]},

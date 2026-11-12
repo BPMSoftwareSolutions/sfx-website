@@ -11,8 +11,11 @@ import path from 'node:path';
 import { pages } from '../../src/content/site.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { httpPolicy } from '../../src/policy/http.js';
+import crypto from 'node:crypto';
 import { renderAllPages, bootReal, formToken, PUBLIC_DIR } from '../helpers/real-app.js';
-import { assertCspSafe } from '../helpers/csp.js';
+import { assertCspSafe, assertDeliveredDocument } from '../helpers/csp.js';
+import { deliveredRun, journeyCatalog, renderDeliveredDocuments } from '../helpers/workbench-admin.js';
+import { workbenchProviders, workbenchServices } from '../../src/content/workbench.js';
 import { parseCsvExport } from '../helpers/csv.js';
 import { fieldNames, formIds, freeTextFields, submissionFor } from '../helpers/leads.js';
 import { FORM_HEADERS, formBody, startApp } from '../helpers/server-harness.js';
@@ -43,6 +46,10 @@ test('G2: every page the server can render is CSP-safe, and static scripts and s
   const rendered = await renderAllPages(t);
   assert.ok(rendered.length > 0);
   for (const page of rendered) assertCspSafe(page.html, page.origin, `${page.label} (${page.status})`);
+  // The review's delivered document (GD12) is checked against its own response class, not the site's.
+  const documents = await renderDeliveredDocuments({ t, bootReal });
+  assert.ok(documents.length > 0 && documents.every((d) => d.status === 200), 'the page route served the delivered documents');
+  for (const doc of documents) assertDeliveredDocument(doc);
 
   /** @param {string} dir @returns {string[]} */
   const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
@@ -221,6 +228,40 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
   const text = JSON.stringify([...app.logs(), ...degraded.logs()]);
   assert.ok(text.length > 2, 'the pipeline logged its outcomes');
   for (const value of content) assert.ok(!text.includes(value), `lead content reached the logs: ${value}`);
+
+  // The review (docs/gcp-integration-plan.md X9; approved 2026-11-12): a delivered page's bytes and a declaration's
+  // text never reach a log or a URL, through the declared services, the review's tabs and its page and download.
+  const wb = workbenchPaths(endpoints.adminWorkbench);
+  /** Every URL the browser asked for or was sent to. @type {string[]} */
+  const urls = [];
+  const delivered = await deliveredRun(t, bootReal, {
+    boot: { captureLogs: true },
+    fetch: (on) => async (_label, req) => {
+      const res = await on.request(req);
+      urls.push(String(req.path), ...(res.headers.location ? [String(res.headers.location)] : []));
+      return res;
+    },
+  });
+  for (const s of workbenchServices) await delivered.browser.get('home (a service chosen)', wb.withQuery(wb.home(), { service: s.id }));
+  for (const tab of ['page', 'basis', 'timing']) await delivered.browser.get(`review (${tab})`, wb.withQuery(wb.review(delivered.conversationId), { tab, turn: delivered.turnId }));
+  for (const query of [{ turn: delivered.turnId }, { turn: delivered.turnId, download: '1' }]) {
+    assert.equal((await delivered.browser.get('the delivered page', wb.withQuery(wb.reviewPage(delivered.conversationId), query))).status, 200, 'the page route served the page');
+  }
+  assert.ok(delivered.fake.requests.some((r) => r.path.endsWith('/details')), 'the declarations were read');
+  const carrier = exampleOf(contractId('external/sfx-api/page.schema.json'));
+  const declaration = exampleOf(contractId('external/sfx-api/details.schema.json'));
+  const passages = [
+    carrier.base64,
+    Buffer.from(carrier.base64, 'base64').toString('utf8'),
+    ...declaration.sets.capability_intent.filter((/** @type {any} */ r) => r.scope === 'CAPABILITY' && r.field !== 'name').map((/** @type {any} */ r) => r.value),
+    ...declaration.sets.scenario_outputs.map((/** @type {any} */ r) => r.experience),
+  ];
+  const logged = JSON.stringify(delivered.app.logs());
+  const asked = [...urls, ...delivered.fake.requests.map((r) => `${r.path}?${new URLSearchParams(r.query)}`)].map((u) => decodeURIComponent(u));
+  for (const passage of passages) {
+    assert.ok(!logged.includes(passage), 'a page\'s bytes or a declaration\'s text reached the logs');
+    assert.ok(!asked.some((u) => u.includes(passage)), 'a page\'s bytes or a declaration\'s text reached a URL');
+  }
 });
 
 test('G3 (identity sign-in): forged identity posts write no session, failures share the lockout, and an ended, tampered, foreign or role-less session opens nothing', async (t) => {
@@ -361,4 +402,48 @@ test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged
   assert.equal(crossed.status, 403, 'a workbench token rendered for another viewer is refused');
   assert.deepEqual((await app.content.list('workbench')).map((r) => r.doc), before, 'no refused post changed the conversation');
   assert.equal(fake.admissions.length, 0, 'no refused post admitted a run');
+
+  // The service, action and inspect posts (docs/gcp-integration-plan.md, approved 2026-11-12): refused the same ways,
+  // they store and change nothing, admit nothing, and nothing reaches the API (the gate's own session reads aside).
+  fake.setCatalog(journeyCatalog());
+  const service = /** @type {import('../../src/content/workbench.js').WorkbenchService} */ (workbenchServices.at(-1));
+  const provider = workbenchProviders[0];
+  const { input } = example('workbench/input/service.schema.json');
+  const posts = [
+    { path: wb.home(), token: (await dataOf(wb.home(), own)).token, body: { intent: 'service', service: service.id, input } },
+    { path: at, token: (await dataOf(at, own)).token, body: { intent: 'service', service: service.id, input } },
+    { path: at, token: (await dataOf(at, own)).token, body: { intent: 'action', turn } },
+    ...(provider ? [{ path: wb.networkProviders(), token: (await dataOf(wb.networkProviders(), own)).token, body: { intent: 'inspect', provider: provider.id } }] : []),
+  ];
+  const stored = async () => ({ workbench: (await app.content.list('workbench')).map((r) => r.doc), inspections: (await app.content.list('inspections')).map((r) => r.doc) });
+  const held = await stored();
+  /** What reached the API beyond the gate's own session reads. */
+  const apiCalls = () => fake.requests.filter((r) => r.path !== '/sfx/v1/session').length;
+  const calls = apiCalls();
+  for (const p of posts) {
+    await refused(p.path, p.body, p.token);
+    const other = await app.request({ method: 'POST', path: p.path, headers: { ...FORM_HEADERS, ...own, Origin: app.origin }, body: formBody({ _token: glass.token, ...p.body }) });
+    assert.equal(other.status, 403, `a ${p.body.intent} token rendered for another viewer is refused`);
+  }
+  assert.deepEqual(await stored(), held, 'no refused service, action or inspect post stored or changed anything');
+  assert.equal(fake.admissions.length, 0, 'no refused post admitted a run');
+  assert.equal(apiCalls(), calls, 'no refused post reached the API');
+});
+
+test('G14: the review\'s page route never serves bytes whose SHA-256 differs from the digest the retained outcome named', async (t) => {
+  const wb = workbenchPaths(endpoints.adminWorkbench);
+  // The fake API answers the page read (no such read is published, U8) with the matching bytes, wrong bytes, bytes of
+  // another length, and bytes that differ from the digest the carrier declares.
+  for (const page of /** @type {const} */ (['match', 'wrong', 'length', 'mislabeled'])) {
+    const { app, browser, conversationId, turnId } = await deliveredRun(t, bootReal, { page });
+    const turn = (await app.content.list('workbench')).find((r) => r.doc.conversationId === conversationId)?.doc.turns.at(-1);
+    const named = (turn?.outcome?.fields ?? []).map((/** @type {any} */ f) => f.value).filter((/** @type {unknown} */ v) => typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v));
+    assert.ok(named.length > 0, 'the retained outcome names the delivered page by its digest');
+    for (const query of [{ turn: turnId }, { turn: turnId, download: '1' }]) {
+      const res = await browser.get(`the page (${page})`, wb.withQuery(wb.reviewPage(conversationId), query));
+      const digest = `sha256:${crypto.createHash('sha256').update(/** @type {Buffer} */ (res.body)).digest('hex')}`;
+      if (res.status === 200) assert.ok(named.includes(digest), `the page route served bytes the outcome did not name (${page})`);
+      assert.equal(res.status === 200, page === 'match', `the page route serves the bytes exactly when they match (${page})`);
+    }
+  }
 });

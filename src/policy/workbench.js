@@ -32,7 +32,7 @@ import { loadData } from '../lib/data.js';
  *   evidence: {basisMax: number, timingStepsMax: number, attemptsMax: number, fieldsMax: number},
  *   review: {pageMaxBytes: number, pageCacheSeconds: number},
  *   declarationCacheSeconds: number,
- *   inspection: {sectionsMax: number, rowsMax: number},
+ *   inspection: {sectionsMax: number, rowsMax: number, valueMaxChars: number, resultSets: string[]},
  *   actions: Readonly<Record<string, DeclaredAction>>,
  * }} WorkbenchPolicy
  */

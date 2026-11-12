@@ -33,6 +33,27 @@
     "hsts": { "maxAgeSeconds": 31536000, "includeSubDomains": false, "preload": false, "appliesWhen": "production-or-https" },
     "privateRobots": "noindex, nofollow"
   },
+  "responseClasses": {
+    "deliveredDocument": {
+      "csp": {
+        "sandbox": [],
+        "directives": {
+          "default-src": ["'none'"],
+          "style-src": ["'unsafe-inline'"],
+          "img-src": ["data:"],
+          "frame-ancestors": ["'self'"],
+          "base-uri": ["'none'"],
+          "form-action": ["'none'"]
+        }
+      },
+      "frameOptions": "SAMEORIGIN",
+      "cacheControl": "private, no-store",
+      "contentTypeOptions": "nosniff",
+      "contentType": "text/html; charset=utf-8",
+      "disposition": { "inline": "inline", "download": "attachment" }
+    },
+    "reviewPage": { "frameSrc": ["'self'"] }
+  },
   "cache": {
     "page": { "noCache": true },
     "private": { "noStore": true },

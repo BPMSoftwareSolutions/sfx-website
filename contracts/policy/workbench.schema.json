@@ -304,7 +304,9 @@
       "additionalProperties": false,
       "required": [
         "sectionsMax",
-        "rowsMax"
+        "rowsMax",
+        "valueMaxChars",
+        "resultSets"
       ],
       "$comment": "v2: what a stored provider inspection keeps (workbench/inspection; GD10, X4).",
       "properties": {
@@ -319,6 +321,31 @@
           "minimum": 1,
           "maximum": 200,
           "$comment": "Rows per section; at most the journey contract's bound (200)."
+        },
+        "valueMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "$comment": "A row's value is kept to this many characters; at most the journey contract's text bound (2000)."
+        },
+        "resultSets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "$comment": "The result sets of a provider inspection (external/sfx-api/inspection) the Providers tab may show, in the order it shows them: an allow-list, so a set the registry adds is never kept until it is reviewed here. Every other set is dropped before anything is stored. Never allowed, whatever their content: provider_update_targets (each row carries a literal SQL update statement), provider_invocations (system_texts carries model system prompts) and provider_instructions (its instruction values are a model's instructions). Set names from sfx-embody sql/migrations/declare-provider-details-screen-read.sql and the answer recorded for sfx-vault-file-host on 2026-11-04.",
+          "items": {
+            "anyOf": [
+              { "const": "provider_identity", "$comment": "Who the provider is: its declared name, state (DECLARED, ENGAGED_UNDECLARED, ABSENT), namespace, definition digest and engagement counts." },
+              { "const": "provider_configuration", "$comment": "How it is declared and where it runs: its profile and the states of its configuration, runtime, package, implementation and method." },
+              { "const": "provider_mechanics", "$comment": "The mechanics it is declared with and where they execute." },
+              { "const": "provider_bindings", "$comment": "Its binding slots and their states." },
+              { "const": "provider_summary", "$comment": "Counts of what the registry holds for it, as measure and value." },
+              { "const": "provider_credentials", "$comment": "Whether a credential reference is declared and its state; the reader never emits a credential's value." },
+              { "const": "provider_engagements", "$comment": "The capabilities and ports that engage it, with the states of their endpoints and credentials (states only)." },
+              { "const": "provider_reference_joins", "$comment": "Whether each engagement's references resolve." }
+            ]
+          }
         }
       }
     },

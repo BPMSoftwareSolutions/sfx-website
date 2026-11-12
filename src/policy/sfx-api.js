@@ -7,22 +7,32 @@ import { loadData } from '../lib/data.js';
 
 /**
  * @typedef {{method: 'GET'|'POST', path: string, retry: boolean}} SfxApiIdentityOperation
- * @typedef {{method: 'GET', path: string, retry: boolean, maxResponseBytes: number}} SfxApiEstateOperation
- *   an estate read (policy/estate-readings), with its own response bound
+ * @typedef {{method: 'GET', path: string, retry: boolean, maxResponseBytes: number, timeoutSeconds?: number, query?: SfxApiQueryName[]}} SfxApiEstateOperation
+ *   an estate read (policy/estate-readings, the workbench's declarations and inspections), with its own response bound
  * @typedef {{method: 'POST', path: string, retry: false, accept: number[], idempotencyHeader: string}} SfxApiAdmitOperation
  *   the workbench's run admission (docs/workbench-plan.md, W2): never retried, answered 202 or 200
- * @typedef {{method: 'GET', path: string, retry: boolean, maxResponseBytes?: number}} SfxApiRunReadOperation
+ * @typedef {{method: 'GET', path: string, retry: boolean, maxResponseBytes?: number, maxDecodedBytes?: number, timeoutSeconds?: number}} SfxApiRunReadOperation
  *   a run read, whose path names {runId}
- * @typedef {SfxApiIdentityOperation | SfxApiEstateOperation | SfxApiAdmitOperation | SfxApiRunReadOperation} SfxApiOperation
+ * @typedef {{method: 'GET', path: string, kind: 'stream', accept: 'text/event-stream', retry: false, query: SfxApiQueryName[]}} SfxApiStreamOperation
+ *   a run's event stream (docs/gcp-integration-plan.md 6.2): server-sent events, followed and resumed by the follower
+ * @typedef {SfxApiIdentityOperation | SfxApiEstateOperation | SfxApiAdmitOperation | SfxApiRunReadOperation | SfxApiStreamOperation} SfxApiOperation
  * @typedef {'openSession'|'readSession'|'revokeSession'} SfxApiIdentityOperationName
  * @typedef {'readCircuits'} SfxApiEstateOperationName
- * @typedef {'readRun'|'readRunOutput'} SfxApiRunReadOperationName
- * @typedef {SfxApiIdentityOperationName | SfxApiEstateOperationName | 'admitRun' | SfxApiRunReadOperationName} SfxApiOperationName
+ *   the estate reads an editor captures readings with (policy/estate-readings)
+ * @typedef {'readCircuitDetails'|'readCircuitScenario'|'readProviderInspection'} SfxApiDeclarationOperationName
+ *   the declaration reads of the workbench's journey (docs/gcp-integration-plan.md GD10, GD11)
+ * @typedef {'readRun'|'readRunOutput'|'readRunEvents'|'readRunGraph'|'readRetainedRun'|'readRunPage'} SfxApiRunReadOperationName
+ * @typedef {SfxApiIdentityOperationName | SfxApiEstateOperationName | SfxApiDeclarationOperationName | 'admitRun' | SfxApiRunReadOperationName | 'streamRunEvents'} SfxApiOperationName
+ * @typedef {'runId'|'capabilityId'|'providerId'} SfxApiPathName
+ * @typedef {'after'|'detailId'} SfxApiQueryName
  * @typedef {{name: string, path: '/', httpOnly: true, secure: true, sameSite: 'Strict'}} SessionCookie
  * @typedef {{
  *   prefix: string,
- *   operations: Record<SfxApiIdentityOperationName, SfxApiIdentityOperation> & Record<SfxApiEstateOperationName, SfxApiEstateOperation>
- *     & {admitRun: SfxApiAdmitOperation} & Record<SfxApiRunReadOperationName, SfxApiRunReadOperation>,
+ *   pathParameters: Record<SfxApiPathName, string>,
+ *   queryParameters: Record<SfxApiQueryName, string>,
+ *   operations: Record<SfxApiIdentityOperationName, SfxApiIdentityOperation> & Record<SfxApiEstateOperationName | SfxApiDeclarationOperationName, SfxApiEstateOperation>
+ *     & {admitRun: SfxApiAdmitOperation, streamRunEvents: SfxApiStreamOperation}
+ *     & Record<Exclude<SfxApiRunReadOperationName, 'readRunPage'>, SfxApiRunReadOperation> & {readRunPage?: SfxApiRunReadOperation},
  *   requestTimeoutSeconds: number,
  *   retryDelaysMs: number[],
  *   retryStatuses: number[],
@@ -31,6 +41,8 @@ import { loadData } from '../lib/data.js';
  *   signIn: {maxBodyBytes: number},
  *   session: {cookie: SessionCookie, maxAgeSeconds: number, recheckSeconds: number, writeRecheckSeconds: number},
  * }} SfxApiPolicy
+ *   operations.readRunPage: absent from the shipped policy (no published read of a delivered page's bytes, U8);
+ *   only a test policy declares it against the fake API.
  */
 
 /** @type {SfxApiPolicy} */

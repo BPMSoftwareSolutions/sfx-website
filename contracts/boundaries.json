@@ -130,7 +130,7 @@
       "carries": "Security headers (CSP, HSTS, framing), cache classes, compression and limits on every response",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/http/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/http/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -138,7 +138,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v3.json",
+          "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
           "enforcedBy": [
             "observed"
           ]
@@ -240,7 +240,7 @@
       "carries": "JSON log records written to stdout (App Service console logs)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/log-record/v3.json",
+          "schema": "https://www.sidefx.io/contracts/observed/log-record/v4.json",
           "enforcedBy": [
             "observed"
           ]
@@ -368,7 +368,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/inspection/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -445,7 +446,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/inspection/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -986,14 +988,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json",
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v3.json",
+          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v4.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1156,7 +1158,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/service/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
@@ -1168,7 +1171,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/inspect/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -1228,6 +1232,100 @@
             "runtime-data",
             "manifest-source",
             "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-api-observation",
+      "from": "sfx-api",
+      "to": "server",
+      "carries": "A running run's events, followed server-side with the person's session (frames, end, session-ended), and a finished run's retained events, graph and evidence, read once at its end",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/event/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/streamend/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/sessionend/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/events/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/graph/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/retained/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sfx-api-declarations",
+      "from": "sfx-api",
+      "to": "server",
+      "carries": "The declarations the workbench shows, read with the person's session and cached per person: a service capability's details and scenario, and a provider's inspection, captured on the inspect post",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/details/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/scenario/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/inspection/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workbench-review",
+      "from": "sfx-api",
+      "to": "browser",
+      "carries": "A delivered page's bytes in the API's byte carrier, served by the review's page route only when their SHA-256 is a digest the outcome named (X3). No such read is published yet (U8): only the fake API serves it",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/page/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
           ]
         }
       ]

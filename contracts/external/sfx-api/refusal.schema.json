@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v2.json",
   "title": "SideFX API refusal",
-  "description": "A refusal the API answers with a 4xx or 5xx status and a JSON body. Two shapes exist: the sign-in answers {status: CODE} (LOGIN_INPUT_INVALID, AUTHENTICATION_REJECTED, THROTTLED, IDENTITY_UNAVAILABLE), and the declared frontdoor answers {error: {code, message?}} (CALLER_REQUIRED, OPERATION_NOT_DECLARED, ...). The client maps the HTTP status and code to a typed outcome; a refusal body that matches neither shape counts as the API being unavailable.",
-  "$comment": "Observed on sfx-api-test on 2026-11-11 (plan I0.1): the frontdoor's refusals carry no message, so message is optional. A 502 from App Service's front end, when a kernel fails, has a body that is not JSON; the client never validates it here.",
+  "description": "A refusal the API answers with a 4xx or 5xx status and a JSON body. Two shapes exist: {status: CODE}, which the sign-in answers (LOGIN_INPUT_INVALID, AUTHENTICATION_REJECTED, THROTTLED, IDENTITY_UNAVAILABLE) and which a declared outcome whose status is NOT_FOUND takes on its 404 (a run view's {status: NOT_FOUND}, the stream's {status: NOT_FOUND, runId}, a capability's whole capability-details.v1 document); and {error: {code, message?}}, which the declared frontdoor answers (CALLER_REQUIRED, OPERATION_NOT_DECLARED, OPERATION_DISPATCH_NOT_DECLARED, ...) and a failed dispatch takes with the generic code CELL_EXECUTION_FAILED and its reason in message (IDEMPOTENCY_KEY_CONFLICT, EVIDENCE_SESSION_REQUIRED, LIVE_CIRCUIT_CAPABILITY_NOT_FOUND, ...). The client maps the HTTP status and code to a typed outcome; a refusal body that matches neither shape counts as the API being unavailable.",
+  "$comment": "v2: message may be null. The frontdoor composes a failed dispatch's body as {error: {code: result.code, message: result.message}} with SEJ's object operator, which writes a missing member as null, so a failure without a message arrives with message null (sfx-api serve-api-request respond stage; SDA SemanticTransformationEngine.cs). Under v1 such a refusal broke its contract and an admission refused that way showed as uncertain instead of refused. The runs client records message as the refusal's code only when it is shaped like a code (src/sfx-api/runs.js). Observed on sfx-api-test on 2026-11-11 (plan I0.1): the frontdoor's own refusals carry no message, so message stays optional. A 502 from App Service's front end, when a kernel fails, has a body that is not JSON; the client never validates it here.",
   "type": "object",
   "oneOf": [
     {
@@ -21,7 +21,7 @@
           "required": ["code"],
           "properties": {
             "code": { "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code" },
-            "message": { "type": "string", "maxLength": 2000 }
+            "message": { "anyOf": [{ "type": "null" }, { "type": "string", "maxLength": 2000 }] }
           }
         }
       }
@@ -31,6 +31,9 @@
     { "status": "LOGIN_INPUT_INVALID" },
     { "status": "AUTHENTICATION_REJECTED" },
     { "error": { "code": "CALLER_REQUIRED" } },
-    { "error": { "code": "OPERATION_NOT_DECLARED" } }
+    { "error": { "code": "OPERATION_NOT_DECLARED" } },
+    { "error": { "code": "CELL_EXECUTION_FAILED", "message": "IDEMPOTENCY_KEY_CONFLICT" } },
+    { "error": { "code": "CELL_EXECUTION_FAILED", "message": null } },
+    { "status": "NOT_FOUND", "runId": "709daa0e-d0d9-8310-396e-3b5b99c41f7f" }
   ]
 }

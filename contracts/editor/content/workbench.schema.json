@@ -5117,6 +5117,11 @@
             "graphDigest": {
               "$ref": "#/$defs/bundled:workbench.defs.v1/$defs/digest"
             },
+            "events": {
+              "type": "integer",
+              "minimum": 0,
+              "$comment": "How many events the events read decoded. 0 means the run retained none (the read answered no chunks), which is shown as such and is not a failure."
+            },
             "basis": {
               "type": "array",
               "maxItems": 40,

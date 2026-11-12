@@ -37,11 +37,23 @@ import { createObserver } from './observe.js';
 
 /** @typedef {import('./store.js').Row} Row */
 /** @typedef {import('../../policy/workbench.js').WorkbenchPolicy} WorkbenchPolicy */
-/** @typedef {{runState?: string, elapsedSeconds?: number, unavailable?: true, observation?: import('./observe.js').Observation, revision?: number}} Live */
+/** @typedef {{runState?: string, elapsedSeconds?: number, unavailable?: true, observation?: import('./observe.js').Observation}} Live */
 /**
  * What one read of a running turn's run found: still running (its state, when the run document exists yet),
- * ended with the result to retain, or no usable answer.
- * @typedef {{kind: 'live', runState?: string} | {kind: 'finished', result: Record<string, any>} | {kind: 'unavailable'}} RunStep
+ * ended with the result to retain (and, beside OV3's output, the run's declared outcome and its evidence), or no
+ * usable answer.
+ * @typedef {{kind: 'live', runState?: string}
+ *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>}
+ *   | {kind: 'unavailable'}} RunStep
+ */
+/**
+ * What the service knows of a running turn when it reads its run: the declared service it was composed from (the
+ * outcome's declared meaning is read from that declaration) and when it was admitted (the evidence's timing).
+ * @typedef {{turn: Record<string, any>, principalId: string}} RunContext
+ */
+/**
+ * The declared meaning of an outcome variant of a turn's service, when its declaration is readable (declarations.js).
+ * @typedef {(service: Record<string, any>, status: string, principalId: string, token: string) => Promise<string | undefined>} MeaningOf
  */
 
 /** Phases that change without a post: the page polls while its latest turn is in one. */
@@ -58,6 +70,9 @@ const CAPABILITY = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/;
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
 const NO_CONTROLS = /^[^\u0000-\u001f\u007f]*$/;
 const INSTANT = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z$/;
+// The value rules of contracts/workbench/journey.schema.json an outcome keeps (outcomeField name and revision value).
+const FIELD_NAME = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
+const REVISION = /^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$/;
 /** OV3's conversation id bound (defs result.output.conversationId). */
 const CONVERSATION_REF_MAX = 200;
 
@@ -73,6 +88,9 @@ const clip = (s, max) => (s.length <= max ? s : Array.from(s).slice(0, max).join
 
 /** @param {unknown} v @returns {v is string} */
 const isText = (v) => typeof v === 'string' && v.length > 0;
+
+/** A plain JSON object. @param {unknown} v */
+const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** @param {unknown} v @returns {v is number} */
 const isCount = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -102,19 +120,21 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   openStream?: import('./observe.js').OpenStream | null,
  *   review?: import('./review.js').Review,
  *   actions?: import('./actions.js').Actions,
+ *   meaningOf?: MeaningOf,
  *   policy: WorkbenchPolicy,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
  * }} deps  runs and estate: null while SideFX sign-in is off. openStream, review, actions: the journey's engine
  *   (docs/gcp-integration-plan.md 6.2): the stream reader the follower of a running turn reads (./observe.js, built
- *   here because this service writes the progress it reduces), the evidence read at a run's end, and the declared
- *   actions. Agent A wires them into the turn's life.
+ *   here because this service writes the progress it reduces), the evidence read once at a run's end (./review.js),
+ *   and the declared actions (none is declared yet: an action turn is never proposed). meaningOf: an outcome
+ *   variant's declared meaning, from the turn's service declaration.
  */
-export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, policy, logger, now }) {
-  void review, actions;
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, policy, logger, now }) {
+  void actions;
   const store = createWorkbenchStore({ store: content });
-  // The follower of running turns (6.5). It writes progress through this service only (agent A: writeProgress).
-  const observer = createObserver({ openStream, writeProgress: async () => {}, policy, logger, now });
+  // The follower of running turns (6.5): it writes the progress it reduces through this service only.
+  const observer = createObserver({ openStream, writeProgress: (p, c, t, progress) => writeProgress(p, c, t, progress), policy, logger, now });
   const iso = () => new Date(now()).toISOString();
 
   /** The last read of each running run, reused for stateCacheSeconds (W4). @type {Map<string, {at: number, step: RunStep}>} */
@@ -292,14 +312,47 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     return result;
   }
 
+  /**
+   * The run's declared outcome as answered (docs/gcp-integration-plan.md 6.4, J3), beside OV3's output: the final
+   * capability's structured outcome when OV3's output carries it (invocationResult.result, the last call's whole
+   * outcome document), else OV3's own output. Its contract, its status (status, else disposition: the outcome
+   * variant) and the codes, digests, sizes and revisions at its top level and one level down, bounded by
+   * evidence.fieldsMax. Generic: no variant or field is named (GD4); a value that is not a code, a revision or a
+   * count is never kept.
+   * @param {Record<string, unknown>} output
+   */
+  function outcomeOf(output) {
+    const invocation = /** @type {Record<string, unknown> | undefined} */ (isPlain(output.invocationResult) ? output.invocationResult : undefined);
+    const nested = invocation && isPlain(invocation.result) ? /** @type {Record<string, unknown>} */ (invocation.result) : undefined;
+    const doc = nested && typeof nested.contractId === 'string' && CODE.test(nested.contractId) ? nested : output;
+    /** @type {Record<string, any>} */
+    const outcome = { fields: [] };
+    if (typeof doc.contractId === 'string' && CODE.test(doc.contractId)) outcome.contractId = doc.contractId;
+    const statusKey = ['status', 'disposition'].find((k) => typeof doc[k] === 'string' && CODE.test(/** @type {string} */ (doc[k])));
+    if (statusKey) outcome.status = doc[statusKey];
+    /** @param {string} name @param {unknown} value */
+    const keep = (name, value) => {
+      if (outcome.fields.length >= policy.evidence.fieldsMax || !FIELD_NAME.test(name)) return;
+      if (Number.isSafeInteger(value) || (typeof value === 'string' && REVISION.test(value))) outcome.fields.push({ name, value });
+    };
+    for (const [name, value] of Object.entries(doc)) {
+      if (name === 'contractId' || name === statusKey) continue;
+      if (isPlain(value)) for (const [inner, v] of Object.entries(/** @type {Record<string, unknown>} */ (value))) keep(`${name}.${inner}`, v);
+      else keep(name, value);
+    }
+    return outcome;
+  }
+
   // ---------------------------------------------------------------- reading runs (W4)
 
   /**
-   * One read of a run: its state, and when it ended, its output (once; a run that says it has none keeps none).
-   * @param {string} runId @param {string} token
+   * One read of a run: its state, and when it ended, its output (once; a run that says it has none keeps none),
+   * its declared outcome with the variant's declared meaning, and one read each of its events and graph reduced to
+   * the evidence (W5; a read that fails is kept as unavailable, never retried silently, X5).
+   * @param {string} runId @param {string} token @param {RunContext} ctx
    * @returns {Promise<RunStep>}
    */
-  async function readStep(runId, token) {
+  async function readStep(runId, token, ctx) {
     const runs_ = /** @type {import('../../sfx-api/runs.js').Runs} */ (runs);
     const read = await runs_.read({ runId, token });
     if (read.kind !== 'run') {
@@ -321,21 +374,33 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
         return { kind: 'unavailable' };
       }
     }
-    return { kind: 'finished', result: resultOf(run, read.digest, output) };
+    const result = resultOf(run, read.digest, output);
+    /** @type {Record<string, any> | undefined} */
+    let outcome;
+    if (output) {
+      outcome = outcomeOf(output.output);
+      const service = ctx.turn.service;
+      if (service && outcome.status && meaningOf) {
+        const meaning = await meaningOf(service, outcome.status, ctx.principalId, token);
+        if (meaning) outcome.meaning = meaning;
+      }
+    }
+    const evidence = review ? await review.evidenceOf({ runId, token, outcome, admittedAt: ctx.turn.admittedAt, endedAt: result.endedAt, service: ctx.turn.service }) : undefined;
+    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}) };
   }
 
   /**
    * The run's latest step, read from the API at most once per stateCacheSeconds (W4).
-   * @param {string} runId @param {string} token
+   * @param {string} runId @param {string} token @param {RunContext} ctx
    * @returns {Promise<RunStep>}
    */
-  async function stepOfRun(runId, token) {
+  async function stepOfRun(runId, token, ctx) {
     const t = now();
     const hit = observed.get(runId);
     if (hit && t - hit.at < policy.stateCacheSeconds * 1000) return hit.step;
     const inFlight = reading.get(runId);
     if (inFlight) return inFlight;
-    const pending = readStep(runId, token);
+    const pending = readStep(runId, token, ctx);
     reading.set(runId, pending);
     try {
       const step = await pending;
@@ -349,31 +414,56 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
   }
 
   /**
-   * Record an ended run's result on its turn (W5). A snapshot the conversation contract refuses after all is kept
-   * without its output rather than lost.
-   * @param {string} principalId @param {string} conversationId @param {string} turnId @param {Record<string, any>} result
+   * Record an ended run's result on its turn (W5), once (X6: only a running turn takes one): with its declared
+   * outcome, its evidence and the follower's last progress snapshot. A snapshot the conversation contract refuses
+   * after all is kept without its output, outcome and evidence rather than lost.
+   * @param {string} principalId @param {string} conversationId @param {string} turnId @param {Extract<RunStep, {kind: 'finished'}>} step
    */
-  async function finish(principalId, conversationId, turnId, result) {
-    /** @param {Record<string, any>} kept */
-    const write = (kept) =>
+  async function finish(principalId, conversationId, turnId, step) {
+    const { result } = step;
+    /** @param {Record<string, any>} kept @param {Record<string, any>} journey the journey members the turn keeps beside its result */
+    const write = (kept, journey) =>
       settle(principalId, conversationId, (doc) => {
         const i = doc.turns.findIndex((/** @type {any} */ t) => t.turnId === turnId);
         if (i < 0 || doc.turns[i].phase !== 'running') return null;
-        doc.turns[i] = { ...doc.turns[i], phase: kept.runState, result: kept };
+        const progress = doc.turns[i].runId ? observer.latest(doc.turns[i].runId) : null;
+        const current = doc.turns[i].progress;
+        doc.turns[i] = { ...doc.turns[i], phase: kept.runState, result: kept, ...journey, ...(progress && (!current || progress.revision > current.revision) ? { progress } : {}) };
         doc.updatedAt = iso();
         return doc;
       });
     let done;
     try {
-      done = await write(result);
+      done = await write(result, { ...(step.outcome ? { outcome: step.outcome } : {}), ...(step.evidence ? { evidence: step.evidence } : {}) });
     } catch (err) {
       if (!(err instanceof ContentContractError)) throw err;
       logger.warn('workbench run result outside its contract; kept without its output', { conversationId, turnId, problems: err.problems.slice(0, 5) });
       const { output: _output, failure: _failure, ...bare } = result;
-      done = await write(bare);
+      done = await write(bare, {});
     }
-    if (done && done !== 'conflict' && done.changed) logger.info('workbench run ended', { conversationId, turnId, runId: done.doc.turns.find((/** @type {any} */ t) => t.turnId === turnId)?.runId, phase: result.runState });
+    const runId = done && done !== 'conflict' ? done.doc.turns.find((/** @type {any} */ t) => t.turnId === turnId)?.runId : undefined;
+    if (runId) observer.finished(runId);
+    if (done && done !== 'conflict' && done.changed) logger.info('workbench run ended', { conversationId, turnId, runId, phase: result.runState, ...(step.evidence ? { evidence: step.evidence.state } : {}) });
     return done && done !== 'conflict' ? done.doc : null;
+  }
+
+  /**
+   * Write the follower's snapshot to a turn that is still running, never an older revision over a newer one.
+   * Progress is not activity: updatedAt doesn't move. False when the turn no longer runs (the follower then stops).
+   * @type {import('./observe.js').WriteProgress}
+   */
+  async function writeProgress(principalId, conversationId, turnId, progress) {
+    let running = false;
+    const done = await settle(principalId, conversationId, (doc) => {
+      running = false;
+      const i = doc.turns.findIndex((/** @type {any} */ t) => t.turnId === turnId);
+      if (i < 0 || doc.turns[i].phase !== 'running') return null;
+      running = true;
+      if (doc.turns[i].progress && doc.turns[i].progress.revision >= progress.revision) return null;
+      doc.turns[i] = { ...doc.turns[i], progress };
+      return doc;
+    });
+    return done !== null && done !== 'conflict' && running;
   }
 
   /**
@@ -639,14 +729,15 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     },
 
     /**
-     * The conversation as it stands now: each running turn's run read (at most once per stateCacheSeconds), an
-     * ended run's result recorded, and a turn left admitting too long recorded uncertain. Reads, never admits (W1).
+     * The conversation as it stands now: each running turn's run read (at most once per stateCacheSeconds) and
+     * followed (6.5: a follower is started, or told someone is still looking), an ended run's result recorded, and a
+     * turn left admitting too long recorded uncertain. Reads, never admits (W1, X2).
      * @param {string} principalId @param {string} conversationId @param {string | null} token
      * @param {number | null} [sessionExpiresAt] when the viewer's session ends: a follower started for them stops by then (X11)
+     * @param {{labels?: Readonly<Record<string, string>>}} [opts] labels: declared names by capability id, for the steps (6.5 rule 2)
      * @returns {Promise<{doc: any, live: Map<string, Live>} | null>} null when there is no such conversation
      */
-    async refresh(principalId, conversationId, token, sessionExpiresAt = null) {
-      void sessionExpiresAt;
+    async refresh(principalId, conversationId, token, sessionExpiresAt = null, opts = {}) {
       const row = await store.get(principalId, conversationId);
       if (!row) return null;
       let doc = row.doc;
@@ -659,17 +750,22 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
         }
         if (turn.phase !== 'running') continue;
         const elapsedSeconds = Math.max(0, Math.floor((now() - Date.parse(turn.admittedAt)) / 1000));
-        const step = runs && token ? await stepOfRun(turn.runId, token) : /** @type {RunStep} */ ({ kind: 'unavailable' });
+        const step = runs && token ? await stepOfRun(turn.runId, token, { turn, principalId }) : /** @type {RunStep} */ ({ kind: 'unavailable' });
         if (step.kind === 'finished') {
-          const finished = await finish(principalId, conversationId, turn.turnId, step.result);
+          const finished = await finish(principalId, conversationId, turn.turnId, step);
           if (finished) {
             doc = finished;
             continue;
           }
-          live.set(turn.turnId, { elapsedSeconds, unavailable: true });
-        } else if (step.kind === 'live') live.set(turn.turnId, { ...(step.runState ? { runState: step.runState } : {}), elapsedSeconds });
-        else live.set(turn.turnId, { elapsedSeconds, unavailable: true });
+        }
+        // Still running: followed (a follower started, or told someone still looks), and how, as the state repeats it.
+        if (token) observer.follow({ principalId, conversationId, turnId: turn.turnId, runId: turn.runId, token, sessionExpiresAt, ...(turn.progress ? { progress: turn.progress } : {}), ...(opts.labels ? { labels: opts.labels } : {}) });
+        const observation = observer.observation(turn.runId);
+        if (step.kind === 'live') live.set(turn.turnId, { ...(step.runState ? { runState: step.runState } : {}), elapsedSeconds, observation });
+        else live.set(turn.turnId, { elapsedSeconds, unavailable: true, observation });
       }
+      // The follower may have written a newer snapshot meanwhile: the page shows what the store holds now.
+      if (live.size) doc = (await store.get(principalId, conversationId))?.doc ?? doc;
       return { doc, live };
     },
 

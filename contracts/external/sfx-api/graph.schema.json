@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/graph/v1.json",
+  "title": "Run graph read",
+  "description": "The answer to GET /sfx/v1/runs/{runId}/graph (operation readRunGraph): the run store's execution graphs of a run, one per execution root (read-run-graphs over read-run-evidence). graphs is null for every run the declared API executes, the website's included, because complete-api-run stores no graph: null is a valid answer, not an unavailable one, and nothing the workbench shows claims a graph from it. Only runs the legacy circuit host captured carry an array. A run the caller does not own answers 404 {status: NOT_FOUND}.",
+  "$comment": "Strict on the envelope (the status, the run echoed and checked against the run asked for, graphs null or an array of roots); tolerant inside each root, whose projection is the kernel's execution-graph-captured.v1. The run's graphs reach the evidence only through the events read (each root's execution-graph-captured.v1 event). Sources: sfx-api declarations/04-run-views.sql and sej/read-run-graphs.sej.json; declarations/13-complete-api-run.dsl and sfx-dal identity/sql/migrations/007-run-output-stage.commit.sql (no graph stored); sfx-dal identity/sql/verify-per-root-run-graphs.sql (the array's form, the second example's fixture values); the keys recorded on sfx-api-test on 2026-10-31.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["status", "runId", "graphs"],
+  "properties": {
+    "status": { "const": "READ" },
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+    "graphs": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "rootExecutionId": { "type": "string", "maxLength": 4000 },
+              "graphId": { "type": "string", "maxLength": 400 },
+              "canonicalGraphDigest": { "type": "string", "maxLength": 200 },
+              "projection": { "type": "object" }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    { "status": "READ", "runId": "ba94da98-9684-491a-a2b0-3f370e0b8db6", "graphs": null },
+    {
+      "status": "READ",
+      "runId": "ba94da98-9684-491a-a2b0-3f370e0b8db6",
+      "graphs": [
+        { "rootExecutionId": "root-a", "graphId": "graph:shared", "canonicalGraphDigest": "digest-a", "projection": { "rootExecutionId": "root-a", "graphId": "graph:shared", "cells": [{ "cellId": "a" }] } },
+        { "rootExecutionId": "root-b", "graphId": "graph:shared", "canonicalGraphDigest": "digest-b", "projection": { "rootExecutionId": "root-b", "graphId": "graph:shared", "cells": [{ "cellId": "b" }] } }
+      ]
+    }
+  ]
+}

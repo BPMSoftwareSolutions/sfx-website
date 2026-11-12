@@ -75,12 +75,16 @@ export function listOf(docs, keep, limit = Infinity) {
  * 6.4 to 6.8): the service chip, the scope read for a ready turn, the action's payload as rows, the progress with how
  * the run is followed, the outcome, and what the evidence holds.
  * @param {any} turn @param {Live | undefined} live @param {Record<string, any> | undefined} scope
+ * @param {Readonly<Record<string, string>>} names declared names by capability id, as the viewer's reads found them
  */
-function journeyOf(turn, live, scope) {
+function journeyOf(turn, live, scope, names) {
   /** @type {Record<string, any>} */
   const out = {};
   if (turn.kind) out.kind = turn.kind;
-  if (turn.service) out.service = { id: turn.service.serviceId, capabilityId: turn.service.capabilityId, input: turn.service.input };
+  if (turn.service) {
+    const name = Object.hasOwn(names, turn.service.capabilityId) ? names[turn.service.capabilityId] : undefined;
+    out.service = { id: turn.service.serviceId, capabilityId: turn.service.capabilityId, ...(name ? { name } : {}), input: turn.service.input };
+  }
   if (scope) out.scope = scope;
   if (turn.action) {
     out.action = {
@@ -97,16 +101,17 @@ function journeyOf(turn, live, scope) {
   if (turn.outcome) out.outcome = turn.outcome;
   if (turn.evidence) {
     const e = turn.evidence;
-    out.evidence = { state: e.state, basisRows: e.basis?.length ?? 0, timing: Boolean(e.timing?.steps?.length), attempts: e.attempts?.length ?? 0 };
+    out.evidence = { state: e.state, basisRows: e.basis?.length ?? 0, timing: Boolean(e.timing && (e.timing.steps?.length || e.timing.totalSeconds !== undefined)), attempts: e.attempts?.length ?? 0 };
   }
   return out;
 }
 
 /**
  * One turn as the conversation view shows it: never its idempotency key.
- * @param {any} turn @param {boolean} latest @param {Live | undefined} live @param {Record<string, any>} [scope]
+ * @param {any} turn @param {boolean} latest @param {Live | undefined} live @param {Record<string, any> | undefined} scope
+ * @param {Readonly<Record<string, string>>} names
  */
-function turnOf(turn, latest, live, scope) {
+function turnOf(turn, latest, live, scope, names) {
   return {
     turnId: turn.turnId,
     ...(turn.objective !== undefined ? { objective: turn.objective } : {}),
@@ -120,21 +125,22 @@ function turnOf(turn, latest, live, scope) {
     ...(turn.uncertain ? { uncertain: turn.uncertain } : {}),
     ...(live ? { live: liveOf(live) } : {}),
     ...(turn.result ? { result: turn.result } : {}),
-    ...journeyOf(turn, live, scope),
+    ...journeyOf(turn, live, scope, names),
   };
 }
 
 /** A running turn's live state as the view's turn.live holds it (the observation travels in progress). @param {Live} live */
 function liveOf(live) {
-  const { observation: _observation, revision: _revision, ...rest } = live;
+  const { observation: _observation, ...rest } = live;
   return rest;
 }
 
 /**
  * A conversation with its turns (view conversation.conversation).
  * @param {any} doc @param {Map<string, Live>} live @param {Map<string, Record<string, any>>} [scopes] each ready service turn's scope
+ * @param {Readonly<Record<string, string>>} [names] declared names by capability id (the service chip's name)
  */
-export function conversationOf(doc, live, scopes = new Map()) {
+export function conversationOf(doc, live, scopes = new Map(), names = {}) {
   const last = doc.turns.length - 1;
   return {
     id: doc.conversationId,
@@ -144,7 +150,7 @@ export function conversationOf(doc, live, scopes = new Map()) {
     archived: doc.archived,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
-    turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId), scopes.get(t.turnId))),
+    turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId), scopes.get(t.turnId), names)),
   };
 }
 
@@ -186,8 +192,17 @@ export function reviewOf(doc, turnId, tab, page) {
     turnId,
     tab,
     turns: finished.map((/** @type {any} */ t) => ({ turnId: t.turnId, createdAt: t.createdAt, ...(t.result.endedAt ? { endedAt: t.result.endedAt } : {}) })),
-    page: page.state === 'verified' ? { state: 'verified', digest: page.digest, size: page.size } : page.state === 'unverified' ? { state: 'unverified', expected: page.expected, read: page.read } : { state: page.state, ...(page.digest ? { digest: page.digest } : {}), ...(page.size !== undefined ? { size: page.size } : {}) },
+    page:
+      page.state === 'verified'
+        ? { state: 'verified', digest: page.digest, size: page.size, ...(turn?.result?.endedAt ? { deliveredAt: turn.result.endedAt } : {}) }
+        : page.state === 'unverified'
+          ? { state: 'unverified', expected: page.expected, read: page.read }
+          : { state: page.state, ...(page.digest ? { digest: page.digest } : {}), ...(page.size !== undefined ? { size: page.size } : {}), ...(page.state === 'not-published' && turn?.result?.endedAt ? { deliveredAt: turn.result.endedAt } : {}) },
     basis: e ? { state: e.state, readAt: e.readAt, rows: e.basis ?? [], ...(e.truncated ? { truncated: true } : {}) } : { state: 'none', rows: [] },
-    timing: timing ? { state: 'ok', ...(timing.totalSeconds !== undefined ? { totalSeconds: timing.totalSeconds } : {}), ...(timing.situations ? { situations: timing.situations } : {}), steps: timing.steps, attempts: e.attempts ?? [] } : { state: e?.state === 'unavailable' ? 'unavailable' : 'none', steps: [], attempts: [] },
+    // The events read answered no events: the run retained none, which the panel says rather than a timing of nothing.
+    timing:
+      timing && e.events !== 0
+        ? { state: 'ok', ...(timing.totalSeconds !== undefined ? { totalSeconds: timing.totalSeconds } : {}), ...(timing.situations ? { situations: timing.situations } : {}), steps: timing.steps, attempts: e.attempts ?? [] }
+        : { state: e?.state === 'unavailable' ? 'unavailable' : 'none', steps: [], attempts: [] },
   };
 }
