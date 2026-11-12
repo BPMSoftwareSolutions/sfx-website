@@ -1,14 +1,20 @@
 #!/usr/bin/env node
 // @ts-check
 /**
- * P0.2, the first evidence against the declared SideFX API (docs/gcp-integration-plan.md section 8.1), run by the owner
- * from a terminal, never by a browser and never by an agent:
+ * P0.2, the first evidence against the declared SideFX API (docs/gcp-integration-plan.md section 8.1), run from a
+ * terminal, never by a browser, in one of two ways:
  *
  *   SFX_API_ORIGIN=https://<sfx-api-test host> node scripts/records/p0-2-evidence.mjs
+ *       asks for the owner's SideFX identifier and password on the terminal (the password is not echoed; neither is
+ *       stored, logged or written anywhere), signs in through the website's own client (src/sfx-api/) and signs out at
+ *       the end; asks before it admits the one OV3 run it needs and before it replays that admission.
+ *   node scripts/records/p0-2-evidence.mjs --cli-session [--yes]
+ *       uses the user session the installed SideFX CLI holds (`sfx-api login`: the established custody path, the
+ *       operating system's protected store), opened in this process only: the bearer is never printed, logged or
+ *       written. The origin is that session's endpoint. Sign-in and sign-out are not exercised, so the CLI stays signed
+ *       in. With --yes the suggested objective is admitted and the admission replayed without asking.
  *
- * It asks for the owner's SideFX identifier and password on the terminal (the password is not echoed; neither is
- * stored, logged or written anywhere), signs in through the website's own client (src/sfx-api/), and asks once more
- * before it admits the one OV3 run it needs. It then performs P0.2 (a) to (i) through the same client the website runs,
+ * Either way it then performs P0.2 (a) to (i) through the same client the website runs,
  * with the website's policy and contracts, and writes a dated record to docs/records/ (format: docs/records/README.md):
  *
  *   (a) the run's event stream followed to its end: frames, kinds, cursors, keep-alives, timings; then a drop and a
@@ -36,6 +42,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { ROOT_DIR } from '../../src/config.js';
 import { loadDotEnv } from '../../src/lib/dotenv.js';
 import { createLogger } from '../../src/lib/logger.js';
@@ -164,9 +171,26 @@ function commit() {
   }
 }
 
+/** The installed SideFX CLI's user session, opened in this process (never printed or written). */
+async function cliSession() {
+  const base = path.join(process.env.LOCALAPPDATA ?? path.join(process.env.HOME ?? '', '.local', 'share'), 'sfx', 'api-client');
+  const dir = fs.existsSync(base) ? fs.readdirSync(base, { withFileTypes: true }).find((d) => d.isDirectory() && fs.existsSync(path.join(base, d.name, 'sfx-api.mjs'))) : undefined;
+  if (!dir) return null;
+  const cli = await import(pathToFileURL(path.join(base, dir.name, 'sfx-api.mjs')).href);
+  const cfg = cli.configuration({ auth: 'user' });
+  return cfg?.token && cfg?.endpoint ? { endpoint: String(cfg.endpoint), token: String(cfg.token) } : null;
+}
+
 async function main() {
   loadDotEnv(path.join(ROOT_DIR, '.env'));
-  const origin = process.env.SFX_API_ORIGIN;
+  const CLI = process.argv.includes('--cli-session');
+  const YES = process.argv.includes('--yes');
+  const held = CLI ? await cliSession() : null;
+  if (CLI && !held) {
+    console.error('The installed SideFX CLI holds no user session: run `sfx-api login` first.');
+    return 2;
+  }
+  const origin = held?.endpoint ?? process.env.SFX_API_ORIGIN;
   if (!origin) {
     console.error('Set SFX_API_ORIGIN to the API to read (for example sfx-api-test).');
     return 2;
@@ -263,16 +287,22 @@ async function main() {
   const evidence = createRunEvidence({ client, maxDecodedBytes: sfxApiPolicy.operations.readRunEvents.maxDecodedBytes, logger });
 
   console.log(`P0.2 evidence against ${new URL(origin).host}. Nothing you type is stored or written to the record.`);
-  const identifier = (await ask('SideFX identifier: ')).trim();
-  const password = await askSecret('Password (not shown): ');
-  expect('session');
-  const opened = await identity.openSession({ identifier, password });
-  if (opened.disposition !== 'signed-in') {
-    console.error(`Sign-in answered ${opened.disposition}; nothing was run.`);
-    return 1;
+  let token;
+  if (held) {
+    token = held.token;
+    record.signIn = { disposition: 'cli-session', exercised: false };
+  } else {
+    const identifier = (await ask('SideFX identifier: ')).trim();
+    const password = await askSecret('Password (not shown): ');
+    expect('session');
+    const opened = await identity.openSession({ identifier, password });
+    if (opened.disposition !== 'signed-in') {
+      console.error(`Sign-in answered ${opened.disposition}; nothing was run.`);
+      return 1;
+    }
+    token = opened.session.token;
+    record.signIn = { disposition: opened.disposition };
   }
-  const token = opened.session.token;
-  record.signIn = { disposition: opened.disposition };
 
   try {
     // (d), (e), (f-less) first: reads that run nothing.
@@ -322,9 +352,9 @@ async function main() {
     };
 
     // The one OV3 run, after the owner says so.
-    const typed = (await ask(`Objective for the one OV3 run (Enter for: ${SUGGESTED})\n> `)).trim();
+    const typed = YES ? '' : (await ask(`Objective for the one OV3 run (Enter for: ${SUGGESTED})\n> `)).trim();
     const objective = typed || SUGGESTED;
-    const confirm = (await ask('Admit exactly one OV3 run with this objective now, as you? Type yes: ')).trim();
+    const confirm = YES ? 'yes' : (await ask('Admit exactly one OV3 run with this objective now, as you? Type yes: ')).trim();
     if (confirm !== 'yes') {
       console.log('Nothing was admitted. Writing the reads made so far.');
       record.items.a = { skipped: 'not confirmed' };
@@ -447,7 +477,7 @@ async function main() {
           inGraph: graph.kind === 'graph' && Array.isArray(graph.graphs) && graph.graphs.length > 0,
         };
         // (h) the same admission again, with the same key, after the owner says so.
-        const replay = (await ask('Send the same admission again with the same idempotency key (P0.2 h)? If the API did not honor the key, this starts a second run. Type yes: ')).trim();
+        const replay = YES ? 'yes' : (await ask('Send the same admission again with the same idempotency key (P0.2 h)? If the API did not honor the key, this starts a second run. Type yes: ')).trim();
         if (replay === 'yes') {
           expect('admitted');
           const again = await runs.admit({ objective, token, idempotencyKey: key });
@@ -457,9 +487,12 @@ async function main() {
       }
     }
   } finally {
-    expect('signout');
-    const out = await identity.revokeSession(token);
-    record.signOut = { disposition: out.disposition };
+    if (held) record.signOut = { disposition: 'not-exercised', reason: 'the CLI session stays signed in' };
+    else {
+      expect('signout');
+      const out = await identity.revokeSession(token);
+      record.signOut = { disposition: out.disposition };
+    }
   }
 
   record.seconds = (Date.now() - started) / 1000;

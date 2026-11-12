@@ -400,7 +400,7 @@ const BASIS = {
   document: 'plan.mjs (2026-11-09) proved each declared capability with read-declared-capability-document',
   conformance: 'flight 4b prove-*-conformant: read-topology-conformance; plan-infrastructure and apply-infrastructure-plan read CONFORMANT on 2026-11-12',
   firstCall: 'discovery: the first call of plan-gcp-infrastructure; plan-infrastructure ran PLANNED (74c5c697) with the same workspace, init, plan, show and digest steps, and run 90f09442 (2026-11-12) reached tofu init for this workspace without a credential',
-  apply: 'discovery: the first apply through apply-gcp-infrastructure-plan; apply-infrastructure-plan ran APPLIED (b16fe4c7) and refused a wrong digest before anything ran (670bfa51) with the same gate steps',
+  apply: 'proven: apply-gcp-infrastructure-plan ran APPLIED for the network (6cc6a21a) and the cluster (b5a75e56) through owner-approved flights; apply-infrastructure-plan refused a wrong digest before anything ran (670bfa51) with the same gate steps',
 };
 
 function flightFiles(code, f) {

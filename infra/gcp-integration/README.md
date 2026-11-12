@@ -2,13 +2,21 @@
 
 The OpenTofu configuration of the development environment on Google Cloud
 ([first plan](../../docs/gcp-integration/first-plan-2026-11-11.md), Phase 0 units 5 and 6). It is
-planned and applied only through the estate's infrastructure capabilities, and only a saved plan whose
-digest the owner approved is applied.
+planned and applied only through the estate's infrastructure capabilities (`plan-gcp-infrastructure`,
+`apply-gcp-infrastructure-plan`), and only a saved plan whose digest the owner approved is applied. The records
+of each plan and apply are in [docs/gcp-integration/records/](../../docs/gcp-integration/records/).
 
 | Revision | Directory | What it declares | Status |
 | --- | --- | --- | --- |
-| 1a | `revision-1a/` | The project services the network and the cluster need; the VPC network and its `us-east4` subnetwork with the pod and service ranges | Drafted |
-| 1b | `revision-1b/` | 1a, plus the GKE Autopilot cluster: DNS-based control plane endpoint on, IP-based endpoints off | Drafted |
+| 1a | `revision-1a/` | The project services the network and the cluster need; the VPC network and its `us-east4` subnetwork with the pod and service ranges | Applied 2026-11-12 (run `6cc6a21a`) |
+| 1b | `revision-1b/` | 1a, plus the GKE Autopilot cluster: DNS-based control plane endpoint on, IP-based endpoints off | Applied 2026-11-12 (run `b5a75e56`); a later plan showed no changes (run `aae9a490`) |
+| 1c | `revision-1c/` | 1b on the google provider 7, with Kubernetes ServiceAccount tokens allowed on the DNS-based endpoint (first plan, "Environments": on for Phase 1, off again in Phase 2) | Planned 2026-11-12 (run `8222ce52`: 0 to add, 1 to change in place, 0 to destroy); waits for the owner's approval of its saved-plan digest |
+
+**Workspaces.** The estate keeps each workspace's provider lock file between runs, and its plan does not run
+`tofu init -upgrade`. Revisions 1a and 1b used the workspace `sidefx-514513-development`, whose lock file holds
+google 6.50.0, so a configuration that asks for `~> 7.0` fails there (run `5f9df689`). From revision 1c the workspace
+is `sidefx-514513-development-google7`, whose lock file selected google 7.46.2. Both read and write the same state:
+the backend in the configuration names it, not the workspace.
 
 Rules (first plan, "Credential and disclosure rules"):
 - The configuration declares nothing that bears a secret: no such resource, data source or output, because
@@ -18,3 +26,6 @@ Rules (first plan, "Credential and disclosure rules"):
 - The provider's credential is not here: the estate's plan and apply capabilities supply it from the vault.
 - No workload is exposed to the internet: no ingress, no load balancer; nodes are private and reach Google
   APIs through Private Google Access.
+- The Kubernetes objects of owner bootstrap step 2 (the namespace, the assessor and its role, the subject workload
+  and the assessor's token Secret) are not here: they create the credential the declared route then uses, so an
+  owner runbook applies them ([scripts/gcp-integration/bootstrap/](../../scripts/gcp-integration/bootstrap/)).

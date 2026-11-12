@@ -782,7 +782,7 @@
     return {
       where: 'project', ...ownerNav('gcp'), currentProject: 'gcp',
       top: crumb('#program', 'folders', 'Projects') + pageTitle('folder', 'GCP integration', 'wb-pc-indigo'),
-      body: `<div class="wb-page">${projHead('demos', 'The plan: sfx-platform docs/gcp-integration, fifth revision · a proposal · nothing declared or provisioned yet')}
+      body: `<div class="wb-page">${projHead('demos', 'The plan: docs/gcp-integration, fifth revision · a proposal · nothing declared or provisioned yet')}
         <div class="wb-mvp"><div><h2>Done when</h2><p>A real user can request the report, receive an understandable outcome, return to it, reveal a genuine friction, and use an improved revision. Deploying something doesn’t finish it.</p></div>
           <ul class="wb-5q"><li>Which provider ran?<span>No answer yet</span></li><li>Which contract governed it?<span>No answer yet</span></li><li>Did the service objective hold?<span>No answer yet</span></li><li>What happened during a disturbance?<span>No answer yet</span></li><li>What changed in response to learning?<span>No answer yet</span></li></ul></div>
         <div class="wb-section-h"><h2>Demonstrations</h2><span class="wb-muted">Each closes with a dated record</span></div>
