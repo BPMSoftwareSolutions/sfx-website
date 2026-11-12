@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<!--
+  Design review: outcome views in the OV3 workbench (W10, docs/outcome-views-plan.md). Every screen below is the live
+  prototype (workbench.html) in a frame, frozen at one state through its hash ("+still" stops motion, "+embed" hides
+  the prototype's controls). Open workbench.html directly to use it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workbench Outcome Views</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23e2b53e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a review sheet in the same family as designs/agentic-workbench and designs/gcp-integration: one column of sections, the screens as framed browser windows. */
+:root {
+  --bg: #f4f4f8; --surface: #ffffff; --fg: #17181e; --muted: #5b5e6d; --line: #dddee8;
+  --accent: #4b53c4; --accent-soft: #e6e7fa; --frame: #e8e8f0; --gold: #8a6100; --gold-soft: #f8eccc;
+  --green: #0f7a58; --green-soft: #dcf3ea; --orchid: #8a3fb0; --orchid-soft: #f3e6fa; --danger: #b4232a; --danger-soft: #fbe3e4;
+  --code-bg: #f6f6fa; --j-key: #3540a8; --j-str: #0f7a58; --j-num: #8a6100; --j-lit: #8a3fb0;
+  --site: #08090a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0f13; --surface: #17181e; --fg: #ececf2; --muted: #9b9dad; --line: #2b2d38;
+    --accent: #a6acf7; --accent-soft: #23264d; --frame: #1d1e26; --gold: #e8bd52; --gold-soft: #2f2711;
+    --green: #5fd3ab; --green-soft: #13302a; --orchid: #d8a1f2; --orchid-soft: #2e1d38; --danger: #ff8f8f; --danger-soft: #3a1c1f;
+    --code-bg: #121318; --j-key: #b9bfff; --j-str: #9fe3c8; --j-num: #e8bd52; --j-lit: #d8a1f2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f13; --surface: #17181e; --fg: #ececf2; --muted: #9b9dad; --line: #2b2d38;
+  --accent: #a6acf7; --accent-soft: #23264d; --frame: #1d1e26; --gold: #e8bd52; --gold-soft: #2f2711;
+  --green: #5fd3ab; --green-soft: #13302a; --orchid: #d8a1f2; --orchid-soft: #2e1d38; --danger: #ff8f8f; --danger-soft: #3a1c1f;
+  --code-bg: #121318; --j-key: #b9bfff; --j-str: #9fe3c8; --j-num: #e8bd52; --j-lit: #d8a1f2;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; }
+h2 { font-size: 22px; line-height: 1.3; }
+h3 { font-size: 16px; line-height: 1.35; }
+p { margin: 0; }
+code, kbd { font-family: var(--mono); font-size: 0.88em; }
+.page {
+  max-width: 1200px; margin-inline: auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 64px;
+}
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.intro { display: grid; gap: 18px; max-width: 78ch; }
+.lede { font-size: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font: 500 14px/1 var(--sans); text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.note { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.note strong { color: var(--gold); font-weight: 600; }
+.toolbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding-block: 10px; margin-block: -32px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--fg); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--frame); gap: 2px; }
+.seg button { font: 500 13px/1 var(--sans); color: var(--muted); background: transparent; border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section { display: grid; gap: 22px; scroll-margin-top: 70px; }
+.section-head { display: grid; gap: 6px; max-width: 80ch; }
+.section-head p { color: var(--muted); }
+#screen-groups { display: grid; gap: 22px; }
+.group-head { display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.group-head p { color: var(--muted); font-size: 14px; max-width: 80ch; }
+.screens + .group-head { margin-top: 30px; }
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+body.phone .screens { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 32px 22px; }
+.screen { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.screen-head { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+.num { grid-row: span 3; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 500 12.5px/1 var(--mono); color: var(--accent); background: var(--accent-soft); margin-top: 1px; }
+.screen-head p { grid-column: 2; color: var(--muted); font-size: 14px; }
+.tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font: 500 11.5px/1 var(--sans); color: var(--muted); background: var(--frame); }
+.tag.real { color: var(--green); background: var(--green-soft); }
+.tag.sample { color: var(--gold); background: var(--gold-soft); }
+.tag.rule { color: var(--accent); background: var(--accent-soft); }
+.browser { display: block; border: 1px solid var(--line); border-radius: 12px; background: var(--frame); overflow: hidden; text-decoration: none; color: inherit; }
+.browser:hover { border-color: var(--accent); box-shadow: 0 10px 30px -14px rgb(0 0 0 / .35); }
+body.phone .browser { border-radius: 22px; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.addr { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--surface); border-radius: 999px; padding: 5px 12px; font: 400 12px/1.2 var(--mono); color: var(--fg); }
+.addr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open { flex: none; font: 500 12px/1 var(--sans); color: var(--accent); padding: 5px 4px; }
+body.phone .dots, body.phone .open { display: none; }
+.viewport { position: relative; overflow: hidden; background: var(--site); aspect-ratio: 1440 / 900; max-width: 100%; }
+body.phone .viewport { aspect-ratio: 390 / 844; }
+.viewport iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--site); }
+body.phone .viewport iframe { width: 390px; height: 844px; }
+.card { padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.card h3 { margin-bottom: 10px; }
+.card p { color: var(--muted); font-size: 14px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 500 11.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 10px 0; white-space: nowrap; }
+td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td code { color: var(--accent); }
+td b { font-weight: 600; }
+.rule-id { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+.invariant { padding: 20px 22px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: linear-gradient(135deg, var(--accent-soft), var(--surface) 70%); }
+.invariant b { display: block; font: 600 13px var(--mono); color: var(--accent); margin-bottom: 8px; }
+.invariant p { font-size: 17px; line-height: 1.6; color: var(--fg); max-width: 78ch; }
+.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.diagram { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+.d-box { fill: var(--code-bg); stroke: var(--line); }
+.d-hot { fill: var(--accent-soft); stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
+.d-data { fill: var(--green-soft); stroke: color-mix(in srgb, var(--green) 45%, transparent); }
+.d-t { font: 600 13px var(--sans); fill: var(--fg); }
+.d-s { font: 400 11.5px var(--mono); fill: var(--muted); }
+.d-z { font: 500 11px var(--mono); letter-spacing: .08em; fill: var(--muted); }
+.d-line { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.d-loop { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 5; }
+.d-head { fill: var(--muted); }
+.d-headA { fill: var(--accent); }
+pre.json { margin: 0; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--code-bg); font: 12.5px/1.6 var(--mono); color: var(--muted); white-space: pre; overflow-x: auto; max-height: 640px; }
+.json .k { color: var(--j-key); } .json .s { color: var(--j-str); } .json .n { color: var(--j-num); } .json .l { color: var(--j-lit); }
+.parts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+.parts li { position: relative; padding: 12px 14px 12px 50px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); counter-increment: p; font-size: 14px; color: var(--muted); }
+.parts li::before { content: counter(p); position: absolute; left: 14px; top: 12px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 500 12px/1 var(--mono); color: var(--accent); background: var(--accent-soft); }
+.parts b { color: var(--fg); font-weight: 600; }
+.parts code { color: var(--accent); }
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.list li { padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 4px; }
+.list li p { color: var(--muted); font-size: 14px; }
+.list .rec { color: var(--fg); }
+.list .rec b { color: var(--accent); font-weight: 600; }
+.list li.confirmed { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); }
+.list .by b { color: var(--fg); font-weight: 600; }
+.tag.done { color: var(--green); background: var(--green-soft); margin-left: 6px; vertical-align: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+.chips span code { color: var(--accent); }
+.tones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tone { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.tone i { grid-row: span 2; width: 34px; height: 34px; border-radius: 8px; }
+.tone b { font-size: 14px; }
+.tone span { font: 400 11.5px/1.3 var(--mono); color: var(--muted); }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ic { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 10px; background: #0d0f12; border: 1px solid #1f2229; color: #e8e9ee; }
+.ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ic span { font: 400 11px/1.2 var(--mono); color: #8a8f98; text-align: center; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 6px; }
+@media (max-width: 960px) {
+  .screens, .two { grid-template-columns: minmax(0, 1fr); }
+  .three, .tones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .three, .tones { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) { .seg button, .browser { transition: background-color .15s, color .15s, border-color .15s, box-shadow .2s; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="intro">
+    <p class="eyebrow">SideFX · Design review · Draft 3 · November 12, 2026</p>
+    <h1>Outcome views</h1>
+    <p class="lede">OV3’s answers, drawn by their contract instead of printed as text. Each outcome is shown through a view declared as data and bound to it by pointers, and the UX of any capability is managed in the workbench, with no deploy.</p>
+    <div class="actions">
+      <a class="btn primary" href="workbench.html" target="_blank" rel="noopener">Open the prototype</a>
+      <a class="btn" href="../../docs/outcome-views-plan.md" data-plan-link>Read the plan</a>
+      <a class="btn" href="#choices">Jump to the choices</a>
+    </div>
+    <div class="note" role="note">
+      <strong>Two real answers, then samples</strong>
+      <span>The NVDA and MSFT outcomes are your runs of November 12, as your screenshots show them; the MSFT answer’s <code>delivery</code> object is cut off there, and the design shows it cut. Kestrel Dynamics, its report, the prose reply and the later NVDA run are invented. Every outcome card in the prototype is drawn by a small resolver from the view declarations on this page, so the prototype is data-driven the way the workbench would be.</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <nav class="toc" aria-label="Sections">
+      <a href="#screens">Screens</a><a href="#invariant">The invariant</a><a href="#how">How it works</a><a href="#view">A view is data</a><a href="#primitives">Primitives</a><a href="#changes">What it changes</a><a href="#choices">Choices</a><a href="#system">Design system</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Frame size">
+      <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-size="phone" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+
+  <section id="screens" aria-labelledby="screens-h">
+    <div class="section-head">
+      <h2 id="screens-h">Screens</h2>
+      <p>Twelve states: eight of an answer, from today’s raw text to its view, its data, a report and a mismatch, and four of managing views. The chrome is the live workbench’s, drawn by its own stylesheet. Switch to Phone above to see each at 390 pixels wide.</p>
+    </div>
+    <div id="screen-groups"></div>
+  </section>
+
+  <section id="invariant" aria-labelledby="inv-h">
+    <div class="section-head">
+      <h2 id="inv-h">The invariant</h2>
+      <p>One foundational invariant for the workbench, beside W1–W9, and the nine rules that hold it. Each rule names what enforces it in the plan.</p>
+    </div>
+    <div class="invariant"><b>W10 · The shape of an answer is data</b><p>The workbench shows a run’s outcome through the view declared for the outcome’s contract: a composition of primitives from a closed inventory, bound to the outcome by pointers. An outcome with no view gets a generic structured view, and prose renders as Markdown through the site’s safe subset. Raw JSON is never the answer area, and the exact data is always one tab away. Changing how an outcome looks is a data change and never a deploy; only a new primitive is code.</p></div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Rule</th><th>What it says</th><th>Screens</th></tr></thead>
+        <tbody>
+          <tr><td class="rule-id">V1</td><td><b>Contract first.</b> An answer is an outcome only when it is a JSON object naming its <code>contractId</code>; anything else is prose, through the Markdown subset. Nothing is guessed.</td><td>1, 2, 7</td></tr>
+          <tr><td class="rule-id">V2</td><td><b>One view per contract, chosen by data.</b> The view is found by the exact contract id. No code names a contract or a capability.</td><td>3, 5</td></tr>
+          <tr><td class="rule-id">V3</td><td><b>A closed vocabulary.</b> Views compose only the 13 primitives; a new view is data, a new primitive is code and a contract.</td><td>12</td></tr>
+          <tr><td class="rule-id">V4</td><td><b>Bindings are pointers, never code.</b> Every value is read by an RFC 6901 pointer with a format from a closed set. No HTML, CSS, scripts or links in a view.</td><td>10</td></tr>
+          <tr><td class="rule-id">V5</td><td><b>Nothing is silently dropped.</b> Every member is bound or omitted with a reason; anything new shows under “Also in this outcome”. The Data tab shows it all.</td><td>4, 10</td></tr>
+          <tr><td class="rule-id">V6</td><td><b>A mismatch is named, never half-shown.</b> If a required pointer fails, the card says which, against which revision, and shows the generic view.</td><td>8</td></tr>
+          <tr><td class="rule-id">V7</td><td><b>States stay truthful.</b> Codes go through value maps; an unlisted code shows as itself. The run card is drawn above the view, never by it.</td><td>5, 6</td></tr>
+          <tr><td class="rule-id">V8</td><td><b>Reading runs nothing, and bytes are verified.</b> Viewing, previewing and opening a document admit nothing; a document is shown only when its digest matches. Previews use only your own runs.</td><td>5, 6, 10</td></tr>
+          <tr><td class="rule-id">V9</td><td><b>Views are versioned data.</b> Stored, validated on write and read, conditional writes, immutable revisions; publishing needs no deploy, and every card names its view and revision.</td><td>9, 11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="section-head">
+      <h2 id="how-h">How it works</h2>
+      <p>The answer is classified, its view found by contract id, its bindings resolved into a display model, and the primitives draw the model. The lower loop is how a view comes to exist, with no deploy anywhere in it.</p>
+    </div>
+    <svg class="diagram" viewBox="0 0 1160 372" role="img" aria-label="The rendering pipeline from an answer to the card, and the loop that creates and publishes a view">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0 0L10 5L0 10z"/></marker>
+        <marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-headA" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <text class="d-z" x="24" y="34">RENDERING A TURN · A READ, RUNS NOTHING</text>
+      <rect class="d-data" x="24" y="52" width="150" height="70" rx="12"/><text class="d-t" x="40" y="80">The answer</text><text class="d-s" x="40" y="100">kept reply, or</text><text class="d-s" x="40" y="114">OV3’s outcome (U11)</text>
+      <rect class="d-box" x="210" y="52" width="150" height="70" rx="12"/><text class="d-t" x="226" y="80">Classify</text><text class="d-s" x="226" y="100">outcome · data</text><text class="d-s" x="226" y="114">· prose (V1)</text>
+      <rect class="d-box" x="396" y="52" width="150" height="70" rx="12"/><text class="d-t" x="412" y="80">Find the view</text><text class="d-s" x="412" y="100">by contract id</text><text class="d-s" x="412" y="114">views store (V2)</text>
+      <rect class="d-hot" x="582" y="52" width="160" height="70" rx="12"/><text class="d-t" x="598" y="80">Resolve</text><text class="d-s" x="598" y="100">pointers · formats</text><text class="d-s" x="598" y="114">maps · conditions</text>
+      <rect class="d-box" x="778" y="52" width="160" height="70" rx="12"/><text class="d-t" x="794" y="80">Display model</text><text class="d-s" x="794" y="100">in ctx.data, checked</text><text class="d-s" x="794" y="114">workbench/view v2</text>
+      <rect class="d-hot" x="974" y="52" width="162" height="70" rx="12"/><text class="d-t" x="990" y="80">The card</text><text class="d-s" x="990" y="100">primitives draw it</text><text class="d-s" x="990" y="114">View · Data tabs</text>
+      <path class="d-line" d="M174 87h34" marker-end="url(#ah)"/><path class="d-line" d="M360 87h34" marker-end="url(#ah)"/><path class="d-line" d="M546 87h34" marker-end="url(#ah)"/><path class="d-line" d="M742 87h34" marker-end="url(#ah)"/><path class="d-line" d="M938 87h34" marker-end="url(#ah)"/>
+      <path class="d-line" d="M471 122v40h-170v14" marker-end="url(#ah)"/><rect class="d-box" x="226" y="178" width="150" height="54" rx="12"/><text class="d-t" x="242" y="202">No view yet</text><text class="d-s" x="242" y="220">the generic view</text>
+      <path class="d-line" d="M662 122v40h40v14" marker-end="url(#ah)"/><rect class="d-box" x="628" y="178" width="148" height="54" rx="12"/><text class="d-t" x="644" y="202">A pointer fails</text><text class="d-s" x="644" y="220">named mismatch (V6)</text>
+      <text class="d-z" x="24" y="278">MANAGING A VIEW · DATA, NO DEPLOY</text>
+      <rect class="d-box" x="24" y="294" width="196" height="56" rx="12"/><text class="d-t" x="40" y="318">See it generically</text><text class="d-s" x="40" y="336">Design a view</text>
+      <rect class="d-box" x="270" y="294" width="196" height="56" rx="12"/><text class="d-t" x="286" y="318">Bind primitives</text><text class="d-s" x="286" y="336">point at fields</text>
+      <rect class="d-box" x="516" y="294" width="196" height="56" rx="12"/><text class="d-t" x="532" y="318">Preview and check</text><text class="d-s" x="532" y="336">against your own runs</text>
+      <rect class="d-hot" x="762" y="294" width="196" height="56" rx="12"/><text class="d-t" x="778" y="318">Publish rN</text><text class="d-s" x="778" y="336">kept, restorable (V9)</text>
+      <path class="d-loop" d="M220 322h48" marker-end="url(#ahA)"/><path class="d-loop" d="M466 322h48" marker-end="url(#ahA)"/><path class="d-loop" d="M712 322h48" marker-end="url(#ahA)"/>
+      <path class="d-loop" d="M958 322h168V128" marker-end="url(#ahA)"/><text class="d-s" x="972" y="262">every card uses rN</text><text class="d-s" x="972" y="277">on its next page load</text>
+    </svg>
+    <div class="three">
+      <div class="card"><h3>Like page blocks</h3><p>A page composes blocks with closed props contracts and a generated dispatch. A view composes primitives the same way: a view is to an outcome what a page is to its blocks.</p></div>
+      <div class="card"><h3>Like estate readings</h3><p>A reading takes one value from a validated answer by a pointer (<code>src/lib/projection.js</code>) and refuses rather than guess. A binding is that operation with a display format.</p></div>
+      <div class="card"><h3>Like articles</h3><p>Prose replies and Markdown documents go through the same Ring 0 subset as article bodies: raw HTML never passes through.</p></div>
+    </div>
+  </section>
+
+  <section id="view" aria-labelledby="view-h">
+    <div class="section-head">
+      <h2 id="view-h">A view is data</h2>
+      <p>The published view behind screen 3, exactly as the prototype renders it. This document is what you manage; nothing about the NVDA answer is in the workbench’s code.</p>
+    </div>
+    <div class="two">
+      <pre class="json" id="view-json" aria-label="The Equity price view, revision 2"></pre>
+      <ol class="parts">
+        <li><b>Which outcome.</b> <code>contractId</code> is the exact outcome contract this view draws. The store holds one view per contract.</li>
+        <li><b>The card’s status.</b> <code>outcomeStatus</code> points at the outcome’s own disposition and draws it through a map, so “Price resolved” is a declared label, in a declared tone.</li>
+        <li><b>The blocks.</b> Four primitives in order: headline, figure, facts, evidence. Each is a closed shape the view contract checks.</li>
+        <li><b>The bindings.</b> Every value is a pointer such as <code>/payload/observedPrice</code> with a format: <code>currency</code> takes its code from another pointer; <code>date-time</code> reads epoch seconds.</li>
+        <li><b>Conditions.</b> The caption depends on <code>/payload/marketState</code>: “Live” when the market is open, “Last regular-market price” otherwise.</li>
+        <li><b>Maps.</b> Codes become words and tones: <code>PRE</code> is “Pre-market”, in caution; <code>NMS</code> is “Nasdaq Global Select”, as text. An unlisted code shows as itself.</li>
+        <li><b>Nothing omitted.</b> Every member of the outcome is bound, so <code>omitted</code> is empty and nothing lands in “Also in this outcome”.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="primitives" aria-labelledby="prim-h">
+    <div class="section-head">
+      <h2 id="prim-h">The primitive inventory</h2>
+      <p>Thirteen primitives, v1. A view composes only these; screen 12 shows each one drawn from real declarations.</p>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Primitive</th><th>Shows</th><th>Binds</th></tr></thead>
+        <tbody>
+          <tr><td><code>headline</code></td><td>The outcome’s name line: kicker, title, subtitle and a status</td><td>title, subtitle, status</td></tr>
+          <tr><td><code>figure</code></td><td>One prominent value with its label, caption and time</td><td>value, time; caption by conditions</td></tr>
+          <tr><td><code>status</code></td><td>A row of labeled states, each through its map</td><td>items</td></tr>
+          <tr><td><code>facts</code></td><td>Label and value rows in any format</td><td>rows</td></tr>
+          <tr><td><code>score</code></td><td>A score with its grade; a gauge only when the scale is declared</td><td>value, grade, scale</td></tr>
+          <tr><td><code>table</code></td><td>An array of objects as rows, up to the row bound</td><td>rows, columns</td></tr>
+          <tr><td><code>list</code></td><td>An array of strings, as chips or bullets</td><td>items</td></tr>
+          <tr><td><code>callout</code></td><td>A note shown only while its condition holds</td><td>when, tone, text</td></tr>
+          <tr><td><code>document</code></td><td>An artifact the outcome names; its verified bytes in the reader</td><td>id, digest, mediaType, bytes, name</td></tr>
+          <tr><td><code>evidence</code></td><td>Where the outcome came from: sources, providers, bindings, digests</td><td>items</td></tr>
+          <tr><td><code>markdown</code></td><td>A string field through the Markdown subset</td><td>value</td></tr>
+          <tr><td><code>section</code></td><td>A titled group of blocks, one level deep</td><td>label, blocks</td></tr>
+          <tr><td><code>nested</code></td><td>An object naming its own contract, drawn with that contract’s view</td><td>pointer</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chips">
+      <span><b>Formats</b></span><span><code>text</code></span><span><code>code</code> + map</span><span><code>number</code></span><span><code>integer</code></span><span><code>decimal</code></span><span><code>percent</code></span><span><code>currency</code></span><span><code>date-time</code> (ISO, epoch s, epoch ms)</span><span><code>date</code></span><span><code>duration</code></span><span><code>bytes</code></span><span><code>digest</code></span><span><code>id</code></span><span><code>principal</code> (“You”)</span><span><code>boolean</code></span>
+    </div>
+    <div class="chips">
+      <span><b>Conditions</b></span><span><code>equals</code></span><span><code>in</code></span><span><code>exists</code></span><span><b>Tones</b></span><span>positive</span><span>neutral</span><span>caution</span><span>negative</span>
+    </div>
+  </section>
+
+  <section id="changes" aria-labelledby="ch-h">
+    <div class="section-head">
+      <h2 id="ch-h">What it needs, and what it changes</h2>
+      <p>Checked against architecture.md, the import guard and the content store. The plan lists each change with its contract version.</p>
+    </div>
+    <div class="two">
+      <div class="card table-wrap">
+        <h3>Stages</h3>
+        <table>
+          <thead><tr><th>Stage</th><th>What</th><th>Needs</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><b>Answers render by kind:</b> Markdown replies through the subset, the generic view and the Data tab, and replies kept up to 64,000 characters. Fixes both of your runs, generically</td><td>Nothing upstream, no new storage</td></tr>
+            <tr><td>2</td><td><b>Views:</b> contracts, store, lifecycle, resolver, primitives; checked JSON editing with preview, publish, history; the <code>views</code> role</td><td>Stage 1</td></tr>
+            <tr><td>3</td><td><b>The visual editor</b> of screens 10 and 11</td><td>Stage 2</td></tr>
+            <tr><td>4</td><td><b>Documents:</b> the report in the reader, verified by digest</td><td>U16 (an artifact read)</td></tr>
+            <tr><td>5</td><td><b>Estate-owned views,</b> VD1’s later step</td><td>U18</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card table-wrap">
+        <h3>Stated invariants it changes</h3>
+        <table>
+          <tbody>
+            <tr><td><b>W5</b>: “past turns never call the API”</td><td>Opening a document reads its bytes: a read, no run, your own session, verified</td></tr>
+            <tr><td><b>X1</b>: where words come from<span class="tag done">VD1</span></td><td>Adds a published view, an editor’s declaration</td></tr>
+            <tr><td><b>Ring 2</b>: stored content<span class="tag done">VD1</span></td><td>Adds outcome views, edited in the workbench</td></tr>
+            <tr><td><b>Roles</b><span class="tag done">VD3</span></td><td>Adds <code>views</code>, granted only with <code>workbench</code> (<code>policy/access</code> v3, <code>identity/view</code> v3)</td></tr>
+            <tr><td><b>Reply limit</b><span class="tag done">VD6</span></td><td>20,000 to 64,000 characters, and a cut is recorded on the turn</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:12px">Green marks a change you confirmed. Kept on purpose: the stored conversation, the CSP and no inline styles, the content-free state answer, and public pages.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="choices" aria-labelledby="dc-h">
+    <div class="section-head">
+      <h2 id="dc-h">Design choices</h2>
+      <p>None is left for you to decide. Each follows from your request, the invariant or the architecture, named beside it; you confirmed VD1, VD3 and VD6.</p>
+    </div>
+    <ul class="list">
+      <li class="confirmed"><b>VD1. Where views live<span class="tag done">Confirmed</span></b><p class="rec"><b>Chosen:</b> the website’s content store now, in a contract the estate could adopt, and the estate later (U18).</p><p class="by"><b>Settled by</b> your request, to manage the UX as data now, and sfx-platform’s product contract, which gives presentation composition to the estate. The estate publishes no presentation declarations yet.</p></li>
+      <li><b>VD2. Which view a past turn uses</b><p class="rec"><b>Chosen:</b> the view published now, named on the card.</p><p class="by"><b>Settled by</b> W10. A view is presentation, so improving one improves every answer of its contract; the data and its digest are the evidence, never change and stay one tab away.</p></li>
+      <li class="confirmed"><b>VD3. Who manages views<span class="tag done">Confirmed</span></b><p class="rec"><b>Chosen:</b> a new <code>views</code> role, which you hold, granted only with <code>workbench</code>; previews use only the editor’s own runs.</p><p class="by"><b>Settled by</b> what a view changes. Editing one changes what every workbench user sees, while the <code>workbench</code> role reaches only your own runs (W6).</p></li>
+      <li><b>VD4. Documents</b><p class="rec"><b>Chosen:</b> the report shown in the reader: Markdown and plain text through the subset, verified by digest; HTML pages through the GCP plan’s delivered-document class (GD12).</p><p class="by"><b>Settled by</b> your request: the MSFT report “should have been displayed”. It waits on U16, the artifact read.</p></li>
+      <li><b>VD5. The generic view</b><p class="rec"><b>Chosen:</b> on for every JSON answer without a view, with Design a view for editors.</p><p class="by"><b>Settled by</b> W10: raw JSON is never the answer area, the failure this design starts from.</p></li>
+      <li class="confirmed"><b>VD6. The reply’s keep limit<span class="tag done">Confirmed</span></b><p class="rec"><b>Chosen:</b> 64,000 characters, up from 20,000, with a cut recorded on the turn so the card can say so.</p><p class="by"><b>Settled by</b> V5, nothing silently dropped, and the evidence: your longest retained reply, 30,328 characters, is cut at 20,000 today.</p></li>
+      <li><b>VD7. Nested outcomes</b><p class="rec"><b>Chosen:</b> an object that names its own contract draws with that contract’s view, two levels deep, like the report’s delivery receipt.</p><p class="by"><b>Settled by</b> V1 and V2: an object that names a contract is an outcome wherever it sits.</p></li>
+      <li><b>VD8. Where views are managed</b><p class="rec"><b>Chosen:</b> the OV3 network page’s Views and Primitives tabs, plus Design a view and Edit view on outcome cards for those with the role. No new rail destination.</p><p class="by"><b>Settled by</b> VD3 and V8: the role goes with the workbench, and previews use the editor’s own workbench runs. Editing beside what you edit is standard UX.</p></li>
+      <li><b>VD9. Views beyond the workbench</b><p class="rec"><b>Chosen:</b> the workbench only.</p><p class="by"><b>Settled by</b> W6 and H6: run outcomes are private to the person who ran them, and public pages never vary by session. Public pages weren’t part of the request.</p></li>
+    </ul>
+  </section>
+
+  <section id="system" aria-labelledby="sys-h">
+    <div class="section-head">
+      <h2 id="sys-h">Design system</h2>
+      <p>No new tokens. A view’s four tones use colors the workbench already has, and the new icons join its line family.</p>
+    </div>
+    <div class="tones">
+      <div class="tone"><i style="background:#4ec9a0"></i><b>Positive</b><span>--green</span></div>
+      <div class="tone"><i style="background:#8a8f98"></i><b>Neutral</b><span>--muted</span></div>
+      <div class="tone"><i style="background:#e2b53e"></i><b>Caution</b><span>--gold</span></div>
+      <div class="tone"><i style="background:#ff8f8f"></i><b>Negative</b><span>--danger</span></div>
+    </div>
+    <div class="section-head"><h3 id="icons-h">New icons</h3><p>Drawn on the workbench’s 24-pixel grid: 1.7 stroke, round caps and joins, colored by context.</p></div>
+    <div class="icons" id="icon-grid" aria-labelledby="icons-h"></div>
+    <div class="section-head"><h3>New components</h3></div>
+    <div class="chips">
+      <span>Outcome card with View and Data tabs</span><span>Tone chip and raw code</span><span>13 primitives</span><span>Generic view</span><span>Pretty-printed data</span><span>Mismatch note</span><span>Also in this outcome</span><span>Document block</span><span>Report reader</span><span>Markdown reply</span><span>Views table</span><span>View editor: blocks, preview, inspector, checks, field tree</span><span>Publish dialog</span><span>Primitive gallery</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>Files: <code>workbench.html</code> (the prototype), <code>js/outcomes.js</code> (the views, the resolver and the screens), <code>css/outcomes.css</code> (the new components), <code>js/art.js</code> (the live icons and emblems, plus the new ones), <code>css/site.css</code> and <code>css/workbench.css</code> (snapshots of the live stylesheets), and this page. The plan is <code>docs/outcome-views-plan.md</code>.</span>
+    <span>The prototype runs from these files alone. This page loads its fonts from Google Fonts and shows system fonts offline.</span>
+  </footer>
+</div>
+
+<script src="js/art.js"></script>
+<script>
+(() => {
+  'use strict';
+  const GROUPS = [
+    { title: 'The answer', text: 'What you see after OV3 answers: today, with no view, with its view, its data, a report, a prose reply and a mismatch.', screens: [
+      ['before', 'Today: printed as text', 'How the live workbench shows your NVDA answer now: the reply as one paragraph of JSON.', ['Real', 'Today']],
+      ['generic', 'No view yet', 'Stage 1: the same outcome drawn from its own field names, with Design a view for editors. Never raw JSON.', ['Real', 'V1', 'V5']],
+      ['quote', 'With its view', 'The Equity price view: symbol and exchange, the price with its time and market state, and where it came from.', ['Real', 'V2', 'V7']],
+      ['data', 'The Data tab', 'The outcome exactly as answered, pretty-printed, with Copy. The evidence never changes with the view.', ['Real', 'V5', 'V8']],
+      ['report', 'A report, with its view', 'Your MSFT answer: company, states, the refused analysis called out, the score and grade, and the report as a document that isn’t readable through the API yet.', ['Real', 'V7', 'V8']],
+      ['reader', 'The report, read', 'After U16, a report opens beside the chat, verified by digest and rendered through the Markdown subset. Its unlisted analysis code shows as itself.', ['Sample', 'V7', 'V8']],
+      ['markdown', 'A prose reply', 'A Markdown answer rendered through the site’s safe subset: headings, tables and lists instead of visible markup.', ['Sample', 'V1']],
+      ['mismatch', 'A mismatch, named', 'A later answer with no price: the view isn’t used, the card names the pointer that failed, and the generic view follows.', ['Sample', 'V6']],
+    ] },
+    { title: 'Managing views', text: 'Where the UX of any capability is managed as data, on the OV3 network page.', screens: [
+      ['views', 'The Views tab', 'Every view and its state, and every outcome seen without one, with Design a view.', ['Sample', 'V9']],
+      ['editor', 'The view editor', 'Blocks, a live preview against your own runs, the selected block’s bindings and conditions, the checks, and every field of the sample.', ['Sample', 'V4', 'V5', 'V8']],
+      ['publish', 'Publish', 'What changes, what happens and what stays: every card updates, nothing is deployed, the data doesn’t change, r2 stays restorable.', ['Sample', 'V9']],
+      ['primitives', 'The primitive inventory', 'The 13 primitives, each with what it binds and a sample drawn from real declarations.', ['Sample', 'V3']],
+    ] },
+  ];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const tagHtml = (t) => (t === 'Real' ? '<span class="tag real">Your run</span>' : t === 'Sample' ? '<span class="tag sample">Sample</span>' : /^V\d$/.test(t) ? `<span class="tag rule">${t}</span>` : `<span class="tag">${esc(t)}</span>`);
+  let size = 'desktop';
+  try { if (localStorage.getItem('ov-review-size') === 'phone') size = 'phone'; } catch (_) { /* storage unavailable */ }
+  function render() {
+    document.body.classList.toggle('phone', size === 'phone');
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+    let n = 0;
+    document.getElementById('screen-groups').innerHTML = GROUPS.map((g) => `<div class="group-head"><h3>${g.title}</h3><p>${g.text}</p></div>
+      <div class="screens">${g.screens.map(([key, title, text, tags]) => { n += 1; return `<article class="screen">
+        <div class="screen-head"><span class="num">${n}</span><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="tags">${tags.map(tagHtml).join('')}</div></div>
+        <a class="browser" href="workbench.html#${key}" target="_blank" rel="noopener" aria-label="Open ${esc(title)} in the prototype">
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr"><span>workbench#${key}</span></span><span class="open">Open live ↗</span></div>
+          <div class="viewport"><iframe src="workbench.html#${key}+still+embed" title="${esc(title)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        </a></article>`; }).join('')}</div>`).join('');
+    scaleAll();
+  }
+  function scaleAll() {
+    const w = size === 'phone' ? 390 : 1440;
+    document.querySelectorAll('.viewport').forEach((v) => { const f = v.querySelector('iframe'); if (f) f.style.transform = `scale(${v.clientWidth / w})`; });
+  }
+  new ResizeObserver(scaleAll).observe(document.getElementById('screen-groups'));
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.size === size) return;
+    size = b.dataset.size;
+    try { localStorage.setItem('ov-review-size', size); } catch (_) { /* storage unavailable */ }
+    render();
+  }));
+  render();
+
+  // The view behind screen 3, as data (the same declaration js/outcomes.js renders).
+  const VIEW = {"contractId":"equity-market-price-evidence.v1","name":"Equity price","revision":2,"state":"published","outcomeStatus":{"pointer":"/disposition","map":"dispositions"},"blocks":[{"primitive":"headline","title":{"pointer":"/payload/symbol","as":"text"},"subtitle":{"pointer":"/payload/exchange","as":"code","map":"exchanges"},"status":{"pointer":"/payload/marketState","as":"code","map":"marketStates"}},{"primitive":"figure","label":"Price","value":{"pointer":"/payload/observedPrice","as":"currency","currency":{"pointer":"/payload/currency"}},"time":{"pointer":"/payload/observedMarketTime","as":"date-time","encoding":"epoch-seconds"},"caption":[{"when":{"pointer":"/payload/marketState","equals":"REGULAR"},"text":"Live regular-market price"},{"when":{"pointer":"/payload/marketState","in":["PREPRE","PRE","POST","POSTPOST","CLOSED"]},"text":"Last regular-market price"}]},{"primitive":"facts","rows":[{"label":"Exchange","value":{"pointer":"/payload/exchange","as":"code","map":"exchanges"}},{"label":"Region","value":{"pointer":"/payload/region","as":"text"}},{"label":"Currency","value":{"pointer":"/payload/currency","as":"text"}}]},{"primitive":"evidence","label":"Where this came from","items":[{"label":"Source","value":{"pointer":"/payload/sourceAttribution","as":"text"}},{"label":"Provider","value":{"pointer":"/providerTestimony/providerId","as":"id"}},{"label":"Binding","value":{"pointer":"/providerTestimony/bindingId","as":"id"}},{"label":"Native shape","value":{"pointer":"/providerTestimony/nativeShape","as":"id"}}]}],"omitted":[],"maps":{"dispositions":{"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED":{"label":"Price resolved","tone":"positive"}},"marketStates":{"PRE":{"label":"Pre-market","tone":"caution"},"REGULAR":{"label":"Market open","tone":"positive"},"POST":{"label":"After hours","tone":"caution"},"CLOSED":{"label":"Market closed","tone":"neutral"}},"exchanges":{"NMS":{"label":"Nasdaq Global Select"}}}};
+  const hl = (v, ind = '') => {
+    const pad = `${ind}  `;
+    if (v === null || typeof v === 'boolean') return `<span class="l">${v}</span>`;
+    if (typeof v === 'number') return `<span class="n">${v}</span>`;
+    if (typeof v === 'string') return `<span class="s">${esc(JSON.stringify(v))}</span>`;
+    if (Array.isArray(v)) return v.every((x) => typeof x !== 'object') ? `[${v.map((x) => hl(x)).join(', ')}]` : `[${v.map((x) => `\n${pad}${hl(x, pad)}`).join(',')}\n${ind}]`;
+    return `{${Object.entries(v).map(([k, x]) => `\n${pad}<span class="k">${esc(JSON.stringify(k))}</span>: ${hl(x, pad)}`).join(',')}\n${ind}}`;
+  };
+  document.getElementById('view-json').innerHTML = hl(VIEW);
+
+  const art = window.OV_ART;
+  if (art) {
+    document.body.insertAdjacentHTML('afterbegin', art.sprite.replace('class="wb-sprite"', 'style="position:absolute;width:0;height:0;overflow:hidden"'));
+    document.getElementById('icon-grid').innerHTML = art.newIcons.map((n) => `<div class="ic"><svg aria-hidden="true"><use href="#i-${n}"></use></svg><span>${esc(n)}</span></div>`).join('');
+  }
+})();
+</script>
+</body>
+</html>
