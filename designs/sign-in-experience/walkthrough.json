@@ -41,8 +41,8 @@
       "id": "in",
       "screen": "landing",
       "title": "Land where they were going",
-      "caption": "After signing in, people go to the page they asked for, or to their admin home. Every admin page shows who is signed in and a Sign out button. This screen comes from a local run with no articles; on sidefx.io it lists yours.",
-      "annotate": ".viewer-bar"
+      "caption": "After signing in, people go to the page they asked for, or to their admin home: the workbench, for everyone whose access includes it. Every admin page shows who is signed in and offers Sign out; in the workbench, that's the account menu at the foot of the sidebar (outlined). This screen comes from a local run with no conversations; on sidefx.io it lists yours.",
+      "annotate": ".wb-account"
     },
     {
       "id": "out",

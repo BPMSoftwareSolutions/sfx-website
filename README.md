@@ -98,7 +98,8 @@ src/app.js                composition root: wires config, store, policy, content
 src/server/               router, rendering, form pipeline, admin, health, feeds (never reach content/views)
 src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage, cms,
                           sfx-api (API client and admin session), access (who may use which admin surface),
-                          estate-readings (which facts are read from the SideFX estate, and how)
+                          estate-readings (which facts are read from the SideFX estate, and how),
+                          workbench (the OV3 entry, the workbench's limits and intervals)
 src/config.js             environment configuration, validated at startup against contracts/env.schema.json
 src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens,
                           markdown (safe subset), image (type from bytes), multipart, editor paths, projection;
@@ -110,11 +111,14 @@ src/store/content/        CMS content storage: memory (tests), file (dev), Azure
 src/server/cms/           publishing service (lifecycle, visibility, revisions), public delivery, editor (/admin/content),
                           estate readings (readings.js: capture, history, the latest for public pages)
 src/server/session.js     admin identity: the sealed session, sign-in and sign-out (sign-in.js), the viewer (viewer.js)
-src/sfx-api/              the SideFX API client, identity operations and estate reads (only the composition root imports it)
+src/server/workbench/     the agentic workbench (/admin/workbench): conversations (store.js), the turn lifecycle
+                          (service.js), the view data (view.js), every route (admin.js)
+src/sfx-api/              the SideFX API client, identity operations, estate reads and objective runs (runs.js);
+                          only the composition root imports it
 src/content/*.json        content as data: site, routes, navigation, footer, forms copy, messages, changelog …
 src/content/pages/*.json  every page's copy as an ordered list of typed blocks
 src/views/                layout, primitives, icons, blocks (renderer), features (bespoke visuals), pages,
-                          cms/ (article, listing and video pieces), admin/ (editor pieces)
+                          cms/ (article, listing and video pieces), admin/ (editor pieces), workbench/ (workbench pieces)
 src/generated/            GENERATED: runtime validators (forms, queries, env, records, external responses,
                           every data file), lead-form bundle, design tokens
 contracts/                JSON Schema contracts (Ring 1), by area: lead-form, content, cms (one per content
@@ -127,8 +131,8 @@ contracts/generated/      GENERATED: enums and dispatches derived from sources o
 designs/tokens.json       design tokens (generate the CSS variables, JS colors, favicon and web manifest)
 designs/sign-in-experience/  the sign-in experience design: open index.html; edit walkthrough.json (steps, copy)
                           or page.html (layout), then run npm run design:sign-in to re-render it from the code
-designs/agentic-workbench/  proposed agentic workbench (OV3), for review: open index.html; workbench.html is the
-                          clickable prototype (sample data, never served or deployed)
+designs/agentic-workbench/  the agentic workbench design (approved 2026-11-11): open index.html; workbench.html is
+                          the clickable prototype (sample data, never served or deployed)
 public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
                           is checked against one crawl of the running site (test/helpers/observe.js)
@@ -146,6 +150,8 @@ docs/sfx-api-integration-plan.md  SideFX API integration (editor identity, estat
 docs/cms.md               content management and distribution: collections, lifecycle, visibility, editor, delivery
 docs/identity.md          admin sign-in with a SideFX identity: sessions, access, break-glass, one-time setup
 docs/estate-readings.md   facts read from the SideFX estate: capture in the editor, provenance, public stats
+docs/workbench.md         the agentic workbench as built: objectives, approval, OV3 runs, conversations, projects
+docs/workbench-plan.md    the workbench's build plan: decisions WD1-WD6, invariants W1-W9, routes, contracts
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide
 ```
@@ -158,6 +164,7 @@ All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` poi
 - **Navigation, footer, SEO titles and descriptions:** `navigation.json`, `footer.json`, `routes.json`.
 - **Changelog, roles, integrations, form labels and messages:** `changelog.json`, `careers.json`, `integrations.json`, `form-copy.json`, `messages.json`.
 - **Articles, blog posts, videos, authors, categories, images:** not files. Editors manage them at `/admin/content`, and they are stored content: create, preview, publish, schedule, update, unpublish and archive with no commit and no deploy. See [docs/cms.md](docs/cms.md). The copy around them is data as usual: `articles.json` (public pages, share targets) and `cms-admin.json` (the editor).
+- **The workbench:** its copy is `workbench.json` (the signed-in workbench) and `workbench-front-door.json` (`/workbench`); its projects are declared in `workbench-projects.json`. Conversations are stored content, private to each person. See [docs/workbench.md](docs/workbench.md).
 
 ### Adding a page
 

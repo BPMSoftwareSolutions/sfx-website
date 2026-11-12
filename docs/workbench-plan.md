@@ -1,6 +1,6 @@
 # The agentic workbench: build plan
 
-**Status:** in build, 2026-11-11. **Owner:** Sidney Jones. **Design:** [designs/agentic-workbench/](../designs/agentic-workbench/index.html) (draft 1). On 2026-11-11 the owner approved the design's recommended decisions ("I'll go with your recommendations") and asked for the build ("spin up multiple agents and get it done").
+**Status:** built 2026-11-11, not yet deployed: the foundation (5b624ad), then the front door, the engine and the interface, built in parallel and merged. As built: [workbench.md](workbench.md). **Owner:** Sidney Jones. **Design:** [designs/agentic-workbench/](../designs/agentic-workbench/index.html) (draft 1). On 2026-11-11 the owner approved the design's recommended decisions ("I'll go with your recommendations") and asked for the build ("spin up multiple agents and get it done").
 **Rules:** the [README architecture rules](../README.md#architecture-rules), [architecture.md](architecture.md), and the SideFX API plan's invariants H1–H12 ([sfx-api-integration-plan.md](sfx-api-integration-plan.md)), which this plan keeps unchanged.
 
 ## 1. Goal
@@ -53,7 +53,7 @@ These come on top of H1–H12. Each is enforced by a contract where it can be.
 |---|---|---|
 | **W1** | **Approval first.** An objective is admitted only by an approve post (form token bound to the viewer, `workbench/input/approve`) naming that turn. A page view, a refresh or a state poll never admits (OI-11) | The admit path is reachable only from the approve handler |
 | **W2** | **At most one admission per approval.** Approving moves the turn from `ready` to `admitting` with a conditional write *before* the API call. A second approval of the same turn loses the race (conflict) and admits nothing. The admission POST is never retried (the API does not honor idempotency keys yet). An answer that never arrived is recorded as `uncertain`, never as success | `policy/sfx-api` `admitRun.retry` const false; the store's `ifMatch` |
-| **W3** | **Runs as the person.** Admission and reads use the viewer's own SideFX bearer from the sealed session (H5). A break-glass viewer has none, so it can read its conversations but not run | `editorBearer`, as estate readings use it |
+| **W3** | **Runs as the person.** Admission and reads use the viewer's own SideFX bearer from the sealed session (H5). A break-glass viewer has none, so it can read its conversations but not run | The bearer comes only from the sealed session (`identityBearer` in `src/app.js`, as estate readings use it) |
 | **W4** | **Truthful status (OI-11).** Every state shown is a run state the API answered or a retained result: `ready`, `admitting`, `running`, `completed`, `failed`, `uncertain`, `refused`, `cancelled`, `superseded`. OV3's dispositions are shown as answered. An unavailable read says so | `workbench/conversation` `phase` enum; `workbench/state` |
 | **W5** | **Retained results carry provenance.** A finished turn stores a bounded snapshot of the output (`workbench/conversation#/$defs/result`): the run id, the SHA-256 of the answer's bytes, and when it was read. Past turns render from the store without calling the API (H7 for history) | `workbench/conversation` |
 | **W6** | **Private to the person.** Conversations are stored under the viewer's principal, and the key prefix comes from the session, never the request. A viewer reaches only their own. Pages are `private, no-store` and `noindex` | Store keys (`src/server/workbench/store.js`); admin-space headers |
@@ -71,7 +71,7 @@ Every route sits under the `adminWorkbench` endpoint (`/admin/workbench`), behin
 | `/admin/workbench` | GET, POST | `workbench-home`: a new objective. POST `objective` starts a conversation (303 to it) |
 | `/admin/workbench/c/{id}` | GET, POST | `workbench-conversation`. POST intents: `objective` (a follow-up), `approve`, `cancel`, `restore`, `rename`, `move`, `pin`, `archive`, `delete` |
 | `/admin/workbench/c/{id}/state` | GET | JSON `workbench/state`, which the page polls while a turn is `admitting` or `running` |
-| `/admin/workbench/p/{project}` | GET | `workbench-project` |
+| `/admin/workbench/p/{project}` | GET, POST | `workbench-project`. POST `objective` starts a conversation in the project |
 | `/admin/workbench/projects` | GET | `workbench-projects` (managing projects is coming soon) |
 | `/admin/workbench/capabilities` | GET | `workbench-capabilities` (coming soon) |
 | `/admin/workbench/network` | GET | `workbench-network`: the OV3 entry, the catalog (`readCircuits`, cached), the client's last outcome, recent runs |
@@ -89,6 +89,8 @@ ready ──approve──▶ admitting ──answer {runId}──▶ running ─
 ```
 
 - `admitting` is written with `ifMatch` before the call (W2). `running` stores `runId` and `admittedAt`.
+- A 5xx answer to the admission is `uncertain`, not `refused`: a gateway error can sit in front of a run that was admitted. A 401 (the person's API session ended) or a body its contract refuses (nothing sent) returns the turn to `ready`, since nothing was admitted.
+- A turn still `admitting` after `admittingMaxSeconds` (the server restarted during the call) is recorded `uncertain` with reason `timeout`, so the conversation isn't busy forever. An answer that arrives after that is still taken.
 - A `running` turn is refreshed by reading the run: on a page view and on each state poll, at most once per `stateCacheSeconds` per run.
 - `completed` and `failed` read the output once and store the result snapshot (W5).
 - `cancel` and `restore` apply only to a `ready` or `cancelled` turn.
@@ -98,7 +100,7 @@ ready ──approve──▶ admitting ──answer {runId}──▶ running ─
 
 - **Conversations:** content-store collection `workbench`, contract `workbench/conversation` v1. Ids are `<principal key>.<conversation id>`, and listings use the principal's prefix. Each document holds its turns.
 - **Projects:** declared data, `src/content/workbench-projects.json` (`content/workbench-projects` v1), with the generated enum `workbench-project-ids`. Creating and managing them in the app is coming soon (WD1). Moving a conversation records the project id.
-- **Policy:** `src/policy/workbench.json` (`policy/workbench` v1) holds the OV3 entry (capability, namespace, input contract), the limits (W7) and the poll and cache intervals.
+- **Policy:** `src/policy/workbench.json` (`policy/workbench` v1) holds the OV3 entry (capability, namespace, input contract), the limits (W7), the poll and cache intervals, how long an admission may stay unsettled (`admittingMaxSeconds`), and the largest post read (`formBodyBytes`).
 - **Copy:**
   - `src/content/workbench.json` (`content/workbench` v1): every string of the signed-in workbench, with one message per notice code.
   - `src/content/workbench-front-door.json` (`content/workbench-front-door` v1): the front door.
@@ -160,10 +162,14 @@ The testing policy holds: contracts are the authority, and a new check needs the
 - every state answer against `workbench/state`;
 - every log line.
 
-Guard extensions, **pending owner approval:**
-- G3: workbench posts carry same-origin and token checks.
-- G11: the bearer never appears on a workbench page, a URL, a log or a state answer.
-- G13: `/workbench` is identical with and without a session.
+Guard extensions, **pending owner approval** (registered in [testing.md](testing.md)):
+- G3: the workbench's posts refuse cross-origin, cross-site, origin-less, tokenless, forged and other-viewer posts; nothing is stored or changed and no run is admitted (`security.test.js`).
+- G7: the front door's composer sends no field, so an objective never reaches a URL (W9).
+- G11: a workbench viewer proposes, approves and polls under the credential checks; the bearer reaches the run calls only in `Authorization` (W3).
+- G12: rendering `/workbench` makes no API call (W8).
+- G13: `/workbench` is also identical with a break-glass session (W8). With and without a SideFX session is already covered: it is a registered page.
+
+The workbench crawl (`test/helpers/workbench-admin.js`) asserts the states it reaches, as the editor and readings crawls do: nothing is admitted without an approval (W1), two approvals of one turn admit one run (W2), another person's conversation and state answer 404 (W6), and the limits hold (W7).
 
 ## 11. Known gaps
 
@@ -171,3 +177,8 @@ Guard extensions, **pending owner approval:**
 - The API does not honor idempotency keys yet, so a lost answer leaves an `uncertain` turn. The person decides whether to run again.
 - A follow-up starts a new OV3 run. Passing OV3's `conversationId` to continue the estate's conversation waits on a published input contract that accepts it.
 - Live progress is the run state, polled. Streaming the run's events (`/events/stream`) is a later step.
+- The hourly admission count comes from stored turns, so deleting a conversation forgets its admissions.
+- A run the API keeps answering 404 for, or that never ends, stays `running`, shown as unavailable, and its page keeps polling. There is no "lost" phase; the person can delete the conversation.
+- The run-read and catalog caches are per process (one instance today).
+- If an admission's outcome can't be recorded (the conversation was deleted during the call), its only trace is a warning log line with the run id.
+- Archived conversations count toward the conversation limit, because W7 bounds what is stored.

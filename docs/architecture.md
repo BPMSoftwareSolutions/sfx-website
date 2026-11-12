@@ -10,7 +10,7 @@
 
 ## 1. Summary
 
-**Today:** the model in section 3 is built. Ring 0 code (`src/lib`, `src/server`, `src/store`, `src/sfx-api`) never reaches content or views, even transitively (guard G1). Every boundary has a registered, enforced JSON Schema contract: 33 boundaries, 166 authored contracts (section 9). Editors sign in with a SideFX identity through the declared SideFX API ([identity.md](identity.md)), and capture estate readings with it: facts read from the SideFX estate, stored with their provenance and rendered on public pages from the store, never the API ([estate-readings.md](estate-readings.md)). Content is data: JSON files in `src/content/`, or stored documents (articles, videos, authors) edited at `/admin/content` with no commit and no deploy. Section 9 lists what is still open.
+**Today:** the model in section 3 is built. Ring 0 code (`src/lib`, `src/server`, `src/store`, `src/sfx-api`) never reaches content or views, even transitively (guard G1). Every boundary has a registered, enforced JSON Schema contract: 36 boundaries, 188 authored contracts (section 9). Editors sign in with a SideFX identity through the declared SideFX API ([identity.md](identity.md)), and capture estate readings with it: facts read from the SideFX estate, stored with their provenance and rendered on public pages from the store, never the API ([estate-readings.md](estate-readings.md)). In the agentic workbench, people state an objective, approve it, and OV3 pursues it with their own SideFX session; each conversation keeps the run's real turns and outcome ([workbench.md](workbench.md)). Content is data: JSON files in `src/content/`, or stored documents (articles, videos, authors) edited at `/admin/content` with no commit and no deploy. Section 9 lists what is still open.
 
 **The original analysis (2026-11-10):**
 
@@ -337,38 +337,43 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 |---|---|---|---|
 | **Inputs** ||||
 | Form submissions | `lead-form/contact`, `lead-form/getStarted`, meta-contract `lead-form-definition` | Field types, `maxLength`, option `enum`s, `required`, `additionalProperties: false`; reserved names (`id`, `type`, `createdAt`, `source`, `userAgent`, `website`, `_token`) are refused by the meta-contract | runtime-validator, manifest-source |
-| Query parameters | `query/contact`, `query/admin`, `query/asset`, `query/articles`, `query/editor` | Only declared parameters are read; role slugs and topics are generated enums; `?v` is an 8-hex fingerprint. Views never receive the raw query string | runtime-validator, observed |
+| Query parameters | `query/contact`, `query/admin`, `query/asset`, `query/articles`, `query/editor`, `query/workbench` | Only declared parameters are read; role slugs and topics are generated enums; `?v` is an 8-hex fingerprint. Views never receive the raw query string | runtime-validator, observed |
 | Request headers | `request/headers` | Every header server code interprets, with its bounds (hosts, forwarding headers, origin, referer, content type and length, credentials, conditional and encoding headers, user agent). The edge removes a violating value before any code reads it; undeclared headers are never read | runtime-validator (the observation crawl proves the edge applies it) |
 | Environment and settings | `env`, `env-settings`, `env-ports` | Every variable's type, pattern and production requirement; setting names and ports agree across `.env.example`, Dockerfile, deploy script and Bicep | runtime-validator (startup), manifest-source |
 | Editor input | `cms/input/*` (article, restore, delete, author, category, video, settings, upload) | Every form post of the content-management interface, read only after the same-origin check, the content-type and body limits and a signed token bound to the editor | runtime-validator, observed |
+| Workbench input | `workbench/input/*` (objective, approve, cancel, restore, rename, move, pin, archive, delete) | Every workbench post, read only after the same-origin check, the content-type and body limits (`policy/workbench` `formBodyBytes`) and a signed token bound to the viewer. An objective is bounded and never blank; a move names a declared project or none. The notice a redirect carries is a closed set (`query/workbench`) ([workbench.md](workbench.md)) | runtime-validator, observed |
 | **Policy** (data, never literals in code) ||||
 | HTTP policy | `policy/http` | CSP may never contain `'unsafe-inline'` and must include `frame-ancestors 'none'`; HSTS minimum; cache classes; body, rate, token and admin limits with bounded ranges; health readiness timeout | runtime-data, manifest-source, editor-bundle |
 | System endpoints | `policy/endpoints` | `/healthz`, `/healthz/ready`, `/robots.txt` and `/admin` are `const` (deployment and crawler contracts); every other endpoint may never shadow a registered page; `adminCsv` must stay under `/admin`; aliases must target registered pages | runtime-data, manifest-source, editor-bundle |
 | Crawler policy | `policy/crawlers` | `robots.txt` rules must contain a `*` rule that disallows `/admin` | runtime-data, manifest-source, editor-bundle |
 | Storage client policy | `policy/storage` | Azure API versions and the token resource are `const`; page size ≤ 1000 (Azure's limit); retryable statuses limited to 408, 429 and 5xx, so a conflict or precondition failure is never retried | runtime-data, manifest-source, editor-bundle |
 | Publishing policy | `policy/cms`, `policy/youtube-csp` | Listing, search and feed bounds; the public read cache is at most 300 s, so an unpublish takes effect everywhere within it; the media limit sits below the media contract's ceiling and every accepted type has exactly one extension; the YouTube origins are `const`, and the CSP must frame only the embed origin and allow the thumbnail origin | runtime-data, manifest-source, editor-bundle |
+| Workbench policy | `policy/workbench` | The OV3 entry (capability, namespace, input contract) is `const`, so pointing the workbench at another capability is a schema change; every limit (W7), poll and cache interval, the unsettled-admission timeout and the post bound has a bounded range | runtime-data, manifest-source, editor-bundle |
 | **Outputs we produce** ||||
-| Rendered pages | `route`, `page-context`, `form-state`, `cms/editor-view` | Route paths, keys, unique titles, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives | manifest-source, observed (full crawl) |
+| Rendered pages | `route`, `page-context`, `form-state`, `cms/editor-view`, `workbench/view` | Route paths, keys, unique titles, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives | manifest-source, observed (full crawl) |
+| Workbench state | `workbench/state` | The answer an open conversation polls while a turn is admitting or running: phases, run states and elapsed time, never content or credentials. Validated before it is sent | runtime-validator, observed |
 | Response headers | `observed/response-headers` | Security headers and cache classes on every response, as the HTTP policy defines them; no response sets a cookie | observed |
 | Health | `health`, `health-ready` | `/healthz` carries `build`; readiness carries the lead and content store kinds and both checks | observed, manifest-source (deploy-script fixture) |
 | Feeds | `observed/robots`, `observed/sitemap`, `observed/atom-feed`, `observed/articles-feed` | Each feed is served as the exact serialization of a contracted model; the sitemap lists every listed article | observed |
 | Articles: structured data and media | `observed/article-jsonld`, `observed/media-response` | The JSON-LD each article page emits (Article, VideoObject, BreadcrumbList); media served with immutable caching, `nosniff` and a sandbox CSP | observed |
 | CSV export, logs | `observed/csv-export`, `observed/log-record` | Column set derived from the lead forms; structured log record shape | observed |
 | Web manifest | `assets/webmanifest` | Generated from design tokens | manifest-source |
-| Classes and client hooks | `ui/hooks`, `observed/rendered-classes` | The hooks the client script depends on; every class a page renders, or the script adds, is styled (generated `css-classes`) or is a declared hook (generated `ui-hook-classes`); the script uses exactly the declared hooks | manifest-source, editor-bundle, observed |
+| Classes and client hooks | `ui/hooks`, `observed/rendered-classes` | The hooks each client script depends on, one hooks file per script (`site.js`, `workbench.js`, `workbench-door.js`); every class a page renders, or the script adds, is styled (generated `css-classes`) or is a declared hook (generated `ui-hook-classes`); the script uses exactly the declared hooks | manifest-source, editor-bundle, observed |
 | **Storage** ||||
 | Writes | `lead`, `external/table-entity` | Stored record: system fields plus exactly one form's fields | runtime-validator, observed |
 | Reads | `lead`, `migrations/lead`, `observed/lead-check-report` | Older records are upgraded only through declared migrations; anything else is reported, never silently dropped | runtime-validator, runtime-data, observed |
 | Content writes and reads | `cms/article`, `cms/revision`, `cms/author`, `cms/category`, `cms/video`, `cms/media`, `cms/settings`, `cms/estate-reading` (shared definitions `cms/defs`; the recorded actor `identity/actor`: a Basic user name or a SideFX identity) | Every content store validates each document before writing it and after reading it. Scheduled and published articles have a body and an author; anything that has been public has a publication date. The publishing service adds what one document can't show: unique slugs that freeze on publication, references that exist, allowed transitions, stale edits refused | runtime-validator, observed |
+| Workbench conversations | `workbench/conversation` (shared `workbench/defs`) | One person's conversation, keyed under their principal (W6). A turn's fields follow its phase: a running turn has its run id, a finished one its bounded result with the run id, the digest of the answer and when it was read (W5). Every change is a conditional write | runtime-validator, observed |
 | **External services** ||||
 | SideFX API (identity) | `external/sfx-api/signin`, `session`, `whoami`, `signout`, `refusal` (shared `external/sfx-api-defs`); `policy/sfx-api` | The body sent is checked before it leaves; every answer and both refusal shapes are validated, and a violating answer counts as the API being unavailable. The operations are a closed set with const methods and paths; a POST is never retried; the session cookie's attributes are const ([identity.md](identity.md)) | runtime-validator, runtime-data, observed |
 | SideFX API (estate) | `external/sfx-api/circuits`; `policy/estate-readings`; `policy/sfx-api` `readCircuits` | The catalog is read only when an editor captures a reading, with the editor's own bearer and a response bound of its own; the answer is validated before a value is projected from it, and a violating answer is the API being unavailable, never a stored zero. Kinds name a declared read and a projection from a closed set, and each kind's projection is computed from its read's example answer at startup ([estate-readings.md](estate-readings.md)) | runtime-validator, runtime-data, manifest-source, editor-bundle, observed |
+| SideFX API (runs) | `external/sfx-api/admission`, `admitted`, `run`, `output`; `policy/sfx-api` `admitRun`, `readRun`, `readRunOutput` | The admission body is pinned to the OV3 entry and checked before it leaves, carries an idempotency key and is never retried; 202 is its accepted answer. Reads take a validated run id as their only path parameter, and an answer about another run is never used (H4). Always with the person's own bearer (W3; [workbench.md](workbench.md)) | runtime-validator, runtime-data, observed |
 | Azure identity | `external/msi-token`, `external/azure-cli-token` | Token responses; errors never echo the token | runtime-validator |
 | Azure Table | `external/table-query` | Query response shape; a violating response is rejected | runtime-validator |
 | Azure Blob | `external/blob-list` | List Blobs pages as the content store parses them, continuation included; a violating response is rejected | runtime-validator, observed |
 | Admin session and access | `identity/session`, `identity/input/signin`, `identity/input/signout`, `query/signin`, `policy/access`, `content/identity` | The sealed session is validated after unsealing like a stored record; the return path stays in the admin URL space; an empty access list admits nobody; every sign-in outcome has its own message | runtime-validator, runtime-data, editor-bundle, observed |
 | **Content and design** ||||
-| Site content | `content/*` (site, routes, navigation, footer, outbound links, form copy, messages, changelog, careers, integrations, demo, stages, articles, cms-admin), `content/pages/page`, `content/blocks/*`, `content/features/*` | Every link targets a registered route or an allowlisted outbound URL; icons, block types and feature names are generated enums; form copy covers exactly each form's fields | runtime-data, editor-bundle |
+| Site content | `content/*` (site, routes, navigation, footer, outbound links, form copy, messages, changelog, careers, integrations, demo, stages, articles, cms-admin, workbench, workbench-front-door, workbench-projects), `content/pages/page`, `content/blocks/*`, `content/features/*` | Every link targets a registered route or an allowlisted outbound URL; icons, block types and feature names are generated enums; form copy covers exactly each form's fields | runtime-data, editor-bundle |
 | Design tokens | `design/tokens` | The single source of brand colors for CSS, JS, favicon and web manifest | manifest-source, editor-bundle |
 | Sign-in experience design | `design/walkthrough`, `design/walkthrough-screens` | The design's copy, steps and frame sizes are data; its screens are captured from the running code, never drawn. A captured page carries no script, no live form token and no local origin, and there is exactly one screen per sign-in message | manifest-source, editor-bundle |
 | The Observational Lens | `content/lens`, `content/pages/method-page`, `content/blocks/embodiment` | The method as data (each definition stated once). Method pages may link only within the lens; SideFX appears only inside one labeled embodiment block (mission invariant M1) | runtime-data, editor-bundle |
@@ -462,16 +467,18 @@ contracts/                        Ring 1: JSON Schemas only (versioned $id)
                                   shared definitions (defs), editor view data (editor-view)
   cms/input/*.schema.json         one per editor form post
   policy/*.schema.json            one per policy file (http, endpoints, crawlers, storage, cms, sfx-api, access,
-                                  estate-readings), plus youtube-csp
+                                  estate-readings, workbench), plus youtube-csp
   identity/                       admin identity: shared defs, the sealed session, view data, the recorded actor,
                                   and input/ (sign-in and sign-out posts)
+  workbench/                      the agentic workbench: shared defs, the stored conversation, the view data, the
+                                  state answer, and input/ (one per post)
   query/  request/                the query parameters each page reads; the request headers server code interprets
   external/                       Azure responses (managed-identity and CLI tokens, Table queries, Blob listings),
-                                  Table entities; sfx-api/ (the SideFX API's sign-in body, answers and refusals, and the
-                                  circuit catalog)
+                                  Table entities; sfx-api/ (the SideFX API's sign-in body, answers and refusals, the
+                                  circuit catalog, and objective runs: the admission, its answer, the run, its output)
   observed/                       what the running site emits, checked against one crawl (headers, feeds, CSV, logs, ...)
   migrations/  method/            lead-record migrations; the published observation record format
-  ui/  assets/                    client hooks; the web manifest
+  ui/  assets/                    client hooks (one file per client script); the web manifest
   editor/                         GENERATED: self-contained bundles that data files' "$schema" points at
   generated/                      GENERATED: enums (route paths, form ids, role slugs, icons, block types,
                                   feature names, footer features, outbound links, env names), dispatches
@@ -482,26 +489,31 @@ designs/tokens.json               design tokens: generate the :root region of pu
 designs/sign-in-experience/       the sign-in experience design: walkthrough.json (steps, copy, frame sizes) and
                                   page.html (layout) are authored; screens.json (the real screens) and index.html (the
                                   page to open) are GENERATED by scripts/design/sign-in-experience.mjs
-designs/agentic-workbench/        the agentic workbench design: index.html (the review page) and workbench.html (the
-                                  clickable prototype with sample data; never served or deployed)
+designs/agentic-workbench/        the agentic workbench design (approved 2026-11-11, built per docs/workbench-plan.md):
+                                  index.html (the review page) and workbench.html (the clickable prototype with sample
+                                  data; never served or deployed)
 src/
   app.js                          composition root: the only server module that imports content; injects content
                                   and policy into every server module
   policy/                         contracted policy DATA: http.json (CSP, headers, caching, limits), endpoints.json,
                                   crawlers.json, storage.json, cms.json (publishing bounds, YouTube origins), sfx-api.json
                                   (SideFX API client and session), access.json (who may use which admin surface),
-                                  estate-readings.json (which facts are read from the estate, and how); no policy
-                                  literals anywhere in code
+                                  estate-readings.json (which facts are read from the estate, and how), workbench.json
+                                  (the OV3 entry, the workbench's limits and intervals); no policy literals anywhere in code
   server/                         Ring 0 server modules (router, render, forms pipeline, admin, admin-auth, health, feeds,
                                   respond, views, url, text); may not reach content/ or views/ (tested, transitively)
   server/cms/                     publishing service (lifecycle, visibility, revisions), public delivery, editor, and
                                   readings.js (estate readings: capture, history, the latest for public pages)
                                   server/session.js, sign-in.js, viewer.js: the sealed admin session, sign-in, sign-out,
                                   break-glass and the viewer the admin gate resolves (identity.md)
-  sfx-api/                        Ring 0: the SideFX API client, identity operations and estate reads; only the composition root
-                                  imports it, and it never reaches policy/ (tested)
+  server/workbench/               the agentic workbench (workbench.md): store.js (conversations under the person's
+                                  principal), service.js (the turn lifecycle: one admission per approval, run reads,
+                                  retained results), view.js (view data, the state answer), admin.js (every route)
+  sfx-api/                        Ring 0: the SideFX API client, identity operations, estate reads and objective runs
+                                  (runs.js); only the composition root imports it, and it never reaches policy/ (tested)
   lib/                            Ring 0 primitives: html escaping, http, static, security, validation engine, tokens,
-                                  markdown (safe subset), image (type from bytes), multipart, editor-paths, seal (AES-256-GCM),
+                                  markdown (safe subset), image (type from bytes), multipart, editor-paths, workbench-paths,
+                                  seal (AES-256-GCM),
                                   projection (one value from a validated answer),
                                   data.js (the contract-validating data loader); never reaches policy/ (tested)
   store/                          LeadStore implementations (memory, file, Azure Table); LEAD_TYPES derived from contracts
@@ -509,12 +521,15 @@ src/
                                   document against its collection's contract before writing and after reading
   config.js                       env validated at startup by the generated env validator
   generated/                      GENERATED: bundles (lead-forms.js, query.js, request.js, cms-input.js, identity-input.js,
-                                  sfx-api.js), data-contracts.js (every data file), validators/ (env, leads, migrations,
-                                  content collections, the sealed session, Azure responses), tokens.js
+                                  workbench-input.js, sfx-api.js), data-contracts.js (every data file), validators/ (env,
+                                  leads, migrations, content collections, the sealed session, the workbench's
+                                  conversations and state answer, Azure responses), tokens.js
   content/                        Ring 2 DATA (each file starts with "$schema" for editor validation)
     site.json routes.json navigation.json footer.json outbound-links.json form-copy.json messages.json
     changelog.json careers.json integrations.json demo.json stages.json lens.json articles.json cms-admin.json
     estate-readings.json          how a public page states where an estate reading comes from
+    workbench.json  workbench-front-door.json  workbench-projects.json
+                                  the workbench's copy, the front door's copy, and the declared projects
     pages/<key>.json              each page = ordered list of typed blocks; no raw HTML (structured rich text)
     *.js                          thin loaders/derivations with stable exports (pages, forms, findRole, ...)
     load.js                       loadContent(): delegates to lib/data.js, which validates against the file's contract
@@ -526,18 +541,24 @@ src/
     features/                     named bespoke visuals (mocks, charts, forms, stage nav, Toptal badge); registry.js
     forms.js                      form fields rendered from the lead-form contracts + form copy
     pages/                        page modules only where behavior blocks can't express: admin, the editor
-                                  (admin-content*), and the CMS views (articles, article, videos); a page made only of
-                                  blocks is just its content file (A1)
+                                  (admin-content*), the CMS views (articles, article, videos), the workbench views
+                                  (workbench-*) and its front door (workbench); a page made only of blocks is just its
+                                  content file (A1)
     cms/  admin/                  shared pieces of the CMS views and of the editor views
+    workbench/                    the workbench's pieces: shell (rail, sidebar, top bar, palette), turns, composer,
+                                  menus, forms, lists, icons
 public/css/                       site.css (tokens region generated), product.css, company.css, observe.css, articles.css,
-                                  admin-content.css
+                                  admin-content.css, workbench.css, workbench-door.css
+public/js/                        site.js, workbench.js, workbench-door.js: progressive enhancement only, each using
+                                  exactly the hooks its contracts/ui/*hooks.json declares
 scripts/contracts/                lib.mjs (contract engine), generate.mjs (all generated outputs, --check), sources/,
                                   compat.mjs (schema version gate) and its self-test
 test/                             policy and register: docs/testing.md
   contracts/                      AUTHORITY: generic manifest- and registry-driven suite, and every observed contract
                                   checked against one crawl of the running site (helpers/observe.js)
   critical/                       the five owner-approved outage-critical checks (C1–C5)
-  invariants/                     Ring 0 guards G1–G10: import direction, security, privacy, durable storage
+  invariants/                     Ring 0 guards G1–G13: import direction, security, privacy, durable storage,
+                                  credential containment, outage isolation, public pages that don't vary by session
   helpers/                        crawls, contract-generated fixtures (exampleOf), fake Table and Blob services
   fixtures/                       health bodies for the deploy script's self-test, validated against the health contracts
 ```
@@ -595,7 +616,7 @@ test/                             policy and register: docs/testing.md
 - Production content storage was set up once, directly in Azure; the deployment did not change ([cms.md](cms.md#content-storage-one-time-setup)).
 
 **Every boundary contracted (the mandatory rule in section 3):**
-- **Coverage:** 33 boundaries in `contracts/boundaries.json`, 166 authored contracts, 68 manifest sources, 50 observed contracts, 1 published contract (2026-11-11, after estate readings; 30, 159, 64, 47 and 1 after admin identity through the SideFX API; 27, 143, 61, 38 and 1 after the content-management system). Section 7.2 lists them.
+- **Coverage:** 36 boundaries in `contracts/boundaries.json`, 188 authored contracts, 74 manifest sources, 66 observed contracts, 1 published contract (2026-11-11, after the agentic workbench; 33, 166, 68, 50 and 1 after estate readings; 30, 159, 64, 47 and 1 after admin identity through the SideFX API; 27, 143, 61, 38 and 1 after the content-management system). Section 7.2 lists them.
 - **Policy is data.** The literals that were left in code are now contracted policy files under `src/policy/`, injected by the composition root:
   - `http.json`: CSP, headers, caching, limits, form tokens, admin bounds, readiness timeout.
   - `endpoints.json`: system endpoint paths, the base stylesheet, aliases.

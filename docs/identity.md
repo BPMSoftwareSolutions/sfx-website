@@ -18,7 +18,7 @@ The browser never talks to the API (H2): the website calls it server to server, 
 
 ## How people sign in
 
-Every page's header has a **Sign in** link, next to Get started, whenever admin has a way in. It leads to the sign-in page, a normal page of the site with a **Forgot your password?** link (to Contact: the API offers no reset) and **Don't have an account? Get started** (accounts are set up with the team). After signing in you land where you were going, or on your admin page. Opening the sign-in page while signed in takes you straight there; opening `/admin` or `/admin/content` without a session takes you to sign-in and back afterwards.
+Every page's header has a **Sign in** link, next to Get started, whenever admin has a way in. It leads to the sign-in page, a normal page of the site with a **Forgot your password?** link (to Contact: the API offers no reset) and **Don't have an account? Get started** (accounts are set up with the team). After signing in you land where you were going. Without a return path you land on your admin page: the [workbench](workbench.md) (`/admin/workbench`) when your roles include it, otherwise the editor, or the lead inbox. A break-glass viewer lands on the editor: it holds every role, but has no SideFX session to run an objective with. Opening the sign-in page while signed in takes you straight there; opening `/admin`, `/admin/content` or `/admin/workbench` without a session takes you to sign-in and back afterwards.
 
 **The design** is [designs/sign-in-experience/index.html](../designs/sign-in-experience/index.html): every step and every sign-in message on the real screens, at desktop and phone width (open it in a browser). Its steps and copy are `walkthrough.json` and its layout `page.html`; `npm run design:sign-in` re-renders the screens from the current code, so a change to sign-in shows up as a diff in `screens.json`.
 
@@ -26,7 +26,7 @@ The link is decided by configuration, never by session (`page-context` `signIn`)
 
 ## Endpoints
 
-All under `/admin` (`src/policy/endpoints.json`, contract `policy/endpoints` v3), so the crawler rule covers them and no public route ever needs a session (H11). While identity sign-in is disabled, a GET of `/admin/sign-in` hands over to the Basic challenge (404 without `ADMIN_PASSWORD`) and everything else answers 404.
+All under `/admin` (`src/policy/endpoints.json`, contract `policy/endpoints` v4), so the crawler rule covers them and no public route ever needs a session (H11). While identity sign-in is disabled, a GET of `/admin/sign-in` hands over to the Basic challenge (404 without `ADMIN_PASSWORD`) and everything else answers 404.
 
 | Path | What |
 |---|---|
@@ -38,7 +38,7 @@ Signing in over a live identity session revokes the old one first. A principal t
 
 ## The gate
 
-`src/server/admin-auth.js` answers one question for every admin request: which viewer is this, and may they use this surface? The lead inbox needs role `leads`; the editor needs `content`.
+`src/server/admin-auth.js` answers one question for every admin request: which viewer is this, and may they use this surface? The lead inbox needs role `leads`; the editor needs `content`; the workbench needs `workbench` (`policy/access` v2).
 
 | Request carries | Identity disabled | Identity enabled |
 |---|---|---|

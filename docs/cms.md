@@ -26,6 +26,7 @@ The routes `/articles` and `/videos` are ordinary registered pages (`src/content
 | `media` | `cms/media` v2 | SHA-256 prefix | metadata; bytes stored beside it under the same id |
 | `settings` | `cms/settings` v2 | `publishing` | YouTube channel |
 | `readings` | `cms/estate-reading` v1 | `<kind>.<sequence>` | estate readings: one immutable document per capture, with the value, when it was observed, the SHA-256 of the SideFX API's answer, where it came from and who captured it ([estate-readings.md](estate-readings.md)) |
+| `workbench` | `workbench/conversation` v1 | `p<principal>.<conversation id>` | the agentic workbench's conversations, each private to the person whose principal starts its key. They are not published content: the workbench (`src/server/workbench/`) writes them, never the editor ([workbench.md](workbench.md)) |
 
 Shared definitions (slug, id, timestamp, single-line text, YouTube id, media id, https URL, image reference) are in `cms/defs` v1, so a rule cannot drift between collections. Who made a change (`updatedBy`, and `by` on revisions) is `identity/actor` (v2 of every collection, 2026-11-11): a Basic user name, exactly as before, or a SideFX identity `{principalId, name}` ([identity.md](identity.md)).
 
