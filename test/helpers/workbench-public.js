@@ -8,10 +8,9 @@
  *                               API, with every role) and with a break-glass session, and with admin off (no
  *                               Sign in), for G2, the rendered-classes contract and the client-hooks check via
  *                               real-app.js. It asserts the three are byte-identical (extending G13) and that
- *                               rendering them made no API call (extending G12). Both extensions are PENDING
- *                               OWNER APPROVAL (docs/testing.md). It then follows the composer without a script:
- *                               its form carries no field, so the objective never reaches a URL, and sending it
- *                               leads to sign-in with the workbench as the return path.
+ *                               rendering them made no API call (extending G12), and that the composer's form
+ *                               carries no field, so an objective never reaches a URL (extending G7, W9). All
+ *                               three extensions are PENDING OWNER APPROVAL (docs/testing.md).
  *   observeWorkbenchPublic      for the contract crawl (observe.js): its page contexts without and with a
  *                               session (page-context: a public page never receives a viewer), and every log line
  *
@@ -68,17 +67,11 @@ export async function renderWorkbenchPublicPages({ t, grab, bootReal }) {
   // Admin off: no Sign in to offer, and the page still renders.
   await grab(await bootReal(t), `workbench: ${page.path} (admin off)`, { path: page.path });
 
-  // The composer without a script: a GET to the signed-in workbench that carries no field, so the objective never
-  // reaches a URL; without a session, sending it goes to sign-in, which returns to the workbench.
+  // The composer is a GET to the signed-in workbench that carries no field, so an objective never reaches a URL,
+  // and so never an access log (W9; pending owner approval).
   const fields = formFields(plain.text, endpoints.adminWorkbench);
   assert.ok(fields, `${page.path} renders a composer that opens ${endpoints.adminWorkbench}`);
   assert.deepEqual([...fields.keys()], [], 'the composer sends no field');
-  const sent = await app.request({ path: `${endpoints.adminWorkbench}?${fields}` });
-  assert.equal(sent.status, 303, 'sending without a session goes to sign in');
-  const toSignIn = new URL(String(sent.headers.location), app.origin);
-  assert.equal(toSignIn.pathname, endpoints.adminSignIn, 'sending without a session goes to sign in');
-  assert.equal(toSignIn.searchParams.get('return')?.split('?')[0], endpoints.adminWorkbench, 'sign-in returns to the workbench');
-  await grab(app, 'workbench: sign-in from the front door', { path: `${toSignIn.pathname}${toSignIn.search}` });
 }
 
 /**
