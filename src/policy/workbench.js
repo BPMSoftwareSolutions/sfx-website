@@ -17,7 +17,7 @@ import { loadData } from '../lib/data.js';
  *   contract), how it is approved, and whether it concerns an earlier delivered turn.
  * @typedef {{
  *   maxEventBytes: number, maxEvents: number, maxSeconds: number, keepaliveTimeoutSeconds: number, idleStopSeconds: number,
- *   progressWriteSeconds: number, stepsMax: number, keptMax: number, retrySeconds: number, maxFollowers: number,
+ *   progressWriteSeconds: number, stepsMax: number, keptMax: number, retrySeconds: number, reconnectDelaysMs: number[], maxFollowers: number,
  * }} ObservePolicy
  * @typedef {{
  *   ov3: Ov3Entry,

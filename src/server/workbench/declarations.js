@@ -82,6 +82,7 @@ function declarationFrom(body, readAt) {
     .filter((r) => r.scope === 'ROOT_SCENARIO' && r.field === 'variant' && typeof r.value === 'string' && CODE.test(r.value))
     .map((r) => /** @type {string} */ (r.value))
     .filter((v, i, all) => all.indexOf(v) === i)
+    // At most the view's scope outcomes bound (contracts/workbench/view.schema.json scope.outcomes, 20).
     .slice(0, 20)
     .map((status) => ({ status, ...(meaningOf(status) ? { meaning: meaningOf(status) } : {}) }));
   /** @type {any[]} */
@@ -90,6 +91,7 @@ function declarationFrom(body, readAt) {
     .filter((r) => r.contract_role === 'INPUT' && labelOf(r.contract_id))
     .map((r) => /** @type {string} */ (labelOf(r.contract_id)))
     .filter((v, i, all) => all.indexOf(v) === i)
+    // The scope's inputs are the service's own and these, at most the view's bound (scope.inputs, 20).
     .slice(0, 19);
   /** @type {any[]} */
   const scenarios = Array.isArray(sets.scenarios) ? sets.scenarios : [];

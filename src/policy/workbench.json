@@ -34,6 +34,7 @@
     "stepsMax": 60,
     "keptMax": 20,
     "retrySeconds": 30,
+    "reconnectDelaysMs": [250, 500, 1000, 2000],
     "maxFollowers": 20
   },
   "evidence": {

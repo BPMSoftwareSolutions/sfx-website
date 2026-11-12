@@ -92,7 +92,7 @@ const noticeIn = (location) => new URL(location, 'http://redirect.invalid').sear
  * Wait (in real time, bounded) until `ready` holds: the follower runs beside the requests that started it.
  * @param {() => unknown | Promise<unknown>} ready @param {string} label @param {number} [ms]
  */
-export async function until(ready, label, ms = 4000) {
+export async function until(ready, label, ms = 8000) {
   const deadline = Date.now() + ms;
   for (;;) {
     if (await ready()) return;

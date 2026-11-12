@@ -167,6 +167,7 @@
         "stepsMax",
         "keptMax",
         "retrySeconds",
+        "reconnectDelaysMs",
         "maxFollowers"
       ],
       "$comment": "v2: the follower of a running turn's event stream (docs/gcp-integration-plan.md 6.5, GD9, X11). Every bound is finite, so one run can never hold a follower, its memory or the person's bearer without limit.",
@@ -224,6 +225,17 @@
           "minimum": 5,
           "maximum": 300,
           "$comment": "How long a dropped stream is retried (resuming after its last cursor) before the observation is unavailable."
+        },
+        "reconnectDelaysMs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 30000
+          },
+          "$comment": "The pause before each reconnect of a dropped stream, the last one repeating while retrySeconds last: the API is asked again, never hammered. Each reconnect is a read (X5)."
         },
         "maxFollowers": {
           "type": "integer",

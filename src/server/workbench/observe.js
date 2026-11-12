@@ -57,7 +57,7 @@
 
 /** Drops after which the stream is not reopened: it would answer the same (6.5; external/sfx-api/event). */
 const FINAL_DROPS = new Set(['not-found', 'refused', 'invalid', 'contract', 'too-large', 'limit']);
-/** A dispositon of a closed execution that is not success (execution-outcome-returned.v1 disposition). */
+/** A disposition of a closed execution that is not success (execution-outcome-returned.v1 disposition). */
 const FAILED = new Set(['failed', 'rejected', 'cancelled']);
 /** A digest an event names: sha256 and lower-case hex, the kernel's form (6.5 rule 5). */
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
@@ -65,12 +65,6 @@ const DIGEST = /^sha256:[0-9a-f]{64}$/;
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/;
 /** An event kind as the journey contract bounds it (workbench/defs code). */
 const KIND = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
-/** How many open executions one follower tracks (the API keeps at most 50,000 events per run). */
-const ROOTS_MAX = 5000;
-/** Real-time pause before a reconnect, growing to its cap: the API is asked again, never hammered. */
-const BACKOFF_MS = [250, 500, 1000, 2000];
-/** How often a follower checks its bounds while its stream is quiet. */
-const CHECK_MS = 1000;
 
 /** An API instant as the store keeps it (workbench/defs timestamp), or undefined. @param {unknown} v */
 function instant(v) {
@@ -149,7 +143,8 @@ export function createReduction(bounds, seeds = []) {
             if (!step.startedAt && at) step.startedAt = at;
             delete step.endedAt;
           }
-          if (step && roots.size < ROOTS_MAX) roots.set(root, step.key);
+          // Bounded by the events one follower reads (observe.maxEvents): each open execution is one of them.
+          if (step) roots.set(root, step.key);
         }
       } else if (event.kind === 'execution-outcome-returned.v1' && root && roots.has(root)) {
         const key = /** @type {string} */ (roots.get(root));
@@ -325,7 +320,7 @@ export function createObserver({ openStream, writeProgress, policy, logger, now,
       // Dropped (network, timeout, silence, a gateway): resume after the last cursor, for retrySeconds after the last frame.
       if (now() - lastGood > o.retrySeconds * 1000) return stop(f, 'unavailable');
       f.state = 'reconnecting';
-      await sleep(BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)], f.controller.signal);
+      await sleep(o.reconnectDelaysMs[Math.min(attempt, o.reconnectDelaysMs.length - 1)], f.controller.signal);
       attempt += 1;
       check(f);
     }
@@ -378,7 +373,8 @@ export function createObserver({ openStream, writeProgress, policy, logger, now,
         stopped: false,
         timer: undefined,
       };
-      follower.timer = setInterval(() => check(follower), CHECK_MS);
+      // Its bounds are checked, and a quiet snapshot written, at the progress write interval.
+      follower.timer = setInterval(() => check(follower), o.progressWriteSeconds * 1000);
       follower.timer.unref?.();
       followers.set(req.runId, follower);
       logger.debug('workbench follower started', { runId: req.runId, conversationId: req.conversationId, turnId: req.turnId });
