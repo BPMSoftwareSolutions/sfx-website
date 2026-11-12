@@ -269,7 +269,9 @@ function palette(d) {
  *   overlay?: unknown,
  *   busy?: boolean,
  *   conversationPath?: string,
+ *   styles?: string[],
  * }} ShellPage
+ *   styles: stylesheets a page adds after workbench.css (e.g. the machinery tabs' /css/workbench-machinery.css).
  */
 
 /**
@@ -284,7 +286,7 @@ export function workbenchPage(ctx, p) {
     bodyClass: 'wb-body',
     bare: true,
     noindex: true,
-    styles: ['/css/workbench.css'],
+    styles: ['/css/workbench.css', ...(p.styles ?? [])],
     scripts: ['/js/workbench.js'],
     body: html`<a class="wb-skip" href="#wb-view">${ui.skip}</a>
 ${iconSprite()}
