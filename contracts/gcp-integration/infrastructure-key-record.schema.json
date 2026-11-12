@@ -1,8 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v1.json",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v2.json",
   "title": "Infrastructure key record",
   "description": "docs/gcp-integration/records/<date>-infrastructure-key-<time>Z.json: the last item of owner bootstrap step 1, written by store-infrastructure-key.mjs and validated before it is written. It keeps the run ids, the store-credential receipts (which carry no secret), the key's id and the account, never the key: no member can hold key material.",
+  "$comment": "v2: the account's key list and the key file are validated by their contracts first (gcloud-service-account-keys, gcloud-service-account-key-file), and one that violates it is never partly used: its step records `failed` with the contract's verdict (places and rules, never a value). Every v1 record validates unchanged.",
   "type": "object",
   "additionalProperties": false,
   "required": ["record", "account", "reference", "startedAt", "steps", "endedAt"],
@@ -30,9 +31,23 @@
           "if": { "properties": { "step": { "const": "existing user-managed keys" } } },
           "then": {
             "type": "object",
-            "additionalProperties": false,
-            "required": ["step", "count"],
-            "properties": { "step": true, "count": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" } }
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "required": ["step", "count"],
+                "properties": { "step": true, "count": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" } }
+              },
+              {
+                "additionalProperties": false,
+                "required": ["step", "result", "detail"],
+                "properties": {
+                  "step": true,
+                  "result": { "const": "failed" },
+                  "detail": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText", "type": "string", "minLength": 1 }
+                },
+                "$comment": "v2: the key list violated its contract, so nothing was counted."
+              }
+            ]
           }
         },
         {
@@ -55,7 +70,11 @@
               {
                 "additionalProperties": false,
                 "required": ["step", "result"],
-                "properties": { "step": true, "result": { "const": "failed" } }
+                "properties": {
+                  "step": true,
+                  "result": { "const": "failed" },
+                  "detail": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText", "type": "string", "minLength": 1, "$comment": "v2: why, e.g. the key file's verdict." }
+                }
               }
             ]
           }

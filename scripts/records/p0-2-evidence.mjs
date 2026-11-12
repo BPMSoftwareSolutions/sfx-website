@@ -9,10 +9,16 @@
  *       stored, logged or written anywhere), signs in through the website's own client (src/sfx-api/) and signs out at
  *       the end; asks before it admits the one OV3 run it needs and before it replays that admission.
  *   node scripts/records/p0-2-evidence.mjs --cli-session [--yes]
- *       uses the user session the installed SideFX CLI holds (`sfx-api login`: the established custody path, the
- *       operating system's protected store), opened in this process only: the bearer is never printed, logged or
- *       written. The origin is that session's endpoint. Sign-in and sign-out are not exercised, so the CLI stays signed
- *       in. With --yes the suggested objective is admitted and the admission replayed without asking.
+ *       uses the user session the installed SideFX CLI holds (`sfx-api login`: the established credential custody path,
+ *       the operating system's protected store), opened in this process only: the bearer is never printed, logged or
+ *       written. The module is the one the `sfx-api` command on PATH launches, as its shim (sfx-api.cmd or sfx-api.ps1)
+ *       names it, and it must be %LOCALAPPDATA%\sfx\api-client\<hex>\sfx-api.mjs; the session's endpoint and bearer are
+ *       validated (contract records/cli-session: the environment contract's SFX_API_ORIGIN rules, the API's bearer
+ *       rule) before either is used. The origin is that session's endpoint. Sign-in and sign-out are not exercised, so
+ *       the CLI stays signed in. With --yes the suggested objective is admitted and the admission replayed without asking.
+ *
+ * Its waits and thresholds are scripts/records/p0-2-evidence.config.json's (contract records/p0-2-evidence-config),
+ * validated before anything is read or run.
  *
  * Either way it then performs P0.2 (a) to (i) through the same client the website runs,
  * with the website's policy and contracts, and writes a dated record to docs/records/ (format: docs/records/README.md):
@@ -46,7 +52,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { ROOT_DIR } from '../../src/config.js';
 import { loadDotEnv } from '../../src/lib/dotenv.js';
 import { createLogger } from '../../src/lib/logger.js';
@@ -61,6 +66,7 @@ import { createRuns } from '../../src/sfx-api/runs.js';
 import { createStreamReader } from '../../src/sfx-api/stream.js';
 import { createRunEvidence } from '../../src/sfx-api/events.js';
 import { schemas as recordSchemas, validators as recordValidators } from './generated/records.js';
+import { openCliSession } from './cli-session.mjs';
 
 /** The capabilities whose declarations (d) reads: the page capability and the objective entry. */
 const DECLARATIONS = ['render-markdown-html-page', workbenchPolicy.ov3.capability];
@@ -68,10 +74,14 @@ const DECLARATIONS = ['render-markdown-html-page', workbenchPolicy.ov3.capabilit
 const ACTIONS = ['render-markdown-html-page', 'approve-flight-plan'];
 /** A provider the registry declares (e): the one sfx-api's README verified. */
 const PROVIDER = 'sfx-vault-file-host';
-/** How long the stream may take to end before the run is read instead. */
-const FOLLOW_MS = 15 * 60 * 1000;
+/** The script's waits and thresholds, validated before anything is read or run (records/p0-2-evidence-config). */
+const settings = readSettings();
+/** How long the stream may take to end before the run is read instead, and then how long the run may take to end. */
+const FOLLOW_MS = settings.followSeconds * 1000;
+/** How often the run is read while waiting for it to end. */
+const RUN_POLL_MS = settings.runPollSeconds * 1000;
 /** How many events (a) lets through before it drops the connection and resumes after the last cursor. */
-const DROP_AFTER = 5;
+const DROP_AFTER = settings.dropAfterEvents;
 /** A suggested objective whose route is a declared capability with a declared outcome (i): the person may type another. */
 const SUGGESTED = 'Render a one-page HTML document from the Markdown "# P0.2 evidence" with the technical-report-v1 profile.';
 
@@ -176,25 +186,38 @@ function commit() {
   }
 }
 
-/** The installed SideFX CLI's user session, opened in this process (never printed or written). */
-async function cliSession() {
-  const base = path.join(process.env.LOCALAPPDATA ?? path.join(process.env.HOME ?? '', '.local', 'share'), 'sfx', 'api-client');
-  const dir = fs.existsSync(base) ? fs.readdirSync(base, { withFileTypes: true }).find((d) => d.isDirectory() && fs.existsSync(path.join(base, d.name, 'sfx-api.mjs'))) : undefined;
-  if (!dir) return null;
-  const cli = await import(pathToFileURL(path.join(base, dir.name, 'sfx-api.mjs')).href);
-  const cfg = cli.configuration({ auth: 'user' });
-  return cfg?.token && cfg?.endpoint ? { endpoint: String(cfg.endpoint), token: String(cfg.token) } : null;
+/**
+ * The script's waits and thresholds: scripts/records/p0-2-evidence.config.json, validated against its contract before
+ * anything is read or run; a file that violates it stops the script (exit 2, nothing done).
+ * @returns {{followSeconds: number, runPollSeconds: number, dropAfterEvents: number}}
+ */
+function readSettings() {
+  const file = path.join(ROOT_DIR, 'scripts', 'records', 'p0-2-evidence.config.json');
+  const validate = recordValidators['p0-2-evidence-config'];
+  /** @type {any} */
+  let value = null;
+  try {
+    value = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    value = null;
+  }
+  if (!validate(value)) {
+    console.error(`scripts/records/p0-2-evidence.config.json violates ${recordSchemas['p0-2-evidence-config'].$id}; nothing is read or run:\n  ${describeErrors(validate.errors).slice(0, 25).join('\n  ')}`);
+    process.exit(2);
+  }
+  return value;
 }
 
 async function main() {
   loadDotEnv(path.join(ROOT_DIR, '.env'));
   const CLI = process.argv.includes('--cli-session');
   const YES = process.argv.includes('--yes');
-  const held = CLI ? await cliSession() : null;
-  if (CLI && !held) {
-    console.error('The installed SideFX CLI holds no user session: run `sfx-api login` first.');
+  const session = CLI ? await openCliSession() : null;
+  if (session && 'why' in session) {
+    console.error(session.why);
     return 2;
   }
+  const held = session && 'endpoint' in session ? session : null;
   const origin = held?.endpoint ?? process.env.SFX_API_ORIGIN;
   if (!origin) {
     console.error('Set SFX_API_ORIGIN to the API to read (for example sfx-api-test).');
@@ -423,7 +446,7 @@ async function main() {
         };
         // Wait for the run to end (the run read), at most FOLLOW_MS.
         let state = null;
-        for (const deadline = Date.now() + FOLLOW_MS; Date.now() < deadline; await new Promise((r) => setTimeout(r, 3000))) {
+        for (const deadline = Date.now() + FOLLOW_MS; Date.now() < deadline; await new Promise((r) => setTimeout(r, RUN_POLL_MS))) {
           expect('run');
           const r = await runs.read({ runId, token });
           state = r.kind === 'run' ? /** @type {any} */ (r.run)?.state ?? null : r.kind;

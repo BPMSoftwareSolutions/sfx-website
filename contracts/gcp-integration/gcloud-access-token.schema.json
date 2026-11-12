@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/gcloud-access-token/v1.json",
+  "title": "gcloud answer: the owner's access token",
+  "description": "What `gcloud auth print-access-token` prints (trimmed) for owner-bootstrap-step-2.mjs and store-assessor-token.mjs: the signed-in owner's Google access token, which each script holds in memory and sends only as the bearer of its Kubernetes API calls. Each script validates it before it uses it: a token that violates this contract is not used, the script stops, and the message names this contract's verdict, never the token.",
+  "type": "string",
+  "minLength": 20,
+  "maxLength": 4096,
+  "pattern": "^[A-Za-z0-9._~+/-]+=*$",
+  "$comment": "A bearer token: no space, quote or control character that could break out of the Authorization header."
+}

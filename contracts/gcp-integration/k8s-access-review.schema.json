@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-access-review/v1.json",
+  "title": "Kubernetes API answer: a SubjectAccessReview",
+  "description": "What the Kubernetes API answers (201 or 200) to owner-bootstrap-step-2.mjs's SubjectAccessReview for the assessor: whether the access is allowed. The runbook compares that with what step-2.config.json expects, after it validated the answer: an answer that violates this contract is never partly used, the review's actual result is recorded as `unreadable` and an `access review` step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": ["status"],
+  "properties": {
+    "status": {
+      "type": "object",
+      "required": ["allowed"],
+      "properties": { "allowed": { "type": "boolean" } }
+    }
+  },
+  "examples": [{ "apiVersion": "authorization.k8s.io/v1", "kind": "SubjectAccessReview", "status": { "allowed": false } }]
+}

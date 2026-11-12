@@ -1,8 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v1.json",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v2.json",
   "title": "Owner bootstrap record (step 2)",
   "description": "docs/gcp-integration/records/<date>-owner-bootstrap-step-2[-inspection]-<time>Z.json: what owner-bootstrap-step-2.mjs found, applied and verified in the cluster, in inspect mode (the default: nothing is changed) or execute mode, and its checks: the token Secret (filled by the token controller; its value never read), the subject workload (available, every pod on the pinned digest) and every SubjectAccessReview of the assessor. The runbook validates it before it writes it or its Markdown. An evidence value is the SHA-256 of the object as read back (canonical JSON of its identity and the fields the manifest sets).",
+  "$comment": "v2: every answer the runbook reads is validated by its contract first (contracts/gcp-integration/gcloud-*, k8s-*), and one that violates it is never partly used: an `access review` step records `failed` with the contract's verdict, and that review's actual result is `unreadable`; a failed verification read of the token Secret or the Deployment is a failed step of that object. Up to 64 operations. Every v1 record validates unchanged.",
   "type": "object",
   "additionalProperties": false,
   "required": ["record", "mode", "project", "region", "cluster", "namespace", "startedAt", "endedAt", "gcloud", "outcome", "operations", "checks"],
@@ -17,7 +18,7 @@
     "endedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant" },
     "gcloud": { "anyOf": [{ "type": "string", "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$" }, { "type": "null" }] },
     "outcome": { "enum": ["INSPECTED", "COMPLETED", "INCOMPLETE"] },
-    "operations": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/operation" } },
+    "operations": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/operation" } },
     "checks": {
       "type": "object",
       "additionalProperties": false,
@@ -128,7 +129,7 @@
       "additionalProperties": false,
       "required": ["step", "result", "resource"],
       "properties": {
-        "step": { "enum": ["cluster", "Namespace", "ServiceAccount", "Role", "RoleBinding", "Secret", "Deployment"], "$comment": "The cluster, then each object of the manifest in its order." },
+        "step": { "enum": ["cluster", "Namespace", "ServiceAccount", "Role", "RoleBinding", "Secret", "Deployment", "access review"], "$comment": "The cluster, then each object of the manifest in its order; v2: an access review whose answer violated its contract." },
         "result": { "enum": ["reused", "created", "updated", "would-create", "would-update", "blocked", "failed"] },
         "resource": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText", "minLength": 1, "type": "string" },
         "evidence": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" },
@@ -144,7 +145,7 @@
         "resource": { "type": "string", "maxLength": 300, "pattern": "^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$", "$comment": "<group>/<resource>[/<subresource>], the group left out for the core group." },
         "namespace": { "type": "string", "pattern": "^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$" },
         "expected": { "enum": ["allowed", "refused"] },
-        "actual": { "type": "string", "pattern": "^(?:allowed|refused|error [0-9]{3})$" }
+        "actual": { "type": "string", "pattern": "^(?:allowed|refused|unreadable|error [0-9]{3})$", "$comment": "v2: unreadable when the answer violated its contract (k8s-access-review)." }
       }
     }
   }

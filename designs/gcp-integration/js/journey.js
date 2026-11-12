@@ -794,7 +794,7 @@
         <div class="wb-section-h"><h2>Owner inputs</h2><span class="wb-muted">Demonstration 1’s first evidence needs only the first company</span></div>
         <ul class="wb-inputs">
           <li class="wb-input">${ic('user', 'wb-i-sm')}<div><b>The pilot user and the first company</b><small>Also the service window, retention, support window and notification</small></div>${tag('Needed', 'gold')}</li>
-          <li class="wb-input">${ic('statement', 'wb-i-sm')}<div><b>Confirm the approved sources and the objectives</b><small>Or set others; adopted under docs/sla</small></div>${tag('Needed', 'gold')}</li>
+          <li class="wb-input">${ic('statement', 'wb-i-sm')}<div><b>Confirm the approved sources and the objectives</b><small>Or set others; the plan's owner input 2</small></div>${tag('Needed', 'gold')}</li>
           <li class="wb-input">${ic('cube', 'wb-i-sm')}<div><b>Name the provider’s repository</b><small>Its source, chart, infrastructure and workflows</small></div>${tag('Needed', 'gold')}</li>
           <li class="wb-input">${ic('cloud', 'wb-i-sm')}<div><b>Billing account, organization, project and budget</b><small>The owner bootstrap</small></div>${tag('Needed', 'gold')}</li>
           <li class="wb-input">${ic('globe', 'wb-i-sm')}<div><b>A hostname for the provider</b><small>Under a domain the owner controls</small></div>${tag('Needed', 'gold')}</li>

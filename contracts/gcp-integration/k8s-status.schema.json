@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-status/v1.json",
+  "title": "Kubernetes API answer: a refusal",
+  "description": "What the Kubernetes API answers when owner-bootstrap-step-2.mjs's read or server-side apply of an object does not succeed (a Status): its reason and message, which the step's record keeps as its detail beside the HTTP status. The runbook validates the answer before it reads either: when it violates this contract, the detail is the HTTP status alone. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "properties": {
+    "reason": { "type": "string", "maxLength": 64, "pattern": "^[A-Za-z]+$" },
+    "message": { "type": "string", "maxLength": 2000 }
+  },
+  "examples": [{ "kind": "Status", "apiVersion": "v1", "status": "Failure", "reason": "Forbidden", "message": "namespaces \"sfx-subjects\" is forbidden", "code": 403 }]
+}

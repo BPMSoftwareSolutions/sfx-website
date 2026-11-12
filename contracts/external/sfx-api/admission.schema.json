@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json",
   "title": "Objective admission request",
-  "description": "The body the website sends to POST /sfx/v1/runs (operation admitRun) to admit a person's approved objective to OV3, the estate's objective entry (docs/workbench-plan.md section 2). Everything but the objective is fixed: the same admission sfx-platform's browser client sends (live-circuit/circuit/objective-run.js). The client validates it before anything is sent (plan H3, H4).",
+  "description": "The body the website sends to POST /sfx/v1/runs (operation admitRun) to admit a person's approved objective to OV3, the estate's objective entry (docs/workbench-plan.md section 2). Everything but the objective is fixed, as the admission sfx-platform's browser client sent was recorded on 2026-10-26 (read on 2026-11-11); that is provenance only, and P0.2 confirms it against the API itself. The client validates it before anything is sent (plan H3, H4).",
   "type": "object",
   "additionalProperties": false,
   "required": ["object", "operation", "subject", "namespace", "input"],

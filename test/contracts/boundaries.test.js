@@ -23,10 +23,20 @@ const ajv = createAjv();
 const authored = schemas.filter((s) => !s.generated);
 const relById = new Map(authored.map((s) => [s.schema.$id, s.rel]));
 
-/** Schema ids compiled into runtime bundles (every schema file in a bundle's directory). */
-const bundled = new Set(
-  (manifest.bundles ?? []).flatMap((b) => authored.filter((s) => s.rel.startsWith(`${b.from.dir}/`) && s.rel.endsWith(b.from.suffix)).map((s) => s.schema.$id))
-);
+/**
+ * Schema ids compiled into bundles (every schema file in a bundle's directory) whose output matches `out`: the server's
+ * bundles are generated into src/generated/, a repository tool's into scripts/<tool>/generated/ (registry v4).
+ * @param {RegExp} out
+ */
+const bundledInto = (out) =>
+  new Set(
+    (manifest.bundles ?? [])
+      .filter((b) => out.test(b.out))
+      .flatMap((b) => authored.filter((s) => s.rel.startsWith(`${b.from.dir}/`) && s.rel.endsWith(b.from.suffix)).map((s) => s.schema.$id))
+  );
+const serverBundled = bundledInto(/^src\/generated\//);
+const toolBundled = bundledInto(/^scripts\/[a-z0-9-]+\/generated\//);
+const bundled = new Set([...serverBundled, ...toolBundled]);
 const runtimeData = new Set([...runtimeDataSources(manifest).values()].flat());
 const sourced = new Set(manifest.sources.map((s) => s.schema));
 const observed = new Set((manifest.observed ?? []).map((o) => o.schema));
@@ -35,7 +45,8 @@ const manifestSchemaId = JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts',
 
 /** @type {Record<string, (id: string) => boolean>} */
 const proves = {
-  'runtime-validator': (id) => manifest.validators.some((v) => v.schema === id) || bundled.has(id),
+  'runtime-validator': (id) => manifest.validators.some((v) => v.schema === id) || serverBundled.has(id),
+  'tool-validator': (id) => toolBundled.has(id),
   'runtime-data': (id) => runtimeData.has(id),
   'manifest-source': (id) => sourced.has(id),
   observed: (id) => observed.has(id),
