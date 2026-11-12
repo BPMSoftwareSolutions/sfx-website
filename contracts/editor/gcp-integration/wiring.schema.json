@@ -538,11 +538,197 @@
           "type": "string",
           "maxLength": 4000,
           "not": {
-            "pattern": "[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}|PRIVATE KEY"
+            "pattern": "[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}|PRIVATE KEY|eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}"
           },
-          "$comment": "Free text a record keeps (a resource, a command's last error line, a blocker). It never holds a billing account id (XXXXXX-XXXXXX-XXXXXX: the records keep its SHA-256 only) or private key material."
+          "$comment": "Free text a record keeps (a resource, a command's last error line, a blocker). It never holds a billing account id (XXXXXX-XXXXXX-XXXXXX: the records keep its SHA-256 only), private key material or a token shaped as a JWT (a Kubernetes ServiceAccount token is one)."
+        },
+        "clusterName": {
+          "type": "string",
+          "pattern": "^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$",
+          "$comment": "A GKE cluster name: a lower-case letter first, at most 40 characters.",
+          "examples": [
+            "sfx-development"
+          ]
+        },
+        "clusterPath": {
+          "type": "string",
+          "pattern": "^projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z]+-[a-z]+[0-9]+(?:-[a-z])?/clusters/[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$",
+          "examples": [
+            "projects/sidefx-514513/locations/us-east4/clusters/sfx-development"
+          ]
+        },
+        "k8sName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63,
+          "pattern": "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$",
+          "$comment": "A Kubernetes object name as these runbooks use them: a DNS label (RFC 1123).",
+          "examples": [
+            "sfx-subjects"
+          ]
+        },
+        "k8sLabels": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": {
+            "maxLength": 316,
+            "pattern": "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 63,
+            "pattern": "^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"
+          },
+          "$comment": "Kubernetes labels: an optional DNS-subdomain prefix and a name as keys, label values as values."
+        },
+        "serviceAccountPrincipal": {
+          "type": "string",
+          "pattern": "^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$",
+          "$comment": "A Kubernetes ServiceAccount as an authorization subject.",
+          "examples": [
+            "system:serviceaccount:sfx-subjects:sfx-assessor"
+          ]
+        },
+        "vaultRunId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "$comment": "A store-credential run, or null when the CLI named none."
+        },
+        "vaultSentinelStep": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "step",
+            "runId",
+            "disposition",
+            "evidenceChars",
+            "markerFound"
+          ],
+          "properties": {
+            "step": {
+              "const": "sentinel"
+            },
+            "runId": {
+              "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/vaultRunId"
+            },
+            "disposition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/code"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidenceChars": {
+              "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/count",
+              "$comment": "Characters of the run's retained evidence that were searched."
+            },
+            "markerFound": {
+              "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/count",
+              "$comment": "How often the random marker appeared in that evidence: the credential is handled only at 0."
+            }
+          },
+          "$comment": "--sentinel-first: a random marker, not a credential, stored under a throwaway reference; the record keeps no marker."
+        },
+        "vaultStoredStep": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "step",
+            "runId",
+            "receipt"
+          ],
+          "properties": {
+            "step": {
+              "const": "stored"
+            },
+            "runId": {
+              "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/vaultRunId"
+            },
+            "receipt": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/bundled:gcp-integration.store-credential-receipt.v1"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "echoedSecret"
+                  ],
+                  "properties": {
+                    "echoedSecret": {
+                      "const": true
+                    }
+                  },
+                  "$comment": "The answer contained the secret: it is neither printed nor kept."
+                },
+                {
+                  "type": "null",
+                  "$comment": "No answer, or one that violates the receipt contract."
+                }
+              ]
+            }
+          },
+          "$comment": "The credential stored with store-credential: its run and its receipt, never the credential."
         }
       }
+    },
+    "bundled:gcp-integration.store-credential-receipt.v1": {
+      "title": "store-credential receipt",
+      "description": "The receipt store-credential answers (its outcome store-credential-result.v1, as the SideFX CLI prints it with --json), as the GCP tooling reads it: the reference and the vault entry it was sealed under, never the secret. store-infrastructure-key.mjs and qualify-non-disclosure.mjs validate it before they read its disposition; an answer that violates it is no receipt (the key just made is then deleted, so no key exists that the vault does not hold), and it is what an infrastructure-key record keeps.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "referenceName",
+        "entryId",
+        "storedAt",
+        "formatVersion",
+        "nonDisclosureVerified"
+      ],
+      "properties": {
+        "disposition": {
+          "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/code",
+          "$comment": "CREDENTIAL_STORED when the vault holds it."
+        },
+        "referenceName": {
+          "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/credentialReference"
+        },
+        "entryId": {
+          "type": "string",
+          "maxLength": 220,
+          "pattern": "^vault-entry:[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "storedAt": {
+          "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/instant"
+        },
+        "formatVersion": {
+          "$ref": "#/$defs/bundled:gcp-integration-defs.v1/$defs/estateContractId",
+          "$comment": "The vault's format, e.g. sda-secret-vault.v1."
+        },
+        "nonDisclosureVerified": {
+          "type": "boolean"
+        }
+      },
+      "examples": [
+        {
+          "disposition": "CREDENTIAL_STORED",
+          "referenceName": "gcp-sidefx-514513-infrastructure",
+          "entryId": "vault-entry:gcp-sidefx-514513-infrastructure",
+          "storedAt": "2026-11-12T14:51:58.6383125Z",
+          "formatVersion": "sda-secret-vault.v1",
+          "nonDisclosureVerified": true
+        }
+      ]
     }
   }
 }

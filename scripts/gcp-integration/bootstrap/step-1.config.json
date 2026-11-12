@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../contracts/editor/gcp-integration/bootstrap-config.schema.json",
+  "$schema": "../../../contracts/editor/gcp-integration/bootstrap-step-1-config.schema.json",
   "$comment": "Owner bootstrap step 1 for the development environment (docs/gcp-integration/first-plan-2026-11-11.md, Owner bootstrap; implementation-plan.md, Owner inputs 4 and 6, supplied by the owner on 2026-11-12). The billing account identifier is never written here: the runbook reads it from SFX_GCP_BILLING_ACCOUNT and records only its SHA-256.",
   "project": "sidefx-514513",
   "region": "us-east4",

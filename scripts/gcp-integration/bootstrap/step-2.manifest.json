@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../contracts/editor/gcp-integration/bootstrap-step-2-manifest.schema.json",
   "$comment": "The Kubernetes objects of owner bootstrap step 2 (step-2.config.json), applied server-side in this order by owner-bootstrap-step-2.mjs. The token Secret carries no data here: the cluster's token controller fills it, and store-assessor-token.mjs moves the token to the vault. The subject is Google's published sample hello-app 1.0, pinned by digest (first plan, Phase 1 unit 1); it listens on 8080 and answers with its version and its pod's hostname.",
   "objects": [
     {

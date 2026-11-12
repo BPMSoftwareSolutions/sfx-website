@@ -605,7 +605,7 @@ precedent, the observed failure, the comparison, and why no admissible route exi
 | --- | --- |
 | `infra/gcp-integration/` | The OpenTofu configuration of the environment profile |
 | `scripts/gcp-integration/bootstrap/` | The two owner bootstrap runbooks and the step 2 manifest |
-| `scripts/gcp-integration/capabilities/contracts/` | The request, outcome, readiness contract and observation set schemas |
+| `contracts/external/sfx-estate/`, `contracts/gcp-integration/` | The request, outcome, readiness contract and observation set schemas the estate declares, as flown; and the contract of every input and output of this repository's tooling, which validates against them before it reads, writes or sends anything (validators generated into `scripts/gcp-integration/generated/`) |
 | `scripts/gcp-integration/capabilities/` | Each unit's specification or DSL source, and its first-call proofs |
 | `scripts/gcp-integration/fixtures/` | Observation sets for the evaluator's verdict cases |
 | `scripts/gcp-integration/chart/`, `scripts/gcp-integration/workload/` | The Helm chart from Phase 3 and the instrumented provider from Phase 4 |

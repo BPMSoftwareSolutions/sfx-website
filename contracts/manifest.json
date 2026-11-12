@@ -404,7 +404,7 @@
       "description": "The workbench's machinery and program views' copy (src/content/workbench.js): the network page's tabs, the Providers and Service levels tabs, a program's board and its After the MVP tab (docs/gcp-integration-plan.md M1, M2, R1, R2)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-config/v1.json",
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-config/v1.json",
       "dir": "scripts/gcp-integration/bootstrap",
       "match": "^step-1\\.config\\.json$",
       "description": "Owner bootstrap step 1 configuration (project, region, budget, state bucket, services, infrastructure account); owner-bootstrap-step-1.mjs and store-infrastructure-key.mjs validate it before they run anything. Never the billing account id."
@@ -434,13 +434,13 @@
       "description": "Dated records of the live estate declarations the GCP integration plan builds on (published reads only)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-record/v1.json",
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-record/v1.json",
       "dir": "docs/gcp-integration/records",
       "match": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-owner-bootstrap-step-1(?:-inspection)?-[0-9]{6}Z\\.json$",
       "description": "Owner bootstrap step 1 records, both modes, written by owner-bootstrap-step-1.mjs after it validated them."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/gcp-integration/key-record/v1.json",
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v1.json",
       "dir": "docs/gcp-integration/records",
       "match": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-infrastructure-key-[0-9]{6}Z\\.json$",
       "description": "Infrastructure key records, written by store-infrastructure-key.mjs after it validated them: run ids, receipts, the key id, never the key."
@@ -450,6 +450,24 @@
       "dir": "docs/gcp-integration/records",
       "match": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-opentofu-non-disclosure-[0-9]{6}Z\\.json$",
       "description": "OpenTofu path non-disclosure qualification records, written by qualify-non-disclosure.mjs after it validated them."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-config/v1.json",
+      "dir": "scripts/gcp-integration/bootstrap",
+      "match": "^step-2\\.config\\.json$",
+      "description": "Owner bootstrap step 2 configuration (the cluster, namespace, assessor, subject and the access the assessor must and must not have); owner-bootstrap-step-2.mjs and store-assessor-token.mjs validate it before they run anything."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-manifest/v1.json",
+      "dir": "scripts/gcp-integration/bootstrap",
+      "match": "^step-2\\.manifest\\.json$",
+      "description": "The six Kubernetes objects owner bootstrap step 2 applies, each kind strict; the token Secret can carry no data. owner-bootstrap-step-2.mjs validates them, and checks them against the configuration, before any call."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v1.json",
+      "dir": "docs/gcp-integration/records",
+      "match": "^[0-9]{4}-[0-9]{2}-[0-9]{2}-owner-bootstrap-step-2(?:-inspection)?-[0-9]{6}Z\\.json$",
+      "description": "Owner bootstrap step 2 records, both modes, written by owner-bootstrap-step-2.mjs after it validated them."
     }
   ],
   "enums": [
@@ -1238,16 +1256,24 @@
         "dir": "contracts/gcp-integration",
         "suffix": ".schema.json"
       },
-      "out": "src/generated/gcp-integration.js",
-      "description": "The GCP integration tooling contracts with compiled validators: scripts/gcp-integration/ validates every configuration it reads, every record it writes, every input it writes or sends to the estate and every answer it reads (scripts/gcp-integration/contracts.mjs), with no dependency."
+      "out": "scripts/gcp-integration/generated/gcp-integration.js",
+      "description": "The GCP integration tooling contracts with compiled validators, generated beside the tooling (never shipped): scripts/gcp-integration/ validates every configuration it reads, every record it writes, every input it writes or sends to the estate and every answer it reads (scripts/gcp-integration/contracts.mjs), with no dependency."
     },
     {
       "from": {
         "dir": "contracts/external/sfx-estate",
         "suffix": ".schema.json"
       },
-      "out": "src/generated/sfx-estate.js",
-      "description": "Contracts the SideFX estate declares, as flown, with compiled validators: the GCP tooling validates every plan and apply request before it is written or sent (the configuration guard included, which the estate's admission does not enforce) and every plan and apply outcome before it uses one; build.mjs derives the declared text from them."
+      "out": "scripts/gcp-integration/generated/sfx-estate.js",
+      "description": "Contracts the SideFX estate declares, as flown, with compiled validators, generated beside the GCP tooling (never shipped): the tooling validates every plan and apply request before it is written or sent (the configuration guard included, which the estate's admission does not enforce) and every plan and apply outcome before it uses one; build.mjs derives the declared text from them."
+    },
+    {
+      "from": {
+        "dir": "contracts/records",
+        "suffix": ".schema.json"
+      },
+      "out": "scripts/records/generated/records.js",
+      "description": "The records' contracts with compiled validators, generated beside scripts/records/ (never shipped): p0-2-evidence.mjs validates its record before it writes it."
     }
   ],
   "tokens": [
@@ -1267,6 +1293,9 @@
       ],
       "description": "The :root region of site.css and the JS color constants are generated from designs/tokens.json"
     }
+  ],
+  "closedDirectories": [
+    "docs/records"
   ],
   "published": [
     "https://www.sidefx.io/contracts/method/observation-record/v1.json"

@@ -6,6 +6,8 @@
  *                                          so cross-references are plain $refs instead of hand-written checks
  *   src/generated/validators/<name>.js     dependency-free ESM validators compiled from schemas
  *                                          (manifest "validators") for runtime use
+ *   scripts/<tool>/generated/<name>.js     the same for what only a repository tool runs (manifest "bundles", v7):
+ *                                          never shipped, since the image carries src/ only
  *   design tokens (manifest "tokens")      the :root region of a stylesheet (between the
  *                                          @generated tokens:start/end markers) and src/generated/tokens.js
  *
@@ -555,6 +557,10 @@ export async function generate(opts = {}) {
   sweep(path.join(ROOT, 'src', 'generated', 'validators'), false);
   sweep(path.join(ROOT, 'src', 'generated'), false);
   sweep(EDITOR_DIR, true);
+  // A repository tool's generated directory (manifest v7: scripts/<tool>/generated/) holds generated files only.
+  for (const tool of fs.readdirSync(path.join(ROOT, 'scripts'), { withFileTypes: true })) {
+    if (tool.isDirectory()) sweep(path.join(ROOT, 'scripts', tool.name, 'generated'), false);
+  }
   return { stale, written };
 }
 

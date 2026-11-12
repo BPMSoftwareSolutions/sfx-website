@@ -26,8 +26,8 @@
  * here: it enters the vault through `store-credential` (store-infrastructure-key.mjs), or is replaced by
  * federation when the estate can present a federated identity.
  *
- * Contracts (../contracts.mjs): step-1.config.json is validated against gcp-integration/bootstrap-config before
- * anything runs, and the record against gcp-integration/bootstrap-record before it, or its Markdown, is written.
+ * Contracts (../contracts.mjs): step-1.config.json is validated against gcp-integration/bootstrap-step-1-config before
+ * anything runs, and the record against gcp-integration/bootstrap-step-1-record before it, or its Markdown, is written.
  */
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -40,7 +40,7 @@ import { contractId, refuseUnless, violations } from '../contracts.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const config = JSON.parse(fs.readFileSync(path.join(HERE, 'step-1.config.json'), 'utf8'));
-refuseUnless('bootstrap-config', config, 'scripts/gcp-integration/bootstrap/step-1.config.json', 'nothing is inspected or changed');
+refuseUnless('bootstrap-step-1-config', config, 'scripts/gcp-integration/bootstrap/step-1.config.json', 'nothing is inspected or changed');
 const EXECUTE = process.argv.includes('--execute');
 const BILLING = (process.env.SFX_GCP_BILLING_ACCOUNT ?? '').trim();
 const GCLOUD = process.env.GCLOUD || path.join(process.env.LOCALAPPDATA ?? '', 'Google', 'Cloud SDK', 'google-cloud-sdk', 'bin', 'gcloud.cmd');
@@ -313,9 +313,9 @@ function finish() {
     outcome: bad.length ? 'INCOMPLETE' : EXECUTE ? 'COMPLETED' : 'INSPECTED',
     operations: ops,
   };
-  const broken = violations('bootstrap-record', doc);
+  const broken = violations('bootstrap-step-1-record', doc);
   if (broken.length) {
-    console.error(`\nThe record violates ${contractId('bootstrap-record')}, so neither it nor its Markdown is written (the steps above are as printed):\n  ${broken.join('\n  ')}`);
+    console.error(`\nThe record violates ${contractId('bootstrap-step-1-record')}, so neither it nor its Markdown is written (the steps above are as printed):\n  ${broken.join('\n  ')}`);
     process.exit(1);
   }
   fs.mkdirSync(dir, { recursive: true });

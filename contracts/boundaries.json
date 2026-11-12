@@ -1424,13 +1424,13 @@
       ]
     },
     {
-      "id": "gcp-owner-bootstrap",
+      "id": "gcp-project-bootstrap",
       "from": "operator",
       "to": "gcp",
-      "carries": "Owner bootstrap step 1: the configuration of what must exist in Google Cloud before the first plan, and the dated records of what the runbook found, did and read back (the billing account by its SHA-256 only)",
+      "carries": "Owner bootstrap step 1: the configuration of what must exist in the Google Cloud project before the first plan, and the dated records of what the runbook found, did and read back (the billing account by its SHA-256 only)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-config/v1.json",
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-config/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "manifest-source",
@@ -1438,7 +1438,38 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-record/v1.json",
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-record/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-cluster-bootstrap",
+      "from": "operator",
+      "to": "gcp",
+      "carries": "Owner bootstrap step 2: the Kubernetes objects applied to the cluster (namespace, a read-only assessor, its token Secret without data, the subject pinned by digest), their configuration, and the records of what was applied and verified",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-config/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-manifest/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "manifest-source"
@@ -1450,7 +1481,7 @@
       "id": "gcp-vault-credential",
       "from": "operator",
       "to": "sfx-api",
-      "carries": "A credential or a sentinel stored with store-credential: the request (its secret never printed or recorded), the receipt read back, and the dated record of the infrastructure key (run ids, receipts, the key id, never the key)",
+      "carries": "A credential or a sentinel stored with store-credential: the request (its secret never printed or recorded), the receipt read back, and the dated records of the infrastructure key and the assessor token (never a key or a token)",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/gcp-integration/store-credential-request/v1.json",
@@ -1465,10 +1496,16 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/gcp-integration/key-record/v1.json",
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/assessor-token-record/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         }
       ]
@@ -1596,6 +1633,20 @@
           "schema": "https://www.sidefx.io/contracts/gcp-integration/catalogue-baseline/v1.json",
           "enforcedBy": [
             "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p0-2-evidence",
+      "from": "sfx-api",
+      "to": "operator",
+      "carries": "P0.2's dated record of the declared SideFX API's behavior: shapes, codes, counts, cursors, timings, the declared actions' contracts and every answer's contract verdict; never a token, a session or anyone's words",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         }
       ]

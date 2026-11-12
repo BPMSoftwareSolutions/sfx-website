@@ -84,7 +84,7 @@ export function loadSchemaFiles() {
  * @typedef {{name: string, from: {dir?: string, suffix?: string, module?: string, export?: string}, discriminator: string, pointer?: string, description?: string}} DispatchEntry
  * @typedef {{name: string, from: {dir: string, suffix: string}, pointer: string, description?: string}} FieldsetEntry
  * @typedef {{source: string, css: string, js: string, templates?: {from: string, to: string}[], description?: string}} TokensEntry
- * @typedef {{sources: SourceEntry[], enums: EnumEntry[], validators: ValidatorEntry[], bundles?: BundleEntry[], observed?: ObservedEntry[], dispatches?: DispatchEntry[], fieldsets?: FieldsetEntry[], tokens?: TokensEntry[]}} Manifest
+ * @typedef {{sources: SourceEntry[], enums: EnumEntry[], validators: ValidatorEntry[], bundles?: BundleEntry[], observed?: ObservedEntry[], dispatches?: DispatchEntry[], fieldsets?: FieldsetEntry[], tokens?: TokensEntry[], closedDirectories?: string[]}} Manifest
  */
 
 /** @returns {Manifest} */
@@ -195,13 +195,15 @@ export function expandSources(sources) {
 }
 
 /**
- * The directories sources name (manifest v7: dated records, a tool's inputs): per directory, how many files each of its
- * sources accepts, and the JSON files no source of that directory accepts (a file with no contract).
+ * The closed directories (manifest v7: every directory a source names, and every `closedDirectories` entry): per
+ * directory, how many files each of its sources accepts, and the JSON files no source of that directory accepts (a
+ * file with no contract).
  * @param {SourceEntry[]} sources
+ * @param {string[]} [closed]  manifest `closedDirectories`
  * @returns {{dir: string, accepted: {schema: string, match: string, files: number}[], unaccepted: string[]}[]}
  */
-export function sourceDirectories(sources) {
-  const dirs = [...new Set(sources.filter((s) => s.dir).map((s) => /** @type {string} */ (s.dir)))].sort();
+export function sourceDirectories(sources, closed = []) {
+  const dirs = [...new Set([...sources.filter((s) => s.dir).map((s) => /** @type {string} */ (s.dir)), ...closed])].sort();
   return dirs.map((dir) => {
     const own = sources.filter((s) => s.dir === dir);
     const accepted = new Set(own.flatMap(directoryFiles));

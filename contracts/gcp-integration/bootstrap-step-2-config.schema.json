@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-config/v1.json",
+  "title": "Owner bootstrap configuration (step 2)",
+  "description": "scripts/gcp-integration/bootstrap/step-2.config.json: what owner bootstrap step 2 makes exist in the cluster after it exists (the namespace, the assessor's ServiceAccount and its token Secret, the first subject workload pinned by digest) and what the assessor must and must not be able to do (credential rule 4: the assessor reads one namespace). owner-bootstrap-step-2.mjs and store-assessor-token.mjs validate it before they run anything; the Kubernetes objects themselves are step-2.manifest.json (gcp-integration/bootstrap-step-2-manifest), which the runbook checks against this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "project", "region", "cluster", "namespace", "fieldManager", "assessor", "subject", "access"],
+  "properties": {
+    "$schema": { "const": "../../../contracts/editor/gcp-integration/bootstrap-step-2-config.schema.json" },
+    "$comment": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "project": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId" },
+    "region": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region", "$comment": "The cluster's location." },
+    "cluster": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName" },
+    "namespace": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName" },
+    "fieldManager": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$", "$comment": "The one field manager of every server-side apply, so a second run changes nothing." },
+    "assessor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["serviceAccount", "tokenSecret", "credentialReference"],
+      "properties": {
+        "serviceAccount": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName" },
+        "tokenSecret": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName" },
+        "credentialReference": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference", "$comment": "The vault reference store-assessor-token.mjs stores the token under." }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deployment", "tag", "digest"],
+      "properties": {
+        "deployment": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName" },
+        "tag": { "type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$", "$comment": "The image's published tag, for people; the workload runs the digest." },
+        "digest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest", "$comment": "The image digest the workload is pinned to; every pod must run it." }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed", "refused"],
+      "properties": {
+        "allowed": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/review" }, "$comment": "What the assessor must be able to do: reads in its namespace and the pods' proxy path." },
+        "refused": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/review" }, "$comment": "What it must not: secrets, writes, exec, any other namespace." }
+      }
+    }
+  },
+  "$defs": {
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verb", "group", "resource"],
+      "properties": {
+        "verb": { "enum": ["get", "list", "watch", "create", "update", "patch", "delete", "deletecollection"] },
+        "group": { "type": "string", "maxLength": 253, "pattern": "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$", "$comment": "The API group; empty for the core group." },
+        "resource": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+        "subresource": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+        "namespace": {
+          "anyOf": [{ "const": "" }, { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName" }],
+          "$comment": "Another namespace than the configuration's; empty for every namespace at once."
+        }
+      },
+      "$comment": "One SubjectAccessReview the runbook makes for the assessor."
+    }
+  }
+}

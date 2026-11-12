@@ -89,9 +89,10 @@ for (const src of expandSources(manifest.sources)) {
   });
 }
 
-// Directory sources (manifest v7: dated records, a tool's inputs): every source accepts at least one file, so its claim
-// is never empty, and every JSON file in the directory is accepted by one of them, so none is committed without a contract.
-for (const { dir, accepted, unaccepted } of sourceDirectories(manifest.sources)) {
+// Closed directories (manifest v7: those a directory source names, and `closedDirectories`): every source accepts at least
+// one file, so its claim is never empty, and every JSON file in the directory is accepted by one of them, so none is
+// committed without a contract.
+for (const { dir, accepted, unaccepted } of sourceDirectories(manifest.sources, manifest.closedDirectories ?? [])) {
   test(`directory ${dir}: every source accepts a file, and every JSON file has a contract`, () => {
     assert.deepEqual(accepted.filter((a) => a.files === 0).map((a) => `${a.match} (${a.schema})`), [], 'a directory source that accepts no file');
     assert.deepEqual(unaccepted, [], 'JSON files no source of this directory accepts: add a contract and a manifest source for their kind');

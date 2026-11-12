@@ -2,18 +2,20 @@
 /**
  * The GCP integration tooling's contracts, enforced at its boundaries (docs/architecture.md section 7). Every JSON
  * input a script reads and every JSON output it writes or sends is validated here, before it is used, written or sent,
- * with the generated, dependency-free validators, so the scripts keep zero dependencies:
+ * with the generated, dependency-free validators, so the scripts keep zero dependencies. They are generated beside the
+ * tooling (scripts/gcp-integration/generated/, by scripts/contracts/generate.mjs), never into src/: nothing of the GCP
+ * tooling ships in the website's image.
  *
- *   src/generated/gcp-integration.js   this repository's contracts for the tooling (contracts/gcp-integration/):
- *                                      configurations, records, estate inputs, manifests, answers it reads
- *   src/generated/sfx-estate.js        the contracts the estate declares, as flown (contracts/external/sfx-estate/):
- *                                      plan and apply requests, plan and apply outcomes
+ *   generated/gcp-integration.js   this repository's contracts for the tooling (contracts/gcp-integration/):
+ *                                  configurations, records, estate inputs, manifests, answers it reads
+ *   generated/sfx-estate.js        the contracts the estate declares, as flown (contracts/external/sfx-estate/):
+ *                                  plan and apply requests, plan and apply outcomes
  *
- * A contract is named by its file's base name (`bootstrap-config`), or `sfx-estate/<name>` for one the estate declares.
- * A violation names each rule and its place, never the value: a request may carry a secret.
+ * A contract is named by its file's base name (`bootstrap-step-1-config`), or `sfx-estate/<name>` for one the estate
+ * declares. A violation names each rule and its place, never the value: a request may carry a secret.
  */
-import { schemas as toolingSchemas, validators as tooling } from '../../src/generated/gcp-integration.js';
-import { schemas as estateSchemas, validators as estate } from '../../src/generated/sfx-estate.js';
+import { schemas as toolingSchemas, validators as tooling } from './generated/gcp-integration.js';
+import { schemas as estateSchemas, validators as estate } from './generated/sfx-estate.js';
 import { describeErrors } from '../../src/lib/validate.js';
 
 const ESTATE = 'sfx-estate/';

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-record/v1.json",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-record/v1.json",
   "title": "Owner bootstrap record (step 1)",
   "description": "docs/gcp-integration/records/<date>-owner-bootstrap-step-1[-inspection]-<time>Z.json: what owner-bootstrap-step-1.mjs found, did and read back in Google Cloud, one operation per step, in inspect mode (the default: nothing is changed) or execute mode. The runbook validates the record before it writes it (and its Markdown rendering). An evidence value is the SHA-256 of the resource as read back after the step (canonical JSON); a step is verified only from that read-back. The billing account is recorded by its SHA-256 only, and no text holds a billing account id.",
   "type": "object",

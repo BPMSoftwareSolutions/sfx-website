@@ -18,6 +18,24 @@ google 6.50.0, so a configuration that asks for `~> 7.0` fails there (run `5f9df
 is `sidefx-514513-development-google7`, whose lock file selected google 7.46.2. Both read and write the same state:
 the backend in the configuration names it, not the workspace.
 
+**Planning a revision.** As the owner, signed in to the SideFX CLI:
+
+```
+node scripts/gcp-integration/capabilities/plan-revision.mjs infra/gcp-integration/revision-1c <out.json> [--workspace <name>]
+```
+
+It composes the request the records cite: the revision's `.tf` files sorted by name, line ends made LF, joined by a
+line break (revision 1c: 4,347 characters, SHA-256 `873560d8…`), the infrastructure key's vault reference
+`gcp-sidefx-514513-infrastructure` and the workspace (`sidefx-514513-development-google7` unless `--workspace` names
+another). It validates the request against the estate's `gcp-infrastructure-plan-request.v1`
+(`contracts/external/sfx-estate/`), so a configuration with a line that sets `credentials` or `access_token` is refused
+before it is sent, then runs `sfx-api capability observe plan-gcp-infrastructure`. An answer is used only when it
+satisfies `infrastructure-plan.v1`; it is written to `<out.json>`, and the run id, the status, the saved-plan digest
+and each resource's actions are printed. Nothing is applied. Once the owner approves that digest,
+`node scripts/gcp-integration/capabilities/build.mjs apply <out.json> <out dir> --run <run id> --tag <tag>` prepares
+the apply flight for exactly that saved plan. Exit code: 0 PLANNED, 2 PLAN_FAILED (written, for its diagnostics), 1
+when nothing was sent or nothing usable came back.
+
 Rules (first plan, "Credential and disclosure rules"):
 - The configuration declares nothing that bears a secret: no such resource, data source or output, because
   `tofu show -json` prints sensitive values in plain text and the plan and apply outcomes return it.

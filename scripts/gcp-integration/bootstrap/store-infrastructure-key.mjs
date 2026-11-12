@@ -19,10 +19,10 @@
  * The record (docs/gcp-integration/records/<date>-infrastructure-key-<time>.json) keeps the run ids, the receipts
  * (which carry no secret), the key's id and the account: never the key.
  *
- * Contracts (../contracts.mjs): step-1.config.json (gcp-integration/bootstrap-config) and the request this run will
+ * Contracts (../contracts.mjs): step-1.config.json (gcp-integration/bootstrap-step-1-config) and the request this run will
  * send (gcp-integration/store-credential-request) are validated before anything is made; every request again before
  * it is sent; every answer against gcp-integration/store-credential-receipt before it is read (one that violates it
- * is no receipt, so the new key is deleted); the record against gcp-integration/key-record before it is written.
+ * is no receipt, so the new key is deleted); the record against gcp-integration/infrastructure-key-record before it is written.
  */
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -35,7 +35,7 @@ import { contractId, refuseUnless, violations } from '../contracts.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const config = JSON.parse(fs.readFileSync(path.join(HERE, 'step-1.config.json'), 'utf8'));
-refuseUnless('bootstrap-config', config, 'scripts/gcp-integration/bootstrap/step-1.config.json', 'no key is made');
+refuseUnless('bootstrap-step-1-config', config, 'scripts/gcp-integration/bootstrap/step-1.config.json', 'no key is made');
 const arg = (name) => {
   const i = process.argv.indexOf(name);
   return i > 0 ? process.argv[i + 1] : undefined;
@@ -99,9 +99,9 @@ let wipe = () => {};
 function finish(/** @type {number} */ code) {
   wipe();
   record.endedAt = new Date().toISOString();
-  const broken = violations('key-record', record);
+  const broken = violations('infrastructure-key-record', record);
   if (broken.length) {
-    console.log(`the record violates ${contractId('key-record')}, so it is not written (the steps above are as printed):\n  ${broken.join('\n  ')}`);
+    console.log(`the record violates ${contractId('infrastructure-key-record')}, so it is not written (the steps above are as printed):\n  ${broken.join('\n  ')}`);
     process.exit(1);
   }
   const dir = path.join(ROOT, 'docs', 'gcp-integration', 'records');

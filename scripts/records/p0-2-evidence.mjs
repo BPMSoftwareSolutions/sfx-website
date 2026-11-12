@@ -35,7 +35,11 @@
  * codes, counts, cursors, timings, capability and contract ids, the declared contracts' schemas, and for every answer
  * the website contract it passed or failed with the rules it broke. Never a token or a session id, never the objective's
  * text, never any answer's content beyond shapes and codes. Sign-out ends the session at the end, whatever happened.
- * Exit code: 0 when the record is written, 1 when the run could not be made, 2 on usage errors.
+ * The record is validated against its contract (contracts/records/p0-2-evidence.schema.json, compiled into
+ * scripts/records/generated/records.js) before it is written; one that violates it is not written, and is printed with
+ * the rules it broke for the owner to keep.
+ * Exit code: 0 when the record is written, 1 when the run could not be made or its record violates its contract, 2 on
+ * usage errors.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -56,6 +60,7 @@ import { createEstate } from '../../src/sfx-api/estate.js';
 import { createRuns } from '../../src/sfx-api/runs.js';
 import { createStreamReader } from '../../src/sfx-api/stream.js';
 import { createRunEvidence } from '../../src/sfx-api/events.js';
+import { schemas as recordSchemas, validators as recordValidators } from './generated/records.js';
 
 /** The capabilities whose declarations (d) reads: the page capability and the objective entry. */
 const DECLARATIONS = ['render-markdown-html-page', workbenchPolicy.ov3.capability];
@@ -512,6 +517,13 @@ async function main() {
   );
   // Session answers carry credentials: their shapes say so, and nothing else of them is kept.
   for (const a of answers) if (a.contract === 'session' || a.contract === 'signout') delete a.shape;
+  // The record meets its contract (records/p0-2-evidence) before it is written, or it is not written.
+  const validateRecord = recordValidators['p0-2-evidence'];
+  if (!validateRecord(record)) {
+    console.error(`The record violates ${recordSchemas['p0-2-evidence'].$id}, so it is not written:\n  ${describeErrors(validateRecord.errors).slice(0, 25).join('\n  ')}`);
+    console.error(`Its content, for you to keep (shapes, codes and counts only):\n${JSON.stringify(record)}`);
+    return 1;
+  }
   const file = recordFile(record.recordedAt.slice(0, 10));
   fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
   console.log(`Recorded: ${path.relative(ROOT_DIR, file)}`);

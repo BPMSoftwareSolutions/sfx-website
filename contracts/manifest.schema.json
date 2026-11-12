@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/manifest/v7.json",
   "title": "Contract manifest",
   "description": "Declares what is validated against which schema, what is generated from what, and which schemas compile into runtime validators. The generic contract suite (test/contracts) is driven entirely by this file.",
-  "$comment": "v7: a source may name a directory (dir + match) instead of one file, so a directory of dated records, or of a tool's inputs, holds no JSON file without a contract.",
+  "$comment": "v7: a source may name a directory (dir + match) instead of one file, and closedDirectories lists directories whose first kind has no file yet, so a directory of dated records, or of a tool's inputs, holds no JSON file without a contract; a bundle that only a repository tool runs is generated into scripts/<tool>/generated/, out of the image.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -297,6 +297,15 @@
         }
       }
     },
+    "closedDirectories": {
+      "description": "v7: directories that hold no JSON file without a contract even before a source names them: every JSON file in each must be accepted by a source of that directory. A directory a `dir` source names is closed already; list one here while its record kinds have contracts but no file yet, so the first record cannot be committed without its source.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?!src/)[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$"
+      }
+    },
     "published": {
       "description": "Contracts served from public/ at their own $id URL, as a self-contained bundle, so anyone can validate their own data against them with any JSON Schema validator (e.g. the Observational Lens record format). v4.",
       "type": "array",
@@ -336,7 +345,8 @@
           },
           "out": {
             "type": "string",
-            "pattern": "^src/generated/[a-z0-9-]+\\.js$"
+            "pattern": "^(?:src/generated|scripts/[a-z0-9-]+/generated)/[a-z0-9-]+\\.js$",
+            "description": "src/generated/ for what the server runs (the image ships src/); v7: scripts/<tool>/generated/ for what only a repository tool runs, which never ships. A tool's generated directory holds generated files only: the generator removes any file there that no bundle declares."
           },
           "description": {
             "type": "string"

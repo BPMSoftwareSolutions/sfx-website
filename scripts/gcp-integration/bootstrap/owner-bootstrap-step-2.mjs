@@ -21,6 +21,13 @@
  * Records: docs/gcp-integration/records/<date>-owner-bootstrap-step-2[-inspection]-<time>Z.{json,md}. Each evidence value
  * is the SHA-256 of the object's canonical JSON as read back (name, namespace, uid and the fields the manifest sets).
  * Exit code: 0 when every step held, 2 when one failed or did not meet the manifest, 1 on a usage or sign-in problem.
+ *
+ * Contracts (../contracts.mjs), before any call: step-2.config.json against gcp-integration/bootstrap-step-2-config and
+ * step-2.manifest.json against gcp-integration/bootstrap-step-2-manifest (every kind strict: a read-only Role, no token
+ * mounted, an image pinned by digest, a token Secret that can carry no data), then the two files against each other.
+ * The record against gcp-integration/bootstrap-step-2-record before it, or its Markdown, is written. The cluster's and
+ * the Kubernetes API's answers have no contract here (no recorded sample to derive one from); the runbook reads only the
+ * members it names, defensively, and digests what it reads back.
  */
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -28,11 +35,36 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contractId, refuseUnless, violations } from '../contracts.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const config = JSON.parse(fs.readFileSync(path.join(HERE, 'step-2.config.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(HERE, 'step-2.manifest.json'), 'utf8'));
+refuseUnless('bootstrap-step-2-config', config, 'scripts/gcp-integration/bootstrap/step-2.config.json', 'nothing is inspected or applied');
+refuseUnless('bootstrap-step-2-manifest', manifest, 'scripts/gcp-integration/bootstrap/step-2.manifest.json', 'nothing is inspected or applied');
+// What no schema can state, since it relates the two files: the manifest's objects are the ones the configuration names.
+{
+  const [ns, sa, role, binding, secret, deployment] = manifest.objects;
+  const container = deployment.spec.template.spec.containers[0];
+  const differs = [
+    ...(ns.metadata.name !== config.namespace ? [`the Namespace is ${ns.metadata.name}, not ${config.namespace}`] : []),
+    ...manifest.objects.slice(1).filter((/** @type {any} */ o) => o.metadata.namespace !== config.namespace).map((/** @type {any} */ o) => `${o.kind} ${o.metadata.name} is in ${o.metadata.namespace}, not ${config.namespace}`),
+    ...(sa.metadata.name !== config.assessor.serviceAccount ? [`the ServiceAccount is ${sa.metadata.name}, not ${config.assessor.serviceAccount}`] : []),
+    ...(binding.roleRef.name !== role.metadata.name ? [`the RoleBinding binds ${binding.roleRef.name}, not the Role ${role.metadata.name}`] : []),
+    ...(binding.subjects[0].name !== config.assessor.serviceAccount || binding.subjects[0].namespace !== config.namespace ? ['the RoleBinding names another subject than the assessor'] : []),
+    ...(secret.metadata.name !== config.assessor.tokenSecret ? [`the token Secret is ${secret.metadata.name}, not ${config.assessor.tokenSecret}`] : []),
+    ...(secret.metadata.annotations['kubernetes.io/service-account.name'] !== config.assessor.serviceAccount ? ['the token Secret is for another ServiceAccount than the assessor'] : []),
+    ...(deployment.metadata.name !== config.subject.deployment ? [`the Deployment is ${deployment.metadata.name}, not ${config.subject.deployment}`] : []),
+    ...(!container.image.endsWith(`@${config.subject.digest}`) ? ['the subject image is not pinned to the configured digest'] : []),
+    ...(deployment.spec.template.metadata.labels['app.kubernetes.io/name'] !== config.subject.deployment ? ['the subject pods are not labelled app.kubernetes.io/name with the Deployment'] : []),
+    ...(Object.entries(deployment.spec.selector.matchLabels).some(([k, v]) => deployment.spec.template.metadata.labels[k] !== v) ? ["the Deployment's selector does not match its pods' labels"] : []),
+  ];
+  if (differs.length) {
+    console.error(`step-2.manifest.json and step-2.config.json disagree; nothing is inspected or applied:\n  ${differs.join('\n  ')}`);
+    process.exit(1);
+  }
+}
 const EXECUTE = process.argv.includes('--execute');
 const GCLOUD = process.env.GCLOUD || path.join(process.env.LOCALAPPDATA ?? '', 'Google', 'Cloud SDK', 'google-cloud-sdk', 'bin', 'gcloud.cmd');
 const startedAt = new Date().toISOString();
@@ -247,6 +279,11 @@ const doc = {
   operations: ops,
   checks,
 };
+const broken = violations('bootstrap-step-2-record', doc);
+if (broken.length) {
+  console.error(`\nThe record violates ${contractId('bootstrap-step-2-record')}, so neither it nor its Markdown is written (the steps above are as printed):\n  ${broken.join('\n  ')}`);
+  process.exit(1);
+}
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(`${base}.json`, `${JSON.stringify(doc, null, 2)}\n`);
 const md = [

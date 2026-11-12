@@ -18,6 +18,13 @@
  *
  * The record (docs/gcp-integration/records/<date>-assessor-token-<time>Z.json) keeps the run ids, the receipts (which
  * carry no secret), the ServiceAccount and the reference: never the token.
+ *
+ * Contracts (../contracts.mjs): step-2.config.json (gcp-integration/bootstrap-step-2-config) and the requests this run
+ * will send (gcp-integration/store-credential-request) are validated before anything is read; every request again
+ * before it is sent; every answer against gcp-integration/store-credential-receipt before it is read (one that violates
+ * it is no receipt, so the token Secret is deleted); the record against gcp-integration/assessor-token-record before it
+ * is written. The cluster's and the Kubernetes API's answers have no contract here (no recorded sample to derive one
+ * from): only the members named are read.
  */
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -25,15 +32,29 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contractId, refuseUnless, violations } from '../contracts.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const config = JSON.parse(fs.readFileSync(path.join(HERE, 'step-2.config.json'), 'utf8'));
+refuseUnless('bootstrap-step-2-config', config, 'scripts/gcp-integration/bootstrap/step-2.config.json', 'the token is not read');
 const SENTINEL_FIRST = process.argv.includes('--sentinel-first');
 const REFERENCE = config.assessor.credentialReference;
 const ACCOUNT = `system:serviceaccount:${config.namespace}:${config.assessor.serviceAccount}`;
+const SCOPE = `Kubernetes: ${ACCOUNT}, a read role in namespace ${config.namespace} of ${config.cluster} (${config.project}); for http-exchange to the DNS-based endpoint`;
+const SENTINEL_REFERENCE = `sentinel-${REFERENCE}`;
+const SENTINEL_SCOPE = 'non-disclosure check (not a credential)';
 const GCLOUD = process.env.GCLOUD || path.join(process.env.LOCALAPPDATA ?? '', 'Google', 'Cloud SDK', 'google-cloud-sdk', 'bin', 'gcloud.cmd');
+const RUN = /Run ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/;
 const startedAt = new Date().toISOString();
+
+/** The store-credential input (contract gcp-integration/store-credential-request). @param {string} referenceName @param {string} secret @param {string} scope */
+const request = (referenceName, secret, scope) => ({ contractId: 'store-credential-request.v1', payload: { referenceName, secret, scope } });
+
+// Before anything is read: the requests this run will send satisfy their contract (the secret's place held by a
+// stand-in), so a reference the vault or a plan could not use stops here, before the token leaves its Secret.
+refuseUnless('store-credential-request', request(REFERENCE, '<the token>', SCOPE), 'The store-credential request for the token', 'the token is not read');
+if (SENTINEL_FIRST) refuseUnless('store-credential-request', request(SENTINEL_REFERENCE, '<the marker>', SENTINEL_SCOPE), 'The store-credential request for the sentinel', 'nothing is stored and the token is not read');
 
 /** Run a command line through the shell (Windows .cmd launchers), stdin optional. @param {string} line @param {string} [input] */
 const sh = (line, input) =>
@@ -44,21 +65,40 @@ const gcloud = (/** @type {string} */ args) => sh(`"${GCLOUD}" ${args}`);
 
 /** One store-credential run: the receipt (never a secret) and the run id. @param {string} referenceName @param {string} secret @param {string} scope */
 function store(referenceName, secret, scope) {
-  const r = sh('sfx-api capability observe store-credential --input=- --input-type json --json', JSON.stringify({ contractId: 'store-credential-request.v1', payload: { referenceName, secret, scope } }));
-  const runId = /Run ([0-9a-f-]{36})/.exec(r.stderr ?? '')?.[1] ?? null;
+  const body = request(referenceName, secret, scope);
+  const refused = violations('store-credential-request', body);
+  if (refused.length) {
+    console.log(`the store-credential request violates ${contractId('store-credential-request')}; nothing was sent:\n  ${refused.join('\n  ')}`);
+    return { runId: null, receipt: null, exit: null };
+  }
+  const r = sh('sfx-api capability observe store-credential --input=- --input-type json --json', JSON.stringify(body));
+  const runId = RUN.exec(r.stderr ?? '')?.[1] ?? null;
   let receipt = null;
   try {
     receipt = JSON.parse(r.stdout);
   } catch {
     receipt = null;
   }
+  // Belt and braces: a receipt that echoed the secret is never printed or kept.
   if (receipt && JSON.stringify(receipt).includes(secret)) receipt = { echoedSecret: true };
+  else if (receipt !== null) {
+    const broken = violations('store-credential-receipt', receipt);
+    if (broken.length) {
+      console.log(`the store-credential answer violates ${contractId('store-credential-receipt')}, so it is no receipt:\n  ${broken.join('\n  ')}`);
+      receipt = null;
+    }
+  }
   return { runId, receipt, exit: r.status };
 }
 
 const record = { record: 'assessor-token', account: ACCOUNT, cluster: `projects/${config.project}/locations/${config.region}/clusters/${config.cluster}`, reference: REFERENCE, startedAt, steps: /** @type {any[]} */ ([]) };
 function finish(/** @type {number} */ code) {
   /** @type {any} */ (record).endedAt = new Date().toISOString();
+  const broken = violations('assessor-token-record', record);
+  if (broken.length) {
+    console.log(`the record violates ${contractId('assessor-token-record')}, so it is not written (the steps above are as printed):\n  ${broken.join('\n  ')}`);
+    process.exit(1);
+  }
   const dir = path.join(ROOT, 'docs', 'gcp-integration', 'records');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${startedAt.slice(0, 10)}-assessor-token-${startedAt.slice(11, 19).replace(/:/g, '')}Z.json`);
@@ -70,7 +110,7 @@ function finish(/** @type {number} */ code) {
 // ------------------------------------------------------------------ the sentinel, first (optional)
 if (SENTINEL_FIRST) {
   const marker = `SFX-SENTINEL-${crypto.randomBytes(12).toString('hex')}`;
-  const s = store(`sentinel-${REFERENCE}`, marker, 'non-disclosure check (not a credential)');
+  const s = store(SENTINEL_REFERENCE, marker, SENTINEL_SCOPE);
   const evidence = s.runId ? sh(`sfx-api run ${s.runId} --json --events`) : null;
   const text = `${evidence?.stdout ?? ''}${evidence?.stderr ?? ''}`;
   const hits = text.split(marker).length - 1;
@@ -103,7 +143,7 @@ if (!encoded) {
 }
 let token = Buffer.from(encoded, 'base64').toString('utf8');
 record.steps.push({ step: 'token read', result: 'read', secret: `${config.namespace}/${config.assessor.tokenSecret}`, uid: body.metadata?.uid ?? null });
-const s = store(REFERENCE, token, `Kubernetes: ${ACCOUNT}, a read role in namespace ${config.namespace} of ${config.cluster} (${config.project}); for http-exchange to the DNS-based endpoint`);
+const s = store(REFERENCE, token, SCOPE);
 token = '';
 record.steps.push({ step: 'stored', runId: s.runId, receipt: s.receipt });
 console.log(`stored: run ${s.runId}, ${s.receipt?.disposition ?? 'no receipt'}, reference ${s.receipt?.referenceName ?? REFERENCE}, entry ${s.receipt?.entryId ?? '-'}`);
