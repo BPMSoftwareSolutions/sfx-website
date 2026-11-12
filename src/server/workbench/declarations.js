@@ -181,8 +181,9 @@ export function createDeclarations({ store, reads, policy, services, providers, 
       const rows = new Map();
       for (const row of /** @type {Record<string, unknown>[]} */ (read.body)) rows.set(rowKey(String(row.namespaceId), String(row.capabilityId)), row);
       value = { state: 'ok', readAt: new Date(now()).toISOString(), rows };
+      catalogs.set(key, { at: now(), value });
     } else logger.info('workbench catalog read', { disposition: read.disposition });
-    catalogs.set(key, { at: now(), value });
+    // A read that failed is not kept: the next view reads again, as the network page does.
     return value;
   }
 
@@ -199,7 +200,8 @@ export function createDeclarations({ store, reads, policy, services, providers, 
     /** @type {Declaration | 'not-found' | 'unavailable'} */
     const value = read.disposition === 'answer' ? declarationFrom(read.body, new Date(now()).toISOString()) : read.disposition === 'not-found' ? 'not-found' : 'unavailable';
     if (read.disposition !== 'answer') logger.info('workbench declaration read', { capabilityId, disposition: read.disposition });
-    declarations.set(key, { at: now(), value });
+    // An answer (a declaration, or the estate saying it has none) is kept; a read that failed is not.
+    if (value !== 'unavailable') declarations.set(key, { at: now(), value });
     return value;
   }
 

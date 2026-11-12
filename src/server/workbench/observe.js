@@ -230,8 +230,9 @@ export function createObserver({ openStream, writeProgress, policy, logger, now,
   const followers = new Map();
   /**
    * How a run's last follower ended, so a poll does not start another for nothing: the stream said end; the session
-   * ended (never again with the same session, X11); or it was unavailable (not before retrySeconds).
-   * @type {Map<string, {at: number, why: 'end'|'session-ended'|'unavailable', sessionExpiresAt: number | null, observation: Observation}>}
+   * ended (never again with the same session, X11); or it was unavailable (not before retrySeconds). It keeps the
+   * stopped follower's reduction (bounded, and never its bearer), so the run's end records its last snapshot.
+   * @type {Map<string, {at: number, why: 'end'|'session-ended'|'unavailable', sessionExpiresAt: number | null, observation: Observation, follower?: Follower}>}
    */
   const settled = new Map();
 
@@ -275,7 +276,7 @@ export function createObserver({ openStream, writeProgress, policy, logger, now,
     followers.delete(f.runId);
     if (why !== 'idle') {
       f.state = why === 'unavailable' ? 'unavailable' : 'ended';
-      settled.set(f.runId, { at: now(), why, sessionExpiresAt: f.sessionExpiresAt, observation: f.state });
+      settled.set(f.runId, { at: now(), why, sessionExpiresAt: f.sessionExpiresAt, observation: f.state, follower: f });
     }
     for (const [runId, s] of settled) if (now() - s.at > o.maxSeconds * 1000) settled.delete(runId);
     logger.debug('workbench follower stopped', { runId: f.runId, conversationId: f.conversationId, turnId: f.turnId, disposition: why, events: f.reduction.eventsSeen });
@@ -397,7 +398,7 @@ export function createObserver({ openStream, writeProgress, policy, logger, now,
      * @param {string} runId
      */
     latest(runId) {
-      const f = followers.get(runId);
+      const f = followers.get(runId) ?? settled.get(runId)?.follower;
       if (!f || f.reduction.eventsSeen === 0 || f.reduction.eventsSeen < f.catchUp) return null;
       if (f.reduction.eventsSeen !== f.written) {
         f.revision += 1;

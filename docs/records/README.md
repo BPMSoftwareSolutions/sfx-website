@@ -1,0 +1,47 @@
+# Records
+
+Dated evidence the plans ask for, one file per run. A record holds shapes, codes, counts, cursors, timings and
+contract verdicts. It never holds a token, a session id, a password, an identifier, an objective's text or any
+answer's content beyond its shape.
+
+## P0.2 evidence: `p0-2-evidence-<date>[-n].json`
+
+Written by `scripts/records/p0-2-evidence.mjs`, which the owner runs from a terminal against `SFX_API_ORIGIN`
+([gcp-integration-plan.md](../gcp-integration-plan.md), section 8.1, P0.2):
+
+```
+SFX_API_ORIGIN=https://<sfx-api-test host> node scripts/records/p0-2-evidence.mjs
+```
+
+The script asks for the SideFX identifier and the password on the terminal (the password is not shown), signs in
+through the website's own client (`src/sfx-api/`, with the website's policy and contracts), and asks again before it
+admits the one OV3 run, and once more before it replays that admission with the same idempotency key. It signs out at
+the end, whatever happened. A second run on the same day writes `-2`, and so on.
+
+| Member | What it holds |
+|---|---|
+| `record`, `format` | `p0-2-evidence`, and the format's version (1) |
+| `recordedAt` | When the run started, UTC |
+| `api` | The API's host |
+| `website` | The website's commit the script ran from |
+| `signIn`, `admission`, `run`, `signOut` | Each step's disposition: the admission's refusal status and code when refused, the run's end state |
+| `items.a` | The stream: events read, kinds counted, the first and last cursor and whether they ran contiguously from 1, the closing frame (end with its state, session-ended, or a drop with its reason), the drop after five events and whether the resume started on the next cursor, and per connection the frames, keep-alives, milliseconds between frames, which frames had no `id:` line, the shapes of the end and session-ended data and of one event of each kind, and whether every event frame passed `external/sfx-api/event` |
+| `items.b` | The retained events (`readEvents`: chunks decoded, digests checked): the disposition, the events and their kinds, and the nested executions: whether they appear, the capabilities they name, whether they carry a capability, a message, a digest (per kind), their returns' outcome contract, variant and disposition, and the payload members each kind carries; whether the retained events match the stream's count |
+| `items.c` | The graph: its disposition, and `null` or the number of roots |
+| `items.d` | The declarations of `render-markdown-html-page` and OV3: the details' disposition, status and sets (row counts), which members exist (name, promise, user story, input and outcome contracts, scenarios, steps, outcome variants with their classification, declared meanings), the scenario's disposition, status and contract items; and for the declared actions (`render-markdown-html-page`, `approve-flight-plan`) each contract item's id, contract id, definition digest and its JSON Schema as `?detailId=contract:<pk>` answered it. These schemas are declarations, not anyone's content: a later round pins the actions in `policy/workbench` from them |
+| `items.e` | The inspection of `sfx-vault-file-host`: disposition, milliseconds, and each result set's name, columns and row count (no values) |
+| `items.f` | `GET …/delivery`: its status and refusal code (expected 501, the run's execution delivery, not its page) |
+| `items.g` | The retained run: disposition, capture status, trace completeness, latest cursor |
+| `items.h` | The replayed admission: its disposition, whether it named the same run, and the answer's shape |
+| `items.i` | Where the final capability's structured outcome lands: the output's disposition and shape, the final outcome's contract, status and digest members (`invocationResult.result`), the returns and outcome shapes in the events, and whether the graph has roots |
+| `answers` | Every answer the client read, in order: operation (run ids as `{runId}`, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke, and its shape (session answers keep no shape) |
+| `contracts` | Per contract: answers, passed, failed, and the distinct rules broken |
+| `seconds` | How long the whole run took |
+
+A shape is the answer's structure with every scalar reduced to its kind: `code:<VALUE>` for an UPPER_SNAKE code (the
+API's vocabulary), `uuid`, `instant`, `sha256-digest`, `hex64`, `event-id`, `identifier` (a lower-case id such as a
+capability or contract id), `text(<length>)` for anything else, `integer`, `number`, `boolean`, `null`; arrays as
+their length and up to three distinct item shapes.
+
+Each fact the record confirms or corrects goes into the plan's section 3 in place, with the date (plan section 12),
+and the contracts whose answers failed are corrected from it.

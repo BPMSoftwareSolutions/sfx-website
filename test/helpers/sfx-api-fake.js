@@ -31,6 +31,8 @@
  *   GET  …/runs/{id}/page          a delivered page in the byte carrier (no such read is published, U8: only the fake
  *                                  serves it): `page` scripts matching bytes, wrong bytes, a length that differs, bytes
  *                                  that differ from their declared digest, and 501 (the default, as the real API has none)
+ *   GET  …/runs/{id}/delivery      501 OPERATION_DISPATCH_NOT_DECLARED: the run's execution delivery, declared without a
+ *                                  dispatch (P0.2 f), never the delivered page
  *   GET  /circuits/{id}/details    the details contract's example for a capability the catalog lists, else 404 NOT_FOUND
  *   GET  /circuits/{id}/scenario   the scenario contract's example (with ?detailId= a contract's detail), else 404
  *   GET  /providers/{id}/inspection the inspection contract's example, with the sets the website must never keep (raw
@@ -458,7 +460,7 @@ export async function fakeSfxApi(t, opts = {}) {
       const example = exampleOf('external/sfx-api/retained.schema.json');
       return json(res, 200, { ...example, runId: run.runId, run: { ...example.run, runId: run.runId } });
     }
-    const runPath = /^\/sfx\/v1\/runs\/([^/]+)(\/output|\/events|\/events\/stream|\/graph|\/page)?$/.exec(path);
+    const runPath = /^\/sfx\/v1\/runs\/([^/]+)(\/output|\/events|\/events\/stream|\/graph|\/page|\/delivery)?$/.exec(path);
     if (req.method === 'GET' && runPath) {
       const caller = live(req);
       if (!caller) return json(res, 401, callerRequired);
@@ -469,6 +471,8 @@ export async function fakeSfxApi(t, opts = {}) {
       // The events read never answers 404: an unknown or another caller's run reads no chunks.
       if (view === '/events') return json(res, 200, own ? chunksOf(own) : { status: 'READ', runId, chunkCount: 0, chunks: [] });
       if (view === '/events/stream') return own ? stream(req, res, own, /** @type {string} */ (live(req)?.token)) : json(res, 404, { status: 'NOT_FOUND', runId });
+      // The run's execution delivery: declared without a dispatch, so 501 for every caller (it is not the delivered page).
+      if (view === '/delivery') return json(res, 501, { error: { code: 'OPERATION_DISPATCH_NOT_DECLARED' } });
       if (!own) return json(res, 404, view === '/graph' ? { status: 'NOT_FOUND' } : notDeclared);
       if (view === '/graph') return own.plan.graph === 'ok' ? json(res, 200, { status: 'READ', runId, graphs: null }) : json(res, 503, { error: { code: 'REQUEST_KERNEL_BUSY' } });
       if (view === '/page') {

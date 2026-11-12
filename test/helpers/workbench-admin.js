@@ -676,6 +676,25 @@ export async function observeWorkbenchAdmin({ t, add }) {
   const phases = new Set([...stored.values()].flatMap((doc) => doc.turns.map((/** @type {any} */ x) => x.phase)));
   assert.deepEqual([...phases].sort(), ['admitting', 'cancelled', 'completed', 'failed', 'ready', 'refused', 'running', 'superseded', 'uncertain'], 'the crawl stored a turn in every phase');
   [...inspections.values()].forEach((doc, i) => add('workbench/inspection.schema.json', `workbench: stored inspection ${i + 1} (${doc.id})`, doc));
+  // Every bound of policy/workbench v2 holds on what the crawl stored (X4), and a capture keeps only the result sets the
+  // policy allows: never the raw SQL or the model prompts an inspection answers beside them.
+  const { observe, evidence, inspection } = workbenchPolicy;
+  for (const doc of stored.values()) {
+    for (const x of doc.turns) {
+      if (x.progress) assert.ok(x.progress.steps.length <= observe.stepsMax && x.progress.kept.length <= observe.keptMax, `${doc.conversationId}: progress within observe.stepsMax and keptMax`);
+      if (x.evidence) assert.ok((x.evidence.basis ?? []).length <= evidence.basisMax && (x.evidence.timing?.steps ?? []).length <= evidence.timingStepsMax && (x.evidence.attempts ?? []).length <= evidence.attemptsMax, `${doc.conversationId}: evidence within its bounds`);
+      if (x.outcome) assert.ok(x.outcome.fields.length <= evidence.fieldsMax, `${doc.conversationId}: outcome within evidence.fieldsMax`);
+    }
+  }
+  assert.ok([...stored.values()].some((doc) => doc.turns.some((/** @type {any} */ x) => x.progress && x.evidence && x.outcome)), 'the crawl stored a followed run with its outcome and evidence');
+  for (const doc of inspections.values()) {
+    assert.ok(doc.sections.length <= inspection.sectionsMax, `${doc.id}: within inspection.sectionsMax`);
+    for (const s of doc.sections) {
+      assert.ok(inspection.resultSets.includes(s.key), `${doc.id}: only an allowed result set is kept (${s.key})`);
+      assert.ok(s.rows.length <= inspection.rowsMax && s.rows.every((/** @type {any} */ r) => Array.from(r.value).length <= inspection.valueMaxChars), `${doc.id}: ${s.key} within inspection.rowsMax and valueMaxChars`);
+    }
+  }
+  if (workbenchProviders.length) assert.ok([...inspections.values()].some((doc) => doc.truncated), 'a capture past its bounds is kept truncated and says so');
 
   for (const [n, fake] of fakes.entries()) {
     fake.requests.filter((r) => r.method === 'POST' && r.path === '/sfx/v1/runs').forEach((r, i) => add('external/sfx-api/admission.schema.json', `workbench fake ${n + 1}: admission ${i + 1} the website sent`, r.body));
