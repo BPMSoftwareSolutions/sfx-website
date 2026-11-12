@@ -1,4 +1,368 @@
 {
   "$schema": "../../contracts/editor/content/workbench-programs.schema.json",
-  "programs": []
+  "programs": [
+    {
+      "id": "gcp-integration",
+      "project": "gcp-integration",
+      "title": "GCP integration",
+      "source": {
+        "title": "GCP integration: implementation plan",
+        "href": "https://github.com/BPMSoftwareSolutions/sfx-platform/blob/1b56b2a92592085f5d3e81bfa19891bb918081f0/docs/gcp-integration/implementation-plan.md",
+        "revision": "Fifth revision, 2026-11-11",
+        "status": "Proposal. Nothing in it is declared, provisioned or qualified yet."
+      },
+      "doneWhen": "A real user can request the report, receive an understandable outcome, return to it, reveal a genuine friction, and use an improved revision. It is complete when it demonstrates improvement, not when something is deployed.",
+      "questions": [
+        {
+          "id": "which-provider",
+          "text": "Which provider ran?",
+          "detail": "The provider release and trace reference in the run's retained answer",
+          "demonstration": 1
+        },
+        {
+          "id": "which-contract",
+          "text": "Which contract governed it?",
+          "detail": "The route, capability and presentation profile revisions in the review's basis; the connection's tool schema digest; the scenario verifications",
+          "demonstration": 1
+        },
+        {
+          "id": "objective-held",
+          "text": "Did the service objective hold?",
+          "detail": "The service-level evaluation's counts for each objective, with failures shown",
+          "demonstration": 1,
+          "onward": true
+        },
+        {
+          "id": "disturbance",
+          "text": "What happened during a disturbance?",
+          "detail": "The disturbed runs' retained evidence, the provider's telemetry and the recorded recovery",
+          "demonstration": 2
+        },
+        {
+          "id": "learning",
+          "text": "What changed in response to learning?",
+          "detail": "The finding, its explanation, the admitted revision and the observations that followed",
+          "demonstration": 3
+        }
+      ],
+      "demonstrations": [
+        {
+          "number": 1,
+          "title": "The user completes a real journey",
+          "detail": "A pilot user requests the review, follows it, opens the verified result, inspects its basis and gives feedback. One necessary provider operation runs on Google Cloud.",
+          "depths": ["Execution", "Access"],
+          "firstEvidence": [
+            "Run the journey as it stands, with the declared in-kernel provider: generate-executive-financial-report for the pilot's first company, then render-markdown-html-page on its Markdown digest. Record the outcomes, the durations and where the time went. Keep the Markdown digest and the page as the reference the new renderer's page is compared with. This is also the fulfillment objective's first data point.",
+            "Open that page as the pilot user in Content, record the route that served it, and retrieve the same bytes with the CLI.",
+            "What the page capability's own verification establishes, whether it depends on the Python renderer, and what repeating it on the same digest does, so that the acceptance checks and the recovery behavior add only what is missing.",
+            "Where the page capability names the target of its render phase, which is what a second renderer changes.",
+            "read-provider-registry, and the most recent connection and verification as the precedent to copy. Whether the registry's binding carries a session between its requests, and whether a server built on the MCP SDK for Java answers it.",
+            "What the retained request digest of a call covers, and whether the exchange can carry a trace context header.",
+            "What the API host and the identity database retain about reads, stream connections and refused submissions.",
+            "How a concurrency limit for one capability is enforced at admission today.",
+            "Which existing identity writer retains feedback. manage-conversation is the candidate.",
+            "Which credential a delivery workflow uses to call the API host."
+          ],
+          "units": [
+            {
+              "number": 1,
+              "title": "The pilot agreement and the service profile, agreed with the pilot user",
+              "owner": true
+            },
+            {
+              "number": 2,
+              "title": "The owner bootstrap, then the pilot environment through the delivery workflow",
+              "owner": true
+            },
+            {
+              "number": 3,
+              "title": "The provider service",
+              "detail": "A Java renderer, its acceptance tests against the reference reviews, its image by digest and its release. Its own endpoint is the connectivity check.",
+              "request": "Demonstration 1, unit 3: The provider service: a Java renderer, its acceptance tests against the reference reviews, its image by digest and its release. Its own endpoint is the connectivity check.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 4,
+              "title": "Enter the registry as any server does",
+              "detail": "A listing and a surface; connect-mcp-server returns DECLARED; the scenarios are declared; verify-provider-scenario returns DECLARED with the verdict PASS; an approved flight plan declares the admission.",
+              "request": "Demonstration 1, unit 4: Enter the registry as any server does: a listing and a surface; connect-mcp-server returns DECLARED; the scenarios are declared; verify-provider-scenario returns DECLARED with the verdict PASS; an approved flight plan declares the admission.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 5,
+              "title": "The qualified workload and the first experiment",
+              "detail": "Render it through the registry under different concurrency and resource profiles, and declare the first operating envelope and the three limits from the result.",
+              "request": "Demonstration 1, unit 5: The qualified workload and the first experiment: render it through the registry under different concurrency and resource profiles, and declare the first operating envelope and the three limits from the result.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 6,
+              "title": "The page capability's second renderer",
+              "detail": "The governed revision and the approved presentation profile. The in-kernel renderer stays declared and selectable.",
+              "request": "Demonstration 1, unit 6: The page capability's second renderer: the governed revision and the approved presentation profile. The in-kernel renderer stays declared and selectable.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 7,
+              "title": "The route prepare-executive-financial-review and its outcome contract",
+              "request": "Demonstration 1, unit 7: The route prepare-executive-financial-review and its outcome contract.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 8,
+              "title": "record-review-feedback",
+              "request": "Demonstration 1, unit 8: record-review-feedback.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 9,
+              "title": "The service-level evaluation, its checkpointed export, the Cloud Monitoring objectives and the alert that reaches the responsible owner",
+              "request": "Demonstration 1, unit 9: The service-level evaluation, its checkpointed export, the Cloud Monitoring objectives and the alert that reaches the responsible owner.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 10,
+              "title": "The access checks",
+              "request": "Demonstration 1, unit 10: The access checks.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 11,
+              "title": "The pilot user's journey in the hosted browser",
+              "detail": "Submit, follow, open the review, inspect its basis, return later, give feedback. Then the same operation from the CLI.",
+              "request": "Demonstration 1, unit 11: The pilot user's journey in the hosted browser: submit, follow, open the review, inspect its basis, return later, give feedback. Then the same operation from the CLI.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "title": "The experience survives a controlled disturbance",
+          "detail": "Request identity, truthful status, effect integrity and an understandable next action hold through an interruption.",
+          "depths": ["Continuity", "Observation", "Load"],
+          "units": [
+            {
+              "number": 1,
+              "title": "Choose the disturbances and state each expected outcome first",
+              "detail": "The client's connection is interrupted during a run → The run continues. The user returns to the same request and its true state.\nA response to the client is interrupted after the admission has occurred → The retried submission returns the original run.\nThe provider renders the page, its response is lost, and its workload restarts → The declared recovery decides. The render is repeated safely and gives the same bytes, or the outcome stays uncertain and is reconciled. The user sees no unexplained new report, no false failure and no second notification.\nThe provider is delayed or unavailable while the page is rendered → NOT_DELIVERED, with what exists and the next action. The page is then rendered from the retained review.\nThe renderer slows down, from each of four causes in turn: an oversized input, too much concurrency in one process, resource pressure, and a regression → Each cause is told from the others by the evidence. The user sees true status throughout, and a late delivery is counted late.\nA bounded burst: more submissions arrive together than the route admits, and renders arrive faster than one process takes → Accepted work stays attributable and reaches a named outcome. Past each limit, submissions are declined by name and renders are refused by name. Useful completed work rises up to the limits. Observation and retrieval of existing work stay responsive, and failures stay understandable.",
+              "request": "Demonstration 2, unit 1: Choose the disturbances and state each expected outcome first:\n\nThe client's connection is interrupted during a run → The run continues. The user returns to the same request and its true state.\nA response to the client is interrupted after the admission has occurred → The retried submission returns the original run.\nThe provider renders the page, its response is lost, and its workload restarts → The declared recovery decides. The render is repeated safely and gives the same bytes, or the outcome stays uncertain and is reconciled. The user sees no unexplained new report, no false failure and no second notification.\nThe provider is delayed or unavailable while the page is rendered → NOT_DELIVERED, with what exists and the next action. The page is then rendered from the retained review.\nThe renderer slows down, from each of four causes in turn: an oversized input, too much concurrency in one process, resource pressure, and a regression → Each cause is told from the others by the evidence. The user sees true status throughout, and a late delivery is counted late.\nA bounded burst: more submissions arrive together than the route admits, and renders arrive faster than one process takes → Accepted work stays attributable and reaches a named outcome. Past each limit, submissions are declined by name and renders are refused by name. Useful completed work rises up to the limits. Observation and retrieval of existing work stay responsive, and failures stay understandable.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 2,
+              "title": "Run the journey into each one",
+              "request": "Demonstration 2, unit 2: Run the journey into each one.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 3,
+              "title": "Explain each from what was retained",
+              "detail": "The run's named outcome and trace, where the time went, and the provider's trace, logs, runtime metrics and Kubernetes events.",
+              "request": "Demonstration 2, unit 3: Explain each from what was retained: the run's named outcome and trace, where the time went, and the provider's trace, logs, runtime metrics and Kubernetes events.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 4,
+              "title": "Recover on the supported path, and record which of these acts occurred",
+              "detail": "Repeating a read: A retained run or result is read again. New effect: None.\nContinuing retained work: The page is rendered from the review that was already retained. New effect: None. The review is not generated again.\nStarting a new effect: A new request is admitted and a new review is generated. New effect: One, and only on an explicit new submission.",
+              "request": "Demonstration 2, unit 4: Recover on the supported path, and record which of these acts occurred:\n\nRepeating a read: A retained run or result is read again. New effect: None.\nContinuing retained work: The page is rendered from the review that was already retained. New effect: None. The review is not generated again.\nStarting a new effect: A new request is admitted and a new review is generated. New effect: One, and only on an explicit new submission.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 5,
+              "title": "Verify what the user sees afterwards",
+              "request": "Demonstration 2, unit 5: Verify what the user sees afterwards.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "title": "We improve the experience from observed use",
+          "detail": "One real finding becomes a governed change that is verified and returned to the user.",
+          "depths": ["Evolution"],
+          "units": [
+            {
+              "number": 1,
+              "title": "Gather the four kinds of evidence from the pilot's use",
+              "request": "Demonstration 3, unit 1: Gather the four kinds of evidence from the pilot's use.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 2,
+              "title": "Take one real finding and decide from the evidence which layer should change",
+              "request": "Demonstration 3, unit 2: Take one real finding and decide from the evidence which layer should change.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 3,
+              "title": "Record the finding, the proposed explanation and what must be preserved",
+              "detail": "Source attribution, the required content, authorization and the meaning of completion. A preliminary presentation is never labeled as the final verified result.",
+              "request": "Demonstration 3, unit 3: Record the finding, the proposed explanation and what must be preserved: source attribution, the required content, authorization and the meaning of completion. A preliminary presentation is never labeled as the final verified result.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 4,
+              "title": "Make the governed change by its route in Kinds of change",
+              "request": "Demonstration 3, unit 4: Make the governed change by its route in Kinds of change.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 5,
+              "title": "Verify it with the same acceptance cases as Demonstration 1",
+              "request": "Demonstration 3, unit 5: Verify it with the same acceptance cases as Demonstration 1.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 6,
+              "title": "Return to the user",
+              "detail": "Compare equivalent workload classes, and compare comprehension, completion, retrieval and feedback, not only latency.",
+              "request": "Demonstration 3, unit 6: Return to the user. Compare equivalent workload classes, and compare comprehension, completion, retrieval and feedback, not only latency.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            },
+            {
+              "number": 7,
+              "title": "Retain the improvement in its durable form",
+              "request": "Demonstration 3, unit 7: Retain the improvement in its durable form.\n\nFrom the GCP integration implementation plan (sfx-platform docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md."
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "title": "The pilot user, the first company, the service window, the retention period, the support window and how users are notified",
+          "state": "needed"
+        },
+        {
+          "title": "Confirm the approved source set, and confirm the provisional objectives or set others",
+          "state": "needed"
+        },
+        {
+          "title": "Name the repository that holds the provider's source and its delivery",
+          "state": "needed"
+        },
+        {
+          "title": "The Google Cloud billing account, the organization if there is one, the project identifier and the amount for the budget alert",
+          "detail": "The billing account was supplied. The project is sidefx-514513, with no organization. The budget alert is at 100, in the billing account's currency. The OpenTofu state bucket, part of the owner bootstrap, is sidefx-bucket.",
+          "state": "provided"
+        },
+        {
+          "title": "A hostname for the provider, under a domain the owner controls",
+          "state": "needed"
+        },
+        {
+          "title": "The region, if it is not us-east4",
+          "detail": "us-east4, the plan's default, confirmed by the owner.",
+          "state": "provided"
+        }
+      ],
+      "inputsNote": "Demonstration 1's first evidence needs only the first company.",
+      "after": {
+        "intro": "The walkthrough is the base. What follows is taken in the order that understanding allows: first one worker, then many workers, then the data they share, then distributed processing over that data.",
+        "stages": [
+          {
+            "title": "One worker",
+            "understand": "One renderer: its process, its access, its recovery, its evidence, its limits and its evolution",
+            "candidates": "The walkthrough, which is the MVP. Then a provider revision promoted by digest across two environments, and the same image on Cloud Run for comparison.",
+            "startsWhen": "Now. The comparison starts when Demonstration 2 closes."
+          },
+          {
+            "title": "Many workers",
+            "understand": "Workload scaling and infrastructure scaling as two separate decisions. Dispatch at a controlled rate. Events with independent consumers.",
+            "candidates": "Replica autoscaling and capacity; Cloud Tasks; Pub/Sub; a continuous consumer",
+            "startsWhen": "The burst shows rendering is the constraint, or a second workload shape appears"
+          },
+          {
+            "title": "The data they share",
+            "understand": "Preserving an artifact, accelerating a read, and the access and consistency behavior a dataset needs",
+            "candidates": "Cloud Storage with references and manifests; Memorystore; Cloud SQL, AlloyDB, Spanner or Bigtable for an application dataset; private connectivity",
+            "startsWhen": "A result too large or too long-lived for existing retention, a measured read that matters to a named user, or a named application dataset"
+          },
+          {
+            "title": "Distributed processing over that data",
+            "understand": "Moving changes, transforming records and answering analytical questions as separate responsibilities",
+            "candidates": "Batch; Datastream; Dataflow; BigQuery; Managed Service for Apache Spark",
+            "startsWhen": "The request grows from one company to a cohort or a history"
+          }
+        ],
+        "tracksIntro": "Two tracks run beside the stages, each on its own trigger.",
+        "tracks": [
+          {
+            "title": "A managed API for several enterprise consumers",
+            "detail": "The API host's decision, through Apigee or API Gateway.",
+            "trigger": "A concrete managed-API requirement that the current boundary does not meet, and the API host (sfx-api) decides to take it"
+          },
+          {
+            "title": "A bounded cognitive or retrieval operation",
+            "detail": "A second model for the commentary, extraction from a supplied statement, or retrieval over a corpus.",
+            "trigger": "A finding about the commentary, a supplied statement, or a journey that needs a corpus"
+          }
+        ],
+        "verticalsSource": {
+          "title": "GCP integration: provider verticals",
+          "href": "https://github.com/BPMSoftwareSolutions/sfx-platform/blob/1b56b2a92592085f5d3e81bfa19891bb918081f0/docs/gcp-integration/provider-verticals.md",
+          "revision": "Written with the fifth revision, 2026-11-11",
+          "status": "Proposal. These are candidate realizations. Nothing in this document is declared, provisioned or qualified, and nothing here recommends deploying every service."
+        },
+        "verticalsIntro": "Every candidate is in the provider verticals, with its responsibility, its boundary, what the estate already declares for it and its first experiment. They are candidate realizations. The plan does not recommend deploying every service.",
+        "verticals": [
+          {
+            "title": "Execution",
+            "question": "What kind of work are we running?",
+            "candidates": ["GKE", "Cloud Run", "Batch"],
+            "inMvp": "GKE, with one renderer"
+          },
+          {
+            "title": "API, networking and identity",
+            "question": "Who can reach this operation, and what access does that connection confer?",
+            "candidates": ["Apigee", "API Gateway", "Private Service Connect", "Workload Identity Federation"],
+            "inMvp": "Workload Identity Federation"
+          },
+          {
+            "title": "Asynchronous delivery",
+            "question": "Are we distributing an event, or scheduling an explicit operation?",
+            "candidates": ["Pub/Sub", "Cloud Tasks"],
+            "inMvp": "No. The retained run carries accepted work."
+          },
+          {
+            "title": "Artifact storage and caching",
+            "question": "Are we preserving a result, or accelerating access to it?",
+            "candidates": ["Cloud Storage", "Memorystore"],
+            "inMvp": "No"
+          },
+          {
+            "title": "Operational databases",
+            "question": "What data-access and transaction behavior does the workload require?",
+            "candidates": ["Cloud SQL", "AlloyDB", "Spanner", "Bigtable"],
+            "inMvp": "No"
+          },
+          {
+            "title": "Data engineering and analytics",
+            "question": "Are we moving changes, transforming records, or answering analytical questions?",
+            "candidates": ["Datastream", "Dataflow", "BigQuery", "Managed Service for Apache Spark"],
+            "inMvp": "No"
+          },
+          {
+            "title": "AI and retrieval",
+            "question": "Which bounded cognitive or retrieval operation do we need?",
+            "candidates": ["Model inference", "Embeddings and vector search", "Document AI"],
+            "inMvp": "Nothing new. The review already uses a governed model lane."
+          },
+          {
+            "title": "Operations and delivery",
+            "question": "How do we operate these realizations and improve them without losing attribution?",
+            "candidates": ["Cloud Observability", "Cloud Monitoring", "Artifact Registry", "Cloud Build", "Cloud Deploy"],
+            "inMvp": "Observability, Monitoring and Artifact Registry"
+          }
+        ],
+        "fixedIntro": "The machinery does not redefine the application. Six rules hold in every vertical.",
+        "fixed": [
+          {
+            "title": "Google Cloud stays beneath a declared provider boundary.",
+            "detail": "The product has five architecture components and no others. Google Cloud is a provider environment, and the estate declares each provider's connection, admission and required behavior."
+          },
+          {
+            "title": "The user's request stays in SideFX.",
+            "detail": "Its identity, its outcome and its evidence are retained by the identity database and declared by the estate database. A provider supplies physical work."
+          },
+          {
+            "title": "A provider's success signal is not the service's success.",
+            "detail": "A job that was submitted, a task that was created, a message that was acknowledged, a document that was processed and a query that completed are each one observation. Fulfillment is still verified against the promised outcome."
+          },
+          {
+            "title": "Reach confers no authority.",
+            "detail": "A network path, a cloud identity, an event and a cache hit grant nothing. Authorization is decided where it is decided today."
+          },
+          {
+            "title": "Reuse comes first.",
+            "detail": "Each vertical names what the estate already declares, because the authoring SLA takes reuse before composition and composition before anything new."
+          },
+          {
+            "title": "A vertical waits for its trigger.",
+            "detail": "It starts with its first experiment, and it is qualified by its own question. The plan's progression orders them: one worker, then many workers, then the data they share, then distributed processing over that data."
+          }
+        ]
+      }
+    }
+  ]
 }

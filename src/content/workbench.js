@@ -7,6 +7,7 @@
  *   workbench-projects.json    the projects conversations move into  contracts/content/workbench-projects.schema.json
  *   workbench-services.json    the declared services and providers   contracts/content/workbench-services.schema.json
  *   workbench-programs.json    the programs run from a project       contracts/content/workbench-programs.schema.json
+ *   workbench-machinery.json   the machinery and program views' copy  contracts/content/workbench-machinery.schema.json
  * The id lists below are the sources of the generated enums workbench-project-ids, workbench-service-ids,
  * workbench-provider-ids and workbench-program-ids; `serviceInputs` is the source of the generated dispatch
  * workbench-service-inputs (each declared service's input rule as schema constraints, GD11).
@@ -19,16 +20,31 @@ import { loadContent } from './load.js';
  * @typedef {{name: string, maxLength: number, pattern?: string}} ServiceInput
  * @typedef {{id: string, capabilityId: string, namespaceId: string, input: ServiceInput, objective: string}} WorkbenchService
  * @typedef {{id: string, providerId: string}} WorkbenchProvider
- * @typedef {{title: string, detail?: string}} Titled
- * @typedef {{number: number, title: string, owner?: true, request: string, detail?: string}} ProgramUnit
+ * @typedef {{title: string, href?: string, revision: string, status: string}} ProgramSource
+ * @typedef {{number: number, title: string, detail?: string, owner?: true, request?: string}} ProgramUnit
+ *   request: absent exactly when owner (contracts/content/workbench-programs.schema.json).
+ * @typedef {{id: string, text: string, detail?: string, demonstration: number, onward?: true}} ProgramQuestion
+ * @typedef {{number: number, title: string, detail?: string, depths: string[], firstEvidence?: string[], units: ProgramUnit[]}} ProgramDemonstration
+ * @typedef {{
+ *   intro?: string,
+ *   stages: {title: string, understand: string, candidates: string, startsWhen: string}[],
+ *   tracksIntro?: string,
+ *   tracks: {title: string, detail?: string, trigger?: string}[],
+ *   verticalsSource?: ProgramSource,
+ *   verticalsIntro?: string,
+ *   verticals: {title: string, question: string, candidates: string[], inMvp: string}[],
+ *   fixedIntro?: string,
+ *   fixed: {title: string, detail?: string}[],
+ * }} ProgramAfter
  * @typedef {{
  *   id: string, project: string, title: string,
- *   source: {title: string, href?: string, revision: string, status: string},
+ *   source: ProgramSource,
  *   doneWhen: string,
- *   questions: {id: string, text: string, answeredBy: string[]}[],
- *   demonstrations: {number: number, title: string, detail?: string, depths?: string[], units: ProgramUnit[]}[],
- *   inputs: {title: string, detail: string, state: 'needed'|'default'|'provided'}[],
- *   after: {stages: Titled[], tracks: Titled[], verticals: Titled[], fixed: string[]},
+ *   questions: ProgramQuestion[],
+ *   demonstrations: ProgramDemonstration[],
+ *   inputs: {title: string, detail?: string, state: 'needed'|'default'|'provided'}[],
+ *   inputsNote?: string,
+ *   after: ProgramAfter,
  * }} WorkbenchProgram
  */
 
@@ -75,3 +91,10 @@ export const workbenchPrograms = Object.freeze(loadContent('workbench-programs.j
 
 /** Every program id, in file order. */
 export const programIds = Object.freeze(workbenchPrograms.map((p) => p.id));
+
+/**
+ * The machinery and program views' words (docs/gcp-integration-plan.md M1, M2, R1, R2): the network's tabs, the
+ * Providers and Service levels tabs, a program's board and its After the MVP tab. The chrome's words only (X1).
+ * @type {any}
+ */
+export const machineryCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-machinery.json')));

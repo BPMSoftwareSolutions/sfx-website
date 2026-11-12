@@ -1,15 +1,17 @@
 // @ts-check
 /**
- * The OV3 network (/admin/workbench/network): the objective entry runs are admitted to, the estate's circuit
- * catalog as last read with the viewer's own session (how many capabilities it declares, per namespace, with
- * the digest and time of the read), the SideFX API's last known state, and the viewer's recent runs. Nothing
- * here is sampled or estimated (WD6): an unread catalog says why.
+ * The OV3 network (/admin/workbench/network), the network's Overview tab: the objective entry runs are admitted to,
+ * the estate's circuit catalog as last read with the viewer's own session (how many capabilities it declares, per
+ * namespace, with the digest and time of the read), the SideFX API's last known state, and the viewer's recent
+ * runs. Nothing here is sampled or estimated (WD6): an unread catalog says why. The tabs lead to the declared
+ * providers and, for the operations role, the service levels (docs/gcp-integration-plan.md 6.9).
  * ctx.data: contracts/workbench/view.schema.json#/$defs/network.
  */
 import { html, cx } from '../../lib/html.js';
 import { workbenchPage, pageTitle, paths } from '../workbench/shell.js';
 import { conversationItem, emptyState } from '../workbench/lists.js';
 import { networkGraph } from '../workbench/art.js';
+import { networkTabs } from '../workbench/network-tabs.js';
 import { icon } from '../workbench/icons.js';
 import { ui, pageCopy, fill, fillHtml } from '../workbench/copy.js';
 import { time, shortDigest } from '../workbench/format.js';
@@ -28,9 +30,11 @@ export default function render(ctx) {
   return workbenchPage(ctx, {
     title: `${pageCopy.network.title} · ${ui.brand}`,
     where: { kind: 'network' },
+    styles: ['/css/workbench-machinery.css'],
     top: pageTitle('network', ui.side.network),
     body: html`<div class="wb-page">
       <div class="wb-page-head"><div><p class="wb-kicker">${icon('network', 'wb-i-xs')}${c.kicker}</p><h1>${c.title}</h1><p class="wb-lede">${c.lede}</p></div></div>
+      ${networkTabs(d.tabs)}
       <div class="wb-net-hero">
         ${networkGraph({ label: c.graph, core: ui.tag, ok, namespaces, more: (n) => fill(c.more, { count: n }), countLabel: capCount })}
         <div class="wb-net-side">

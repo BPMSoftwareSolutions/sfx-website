@@ -629,13 +629,6 @@
         "program": {
           "$ref": "#/$defs/program",
           "$comment": "v2: present when the project declares a program (GD7)."
-        },
-        "tab": {
-          "enum": [
-            "demonstrations",
-            "conversations"
-          ],
-          "$comment": "v2: the project page's tab when it shows a program."
         }
       }
     },
@@ -1459,9 +1452,9 @@
         "key",
         "number",
         "title",
-        "request",
         "state"
       ],
+      "$comment": "One unit of a demonstration, as the program declares it, with its state derived from the viewer's own conversations (src/server/workbench/programs.js). A unit the plan has the owner do outside the workbench is marked owner: its state is owner and it carries no request, since no composer starts it.",
       "properties": {
         "key": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey"
@@ -1476,11 +1469,6 @@
           "minLength": 1,
           "maxLength": 200
         },
-        "request": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4000
-        },
         "detail": {
           "type": "string",
           "minLength": 1,
@@ -1489,12 +1477,47 @@
         "owner": {
           "const": true
         },
+        "request": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "$comment": "The objective a conversation for this unit starts with (the composer is pre-filled with it)."
+        },
         "state": {
           "$ref": "#/$defs/unitState"
         },
         "conversationId": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId",
-          "$comment": "The viewer's own conversation for this unit, when they started one (W6)."
+          "$comment": "The viewer's own conversation for this unit, the newest when they started several (W6)."
+        }
+      },
+      "if": {
+        "required": [
+          "owner"
+        ]
+      },
+      "then": {
+        "properties": {
+          "state": {
+            "const": "owner"
+          }
+        },
+        "not": {
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "request"
+        ],
+        "properties": {
+          "state": {
+            "not": {
+              "const": "owner"
+            }
+          }
         }
       }
     },
@@ -1506,6 +1529,7 @@
         "revision",
         "status"
       ],
+      "$comment": "A document the program is written from, at the revision it was written from.",
       "properties": {
         "title": {
           "type": "string",
@@ -1541,7 +1565,7 @@
         "demonstrations",
         "inputs"
       ],
-      "$comment": "A project's program board (6.10): the program's declared data with each unit's, demonstration's and question's state derived from the viewer's conversations (src/server/workbench/programs.js).",
+      "$comment": "A project's program board (6.10): the program's declared data with each unit's, demonstration's and question's state derived from the viewer's conversations (src/server/workbench/programs.js), never typed (GD7).",
       "properties": {
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/programId"
@@ -1549,7 +1573,7 @@
         "title": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 160
+          "maxLength": 200
         },
         "source": {
           "$ref": "#/$defs/programSource"
@@ -1568,6 +1592,7 @@
             "required": [
               "id",
               "text",
+              "demonstration",
               "state",
               "answeredBy"
             ],
@@ -1581,18 +1606,36 @@
                 "minLength": 1,
                 "maxLength": 400
               },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "$comment": "What answers it, in the plan's words."
+              },
+              "demonstration": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20,
+                "$comment": "The demonstration the plan names as the one that answers it."
+              },
+              "onward": {
+                "const": true,
+                "$comment": "The plan says the answer continues in the demonstrations after it."
+              },
               "state": {
                 "enum": [
                   "answered",
                   "open"
-                ]
+                ],
+                "$comment": "answered once the demonstration that answers it is done: every unit the workbench starts for it completed. open otherwise (\"No answer yet\", X8)."
               },
               "answeredBy": {
                 "type": "array",
-                "maxItems": 20,
+                "maxItems": 50,
                 "items": {
                   "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey"
-                }
+                },
+                "$comment": "The units whose completed conversations answer it: the workbench's units of that demonstration."
               }
             }
           }
@@ -1632,7 +1675,7 @@
                   "in-progress",
                   "done"
                 ],
-                "$comment": "The aggregate of its units: done when every unit completed or is the owner's."
+                "$comment": "The aggregate of its units the workbench starts: done when every one completed, in progress once any has a conversation. The owner's units are outside the workbench, so they don't count either way."
               },
               "depths": {
                 "type": "array",
@@ -1642,6 +1685,17 @@
                   "minLength": 1,
                   "maxLength": 200
                 }
+              },
+              "firstEvidence": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                "$comment": "The verification tasks the plan lists before the units, when it lists any. Shown, not tracked.",
+                "minItems": 1
               },
               "units": {
                 "type": "array",
@@ -1661,14 +1715,13 @@
             "additionalProperties": false,
             "required": [
               "title",
-              "detail",
               "state"
             ],
             "properties": {
               "title": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 200
+                "maxLength": 2000
               },
               "detail": {
                 "type": "string",
@@ -1685,9 +1738,14 @@
             }
           }
         },
+        "inputsNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
         "next": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey",
-          "$comment": "The first unit not yet started that the workbench can start: the composer's 'Start the first evidence'."
+          "$comment": "The first unit, in order, that the workbench can start and nobody has started: the composer starts it unless the page names another (?unit=)."
         }
       }
     },
@@ -1703,7 +1761,7 @@
         "verticals",
         "fixed"
       ],
-      "$comment": "The After the MVP tab (R2): the program's progression, from its declared data.",
+      "$comment": "The After the MVP tab (R2): the program's progression, the tracks beside it, the provider verticals and what stays fixed, from its declared data.",
       "properties": {
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/programId"
@@ -1711,10 +1769,15 @@
         "title": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 160
+          "maxLength": 200
         },
         "source": {
           "$ref": "#/$defs/programSource"
+        },
+        "intro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
         },
         "stages": {
           "type": "array",
@@ -1723,21 +1786,39 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "title"
+              "title",
+              "understand",
+              "candidates",
+              "startsWhen"
             ],
             "properties": {
               "title": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 160
+                "maxLength": 200
               },
-              "detail": {
+              "understand": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "candidates": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "startsWhen": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 2000
               }
             }
           }
+        },
+        "tracksIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
         },
         "tracks": {
           "type": "array",
@@ -1752,9 +1833,14 @@
               "title": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 160
+                "maxLength": 200
               },
               "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "trigger": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 2000
@@ -1762,7 +1848,62 @@
             }
           }
         },
+        "verticalsSource": {
+          "$ref": "#/$defs/programSource",
+          "$comment": "The document the verticals and what stays fixed come from, when it is not the program's own."
+        },
+        "verticalsIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
         "verticals": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "question",
+              "candidates",
+              "inMvp"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "candidates": {
+                "type": "array",
+                "maxItems": 12,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "minItems": 1
+              },
+              "inMvp": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            }
+          }
+        },
+        "fixedIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "fixed": {
           "type": "array",
           "maxItems": 20,
           "items": {
@@ -1775,7 +1916,7 @@
               "title": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 160
+                "maxLength": 200
               },
               "detail": {
                 "type": "string",
@@ -1783,15 +1924,6 @@
                 "maxLength": 2000
               }
             }
-          }
-        },
-        "fixed": {
-          "type": "array",
-          "maxItems": 20,
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 400
           }
         }
       }
