@@ -244,6 +244,39 @@
                     "revision": "5c00b6f"
                   },
                   "digest": "sha256:1b824e31016c53f57d8c91535ed540fc7d7347b638e9aacf8a9b00898323fa2a"
+                },
+                {
+                  "label": "Revision 1c applied by the owner-approved flight: Kubernetes tokens allowed on the DNS endpoint (0 added, 1 changed, 0 destroyed)",
+                  "outcome": "APPLIED",
+                  "result": "passed",
+                  "at": "2026-11-12T19:58:41.782Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "ab82e398-7921-7fd8-6282-b8d2eafa4df8"
+                  }
+                },
+                {
+                  "label": "The running environment planned again after 1c: no changes",
+                  "outcome": "PLANNED",
+                  "result": "passed",
+                  "at": "2026-11-12T19:59:34.000Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "c0e7f61f-fb83-443e-0d5d-125ddd1176fa"
+                  }
+                },
+                {
+                  "label": "Revision 1c's apply record: the approval, the flight, its closure and the verification by gcloud and a new plan",
+                  "outcome": "COMPLETED",
+                  "result": "passed",
+                  "at": "2026-11-12T20:00:08.000Z",
+                  "ref": {
+                    "kind": "record",
+                    "id": "docs/gcp-integration/records/2026-11-12-phase-0-revision-1c-applied.md",
+                    "repository": "sfx-website",
+                    "revision": "09c4778"
+                  },
+                  "digest": "sha256:c26a8f3732e2901fefd170e57d049944457791d03a053b8cd3bafcfc9a39f770"
                 }
               ]
             },
