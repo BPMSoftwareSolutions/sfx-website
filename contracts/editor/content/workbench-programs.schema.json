@@ -170,6 +170,14 @@
                       "request": {
                         "$ref": "#/$defs/request",
                         "$comment": "The objective a conversation for this unit starts with: which demonstration and unit it is, the plan's text for the unit, and where the plan is kept (the plan has OV3 receive one request per unit with the plan attached; attaching files is coming soon). The composer is pre-filled with it, and the person may edit it before sending. It is proposed for approval like any objective (W1)."
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "maxItems": 30,
+                        "items": {
+                          "$ref": "#/$defs/evidence"
+                        },
+                        "$comment": "Owner units only: a workbench unit's evidence is its own conversation's runs."
                       }
                     },
                     "if": {
@@ -188,7 +196,23 @@
                       "required": [
                         "request"
                       ]
-                    }
+                    },
+                    "allOf": [
+                      {
+                        "if": {
+                          "type": "object",
+                          "required": [
+                            "evidence"
+                          ]
+                        },
+                        "then": {
+                          "type": "object",
+                          "required": [
+                            "owner"
+                          ]
+                        }
+                      }
+                    ]
                   }
                 }
               }
@@ -418,6 +442,117 @@
         },
         "status": {
           "$ref": "#/$defs/line"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "result",
+        "at",
+        "ref"
+      ],
+      "$comment": "One retained receipt of a unit the owner does outside the workbench: a run of the estate (its id, readable with `sfx-api run <id>`) or a dated record kept in a repository. Typed from what was retained, never from a command having been sent: the board shows it and derives no state from it.",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/line"
+        },
+        "outcome": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+          "$comment": "The outcome's own status as retained, e.g. READ, EXCHANGED, COMPLETED, PLAN_FAILED."
+        },
+        "result": {
+          "enum": [
+            "passed",
+            "failed",
+            "blocked"
+          ],
+          "$comment": "What the receipt shows for the unit: the check passed, failed, or found a blocker."
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "run",
+                "record"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$",
+              "$comment": "A run id, or a record path within its repository."
+            },
+            "repository": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "run"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "record"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": [
+                  "repository",
+                  "revision"
+                ]
+              }
+            }
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "$comment": "The SHA-256 of the run's outcome as read, or of the record's file."
         }
       }
     },

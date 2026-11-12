@@ -112,7 +112,16 @@
     },
     "conversations": "Conversations",
     "conversationsEmpty": "No conversations yet",
-    "conversationsEmptyText": "Start a unit above. Its conversation appears here and on the board."
+    "conversationsEmptyText": "Start a unit above. Its conversation appears here and on the board.",
+    "evidence": "Evidence",
+    "evidenceHint": "retained runs and records",
+    "evidenceRun": "Run",
+    "evidenceRecord": "Record",
+    "evidenceResult": {
+      "passed": "Passed",
+      "failed": "Failed",
+      "blocked": "Blocked"
+    }
   },
   "after": {
     "from": "From {title}, {revision}",

@@ -57,7 +57,8 @@ export function boardOf(program, docs) {
     const units = d.units.map((u) => {
       const key = unitKey(d.number, u.number);
       const shown = { key, number: u.number, title: u.title, ...(u.detail ? { detail: u.detail } : {}) };
-      if (u.owner) return { ...shown, owner: /** @type {const} */ (true), state: 'owner' };
+      // An owner unit's state is the owner's; its retained receipts travel with it, and decide nothing (GD7).
+      if (u.owner) return { ...shown, owner: /** @type {const} */ (true), state: 'owner', ...(u.evidence?.length ? { evidence: u.evidence } : {}) };
       const doc = byUnit.get(key);
       const state = doc ? latestOf(doc).phase : 'not-started';
       if (!next && state === 'not-started') next = key;

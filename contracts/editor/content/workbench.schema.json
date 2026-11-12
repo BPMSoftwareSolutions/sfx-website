@@ -4255,6 +4255,13 @@
             "conversationId": {
               "$ref": "#/$defs/bundled:workbench.defs.v1/$defs/conversationId",
               "$comment": "The viewer's own conversation for this unit, the newest when they started several (W6)."
+            },
+            "evidence": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/evidence"
+              }
             }
           },
           "if": {
@@ -6395,6 +6402,565 @@
             },
             "truncated": {
               "const": true
+            }
+          }
+        }
+      }
+    },
+    "bundled:content.workbench-programs.v1": {
+      "title": "Workbench programs",
+      "description": "src/content/workbench-programs.json: a plan run from the workbench as a project (docs/gcp-integration-plan.md GD7, section 6.10): its source, what done means, the questions it must answer, its demonstrations with their units, the owner inputs, and what comes after the MVP. Declared data, written from the plan it names, in the plan's own words: nothing the plan does not say is added, except that a unit's request also says which unit it is and where the plan is kept (a request cannot attach the plan yet). The states on the board are never typed here: they are derived from the conversations started for each unit (src/server/workbench/programs.js).",
+      "$comment": "Which programs exist is a fact about the world, so the list is 0..n (architecture rule 9). Source of the generated enum workbench-program-ids.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "programs"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "../../contracts/editor/content/workbench-programs.schema.json"
+        },
+        "programs": {
+          "type": "array",
+          "maxItems": 10,
+          "x-uniqueBy": "id",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "project",
+              "title",
+              "source",
+              "doneWhen",
+              "questions",
+              "demonstrations",
+              "inputs",
+              "after"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 60,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "project": {
+                "$ref": "#/$defs/bundled:workbench.defs.v1/$defs/projectId",
+                "$comment": "The declared project whose page shows this program's board."
+              },
+              "title": {
+                "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line",
+                "$comment": "The program's name."
+              },
+              "source": {
+                "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/source",
+                "$comment": "The plan the program is written from."
+              },
+              "doneWhen": {
+                "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage",
+                "$comment": "What done means, in the plan's words."
+              },
+              "questions": {
+                "type": "array",
+                "maxItems": 12,
+                "x-uniqueBy": "id",
+                "$comment": "The questions the plan needs retained answers to. Each names the demonstration the plan says answers it; the board shows it answered once that demonstration is done (every unit the workbench starts for it completed).",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "text",
+                    "demonstration"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 60,
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                    },
+                    "detail": {
+                      "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage",
+                      "$comment": "What answers it, in the plan's words."
+                    },
+                    "demonstration": {
+                      "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/demonstrationNumber",
+                      "$comment": "The demonstration the plan names as the one that answers it."
+                    },
+                    "onward": {
+                      "const": true,
+                      "$comment": "The plan says the answer continues in the demonstrations after it."
+                    }
+                  }
+                }
+              },
+              "demonstrations": {
+                "type": "array",
+                "maxItems": 20,
+                "x-uniqueBy": "number",
+                "x-sortedBy": {
+                  "key": "number",
+                  "order": "asc"
+                },
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "number",
+                    "title",
+                    "depths",
+                    "units"
+                  ],
+                  "properties": {
+                    "number": {
+                      "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/demonstrationNumber"
+                    },
+                    "title": {
+                      "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                    },
+                    "detail": {
+                      "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage",
+                      "$comment": "What the demonstration shows."
+                    },
+                    "depths": {
+                      "type": "array",
+                      "maxItems": 10,
+                      "uniqueItems": true,
+                      "items": {
+                        "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                      },
+                      "$comment": "The walkthrough's depths it examines."
+                    },
+                    "firstEvidence": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 20,
+                      "items": {
+                        "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                      },
+                      "$comment": "The verification tasks the plan lists before the demonstration's units, when it lists any."
+                    },
+                    "units": {
+                      "type": "array",
+                      "maxItems": 50,
+                      "x-uniqueBy": "number",
+                      "x-sortedBy": {
+                        "key": "number",
+                        "order": "asc"
+                      },
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "number",
+                          "title"
+                        ],
+                        "properties": {
+                          "number": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                          },
+                          "title": {
+                            "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                          },
+                          "detail": {
+                            "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                          },
+                          "owner": {
+                            "const": true,
+                            "$comment": "The plan has the owner do this unit, outside the workbench: the board marks it, derives no state for it and offers no composer, so it carries no request."
+                          },
+                          "request": {
+                            "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/request",
+                            "$comment": "The objective a conversation for this unit starts with: which demonstration and unit it is, the plan's text for the unit, and where the plan is kept (the plan has OV3 receive one request per unit with the plan attached; attaching files is coming soon). The composer is pre-filled with it, and the person may edit it before sending. It is proposed for approval like any objective (W1)."
+                          },
+                          "evidence": {
+                            "type": "array",
+                            "maxItems": 30,
+                            "items": {
+                              "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/evidence"
+                            },
+                            "$comment": "Owner units only: a workbench unit's evidence is its own conversation's runs."
+                          }
+                        },
+                        "if": {
+                          "required": [
+                            "owner"
+                          ]
+                        },
+                        "then": {
+                          "not": {
+                            "required": [
+                              "request"
+                            ]
+                          }
+                        },
+                        "else": {
+                          "required": [
+                            "request"
+                          ]
+                        },
+                        "allOf": [
+                          {
+                            "if": {
+                              "type": "object",
+                              "required": [
+                                "evidence"
+                              ]
+                            },
+                            "then": {
+                              "type": "object",
+                              "required": [
+                                "owner"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "inputs": {
+                "type": "array",
+                "maxItems": 30,
+                "$comment": "What the plan needs from its owner, each with its state as the plan states it.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "title",
+                    "state"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                    },
+                    "detail": {
+                      "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                    },
+                    "state": {
+                      "enum": [
+                        "needed",
+                        "default",
+                        "provided"
+                      ],
+                      "$comment": "needed: the owner has not given it. default: the plan proceeds with its stated default unless the owner names another. provided: given."
+                    }
+                  }
+                }
+              },
+              "inputsNote": {
+                "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage",
+                "$comment": "What the plan says about the inputs as a whole."
+              },
+              "after": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "stages",
+                  "tracks",
+                  "verticals",
+                  "fixed"
+                ],
+                "$comment": "After the MVP (R2): the progression's stages, the tracks beside them, the provider verticals and what stays fixed.",
+                "properties": {
+                  "intro": {
+                    "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                  },
+                  "stages": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "title",
+                        "understand",
+                        "candidates",
+                        "startsWhen"
+                      ],
+                      "properties": {
+                        "title": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                        },
+                        "understand": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage",
+                          "$comment": "What we come to understand."
+                        },
+                        "candidates": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                        },
+                        "startsWhen": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                        }
+                      }
+                    }
+                  },
+                  "tracksIntro": {
+                    "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                  },
+                  "tracks": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "title"
+                      ],
+                      "properties": {
+                        "title": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                        },
+                        "detail": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                        },
+                        "trigger": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                        }
+                      }
+                    }
+                  },
+                  "verticalsSource": {
+                    "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/source",
+                    "$comment": "The document the verticals and what stays fixed come from, when it is not the program's own source."
+                  },
+                  "verticalsIntro": {
+                    "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                  },
+                  "verticals": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "title",
+                        "question",
+                        "candidates",
+                        "inMvp"
+                      ],
+                      "properties": {
+                        "title": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                        },
+                        "question": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage",
+                          "$comment": "The question that decides the vertical."
+                        },
+                        "candidates": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 12,
+                          "items": {
+                            "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                          }
+                        },
+                        "inMvp": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage",
+                          "$comment": "What of it is in the MVP, in the document's words."
+                        }
+                      }
+                    }
+                  },
+                  "fixedIntro": {
+                    "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                  },
+                  "fixed": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "title"
+                      ],
+                      "properties": {
+                        "title": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+                        },
+                        "detail": {
+                          "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/passage"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "$defs": {
+        "line": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+          "$comment": "A title or a short phrase: one line, never blank."
+        },
+        "passage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+          "$comment": "A passage of the plan's text; line breaks allowed, never blank."
+        },
+        "request": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+          "$comment": "At most the policy's objectiveMaxChars today (4000), so a unit's request is an objective the composer accepts as it stands."
+        },
+        "demonstrationNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "revision",
+            "status"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+            },
+            "href": {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^https://\\S+$",
+              "$comment": "Where the document can be read, at the revision written from."
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"
+            },
+            "status": {
+              "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+            }
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "result",
+            "at",
+            "ref"
+          ],
+          "$comment": "One retained receipt of a unit the owner does outside the workbench: a run of the estate (its id, readable with `sfx-api run <id>`) or a dated record kept in a repository. Typed from what was retained, never from a command having been sent: the board shows it and derives no state from it.",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/bundled:content.workbench-programs.v1/$defs/line"
+            },
+            "outcome": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+              "$comment": "The outcome's own status as retained, e.g. READ, EXCHANGED, COMPLETED, PLAN_FAILED."
+            },
+            "result": {
+              "enum": [
+                "passed",
+                "failed",
+                "blocked"
+              ],
+              "$comment": "What the receipt shows for the unit: the check passed, failed, or found a blocker."
+            },
+            "at": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+            },
+            "ref": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "id"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "run",
+                    "record"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$",
+                  "$comment": "A run id, or a record path within its repository."
+                },
+                "repository": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+                },
+                "revision": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{7,40}$"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "run"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "type": "object",
+                    "required": [
+                      "kind"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "const": "record"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "required": [
+                      "repository",
+                      "revision"
+                    ]
+                  }
+                }
+              ]
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "$comment": "The SHA-256 of the run's outcome as read, or of the record's file."
             }
           }
         }

@@ -21,13 +21,26 @@
     "tabs": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "overview", "providers", "serviceLevels"],
+      "required": [
+        "label",
+        "overview",
+        "providers",
+        "serviceLevels"
+      ],
       "$comment": "The network page's tabs (view networkTabs).",
       "properties": {
-        "label": { "$ref": "#/$defs/text" },
-        "overview": { "$ref": "#/$defs/text" },
-        "providers": { "$ref": "#/$defs/text" },
-        "serviceLevels": { "$ref": "#/$defs/text" }
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "overview": {
+          "$ref": "#/$defs/text"
+        },
+        "providers": {
+          "$ref": "#/$defs/text"
+        },
+        "serviceLevels": {
+          "$ref": "#/$defs/text"
+        }
       }
     },
     "providers": {
@@ -62,60 +75,130 @@
       ],
       "$comment": "The Providers tab (view providers, M1). readBy and readByYou take {time}; readBy and theirs take {name}, the name of whoever made the read (GD10).",
       "properties": {
-        "lede": { "$ref": "#/$defs/text" },
-        "listLabel": { "$ref": "#/$defs/text" },
+        "lede": {
+          "$ref": "#/$defs/text"
+        },
+        "listLabel": {
+          "$ref": "#/$defs/text"
+        },
         "state": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["read", "not-read"],
+          "required": [
+            "read",
+            "not-read"
+          ],
           "$comment": "One label per provider state (view provider state).",
           "properties": {
-            "read": { "$ref": "#/$defs/text" },
-            "not-read": { "$ref": "#/$defs/text" }
+            "read": {
+              "$ref": "#/$defs/text"
+            },
+            "not-read": {
+              "$ref": "#/$defs/text"
+            }
           }
         },
-        "readBy": { "$ref": "#/$defs/text" },
-        "readByYou": { "$ref": "#/$defs/text" },
-        "theirs": { "$ref": "#/$defs/text" },
-        "notRead": { "$ref": "#/$defs/text" },
-        "digest": { "$ref": "#/$defs/text" },
-        "copyDigest": { "$ref": "#/$defs/text" },
-        "read": { "$ref": "#/$defs/text" },
-        "readAgain": { "$ref": "#/$defs/text" },
-        "readHint": { "$ref": "#/$defs/text" },
+        "readBy": {
+          "$ref": "#/$defs/text"
+        },
+        "readByYou": {
+          "$ref": "#/$defs/text"
+        },
+        "theirs": {
+          "$ref": "#/$defs/text"
+        },
+        "notRead": {
+          "$ref": "#/$defs/text"
+        },
+        "digest": {
+          "$ref": "#/$defs/text"
+        },
+        "copyDigest": {
+          "$ref": "#/$defs/text"
+        },
+        "read": {
+          "$ref": "#/$defs/text"
+        },
+        "readAgain": {
+          "$ref": "#/$defs/text"
+        },
+        "readHint": {
+          "$ref": "#/$defs/text"
+        },
         "cannot": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["disabled", "needs-identity"],
+          "required": [
+            "disabled",
+            "needs-identity"
+          ],
           "$comment": "Why a viewer can't read from the registry (view providers reason).",
           "properties": {
-            "disabled": { "$ref": "#/$defs/text" },
-            "needs-identity": { "$ref": "#/$defs/text" }
+            "disabled": {
+              "$ref": "#/$defs/text"
+            },
+            "needs-identity": {
+              "$ref": "#/$defs/text"
+            }
           }
         },
-        "truncated": { "$ref": "#/$defs/text" },
-        "sectionTruncated": { "$ref": "#/$defs/text" },
-        "noRows": { "$ref": "#/$defs/text" },
-        "noSections": { "$ref": "#/$defs/text" },
-        "verifications": { "$ref": "#/$defs/text" },
-        "verificationsLede": { "$ref": "#/$defs/text" },
-        "scenarios": { "$ref": "#/$defs/text" },
-        "experiment": { "$ref": "#/$defs/text" },
-        "access": { "$ref": "#/$defs/text" },
-        "noVerification": { "$ref": "#/$defs/text" },
-        "emptyTitle": { "$ref": "#/$defs/text" },
-        "emptyText": { "$ref": "#/$defs/text" }
+        "truncated": {
+          "$ref": "#/$defs/text"
+        },
+        "sectionTruncated": {
+          "$ref": "#/$defs/text"
+        },
+        "noRows": {
+          "$ref": "#/$defs/text"
+        },
+        "noSections": {
+          "$ref": "#/$defs/text"
+        },
+        "verifications": {
+          "$ref": "#/$defs/text"
+        },
+        "verificationsLede": {
+          "$ref": "#/$defs/text"
+        },
+        "scenarios": {
+          "$ref": "#/$defs/text"
+        },
+        "experiment": {
+          "$ref": "#/$defs/text"
+        },
+        "access": {
+          "$ref": "#/$defs/text"
+        },
+        "noVerification": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyText": {
+          "$ref": "#/$defs/text"
+        }
       }
     },
     "serviceLevels": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["noCapability", "noCapabilityText", "role"],
+      "required": [
+        "noCapability",
+        "noCapabilityText",
+        "role"
+      ],
       "$comment": "The Service levels tab (view serviceLevels, M2): what it says while no evaluation capability is declared (X8).",
       "properties": {
-        "noCapability": { "$ref": "#/$defs/text" },
-        "noCapabilityText": { "$ref": "#/$defs/text" },
-        "role": { "$ref": "#/$defs/text" }
+        "noCapability": {
+          "$ref": "#/$defs/text"
+        },
+        "noCapabilityText": {
+          "$ref": "#/$defs/text"
+        },
+        "role": {
+          "$ref": "#/$defs/text"
+        }
       }
     },
     "program": {
@@ -159,131 +242,341 @@
         "blocked",
         "conversations",
         "conversationsEmpty",
-        "conversationsEmptyText"
+        "conversationsEmptyText",
+        "evidence",
+        "evidenceHint",
+        "evidenceRun",
+        "evidenceRecord",
+        "evidenceResult"
       ],
       "$comment": "A project's program board (view program, R1). questionFrom, questionFromOnward and demonstration take {number}; unit takes {number}; startLabel and openLabel take {number} and {title}; startFor takes {demonstration} and {unit}.",
       "properties": {
-        "planLink": { "$ref": "#/$defs/text" },
-        "planLinkTitle": { "$ref": "#/$defs/text" },
-        "tabsLabel": { "$ref": "#/$defs/text" },
+        "planLink": {
+          "$ref": "#/$defs/text"
+        },
+        "planLinkTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "tabsLabel": {
+          "$ref": "#/$defs/text"
+        },
         "tabs": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["demonstrations", "after", "conversations"],
+          "required": [
+            "demonstrations",
+            "after",
+            "conversations"
+          ],
           "properties": {
-            "demonstrations": { "$ref": "#/$defs/text" },
-            "after": { "$ref": "#/$defs/text" },
-            "conversations": { "$ref": "#/$defs/text" }
+            "demonstrations": {
+              "$ref": "#/$defs/text"
+            },
+            "after": {
+              "$ref": "#/$defs/text"
+            },
+            "conversations": {
+              "$ref": "#/$defs/text"
+            }
           }
         },
-        "doneWhen": { "$ref": "#/$defs/text" },
-        "questions": { "$ref": "#/$defs/text" },
+        "doneWhen": {
+          "$ref": "#/$defs/text"
+        },
+        "questions": {
+          "$ref": "#/$defs/text"
+        },
         "questionState": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["answered", "open"],
+          "required": [
+            "answered",
+            "open"
+          ],
           "$comment": "One label per question state (view program questions state).",
           "properties": {
-            "answered": { "$ref": "#/$defs/text" },
-            "open": { "$ref": "#/$defs/text" }
+            "answered": {
+              "$ref": "#/$defs/text"
+            },
+            "open": {
+              "$ref": "#/$defs/text"
+            }
           }
         },
-        "questionFrom": { "$ref": "#/$defs/text" },
-        "questionFromOnward": { "$ref": "#/$defs/text" },
-        "demonstrations": { "$ref": "#/$defs/text" },
-        "statesHint": { "$ref": "#/$defs/text" },
-        "demonstration": { "$ref": "#/$defs/text" },
+        "questionFrom": {
+          "$ref": "#/$defs/text"
+        },
+        "questionFromOnward": {
+          "$ref": "#/$defs/text"
+        },
+        "demonstrations": {
+          "$ref": "#/$defs/text"
+        },
+        "statesHint": {
+          "$ref": "#/$defs/text"
+        },
+        "demonstration": {
+          "$ref": "#/$defs/text"
+        },
         "demonstrationState": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["not-started", "in-progress", "done"],
+          "required": [
+            "not-started",
+            "in-progress",
+            "done"
+          ],
           "$comment": "One label per demonstration state (view program demonstrations state).",
           "properties": {
-            "not-started": { "$ref": "#/$defs/text" },
-            "in-progress": { "$ref": "#/$defs/text" },
-            "done": { "$ref": "#/$defs/text" }
+            "not-started": {
+              "$ref": "#/$defs/text"
+            },
+            "in-progress": {
+              "$ref": "#/$defs/text"
+            },
+            "done": {
+              "$ref": "#/$defs/text"
+            }
           }
         },
-        "depths": { "$ref": "#/$defs/text" },
-        "firstEvidence": { "$ref": "#/$defs/text" },
-        "firstEvidenceHint": { "$ref": "#/$defs/text" },
-        "unit": { "$ref": "#/$defs/text" },
+        "depths": {
+          "$ref": "#/$defs/text"
+        },
+        "firstEvidence": {
+          "$ref": "#/$defs/text"
+        },
+        "firstEvidenceHint": {
+          "$ref": "#/$defs/text"
+        },
+        "unit": {
+          "$ref": "#/$defs/text"
+        },
         "unitState": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["not-started", "ready", "admitting", "running", "completed", "failed", "uncertain", "refused", "cancelled", "superseded", "owner"],
+          "required": [
+            "not-started",
+            "ready",
+            "admitting",
+            "running",
+            "completed",
+            "failed",
+            "uncertain",
+            "refused",
+            "cancelled",
+            "superseded",
+            "owner"
+          ],
           "$comment": "One label per unit state (view unitState): its conversation's latest turn phase, not started, or the owner's.",
           "properties": {
-            "not-started": { "$ref": "#/$defs/text" },
-            "ready": { "$ref": "#/$defs/text" },
-            "admitting": { "$ref": "#/$defs/text" },
-            "running": { "$ref": "#/$defs/text" },
-            "completed": { "$ref": "#/$defs/text" },
-            "failed": { "$ref": "#/$defs/text" },
-            "uncertain": { "$ref": "#/$defs/text" },
-            "refused": { "$ref": "#/$defs/text" },
-            "cancelled": { "$ref": "#/$defs/text" },
-            "superseded": { "$ref": "#/$defs/text" },
-            "owner": { "$ref": "#/$defs/text" }
+            "not-started": {
+              "$ref": "#/$defs/text"
+            },
+            "ready": {
+              "$ref": "#/$defs/text"
+            },
+            "admitting": {
+              "$ref": "#/$defs/text"
+            },
+            "running": {
+              "$ref": "#/$defs/text"
+            },
+            "completed": {
+              "$ref": "#/$defs/text"
+            },
+            "failed": {
+              "$ref": "#/$defs/text"
+            },
+            "uncertain": {
+              "$ref": "#/$defs/text"
+            },
+            "refused": {
+              "$ref": "#/$defs/text"
+            },
+            "cancelled": {
+              "$ref": "#/$defs/text"
+            },
+            "superseded": {
+              "$ref": "#/$defs/text"
+            },
+            "owner": {
+              "$ref": "#/$defs/text"
+            }
           }
         },
-        "details": { "$ref": "#/$defs/text" },
-        "start": { "$ref": "#/$defs/text" },
-        "startLabel": { "$ref": "#/$defs/text" },
-        "open": { "$ref": "#/$defs/text" },
-        "openLabel": { "$ref": "#/$defs/text" },
-        "inputs": { "$ref": "#/$defs/text" },
+        "details": {
+          "$ref": "#/$defs/text"
+        },
+        "start": {
+          "$ref": "#/$defs/text"
+        },
+        "startLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "open": {
+          "$ref": "#/$defs/text"
+        },
+        "openLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "inputs": {
+          "$ref": "#/$defs/text"
+        },
         "inputState": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["needed", "default", "provided"],
+          "required": [
+            "needed",
+            "default",
+            "provided"
+          ],
           "$comment": "One label per owner input state (view program inputs state).",
           "properties": {
-            "needed": { "$ref": "#/$defs/text" },
-            "default": { "$ref": "#/$defs/text" },
-            "provided": { "$ref": "#/$defs/text" }
+            "needed": {
+              "$ref": "#/$defs/text"
+            },
+            "default": {
+              "$ref": "#/$defs/text"
+            },
+            "provided": {
+              "$ref": "#/$defs/text"
+            }
           }
         },
-        "startNext": { "$ref": "#/$defs/text" },
-        "startChosen": { "$ref": "#/$defs/text" },
-        "startFor": { "$ref": "#/$defs/text" },
-        "composerLabel": { "$ref": "#/$defs/text" },
-        "send": { "$ref": "#/$defs/text" },
-        "startHint": { "$ref": "#/$defs/text" },
-        "attachSoon": { "$ref": "#/$defs/text" },
-        "noneLeft": { "$ref": "#/$defs/text" },
-        "noneLeftText": { "$ref": "#/$defs/text" },
+        "startNext": {
+          "$ref": "#/$defs/text"
+        },
+        "startChosen": {
+          "$ref": "#/$defs/text"
+        },
+        "startFor": {
+          "$ref": "#/$defs/text"
+        },
+        "composerLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "send": {
+          "$ref": "#/$defs/text"
+        },
+        "startHint": {
+          "$ref": "#/$defs/text"
+        },
+        "attachSoon": {
+          "$ref": "#/$defs/text"
+        },
+        "noneLeft": {
+          "$ref": "#/$defs/text"
+        },
+        "noneLeftText": {
+          "$ref": "#/$defs/text"
+        },
         "blocked": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["disabled", "needs-identity"],
+          "required": [
+            "disabled",
+            "needs-identity"
+          ],
           "$comment": "Why the viewer can't start a unit (view run reason).",
           "properties": {
-            "disabled": { "$ref": "#/$defs/text" },
-            "needs-identity": { "$ref": "#/$defs/text" }
+            "disabled": {
+              "$ref": "#/$defs/text"
+            },
+            "needs-identity": {
+              "$ref": "#/$defs/text"
+            }
           }
         },
-        "conversations": { "$ref": "#/$defs/text" },
-        "conversationsEmpty": { "$ref": "#/$defs/text" },
-        "conversationsEmptyText": { "$ref": "#/$defs/text" }
+        "conversations": {
+          "$ref": "#/$defs/text"
+        },
+        "conversationsEmpty": {
+          "$ref": "#/$defs/text"
+        },
+        "conversationsEmptyText": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceHint": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceRun": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceRecord": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceResult": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "passed",
+            "failed",
+            "blocked"
+          ],
+          "properties": {
+            "passed": {
+              "$ref": "#/$defs/text"
+            },
+            "failed": {
+              "$ref": "#/$defs/text"
+            },
+            "blocked": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
       }
     },
     "after": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["from", "progression", "stage", "candidates", "startsWhen", "tracks", "trigger", "verticals", "inMvp", "fixed"],
+      "required": [
+        "from",
+        "progression",
+        "stage",
+        "candidates",
+        "startsWhen",
+        "tracks",
+        "trigger",
+        "verticals",
+        "inMvp",
+        "fixed"
+      ],
       "$comment": "A program's After the MVP tab (view after, R2). from takes {title} and {revision}; stage takes {number}.",
       "properties": {
-        "from": { "$ref": "#/$defs/text" },
-        "progression": { "$ref": "#/$defs/text" },
-        "stage": { "$ref": "#/$defs/text" },
-        "candidates": { "$ref": "#/$defs/text" },
-        "startsWhen": { "$ref": "#/$defs/text" },
-        "tracks": { "$ref": "#/$defs/text" },
-        "trigger": { "$ref": "#/$defs/text" },
-        "verticals": { "$ref": "#/$defs/text" },
-        "inMvp": { "$ref": "#/$defs/text" },
-        "fixed": { "$ref": "#/$defs/text" }
+        "from": {
+          "$ref": "#/$defs/text"
+        },
+        "progression": {
+          "$ref": "#/$defs/text"
+        },
+        "stage": {
+          "$ref": "#/$defs/text"
+        },
+        "candidates": {
+          "$ref": "#/$defs/text"
+        },
+        "startsWhen": {
+          "$ref": "#/$defs/text"
+        },
+        "tracks": {
+          "$ref": "#/$defs/text"
+        },
+        "trigger": {
+          "$ref": "#/$defs/text"
+        },
+        "verticals": {
+          "$ref": "#/$defs/text"
+        },
+        "inMvp": {
+          "$ref": "#/$defs/text"
+        },
+        "fixed": {
+          "$ref": "#/$defs/text"
+        }
       }
     }
   },

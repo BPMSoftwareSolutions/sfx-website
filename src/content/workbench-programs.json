@@ -50,7 +50,10 @@
           "number": 1,
           "title": "The user completes a real journey",
           "detail": "A pilot user requests the review, follows it, opens the verified result, inspects its basis and gives feedback. One necessary provider operation runs on Google Cloud.",
-          "depths": ["Execution", "Access"],
+          "depths": [
+            "Execution",
+            "Access"
+          ],
           "firstEvidence": [
             "Run the journey as it stands, with the declared in-kernel provider: generate-executive-financial-report for the pilot's first company, then render-markdown-html-page on its Markdown digest. Record the outcomes, the durations and where the time went. Keep the Markdown digest and the page as the reference the new renderer's page is compared with. This is also the fulfillment objective's first data point.",
             "Open that page as the pilot user in Content, record the route that served it, and retrieve the same bytes with the CLI.",
@@ -72,7 +75,55 @@
             {
               "number": 2,
               "title": "The owner bootstrap, then the pilot environment through the delivery workflow",
-              "owner": true
+              "owner": true,
+              "evidence": [
+                {
+                  "label": "Owner bootstrap step 1: project, billing, services, the 100 USD budget alert, the protected state bucket and the infrastructure account, each read back",
+                  "outcome": "COMPLETED",
+                  "result": "passed",
+                  "at": "2026-11-12T14:31:56Z",
+                  "ref": {
+                    "kind": "record",
+                    "id": "docs/gcp-integration/records/2026-11-12-owner-bootstrap-step-1-143156Z.json",
+                    "repository": "sfx-platform",
+                    "revision": "3a6546c"
+                  },
+                  "digest": "sha256:93b86ae962570e222a12060627f87e963457858bffde7c4edf7ff8d594c5b70c"
+                },
+                {
+                  "label": "The estate's OpenTofu dependency acquires and runs (1.13.2)",
+                  "outcome": "READ",
+                  "result": "passed",
+                  "at": "2026-11-12T14:25:18.560Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "0bff4fa4-b6f1-384e-e0f3-4f330d4af0dc"
+                  },
+                  "digest": "sha256:b64f29093fbb6b435163876f7fe35cf7c6fd0aafd20497bdc386e9f842b56427"
+                },
+                {
+                  "label": "The runtime kernel reaches Google (HTTP 200)",
+                  "outcome": "EXCHANGED",
+                  "result": "passed",
+                  "at": "2026-11-12T14:25:35.070Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "e6a083b4-8fa4-98c7-a76f-05014a920ae2"
+                  },
+                  "digest": "sha256:ebf017bbe6fdcc12444f69ed1a6089f64c25543d06a8333f9c2170b995a41dc8"
+                },
+                {
+                  "label": "Planning the network through the estate: no Google credential reaches OpenTofu",
+                  "outcome": "PLAN_FAILED",
+                  "result": "blocked",
+                  "at": "2026-11-12T14:34:24.161Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "90f09442-d3eb-89c4-2ab9-05b172f15321"
+                  },
+                  "digest": "sha256:1473e93a83dd91f373341b518ea2026c3fb7ec880d9d65657b742ee5912944be"
+                }
+              ]
             },
             {
               "number": 3,
@@ -130,7 +181,11 @@
           "number": 2,
           "title": "The experience survives a controlled disturbance",
           "detail": "Request identity, truthful status, effect integrity and an understandable next action hold through an interruption.",
-          "depths": ["Continuity", "Observation", "Load"],
+          "depths": [
+            "Continuity",
+            "Observation",
+            "Load"
+          ],
           "units": [
             {
               "number": 1,
@@ -166,7 +221,9 @@
           "number": 3,
           "title": "We improve the experience from observed use",
           "detail": "One real finding becomes a governed change that is verified and returned to the user.",
-          "depths": ["Evolution"],
+          "depths": [
+            "Evolution"
+          ],
           "units": [
             {
               "number": 1,
@@ -289,49 +346,84 @@
           {
             "title": "Execution",
             "question": "What kind of work are we running?",
-            "candidates": ["GKE", "Cloud Run", "Batch"],
+            "candidates": [
+              "GKE",
+              "Cloud Run",
+              "Batch"
+            ],
             "inMvp": "GKE, with one renderer"
           },
           {
             "title": "API, networking and identity",
             "question": "Who can reach this operation, and what access does that connection confer?",
-            "candidates": ["Apigee", "API Gateway", "Private Service Connect", "Workload Identity Federation"],
+            "candidates": [
+              "Apigee",
+              "API Gateway",
+              "Private Service Connect",
+              "Workload Identity Federation"
+            ],
             "inMvp": "Workload Identity Federation"
           },
           {
             "title": "Asynchronous delivery",
             "question": "Are we distributing an event, or scheduling an explicit operation?",
-            "candidates": ["Pub/Sub", "Cloud Tasks"],
+            "candidates": [
+              "Pub/Sub",
+              "Cloud Tasks"
+            ],
             "inMvp": "No. The retained run carries accepted work."
           },
           {
             "title": "Artifact storage and caching",
             "question": "Are we preserving a result, or accelerating access to it?",
-            "candidates": ["Cloud Storage", "Memorystore"],
+            "candidates": [
+              "Cloud Storage",
+              "Memorystore"
+            ],
             "inMvp": "No"
           },
           {
             "title": "Operational databases",
             "question": "What data-access and transaction behavior does the workload require?",
-            "candidates": ["Cloud SQL", "AlloyDB", "Spanner", "Bigtable"],
+            "candidates": [
+              "Cloud SQL",
+              "AlloyDB",
+              "Spanner",
+              "Bigtable"
+            ],
             "inMvp": "No"
           },
           {
             "title": "Data engineering and analytics",
             "question": "Are we moving changes, transforming records, or answering analytical questions?",
-            "candidates": ["Datastream", "Dataflow", "BigQuery", "Managed Service for Apache Spark"],
+            "candidates": [
+              "Datastream",
+              "Dataflow",
+              "BigQuery",
+              "Managed Service for Apache Spark"
+            ],
             "inMvp": "No"
           },
           {
             "title": "AI and retrieval",
             "question": "Which bounded cognitive or retrieval operation do we need?",
-            "candidates": ["Model inference", "Embeddings and vector search", "Document AI"],
+            "candidates": [
+              "Model inference",
+              "Embeddings and vector search",
+              "Document AI"
+            ],
             "inMvp": "Nothing new. The review already uses a governed model lane."
           },
           {
             "title": "Operations and delivery",
             "question": "How do we operate these realizations and improve them without losing attribution?",
-            "candidates": ["Cloud Observability", "Cloud Monitoring", "Artifact Registry", "Cloud Build", "Cloud Deploy"],
+            "candidates": [
+              "Cloud Observability",
+              "Cloud Monitoring",
+              "Artifact Registry",
+              "Cloud Build",
+              "Cloud Deploy"
+            ],
             "inMvp": "Observability, Monitoring and Artifact Registry"
           }
         ],

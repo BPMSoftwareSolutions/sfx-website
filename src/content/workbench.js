@@ -21,7 +21,8 @@ import { loadContent } from './load.js';
  * @typedef {{id: string, capabilityId: string, namespaceId: string, input: ServiceInput, objective: string}} WorkbenchService
  * @typedef {{id: string, providerId: string}} WorkbenchProvider
  * @typedef {{title: string, href?: string, revision: string, status: string}} ProgramSource
- * @typedef {{number: number, title: string, detail?: string, owner?: true, request?: string}} ProgramUnit
+ * @typedef {{label: string, outcome?: string, result: 'passed'|'failed'|'blocked', at: string, ref: {kind: 'run'|'record', id: string, repository?: string, revision?: string}, digest?: string}} UnitEvidence
+ * @typedef {{number: number, title: string, detail?: string, owner?: true, request?: string, evidence?: UnitEvidence[]}} ProgramUnit
  *   request: absent exactly when owner (contracts/content/workbench-programs.schema.json).
  * @typedef {{id: string, text: string, detail?: string, demonstration: number, onward?: true}} ProgramQuestion
  * @typedef {{number: number, title: string, detail?: string, depths: string[], firstEvidence?: string[], units: ProgramUnit[]}} ProgramDemonstration

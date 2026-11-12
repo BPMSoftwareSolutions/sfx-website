@@ -241,7 +241,12 @@
         "blocked",
         "conversations",
         "conversationsEmpty",
-        "conversationsEmptyText"
+        "conversationsEmptyText",
+        "evidence",
+        "evidenceHint",
+        "evidenceRun",
+        "evidenceRecord",
+        "evidenceResult"
       ],
       "$comment": "A project's program board (view program, R1). questionFrom, questionFromOnward and demonstration take {number}; unit takes {number}; startLabel and openLabel take {number} and {title}; startFor takes {demonstration} and {unit}.",
       "properties": {
@@ -489,6 +494,38 @@
         },
         "conversationsEmptyText": {
           "$ref": "#/$defs/text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceHint": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceRun": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceRecord": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceResult": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "passed",
+            "failed",
+            "blocked"
+          ],
+          "properties": {
+            "passed": {
+              "$ref": "#/$defs/text"
+            },
+            "failed": {
+              "$ref": "#/$defs/text"
+            },
+            "blocked": {
+              "$ref": "#/$defs/text"
+            }
+          }
         }
       }
     },

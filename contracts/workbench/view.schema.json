@@ -1489,6 +1489,13 @@
         "conversationId": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId",
           "$comment": "The viewer's own conversation for this unit, the newest when they started several (W6)."
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/content/workbench-programs/v1.json#/$defs/evidence"
+          }
         }
       },
       "if": {

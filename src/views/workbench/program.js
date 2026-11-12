@@ -17,6 +17,7 @@ import { html, raw, cx } from '../../lib/html.js';
 import { machineryCopy } from '../../content/workbench.js';
 import { ui, fill } from './copy.js';
 import { icon } from './icons.js';
+import { time } from './format.js';
 import { hidden } from './forms.js';
 import { conversationItem, emptyState } from './lists.js';
 import { paths } from './shell.js';
@@ -102,9 +103,25 @@ function unitRow(d, u) {
     <div class="wbm-unit-main">
       <b>${u.title}</b>
       ${u.detail ? html`<details class="wbm-more"><summary>${m.details}</summary><p>${u.detail}</p></details>` : ''}
+      ${u.evidence?.length ? evidenceOf(u.evidence) : ''}
       <p class="wbm-unit-foot"><span class="wbm-unit-state">${m.unitState[u.state]}</span>${go}</p>
     </div>
   </li>`;
+}
+
+/** A tag's tone per evidence result. */
+const EVIDENCE_TONE = /** @type {Record<string, string>} */ ({ passed: 'green', failed: 'gold', blocked: 'gold' });
+
+/**
+ * An owner unit's retained receipts, newest last: what each shows, the outcome as retained, and where it is kept
+ * (a run id, or a record with its repository and revision), with its digest. The board derives no state from them.
+ * @param {any[]} evidence
+ */
+function evidenceOf(evidence) {
+  const m = machineryCopy.program;
+  return html`<details class="wbm-more wbm-fe" open><summary>${m.evidence} <small>${m.evidenceHint} · ${evidence.length}</small></summary><ol>${evidence.map(
+    (/** @type {any} */ e) => html`<li>${tag(m.evidenceResult[e.result], EVIDENCE_TONE[e.result])} ${e.label}${e.outcome ? html` <code>${e.outcome}</code>` : ''} <small>${e.ref.kind === 'run' ? m.evidenceRun : m.evidenceRecord} <code>${e.ref.kind === 'record' ? `${e.ref.repository}@${e.ref.revision}:${e.ref.id}` : e.ref.id}</code>${e.digest ? html` · <code title="${e.digest}">${e.digest.slice(0, 19)}…</code>` : ''} · ${time(e.at)}</small></li>`
+  )}</ol></details>`;
 }
 
 /** One demonstration: its number and state, its title, what it shows, its depths, its first evidence and units. @param {any} d @param {any} x */
