@@ -1,0 +1,1 @@
+{"type":"object","additionalProperties":true,"required":["contractId","status","workspace"],"properties":{"contractId":{"const":"infrastructure-apply.v1"},"status":{"enum":["APPLIED","APPLY_FAILED"]},"workspace":{"type":"string"},"apply":{"type":"object"},"state":{}}}

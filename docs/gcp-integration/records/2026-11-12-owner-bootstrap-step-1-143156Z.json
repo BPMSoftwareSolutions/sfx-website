@@ -1,0 +1,80 @@
+{
+  "record": "owner-bootstrap-step-1",
+  "mode": "execute",
+  "project": "sidefx-514513",
+  "region": "us-east4",
+  "billingAccount": "sha256:c7871556fd8631c3defebc420ad2d46ad5cd83a2e63e16bbf4a40e400cecb1e8",
+  "startedAt": "2026-11-12T14:31:56.343Z",
+  "endedAt": "2026-11-12T14:32:33.810Z",
+  "gcloud": "593.0.0",
+  "outcome": "COMPLETED",
+  "operations": [
+    {
+      "step": "identity",
+      "result": "reused",
+      "resource": "the signed-in owner account",
+      "evidence": "sha256:356106bc767c8329d6ab342be7f634f065e9eed4d6f1d890e6e128faab9a8c73"
+    },
+    {
+      "step": "project",
+      "result": "reused",
+      "resource": "projects/sidefx-514513 (number 146446375475)",
+      "evidence": "sha256:50edff23f1c1f67b7f97596c779fa92a25c21a8a53d3941fb0217afb71a5d2eb"
+    },
+    {
+      "step": "billing",
+      "result": "linked",
+      "resource": "projects/sidefx-514513 → the supplied billing account",
+      "evidence": "sha256:8ef29400ff6e61e98368d08d56cb88211c8fcc8fda68e5e237c8ad491bb08d8f"
+    },
+    {
+      "step": "services",
+      "result": "reused",
+      "resource": "serviceusage.googleapis.com, cloudresourcemanager.googleapis.com, cloudbilling.googleapis.com, billingbudgets.googleapis.com, iam.googleapis.com, iamcredentials.googleapis.com, storage.googleapis.com, compute.googleapis.com, container.googleapis.com",
+      "evidence": "sha256:2216de9a0b1d8d5c5e44f0d13536b536ac9465e36f3daffdbe861a28beb00682"
+    },
+    {
+      "step": "budget",
+      "result": "reused",
+      "resource": "sidefx-514513 development (100, USD)",
+      "evidence": "sha256:4899f55326540996809da709257037b3a013f50125bd9ed01b2dc29174db3a8e"
+    },
+    {
+      "step": "state bucket",
+      "result": "reused",
+      "resource": "gs://sidefx-bucket (US, uniform access, public access prevented, versioned)",
+      "evidence": "sha256:e79f9d7546ae61ae7a5fb9a864cff536741d50fdda0908e48bec9984e5367de2"
+    },
+    {
+      "step": "infrastructure account",
+      "result": "reused",
+      "resource": "sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com",
+      "evidence": "sha256:d71d4721a00716a73f5a011ba98a2bbcadcbd783101ceeceb49079a7d38aeefe"
+    },
+    {
+      "step": "role roles/compute.networkAdmin",
+      "result": "reused",
+      "resource": "sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com on projects/sidefx-514513"
+    },
+    {
+      "step": "role roles/container.clusterAdmin",
+      "result": "reused",
+      "resource": "sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com on projects/sidefx-514513"
+    },
+    {
+      "step": "role roles/serviceusage.serviceUsageAdmin",
+      "result": "reused",
+      "resource": "sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com on projects/sidefx-514513"
+    },
+    {
+      "step": "bucket role roles/storage.objectAdmin",
+      "result": "reused",
+      "resource": "sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com on gs://sidefx-bucket"
+    },
+    {
+      "step": "act as the Compute default account",
+      "result": "reused",
+      "resource": "sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com on 146446375475-compute@developer.gserviceaccount.com"
+    }
+  ]
+}
