@@ -154,6 +154,7 @@ docs/identity.md          admin sign-in with a SideFX identity: sessions, access
 docs/estate-readings.md   facts read from the SideFX estate: capture in the editor, provenance, public stats
 docs/workbench.md         the agentic workbench as built: objectives, approval, OV3 runs, conversations, projects
 docs/workbench-plan.md    the workbench's build plan: decisions WD1-WD6, invariants W1-W9, routes, contracts
+docs/gcp-integration-plan.md  GCP integration in the workbench: build plan: decisions GD1-GD15, invariants X1-X9, items, upstream requests
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide
 ```
