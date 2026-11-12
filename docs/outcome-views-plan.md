@@ -1,6 +1,6 @@
 # Outcome views: the shape of an answer is data
 
-**Status:** proposal, draft 2, 2026-11-12. Nothing is built. The owner decided VD1, VD3 and VD6 on 2026-11-12, each as recommended; the other six decisions in section 9 are open. The design is [designs/outcome-views/](../designs/outcome-views/index.html).
+**Status:** proposal, draft 3, 2026-11-12. Nothing is built. Section 9 records each design choice with what settles it, and none is open; the owner confirmed VD1, VD3 and VD6. Only the guard extensions of section 8 wait on the owner, under docs/testing.md. The design is [designs/outcome-views/](../designs/outcome-views/index.html).
 
 This plan adds one foundational invariant to the workbench (W10) and the rules that hold it (V1–V9). It was checked against [architecture.md](architecture.md), the import guard (`test/invariants/deps.test.js`), the content store (`src/store/content/documents.js`) and the contracts it touches; section 5 lists every stated invariant it changes. It sits beside the [workbench plan](workbench-plan.md) (W1–W9) and the [GCP integration plan](gcp-integration-plan.md) (X1–X11, U8–U15), and coordinates the contract versions they share.
 
@@ -181,7 +181,7 @@ Publishing saves revision n+1 as published, writes the immutable revision, and e
 
 ## 5. Invariants this plan changes
 
-Five statements made today, or proposed by the GCP plan, read differently after this plan. Each is listed with what it becomes; everything else in them stands as written. With VD1, VD3 and VD6 decided, the X1, roles and reply-limit rows are accepted, and so is the Ring 2 row's "outcome views are stored content"; where views are edited waits on VD8, and the W5 row on VD4 and U16.
+Five statements made today, or proposed by the GCP plan, read differently after this plan. Each is listed with what it becomes and the choice in section 9 it follows from; everything else in them stands as written. The W5 row takes effect with U16.
 
 | Stated today | Where | Becomes | By | Carried by |
 |---|---|---|---|---|
@@ -225,10 +225,10 @@ The manifest and the boundary registry gain their rows, and architecture section
 
 | Stage | What | Needs |
 |---|---|---|
-| **1. Answers render by kind** | Classify replies; Markdown through the subset; the generic view and the Data tab for every JSON outcome; the keep limit raised to 64,000 with the cut recorded (VD6) | VD5. Nothing upstream; no new storage. It fixes both 2026-11-12 answers (generically) and every Markdown reply |
-| **2. Views** | The contracts, the store, the lifecycle, the resolver, the primitives and the display model; views authored as checked JSON with server-rendered preview; publish, history and restore; the `views` role | VD2, VD7 and VD8 (VD1 and VD3 are decided) |
+| **1. Answers render by kind** | Classify replies; Markdown through the subset; the generic view and the Data tab for every JSON outcome; the keep limit raised to 64,000 with the cut recorded (VD6) | Nothing upstream; no new storage. It fixes both 2026-11-12 answers (generically) and every Markdown reply |
+| **2. Views** | The contracts, the store, the lifecycle, the resolver, the primitives and the display model; views authored as checked JSON with server-rendered preview; publish, history and restore; the `views` role | Stage 1 |
 | **3. The visual editor** | The block list, pointer picking from samples, the checks panel, value-map editing, phone preview | Stage 2 |
-| **4. Documents** | The artifact read, digest verification and the reader panel for Markdown; HTML pages through GD12 | VD4, U16; GD12 for HTML |
+| **4. Documents** | The artifact read, digest verification and the reader panel for Markdown; HTML pages through GD12 | U16; GD12 for HTML |
 | **5. Estate-owned views** | VD1's later step: read the estate's presentation declaration first; the website's views become proposals through the governed chain | U18 |
 
 ## 8. Checks
@@ -236,26 +236,21 @@ The manifest and the boundary registry gain their rows, and architecture section
 - **The contract suite.** Every new contract is registered and enforced; the views' `examples` (the two views of section 4.2 and its MSFT counterpart) validate; the crawl renders every primitive from its contract's examples, every example outcome generically, and the mismatch state; every rendered class is styled; no log line carries a label or a bound value.
 - **Guards (each pending the owner's approval, docs/testing.md):** a G3 extension, that every primitive and the generic view render hostile strings (`<script>`, `javascript:`, attribute breakers) escaped and inert; and the GCP plan's proposed G14 (bytes verified before display) extended to documents.
 
-## 9. Decisions
+## 9. Design choices
 
-**Decided** by the owner on 2026-11-12, each as recommended:
+Each choice follows from the request, an invariant or the architecture, so none is left to decide. The owner confirmed VD1, VD3 and VD6 on 2026-11-12.
 
-| Id | Decision | Decided |
+| Id | Choice | Settled by |
 |---|---|---|
-| VD1 | Where views live | **The website's content store now**, in a contract shaped so the estate could adopt it; **the estate later** (U18), when presentation declarations are published, as sfx-platform's product contract assigns them |
-| VD3 | Who manages views | **A new `views` role**, held by the owner and granted only with `workbench`; previews use only the editor's own runs |
-| VD6 | The reply's keep limit | **64,000 characters** (the longest retained reply was 30,328), with a cut recorded on the turn |
-
-**Open:**
-
-| Id | Decision | Recommendation | Alternative |
-|---|---|---|---|
-| VD2 | Which view a past turn uses | **The view published now**, named on the card; the data and its digest are the evidence and never change | Pin each turn to the view revision it was first shown with |
-| VD4 | Documents | **Markdown and plain text in the reader**, through the subset, after U16; HTML pages through GD12 | Download only |
-| VD5 | The generic view | **On for every JSON answer now** (stage 1), with **Design a view** for editors | Text until a view exists |
-| VD7 | Nested outcomes | **An object that names its own contract draws with that contract's view**, two levels deep | Nested objects are always generic |
-| VD8 | Where views are managed | **The OV3 network page's Views tab**, plus **Design a view** and **Edit view** on every outcome card for those with the role | The content editor (`/admin/content/views`) |
-| VD9 | Views beyond the workbench | **The workbench only** for now; public pages never show run outcomes | Reuse primitives on public pages for estate readings |
+| VD1 | **Views live in the website's content store now**, in a contract shaped so the estate could adopt it, and **with the estate later** (U18) | The request (manage the UX as data, now) and sfx-platform's product contract, which makes presentation composition an estate variant. The estate publishes no presentation declarations yet. Confirmed |
+| VD2 | **A past turn uses the view published now**, named on its card | W10: a view is presentation, so improving one improves every answer of its contract. The data and its digest are the evidence, never change and stay one tab away; V9 names the view revision on every card |
+| VD3 | **A new `views` role** manages views, granted only with `workbench`; previews use only the editor's own runs | What a view changes: editing one changes what every workbench user sees, while the `workbench` role reaches only the viewer's own runs (W6). The access policy gives each such power its own role. Confirmed |
+| VD4 | **Documents are shown, not only downloaded:** Markdown and plain text in the reader through the subset, verified by digest; HTML pages through the GCP plan's GD12 | The request: the MSFT report "should have been displayed". V8 for the bytes. It waits on U16 |
+| VD5 | **Every JSON answer without a view gets the generic view**, with **Design a view** for editors | W10: raw JSON is never the answer area, the failure this plan starts from |
+| VD6 | **Replies are kept up to 64,000 characters**, and a cut is recorded on the turn | V5 (nothing silently dropped) and the evidence: the longest retained reply, 30,328 characters, is cut at 20,000 today. Confirmed |
+| VD7 | **A nested object that names its own contract draws with that contract's view**, to the depth the policy allows (two) | V1 and V2: an object that names a contract is an outcome wherever it sits |
+| VD8 | **Views are managed on the OV3 network page's Views tab**, with **Design a view** and **Edit view** on outcome cards for those with the role | VD3 and V8: the role goes with the workbench, and previews use the editor's own workbench runs. Editing beside what is edited is standard UX |
+| VD9 | **Views render only in the workbench** | W6 (a person's runs are theirs) and H6 (public pages never vary by session). Public pages were not part of the request |
 
 ## 10. Upstream requests
 
@@ -274,3 +269,4 @@ These continue the GCP plan's numbering (U8–U15).
 |---|---|
 | 2026-11-12 | Draft 1, after the owner's two runs showed JSON in the answer area and asked for "render visual shape of response based on UX outcome contract" as a foundational invariant, with the UX for any capability managed as data. |
 | 2026-11-12 | **Owner decisions (draft 2).** VD1: views live in the website's content store now, in a contract the estate could adopt, and the estate owns them later (U18). VD3: a new `views` role, which the owner holds. VD6: the reply keep limit rises from 20,000 to 64,000 characters. Each as recommended. Checking them against the schemas and the code added what they carry: `identity/view` v3 beside `policy/access` v3, with the role granted only with `workbench`; `workbench/conversation` v2 beside `workbench/defs` v2; the summary, which shares the reply's bound; a cut reply recorded (`replyOmitted`), since `clip` cuts without a trace today; and the shared `page-context`, `query/workbench` and `content/workbench` versions, which section 6 had missed. Stage 1 also needs VD5. |
+| 2026-11-12 | **Draft 3.** The owner asked where the ambiguity was that required these decisions. There was none: VD2, VD4, VD5, VD7, VD8 and VD9 each follow from the request, W10 or the architecture, and two of the alternatives offered contradicted the request ("text until a view exists" and "download only"). Section 9 now records each choice with what settles it, and stage 1 waits on nothing. |

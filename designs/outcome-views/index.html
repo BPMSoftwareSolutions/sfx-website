@@ -148,11 +148,8 @@ pre.json { margin: 0; padding: 16px 18px; border-radius: 12px; border: 1px solid
 .list li p { color: var(--muted); font-size: 14px; }
 .list .rec { color: var(--fg); }
 .list .rec b { color: var(--accent); font-weight: 600; }
-.list li.decided { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); }
-.list .dec { color: var(--fg); }
-.list .dec b { color: var(--green); font-weight: 600; }
-.list-h { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.list + .list-h { margin-top: 10px; }
+.list li.confirmed { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); }
+.list .by b { color: var(--fg); font-weight: 600; }
 .tag.done { color: var(--green); background: var(--green-soft); margin-left: 6px; vertical-align: 1px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips span { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
@@ -179,13 +176,13 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 <div class="page">
 
   <header class="intro">
-    <p class="eyebrow">SideFX · Design review · Draft 2 · November 12, 2026</p>
+    <p class="eyebrow">SideFX · Design review · Draft 3 · November 12, 2026</p>
     <h1>Outcome views</h1>
     <p class="lede">OV3’s answers, drawn by their contract instead of printed as text. Each outcome is shown through a view declared as data and bound to it by pointers, and the UX of any capability is managed in the workbench, with no deploy.</p>
     <div class="actions">
       <a class="btn primary" href="workbench.html" target="_blank" rel="noopener">Open the prototype</a>
       <a class="btn" href="../../docs/outcome-views-plan.md" data-plan-link>Read the plan</a>
-      <a class="btn" href="#decisions">Jump to decisions</a>
+      <a class="btn" href="#choices">Jump to the choices</a>
     </div>
     <div class="note" role="note">
       <strong>Two real answers, then samples</strong>
@@ -195,7 +192,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 
   <div class="toolbar">
     <nav class="toc" aria-label="Sections">
-      <a href="#screens">Screens</a><a href="#invariant">The invariant</a><a href="#how">How it works</a><a href="#view">A view is data</a><a href="#primitives">Primitives</a><a href="#changes">What it changes</a><a href="#decisions">Decisions</a><a href="#system">Design system</a>
+      <a href="#screens">Screens</a><a href="#invariant">The invariant</a><a href="#how">How it works</a><a href="#view">A view is data</a><a href="#primitives">Primitives</a><a href="#changes">What it changes</a><a href="#choices">Choices</a><a href="#system">Design system</a>
     </nav>
     <div class="seg" role="group" aria-label="Frame size">
       <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
@@ -333,10 +330,10 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
         <table>
           <thead><tr><th>Stage</th><th>What</th><th>Needs</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td><b>Answers render by kind:</b> Markdown replies through the subset, the generic view and the Data tab, and replies kept up to 64,000 characters. Fixes both of your runs, generically</td><td>VD5. Nothing upstream, no new storage</td></tr>
-            <tr><td>2</td><td><b>Views:</b> contracts, store, lifecycle, resolver, primitives; checked JSON editing with preview, publish, history; the <code>views</code> role</td><td>VD2, VD7, VD8</td></tr>
+            <tr><td>1</td><td><b>Answers render by kind:</b> Markdown replies through the subset, the generic view and the Data tab, and replies kept up to 64,000 characters. Fixes both of your runs, generically</td><td>Nothing upstream, no new storage</td></tr>
+            <tr><td>2</td><td><b>Views:</b> contracts, store, lifecycle, resolver, primitives; checked JSON editing with preview, publish, history; the <code>views</code> role</td><td>Stage 1</td></tr>
             <tr><td>3</td><td><b>The visual editor</b> of screens 10 and 11</td><td>Stage 2</td></tr>
-            <tr><td>4</td><td><b>Documents:</b> the report in the reader, verified by digest</td><td>VD4, U16 (an artifact read)</td></tr>
+            <tr><td>4</td><td><b>Documents:</b> the report in the reader, verified by digest</td><td>U16 (an artifact read)</td></tr>
             <tr><td>5</td><td><b>Estate-owned views,</b> VD1’s later step</td><td>U18</td></tr>
           </tbody>
         </table>
@@ -352,30 +349,26 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
             <tr><td><b>Reply limit</b><span class="tag done">VD6</span></td><td>20,000 to 64,000 characters, and a cut is recorded on the turn</td></tr>
           </tbody>
         </table>
-        <p style="margin-top:12px">Green marks a change you have decided. Kept on purpose: the stored conversation, the CSP and no inline styles, the content-free state answer, and public pages.</p>
+        <p style="margin-top:12px">Green marks a change you confirmed. Kept on purpose: the stored conversation, the CSP and no inline styles, the content-free state answer, and public pages.</p>
       </div>
     </div>
   </section>
 
-  <section id="decisions" aria-labelledby="dec-h">
+  <section id="choices" aria-labelledby="dc-h">
     <div class="section-head">
-      <h2 id="dec-h">Decisions for you</h2>
-      <p>Three are decided. The six still open are in the order the stages need them; my recommendation is first, and the call is yours.</p>
+      <h2 id="dc-h">Design choices</h2>
+      <p>None is left for you to decide. Each follows from your request, the invariant or the architecture, named beside it; you confirmed VD1, VD3 and VD6.</p>
     </div>
-    <h3 class="list-h">Open</h3>
     <ul class="list">
-      <li><b>VD5. The generic view</b><p class="rec"><b>Recommended:</b> on for every JSON answer now (stage 1), with Design a view for editors. Stage 1 waits on this one.</p><p>Alternative: text until a view exists.</p></li>
-      <li><b>VD2. Which view a past turn uses</b><p class="rec"><b>Recommended:</b> the view published now, named on the card. The data and its digest are the evidence and never change.</p><p>Alternative: pin each turn to the revision it was first shown with.</p></li>
-      <li><b>VD7. Nested outcomes</b><p class="rec"><b>Recommended:</b> an object that names its own contract draws with that contract’s view, two levels deep, like the report’s delivery receipt.</p></li>
-      <li><b>VD8. Where views are managed</b><p class="rec"><b>Recommended:</b> the OV3 network page’s Views and Primitives tabs, plus Design a view and Edit view on every outcome card for those with the role. No new rail destination.</p></li>
-      <li><b>VD4. Documents</b><p class="rec"><b>Recommended:</b> Markdown and plain text in the reader, through the subset, once U16 exists; HTML pages through the GCP plan’s delivered-document class (GD12).</p></li>
-      <li><b>VD9. Views beyond the workbench</b><p class="rec"><b>Recommended:</b> the workbench only for now. Public pages never show run outcomes.</p></li>
-    </ul>
-    <h3 class="list-h">Decided, November 12</h3>
-    <ul class="list">
-      <li class="decided"><b>VD1. Where views live</b><p class="dec"><b>Decided:</b> the website’s content store now, in a contract the estate could adopt, and the estate later (U18). sfx-platform’s product contract gives presentation declarations to the estate, so the website’s views are the path there, not a fork.</p></li>
-      <li class="decided"><b>VD3. Who manages views</b><p class="dec"><b>Decided:</b> a new <code>views</code> role, which you hold. It is granted only with <code>workbench</code>, and previews use only the editor’s own runs.</p></li>
-      <li class="decided"><b>VD6. The reply’s keep limit</b><p class="dec"><b>Decided:</b> 64,000 characters, up from 20,000; the longest retained reply was 30,328. A reply longer than that is still cut, and the turn now records the cut so the card can say so.</p></li>
+      <li class="confirmed"><b>VD1. Where views live<span class="tag done">Confirmed</span></b><p class="rec"><b>Chosen:</b> the website’s content store now, in a contract the estate could adopt, and the estate later (U18).</p><p class="by"><b>Settled by</b> your request, to manage the UX as data now, and sfx-platform’s product contract, which gives presentation composition to the estate. The estate publishes no presentation declarations yet.</p></li>
+      <li><b>VD2. Which view a past turn uses</b><p class="rec"><b>Chosen:</b> the view published now, named on the card.</p><p class="by"><b>Settled by</b> W10. A view is presentation, so improving one improves every answer of its contract; the data and its digest are the evidence, never change and stay one tab away.</p></li>
+      <li class="confirmed"><b>VD3. Who manages views<span class="tag done">Confirmed</span></b><p class="rec"><b>Chosen:</b> a new <code>views</code> role, which you hold, granted only with <code>workbench</code>; previews use only the editor’s own runs.</p><p class="by"><b>Settled by</b> what a view changes. Editing one changes what every workbench user sees, while the <code>workbench</code> role reaches only your own runs (W6).</p></li>
+      <li><b>VD4. Documents</b><p class="rec"><b>Chosen:</b> the report shown in the reader: Markdown and plain text through the subset, verified by digest; HTML pages through the GCP plan’s delivered-document class (GD12).</p><p class="by"><b>Settled by</b> your request: the MSFT report “should have been displayed”. It waits on U16, the artifact read.</p></li>
+      <li><b>VD5. The generic view</b><p class="rec"><b>Chosen:</b> on for every JSON answer without a view, with Design a view for editors.</p><p class="by"><b>Settled by</b> W10: raw JSON is never the answer area, the failure this design starts from.</p></li>
+      <li class="confirmed"><b>VD6. The reply’s keep limit<span class="tag done">Confirmed</span></b><p class="rec"><b>Chosen:</b> 64,000 characters, up from 20,000, with a cut recorded on the turn so the card can say so.</p><p class="by"><b>Settled by</b> V5, nothing silently dropped, and the evidence: your longest retained reply, 30,328 characters, is cut at 20,000 today.</p></li>
+      <li><b>VD7. Nested outcomes</b><p class="rec"><b>Chosen:</b> an object that names its own contract draws with that contract’s view, two levels deep, like the report’s delivery receipt.</p><p class="by"><b>Settled by</b> V1 and V2: an object that names a contract is an outcome wherever it sits.</p></li>
+      <li><b>VD8. Where views are managed</b><p class="rec"><b>Chosen:</b> the OV3 network page’s Views and Primitives tabs, plus Design a view and Edit view on outcome cards for those with the role. No new rail destination.</p><p class="by"><b>Settled by</b> VD3 and V8: the role goes with the workbench, and previews use the editor’s own workbench runs. Editing beside what you edit is standard UX.</p></li>
+      <li><b>VD9. Views beyond the workbench</b><p class="rec"><b>Chosen:</b> the workbench only.</p><p class="by"><b>Settled by</b> W6 and H6: run outcomes are private to the person who ran them, and public pages never vary by session. Public pages weren’t part of the request.</p></li>
     </ul>
   </section>
 
