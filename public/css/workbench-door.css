@@ -1,0 +1,200 @@
+/* SideFX — the workbench's public front door, /workbench (src/views/pages/workbench.js; docs/workbench-plan.md WD1).
+ * Loaded on that page only, after site.css, whose tokens it uses. The page is the same for every visitor.
+ * Every class the page renders, and every class public/js/workbench-door.js toggles
+ * (contracts/ui/workbench-door-hooks.json), is styled here or in site.css. No inline styles (CSP).
+ */
+
+@property --door-spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+.door{
+  --door-spring:cubic-bezier(.34,1.4,.64,1);
+  --door-orchid:#d08bf0;
+  --door-orchid-rgb:208,139,240;
+  position:relative;
+  min-height:calc(100vh - 60px);
+  min-height:calc(100svh - 60px);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:56px var(--gutter) 40px;
+  overflow:hidden;
+}
+/* A slow ambient glow behind the emblem, on top of the site's background. */
+.door::before{
+  content:"";position:absolute;left:50%;top:-260px;width:1100px;height:640px;margin-left:-550px;
+  background:radial-gradient(closest-side,rgba(var(--accent-rgb),.2),transparent 72%);
+  pointer-events:none;animation:door-breathe 14s ease-in-out infinite alternate;
+}
+.door-hero{position:relative;width:100%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
+
+/* ------------------------------------------------------------------ emblem */
+.door-emblem{width:96px;height:96px;margin-bottom:22px;overflow:visible;animation:door-rise .8s var(--ease) both}
+.door-stop-light{stop-color:var(--accent-light)}
+.door-stop-accent{stop-color:var(--accent)}
+.door-stop-dark{stop-color:var(--accent-dark)}
+.door-halo-in{stop-color:var(--accent);stop-opacity:.42}
+.door-halo-mid{stop-color:var(--accent);stop-opacity:.08}
+.door-halo-out{stop-color:var(--accent);stop-opacity:0}
+.door-e-ring{fill:none;stroke:rgba(255,255,255,.11);stroke-width:1}
+.door-e-ring.door-e-dash{stroke:rgba(255,255,255,.17);stroke-dasharray:1.5 5;transform-origin:60px 60px;animation:door-orbit 50s linear infinite}
+.door-e-draw{fill:none;stroke:var(--accent-2);stroke-width:1.3;stroke-linecap:round;stroke-dasharray:283;opacity:.85;animation:door-draw 5.5s ease-in-out infinite}
+.door-e-core{transform-origin:60px 60px;animation:door-core 3.6s ease-in-out infinite}
+.door-e-spin{transform-origin:60px 60px;animation:door-orbit 9s linear infinite}
+.door-e-s1{color:var(--accent-2)}
+.door-e-s2{color:var(--green);animation-duration:15s;animation-direction:reverse}
+.door-e-s3{color:var(--gold);animation-duration:26s}
+.door-e-s4{color:var(--door-orchid);animation-duration:15s;animation-direction:reverse}
+
+/* -------------------------------------------------------------------- copy */
+.door-title{
+  font-size:clamp(30px,4vw,44px);line-height:1.1;font-weight:600;letter-spacing:-0.035em;text-align:center;max-width:none;
+  background:linear-gradient(180deg,#fff 30%,var(--accent-light) 125%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:door-rise .7s .06s var(--ease) both;
+}
+.door-sub{margin-top:14px;max-width:560px;text-align:center;font-size:16px;line-height:1.55;color:var(--muted);animation:door-rise .7s .12s var(--ease) both}
+
+/* ---------------------------------------------------------------- composer */
+.door-composer{
+  position:relative;isolation:isolate;width:100%;margin-top:32px;border-radius:26px;
+  background:linear-gradient(180deg,rgba(255,255,255,.062),rgba(255,255,255,.036));
+  border:1px solid var(--line-2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 30px 70px -30px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.25);
+  transition:border-color .25s,box-shadow .3s;
+  animation:door-rise .7s .18s var(--ease) both;
+}
+/* A light that runs around the edge while the composer has focus. */
+.door-composer::before{
+  content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1px;
+  background:conic-gradient(from var(--door-spin),transparent 0deg,transparent 190deg,rgba(var(--accent-2-rgb),.95) 270deg,rgba(var(--gold-rgb),.9) 305deg,transparent 345deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  opacity:0;transition:opacity .35s;animation:door-spin 3.4s linear infinite;pointer-events:none;
+}
+.door-composer:focus-within{border-color:rgba(var(--accent-2-rgb),.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 0 0 4px rgba(var(--accent-rgb),.1),0 30px 70px -30px rgba(0,0,0,.9)}
+.door-composer:focus-within::before{opacity:1}
+/* A ring that ripples out when a starter fills the composer (workbench-door.js adds .is-filled). */
+.door-composer::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0}
+.door-composer.is-filled::after{animation:door-filled .7s var(--ease)}
+.door-input{
+  display:block;width:100%;min-height:62px;max-height:240px;height:var(--door-input-h,auto);resize:none;overflow-y:auto;
+  border:0;outline:none;background:transparent;padding:18px 20px 4px;
+  font:inherit;font-size:16px;line-height:1.55;letter-spacing:-0.006em;color:var(--text);
+}
+.door-input::placeholder{color:var(--muted-2);opacity:1}
+.door-input:focus-visible{outline:none}
+.door-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 8px 18px}
+.door-hint{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted-2)}
+.door-hint-icon{width:14px;height:14px;flex:none;color:var(--muted)}
+.door-send{
+  position:relative;flex:none;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
+  background:var(--text);color:var(--bg);
+  transition:transform .25s var(--door-spring),opacity .2s,box-shadow .2s;
+}
+.door-send:not(:disabled):hover{transform:scale(1.07);box-shadow:0 6px 20px -4px rgba(255,255,255,.3)}
+.door-send:disabled{opacity:.22;cursor:default}
+.door-send:focus-visible{outline-offset:3px;border-radius:50%}
+.door-send-icon{width:18px;height:18px;stroke-width:2.3;transform:rotate(-90deg)}
+
+/* ---------------------------------------------------------------- starters */
+.door-starters{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.door-starter{
+  --door-ac:var(--accent-2);--door-ac-rgb:var(--accent-2-rgb);
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  padding:13px 14px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.022);
+  font:inherit;color:var(--text);text-align:left;cursor:pointer;overflow:hidden;
+  transition:transform .35s var(--door-spring),border-color .2s,background-color .2s;
+  animation:door-rise .6s .24s var(--ease) both;
+}
+.door-starter:nth-child(2){--door-ac:var(--door-orchid);--door-ac-rgb:var(--door-orchid-rgb);animation-delay:.3s}
+.door-starter:nth-child(3){--door-ac:var(--green);--door-ac-rgb:var(--green-rgb);animation-delay:.36s}
+.door-starter:nth-child(4){--door-ac:var(--gold);--door-ac-rgb:var(--gold-rgb);animation-delay:.42s}
+.door-starter::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(180px 110px at 30% 0%,rgba(var(--door-ac-rgb),.18),transparent 70%);
+  opacity:0;transition:opacity .25s;
+}
+.door-starter:hover{transform:translateY(-3px);border-color:rgba(var(--door-ac-rgb),.42);background-color:rgba(255,255,255,.035)}
+.door-starter:hover::before,.door-starter:focus-visible::before{opacity:1}
+.door-starter:focus-visible{outline-offset:2px;border-radius:14px}
+.door-starter-icon{
+  position:relative;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  color:var(--door-ac);background:rgba(var(--door-ac-rgb),.12);border:1px solid rgba(var(--door-ac-rgb),.28);
+  transition:transform .4s var(--door-spring);
+}
+.door-starter:hover .door-starter-icon{transform:scale(1.08) rotate(-7deg)}
+.door-icon{width:16px;height:16px;flex:none}
+.door-starter-title{position:relative;font-size:13.5px;font-weight:600;letter-spacing:-0.01em;line-height:1.35}
+.door-starter-text{position:relative;font-size:12.5px;line-height:1.45;color:var(--muted)}
+
+/* ------------------------------------------------------------- strip, note */
+.door-strip{
+  display:inline-flex;align-items:center;gap:10px;max-width:100%;margin-top:24px;padding:5px 14px 5px 6px;
+  border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);
+  font-size:12.5px;color:var(--muted);animation:door-rise .6s .5s var(--ease) both;
+}
+.door-mini{width:26px;height:26px;flex:none;overflow:visible}
+.door-m-ring{fill:none;stroke:rgba(var(--accent-2-rgb),.45);stroke-width:1}
+.door-m-core{transform-origin:16px 16px;animation:door-core 3s ease-in-out infinite}
+.door-m-spin{transform-origin:16px 16px;animation:door-orbit 9s linear infinite}
+.door-m-a{fill:var(--accent-2)}
+.door-m-b{fill:var(--gold)}
+.door-strip-name{color:var(--text);font-weight:600;letter-spacing:.03em}
+.door-strip-entry{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:11.5px;color:var(--accent-light)}
+.door-strip-link{display:inline-flex;align-items:center;gap:4px;flex:none;padding-left:10px;border-left:1px solid var(--line-2);color:var(--accent-3);font-weight:500;text-decoration:none}
+.door-strip-link:hover{color:var(--text)}
+.door-go-icon{width:13px;height:13px;transform:rotate(90deg);transition:transform .25s var(--door-spring)}
+.door-strip-link:hover .door-go-icon{transform:rotate(90deg) translateX(2px)}
+.door-note{margin-top:16px;max-width:560px;font-size:12px;line-height:1.5;color:var(--muted-2);text-align:center}
+.door-note a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.door-note a:hover{color:var(--text)}
+
+/* ------------------------------------------------------------ how it works */
+.door-how{scroll-margin-top:60px}
+.door-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.door-step{
+  position:relative;padding:22px 20px 24px;border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.012));
+}
+.door-step::before{content:"";position:absolute;top:-1px;left:20px;width:40px;height:1px;background:var(--accent-2)}
+.door-step-head{display:flex;align-items:center;justify-content:space-between}
+.door-step-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--accent-2);background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-2-rgb),.28)}
+.door-step-n{font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.door-step h3{font-size:16px;font-weight:600;letter-spacing:-0.015em;line-height:1.3;margin:18px 0 8px}
+.door-step p{color:var(--muted);font-size:14px;line-height:1.55}
+.door-cta{padding-top:0}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes door-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes door-orbit{to{transform:rotate(360deg)}}
+@keyframes door-core{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes door-draw{0%{stroke-dashoffset:283}45%,55%{stroke-dashoffset:0}100%{stroke-dashoffset:-283}}
+@keyframes door-spin{to{--door-spin:360deg}}
+@keyframes door-breathe{from{opacity:.7;transform:translateY(-10px) scale(1)}to{opacity:1;transform:translateY(10px) scale(1.05)}}
+@keyframes door-filled{
+  0%{opacity:1;box-shadow:0 0 0 0 rgba(var(--accent-2-rgb),.6)}
+  100%{opacity:1;box-shadow:0 0 0 14px rgba(var(--accent-2-rgb),0)}
+}
+
+/* ------------------------------------------------------------- responsive */
+@media(max-width:960px){
+  .door-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+  .door-starters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .door{padding:28px var(--gutter) 28px;justify-content:flex-start}
+  .door-emblem{width:76px;height:76px;margin-bottom:16px}
+  .door-sub{font-size:15px}
+  .door-composer{margin-top:24px;border-radius:22px}
+  .door-input{padding:16px 16px 4px}
+  .door-bar{padding-left:14px}
+  .door-starter{padding:11px 12px}
+  .door-starter-text{display:none}
+  .door-strip-entry{display:none}
+  .door-steps{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Still for anyone who asks for less motion (site.css stops every animation; the arc then shows whole). */
+@media(prefers-reduced-motion:reduce){
+  .door::before,.door-e-dash,.door-e-draw,.door-e-core,.door-e-spin,.door-m-core,.door-m-spin,.door-composer::before{animation:none}
+  .door-e-draw{stroke-dasharray:none;opacity:.5}
+}

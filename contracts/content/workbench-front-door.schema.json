@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/content/workbench-front-door/v1.json",
   "title": "Workbench front door copy",
-  "description": "src/content/workbench-front-door.json: the strings of the public workbench page, /workbench (docs/workbench-plan.md, WD1). The page is the same for every visitor (plan H6, W8): it never says who is signed in.",
+  "description": "src/content/workbench-front-door.json: every string of the public workbench page, /workbench (docs/workbench-plan.md, WD1; src/views/pages/workbench.js). The page is the same for every visitor (plan H6, W8): it never says who is signed in, and it claims nothing a run hasn't answered (WD6), so there are no agent counts, latencies or estimates here.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "hero"],
+  "required": ["$schema", "hero", "composer", "starters", "strip", "note", "how", "cta"],
   "properties": {
     "$schema": { "const": "../../contracts/editor/content/workbench-front-door.schema.json" },
     "hero": {
@@ -13,12 +13,123 @@
       "additionalProperties": false,
       "required": ["title", "sub"],
       "properties": {
-        "title": { "$ref": "#/$defs/text" },
+        "title": { "$ref": "#/$defs/line" },
         "sub": { "$ref": "#/$defs/text" }
+      }
+    },
+    "composer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "placeholder", "hint", "send"],
+      "properties": {
+        "label": { "$ref": "#/$defs/label", "$comment": "The objective field's label (visually hidden)." },
+        "placeholder": { "$ref": "#/$defs/line" },
+        "hint": { "$ref": "#/$defs/label", "$comment": "Beside the send button: sending goes through sign-in first." },
+        "send": { "$ref": "#/$defs/label", "$comment": "The send button's accessible name (it shows an arrow)." }
+      },
+      "$comment": "The composer is a GET form to the signed-in workbench whose field has no name, so an objective never reaches a URL or a log; the door's script keeps a draft in the visitor's own sessionStorage (W8)."
+    },
+    "starters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "items"],
+      "properties": {
+        "label": { "$ref": "#/$defs/label", "$comment": "The accessible name of the group of starters." },
+        "items": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "x-uniqueBy": "title",
+          "items": { "$ref": "#/$defs/starter" },
+          "$comment": "The starter grid is laid out for four: four columns on a wide screen, two by two below (public/css/workbench-door.css)."
+        }
+      }
+    },
+    "strip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "link"],
+      "properties": {
+        "name": { "$ref": "#/$defs/label", "$comment": "The network's name. The entry beside it comes from policy/workbench (ov3.capability), never from copy." },
+        "link": { "$ref": "#/$defs/label", "$comment": "The link to the page's How it works section." }
+      }
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "terms", "privacy"],
+      "properties": {
+        "text": {
+          "allOf": [{ "$ref": "#/$defs/text" }, { "type": "string", "pattern": "^[^{}]*\\{terms\\}[^{}]*\\{privacy\\}[^{}]*$" }],
+          "$comment": "The note under the composer, with {terms} and {privacy} once each, in that order: where the two links go."
+        },
+        "terms": { "$ref": "#/$defs/link" },
+        "privacy": { "$ref": "#/$defs/link" }
+      }
+    },
+    "how": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kicker", "title", "sub", "steps"],
+      "properties": {
+        "kicker": { "$ref": "#/$defs/label" },
+        "title": { "$ref": "#/$defs/line" },
+        "sub": { "$ref": "#/$defs/text" },
+        "steps": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "x-uniqueBy": "title",
+          "items": { "$ref": "#/$defs/step" },
+          "$comment": "State an objective, approve the workplan, OV3 runs with the visitor's own SideFX session, see every turn and the outcome with receipts (WD2, W3, W5)."
+        }
+      }
+    },
+    "cta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "sub", "signIn", "getStarted"],
+      "properties": {
+        "title": { "$ref": "#/$defs/line" },
+        "sub": { "$ref": "#/$defs/text" },
+        "signIn": { "$ref": "#/$defs/label", "$comment": "The Sign in button's label. Where it goes is the header's sign-in link (page-context signIn), decided by configuration; without one the button is not shown." },
+        "getStarted": { "$ref": "#/$defs/link" }
       }
     }
   },
   "$defs": {
-    "text": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$" }
+    "text": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$" },
+    "line": { "allOf": [{ "$ref": "#/$defs/text" }, { "type": "string", "maxLength": 120 }] },
+    "label": { "allOf": [{ "$ref": "#/$defs/text" }, { "type": "string", "maxLength": 40 }] },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "href"],
+      "properties": {
+        "label": { "$ref": "#/$defs/label" },
+        "href": { "$ref": "https://www.sidefx.io/contracts/generated/route-paths.json" }
+      }
+    },
+    "starter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["icon", "title", "text", "objective"],
+      "properties": {
+        "icon": { "$ref": "https://www.sidefx.io/contracts/generated/icon-names.json" },
+        "title": { "$ref": "#/$defs/label" },
+        "text": { "$ref": "#/$defs/line" },
+        "objective": { "$ref": "#/$defs/text", "$comment": "What choosing the starter puts in the composer; the visitor edits it before sending." }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["icon", "title", "text"],
+      "properties": {
+        "icon": { "$ref": "https://www.sidefx.io/contracts/generated/icon-names.json" },
+        "title": { "$ref": "#/$defs/line" },
+        "text": { "$ref": "#/$defs/text" }
+      }
+    }
   }
 }

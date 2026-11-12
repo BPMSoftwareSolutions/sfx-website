@@ -8,7 +8,9 @@
  *                    body limit (policy/sfx-api signIn.maxBodyBytes) → the shared admin lockout → the signed
  *                    form token → contracts/identity/input/signin → the API (src/sfx-api/identity.js
  *                    openSession, with the visitor's address) → the access policy → seal the session → 303 to
- *                    the return path. Signing in over a live identity session revokes the old one first; a
+ *                    the return path, or without one to the viewer's landing (the workbench for a role that
+ *                    includes it, docs/workbench-plan.md WD1). A signed-in visitor who opens the page is sent on
+ *                    the same way. Signing in over a live identity session revokes the old one first; a
  *                    principal the access policy doesn't admit has its new API session revoked at once.
  *   adminSignOut     POST: same-origin → content type → body limit → a token bound to the viewer
  *                    (src/server/viewer.js signOutFormId) → contracts/identity/input/signout → clear the cookie,
@@ -64,7 +66,7 @@ const SIGN_IN_FORM = 'admin-sign-in';
  *   http: import('../lib/http.js').Http,
  *   respond: import('./respond.js').Responder,
  *   logger: import('../lib/logger.js').Logger,
- *   endpoints: {admin: string, adminContent: string, adminSignIn: string, adminSignOut: string, adminBreakGlass: string},
+ *   endpoints: {admin: string, adminContent: string, adminWorkbench: string, adminSignIn: string, adminSignOut: string, adminBreakGlass: string},
  *   copy: IdentityCopy,
  *   protocol: {forbidden: {title: string, text: string}, unsupportedEncoding: {title: string, text: string}, badRequest: {title: string, text: string}},
  *   policy: {maxBodyBytes: number},
@@ -132,8 +134,15 @@ export function createSignIn({ sessions, renderer, signOutTokens: tokens, identi
   /** @param {Req} req @param {Res} res */
   const forbidden = (req, res) => respond.sendSimple(req, res, 403, protocol.forbidden.title, protocol.forbidden.text);
 
-  /** Where a viewer goes after signing in without a return path. @param {import('../policy/access.js').Role[]} roles */
-  const landing = (roles) => (roles.includes('content') ? endpoints.adminContent : endpoints.admin);
+  /**
+   * Where a viewer goes after signing in without a return path, and when they open the sign-in page while signed
+   * in: the workbench for a SideFX identity whose roles include it (docs/workbench-plan.md WD1); otherwise the
+   * editor for content, otherwise the leads. A break-glass viewer holds every role but no SideFX session, so it
+   * can't run an objective (W3): it keeps the editor, where break-glass itself lands.
+   * @param {Pick<Viewer, 'kind'|'roles'>} viewer
+   */
+  const landing = ({ kind, roles }) =>
+    kind === 'identity' && roles.includes('workbench') ? endpoints.adminWorkbench : roles.includes('content') ? endpoints.adminContent : endpoints.admin;
 
   /** @param {Req} req @param {Res} res @param {URL} url */
   async function signInPost(req, res, url) {
@@ -178,7 +187,7 @@ export function createSignIn({ sessions, renderer, signOutTokens: tokens, identi
     if (prior?.kind === 'identity' && prior.token !== result.session.token) await api.revokeSession(prior.token);
     sessions.issueIdentity(res, result.session);
     logger.info('admin signed in', { principalId: result.session.principalId });
-    http.redirect(res, 303, back ?? landing(entry.roles));
+    http.redirect(res, 303, back ?? landing({ kind: 'identity', roles: entry.roles }));
   }
 
   /** @param {Req} req @param {Res} res @param {URL} url */
@@ -200,7 +209,7 @@ export function createSignIn({ sessions, renderer, signOutTokens: tokens, identi
     const current = await sessions.read(req, res, { write: false });
     if (current.state === 'viewer') {
       res.setHeader('X-Robots-Tag', robots);
-      return http.redirect(res, 303, back ?? landing(current.viewer.roles));
+      return http.redirect(res, 303, back ?? landing(current.viewer));
     }
     return page(req, res, url, { back, notice: /** @type {Disposition | undefined} */ (q.notice) });
   }

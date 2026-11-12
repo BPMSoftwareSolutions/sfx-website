@@ -5,7 +5,8 @@
  *
  *   renderIdentityPages  every page state they render (the sign-in page and each disposition, the editor and
  *                        lead pages with a signed-in viewer, the gate's refusals), for G2 and the
- *                        rendered-classes contract via real-app.js
+ *                        rendered-classes contract via real-app.js; and where signing in without a return
+ *                        path lands (the workbench for its role, docs/workbench-plan.md WD1)
  *   observeIdentity      for the contract crawl (observe.js): the page contexts of those views, every sign-in
  *                        and sign-out post (identity/input/*), the return-path query (query/signin), every
  *                        sealed session the server issues, unsealed with the test key (identity/session), and
@@ -24,7 +25,7 @@ import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { createSealer } from '../../src/lib/seal.js';
 import { createFormTokens } from '../../src/lib/form-token.js';
 import { readQuery } from '../../src/lib/validate.js';
-import { signOutFormId } from '../../src/server/viewer.js';
+import { ALL_ROLES, signOutFormId } from '../../src/server/viewer.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
 import { assertContract, contractId, contractValidator } from './contracts.js';
 import { formFields } from './cms-admin.js';
@@ -48,9 +49,11 @@ const COOKIE = sfxApiPolicy.session.cookie.name;
 /** @typedef {{status: number, text: string, headers: import('node:http').IncomingHttpHeaders}} Response */
 /** @typedef {Awaited<ReturnType<typeof startApp>>} App */
 
+/** @typedef {import('../../src/policy/access.js').Role} Role */
+
 /**
  * An access policy, proven against contracts/policy/access.schema.json like the shipped file.
- * @param {{principalId: string, name: string, roles: Array<'content'|'leads'>}[]} principals
+ * @param {{principalId: string, name: string, roles: Role[]}[]} principals
  */
 export function accessFor(principals) {
   const policy = { principals };
@@ -63,7 +66,7 @@ export function accessFor(principals) {
  * policy admits that account with `roles`.
  * @param {import('node:test').TestContext} t
  * @param {(t: import('node:test').TestContext, opts?: any) => Promise<App>} boot  startApp, or real-app's bootReal
- * @param {{env?: Record<string, string>, roles?: Array<'content'|'leads'>, now?: () => number, boot?: Record<string, unknown>, policy?: Record<string, unknown>, slowMs?: number, origin?: string}} [opts]
+ * @param {{env?: Record<string, string>, roles?: Role[], now?: () => number, boot?: Record<string, unknown>, policy?: Record<string, unknown>, slowMs?: number, origin?: string}} [opts]
  *   origin: an API origin other than the fake's, e.g. an unreachable https one where production refuses loopback
  */
 export async function bootIdentity(t, boot, opts = {}) {
@@ -262,8 +265,21 @@ export async function renderIdentityPages({ t, grab, bootReal }) {
 
   // A viewer whose roles don't include a surface is refused it.
   const narrow = await bootIdentity(t, bootReal, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: ['content'] });
-  const { cookie } = await signIn(narrow.app);
+  const { res: narrowIn, cookie } = await signIn(narrow.app);
   await grab(narrow.app, 'identity: leads refused to a content-only viewer', { path: endpoints.admin, headers: { Cookie: /** @type {string} */ (cookie) } });
+
+  // Where signing in without a return path lands (docs/workbench-plan.md WD1): the workbench for a SideFX identity
+  // whose roles include it, after signing in and on opening the sign-in page signed in; otherwise the editor, as
+  // before, and for a break-glass viewer, who has no SideFX session to run an objective with (W3).
+  assert.equal(narrowIn.headers.location, endpoints.adminContent, 'signing in lands a viewer without the workbench role where it always did');
+  const wide = await bootIdentity(t, bootReal, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: [...ALL_ROLES] });
+  const landed = await signIn(wide.app);
+  assert.equal(landed.res.headers.location, endpoints.adminWorkbench, 'signing in lands a workbench viewer on the workbench');
+  const reopened = await wide.app.request({ path: endpoints.adminSignIn, headers: { Cookie: /** @type {string} */ (landed.cookie) } });
+  assert.equal(reopened.headers.location, endpoints.adminWorkbench, 'a signed-in workbench viewer who opens sign-in is sent to the workbench');
+  const glass = /** @type {string} */ (sessionCookie(await wide.app.request({ path: endpoints.adminBreakGlass, headers: breakGlassAuth(wide.app) })));
+  const glassReopened = await wide.app.request({ path: endpoints.adminSignIn, headers: { Cookie: glass } });
+  assert.equal(glassReopened.headers.location, endpoints.adminContent, 'a break-glass viewer who opens sign-in keeps the editor');
 }
 
 /**

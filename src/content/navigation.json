@@ -6,6 +6,10 @@
       "href": "/product"
     },
     {
+      "label": "Workbench",
+      "href": "/workbench"
+    },
+    {
       "label": "Agents",
       "href": "/agents"
     },
@@ -24,10 +28,6 @@
     {
       "label": "Articles",
       "href": "/articles"
-    },
-    {
-      "label": "Changelog",
-      "href": "/changelog"
     }
   ],
   "footer": [
