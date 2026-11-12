@@ -19,8 +19,12 @@
  *   W3  admission and reads use the bearer the caller passes: the viewer's own, from their sealed session.
  *   W4  a running turn is refreshed by reading its run, at most once per stateCacheSeconds per run (one read
  *       in flight per run); every phase is a run state the API answered or a retained result.
- *   W5  an ended run's output is read once and kept as a bounded snapshot with its digest and read time;
- *       past turns render from the store.
+ *   W5  an ended run's output is read once and kept as a bounded snapshot with its digest and read time, with
+ *       the run's declared outcome beside it (docs/gcp-integration-plan.md J3) and its evidence, one read each of
+ *       its events and graph (./review.js); past turns render from the store.
+ *   X2  a running turn is followed (./observe.js: the run's event stream, read with the viewer's bearer, reduced
+ *       to the progress the state answer's revision and observation repeat); following is a read, never an
+ *       admission, and the follower holds the bearer only while the viewer's session lasts (X11).
  *   W6  every operation takes the principal from the session; the store keys by it.
  *   W7  objective length, title length, conversations per person, turns per conversation and admissions per
  *       rolling hour (counted from the person's turns) are bounded by policy.
