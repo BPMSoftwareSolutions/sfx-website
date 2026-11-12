@@ -1,0 +1,640 @@
+# Cloud reliability and incident operations: build plan
+
+**Status:** proposal, draft 1, 2026-11-12. Nothing in it is designed, declared, provisioned or built. **Owner:** Sidney Jones. **Source:** the owner's direction, [SideFX Cloud Reliability & Incident Operations](SideFX%20Cloud%20Reliability%20and%20Incident%20Operations.md) (2026-11-12; cited below as "the source", by its section numbers). **Design:** `designs/incident-operations/`, not started. [Section 6](#6-design-brief) is its brief, and the design pass can start from this plan as written. **Extends:** the GCP integration program ([gcp-integration/implementation-plan.md](gcp-integration/implementation-plan.md), fifth revision, "the program"; its [realization](gcp-integration/realization.md) and [provider verticals](gcp-integration/provider-verticals.md)), the workbench that program runs in ([gcp-integration-plan.md](gcp-integration-plan.md), "the GCP plan") and the outcome views ([outcome-views-plan.md](outcome-views-plan.md)).
+**Rules:** the [README architecture rules](../README.md#architecture-rules), [architecture.md](architecture.md), H1–H12 ([sfx-api-integration-plan.md](sfx-api-integration-plan.md)), W1–W9 ([workbench-plan.md](workbench-plan.md)), X1–X11 (the GCP plan), W10 and V1–V9 (outcome views) and the program's invariants A–G. This plan keeps them. [Section 4.1](#41-statements-this-plan-changes) lists every statement it changes, with the choice that makes the change and the contract that carries it. It was written against the system at `666bfce`: the as-built documents, the live contract versions, the policy and content files, the import guard's rules and the program's plan set. Testing policy: [testing.md](testing.md).
+
+**How to read it.** For the design pass: sections 1, 3, 4, 5 and 6. For the build: sections 7 to 11. Section 2 is the evidence both rest on.
+
+## 1. Goal
+
+> SideFX should be able to recognize a service-level threat, establish which promised experiences are affected, coordinate an authorized response, verify recovery, and preserve what was learned so the next comparable incident is easier to resolve—or prevented altogether. (The source.)
+
+The shift is from infrastructure monitoring to governed operational responsiveness. In this repository that is three kinds of work, which this plan keeps apart:
+
+| Work | Where it is done | Sections |
+|---|---|---|
+| **The circuit:** nine narrow capabilities, the records they produce and the protocols that say how responders may act | The SideFX estate, as this program's units, carried out through the estate's governed paths: capability authoring and owner-approved flights, through the SideFX API and the installed `sfx-api` CLI | 3, 7.6, 9 |
+| **The signals:** service-level objectives, alerts, and their delivery to the estate | Google Cloud, as the program's unit 9 and new revisions of the environment's OpenTofu profile (`infra/gcp-integration/`) | 7.7, 9 |
+| **The experience:** what a person with the `operations` role, and the person whose request is affected, can see and may approve | The workbench | 5, 6, 7 |
+
+**Done when** the first complete proof holds (the source, section 9): a simulated failure of the renderer on GKE is detected, correlated with a real executive-financial-review obligation, responded to under admitted authority, recovered or accurately classified as unresolved, and converted into retained learning. In the workbench, a person with the `operations` role can follow each of those steps and approve the acts that need approval; the person whose review was affected sees a true notice in their own conversation; and every screen shows only what the estate declared, retained or verified.
+
+**What this plan is not.**
+- **Not an incident system inside the website.** The website stores no incident of its own, receives no alert, and sets no state, severity, owner or closure (RI2, RI4).
+- **Not monitoring rebuilt.** Cloud Monitoring evaluates and alerts; Cloud Logging and Cloud Trace hold the diagnostic evidence. The workbench copies none of it and links nothing there.
+- **Not a public status page.** Nothing public changes (H6, H11, W8).
+- **Not a paging product.** People are notified through Cloud Monitoring's channels and as the pilot agreement says (the program's owner input 1).
+- **Not every provider.** One incident is carried to completion before any other provider vertical joins (the source, section 9).
+- **Not production, and no sample workload.** Disturbances run in the governed development environment, on the real renderer and the real route. The program declares no production environment and excludes "any service whose only purpose is to exercise a Google Cloud product".
+
+## 2. Where this starts from
+
+### 2.1 What the program already says
+
+The source asks for "an extension of the work already underway". Most of its ideas already have a place in the program, as proposals. This plan adds the part in the last column and restates none of the rest.
+
+| The program says | Where | This plan adds |
+|---|---|---|
+| Demonstration 1, unit 9: the service-level evaluation (`evaluate-review-service-levels`, a proposed name), its checkpointed export, the Cloud Monitoring objectives, and a fast-burn and a slow-burn alert "that reach the responsible owner" | Implementation plan, section 6; realization, "Evaluating the objectives" | The same alert also reaches the estate as an observation |
+| "An alert leads to an operating decision": identify the affected runs, notify the responsible owner, evaluate the permitted response. "An alert is evidence of a condition. It is not permission for a model to change infrastructure. A pre-authorized remediation runs within its scope" | Section 4, "From records to a decision" | The decision becomes a retained incident with a resolved protocol and named authority |
+| "A breach produces a recorded service finding, a clear message to the affected users, and a decision about repair or further rollout" | "The pilot agreement" | The finding, the message and the decision are records of one incident |
+| "When an authority or integrity invariant is violated: treat it as an incident to contain and correct. It is not budget consumption" | "Pace of change" | A second way an incident starts, with no objective involved. Designed here (screen 22), proven later |
+| Demonstration 2, the controlled disturbance: state each expected outcome first, run the journey into it, explain it from what was retained, recover on the supported path and record which act occurred (repeating a read, continuing retained work, starting a new effect), verify what the user sees. "A disturbance that degrades delivery appears in the service-level evaluation and reaches the responsible owner" | Section 6 | The same disturbance carried through the incident circuit: RD1 |
+| The declared recovery behavior (proposed): a render is repeated; generating the review is not; anything whose identity cannot be established is "left uncertain and reconciled before any repeat" | Realization, "Declared recovery behavior" | The first protocol's permitted acts |
+| Demonstration 3: a finding, the layer that should change, a governed change by its route, verified with the same cases. "'It did not improve' is a valid result" | Section 6 | Incident learning takes the same route; a hypothesis that fails in rehearsal stays in the record |
+| Counting: deadlines in the denominator; "a late delivery … never becomes on time"; "an empty cohort is no observations"; "missing telemetry is not success"; "at pilot volume a burn rate is unstable, so the report with counts stays primary" | "How fulfillment is counted" | Kept as written (RI5, RI7, RD10) |
+| Triggers after the MVP: Pub/Sub when "one event has more than one independently authorized consumer"; telemetry read by the estate when "a diagnosis … has to run without a person" | "Candidates and their triggers" | Both are met by this plan's first step: the alert is one event with two consumers, the responsible owner and the estate (4.1) |
+
+The four objectives are proposals, none adopted. All three demonstrations are not started; of Demonstration 1 only unit 2 (the environment) has records. No renderer runs on GKE yet.
+
+### 2.2 What the workbench already has
+
+| Surface, as built | Today | This plan adds |
+|---|---|---|
+| Network page, Service levels tab (role `operations`) | One state, `no-capability`: no evaluation capability is declared (the GCP plan's M2, blocked on unit 9) | The evaluated states, each service's condition, its signals, the measures |
+| Network page, Providers tab | Declared providers from their captured inspections, with whose read each is | Nothing new in kind. An observation source is a provider once the estate declares it: a data edit |
+| A running turn | The follower's steps and kept rows, the observation state. No event carries a message, so none is shown; one would be shown if an event carried a declared message field (the GCP plan, 6.5 rule 4) | The notice to the person whose request is affected |
+| A finished turn | The run's declared outcome, the result tile, the review's Basis and Timing. "What exists and what is missing" and the next action wait for U11 and A2 | A delivery after its deadline stays late; the notice's last state is kept with the turn |
+| Declared actions | The post, the turn's place and the approval card exist. `policy/workbench` `actions` is empty until P0.2(j), so nothing is offered (A1) | The incident's acts join the closed map, each when its capability is declared |
+| Outcome views | Thirteen primitives; a view per outcome contract, chosen by data; the generic view; the exact data on the Data tab | Every incident record is an outcome drawn this way (RD5) |
+| Program board | The GCP integration program on its own project, for `operations` | A second program: the five proof steps (RD2) |
+| The GCP integration design | Screens 9 (not delivered), 10 (reconciling), 15 (service levels), 17 and 18 (a governed change and its closure) | The incident design starts from these and repeats none |
+
+### 2.3 What exists in Google Cloud and the estate
+
+- **The environment:** project `sidefx-514513`, region `us-east4`, the network and the Autopilot cluster `sfx-development` (revisions 1a to 1c, applied). The plan set calls the pilot's environment `pilot`; what exists is named development. The environment declares nine services (`scripts/gcp-integration/bootstrap/step-1.config.json`; revision 1c repeats two). Cloud Monitoring, Cloud Logging, Pub/Sub and Service Health are not among them. Google may have enabled some as dependencies of GKE; nothing here has checked, and SL2 declares what it uses either way.
+- **The catalogue:** the baseline of 2026-11-11 holds 104 of the catalogue's 836 entries, chosen for the program. None of the nine capabilities is in it, and nothing in it names an incident, an alert or a service level. That settles nothing about the other 732 (FE1).
+- **Flights:** the chain this repository's tooling already drives (`scripts/gcp-integration/capabilities/build.mjs`): a promise with its obligations, `record-flight-plan`, `review-flight-plan` (conformant or not), the plan's report, `approve-flight-plan` (the owner's statement with the plan's digest), `fly-flight-plan` (which opens and closes the flight recording) and `read-flight-closure` (`PROMISE_CLOSED` or not, per obligation and per step).
+
+### 2.4 Who owns what
+
+| Party | Owns | Never |
+|---|---|---|
+| **The estate** | What the service means (its promise and objectives), the incident scenarios and protocols, who may act and under which authority, the nine capabilities and their records, the proof of restoration | Takes its meaning from a cloud alert |
+| **Google Cloud** and other admitted providers | Observations (alerts, burn signals, logs, traces, workload state, audit logs, service health) and bounded physical operations (a restart, a rollout), each under the estate's authority | Decides impact, severity or restoration |
+| **The workbench** | Showing what the estate published or retained; offering declared acts for a person's approval, as that person; drawing each record through its view | Receives a notification, keeps an incident of its own, sets a state, or acts without an approval |
+
+## 3. The model
+
+Everything in this section is the estate's to declare. The names and codes are proposals for the units of section 9; the design uses them as sample data.
+
+### 3.1 Three things that stay distinct
+
+A **cloud alert**, a **SideFX incident** and a **failed request** are three different things (the source, section 1). One alert can affect several capabilities; several alerts can describe one incident; a failure can be contained with no request failing. The model keeps them as separate objects with explicit links, which is what stops alert volume from becoming incident volume.
+
+Cloud Monitoring calls an open alert an "incident". This plan, the design and the copy never do: Google's is an alert, and an incident is SideFX's.
+
+### 3.2 The objects
+
+| Object | What it is | Produced by (proposed) | Carries |
+|---|---|---|---|
+| **Signal** | One observation from one source, kept as the source gave it | A provider, through the estate's admitted receiver | Its source and the source's own identity for it, its kind (3.3), when it was observed, how many notifications repeated it, its payload's digest |
+| **Condition** | The estate's classification of one or more signals | `observe-service-condition` | The signals it rests on, each by its source identity |
+| **Service-level evaluation** | A service's performance against a declared objective | `evaluate-service-level` (the program's unit 9) | Counts first: eligible, good, late, failed, unresolved, pending; one classification per request |
+| **Obligation** | A promised experience owed to someone: one request of a declared service, with its deadline when one is declared | The request's own run | The run, the service, the deadline, its state: threatened, missed, met |
+| **Impact assessment** | Which capabilities, consumers and obligations a condition affects | `resolve-incident-impact` | The affected capabilities as a graph, the obligations, the severity with the criteria that set it |
+| **Incident** | One identity and one response context for an operational situation. A record: evidence, not rules | `establish-incident` | Its conditions, its impact, its accountable owner, who holds each responsibility, its state |
+| **Protocol** | A declaration: how authorized responders may act in a named scenario. Rules, not evidence | Authored and admitted like any declaration | The permitted acts and each one's authority, what is not permitted, when a person is required, the restoration condition |
+| **Response plan** | The protocol and authority that apply to this incident | `resolve-incident-response` | Each act, its kind, whether it is pre-delegated or needs an approval, and whose |
+| **Response act** | One executed step, human or automated, with its own flight recording | `coordinate-incident-response` | Who or what acted, under which authority, the effect, whether the effect is established |
+| **Communication** | An update to responders or to the people affected | `coordinate-incident-response` | Who it reached, when, and the evidence each statement rests on |
+| **Restoration assessment** | Whether the promised experience has returned, from a new observation of it | `verify-service-restoration` | The observation, the restoration condition it was held to, its verdict |
+| **Learning product** | Findings and candidate corrections from retained evidence | `resolve-incident-learning` | Each finding's evidence, each hypothesis and its state |
+| **Rehearsal** | An admitted disturbance run in a confined environment, with the circuit it was predicted to produce and the one it did | `rehearse-reliability-scenario` | The scenario, the prediction, the recording, the comparison |
+
+An act is one of three kinds, in the program's words (Demonstration 2, unit 4): repeating a read (no new effect), continuing retained work (no new effect: the review is not generated again), or starting a new effect.
+
+### 3.3 The circuit
+
+```
+declared promise + objective ─┐
+flight plans, live execution ─┼─▶ evaluate health and impact ──▶ response required?
+flight recordings, cloud      ─┘                                   │
+observations                                      no ◀─────────────┴────────────▶ yes
+                                                  │                               │
+                                       retain evidence and trends     classify the incident and what it affects
+                                                                                  │
+                                                              resolve the protocol, ownership and authority
+                                                                                  │
+                                                             execute or coordinate the permitted response
+                                                                                  │
+                                                          verify the promised experience has returned
+                                                                                  │
+                                                             retain the incident and recovery evidence
+                                                                                  │
+                                                        learn, rehearse, improve the capability ──▶ (the next flight)
+```
+
+It is a logical circuit, not another runtime or database (the source, section 1). A signal is one of three kinds, and the kinds are never merged:
+
+| Kind | Says | Example |
+|---|---|---|
+| **Service evidence** | A promised outcome is threatened | A run's render step has not established its result and its deadline is near |
+| **Physical evidence** | A workload is exhibiting a failure | Cloud Monitoring: the renderer's workload is unavailable |
+| **Provider-reported** | Google reports a disruption that may concern this project | A Personalized Service Health event for the region |
+
+Two signals can be correlated without either proving the other. A provider-reported event "may affect" a service until the estate's own evidence establishes that it does.
+
+### 3.4 Three states, never one
+
+| What | Proposed codes | Notes |
+|---|---|---|
+| The service's **condition** | `WITHIN_OBJECTIVE`, `AT_RISK`, `DEGRADED`, `UNAVAILABLE`, and `UNOBSERVED` | `UNOBSERVED` is a state of its own: losing the observation channel is not evidence of health (RI5) |
+| The **incident** | `ESTABLISHED`, `RESPONDING`, `RESTORATION_PENDING`, `CLOSED_RESTORED`, `CLOSED_UNRESOLVED`; before any incident, the disposition `NO_RESPONSE_REQUIRED` | "Unresolved" is a truthful closure, not a failure to close |
+| The **recovery** | `UNVERIFIED`, `VERIFIED`, `NOT_RESTORED` | A successful restart leaves it `UNVERIFIED` (RI6) |
+
+The source's own sample reads "Service: Degraded · Incident: Responding · Recovery: Unverified". An act that is a flight shows the flight's own declared verdicts (`CLEARED`, `COMPLETE`, `DEVIATED`, `NOT_CLEARED`, `PROMISE_CLOSED` and the rest), and "uncertain" when its effect is not established. The workbench names none of these in code: labels and tones come from each record's published view (V7, X1).
+
+### 3.5 The nine capabilities against the catalogue (first pass)
+
+The source proposes identities and asks that they be resolved against the catalogue before any is introduced. From the baseline only; FE1 completes it.
+
+| Proposed | Result | Nearest declared today | First resolution |
+|---|---|---|---|
+| `observe-service-condition` | An identified condition with its source evidence | None. `publish-estate-live-observation` publishes executions into the estate's live channel, a different responsibility | New |
+| `evaluate-service-level` | A service-level evaluation | The program's `evaluate-review-service-levels`, proposed and not declared | One capability, not two: unit 9's. Unit 9 settles whether its identity is general or the review's before it is declared |
+| `resolve-incident-impact` | An impact assessment | None | New |
+| `establish-incident` | A retained incident record | None | New |
+| `resolve-incident-response` | A response plan | None. `review-flight-plan` and `approve-flight-plan` give conformance and clearance to a plan already written | New. Its plan is a flight plan, reviewed and cleared by the existing chain |
+| `coordinate-incident-response` | Response execution evidence | `fly-flight-plan` for a cleared plan; `start-`, `assign-` and `fly-workflow-run` for steps assigned to people | Resolve to these before adding an identity (FE1, FE2) |
+| `verify-service-restoration` | A restoration assessment | `verify-objective-fulfillment` (one published artifact against one objective), `read-flight-closure` (one flight against its promise) | New. Restoration is about the service's promise observed again; it uses both as evidence |
+| `resolve-incident-learning` | An incident learning product | None | New |
+| `rehearse-reliability-scenario` | Rehearsal evidence | `verify-provider-scenario` runs one declared scenario and keeps its verdict; nothing declares a disturbance | New for the disturbance; scenarios and verdicts reuse the registry's |
+
+### 3.6 What a response protocol needs from a flight plan
+
+The source (section 4) builds protocols on seven elements of a flight plan. Three exist in kind, and four are the program's proposals or this plan's units.
+
+| The source's element | Declared today | Gap |
+|---|---|---|
+| Promised experience | A flight's promise: a statement and obligations, each with its evidence. A service's promise, in its declaration | None in kind. A response flight's promise names the service's |
+| Applicable SLO | Proposed only: the four objectives, none adopted | Unit 9 and the program's owner input 2 |
+| Workload and provider profile | Proposed: the operating envelope and the three limits (Demonstration 1, unit 5), the provider's registry rows (unit 4) | Units 4 and 5 |
+| Scenario blueprint | The registry's declared scenarios, verified one at a time. The plan set has no "blueprint" | The incident scenarios (RS1) |
+| Failure and recovery variants | Proposed: the route's outcome (`DELIVERED`, `PARTIAL`, `NO_EVIDENCE`, `NOT_DELIVERED`, a named refusal) and the declared recovery behavior | Unit 7, and the protocol |
+| Authority profile | Clearance: the owner's statement with a plan's digest, one plan at a time. "A pre-authorized remediation runs within its scope" states the idea; nothing declares one | The response profile: which low-risk acts are delegated in advance, to whom (RS1, FE2) |
+| Required evidence | Each obligation's evidence, each step's expectation, the closure per obligation | The restoration condition (RV1) |
+
+**Words.** A *flight recording* here is the estate's: what `fly-flight-plan` opens and closes. The realization also uses the words for a capture of the JVM's process; in this plan that is a JVM capture.
+
+## 4. Invariants
+
+These come on top of the invariants the status line names. Each is enforced by a contract where a schema can state it, otherwise by structure, and by a guard only where section 10 says so.
+
+| Id | Invariant | From | Enforced by |
+|---|---|---|---|
+| **RI1** | **Three things stay distinct.** A signal, an incident and a request are separate objects with their own identities, linked explicitly. A signal keeps its source's identity through every correlation, and its kind is never merged with another's | The source, 1 and 4 | `workbench/view` v4 carries them as separate collections with link lists; a signal's source and source identity are required |
+| **RI2** | **The workbench has no incident authority.** It keeps no incident of its own and has no post that sets a state, a severity, an owner, a responsibility or a closure. Every change to an incident is the output of a declared capability's run | The source, 8 | Structure: `workbench/input/*` gains one post, which only proposes an act (7.2). What the workbench keeps of an incident is a read with its provenance (RD7) |
+| **RI3** | **An emergency widens nothing.** A response act is admitted from the workbench only by an explicit post that names its exact payload, approved by the person, once (W1, W2), for a capability the policy pins. A model may propose an act; a proposal is shown as one and admits nothing. What a response profile delegated in advance is executed by the estate and shown as executed under that delegation | The source, 5; the program ("not permission for a model to change infrastructure") | `policy/workbench` `actions`: each capability `const`. The crawl's X2 assertion, extended to every incident page, poll and read |
+| **RI4** | **The website is never the receiver.** No route accepts a provider's notification. Alerts reach the estate's admitted receiver | H1, W3, H7 | The route registry and `policy/endpoints` gain nothing; no public response changes (G13) |
+| **RI5** | **Absence of observation is not health.** A service with no current observation is unobserved, with since when. An empty cohort is no observations. A read that failed is unavailable. None is drawn as healthy | The source, 3; the program's counting rules | `workbench/view` v4: each absence is its own `state`, drawn by the page and never by a view's value map (X8) |
+| **RI6** | **Physical recovery is not restoration.** An act's success is physical evidence. Restoration is a separate assessment, from a new observation of the promised experience, and only it shows an incident as restored | The source, 4: "one of the governing laws" | The response and the restoration are separate members of the view data, each from its own record; no code derives one from the other (X1) |
+| **RI7** | **Recovery erases nothing.** A missed deadline stays missed and a late delivery stays late. A closed incident keeps both, and renders as it was retained | The source, 9; invariant A; X6 | A closed incident is kept once, with its digest (RD7); the evaluation's counts and the restoration are separate rows |
+| **RI8** | **Severity and ownership are answers.** Severity is what the impact assessment answered, shown with its criteria. Every active incident shows the accountable owner its record names, and one whose record names none says so. Command, operations and communications are the estate's delegations, shown as answered | The source, 5 | X1; `policy/access` gains no role (RD4) |
+| **RI9** | **Uncertain stays uncertain.** An act whose effect is not established is shown as uncertain, with what may repeat as declared. Nothing is retried on its own | Invariant C; X5; W4 | The act's state as answered; the workbench has no retry path |
+| **RI10** | **A notice says only what is retained.** The person whose request is affected sees a notice in their own conversation, statement by statement. A statement appears only with the retained fact it rests on. It names nobody else's request and nothing of the incident's inside | The source, 8; W6; X8 | `workbench/view` v4: a notice statement requires its evidence; the read is the person's own, for their own run (RD8) |
+| **RI11** | **Private to operations.** Signals, incidents, response plans, communications to responders, learning and rehearsals need the `operations` role. A row about another person's request links only when the viewer owns it | GD6; W6; X7 | The admin gate; the crawl's X7 assertion, extended |
+| **RI12** | **A record's shape is data.** Every incident record is an outcome that names its contract, drawn through the view published for it or generically, with the exact data one tab away. No module names an incident contract, a state or a capability | W10; invariant G | V1–V9; the copy's capability-id rule (X1) |
+| **RI13** | **Repeats are counted, never multiplied.** Several notifications of one condition show as one condition, its count and its source identities. Nothing in the workbench creates an incident, a response or a notice from a repeat | The source, 3 | The estate's receiver owns the identity (invariant C); RI2 leaves the workbench nothing to create |
+| **RI14** | **Learning keeps its failures.** A hypothesis that did not hold in rehearsal stays in the record as not held. Nothing becomes a rule by being seen twice: a correction enters only through the governed change | The source, 7; the program ("a model … does not promote that proposal into authority") | The learning record's states as answered; promotion is the GCP plan's `approve-plan` action (A4) |
+| **RI15** | **Measures stay apart.** Objective attainment, detection to recognition, response time, restoration time, repeated incidents and rehearsals are shown side by side, with their counts. There is no composite, and a rehearsal's incident is never counted with real ones | The source, 9; the program ("protect the measurement") | The view data has no composite member; a rehearsal's records carry their cohort |
+| **RI16** | **Bounded, and silent in logs.** What the workbench keeps of an incident is bounded by policy, and a log line names incident, signal and run identifiers and dispositions, never a signal's payload, a communication's text or a notice | X4, X9 | `policy/workbench` v4; `observed/log-record` v6 |
+
+### 4.1 Statements this plan changes
+
+| Stated today | Where | Becomes | By | Carried by |
+|---|---|---|---|---|
+| The workbench may admit "the OV3 entry, and declared actions as a closed map (none declared yet)"; the GCP plan's 6.8 lists five actions | architecture.md 3; the GCP plan 6.8 | The closed map also names the incident's acts (7.5), each capability `const`, each added in the policy version that ships with its declared capability | RD6 | `policy/workbench` v4 and later |
+| An action's `about` is "the turn it refers to" | The GCP plan 6.4 | An action may be about an incident, by its identifier; a conversation started from an incident records it, as one started from a board records its unit | RD6 | `workbench/journey` v2 and `workbench/conversation` v4, each new member optional (X10) |
+| `operations` gives "the network's Service levels tab, and the projects that declare the role" | workbench.md, "Who can use it"; GD6 | Also signals, incidents and rehearsals, and proposing an incident's acts. What an act may do is still the estate's authority | RD3, RD4 | No contract: `policy/access` v4 is unchanged. workbench.md's table |
+| The network's tabs are overview, providers and service levels; the Service levels tab has one state | `workbench/view` v3 | Incidents and Rehearsals join; Service levels gains its evaluated and absent states | RD3 | `workbench/view` v4 |
+| Service levels and provider facts are captures: a stored result, and viewing reads nothing | GD10 | Unchanged for evaluations and inspections. An active incident is read with the viewer's own bearer when its page is viewed or polled, within a cache interval, and kept once when it closes | RD7 | `policy/sfx-api` v5 (each read a `const` GET); `policy/workbench` v4 (the intervals and bounds) |
+| Estate reads happen for the catalog, the declarations and an inspection | architecture.md 7.2, SideFX API (estate) and (declarations) | Also for a service's condition, an incident, a rehearsal and a run's notice: with the person's own bearer, never on a public page (H6) | RD7, RD8 | `policy/sfx-api` v5; a new boundary in `contracts/boundaries.json` |
+| Pub/Sub is not in the MVP; asynchronous delivery waits for its trigger | The program, "Candidates and their triggers"; provider verticals, 3 | The trigger is met by one event, the alert, with two independently authorized consumers. Pub/Sub carries that event and nothing else. The vertical's own experiment is not started by this | RD11 | The plan set, edited in the commit that starts SL2 |
+| Telemetry read by the estate waits for "a diagnosis that has to run without a person" | The same table | Met in the same way: the observation capability reads the alert's notification, not the telemetry behind it | RD11 | The same commit |
+| The environment declares nine Google services | The bootstrap's configuration; revision 1c | It also declares Cloud Monitoring, Cloud Logging and Pub/Sub, and Service Health with LT1 | SL2 | A new revision under `infra/gcp-integration/`, applied by an owner-approved flight |
+
+**Kept on purpose:**
+- **No new role** (RD4), and nothing public: no route, page, header or cookie (H6, H11, W8, G13).
+- **Admission.** Only an explicit post admits, once, and the client never retries it (W1, W2).
+- **State answers carry no content** (GD9). The incident's state answer carries a revision and nothing else.
+- **No new follower.** An incident is read inside a request. The bearer is held no longer than today (X11).
+- **The site-wide CSP and the two response classes** (GD12).
+- **The deployment.** It gains no step and no check ([deploy.md](deploy.md#what-changes-the-deployment)).
+
+## 5. Design choices
+
+Each follows from the source, an invariant, the architecture or the program, so none is left for the owner to decide. The design pass and the build work from them as written.
+
+| Id | Choice | Settled by |
+|---|---|---|
+| RD1 | **The first incident is Demonstration 2's fourth disturbance:** the renderer on GKE is delayed or unavailable while a review's page is rendered. The analysis is complete and kept; the page is not established; the deadline is near | The source's example (4) and its first proof (9). The program already states this disturbance, its expected outcome (`NOT_DELIVERED`, with what exists and the next action; the page then rendered from the retained review) and its recovery acts |
+| RD2 | **One program on the board, five proof steps.** "Reliability and incident operations" is a declared program on its own project, seen by `operations`. Its demonstrations are the source's five steps, and its units name the GCP program's units they depend on | GD7 and GD15: a plan is declared data on a project's board. A project names one program, and the GCP program's done-when is its MVP's |
+| RD3 | **It lives on the OV3 network page, for `operations`.** Service levels gains each service's condition, its signals and the measures. Two tabs join: Incidents and Rehearsals. An incident is a page of its own | GD6 put the operations machinery there; the source (8) asks to "extend those published reads" |
+| RD4 | **No new role.** `operations` opens the surface. Who commands, operates and communicates in an incident, and who may approve an act, are the estate's delegations, shown as answered. An approval the estate refuses shows as refused | The source (5): "existing identity and delegated authority, rather than … an independent organizational hierarchy". H8 |
+| RD5 | **Every incident record is drawn through an outcome view.** The page's frame is the workbench's; what a record says is drawn by its published view, or generically | W10, invariant G. A view is data, so a new record shape needs no deploy; only a new primitive is code |
+| RD6 | **An act is a declared action in the actor's own conversation,** proposed from the incident's page, approved on its card, followed and kept like any turn | The GCP plan 6.8 and W1; W6 keeps the conversation the actor's. The board's unit is the precedent for recording where a conversation started |
+| RD7 | **An active incident is read; a closed one is kept.** While it is active, its page polls a content-free state answer and the server reads the record with the viewer's own bearer, within a cache interval. When the record says closed it is kept once, with whose read it was, when, and its digest. Until the reads exist (U19), the workbench shows what the viewer's own approved runs returned and says the rest is not published to this consumer | W4 (a status must be current), GD9, W5 and X6, GD14 (never a run in order to read), H7, X8 |
+| RD8 | **The notice rides the person's own run.** It is read under their own session, for their own run only, and shown statement by statement, each with its fact | The source (8): "only when those facts are supported by retained evidence". W6, X7 |
+| RD9 | **The website receives nothing from Google.** The alert's second consumer is the estate's receiver | RI4 |
+| RD10 | **Counts first, burn second.** The Service levels tab leads with counts and the bad outcomes; a burn alert is a signal, not the headline | The program: "at pilot volume a burn rate is unstable, so the report with counts stays primary and every bad outcome is read individually" |
+| RD11 | **Two channels for one alert:** the responsible owner's, as unit 9 has it, and a Pub/Sub channel for the estate. The topic and the receiver's subscription belong to the environment's profile; the alert policies stay where unit 9 puts them | The source (3): Pub/Sub for automation, and redundant channels because delivery paths fail independently. The program's own trigger (4.1) |
+| RD12 | **A rehearsal says it is one, everywhere.** Its disturbance is confined (FE5), its records carry their cohort, and every screen of a rehearsal's incident is labeled | The source (2): "an isolated environment". The program's bounded dimension "experiment cohort", and "protect the measurement" |
+| RD13 | **The words of section 6.6** | The source's vocabulary, GD8, and the collision with Cloud Monitoring's "incident" (3.1) |
+
+## 6. Design brief
+
+The design pass produces HTML screens in `designs/incident-operations/`, in the same family as [designs/gcp-integration/](../designs/gcp-integration/index.html) and [designs/outcome-views/](../designs/outcome-views/index.html).
+
+### 6.1 What to deliver
+
+| File | What |
+|---|---|
+| `index.html` | The review page: the screens framed, the circuit, the rules, the design choices, the design system (6.9) |
+| `workbench.html` | The clickable prototype: one hash route per screen (the keys of 6.3), `+still` to stop motion and `+embed` to hide the prototype's own controls. Sample data, no network calls, dark only |
+| `css/site.css`, `css/workbench.css`, `css/workbench-machinery.css`, `css/workbench-views.css` | Snapshots of the live stylesheets, each with a first line naming the commit it was taken at. The live file is the truth |
+| `css/operations.css` | The new components. Every class is new and `wb-` prefixed, so a build can lift the file as it is; `gx-` marks the prototype's controls, which a build drops. An element's base style is its final state |
+| `js/operations.js` | Helpers, the sample data, the chrome, the screens, the router. The records are data, and the screens draw them through view declarations, as `designs/outcome-views/js/outcomes.js` does |
+| `js/art.js` | The live sprite and emblems, and the new icons: 24 px grid, 1.7 stroke, round caps and joins, `currentColor` |
+
+The chrome repeats the live workbench's markup (the rail, the sidebar, the top bar, the network page's tab bar, the review panel). Designs never ship: the image carries only `src/`, `public/`, `server.js` and `package.json`. The review page is published privately for the owner's review.
+
+### 6.2 The story to tell
+
+One incident, start to finish, with invented times, identifiers and digests, on the fictional companies the GCP integration design uses. Every screen is a moment of it:
+
+1. A person asks for the executive financial review of a company and approves it. The analysis completes and is kept. The render step starts, and the renderer stops answering.
+2. **Service evidence:** the run's page is not established and its deadline is near. **Physical evidence:** Cloud Monitoring reports the renderer's workload unavailable, three notifications of one condition. The two are correlated; neither proves the other.
+3. The evaluation shows one obligation threatened. The impact names one service, the capabilities under it, one consumer. An incident is established, with its owner and its severity.
+4. The protocol for a renderer unavailable while a page is rendered applies. Restarting the workload and rendering again from the kept review are delegated in advance. Switching to the in-kernel renderer needs an approval. Generating the review again is not permitted.
+5. The restart runs under its delegation. Its effect is uncertain, then established. Kubernetes reports the workload ready; recovery stays unverified.
+6. The page is rendered from the kept review and verified, after the deadline. A new observation of the promised experience meets the restoration condition; recovery is verified. The incident closes as restored, and the delivery stays late.
+7. The person saw, in order: "Your review is delayed. Your request and completed analysis have been retained. We are working to restore report delivery." Then the review, delivered after its deadline.
+8. The finding: the renderer becomes unavailable when concurrent requests pass its tested envelope. One hypothesis does not hold in rehearsal and stays in the record. A second holds, and its correction passes through the governed change. The next flight starts with the corrected profile.
+
+Variants the screens also need: no protocol applies and a person is required (screen 13); the service is not restored (screen 16); a provider-reported event that may affect the service (screen 3).
+
+### 6.3 The screens
+
+Proof steps are the source's five (section 9). "Extends" names a screen of the GCP integration design.
+
+| # | Key | Screen | For | Step | It shows |
+|---|---|---|---|---|---|
+| 1 | `service-levels` | Service levels, evaluated | Operations | 1 | Each objective with its counts first, then the percentage; each service's condition; every bad outcome as a row, linked to its incident when there is one; the reconciliation; burn signals second; "Evaluate now" as an approval. Extends 15 |
+| 2 | `signals` | A service's signals | Operations | 1 | Each signal with its kind, its source and the source's identity, how many notifications repeated it, and what it was taken as: kept as a trend, part of a condition, part of an incident. The channel's own state |
+| 3 | `signal` | One signal | Operations | 1, 2 | Its evidence as the source gave it, its digest, the condition it was classified into, what it was correlated with and why. Service evidence and physical evidence side by side. A provider-reported event as "may affect" |
+| 4 | `incidents` | Incidents | Operations | 2 | Active and closed incidents: each one's three states, its severity, its owner, the service, when it began |
+| 5 | `incident` | An incident | Operations | 2–4 | The source's panel: the service, the three states, the title as answered, the four steps (signal correlated, impact established, response in progress, restoration pending verification), the owner, who holds command, operations and communications, the timeline |
+| 6 | `impact` | Impact | Operations | 2 | The affected capabilities as a graph, from the service down to the workload; the obligations, each threatened, missed or met; the consumers; the severity with the criteria that set it |
+| 7 | `response-plan` | The response plan | Operations | 3 | The protocol that applies; each permitted act, its kind and its authority (delegated in advance, or needing an approval and whose); what is not permitted; when a person is required. What a model proposed, marked as proposed |
+| 8 | `approve-act` | Approve one act | Operations | 3 | The approval card in the responder's own conversation: exactly what will run, on what, under which authority, as whom, its expected effect and what may repeat. The refused state |
+| 9 | `responding` | Response under way | Operations | 3 | Each act with its recording: delegated acts as executed under their delegation, approved acts followed like any run, a person's responsibilities with who holds them. An act whose effect is not established |
+| 10 | `communications` | Communications | Operations | 3 | Each update, who it reached and when, each statement with its evidence. A drafted update waiting for its approval |
+| 11 | `recovery` | Recovery | Operations | 4 | The response's physical result beside the restoration assessment: pending, verified or not restored, with the observation and the condition it was held to |
+| 12 | `closed` | A closed incident | Operations | 4 | How it closed (restored or unresolved), what stays missed or late, its own times (detection to recognition, response, restoration), the way to its learning |
+| 13 | `no-protocol` | No protocol applies | Operations | 3 | A situation no protocol covers: nothing is offered to run, a person is required, ownership can be handed over |
+| 14 | `notice` | The notice, while it runs | The person | 2–3 | Their own running turn with the notice, each statement with its fact. Nothing of the incident's inside. Extends 3 |
+| 15 | `delivered-late` | Delivered, after its deadline | The person | 4 | The review as delivered, late and saying so; the notice's last state, kept with the turn. Extends 5 |
+| 16 | `not-restored` | Not delivered | The person | 4 | What exists, what is missing, the next action. Extends 9 |
+| 17 | `learning` | Learning | Operations | 5 | Findings with their evidence; a condition seen in several incidents; a candidate correction; each hypothesis as proposed, held or not held; a correction on its way through the governed change. Extends 17 and 18 |
+| 18 | `rehearsals` | Rehearsals | Operations | 5 | The declared scenarios and the rehearsals run of each, with their verdicts |
+| 19 | `rehearsal` | One rehearsal | Operations | 5 | The disturbance, where it was confined, the predicted circuit beside the recording, step by step |
+| 20 | `measures` | Measures | Operations | 5 | The six measures side by side over time, with their counts; real incidents and rehearsals apart |
+| 21 | `program` | The program | Operations | all | The board with the five proof steps, their units and what each waits on |
+| 22 | `states` | Every state, named | Gallery | — | Each code of the three states with its tone, an incident begun by an invariant violation, and every absence of 6.4 |
+
+### 6.4 States every screen draws
+
+Each of these is a screen state in its own right, never a blank and never a healthy-looking default (RI5, X8).
+
+| State | Says |
+|---|---|
+| Not declared | The estate declares no capability or protocol for this yet. This is the truth today for all of it |
+| Not published | The estate holds it, and no read gives it to this consumer yet |
+| Unobserved | No current observation of the service, with since when |
+| None | Observed, and there is nothing: no signals, no incidents, no rehearsals. Facts are 0..n |
+| Unavailable | The read failed just now. What was last read is shown as last read, never as current |
+| As read | Whose read it is and when, for anything kept |
+| Uncertain | An effect that is not established |
+| Refused | An approval the estate did not accept, with its code |
+| Rehearsal | This incident, record or measure belongs to a rehearsal |
+
+### 6.5 Rules the design holds
+
+- **Nothing sets anything.** No control changes a state, a severity, an owner, a responsibility or a closure. Whatever changes an incident is offered as an act, and an act leads to an approval card that names exactly what runs and as whom (RI2, RI3).
+- **Three states, three places.** The condition, the incident and the recovery are never folded into one status, one color or one icon (3.4).
+- **Tones are earned.** A workload that is ready is neutral. Only a verified restoration is positive on recovery. No absence is positive (RI5, RI6).
+- **Counts before percentages.** No composite score, no estimate, no time remaining, no percentage of progress (RD10, RI15, WD3).
+- **Evidence is one step away.** Every fact shows where it came from: a source's identity, a run, a digest. Every record has its Data tab (RI12).
+- **A proposal looks like a proposal.** What a model drafted names its author and is never styled as a decision (RI3).
+- **Other people's requests** are rows without links (RI11).
+- **The words about a service, a step or a state are data.** In the prototype they come from the sample records and their views, not from the page (X1).
+- **Motion means something is being followed.** Still when finished.
+- **The sample is labeled** on the review page and wherever a figure could be read as real.
+
+### 6.6 Words
+
+| Word | Means | Never |
+|---|---|---|
+| **Signal** | One observation from one source | "Alert" for anything but Google's own |
+| **Alert** | Cloud Monitoring's, as a signal's source | "Incident" |
+| **Condition** | What the estate classified signals as | |
+| **Incident** | SideFX's: one identity, one response | Google's open alert |
+| **Obligation** | A promised experience owed to someone | "Ticket", "request" where the promise is meant |
+| **Protocol** | The declared rules for responding | "Runbook" as a page of prose |
+| **Act** | One executed step of a response | "Fix" |
+| **Delegated** | Permitted in advance by a response profile | "Automatic" |
+| **Recovery** | The physical result of the acts | "Restored" |
+| **Restoration** | The promised experience observed again | "Recovered" |
+| **Unobserved** | No current observation | "Healthy", "OK", "No issues" |
+| **Rehearsal** | An admitted disturbance, confined | "Chaos test", "drill" |
+| **Notice** | What the affected person is told | "Status update" |
+
+The GCP integration's words stand: declared service, the review, basis, kept, the renderer (GD8).
+
+### 6.7 Navigation and the expected behavior
+
+The design covers the whole way in and around, not only the pages:
+
+- **Tabs:** Overview, Providers, Service levels, Incidents, Rehearsals, Views, in one bar, each shown only to a viewer whose roles include it.
+- **Breadcrumb:** OV3 network, then Incidents, then the incident's title as answered.
+- **From anywhere:** how a person with `operations` learns that an incident is active without opening the network page. It shows the last state read, never a live probe, as the top bar's OV3 pill does.
+- **From an incident:** to the service's levels, to each signal, to the conversation an act ran in, to the review's Timing for a request the viewer owns.
+- **From the person's turn:** nothing leads into the incident.
+- **Command palette:** the active incident, service levels, the latest rehearsal.
+- **Keyboard:** the incident's sections and every tab bar move with the arrow keys, Home and End; Esc closes a panel.
+- **Phones:** the tab bar scrolls; an incident's sections stack or open as a sheet; the graph has a list form.
+- **Without scripts:** every tab and section is a link, every act a form post; polling is an enhancement, and "Check now" is a link.
+
+### 6.8 Components
+
+Use what exists first: the network's tab bar, the cards and rows of the Providers and Service levels tabs, the running card's steps and kept rows, the approval card, the result tile, the review panel, the program board, and the thirteen outcome primitives (`headline`, `figure`, `status`, `facts`, `score`, `table`, `list`, `callout`, `document`, `evidence`, `markdown`, `section`, `nested`) with their four tones.
+
+Three record shapes may not compose from those. For each, the design first draws the record with the existing primitives, and proposes a new primitive only where that fails, saying what it adds (V3: a new primitive is code and a contract):
+
+| Candidate | For | Would bind |
+|---|---|---|
+| `timeline` | An incident's history; a response's acts | An array of entries: a time, an actor, a kind, a line, its evidence |
+| `relations` | The affected capabilities, from the service to the workload | Nodes with a label and a state; edges; a list form for phones |
+| `comparison` | A rehearsal's prediction beside its recording | Two arrays matched by a key; a verdict per row |
+
+No new design token is expected. The tones are the existing four; the three kinds of signal need a mark that is not a tone.
+
+### 6.9 What the design decides, and the review page
+
+The design decides the layout of the incident page (sections or tabs, and their order), how the three states are shown together, how an active incident is surfaced elsewhere, which of the three candidate primitives are needed, the new icons, and every phone layout. It does not reopen sections 3 to 5; if a screen cannot be drawn within them, that is a finding for the decision log, not a quiet departure.
+
+The review page's sections, in order: the screens (grouped: service health, the incident, the person, learning and rehearsal, the program and the states; each tagged with who it is for, its proof step and the rules it shows); the circuit; three things kept apart; the rules (RI1–RI16, each with its screens); a record is data (one record and its view, annotated); navigation; what it reads (each read marked live, published, not published or new); the design choices (RD1–RD13, each with what settles it); the design system; the files. It has a "Decisions for you" section only if the design finds a question nothing here settles.
+
+### 6.10 The design is done when
+
+- All 22 screens exist as hash routes, at desktop and phone width, and each state of 6.4 is drawn at least once.
+- The story of 6.2 can be followed from screen to screen, and the same identifiers, times and digests appear wherever the same thing is shown.
+- No screen has a control that sets a state, and every act ends at an approval card.
+- Every record on every screen is drawn from sample data through a view declaration, with its Data tab.
+- Each rule RI1–RI16 names at least one screen that shows it.
+- The review page says, per screen, what would be real today and what waits for which unit or request of sections 9 and 11.
+
+## 7. Target design (the build)
+
+Proposed, and corrected from the design when DS3 closes.
+
+### 7.1 Rings
+
+| Ring | What | Where |
+|---|---|---|
+| 0 | The incident reads (bounded, each answer validated); the incident's content-free state answer; keeping a closed incident once; the notice, statement by statement; the incident's acts in the closed action set; the propose post's pipeline | `src/sfx-api/operations.js`; `src/server/workbench/{incidents,notices,actions,machinery}.js` |
+| 1 | Section 8 | `contracts/` |
+| 2 | The pages and their frame, the styles lifted from the design, the copy, the declared program, the records' outcome views (stored content), any new primitive's renderer | `src/views/pages/workbench-network-*.js`, `src/views/workbench/{incidents,signals,rehearsals,measures,notice}.js`, `public/css/workbench-operations.css`, `src/content/workbench-operations.json`, `workbench-programs.json` |
+
+**Imports (G1).** `src/app.js` stays the composition root and the only importer of `src/sfx-api/`. It hands `incidents.js` and `notices.js` read functions only, so neither can reach an admission (X2 by injection). Nothing under `src/sfx-api/` imports policy; its bounds are injected.
+
+### 7.2 Routes
+
+All under `/admin/workbench`, behind the admin gate, built by `src/lib/workbench-paths.js`. Nothing public changes.
+
+| Path | Methods | Role | What |
+|---|---|---|---|
+| `/network/service-levels` | GET, POST | `operations` | Gains each service's condition, its signals and the measures. The `evaluate` post is the GCP plan's M2 |
+| `/network/signals/{signalId}` | GET | `operations` | One signal |
+| `/network/incidents` | GET | `operations` | Active incidents as read, closed ones as kept |
+| `/network/incidents/{incidentId}` | GET, POST | `operations` | The incident; `?tab=` its sections. POST `propose` puts one act the response plan permits into the viewer's own conversation as a turn waiting for approval (303 to it). It admits nothing |
+| `/network/incidents/{incidentId}/state` | GET | `operations` | JSON: the record's revision and whether the read held. No code, label or identifier of anyone's request |
+| `/network/rehearsals`, `/network/rehearsals/{rehearsalId}` | GET | `operations` | The scenarios and their rehearsals; one rehearsal |
+| `/c/{id}` (exists) | GET, POST | `workbench` | The notice on the person's own turn; an act's turn, approved by the existing `action` intent |
+
+The propose post goes through the editor's pipeline: same-origin, content type, body limit, a signed token bound to the viewer, its input contract, then the service.
+
+### 7.3 Data
+
+- **A conversation** (`workbench/conversation` v4) may record the `incident` it was started from. An action turn's `about` may be an incident. A turn may keep its `notice`: the statements as last read at the run's end, written once (W5). Every member is optional and nothing is narrowed (X10).
+- **Closed incidents** are stored content: collection `incidents`, contract `workbench/incident-capture`, key `<incident id>.<sequence>`, validated before every write and after every read. A capture holds the record bounded, whose read it was, when, and the answer's digest.
+- **Evaluations** are the GCP plan's (`workbench/evaluation`, M2).
+- **The declared program** is one more entry in `src/content/workbench-programs.json`, with its project in `workbench-projects.json`: data edits.
+- **The records' views** are stored content, managed on the Views tab by the `views` role, one per record contract.
+
+### 7.4 What it reads
+
+None of these reads is published today. Each joins `policy/sfx-api` as a `const` GET, with the person's own bearer, only when sfx-api publishes it (section 11).
+
+| Read | For | Until it exists |
+|---|---|---|
+| A service's condition and signals (U20) | Screens 1 to 3 | Not published; evaluations still show from their captures |
+| Incidents, and one incident with its records (U19) | Screens 4 to 13, 17 | The workbench shows what the viewer's own approved runs returned |
+| Rehearsals and scenarios (U19) | Screens 18 and 19 | The same |
+| A run's notice (U21) | Screens 14 to 16 | No notice is shown; nothing is composed in its place |
+| The capability and scenario declarations (exist) | A protocol's words, when a protocol is declared as a capability's scenarios (FE2) | |
+
+### 7.5 The incident's acts
+
+They join `policy/workbench` `actions` under the GCP plan's rule (6.8): a closed map, each capability `const`, each added in the version that ships with its declared capability, each with its body contract mirrored from the declared input. All need `operations`. All wait for the actions engine (A1).
+
+| Act | Capability (proposed) | Approval |
+|---|---|---|
+| Evaluate now | Unit 9's | Card (the GCP plan's `evaluate`) |
+| Resolve the response | `resolve-incident-response` | Card |
+| Approve one act of the plan | `approve-flight-plan` on the response flight's plan, or what FE2 finds | Card: the plan's digest and the person's statement |
+| Send an update | `coordinate-incident-response` | Card, naming the exact text |
+| Verify restoration | `verify-service-restoration` | Card |
+| Rehearse a scenario | `rehearse-reliability-scenario` | Card, naming the scenario, the confinement and the window |
+| Promote a correction | `approve-flight-plan` (the GCP plan's `approve-plan`, A4) | Card |
+
+Establishing an incident and resolving its impact are not acts a person starts from the workbench in the first proof: the circuit runs them from the observation. They join the set only if the design shows a person needs to start one.
+
+### 7.6 The estate's units
+
+Each capability is authored, reviewed, approved by the owner at an exact digest, flown and closed through the chain of 2.3, with this repository's builder. Its contracts are kept as declared in `contracts/external/sfx-estate/`, and every input the tooling writes is validated before it is sent, as today. The tooling lives under `scripts/gcp-integration/` until a second cloud needs it.
+
+Each record names its contract (so it is an outcome, V1), keeps the identities of what it rests on, and carries its cohort when it belongs to a rehearsal. The three scenarios of the source's section 6 are each capability's first declared scenario: an attributable incident disposition; an authorized response plan; a restoration disposition.
+
+### 7.7 What Google Cloud provides
+
+| Product | Its part here | When |
+|---|---|---|
+| Cloud Monitoring | The objectives as ratios of good to total events; the fast-burn and slow-burn alerts; the workload's availability as a separate objective that explains and never replaces them | Unit 9; SL2 for the second channel |
+| Pub/Sub | The alert's delivery to the estate's receiver: one topic, one subscription | SL2 |
+| GKE | The workload's state; the bounded physical acts (a restart, a rollout) | The program's units 3 to 6; RS1 |
+| Cloud Logging, Cloud Trace | The diagnostic evidence an act or a finding cites, by trace and span identifier | Unit 3's telemetry; RS1, LR1 |
+| Cloud Audit Logs | The cloud's own testimony of who changed what, for an act that is an administrative operation | RS1 |
+| Personalized Service Health | A provider-reported event, as a third kind of signal | LT1 |
+| Cloud Storage, Apigee, Spanner, BigQuery | Nothing in the first proof | LT2, LT3, each on its vertical's trigger |
+
+## 8. Contracts
+
+Versions assume this plan lands after what the GCP plan still has open; whichever lands second takes the next number.
+
+**New:**
+
+| Contract | Governs |
+|---|---|
+| `external/sfx-estate/*` (one per record: the condition, the evaluation, the impact, the incident, the response plan, the response execution, the restoration, the learning, the rehearsal) | The records as the estate declares them, as flown; the tooling validates against them, and their `examples` are the views' samples |
+| `external/sfx-api/*` for each read of 7.4 | The answers, strict on what is shown and tolerant of the rest; written when the read is published |
+| `external/sfx-api/action-*` for each act of 7.5 | The admission bodies, mirrored from the declared input contracts |
+| `workbench/incident-capture` v1 | A kept closed incident |
+| `workbench/incident-state` v1 | The state answer: a revision and the read's state |
+| `workbench/input/propose` v1 | The propose post |
+| `workbench/primitives/*` v1 for each primitive the design shows is needed | Its declaration props and display model |
+| `content/workbench-operations` v1 | The frame's words only; a string shaped like a capability id is refused (X1) |
+
+**Changed:**
+
+| Contract | Change |
+|---|---|
+| `workbench/view` v4 | The tabs; the service's condition, signals and measures; the incident and its sections; the notice; the rehearsals. Every optional block with its `state` (6.4); a notice statement requires its evidence |
+| `workbench/conversation` v4, `workbench/journey` v2 | The optional members of 7.3 |
+| `policy/workbench` v4 and later | The incident's intervals and bounds; the notice's bounds; each act as it is declared |
+| `policy/sfx-api` v5 | Each read of 7.4, as it is published |
+| `page-context` v11, `query/workbench` v4 | The new page keys; `tab` values and notices |
+| `observed/log-record` v6 | Refuses a signal's payload, a communication's text and a notice (RI16) |
+| `contracts/ui/workbench-hooks.json` (data) | The incident page's hooks |
+| `contracts/gcp-integration/*` | What the builder writes for the new capabilities, and the new revision's answers the runbooks read |
+
+Each is registered in `contracts/manifest.json` and `contracts/boundaries.json` (new boundaries: the incident reads, the kept incidents). The store's registry (`src/store/content/documents.js`) gains the `incidents` collection. `content/workbench-programs` and `workbench-projects` change as data, not as contracts.
+
+## 9. Stages and items
+
+Statuses: Not started, In progress, Done, Blocked (by what is named). W is the website's work, E an estate unit of this program, G a revision of the environment. An item's status changes in the same commit as its work, with the evidence.
+
+### 9.1 DS: the design
+
+| ID | Item | Done when | Depends on | Status |
+|---|---|---|---|---|
+| DS1 | The design, by section 6 | 6.10 holds; the review page is published privately | Nothing | Not started |
+| DS2 | The owner's review | A row in section 13 | DS1 | Not started |
+| DS3 | This plan corrected from the design: 6.3 gains what is built and what is missing per screen; section 8 names the primitives; sections 5 and 7 take what the design found | The plan and the design agree | DS2 | Not started |
+
+### 9.2 FE: first evidence
+
+Reads and records. Nothing is built on a shape that one of these could change.
+
+| ID | Item | Done when | Depends on | Status |
+|---|---|---|---|---|
+| FE1 | Read the whole catalogue (a read; it admits nothing) and resolve the nine identities | Each row of 3.5 says reuse, revise or new, with the entry's digest | The owner's session | Not started |
+| FE2 | What a flight plan, a clearance and a flight recording can carry today: a work class that is not a capability build, a step's recovery, a standing clearance for a class of act, a step assigned to a person | 3.6 and 7.5 corrected | The owner's session | Not started |
+| FE3 | Who can read a run that a machine caller admitted, and whether an affected person can be told through their own run | U19 and U21 say which carrier | sfx-api | Not started |
+| FE4 | What a Cloud Monitoring notification on Pub/Sub carries, and what identifies a repeat: recorded as a contract example | An `examples` value in the observation's input contract | SL2 | Not started |
+| FE5 | How a disturbance is confined in the one development cluster: its own subject workload and requests, or a window with no pilot request | A statement in Demonstration 2's unit 1 | The program's Demonstration 2 | Not started |
+| FE6 | Whether the project can read Personalized Service Health events, and what one carries | A dated record | LT1's trigger | Not started |
+
+### 9.3 SL: connect service-level evidence and cloud signals (proof step 1)
+
+| ID | Item | Done when | Depends on | Status |
+|---|---|---|---|---|
+| SL1 (E, G) | The program's unit 9: the evaluation, the export, the objectives, the two alerts to the responsible owner. The program's, not this plan's; everything below rides on it | The program's exit evidence for measurement | The program's units 3 to 7; owner input 2 | Not started |
+| SL2 (G) | A revision of the environment: Cloud Monitoring, Cloud Logging and Pub/Sub declared; the topic; the receiver's subscription and identity; a Pub/Sub channel on unit 9's alerts beside the owner's | Applied by an owner-approved flight; a second plan shows no changes; a dated record | SL1; the owner's approval of the saved plan's digest | Not started |
+| SL3 (E) | `observe-service-condition`, its record contract and the receiver: one notification gives one identified condition with its source evidence; a repeat admits nothing new; silence on the channel is recorded as unobserved | Flown and `PROMISE_CLOSED`; FE4's example validates | SL2, FE1, FE4, U22 | Not started |
+| SL4 (W) | Service levels with their evaluated states, each service's condition, its signals, one signal | Screens 1 to 3 on real answers; `not-published` before U20 | DS3; the GCP plan's M2; U20 | Not started |
+
+### 9.4 IN: one incident from several signals (proof step 2)
+
+| ID | Item | Done when | Depends on | Status |
+|---|---|---|---|---|
+| IN1 (E) | `resolve-incident-impact` and `establish-incident`, with their contracts: the renderer's condition correlated with the threatened obligation; the impact, both signals by their source identities, the ownership and the classification retained; severity from declared criteria | Flown; the record names both signals and the run | SL3; the program's unit 7 | Not started |
+| IN2 (W) | The Incidents tab, the incident's page, its state answer, a closed incident kept once | Screens 4 to 6 and 22 | DS3; U19 | Not started |
+| IN3 (W) | An outcome view for each record contract, and each primitive the design named | Each record draws through its view; a mismatch is named | IN1's contracts; DS3 | Not started |
+
+### 9.5 RS: one bounded recovery protocol (proof step 3)
+
+| ID | Item | Done when | Depends on | Status |
+|---|---|---|---|---|
+| RS1 (E) | The first protocol and its response profile, for RD1's scenario: the permitted acts from the program's declared recovery, each with its authority; what is not permitted; when a person is required. `resolve-incident-response`; `coordinate-incident-response` resolved against the flight chain | A plan reviewed as conformant; a delegated act executed and recorded with its effect; an act needing approval waits for it | IN1; FE2; the program's units 5 and 6 | Not started |
+| RS2 (W) | The propose post, an act's turn about an incident, its approval, refusal and uncertainty; the incident's response and communications sections | Screens 7 to 10 and 13 | The GCP plan's A1; RS1's input contracts | Not started |
+| RS3 (E) | Communications: updates to responders and to the affected person, each statement citing its evidence, carried as U21 says | The person's own read returns the notice | RS1; owner input 1 (how users are notified) | Not started |
+| RS4 (W) | The notice on the person's own turn | Screens 14 to 16 | U21; RS3 | Not started |
+
+### 9.6 RV: verify the experience and close (proof step 4)
+
+| ID | Item | Done when | Depends on | Status |
+|---|---|---|---|---|
+| RV1 (E) | `verify-service-restoration`: a new observation of the promised experience, held to the protocol's restoration condition; closure only on it; the missed deadline still counted missed; unresolved classified as such | The incident closes as restored with its restoration evidence, and the evaluation still shows the late delivery | RS1 | Not started |
+| RV2 (W) | The recovery section and the closed incident | Screens 11 and 12 | IN2 | Not started |
+
+### 9.7 LR: rehearse, learn and propagate (proof step 5)
+
+| ID | Item | Done when | Depends on | Status |
+|---|---|---|---|---|
+| LR1 (E) | `rehearse-reliability-scenario`, confined as FE5 says, and `resolve-incident-learning`: the finding, a candidate correction, its rehearsal, and the correction through the governed change by Demonstration 3's route | A hypothesis that did not hold is in the record; one that held is promoted and `PROMISE_CLOSED` | RV1; the program's Demonstration 2 | Not started |
+| LR2 (W) | The learning section, the Rehearsals tab, one rehearsal, the measures | Screens 17 to 20 | IN2; the GCP plan's A4 for the promotion | Not started |
+| LR3 | The proof's dated record in `docs/gcp-integration/records/`: run identifiers, plan digests, closures, the six measures' first counts, and what stayed unverified | The record validates against its contract | LR1 | Not started |
+
+### 9.8 PG and LT: the program, and later
+
+| ID | Item | Trigger or dependency | Status |
+|---|---|---|---|
+| PG1 (W) | The program and its project as declared data: the five proof steps as demonstrations, their units, what each waits on, a link to this plan at its commit | This plan committed | Not started |
+| LT1 | Provider-reported events as a third kind of signal | The first proof closed; FE6 | |
+| LT2 | Other providers through the same capabilities: Apigee, Pub/Sub as a workload, Spanner, BigQuery, Cloud Storage, systems outside Google Cloud | Each vertical's own trigger | |
+| LT3 | Incident evidence too large for the estate's retention, kept in Cloud Storage by reference | The program's Cloud Storage trigger | |
+| LT4 | An incident begun by an invariant violation, proven | The first proof closed | |
+| LT5 | A page that streams instead of polls | The GCP plan's L1 | |
+
+### 9.9 Order
+
+DS1 can start now and waits on nothing. FE1 to FE3 need only a session. The proof steps run in order, and each rides on the program: SL on unit 9, IN and RS on the route and the renderer (units 3 to 7), RV and LR on Demonstration 2. A website item may be built before its estate unit once that unit's contract is written here, since these record contracts are this program's to declare; the fake API then serves examples of them, and the first real answer is the check (H4).
+
+## 10. Checks
+
+The testing policy holds: contracts are the authority, and a new check needs the owner's approval before it is written.
+
+**The contract suite** covers the new boundaries through the existing crawls: every page context, post, redirect's query, kept incident, state answer, API answer and log line against its contract; every view in every state its contract allows (screen 22 is that gallery); every new primitive from its contract's examples. The crawls' existing assertions extend, as they do for each plan: X2 (no incident page, poll, read or propose post admits a run), X7 (without `operations`, every route of 7.2 that names the role answers 403, and the program's project answers 404), X4 (every bound of `policy/workbench` v4 holds on what was kept).
+
+**Guard extensions, each pending the owner's approval** (registered in [testing.md](testing.md) before it is written):
+
+| Guard | Extension |
+|---|---|
+| G3 | The propose post refuses a cross-origin post, a cross-site Referer, a post with neither Origin nor Referer, a tokenless post, a forged token and a token rendered for another viewer; nothing is stored, no run is admitted, and nothing reaches the API |
+| G7 | A signal's payload, a communication's text and a notice never reach a log or a URL |
+| G11 | The bearer reaches the reads of 7.4 only in `Authorization`, and appears in no response, state answer or log |
+| G12 | With the API unreachable, slow, answering contract violations or a non-JSON 502: every registered page returns 200, a kept incident renders from the store, and an active one says its read is unavailable |
+
+No new guard is proposed. RI2 holds by structure (the posts that exist), and RI10 by the view contract.
+
+## 11. Upstream requests
+
+Numbered after the outcome views' U16–U18. The website never works around them (H1).
+
+| ID | Request | Of | For |
+|---|---|---|---|
+| U19 | Published reads, under the caller's session and the estate's authority, of incidents (the list, and one with its conditions, impact, response plan, acts, communications, restoration and learning, each by its record's digest), and of scenarios and rehearsals | sfx-api | RD7; screens 4 to 13 and 17 to 19 |
+| U20 | A published read of a service's current condition and its signals, including that nothing has been observed since a time | sfx-api | Screens 1 to 3 |
+| U21 | The notice for the person whose run is affected, readable under their own session for their own run only: an event on the run's stream with a declared message field, or a run-scoped read | sfx-api | RD8; screens 14 to 16 |
+| U22 | An admitted receiver of provider notifications: a caller that admits the observation capability once per notification, keyed by the provider's own identity for it. Pull or push is its owner's choice | sfx-api, the estate | SL3 |
+
+Already asked, and needed here too: U10 (the offered services and providers), U11 (the route's outcome and next action), U17 (an outcome contract's schema by id, for the views' checks), and the GCP plan's P0.2(j) and A1 (the declared actions).
+
+## 12. Keeping this plan current
+
+- Update an item's status in the same commit as its work, with the evidence: a commit, a run identifier, a record.
+- Record each decision in section 13 with its date and source, and change the rows it affects.
+- When first evidence corrects a row of 3.5, 3.6 or 7, correct it in place, with the date.
+- When the design closes (DS3), give 6.3 its "built" and "still missing" columns and keep them truthful.
+- When a unit lands, re-check its contract against the website's copy, unblock the item, and note the run.
+- Register every new check in [testing.md](testing.md) before it is written.
+- Push to `main` only when the owner says so; every push deploys.
+- **The owner's standing gates this plan meets:** the guard extensions of section 10; each environment revision's saved-plan digest, which spends on the owner's billing account; the program's owner inputs 1 and 2, when SL1 and RS3 start; a session for FE1 to FE3. None holds up the design.
+
+## 13. Decision log
+
+| Date | Entry |
+|---|---|
+| 2026-11-12 | **Draft 1**, from the owner's direction "SideFX Cloud Reliability & Incident Operations" and the request for a durable plan that guides the design. Written against `666bfce`. The source's ideas are mapped onto the program's unit 9 and Demonstrations 2 and 3 (2.1); the nine capability identities are resolved against the catalogue baseline as a first pass (3.5); the design brief names 22 screens (6.3). RD1–RD13 are recorded as choices with what settles each; no question is left for the owner before the design starts. |
