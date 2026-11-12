@@ -1,6 +1,6 @@
 # Outcome views: the shape of an answer is data
 
-**Status:** proposal, draft 1, 2026-11-12. Nothing is built. The decisions in section 9 (VD1–VD9) are the owner's. The design is [designs/outcome-views/](../designs/outcome-views/index.html).
+**Status:** proposal, draft 2, 2026-11-12. Nothing is built. The owner decided VD1, VD3 and VD6 on 2026-11-12, each as recommended; the other six decisions in section 9 are open. The design is [designs/outcome-views/](../designs/outcome-views/index.html).
 
 This plan adds one foundational invariant to the workbench (W10) and the rules that hold it (V1–V9). It was checked against [architecture.md](architecture.md), the import guard (`test/invariants/deps.test.js`), the content store (`src/store/content/documents.js`) and the contracts it touches; section 5 lists every stated invariant it changes. It sits beside the [workbench plan](workbench-plan.md) (W1–W9) and the [GCP integration plan](gcp-integration-plan.md) (X1–X11, U8–U15), and coordinates the contract versions they share.
 
@@ -15,7 +15,7 @@ On 2026-11-12 the owner ran two objectives in the live workbench:
 
 The cause is one line. `runResult` in `src/views/workbench/turns.js` renders `out.reply` as paragraphs of text, so any structured answer prints as JSON and any Markdown answer prints with its markup showing.
 
-Both kinds of answer are common. Of 844 OV3 replies retained on 2026-11-09 (sfx-platform, `docs/sla/agent-loop-verifications/2026-11-09-ov3-working-network`, q05), 186 (22%) were Markdown; 3 were JSON, none then naming a contract. The structured replies above are new, and more are coming: the GCP plan's U11 asks OV3 to carry the final capability's structured outcome. The longest retained reply was 30,328 characters; the workbench keeps 20,000.
+Both kinds of answer are common. Of 844 OV3 replies retained on 2026-11-09 (sfx-platform, `docs/sla/agent-loop-verifications/2026-11-09-ov3-working-network`, q05), 186 (22%) were Markdown; 3 were JSON, none then naming a contract. The structured replies above are new, and more are coming: the GCP plan's U11 asks OV3 to carry the final capability's structured outcome. The longest retained reply was 30,328 characters; the workbench keeps 20,000 and cuts a longer reply without recording the cut (`clip` in `src/server/workbench/service.js`).
 
 Writing a view per answer in code would need a deploy for every new outcome and would put capability names into the consumer. sfx-platform's product contract rules that out: consumers "do not share domain capability-name switches", "presentation composition" is an estate variant, and "compatible fields and declarations using supported primitives require data changes only" (`docs/sla/product-contract.md`). Its invariants *consumer compatibility* (render, or name the incompatibility) and *boundary independence* (a compatible estate change needs no consumer change) are what this plan makes true in the workbench.
 
@@ -60,7 +60,7 @@ It reuses three patterns the site already has, so nothing in it is new in kind:
 | A JSON object with a string `contractId` (pattern `^[a-z0-9]+(-[a-z0-9]+)*\.v[0-9]+$`), within the parse bounds | `outcome` | Its published view (4.5), or the generic view (4.6) |
 | Other JSON (an object or an array without a contract) | `data` | The generic view, labeled "No contract named" |
 | Anything else | `prose` | Markdown through the subset; plain text renders as paragraphs |
-| A reply cut at the keep limit | `prose` | As kept, with "This answer was longer than the workbench keeps (20,000 characters)" (VD6) |
+| A reply cut at the keep limit | `prose` | As kept, with "This answer was longer than the workbench keeps (64,000 characters)". A turn records the cut when it finishes (`replyOmitted`, VD6); a turn kept before that renders as kept |
 
 The parse is `JSON.parse` on the kept reply, never `eval`, and the result must stay within `policy/workbench` v2: depth 32 and 2,000 members. Classification happens when the turn renders, from the reply already stored, so the stored conversation shape does not change.
 
@@ -163,7 +163,7 @@ What every outcome gets until it has a view, and every `data` answer gets always
 
 ### 4.7 Managing views
 
-Views are managed in the workbench, on the OV3 network page's **Views** tab, by people with the views role (VD3). Every route sits behind the admin gate, and every post goes through the editor's pipeline (same-origin, content type, body limit, signed token, input contract).
+Views are managed in the workbench, on the OV3 network page's **Views** tab, by people with the `views` role (VD3), which the access policy grants only with `workbench`. Every route sits behind the admin gate, and every post goes through the editor's pipeline (same-origin, content type, body limit, signed token, input contract).
 
 | Path | Methods | What |
 |---|---|---|
@@ -181,15 +181,15 @@ Publishing saves revision n+1 as published, writes the immutable revision, and e
 
 ## 5. Invariants this plan changes
 
-Five statements made today, or proposed by the GCP plan, read differently after this plan. Each is listed with what it becomes; everything else in them stands as written.
+Five statements made today, or proposed by the GCP plan, read differently after this plan. Each is listed with what it becomes; everything else in them stands as written. With VD1, VD3 and VD6 decided, the X1, roles and reply-limit rows are accepted, and so is the Ring 2 row's "outcome views are stored content"; where views are edited waits on VD8, and the W5 row on VD4 and U16.
 
 | Stated today | Where | Becomes | By | Carried by |
 |---|---|---|---|---|
 | "Past turns render from the store and never call the API" | workbench.md, "A turn's life", step 5 (W5) | A past turn's card renders from the store. Opening a document it names reads the document's bytes through a published read (no run) with the viewer's own session, verified by digest | VD4, U16 | `policy/sfx-api` v4 `readArtifact` (`const` GET); `external/sfx-api/artifact` v1; V8 |
 | Every word shown "comes from a declaration read or a retained answer"; "the copy file holds the chrome's words only" (proposed) | X1, GCP plan | Also: a published outcome view, whose labels are an editor's declaration stored as content | VD1 | `workbench/view` v2 (the display model carries each label from the view) |
 | Stored content is "articles, videos, authors, categories, media", edited at `/admin/content` | Architecture 3, the Ring 2 classification | Outcome views are stored content too, edited in the workbench with no commit and no deploy | VD1, VD8 | A new row in the classification; `workbench/outcome-view` v1 in the content store's registry |
-| The admin roles are `content`, `leads` and `workbench` | `policy/access` v2 | A fourth role, `views`, may change views (or the content role does: VD3) | VD3 | `policy/access` v3, shared with the GCP plan's `operations` (GD6) |
-| A finished turn keeps "a reply of 20,000 characters" | workbench.md (Limits, W7); `workbench/defs` v1 | 64,000 characters, if VD6 says so. Every stored v1 document still validates (X10) | VD6 | `workbench/defs` v2 (`maxLength` widened only); `policy/workbench` v2 |
+| The admin roles are `content`, `leads` and `workbench` | `policy/access` v2; `identity/view` v2 | A fourth role, `views`, may change views. It is granted only with `workbench`, since every views route is inside the workbench and a preview uses the editor's own runs. The owner holds it | VD3 | `policy/access` v3 and `identity/view` v3, shared with the GCP plan's `operations` (GD6); the owner's entry in `src/policy/access.json` gains `views` |
+| A finished turn keeps "a reply of 20,000 characters" | workbench.md (Limits, W7); `workbench/defs` v1; `policy/workbench` v1 (`retained.replyMaxChars` at most 20,000) | 64,000 characters for the reply and the summary, which share the bound in `service.js`, and a cut is recorded (`replyOmitted`). Replies already kept stay as kept, and every stored v1 conversation still validates (X10). A conversation's worst case grows from 2 to 6.4 million characters (50 turns) and is still one document | VD6 | `workbench/defs` v2 (`maxLength` widened, `replyOmitted` optional); `workbench/conversation` v2; `policy/workbench` v2 (maximum 64,000; the policy file sets 64,000) |
 
 **Kept on purpose:**
 - **The stored conversation.** A turn stores what it stores today; the outcome is classified when the turn renders, from the reply already kept (VD6 widens a bound and nothing else).
@@ -199,6 +199,8 @@ Five statements made today, or proposed by the GCP plan, read differently after 
 
 ## 6. Contracts
 
+This plan and the GCP plan change the same workbench contracts. The versions below assume they land together; whichever lands second takes the next number for each contract it changes.
+
 | Contract | New or changed | What it pins |
 |---|---|---|
 | `workbench/outcome-view` v1 | New, stored (collection `views`, key: the contract id) | The view: contract id, name, state, `outcomeStatus`, `blocks` through the generated dispatch, `omitted` with reasons, `maps`, the bounds of section 4.3; refuses HTML, scripts and links by having no field that can hold them |
@@ -207,8 +209,13 @@ Five statements made today, or proposed by the GCP plan, read differently after 
 | `generated/outcome-primitives`, `generated/outcome-blocks` | New, generated | The primitive enum and the dispatch from `primitive` to its contract |
 | `workbench/input/view-save`, `view-publish`, `view-restore`, `view-archive` v1 | New | Each post: token, intent, etag; `save` carries the view as JSON within the body bound |
 | `workbench/view` v2 | Changed | A turn's `outcome` (kind, the display model, mismatch, Data text, the view's name and revision); the Views tab and the editor's data. Shared with the GCP plan's v2 |
-| `policy/workbench` v2 | Changed | The bounds of 4.1 and 4.3 and the view cache seconds. Shared with the GCP plan's v2 |
-| `policy/access` v3 | Changed (VD3) | The `views` role. Shared with GD6's `operations` |
+| `workbench/defs` v2, `workbench/conversation` v2 | Changed (VD6) | `reply` and `summary` up to 64,000 characters; `replyOmitted`, the characters a cut left out. A widening and one optional member, so every stored v1 conversation validates (X10). Shared with the GCP plan's v2 |
+| `policy/workbench` v2 | Changed | The bounds of 4.1 and 4.3, the view cache seconds, and `retained.replyMaxChars` up to 64,000 (VD6). Shared with the GCP plan's v2 |
+| `policy/access` v3, `identity/view` v3 | Changed (VD3) | The `views` role, refused on an entry without `workbench`; the viewer's roles mirror the policy's. Shared with the GCP plan's `operations` (GD6) |
+| `page-context` v9 | Changed | The page keys of the Views tab, the editor and its history, and the `$ref`s to `workbench/view` v2 and `identity/view` v3. Shared with the GCP plan's v9 |
+| `query/workbench` v2 | Changed | `sample` (the turn an editor previews against) and the views notices. Shared with the GCP plan's v2 |
+| `content/workbench` v2 | Changed | The new chrome words: the View and Data tabs, "Also in this outcome", the mismatch, the generic view, the Views tab, the editor and its checks. Shared with the GCP plan's v2 |
+| `contracts/ui/workbench-views-hooks.json` | New (data, under `ui/hooks`) | The editor script's hooks (stage 3) |
 | `external/sfx-api/artifact` v1; `policy/sfx-api` v4 `readArtifact` | New, once U16 is published | The bytes read: a `const` GET, a response bound, never retried |
 | `observed/log-record` | Next version | Refuses view labels and bound values in log lines, as it refuses objectives and replies (W9) |
 
@@ -218,11 +225,11 @@ The manifest and the boundary registry gain their rows, and architecture section
 
 | Stage | What | Needs |
 |---|---|---|
-| **1. Answers render by kind** | Classify replies; Markdown through the subset; the generic view and the Data tab for every JSON outcome | Nothing upstream; no new storage. It fixes both 2026-11-12 answers (generically) and every Markdown reply |
-| **2. Views** | The contracts, the store, the lifecycle, the resolver, the primitives and the display model; views authored as checked JSON with server-rendered preview; publish, history and restore | VD1, VD2, VD3 |
+| **1. Answers render by kind** | Classify replies; Markdown through the subset; the generic view and the Data tab for every JSON outcome; the keep limit raised to 64,000 with the cut recorded (VD6) | VD5. Nothing upstream; no new storage. It fixes both 2026-11-12 answers (generically) and every Markdown reply |
+| **2. Views** | The contracts, the store, the lifecycle, the resolver, the primitives and the display model; views authored as checked JSON with server-rendered preview; publish, history and restore; the `views` role | VD2, VD7 and VD8 (VD1 and VD3 are decided) |
 | **3. The visual editor** | The block list, pointer picking from samples, the checks panel, value-map editing, phone preview | Stage 2 |
-| **4. Documents** | The artifact read, digest verification and the reader panel for Markdown; HTML pages through GD12 | U16; GD12 for HTML |
-| **5. Estate-owned views** | If VD1 chooses it: read the estate's presentation declaration first; the website's views become proposals through the governed chain | U18 |
+| **4. Documents** | The artifact read, digest verification and the reader panel for Markdown; HTML pages through GD12 | VD4, U16; GD12 for HTML |
+| **5. Estate-owned views** | VD1's later step: read the estate's presentation declaration first; the website's views become proposals through the governed chain | U18 |
 
 ## 8. Checks
 
@@ -231,14 +238,21 @@ The manifest and the boundary registry gain their rows, and architecture section
 
 ## 9. Decisions
 
+**Decided** by the owner on 2026-11-12, each as recommended:
+
+| Id | Decision | Decided |
+|---|---|---|
+| VD1 | Where views live | **The website's content store now**, in a contract shaped so the estate could adopt it; **the estate later** (U18), when presentation declarations are published, as sfx-platform's product contract assigns them |
+| VD3 | Who manages views | **A new `views` role**, held by the owner and granted only with `workbench`; previews use only the editor's own runs |
+| VD6 | The reply's keep limit | **64,000 characters** (the longest retained reply was 30,328), with a cut recorded on the turn |
+
+**Open:**
+
 | Id | Decision | Recommendation | Alternative |
 |---|---|---|---|
-| VD1 | Where views live | **The website's content store now**, in a contract shaped so the estate could adopt it; **the estate later** (U18), when presentation declarations are published, as sfx-platform's product contract assigns them | Estate-only from the start: nothing renders better until U18 |
 | VD2 | Which view a past turn uses | **The view published now**, named on the card; the data and its digest are the evidence and never change | Pin each turn to the view revision it was first shown with |
-| VD3 | Who manages views | **A new `views` role** (the owner holds it); previews use only the editor's own runs | The `content` role |
 | VD4 | Documents | **Markdown and plain text in the reader**, through the subset, after U16; HTML pages through GD12 | Download only |
 | VD5 | The generic view | **On for every JSON answer now** (stage 1), with **Design a view** for editors | Text until a view exists |
-| VD6 | The reply's keep limit | **64,000 characters** (the longest retained reply was 30,328) | Keep 20,000 and say when an answer was cut |
 | VD7 | Nested outcomes | **An object that names its own contract draws with that contract's view**, two levels deep | Nested objects are always generic |
 | VD8 | Where views are managed | **The OV3 network page's Views tab**, plus **Design a view** and **Edit view** on every outcome card for those with the role | The content editor (`/admin/content/views`) |
 | VD9 | Views beyond the workbench | **The workbench only** for now; public pages never show run outcomes | Reuse primitives on public pages for estate readings |
@@ -259,3 +273,4 @@ These continue the GCP plan's numbering (U8–U15).
 | Date | Entry |
 |---|---|
 | 2026-11-12 | Draft 1, after the owner's two runs showed JSON in the answer area and asked for "render visual shape of response based on UX outcome contract" as a foundational invariant, with the UX for any capability managed as data. |
+| 2026-11-12 | **Owner decisions (draft 2).** VD1: views live in the website's content store now, in a contract the estate could adopt, and the estate owns them later (U18). VD3: a new `views` role, which the owner holds. VD6: the reply keep limit rises from 20,000 to 64,000 characters. Each as recommended. Checking them against the schemas and the code added what they carry: `identity/view` v3 beside `policy/access` v3, with the role granted only with `workbench`; `workbench/conversation` v2 beside `workbench/defs` v2; the summary, which shares the reply's bound; a cut reply recorded (`replyOmitted`), since `clip` cuts without a trace today; and the shared `page-context`, `query/workbench` and `content/workbench` versions, which section 6 had missed. Stage 1 also needs VD5. |
