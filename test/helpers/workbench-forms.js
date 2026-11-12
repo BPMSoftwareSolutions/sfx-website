@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * Finding a workbench form in rendered markup the way a browser user would, by what it does: its action and
- * the fields it posts (docs/workbench-plan.md; the form conventions are in src/views/workbench/stub.js until
- * the designed views replace it). Shared by the workbench's crawls, so the views and the engine agree on forms
+ * the fields it posts (docs/workbench-plan.md; the form conventions are in src/views/workbench/forms.js, and
+ * every designed view follows them). Shared by the workbench's crawls, so the views and the engine agree on forms
  * without naming any markup structure.
  */
 import { formFields } from './cms-admin.js';
