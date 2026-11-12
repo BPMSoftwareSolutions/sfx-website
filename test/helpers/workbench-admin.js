@@ -30,7 +30,6 @@ import { httpPolicy } from '../../src/policy/http.js';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
-import { createFormTokens } from '../../src/lib/form-token.js';
 import { readQuery } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
 import { assertContract, contractId, contractValidator } from './contracts.js';
@@ -481,9 +480,4 @@ export async function observeWorkbenchAdmin({ t, add }) {
   const keys = new Set(seen.map((s) => s.key));
   for (const key of ['workbench-home', 'workbench-conversation', 'workbench-project', 'workbench-projects', 'workbench-capabilities', 'workbench-network', 'workbench-archived']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench: ctx for view "${key}" at ${ctx.path}`, ctx);
-}
-
-/** The form token a page issues a viewer, for posts the crawl builds itself (guards). @param {any} app @param {string} viewerKey @param {() => number} [now] */
-export function workbenchToken(app, viewerKey, now = Date.now) {
-  return createFormTokens({ secret: app.config.formSecret, minSeconds: 0, maxAgeSeconds: httpPolicy.formTokens.maxAgeSeconds, maxClockSkewSeconds: httpPolicy.formTokens.maxClockSkewSeconds, now }).issue(`workbench|${viewerKey}`);
 }
