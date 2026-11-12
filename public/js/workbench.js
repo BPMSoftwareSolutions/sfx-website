@@ -3,10 +3,13 @@
  * This adds: menus that float, move by keyboard and close on an outside click or Esc; dragging a conversation
  * onto a project (it submits that conversation's own move form); the command palette (Ctrl/Cmd+K); keyboard
  * shortcuts and their dialog; the phone drawer and the collapsible sidebar; toasts that dismiss themselves;
- * live run state (polling the conversation's state, reloading when a turn changes phase); the front door's
- * draft in the new-objective composer; Enter to send. No markup is built from strings and no style is
- * inline: classes and CSSOM custom properties only (CSP). Every selector is a literal, so the hooks the test
- * suite extracts are all the hooks there are: contracts/ui/workbench-hooks.json declares exactly those.
+ * live run state (polling the conversation's state, reloading when a turn changes phase, and when a running
+ * turn's progress revision or observation state changes, fetching this page again and swapping in that turn's
+ * running card as the server rendered it: docs/gcp-integration-plan.md GD9); Check now as an immediate poll; the
+ * review panel's tablist keys, Esc and the phone sheet; the front door's draft in the new-objective composer;
+ * Enter to send. No markup is built from strings and no style is inline: classes and CSSOM custom properties only
+ * (CSP). Every selector is a literal, so the hooks the test suite extracts are all the hooks there are:
+ * contracts/ui/workbench-hooks.json declares exactly those.
  */
 (function () {
   'use strict';
@@ -325,6 +328,7 @@
       e.preventDefault();
       focusComposer('');
     } else if (key === 'escape' && app.classList.contains('wb-drawer-open')) {
+      e.preventDefault();
       setDrawer(false, true);
     }
   });
@@ -380,6 +384,42 @@
       if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
     });
+  }
+
+  /* --------------------------------------------------------- the review panel */
+  // The panel's tabs are links (docs/gcp-integration-plan.md 6.7): this adds the tablist's keys (arrows, Home, End
+  // move focus; Enter or Space opens a tab), Esc to close it (its close link), focus on the open tab when the page
+  // opens, and on a phone, where the panel is a full-screen sheet, the page behind it out of reach.
+  var review = doc.querySelector('[data-wb-review]');
+  if (review) {
+    var tabs = list(review.querySelectorAll('[data-wb-tab]'));
+    var closer = review.querySelector('[data-wb-review-close]');
+    review.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(e.target);
+      if (i < 0) return;
+      var go = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+      if (go !== null) {
+        e.preventDefault();
+        go = (go + tabs.length) % tabs.length;
+        tabs.forEach(function (t, n) { t.setAttribute('tabindex', n === go ? '0' : '-1'); });
+        tabs[go].focus();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || !closer || editable(e.target)) return;
+      if (doc.querySelector('dialog[open]') || doc.querySelector('details.wb-menu[open]') || doc.querySelector('[data-wb-confirm]')) return;
+      e.preventDefault();
+      closer.click();
+    });
+    var current = review.querySelector('[data-wb-tab][aria-selected="true"]');
+    if (current && !window.location.hash && (!doc.activeElement || doc.activeElement === doc.body)) current.focus({ preventScroll: true });
+    var behind = [doc.querySelector('.wb-top'), doc.getElementById('wb-view'), doc.querySelector('.wb-dock')].filter(Boolean);
+    var sheet = function () { behind.forEach(function (el) { el.inert = isPhone(); }); };
+    sheet();
+    if (phoneQuery && phoneQuery.addEventListener) phoneQuery.addEventListener('change', sheet);
   }
 
   /* ----------------------------------------------- dragging onto a project */
@@ -443,22 +483,88 @@
     var two = function (n) { return (n < 10 ? '0' : '') + n; };
     return h ? h + 'h ' + two(m) + 'm' : m ? m + 'm ' + two(r) + 's' : r + 's';
   }
-  var clocks = list(doc.querySelectorAll('[data-wb-elapsed]')).map(function (el) {
-    return { el: el, turn: el.getAttribute('data-wb-elapsed'), base: parseInt(el.getAttribute('data-wb-seconds') || '0', 10) || 0, at: Date.now() };
-  });
-  if (clocks.length) {
+  // Elapsed times count up between polls. They are found again on every tick, so a running card swapped in
+  // below keeps counting from the seconds the server rendered it with.
+  var clocks = {};
+  var syncClock = function (el) {
+    clocks[el.getAttribute('data-wb-elapsed')] = { base: parseInt(el.getAttribute('data-wb-seconds') || '0', 10) || 0, at: Date.now() };
+  };
+  list(doc.querySelectorAll('[data-wb-elapsed]')).forEach(syncClock);
+  if (Object.keys(clocks).length) {
     window.setInterval(function () {
-      clocks.forEach(function (c) { c.el.textContent = duration(c.base + (Date.now() - c.at) / 1000); });
+      list(doc.querySelectorAll('[data-wb-elapsed]')).forEach(function (el) {
+        var c = clocks[el.getAttribute('data-wb-elapsed')];
+        if (c) el.textContent = duration(c.base + (Date.now() - c.at) / 1000);
+      });
     }, 1000);
   }
+  // A copy button in a card swapped in after site.js armed the page's: shown and armed the same way.
+  var armCopy = function (root) {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+    list(root.querySelectorAll('[data-copy]')).forEach(function (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        navigator.clipboard.writeText(btn.getAttribute('data-copy') || '').then(function () {
+          btn.classList.add('is-copied');
+          window.setTimeout(function () { btn.classList.remove('is-copied'); }, 2500);
+        });
+      });
+    });
+  };
   var poll = doc.querySelector('[data-wb-poll]');
   if (poll && window.fetch) {
     var stateUrl = poll.getAttribute('data-wb-poll');
     var every = parseInt(poll.getAttribute('data-wb-poll-seconds') || '3', 10) || 3;
     var phases = {};
     list(doc.querySelectorAll('[data-wb-turn]')).forEach(function (t) { phases[t.getAttribute('data-wb-turn')] = t.getAttribute('data-wb-phase'); });
-    var runStates = list(doc.querySelectorAll('[data-wb-runstate]'));
-    var unavailable = list(doc.querySelectorAll('[data-wb-unavailable]'));
+    // Each running card's progress revision and observation state as rendered (docs/gcp-integration-plan.md GD9).
+    var seen = {};
+    list(doc.querySelectorAll('[data-wb-live]')).forEach(function (card) {
+      seen[card.getAttribute('data-wb-live')] = { revision: card.getAttribute('data-wb-revision') || '', observation: card.getAttribute('data-wb-observation') || '' };
+    });
+    var status = doc.querySelector('[data-wb-status]');
+    var fetching = false;
+    var cardOf = function (root, id) {
+      return list(root.querySelectorAll('[data-wb-live]')).filter(function (c) { return c.getAttribute('data-wb-live') === id; })[0] || null;
+    };
+    // Put the server's newer rendering of a running card in place of the old one: no markup is built here, and
+    // focus stays on the same control when it was inside the card.
+    var swap = function (now, next) {
+      var stops = list(now.querySelectorAll('a[href], button'));
+      var at = stops.indexOf(doc.activeElement);
+      var node = doc.importNode(next, true);
+      now.parentNode.replaceChild(node, now);
+      list(node.querySelectorAll('[data-wb-elapsed]')).forEach(syncClock);
+      armCopy(node);
+      if (at >= 0) {
+        var again = list(node.querySelectorAll('a[href], button'))[at];
+        if (again) again.focus();
+      }
+      var say = node.querySelector('[data-wb-announce]');
+      if (status && say) status.textContent = say.textContent;
+    };
+    // Fetch this page again and swap in the cards whose progress changed. Their new state is taken as seen only once
+    // the swap is done, so a failed fetch is tried again at the next poll.
+    var refreshCards = function (changed) {
+      if (fetching || !changed.length || !window.DOMParser) return;
+      fetching = true;
+      window.fetch(window.location.href, { headers: { Accept: 'text/html' }, credentials: 'same-origin', cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('page ' + res.status);
+          return res.text();
+        })
+        .then(function (text) {
+          var page = new window.DOMParser().parseFromString(text, 'text/html');
+          changed.forEach(function (c) {
+            var now = cardOf(doc, c.id);
+            var next = cardOf(page, c.id);
+            if (now && next) swap(now, next);
+            seen[c.id] = c.state;
+          });
+        })
+        .catch(function () { /* the next poll tries again */ })
+        .then(function () { fetching = false; });
+    };
     var failures = 0;
     var pending = null;
     var schedule = function (seconds) { clearTimeout(pending); pending = window.setTimeout(check, seconds * 1000); };
@@ -478,11 +584,20 @@
       return true;
     };
     var apply = function (t) {
-      runStates.forEach(function (el) { if (t.runState && el.getAttribute('data-wb-runstate') === t.turnId) el.textContent = t.runState; });
-      unavailable.forEach(function (el) { if (el.getAttribute('data-wb-unavailable') === t.turnId) el.hidden = !t.unavailable; });
-      if (typeof t.elapsedSeconds === 'number') {
-        clocks.forEach(function (c) { if (c.turn === t.turnId) { c.base = t.elapsedSeconds; c.at = Date.now(); } });
+      list(doc.querySelectorAll('[data-wb-runstate]')).forEach(function (el) { if (t.runState && el.getAttribute('data-wb-runstate') === t.turnId) el.textContent = t.runState; });
+      list(doc.querySelectorAll('[data-wb-unavailable]')).forEach(function (el) { if (el.getAttribute('data-wb-unavailable') === t.turnId) el.hidden = !t.unavailable; });
+      if (typeof t.elapsedSeconds === 'number' && clocks[t.turnId]) {
+        clocks[t.turnId].base = t.elapsedSeconds;
+        clocks[t.turnId].at = Date.now();
       }
+    };
+    // The running cards whose progress revision or observation state differs from what is on the page.
+    var progressed = function (turns) {
+      return turns.filter(function (t) { return seen[t.turnId] && !t.terminal; }).map(function (t) {
+        return { id: t.turnId, state: { revision: typeof t.revision === 'number' ? String(t.revision) : '', observation: t.observation || '' } };
+      }).filter(function (c) {
+        return c.state.revision !== seen[c.id].revision || c.state.observation !== seen[c.id].observation;
+      });
     };
     var check = function () {
       if (doc.hidden) { schedule(every); return; }
@@ -498,6 +613,7 @@
           var changed = turns.some(function (t) { return phases[t.turnId] !== t.phase; });
           var inFlight = turns.some(function (t) { return !t.terminal; });
           if ((changed || !inFlight) && reloadOnce()) return;
+          refreshCards(progressed(turns));
           schedule(Math.max(1, Math.min(30, state.pollSeconds || every)));
         })
         .catch(function () {
@@ -507,6 +623,12 @@
     };
     schedule(every);
     doc.addEventListener('visibilitychange', function () { if (!doc.hidden) schedule(0.2); });
+    // Check now: the same read as a poll, at once, instead of loading the page again.
+    doc.addEventListener('submit', function (e) {
+      if (!e.target.matches || !e.target.matches('form[data-wb-check]')) return;
+      e.preventDefault();
+      schedule(0);
+    });
   }
 
   /* A page restored from the back/forward cache shows stale state: read it again. */

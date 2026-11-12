@@ -5,7 +5,7 @@
  * public/js/workbench.js rewrites each <time data-wb-time> into the viewer's own time zone.
  */
 import { html } from '../../lib/html.js';
-import { ui } from './copy.js';
+import { ui, fill } from './copy.js';
 
 const DAY = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
 const CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -32,9 +32,35 @@ export function duration(seconds) {
 
 /** Seconds between two timestamps, or null. @param {string | undefined} from @param {string | undefined} to */
 export function secondsBetween(from, to) {
+  const s = exactSecondsBetween(from, to);
+  return s === null ? null : Math.round(s);
+}
+
+/** Seconds between two timestamps to the millisecond, or null. @param {string | undefined} from @param {string | undefined} to */
+export function exactSecondsBetween(from, to) {
   if (!from || !to) return null;
   const ms = Date.parse(to) - Date.parse(from);
-  return Number.isFinite(ms) && ms >= 0 ? Math.round(ms / 1000) : null;
+  return Number.isFinite(ms) && ms >= 0 ? ms / 1000 : null;
+}
+
+/**
+ * A step's or an attempt's time as the evidence answered it: "0.8s", "9.7s", "42s", then as duration() writes it.
+ * Nothing is rounded up into a claim the evidence didn't make.
+ * @param {number} value
+ */
+export function seconds(value) {
+  const s = Math.max(0, value);
+  if (s < 10) return `${s.toFixed(1)}s`;
+  if (s < 60) return `${Math.round(s)}s`;
+  return duration(s);
+}
+
+/** A size in bytes, in the copy's units (ui.review.units): "812 B", "61.7 KB", "2.4 MB". @param {number} n */
+export function bytes(n) {
+  const u = ui.review.units;
+  if (n < 1000) return fill(u.bytes, { n });
+  if (n < 1_000_000) return fill(u.kilobytes, { n: (n / 1000).toFixed(1) });
+  return fill(u.megabytes, { n: (n / 1_000_000).toFixed(1) });
 }
 
 /** "sha256:3f1a9c0d2b7e…" for display; the full digest stays in the title and the copy button. @param {string} digest */

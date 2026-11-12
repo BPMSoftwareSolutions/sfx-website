@@ -21,6 +21,7 @@
     "site-nav",
     "wb-conv",
     "wb-conv-link",
+    "wb-dock",
     "wb-dragging",
     "wb-dragging-row",
     "wb-drawer-open",
@@ -40,6 +41,7 @@
     "wb-side-closed",
     "wb-toast-hold",
     "wb-toast-out",
-    "wb-toast-timed"
+    "wb-toast-timed",
+    "wb-top"
   ]
 }
