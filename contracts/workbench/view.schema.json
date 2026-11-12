@@ -60,11 +60,11 @@
         "archivedCount": { "type": "integer", "minimum": 0 }
       }
     },
-    "network": {
+    "networkState": {
       "type": "object",
       "additionalProperties": false,
       "required": ["state", "capability", "namespace"],
-      "$comment": "The header's OV3 pill and the composer's network chip: the objective entry and the SideFX API's last known state (the client's last call; never a live probe).",
+      "$comment": "The header's OV3 pill and the composer's network chip: the objective entry and the SideFX API's last known state (the client's last call; never a live probe). Every view's `network` property (base). Named networkState so it can't collide with the network page's own definition below.",
       "properties": {
         "state": { "enum": ["ok", "unavailable", "unknown", "disabled"] },
         "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
@@ -145,7 +145,7 @@
       "properties": {
         "token": { "$ref": "#/$defs/token" },
         "nav": { "$ref": "#/$defs/nav" },
-        "network": { "$ref": "#/$defs/network" },
+        "network": { "$ref": "#/$defs/networkState" },
         "notice": { "$ref": "#/$defs/notice" }
       }
     },
