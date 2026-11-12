@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench/v2.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench/v3.json",
   "title": "Query parameters of the workbench",
-  "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
+  "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -34,6 +34,11 @@
         "refused",
         "uncertain",
         "not-found",
+        "view-saved",
+        "view-published",
+        "view-restored",
+        "view-archived",
+        "view-conflict",
         "not-declared",
         "provider-read"
       ],
@@ -45,10 +50,13 @@
           "const": "none"
         },
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
         }
       ],
       "$comment": "With notice=moved or removed: the project the conversation was in (none: no project). The Undo post moves it back."
+    },
+    "sample": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
     },
     "confirm": {
       "const": "delete",
@@ -71,7 +79,7 @@
       "$comment": "v2: the review panel's tab (6.7); page when absent."
     },
     "turn": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId",
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId",
       "$comment": "v2: the delivered turn the review panel shows; the latest delivered one when absent."
     },
     "download": {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/view/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/view/v3.json",
   "title": "Workbench view data",
-  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's outcome and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board.",
+  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board.",
   "$defs": {
     "token": {
       "type": "string",
@@ -24,10 +24,10 @@
       "$comment": "A conversation as lists show it.",
       "properties": {
         "id": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
         },
         "title": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title"
         },
         "projectId": {
           "anyOf": [
@@ -35,7 +35,7 @@
               "type": "null"
             },
             {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
             }
           ]
         },
@@ -46,7 +46,7 @@
           "type": "boolean"
         },
         "updatedAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "attention": {
           "enum": [
@@ -57,7 +57,7 @@
           "$comment": "The latest turn waits for approval (ready) or is in flight: the sidebar marks it."
         },
         "latest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase",
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase",
           "$comment": "The latest turn's phase (recent runs, project lists)."
         }
       }
@@ -93,7 +93,7 @@
             ],
             "properties": {
               "id": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
               },
               "name": {
                 "type": "string",
@@ -178,7 +178,7 @@
           ]
         },
         "capability": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
         },
         "namespace": {
           "type": "string",
@@ -252,7 +252,7 @@
               "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"
             },
             "capabilityId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
             },
             "state": {
               "enum": [
@@ -288,7 +288,7 @@
       ],
       "properties": {
         "code": {
-          "$ref": "https://www.sidefx.io/contracts/query/workbench/v2.json#/properties/notice"
+          "$ref": "https://www.sidefx.io/contracts/query/workbench/v3.json#/properties/notice"
         },
         "project": {
           "type": "string",
@@ -331,36 +331,36 @@
       ],
       "properties": {
         "turnId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
         },
         "objective": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective",
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective",
           "$comment": "An objective turn: what the person asked. An action turn has none."
         },
         "phase": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"
         },
         "createdAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "latest": {
           "type": "boolean",
           "$comment": "The conversation's latest turn: only it can be approved, cancelled or restored."
         },
         "approvedAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "admittedAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "runId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
         },
         "refusal": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v2.json#/$defs/turn/properties/refusal"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v3.json#/$defs/turn/properties/refusal"
         },
         "uncertain": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v2.json#/$defs/turn/properties/uncertain"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v3.json#/$defs/turn/properties/uncertain"
         },
         "live": {
           "type": "object",
@@ -381,7 +381,7 @@
           }
         },
         "result": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/result"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/result"
         },
         "kind": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"
@@ -399,7 +399,12 @@
           "$ref": "#/$defs/turnProgress"
         },
         "outcome": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/outcome"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json",
+          "$comment": "The answer as drawn (docs/outcome-views-plan.md 4.4): the kept reply classified and resolved against its published view, or the generic view, or Markdown."
+        },
+        "declaredOutcome": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/outcome",
+          "$comment": "v3: the run's declared outcome as answered, the stored turn's outcome (docs/gcp-integration-plan.md 6.4). Named apart from outcome, the answer as drawn."
         },
         "evidence": {
           "$ref": "#/$defs/turnEvidence"
@@ -507,10 +512,10 @@
           ],
           "properties": {
             "id": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
             },
             "title": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title"
             },
             "projectId": {
               "anyOf": [
@@ -518,7 +523,7 @@
                   "type": "null"
                 },
                 {
-                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
                 }
               ]
             },
@@ -529,10 +534,10 @@
               "type": "boolean"
             },
             "createdAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
             },
             "updatedAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
             },
             "turns": {
               "type": "array",
@@ -597,7 +602,7 @@
           ],
           "properties": {
             "id": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
             },
             "name": {
               "type": "string",
@@ -706,7 +711,7 @@
           "$comment": "The objective entry runs are admitted to (policy/workbench ov3).",
           "properties": {
             "capability": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
             },
             "namespace": {
               "type": "string",
@@ -764,10 +769,10 @@
               }
             },
             "readAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
             },
             "digest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
             }
           }
         },
@@ -854,7 +859,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
         },
         "namespaceId": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"
@@ -905,7 +910,7 @@
           ]
         },
         "readAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "items": {
           "type": "array",
@@ -967,7 +972,7 @@
             ],
             "properties": {
               "status": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code"
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
               },
               "meaning": {
                 "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/text"
@@ -979,7 +984,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
         },
         "readAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "revision": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/revision"
@@ -1000,7 +1005,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
         },
         "name": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
@@ -1037,7 +1042,7 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/actionId"
         },
         "capabilityId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
         },
         "name": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
@@ -1064,7 +1069,7 @@
           }
         },
         "about": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
         }
       }
     },
@@ -1088,7 +1093,7 @@
           "minimum": 0
         },
         "updatedAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "steps": {
           "type": "array",
@@ -1172,7 +1177,7 @@
           "minimum": 0
         },
         "deliveredAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "expected": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/revision"
@@ -1196,7 +1201,7 @@
       "$comment": "The review panel beside a conversation (6.7): which delivered turn, which tab, and each tab's content from the stored evidence. Opening it runs nothing.",
       "properties": {
         "turnId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
         },
         "tab": {
           "enum": [
@@ -1218,13 +1223,13 @@
             ],
             "properties": {
               "turnId": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
               },
               "createdAt": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
               },
               "endedAt": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
               }
             }
           },
@@ -1250,7 +1255,7 @@
               ]
             },
             "readAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
             },
             "rows": {
               "type": "array",
@@ -1360,10 +1365,10 @@
           ],
           "properties": {
             "readAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
             },
             "digest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
             },
             "capturedBy": {
               "type": "string",
@@ -1487,7 +1492,7 @@
           "$ref": "#/$defs/unitState"
         },
         "conversationId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId",
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId",
           "$comment": "The viewer's own conversation for this unit, the newest when they started several (W6)."
         },
         "evidence": {
@@ -1981,10 +1986,10 @@
           ],
           "properties": {
             "id": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
             },
             "title": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title"
             },
             "projectId": {
               "anyOf": [
@@ -1992,7 +1997,7 @@
                   "type": "null"
                 },
                 {
-                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+                  "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
                 }
               ]
             },
@@ -2003,10 +2008,10 @@
               "type": "boolean"
             },
             "createdAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
             },
             "updatedAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
             },
             "turns": {
               "type": "array",
@@ -2123,6 +2128,15 @@
           "$ref": "#/$defs/after"
         }
       }
+    },
+    "views": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v2.json#/$defs/views"
+    },
+    "view-editor": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v2.json#/$defs/view-editor"
+    },
+    "view-history": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v2.json#/$defs/view-history"
     }
   },
   "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\")."

@@ -155,6 +155,27 @@ export async function buildGenerated() {
     files.set(path.join(GENERATED_SCHEMA_DIR, `${d.name}.json`), `${JSON.stringify(schema, null, 2)}\n`);
   }
 
+  // The visual editor starts each new block with its declaration example, and offers the formats
+  // the binding contract actually supports.
+  const outcomePrimitives = manifest.enums.find((entry) => entry.name === 'outcome-primitives');
+  if (outcomePrimitives) {
+    const dir = path.join(ROOT, outcomePrimitives.from.dir);
+    const names = await enumValues(outcomePrimitives);
+    const examples = Object.fromEntries(names.map((name) => {
+      const file = path.join(dir, `${name}${outcomePrimitives.from.suffix}`);
+      const declaration = JSON.parse(fs.readFileSync(file, 'utf8')).$defs.declaration;
+      const example = declaration.examples?.[0];
+      if (example?.primitive !== name) throw new Error(`outcome primitive ${name}: missing declaration example`);
+      return [name, example];
+    }));
+    const definitions = JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts/workbench/outcome-defs.schema.json'), 'utf8')).$defs;
+    const formats = Object.values(definitions).map((definition) => definition.properties?.as?.const).filter(Boolean);
+    const module = `// ${GENERATED_BANNER}\n// Source: contracts/workbench/primitives and contracts/workbench/outcome-defs.schema.json.\n`
+      + `export const examples = Object.freeze(${JSON.stringify(examples, null, 2)});\n`
+      + `export const formats = Object.freeze(${JSON.stringify(formats)});\n`;
+    files.set(path.join(ROOT, 'src/generated/outcome-primitive-examples.js'), module);
+  }
+
   // Design tokens: one data file -> the :root region of a hand-authored stylesheet, JS constants,
   // and static assets rendered from templates ({{token:<name>}} placeholders).
   for (const t of manifest.tokens ?? []) {
@@ -438,19 +459,20 @@ function buildValidators(manifest) {
       .sort()
       .map((f) => {
         const name = f.slice(0, f.length - b.from.suffix.length);
-        if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)) throw new Error(`bundle ${b.out}: "${f}" must have an identifier-like base name`);
+        if (!/^[A-Za-z_$][A-Za-z0-9_$-]*$/.test(name)) throw new Error(`bundle ${b.out}: "${f}" must have an identifier-like base name`);
         const schema = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
         if (!ajv.getSchema(schema.$id)) throw new Error(`bundle ${b.out}: unknown schema ${schema.$id}`);
-        return { name, schema };
+        return { name, schema, exportName: `validate_${name.replaceAll('-', '_')}` };
       });
     if (!entries.length) throw new Error(`bundle ${b.out}: no schemas in ${b.from.dir}`);
-    const exportsMap = Object.fromEntries(entries.map((e) => [`validate_${e.name}`, e.schema.$id]));
+    const exportsMap = Object.fromEntries(entries.map((e) => [e.exportName, e.schema.$id]));
+    if (Object.keys(exportsMap).length !== entries.length) throw new Error(`bundle ${b.out}: schema names collide after converting them to identifiers`);
     let code = inlineHelpers(standaloneCode(ajv, exportsMap));
     if (!code.endsWith('\n')) code += '\n';
     code += `\n/** Schema documents by name (base name of the file in ${b.from.dir}). */\n`;
     code += `export const schemas = ${JSON.stringify(Object.fromEntries(entries.map((e) => [e.name, e.schema])), null, 2)};\n`;
     code += `\n/** Compiled validators by name. */\n`;
-    code += `export const validators = { ${entries.map((e) => `${JSON.stringify(e.name)}: validate_${e.name}`).join(', ')} };\n`;
+    code += `export const validators = { ${entries.map((e) => `${JSON.stringify(e.name)}: ${e.exportName}`).join(', ')} };\n`;
     const header = `// ${GENERATED_BANNER}\n// Source schemas: ${b.from.dir}/*${b.from.suffix}\n/* eslint-disable */\n`;
     files.set(path.join(ROOT, b.out), header + code);
   }

@@ -277,10 +277,12 @@ function palette(d) {
  *   busy?: boolean,
  *   conversationPath?: string,
  *   styles?: string[],
+ *   scripts?: string[],
  *   panel?: unknown,
  *   sideClosed?: boolean,
  * }} ShellPage
  *   styles: stylesheets a page adds after workbench.css (e.g. the machinery tabs' /css/workbench-machinery.css).
+ *   scripts: scripts a page adds after workbench.js (the view editor's /js/workbench-views.js).
  *   panel: a panel beside the view and the dock (the review panel, docs/gcp-integration-plan.md 6.7).
  *   sideClosed: the sidebar starts folded (the review's page); the rail's toggle opens it as on any page.
  */
@@ -298,7 +300,7 @@ export function workbenchPage(ctx, p) {
     bare: true,
     noindex: true,
     styles: ['/css/workbench.css', ...(p.styles ?? [])],
-    scripts: ['/js/workbench.js'],
+    scripts: ['/js/workbench.js', ...(p.scripts ?? [])],
     body: html`<a class="wb-skip" href="#wb-view">${ui.skip}</a>
 ${iconSprite()}
 <div class="${cx('wb-app', p.sideClosed && 'wb-side-closed')}" id="wb-app">

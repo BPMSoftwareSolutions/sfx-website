@@ -6,6 +6,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadManifest } from '../../scripts/contracts/lib.mjs';
 import { PUBLIC_DIR } from './real-app.js';
 
 /** @param {string} publicPath e.g. "/js/site.js" */
@@ -56,8 +57,10 @@ export function scriptHooks(js) {
   return { toggled, selectors, containsChecks, setVars, setAttrs, readAttrs };
 }
 
-/** Every client script's hooks file (contracts/ui/hooks v2: one per script). */
-export const HOOK_FILES = Object.freeze(['hooks.json', 'workbench-hooks.json', 'workbench-door-hooks.json']);
+/** Every client script's hooks file, as declared in the contract manifest. */
+export const HOOK_FILES = Object.freeze(loadManifest().sources
+  .filter((/** @type {{schema: string}} */ source) => /\/ui\/hooks\/v\d+\.json$/.test(source.schema))
+  .map((/** @type {{file: string}} */ source) => path.basename(source.file)));
 
 /** The DECLARED client-hook contract data of one script (contracts/ui/<file>), as sets. @param {string} [file] */
 export function declaredHooks(file = 'hooks.json') {

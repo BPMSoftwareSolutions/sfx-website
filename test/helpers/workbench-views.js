@@ -33,6 +33,8 @@ import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders
 import { CONTRACTS_DIR } from '../../scripts/contracts/lib.mjs';
 import { assertContract, contractId } from './contracts.js';
 import { assertCspSafe } from './csp.js';
+import { classifyOutcome } from '../../src/lib/outcome.js';
+import { resolveOutcome } from '../../src/lib/outcome-view.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const ORIGIN = 'http://workbench-fixtures.invalid';
@@ -47,6 +49,8 @@ const TURN = schema('workbench/conversation.schema.json').$defs.turn.properties;
 const QUERY = schema('query/workbench.schema.json').properties;
 /** A generated enum's values (none while its source declares none). @param {string} file @returns {string[]} */
 const generatedEnum = (file) => schema(`generated/${file}`).enum ?? [];
+const OUTCOME_VIEW = schema('workbench/outcome-view.schema.json').examples[0];
+const OUTCOME_PRIMITIVES = schema('generated/outcome-primitives.json').enum;
 
 /** @type {string[]} */ const NOTICE_CODES = QUERY.notice.enum;
 /** @type {string[]} */ const PHASES = DEFS.phase.enum;
@@ -335,7 +339,11 @@ function result(runState, o = {}) {
  *   confirmDelete?: boolean, notice?: any, run?: any, composer?: any, network?: string}} o
  */
 function conversationData(o) {
-  const turns = o.turns.map((t, i) => ({ ...t, latest: i === o.turns.length - 1 }));
+  const turns = o.turns.map((t, i) => {
+    const reply = t.result?.output?.reply;
+    const outcome = t.outcome ?? (typeof reply === 'string' ? resolveOutcome(classifyOutcome(reply, workbenchPolicy.outcomes), { bounds: workbenchPolicy.outcomes, views: () => undefined }) : undefined);
+    return { ...t, latest: i === o.turns.length - 1, ...(outcome ? { outcome } : {}) };
+  });
   const conversation = { id: cid(), title: o.title, projectId: o.projectId ?? null, pinned: o.pinned ?? false, archived: o.archived ?? false, createdAt: ts(300), updatedAt: ts(2), turns };
   return {
     token: TOKEN,
@@ -366,6 +374,16 @@ function fixtures() {
   /** @type {Fixture[]} */
   const out = [];
   const home = (/** @type {string} */ label, /** @type {any} */ data, /** @type {any} */ viewer) => out.push({ label: `home${label}`, key: 'workbench-home', path: paths.home(), data: { token: TOKEN, nav: fullNav(), network: network(), run: { canRun: true }, composer: composer(), services: services(), ...data }, viewer });
+
+  // The display fixtures exercise all declared primitives, including those absent from today's two
+  // domain declarations. The HTTP crawl separately resolves the domain examples and the fallback states.
+  for (const primitive of OUTCOME_PRIMITIVES) {
+    const blocks = schema(`workbench/primitives/${primitive}.schema.json`).$defs.model.examples;
+    const { contractId, name, revision } = OUTCOME_VIEW;
+    const outcome = { kind: 'view', contractId, view: { name, revision }, data: JSON.stringify({ contractId }), blocks, also: [] };
+    const data = conversationData({ title: name, turns: [turn('completed', { result: result('completed'), outcome })] });
+    out.push({ label: `outcome primitive ${primitive}`, key: 'workbench-conversation', path: paths.conversation(data.conversation.id), data, viewer: IDENTITY });
+  }
 
   // The new-objective page: signed in, empty, every reason a viewer can't run, every composer error, every notice.
   home('', {}, IDENTITY);
@@ -457,13 +475,13 @@ function fixtures() {
     title: `${SERVICE_NAME} · ${TICKER} (delivered)`,
     turns: EVIDENCE_STATES.map((state, i) => {
       const runState = i % 2 ? 'failed' : 'completed';
-      return turn(runState, { objective: composed(s0), service: turnService(s0, !i), approvedAt: ts(60 - i * 10), admittedAt: ts(59 - i * 10), runId: runId(), result: result(runState), outcome: outcomes[i % outcomes.length], evidence: evidenceOf(state), progress: ended() });
+      return turn(runState, { objective: composed(s0), service: turnService(s0, !i), approvedAt: ts(60 - i * 10), admittedAt: ts(59 - i * 10), runId: runId(), result: result(runState), declaredOutcome: outcomes[i % outcomes.length], evidence: evidenceOf(state), progress: ended() });
     }),
   });
   conv('every outcome named', {
     title: 'Every outcome, named',
     turns: ['DELIVERED', 'PARTIAL', 'NO_EVIDENCE', 'NOT_DELIVERED', 'REFUSED'].map((status, i) =>
-      turn(i ? 'failed' : 'completed', { approvedAt: ts(80 - i * 10), admittedAt: ts(79 - i * 10), runId: runId(), result: result(i ? 'failed' : 'completed'), outcome: outcomeOf({ status, ...(i === 3 ? { meaning: 'The review exists, but its page was not rendered.' } : {}), ...(i > 1 ? { fields: [] } : {}) }) })
+      turn(i ? 'failed' : 'completed', { approvedAt: ts(80 - i * 10), admittedAt: ts(79 - i * 10), runId: runId(), result: result(i ? 'failed' : 'completed'), declaredOutcome: outcomeOf({ status, ...(i === 3 ? { meaning: 'The review exists, but its page was not rendered.' } : {}), ...(i > 1 ? { fields: [] } : {}) }) })
     ),
   });
 
@@ -471,7 +489,7 @@ function fixtures() {
   // done. None is declared yet, so no action turn is contract-valid and none renders.
   for (const actionId of ACTION_IDS) {
     const action = { actionId, capabilityId: CAPABILITIES[CAPABILITIES.length - 1], name: 'Render the page from the kept review', payload: [{ name: 'markdownDigest', value: digest() }, { name: 'profileRevision', value: 2 }, { name: 'draft', value: false }] };
-    const about = turn('failed', { approvedAt: ts(30), admittedAt: ts(29), runId: runId(), result: result('failed'), outcome: outcomes[1] });
+    const about = turn('failed', { approvedAt: ts(30), admittedAt: ts(29), runId: runId(), result: result('failed'), declaredOutcome: outcomes[1] });
     /** @param {string} phase @param {Record<string, unknown>} [o] */
     const actionTurn = (phase, o = {}) => ({ turnId: tid(), phase, createdAt: ts(5), latest: false, kind: 'action', action: { ...action, about: about.turnId }, ...o });
     conv(`action ${actionId}, proposed`, { title: `Action ${actionId}`, turns: [about, actionTurn('ready')] });
@@ -531,7 +549,7 @@ function fixtures() {
   // The review panel (screens 6 to 8): every tab with what it reads; the Page tab in every state (and not published
   // with nothing known), the Basis tab in every state (cut short, and read with no rows), the Timing tab in every
   // state (and read with nothing named); two delivered runs to choose between; one run, with another in flight.
-  const delivered = (/** @type {number} */ minutesAgo) => turn('completed', { objective: composed(s0), service: turnService(s0), approvedAt: ts(minutesAgo), admittedAt: ts(minutesAgo - 1), runId: runId(), result: result('completed'), outcome: outcomeOf(), evidence: evidenceOf('ok') });
+  const delivered = (/** @type {number} */ minutesAgo) => turn('completed', { objective: composed(s0), service: turnService(s0), approvedAt: ts(minutesAgo), admittedAt: ts(minutesAgo - 1), runId: runId(), result: result('completed'), declaredOutcome: outcomeOf(), evidence: evidenceOf('ok') });
   /**
    * @param {string} label @param {Record<string, unknown>} review what the panel shows
    * @param {{turns?: any[], polling?: boolean, viewer?: any}} [o]

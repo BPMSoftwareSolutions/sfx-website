@@ -2,7 +2,7 @@
 /**
  * A finished run's outcome beside OV3's output (docs/gcp-integration-plan.md 6.4, J3; screens 5, 9, 11 and 13):
  * the variant the run answered, its declared meaning when the declaration was readable, and every code, digest,
- * size and revision the outcome named, rendered as answered (view turn.outcome). No code here names a variant or a
+ * size and revision the outcome named, rendered as answered (view turn.declaredOutcome). No code here names a variant or a
  * field (GD4): a failure is never shown as fulfilled because nothing here decides what a variant means. Below it,
  * the review the run's evidence opens (view turn.evidence): Open the review, and its Basis and Timing only when the
  * evidence holds something to show (X8). "As delivered" renders from what was stored when the run ended (X6).
@@ -79,7 +79,7 @@ export function resultTile(conversationId, turn) {
  */
 export function asDelivered(d) {
   if (d.polling) return '';
-  const delivered = d.conversation.turns.filter((/** @type {any} */ t) => t.result?.runState === 'completed' && (t.outcome || t.evidence));
+  const delivered = d.conversation.turns.filter((/** @type {any} */ t) => t.result?.runState === 'completed' && (t.declaredOutcome || t.evidence));
   const last = delivered[delivered.length - 1];
   if (!last) return '';
   const at = last.result.endedAt ?? last.result.readAt;

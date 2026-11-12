@@ -39,7 +39,7 @@
             "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
           },
           "project": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId",
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId",
             "$comment": "The declared project whose page shows this program's board."
           },
           "title": {

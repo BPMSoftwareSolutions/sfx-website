@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/outcome-view/v1.json",
+  "title": "Outcome view declaration",
+  "description": "A versioned presentation declaration. Bindings are RFC 6901 pointers. Labels and map entries are plain text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "name",
+    "revision",
+    "state",
+    "blocks",
+    "omitted",
+    "maps"
+  ],
+  "properties": {
+    "contractId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/contractId"
+    },
+    "name": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999999
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "published",
+        "archived"
+      ]
+    },
+    "outcomeStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "map"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "map": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/mapName"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/block"
+      }
+    },
+    "omitted": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pointer",
+          "reason"
+        ],
+        "properties": {
+          "pointer": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+          },
+          "reason": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          }
+        }
+      }
+    },
+    "maps": {
+      "type": "object",
+      "maxProperties": 200,
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/mapName"
+      },
+      "additionalProperties": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/codeMap"
+      }
+    }
+  },
+  "examples": [
+    {
+      "contractId": "equity-market-price-evidence.v1",
+      "name": "Equity price",
+      "revision": 2,
+      "state": "published",
+      "outcomeStatus": {
+        "pointer": "/disposition",
+        "map": "dispositions"
+      },
+      "blocks": [
+        {
+          "primitive": "headline",
+          "title": {
+            "pointer": "/payload/symbol",
+            "as": "text"
+          },
+          "subtitle": {
+            "pointer": "/payload/exchange",
+            "as": "code",
+            "map": "exchanges"
+          },
+          "status": {
+            "pointer": "/payload/marketState",
+            "as": "code",
+            "map": "marketStates"
+          }
+        },
+        {
+          "primitive": "figure",
+          "label": "Price",
+          "value": {
+            "pointer": "/payload/observedPrice",
+            "as": "currency",
+            "currency": {
+              "pointer": "/payload/currency"
+            }
+          },
+          "time": {
+            "pointer": "/payload/observedMarketTime",
+            "as": "date-time",
+            "encoding": "epoch-seconds"
+          },
+          "caption": [
+            {
+              "when": {
+                "pointer": "/payload/marketState",
+                "equals": "REGULAR"
+              },
+              "text": "Live regular-market price"
+            },
+            {
+              "when": {
+                "pointer": "/payload/marketState",
+                "in": [
+                  "PREPRE",
+                  "PRE",
+                  "POST",
+                  "POSTPOST",
+                  "CLOSED"
+                ]
+              },
+              "text": "Last regular-market price"
+            }
+          ]
+        },
+        {
+          "primitive": "facts",
+          "rows": [
+            {
+              "label": "Exchange",
+              "value": {
+                "pointer": "/payload/exchange",
+                "as": "code",
+                "map": "exchanges"
+              }
+            },
+            {
+              "label": "Region",
+              "value": {
+                "pointer": "/payload/region",
+                "as": "text"
+              }
+            },
+            {
+              "label": "Currency",
+              "value": {
+                "pointer": "/payload/currency",
+                "as": "text"
+              }
+            }
+          ]
+        },
+        {
+          "primitive": "evidence",
+          "label": "Where this came from",
+          "items": [
+            {
+              "label": "Source",
+              "value": {
+                "pointer": "/payload/sourceAttribution",
+                "as": "text"
+              }
+            },
+            {
+              "label": "Provider",
+              "value": {
+                "pointer": "/providerTestimony/providerId",
+                "as": "id"
+              }
+            },
+            {
+              "label": "Binding",
+              "value": {
+                "pointer": "/providerTestimony/bindingId",
+                "as": "id"
+              }
+            },
+            {
+              "label": "Native shape",
+              "value": {
+                "pointer": "/providerTestimony/nativeShape",
+                "as": "id"
+              }
+            }
+          ]
+        }
+      ],
+      "omitted": [],
+      "maps": {
+        "dispositions": {
+          "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED": {
+            "label": "Price resolved",
+            "tone": "positive"
+          }
+        },
+        "marketStates": {
+          "PRE": {
+            "label": "Pre-market",
+            "tone": "caution"
+          },
+          "REGULAR": {
+            "label": "Market open",
+            "tone": "positive"
+          },
+          "POST": {
+            "label": "After hours",
+            "tone": "caution"
+          },
+          "CLOSED": {
+            "label": "Market closed",
+            "tone": "neutral"
+          },
+          "PREPRE": {
+            "label": "Before pre-market"
+          },
+          "POSTPOST": {
+            "label": "After extended hours"
+          }
+        },
+        "exchanges": {
+          "NMS": {
+            "label": "Nasdaq Global Select"
+          },
+          "NYQ": {
+            "label": "New York Stock Exchange"
+          }
+        }
+      }
+    },
+    {
+      "contractId": "executive-financial-report.v1",
+      "name": "Executive financial report",
+      "revision": 1,
+      "state": "published",
+      "outcomeStatus": {
+        "pointer": "/status",
+        "map": "statuses"
+      },
+      "blocks": [
+        {
+          "primitive": "headline",
+          "kicker": "Executive financial report",
+          "title": {
+            "pointer": "/companyName",
+            "as": "text"
+          },
+          "subtitle": {
+            "pointer": "/ticker",
+            "as": "text"
+          }
+        },
+        {
+          "primitive": "status",
+          "items": [
+            {
+              "label": "Analysis",
+              "value": {
+                "pointer": "/analysisStatus",
+                "as": "code",
+                "map": "analysis"
+              }
+            },
+            {
+              "label": "Delivery",
+              "value": {
+                "pointer": "/deliveryDisposition",
+                "as": "code",
+                "map": "delivery"
+              }
+            },
+            {
+              "label": "Retention",
+              "value": {
+                "pointer": "/retentionDisposition",
+                "as": "code",
+                "map": "retention"
+              }
+            }
+          ]
+        },
+        {
+          "primitive": "callout",
+          "when": {
+            "pointer": "/analysisStatus",
+            "equals": "REFUSED"
+          },
+          "tone": "caution",
+          "text": "The analysis step refused this company. Read the report’s caveats before relying on the score."
+        },
+        {
+          "primitive": "score",
+          "label": "FPA score",
+          "value": {
+            "pointer": "/fpaScore",
+            "as": "decimal",
+            "places": 2
+          },
+          "grade": {
+            "pointer": "/fpaGrade",
+            "as": "text"
+          }
+        },
+        {
+          "primitive": "document",
+          "label": "The report",
+          "id": {
+            "pointer": "/report/artifactId"
+          },
+          "digest": {
+            "pointer": "/report/contentDigest"
+          },
+          "mediaType": {
+            "pointer": "/report/mediaType"
+          },
+          "bytes": {
+            "pointer": "/report/byteLength"
+          },
+          "name": {
+            "pointer": "/report/name"
+          }
+        },
+        {
+          "primitive": "facts",
+          "label": "Kept",
+          "rows": [
+            {
+              "label": "Owner",
+              "value": {
+                "pointer": "/report/ownerPrincipalId",
+                "as": "principal"
+              }
+            },
+            {
+              "label": "Action",
+              "value": {
+                "pointer": "/report/action",
+                "as": "code",
+                "map": "actions"
+              }
+            }
+          ]
+        },
+        {
+          "primitive": "nested",
+          "label": "Delivery receipt",
+          "pointer": "/delivery",
+          "optional": true,
+          "absence": "No delivery receipt was supplied."
+        }
+      ],
+      "omitted": [],
+      "maps": {
+        "statuses": {
+          "GENERATED": {
+            "label": "Generated",
+            "tone": "positive"
+          },
+          "PARTIAL": {
+            "label": "Partial",
+            "tone": "caution"
+          },
+          "NOT_RETAINED": {
+            "label": "Not kept",
+            "tone": "negative"
+          }
+        },
+        "analysis": {
+          "REFUSED": {
+            "label": "Refused",
+            "tone": "negative"
+          }
+        },
+        "delivery": {
+          "DELIVERED": {
+            "label": "Delivered",
+            "tone": "positive"
+          }
+        },
+        "retention": {
+          "COMMITTED": {
+            "label": "Committed",
+            "tone": "positive"
+          }
+        },
+        "actions": {
+          "MINTED": {
+            "label": "Minted"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -7,11 +7,11 @@
   "additionalProperties": false,
   "required": ["_token", "intent", "objective"],
   "properties": {
-    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken" },
+    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken" },
     "intent": { "const": "objective" },
-    "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective" },
+    "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective" },
     "project": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId",
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId",
       "$comment": "Sent only from a project page: the new conversation starts in that project."
     },
     "unit": {

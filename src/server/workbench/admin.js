@@ -24,6 +24,10 @@
  * Roles (docs/gcp-integration-plan.md GD6, GD15): the service-levels tab needs `operations` (403 otherwise, as
  * any surface a viewer's roles don't include); a project that declares roles is listed, reachable and a move's
  * target only for a viewer holding one of them, and answers anyone else as an undeclared project does (404).
+ *
+ * Outcome views (docs/outcome-views-plan.md): a finished turn's answer is drawn through the view published for its
+ * contract, the generic view or Markdown (./outcomes.js). The network page's Views tab, the view editor and its
+ * history (./views-admin.js) sit behind the admin gate with role `views`, granted only with `workbench` (VD3).
  */
 import { firstHeader, readBody } from '../../lib/http.js';
 import { isSameOrigin } from '../../lib/security.js';
@@ -40,13 +44,16 @@ import { createActions } from './actions.js';
 import { conversationOf, listOf, navOf, pollingOf, reviewOf, stateOf } from './view.js';
 import { afterOf, boardOf, unitOf } from './programs.js';
 import { providersOf, serviceLevelsOf } from './machinery.js';
+import { outcomesOf } from './outcomes.js';
+import { createOutcomeViews } from './views.js';
+import { createOutcomeViewsAdmin } from './views-admin.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /** @typedef {{intent: Intent, input: Record<string, string>, expired: boolean, composerError?: ComposerError}} Post */
@@ -65,14 +72,15 @@ import { providersOf, serviceLevelsOf } from './machinery.js';
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'} PageKind */
 
-/** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
+/** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
   home: ['objective', 'service'],
   project: ['objective', 'service'],
   conversation: ['objective', 'service', 'approve', 'action', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete'],
   'network-providers': ['inspect'],
+  'view-editor': ['view-save', 'view-publish', 'view-restore', 'view-archive'],
 };
 
 /** The bound of a page title (contracts/page-context.schema.json workbenchPage title). */
@@ -131,6 +139,9 @@ export function createWorkbenchAdmin(deps) {
   const review = createReview({ reads: api.review, policy, logger, now });
   const actions = createActions({ admitAction: api.admitAction, policy, logger });
   const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, policy, logger, now });
+  // Outcome views (docs/outcome-views-plan.md): the views lifecycle and its editor, under role `views`.
+  const lifecycle = createOutcomeViews({ store, policy: policy.outcomes, now, logger });
+  const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
 
   /** Form tokens are bound to the viewer who rendered the form. @param {Viewer} viewer */
@@ -240,7 +251,15 @@ export function createWorkbenchAdmin(deps) {
   }
 
   /** @param {Res} res @param {string} path @param {string} notice @param {Record<string, string>} [more] */
-  const done = (res, path, notice, more = {}) => http.redirect(res, 303, paths.withQuery(path, { notice, ...more }));
+  function done(res, path, notice, more = {}) {
+    return http.redirect(res, 303, paths.withQuery(path, { notice, ...more }));
+  }
+
+  /** @param {URL} url */
+  const queryOf = (url) => readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, url.searchParams);
+
+  /** @param {WorkbenchRoute} route */
+  const isViewsRoute = (route) => route.kind === 'views' || route.kind === 'view-editor' || route.kind === 'view-history';
 
   /** @param {Req} req @param {Res} res */
   const forbidden = (req, res) => respond.sendSimple(req, res, 403, protocol.forbidden.title, protocol.forbidden.text);
@@ -287,14 +306,15 @@ export function createWorkbenchAdmin(deps) {
     /** @type {Map<string, Record<string, any>>} */
     const scopes = new Map();
     for (const turn of doc.turns) if (turn.service && turn.phase === 'ready') scopes.set(turn.turnId, await declarations.scope(turn.service, principal, token));
-    const docs = await service.list(principal);
+    // Each finished turn's answer as drawn: its published view, the generic view or Markdown (docs/outcome-views-plan.md 4.4).
+    const [docs, outcomes] = await Promise.all([service.list(principal), outcomesOf(doc.turns, principal, policy, lifecycle.published)]);
     return {
       doc,
       data: {
         ...baseOf(viewer, docs, state.notice ?? noticeOf(state.query ?? {}, viewer, doc)),
         run: runOf(viewer),
         composer: await composerOf(req, viewer, state.composer),
-        conversation: conversationOf(doc, live, scopes, declarations.labels(principal)),
+        conversation: conversationOf(doc, live, scopes, declarations.labels(principal), outcomes),
         pollSeconds: policy.pollSeconds,
         polling: pollingOf(doc),
         confirmDelete: state.query?.confirm === 'delete',
@@ -414,7 +434,7 @@ export function createWorkbenchAdmin(deps) {
 
   /** @param {Req} req @param {Res} res @param {URL} url @param {WorkbenchRoute} route @param {Viewer} viewer */
   async function get(req, res, url, route, viewer) {
-    const query = readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, url.searchParams);
+    const query = queryOf(url);
     switch (route.kind) {
       case 'home':
         return showHome(req, res, url, viewer, { notice: noticeOf(query, viewer), composer: query.service ? { service: query.service } : {} });
@@ -507,10 +527,10 @@ export function createWorkbenchAdmin(deps) {
   /**
    * The checks every workbench POST passes before the service sees it. Sends the refusal itself and returns null;
    * otherwise the post as its input contract accepted it (or the composer's reason it can't).
-   * @param {Req} req @param {Res} res @param {Viewer} viewer @param {Intent[]} allowed
+   * @param {Req} req @param {Res} res @param {Viewer} viewer @param {Intent[]} allowed @param {number} maxBytes
    * @returns {Promise<Post | null>}
    */
-  async function readPost(req, res, viewer, allowed) {
+  async function readPost(req, res, viewer, allowed, maxBytes) {
     const path = (req.url ?? '').split('?')[0];
     const source = firstHeader(req.headers.origin) || firstHeader(req.headers.referer);
     if (!source || !isSameOrigin(req, config.siteUrl)) {
@@ -525,7 +545,7 @@ export function createWorkbenchAdmin(deps) {
       respond.sendSimple(req, res, 415, protocol.unsupportedEncoding.title, protocol.unsupportedEncoding.text);
       return null;
     }
-    const body = await readBody(req, policy.formBodyBytes);
+    const body = await readBody(req, maxBytes);
     /** @type {Map<string, string>} */
     const fields = new Map();
     for (const [name, value] of new URLSearchParams(body.toString('utf8'))) if (!fields.has(name)) fields.set(name, value);
@@ -684,7 +704,7 @@ export function createWorkbenchAdmin(deps) {
 
   /** @param {Req} req @param {Res} res @param {URL} url @param {WorkbenchRoute} route @param {Viewer} viewer */
   async function post(req, res, url, route, viewer) {
-    const posted = await readPost(req, res, viewer, INTENTS[route.kind] ?? []);
+    const posted = await readPost(req, res, viewer, INTENTS[route.kind] ?? [], policy.formBodyBytes);
     if (!posted) return;
     if (route.kind === 'conversation') return postConversation(req, res, url, viewer, route.id, posted);
     if (route.kind === 'network-providers') return postInspect(req, res, url, viewer, posted);
@@ -710,11 +730,21 @@ export function createWorkbenchAdmin(deps) {
       if (!gate.enabled()) return renderer.notFound(req, res, url);
       const route = paths.parse(url.pathname);
       if (!respond.allow(req, res, methodsFor(route))) return;
-      const viewer = await gate.authenticate(req, res, 'workbench');
+      const viewRoute = route && isViewsRoute(route) ? route : null;
+      const viewer = await gate.authenticate(req, res, viewRoute ? 'views' : 'workbench');
       if (!viewer) return;
       if (!route) {
         if (req.method === 'POST') req.resume();
         return renderer.notFound(req, res, url);
+      }
+      if (viewRoute) {
+        const posted = req.method === 'POST'
+          ? await readPost(req, res, viewer, INTENTS[viewRoute.kind] ?? [], policy.outcomes.formBodyBytes)
+          : undefined;
+        if (posted === null) return;
+        const query = queryOf(url);
+        const docs = await docsOf(viewer);
+        return viewAdmin({ req, res, url, viewer, route: viewRoute, query, post: posted, docs, base: baseOf(viewer, docs, noticeOf(query, viewer)) });
       }
       return req.method === 'POST' ? post(req, res, url, route, viewer) : get(req, res, url, route, viewer);
     },

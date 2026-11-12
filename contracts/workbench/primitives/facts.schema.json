@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/facts/v1.json",
+  "title": "Facts outcome primitive",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "facts",
+      "label": "Details",
+      "rows": [
+        {
+          "label": "Exchange",
+          "value": {
+            "pointer": "/payload/exchange",
+            "as": "text"
+          }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "rows"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "facts"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+              },
+              "value": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/binding"
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "facts",
+          "label": "Details",
+          "rows": [
+            {
+              "label": "Exchange",
+              "value": {
+                "pointer": "/payload/exchange",
+                "as": "text"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "rows"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "facts"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+              },
+              "value": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "facts",
+          "label": "Details",
+          "rows": [
+            {
+              "label": "Exchange",
+              "value": {
+                "text": "NMS"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

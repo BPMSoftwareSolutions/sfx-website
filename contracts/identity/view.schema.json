@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/identity/view/v3.json",
+  "$id": "https://www.sidefx.io/contracts/identity/view/v4.json",
   "title": "Admin identity view data",
   "description": "What the views receive about admin identity (contracts/page-context.schema.json): the sign-in page's data, and the signed-in viewer that admin and editor pages show with a sign-out button. No credential ever reaches a view: no bearer, password or session id (plan H5).",
   "$defs": {
@@ -12,6 +12,26 @@
         "name",
         "roles"
       ],
+      "if": {
+        "properties": {
+          "roles": {
+            "type": "array",
+            "contains": {
+              "const": "views"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "roles": {
+            "type": "array",
+            "contains": {
+              "const": "workbench"
+            }
+          }
+        }
+      },
       "properties": {
         "kind": {
           "enum": [
@@ -34,9 +54,9 @@
           "type": "array",
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/policy/access/v3.json#/$defs/role"
+            "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
           },
-          "$comment": "v3: the roles of contracts/policy/access.schema.json, by reference (operations added, docs/gcp-integration-plan.md GD6)."
+          "$comment": "v4: the roles of contracts/policy/access.schema.json, by reference: workbench, views (docs/outcome-views-plan.md VD3, granted only with workbench) and operations (docs/gcp-integration-plan.md GD6) included."
         },
         "signOut": {
           "type": "object",

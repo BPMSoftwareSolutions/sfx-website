@@ -19,6 +19,6 @@ export default function render(ctx) {
     where: { kind: 'network' },
     styles: ['/css/workbench-machinery.css'],
     top: pageTitle('network', ui.side.network),
-    body: html`<div class="wb-page">${networkHead(d)}${providersBody(d)}</div>`,
+    body: html`<div class="wb-page">${networkHead(d, ctx.viewer?.roles.includes('views'))}${providersBody(d)}</div>`,
   });
 }

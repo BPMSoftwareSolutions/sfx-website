@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/status/v1.json",
+  "title": "Status outcome primitive",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "Delivery",
+          "value": {
+            "pointer": "/deliveryDisposition",
+            "as": "code",
+            "map": "states"
+          }
+        }
+      ]
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "items"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "status"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+              },
+              "value": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/codeBinding"
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "status",
+          "items": [
+            {
+              "label": "Delivery",
+              "value": {
+                "pointer": "/deliveryDisposition",
+                "as": "code",
+                "map": "states"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "items"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "status"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+              },
+              "value": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "status",
+          "items": [
+            {
+              "label": "Delivery",
+              "value": {
+                "text": "Delivered",
+                "kind": "code",
+                "tone": "positive"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

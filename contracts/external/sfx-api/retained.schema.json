@@ -9,7 +9,7 @@
   "required": ["status", "runId"],
   "properties": {
     "status": { "const": "READ" },
-    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
     "captureStatus": { "enum": ["capturing", "complete", "incomplete"] },
     "traceComplete": { "anyOf": [{ "type": "null" }, { "type": "boolean" }] },
     "latestCursor": { "anyOf": [{ "type": "null" }, { "type": "integer", "minimum": 0 }] },

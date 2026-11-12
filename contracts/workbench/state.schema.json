@@ -12,7 +12,7 @@
   ],
   "properties": {
     "conversationId": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
     },
     "pollSeconds": {
       "type": "integer",
@@ -32,10 +32,10 @@
         ],
         "properties": {
           "turnId": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
           },
           "phase": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase"
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"
           },
           "terminal": {
             "type": "boolean",

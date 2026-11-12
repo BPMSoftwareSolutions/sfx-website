@@ -103,8 +103,10 @@ src/policy/*.json         policy as contracted data: http (CSP, headers, the wor
                           limits, intervals and bounds)
 src/config.js             environment configuration, validated at startup against contracts/env.schema.json
 src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens,
-                          markdown (safe subset), image (type from bytes), multipart, editor paths, projection;
-                          data.js loads every JSON data file and validates it against its contract
+                          markdown (safe subset), image (type from bytes), multipart, editor paths, projection,
+                          a workbench answer's classification and its resolution against an outcome view
+                          (outcome.js, outcome-view.js); data.js loads every JSON data file and validates it
+                          against its contract
 src/store/                lead storage: memory (tests), file (dev), Azure Table Storage (prod);
                           records.js + migrations/ validate records written and read back
 src/store/content/        CMS content storage: memory (tests), file (dev), Azure Blob (prod); documents.js validates
@@ -116,7 +118,8 @@ src/server/workbench/     the agentic workbench (/admin/workbench): conversation
                           (service.js), the follower of a running run (observe.js), declared services and provider
                           inspections (declarations.js), evidence and verified pages (review.js), declared actions
                           (actions.js, none declared yet), a program's board and the network's tabs (programs.js,
-                          machinery.js), the view data (view.js), every route (admin.js)
+                          machinery.js), the answers as drawn (outcomes.js), the outcome views' lifecycle and editor
+                          (views.js, views-admin.js), the view data (view.js), every route (admin.js)
 src/sfx-api/              the SideFX API client, identity operations, estate and declaration reads, objective runs
                           (runs.js), a run's event stream (stream.js) and its retained evidence (events.js); only the
                           composition root imports it
@@ -161,8 +164,10 @@ docs/cms.md               content management and distribution: collections, life
 docs/identity.md          admin sign-in with a SideFX identity: sessions, access, break-glass, one-time setup
 docs/estate-readings.md   facts read from the SideFX estate: capture in the editor, provenance, public stats
 docs/workbench.md         the agentic workbench as built: objectives, declared services, approval, OV3 runs followed
-                          as they run, outcomes and the review, conversations, projects, providers, programs
+                          as they run, outcomes and the review, answers drawn through outcome views, conversations,
+                          projects, providers, programs
 docs/workbench-plan.md    the workbench's build plan: decisions WD1-WD6, invariants W1-W9, routes, contracts
+docs/outcome-views-plan.md  outcome views: how a workbench answer is drawn (W10, V1-V9, VD1-VD9), stages, contracts
 docs/gcp-integration-plan.md  GCP integration in the workbench: build plan and its status: decisions GD1-GD15, invariants X1-X11 and the ones it changes, contracts as built, items, upstream requests
 docs/records/             dated evidence records, one file per run (none yet); README.md describes the P0.2 record's format
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
@@ -177,7 +182,7 @@ All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` poi
 - **Navigation, footer, SEO titles and descriptions:** `navigation.json`, `footer.json`, `routes.json`.
 - **Changelog, roles, integrations, form labels and messages:** `changelog.json`, `careers.json`, `integrations.json`, `form-copy.json`, `messages.json`.
 - **Articles, blog posts, videos, authors, categories, images:** not files. Editors manage them at `/admin/content`, and they are stored content: create, preview, publish, schedule, update, unpublish and archive with no commit and no deploy. See [docs/cms.md](docs/cms.md). The copy around them is data as usual: `articles.json` (public pages, share targets) and `cms-admin.json` (the editor).
-- **The workbench:** its copy is `workbench.json` (the signed-in workbench), `workbench-machinery.json` (the network's tabs and the program views) and `workbench-front-door.json` (`/workbench`). Its projects are declared in `workbench-projects.json`, the services it offers and the providers it shows in `workbench-services.json`, and its programs in `workbench-programs.json`. Conversations are stored content, private to each person; the provider inspections people read from the registry are stored content too, each shown with whose read it is. See [docs/workbench.md](docs/workbench.md).
+- **The workbench:** its copy is `workbench.json` (the signed-in workbench), `workbench-machinery.json` (the network's tabs and the program views) and `workbench-front-door.json` (`/workbench`). Its projects are declared in `workbench-projects.json`, the services it offers and the providers it shows in `workbench-services.json`, and its programs in `workbench-programs.json`. The outcome views' editor has its own copy, `workbench-views.json`. Conversations are stored content, private to each person; the provider inspections people read from the registry are stored content too, each shown with whose read it is; and the outcome views are stored content, edited and published on the OV3 network's Views tab with no commit and no deploy. See [docs/workbench.md](docs/workbench.md).
 
 ### Adding a page
 

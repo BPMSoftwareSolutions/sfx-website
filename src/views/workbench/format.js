@@ -72,10 +72,3 @@ export function initials(name) {
   const letters = (words.length > 1 ? [words[0], words[words.length - 1]] : words).map((w) => Array.from(w)[0] ?? '');
   return letters.join('').toUpperCase() || '?';
 }
-
-/**
- * A reply or summary as paragraphs: blank lines split them, single line breaks stay (CSS pre-wrap). Plain text,
- * never markup.
- * @param {string} text
- */
-export const paragraphs = (text) => text.split(/\n[ \t]*\n+/).map((p) => p.replace(/^\n+|\n+$/g, '')).filter((p) => p.trim());

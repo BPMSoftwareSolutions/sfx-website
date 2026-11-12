@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v3.json",
   "title": "Workbench conversation",
   "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
   "type": "object",
@@ -19,16 +19,16 @@
   ],
   "properties": {
     "id": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/documentId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/documentId"
     },
     "principalId": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/principalId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
     },
     "conversationId": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
     },
     "title": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title"
     },
     "projectId": {
       "anyOf": [
@@ -36,7 +36,7 @@
           "type": "null"
         },
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId"
         }
       ],
       "$comment": "The project it sits in (src/content/workbench-projects.json), or null for none."
@@ -48,10 +48,10 @@
       "type": "boolean"
     },
     "createdAt": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
     },
     "updatedAt": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
     },
     "turns": {
       "type": "array",
@@ -78,29 +78,29 @@
       ],
       "properties": {
         "turnId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
         },
         "objective": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective",
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective",
           "$comment": "What the person asked OV3 (an objective turn). An action turn carries none: its payload is what runs."
         },
         "phase": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"
         },
         "createdAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "idempotencyKey": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/idempotencyKey"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/idempotencyKey"
         },
         "approvedAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "admittedAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
         },
         "runId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
         },
         "refusal": {
           "type": "object",
@@ -116,7 +116,7 @@
               "maximum": 599
             },
             "code": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code"
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
             }
           }
         },
@@ -141,7 +141,7 @@
           }
         },
         "result": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/result"
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/result"
         },
         "kind": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"
@@ -636,5 +636,5 @@
       ]
     }
   ],
-  "$comment": "v2 (docs/gcp-integration-plan.md, X10): every member it adds is optional and nothing v1 allowed is narrowed, so every conversation stored under v1 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn."
+  "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn."
 }

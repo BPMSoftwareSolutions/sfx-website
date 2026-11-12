@@ -4,7 +4,8 @@
  * the estate's circuit catalog as last read with the viewer's own session (how many capabilities it declares, per
  * namespace, with the digest and time of the read), the SideFX API's last known state, and the viewer's recent
  * runs. Nothing here is sampled or estimated (WD6): an unread catalog says why. The tabs lead to the declared
- * providers and, for the operations role, the service levels (docs/gcp-integration-plan.md 6.9).
+ * providers, for the operations role the service levels (docs/gcp-integration-plan.md 6.9), and for the views role
+ * the outcome views (docs/outcome-views-plan.md 4.7).
  * ctx.data: contracts/workbench/view.schema.json#/$defs/network.
  */
 import { html, cx } from '../../lib/html.js';
@@ -15,6 +16,7 @@ import { networkTabs } from '../workbench/network-tabs.js';
 import { icon } from '../workbench/icons.js';
 import { ui, pageCopy, fill, fillHtml } from '../workbench/copy.js';
 import { time, shortDigest } from '../workbench/format.js';
+import { viewsStylesheet } from '../workbench/views-navigation.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
@@ -27,14 +29,15 @@ export default function render(ctx) {
   const max = Math.max(1, ...namespaces.map((n) => n.count));
   const sorted = [...namespaces].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
   const capCount = (/** @type {number} */ n) => `${n}`;
+  const canEditViews = ctx.viewer?.roles.includes('views');
   return workbenchPage(ctx, {
     title: `${pageCopy.network.title} · ${ui.brand}`,
     where: { kind: 'network' },
-    styles: ['/css/workbench-machinery.css'],
+    styles: ['/css/workbench-machinery.css', ...(canEditViews ? [viewsStylesheet] : [])],
     top: pageTitle('network', ui.side.network),
     body: html`<div class="wb-page">
       <div class="wb-page-head"><div><p class="wb-kicker">${icon('network', 'wb-i-xs')}${c.kicker}</p><h1>${c.title}</h1><p class="wb-lede">${c.lede}</p></div></div>
-      ${networkTabs(d.tabs)}
+      ${networkTabs(d.tabs, canEditViews)}
       <div class="wb-net-hero">
         ${networkGraph({ label: c.graph, core: ui.tag, ok, namespaces, more: (n) => fill(c.more, { count: n }), countLabel: capCount })}
         <div class="wb-net-side">

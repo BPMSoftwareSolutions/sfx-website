@@ -1,0 +1,1005 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json",
+  "title": "Outcome view definitions",
+  "$defs": {
+    "namedContractId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"
+    },
+    "contractId": {
+      "$ref": "#/$defs/namedContractId",
+      "type": "string",
+      "maxLength": 93
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+    },
+    "pointerBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "mapName": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+      "maxLength": 120
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "callout": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "tone": {
+      "enum": [
+        "positive",
+        "neutral",
+        "caution",
+        "negative"
+      ]
+    },
+    "currencyCode": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3
+    },
+    "codeMap": {
+      "type": "object",
+      "maxProperties": 200,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64000
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          },
+          "tone": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/tone"
+          }
+        }
+      }
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pointer",
+            "equals"
+          ],
+          "properties": {
+            "pointer": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+            },
+            "equals": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/scalar"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pointer",
+            "in"
+          ],
+          "properties": {
+            "pointer": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+            },
+            "in": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/scalar"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pointer",
+            "exists"
+          ],
+          "properties": {
+            "pointer": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+            },
+            "exists": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "scalar": {
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" }
+      ]
+    },
+    "binding": {
+      "oneOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/textBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/codeBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/numberBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/integerBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/decimalBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/percentBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/currencyBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/date-timeBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/dateBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/durationBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/bytesBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/digestBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/idBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/principalBinding"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/booleanBinding"
+        }
+      ]
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "primitive"
+      ],
+      "properties": {
+        "primitive": {
+          "$ref": "https://www.sidefx.io/contracts/generated/outcome-primitives.json"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/generated/outcome-blocks.json"
+        }
+      ]
+    },
+    "displayValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "code",
+            "id",
+            "digest",
+            "date-time",
+            "absent"
+          ]
+        },
+        "tone": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/tone"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "textBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "text"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "codeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as",
+        "map"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "code"
+        },
+        "map": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/mapName"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "numberBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "number"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "integerBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "integer"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "decimalBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "decimal"
+        },
+        "places": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "percentBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as",
+        "encoding"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "percent"
+        },
+        "encoding": {
+          "enum": [
+            "ratio",
+            "points"
+          ]
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "currencyBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as",
+        "currency"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "currency"
+        },
+        "currency": {
+          "oneOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/currencyCode"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pointer"
+              ],
+              "properties": {
+                "pointer": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+                }
+              }
+            }
+          ]
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "date-timeBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "date-time"
+        },
+        "encoding": {
+          "enum": [
+            "iso",
+            "epoch-seconds",
+            "epoch-ms",
+            "epoch-milliseconds"
+          ]
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "dateBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "date"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "durationBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "duration"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "bytesBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "bytes"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "digestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "digest"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "idBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "id"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "principalBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "principal"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    },
+    "booleanBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pointer",
+        "as"
+      ],
+      "properties": {
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "as": {
+          "const": "boolean"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      }
+    }
+  }
+}

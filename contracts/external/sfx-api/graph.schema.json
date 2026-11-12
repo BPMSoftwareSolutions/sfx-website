@@ -9,7 +9,7 @@
   "required": ["status", "runId", "graphs"],
   "properties": {
     "status": { "const": "READ" },
-    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
     "graphs": {
       "anyOf": [
         { "type": "null" },

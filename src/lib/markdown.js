@@ -23,6 +23,7 @@ import { SafeHtml, escapeHtml } from './html.js';
  * @property {(id: string, alt: string) => SafeHtml | string | null | undefined} [image]  a media image; null to omit
  * @property {(id: string) => SafeHtml | string | null | undefined} [video]              a `::video[id]` line; null to omit
  * @property {Iterable<string>} [reservedIds]   ids the surrounding page already uses (heading anchors avoid them)
+ * @property {string} [anchorPrefix]   isolates heading IDs and local fragment links within the surrounding content
  */
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([A-Za-z0-9_+#.-]{0,30})\s*$/;
@@ -43,7 +44,8 @@ const STANDALONE_IMAGE = /^\s*!\[[^\]\n]*\]\(\s*media:[a-f0-9]{24}\s*\)\s*$/;
 export function renderMarkdown(source, opts = {}) {
   const lines = String(source ?? '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
   const ids = new Set(opts.reservedIds ?? []);
-  return new SafeHtml(blocks(lines, { ...opts, ids }).join('\n'));
+  const anchorPrefix = opts.anchorPrefix?.replace(/[^A-Za-z0-9_-]/g, '') ?? '';
+  return new SafeHtml(blocks(lines, { ...opts, anchorPrefix, ids, headingCounts: new Map() }, 0).join('\n'));
 }
 
 /**
@@ -61,14 +63,19 @@ export function markdownText(source) {
     .trim();
 }
 
-/** @typedef {MarkdownOptions & {ids: Set<string>}} Ctx */
+/** @typedef {MarkdownOptions & {ids: Set<string>, headingCounts: Map<string, number>}} Ctx */
+
+// Bound the stack used by lists, quotes, emphasis and link text. The deepest source remains escaped text.
+const MAX_NESTING = 32;
 
 /**
  * @param {string[]} lines
  * @param {Ctx} ctx
+ * @param {number} depth
  * @returns {string[]}
  */
-function blocks(lines, ctx) {
+function blocks(lines, ctx, depth) {
+  if (depth >= MAX_NESTING) return [`<p>${escapeHtml(lines.join('\n'))}</p>`];
   /** @type {string[]} */
   const out = [];
   let i = 0;
@@ -117,7 +124,7 @@ function blocks(lines, ctx) {
       flush();
       const level = Math.min(6, heading[1].length + 1);
       const text = heading[2];
-      out.push(`<h${level} id="${anchor(text, ctx.ids)}">${inline(text, ctx)}</h${level}>`);
+      out.push(`<h${level} id="${anchor(text, ctx)}">${inline(text, ctx)}</h${level}>`);
       i++;
       continue;
     }
@@ -136,14 +143,14 @@ function blocks(lines, ctx) {
         inner.push(/** @type {RegExpExecArray} */ (QUOTE.exec(lines[i]))[1]);
         i++;
       }
-      out.push(`<blockquote>\n${blocks(inner, ctx).join('\n')}\n</blockquote>`);
+      out.push(`<blockquote>\n${blocks(inner, ctx, depth + 1).join('\n')}\n</blockquote>`);
       continue;
     }
 
     // A line like "2019. was a year" inside a paragraph is text, not a list (only "1." may interrupt one).
     if (ITEM.test(line) && !(para.length && /^\s*\d/.test(line) && !/^\s*1[.)]/.test(line))) {
       flush();
-      const { html, next } = list(lines, i, ctx);
+      const { html, next } = list(lines, i, ctx, depth);
       out.push(html);
       i = next;
       continue;
@@ -167,9 +174,9 @@ function blocks(lines, ctx) {
 /**
  * A list starting at `start`: items at the first item's indentation, each item's content being its first
  * line plus the following lines indented deeper (parsed as blocks, so lists nest).
- * @param {string[]} lines @param {number} start @param {Ctx} ctx
+ * @param {string[]} lines @param {number} start @param {Ctx} ctx @param {number} depth
  */
-function list(lines, start, ctx) {
+function list(lines, start, ctx, depth) {
   const first = /** @type {RegExpExecArray} */ (ITEM.exec(lines[start]));
   const indent = first[1].length;
   const ordered = /\d/.test(first[2]);
@@ -215,7 +222,7 @@ function list(lines, start, ctx) {
   const tag = ordered ? 'ol' : 'ul';
   const startAttr = ordered && startNumber !== 1 ? ` start="${startNumber}"` : '';
   const rendered = items.map((content) => {
-    const inner = blocks(content, ctx);
+    const inner = blocks(content, ctx, depth + 1);
     // A tight item holding a paragraph renders its text without the <p>.
     if (!loose && inner.length && inner[0].startsWith('<p>')) inner[0] = inner[0].slice(3, -4);
     return `<li>${inner.join('\n')}</li>`;
@@ -267,9 +274,9 @@ function paragraph(lines, ctx) {
     .join('\n');
 }
 
-/** Heading anchor: lowercase words joined by hyphens, unique on the page. @param {string} text @param {Set<string>} ids */
-function anchor(text, ids) {
-  const base =
+/** Heading anchor: lowercase words joined by hyphens, unique on the page. @param {string} text @param {Ctx} ctx */
+function anchor(text, { ids, anchorPrefix, headingCounts }) {
+  const slug =
     text
       .toLowerCase()
       .replace(/[`*_[\]()!\\]/g, '')
@@ -277,8 +284,11 @@ function anchor(text, ids) {
       .replace(/^-+|-+$/g, '')
       .slice(0, 60)
       .replace(/-+$/, '') || 'section';
+  const base = (anchorPrefix ?? '') + slug;
   let id = base;
-  for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
+  let next = headingCounts.get(base) ?? 2;
+  while (ids.has(id)) id = `${base}-${next++}`;
+  headingCounts.set(base, next);
   ids.add(id);
   return id;
 }
@@ -287,10 +297,15 @@ const ESCAPABLE = /[\\`*_{}[\]()#+\-.!<>|~]/;
 
 /**
  * Inline Markdown to escaped HTML.
- * @param {string} src @param {Ctx} ctx
+ * @param {string} src @param {Ctx} ctx @param {number} [depth]
  * @returns {string}
  */
-function inline(src, ctx) {
+function inline(src, ctx, depth = 0) {
+  if (depth >= MAX_NESTING) return escapeHtml(src);
+  const brackets = src.includes('](') ? linkBrackets(src) : null;
+  // Searching repeatedly for a closing delimiter can revisit the same source. Keep the
+  // work for unmatched emphasis proportional to the length of the text.
+  const emphasisSearch = { remaining: 4 * src.length };
   let out = '';
   let i = 0;
   while (i < src.length) {
@@ -327,11 +342,11 @@ function inline(src, ctx) {
       }
     }
 
-    if (c === '[') {
-      const link = matchLink(src, i);
+    if (c === '[' && brackets?.has(i)) {
+      const link = matchLink(src, i, /** @type {number} */ (brackets.get(i)));
       if (link) {
-        const text = inline(link.text, ctx);
-        out += linkHtml(link.url, text) ?? text;
+        const text = inline(link.text, ctx, depth + 1);
+        out += linkHtml(link.url, text, ctx.anchorPrefix) ?? text;
         i = link.end;
         continue;
       }
@@ -347,7 +362,7 @@ function inline(src, ctx) {
     }
 
     if (c === '*' || c === '_') {
-      const em = emphasis(src, i, ctx);
+      const em = emphasis(src, i, ctx, depth, emphasisSearch);
       if (em) {
         out += em.html;
         i = em.end;
@@ -366,32 +381,37 @@ function inline(src, ctx) {
   return out;
 }
 
-/**
- * `[text](url "optional title")` starting at `start`, with balanced brackets in the text.
- * @param {string} src @param {number} start
- */
-function matchLink(src, start) {
-  let depth = 0;
-  let k = start;
-  for (; k < src.length; k++) {
-    if (src[k] === '\\') {
-      k++;
-      continue;
+/** Balanced link brackets, found once rather than scanning a long unmatched line at every opener. @param {string} src */
+function linkBrackets(src) {
+  /** @type {Map<number, number>} */
+  const closing = new Map();
+  /** @type {number[]} */
+  const opening = [];
+  for (let i = 0; i < src.length; i++) {
+    if (src[i] === '\\') i++;
+    else if (src[i] === '[') opening.push(i);
+    else if (src[i] === ']' && opening.length) {
+      const start = opening.pop();
+      if (src[i + 1] === '(') closing.set(start, i);
     }
-    if (src[k] === '[') depth++;
-    else if (src[k] === ']' && --depth === 0) break;
   }
-  if (k >= src.length || src[k + 1] !== '(') return null;
-  const m = /^\(\s*([^\s()<>]+)(?:\s+"[^"]*")?\s*\)/.exec(src.slice(k + 1));
+  return closing;
+}
+
+/** `[text](url "optional title")` with balanced brackets in the text. @param {string} src @param {number} start @param {number} close */
+function matchLink(src, start, close) {
+  const m = /^\(\s*([^\s()<>]+)(?:\s+"[^"]*")?\s*\)/.exec(src.slice(close + 1));
   if (!m) return null;
-  return { text: src.slice(start + 1, k), url: m[1], end: k + 1 + m[0].length };
+  return { text: src.slice(start + 1, close), url: m[1], end: close + 1 + m[0].length };
 }
 
 /**
  * An anchor for an allowed URL, or null (the caller renders the text alone).
  * @param {string} url @param {string} textHtml already-escaped link text
+ * @param {string} [anchorPrefix]
  */
-function linkHtml(url, textHtml) {
+function linkHtml(url, textHtml, anchorPrefix = '') {
+  if (/^#[A-Za-z0-9_-]+$/.test(url)) url = '#' + anchorPrefix + url.slice(1);
   if (/^\/(?!\/)[^\s"'<>\\]*$/.test(url) || /^#[A-Za-z0-9_-]+$/.test(url)) return `<a href="${escapeHtml(url)}">${textHtml}</a>`;
   if (/^https:\/\/[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?::[0-9]{1,5})?(?:[/?#][^\s"'<>\\]*)?$/.test(url)) {
     return `<a href="${escapeHtml(url)}" rel="noopener noreferrer">${textHtml}</a>`;
@@ -402,9 +422,10 @@ function linkHtml(url, textHtml) {
 /**
  * Emphasis or strong emphasis opening at `start`: the same delimiter run closes it. Underscores never
  * open or close inside a word (snake_case stays text).
- * @param {string} src @param {number} start @param {Ctx} ctx
+ * @param {string} src @param {number} start @param {Ctx} ctx @param {number} depth
+ * @param {{remaining: number}} search
  */
-function emphasis(src, start, ctx) {
+function emphasis(src, start, ctx, depth, search) {
   const ch = src[start];
   const run = src.startsWith(ch.repeat(2), start) ? 2 : 1;
   const delim = ch.repeat(run);
@@ -412,13 +433,20 @@ function emphasis(src, start, ctx) {
   if (!after || /\s/.test(after)) return null;
   if (ch === '_' && start > 0 && /[A-Za-z0-9]/.test(src[start - 1])) return null;
   let k = start + run;
-  while ((k = src.indexOf(delim, k)) !== -1) {
+  while (search.remaining > 0) {
+    const next = src.indexOf(delim, k);
+    if (next === -1) {
+      search.remaining -= src.length - k;
+      return null;
+    }
+    search.remaining -= next + run - k;
+    k = next;
     const before = src[k - 1];
-    const next = src[k + run];
-    const closes = k > start + run && !/\s/.test(before) && !(ch === '_' && next && /[A-Za-z0-9]/.test(next)) && !(run === 1 && next === ch);
+    const afterClosing = src[k + run];
+    const closes = k > start + run && !/\s/.test(before) && !(ch === '_' && afterClosing && /[A-Za-z0-9]/.test(afterClosing)) && !(run === 1 && afterClosing === ch);
     if (closes) {
       const tag = run === 2 ? 'strong' : 'em';
-      return { html: `<${tag}>${inline(src.slice(start + run, k), ctx)}</${tag}>`, end: k + run };
+      return { html: `<${tag}>${inline(src.slice(start + run, k), ctx, depth + 1)}</${tag}>`, end: k + run };
     }
     k += run;
   }

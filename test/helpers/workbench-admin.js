@@ -71,6 +71,9 @@ const START = Date.parse('2026-11-11T12:00:00.000Z');
 /** A contract's first example. @param {string} file */
 const firstExample = (file) => structuredClone(/** @type {any} */ (contractValidator().getSchema(contractId(file)))?.schema.examples[0]);
 
+/** @param {string} file @param {string} [fragment] */
+const examples = (file, fragment = '') => structuredClone(/** @type {any} */ (contractValidator().getSchema(contractId(file) + fragment))?.schema.examples);
+
 /**
  * The shipped workbench policy with `overrides`, proven against contracts/policy/workbench.schema.json like the
  * shipped file.
@@ -556,6 +559,73 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   assert.equal(noticeIn(location), 'expired');
   await b.get('home (a day later)', paths.home());
 
+  // View publication and previews use the editor's retained outcomes. This crawl goes through the same
+  // forms and store used by the workbench, and past conversations pick up the publication on their next read.
+  assert.equal((await b.get('Views (workbench role only)', paths.views())).status, 403);
+  const editor = await bootIdentity(t, boot, { roles: ['workbench', 'views'], now: () => clock.t, boot: bootOpts });
+  const edit = workbenchBrowser(editor.app, fetchFor(editor.app), { cookie: /** @type {string} */ ((await signIn(editor.app)).cookie) });
+  const viewExamples = examples('workbench/outcome-view.schema.json');
+  const samples = examples('workbench/outcome-model.schema.json', '#/$defs/sample');
+  const replies = [...samples.map((/** @type {unknown} */ value) => JSON.stringify(value)), ...examples('workbench/defs.schema.json', '#/$defs/result/properties/output/properties/reply')];
+  const keptId = example.conversationId;
+  const retained = { ...example, id: `p${editor.principalId.toLowerCase().replace(/-/g, '')}.${keptId}`, principalId: editor.principalId.toLowerCase(), turns: replies.map((/** @type {string} */ reply, /** @type {number} */ i) => ({
+    ...exampleTurn,
+    turnId: `t${i.toString(36).padStart(10, '0')}`,
+    result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, reply } },
+  })) };
+  await editor.app.content.put('workbench', retained.id, retained);
+  const foreign = { ...example, turns: [{ ...exampleTurn, result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, reply: replies[0] } } }] };
+  await editor.app.content.put('workbench', foreign.id, foreign);
+  await edit.get('network (views role)', paths.network());
+  await edit.get('Views (contracts seen)', paths.views());
+  await edit.get('outcomes before publication', paths.conversation(keptId));
+  const foreignSample = paths.withQuery(paths.view(viewExamples[0].contractId), { sample: exampleTurn.turnId });
+  assert.equal((await edit.get('another person’s outcome as a sample', foreignSample)).status, 404);
+
+  for (const declaration of viewExamples) {
+    const id = declaration.contractId;
+    const selected = retained.turns.find((/** @type {any} */ t) => t.result.output.reply.includes(`"${id}"`));
+    assert.ok(selected, 'each declaration example has an outcome sample');
+    const action = paths.withQuery(paths.view(id), { sample: selected.turnId });
+    const fresh = await edit.get('new view editor', action);
+    assert.equal(fresh.status, 200);
+    const save = firstExample('workbench/input/view-save.schema.json').intent;
+    const publish = firstExample('workbench/input/view-publish.schema.json').intent;
+    await submit(edit, 'preview an unsaved draft', fresh, action, { intent: save }, { status: 200, set: { declaration: JSON.stringify(declaration), mode: 'preview' } });
+    const saved = await submit(edit, 'save an outcome view draft', fresh, action, { intent: save }, { set: { declaration: JSON.stringify(declaration) } });
+    assert.equal(noticeIn(saved.location), 'view-saved');
+    const published = await submit(edit, 'publish an outcome view', saved.page, action, { intent: publish });
+    assert.equal(noticeIn(published.location), 'view-published');
+    const stale = await submit(edit, 'save from a stale editor', fresh, action, { intent: save }, { set: { declaration: JSON.stringify(declaration) } });
+    assert.equal(noticeIn(stale.location), 'view-conflict');
+  }
+  await edit.get('Views (published)', paths.views());
+  await edit.get('outcomes after publication', paths.conversation(keptId));
+
+  const firstView = viewExamples[0];
+  const original = retained.turns[0];
+  const changed = JSON.parse(original.result.output.reply);
+  delete changed[firstView.outcomeStatus.pointer.slice(1)];
+  const mismatched = { ...retained, turns: [{ ...original, result: { ...original.result, output: { ...original.result.output, reply: JSON.stringify(changed) } } }, ...retained.turns.slice(1)] };
+  await editor.app.content.put('workbench', retained.id, mismatched);
+  await edit.get('outcome whose required binding is missing', paths.conversation(keptId));
+  const current = await editor.app.content.get('views', firstView.contractId);
+  assert.ok(current, 'publication created the outcome view');
+  const editorPath = paths.view(firstView.contractId);
+  const history = await edit.get('view revision history', paths.viewHistory(firstView.contractId));
+  assert.equal(history.status, 200);
+  const oldest = current.doc.view.revision - 1;
+  const revision = await edit.get('a view revision', paths.viewRevision(firstView.contractId, oldest));
+  const restore = firstExample('workbench/input/view-restore.schema.json').intent;
+  const archive = firstExample('workbench/input/view-archive.schema.json').intent;
+  const restored = await submit(edit, 'restore an earlier view revision', revision, editorPath, { intent: restore });
+  assert.equal(noticeIn(restored.location), 'view-restored');
+  const archivePath = paths.withQuery(editorPath, { sample: original.turnId });
+  const archivedView = await submit(edit, 'archive the outcome view', restored.page, archivePath, { intent: archive });
+  assert.equal(noticeIn(archivedView.location), 'view-archived');
+  await edit.get('outcome after view archive', paths.conversation(keptId));
+  assert.equal(editor.fake.admissions.length, 0, 'outcome view reads, previews and edits admit nothing');
+
   // A viewer without a SideFX session (break-glass): the workbench, but nothing can run or be kept.
   const glass = workbenchBrowser(app, fetch, { auth: breakGlassAuth(app) });
   home = await glass.get('break-glass: home', paths.home());
@@ -580,6 +650,8 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   const limitHome = await lb.get('limits: home', paths.home());
   const one = await submit(lb, 'limits: first conversation', limitHome, paths.home(), { intent: 'objective' }, { set: { objective } });
   const oneId = conversationIn(one.location);
+  const limit = tight.retained.replyMaxChars;
+  limits.fake.planRuns({ reply: '🌐'.repeat(limit + 1) });
   await submit(lb, 'limits: first approval', one.page, paths.conversation(oneId), { intent: 'approve', turn: offered(one.page, oneId, 'approve') });
   const two = await submit(lb, 'limits: second conversation', limitHome, paths.home(), { intent: 'objective' }, { set: { objective } });
   const twoId = conversationIn(two.location);
@@ -589,8 +661,12 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   await submit(lb, 'limits: a third conversation', limitHome, paths.home(), { intent: 'objective' }, { set: { objective }, status: 422 });
   await submit(lb, 'limits: a second turn', capped.page, paths.conversation(twoId), { intent: 'objective' }, { set: { objective }, status: 422 });
   assert.equal((await limits.app.content.list('workbench')).length, 2, 'the conversation limit keeps two');
+  await runToEnd(lb, 'limits: clipped reply', oneId);
+  const finished = (await limits.app.content.list('workbench')).find((row) => row.doc.conversationId === oneId)?.doc.turns[0].result?.output;
+  assert.equal(Array.from(finished?.reply ?? '').length, limit, 'the retained reply is clipped by Unicode code points');
+  assert.equal(finished?.replyOmitted, 1, 'the finished turn records the omitted characters');
 
-  return { apps: [app, off, limits.app], fakes: [fake, limits.fake] };
+  return { apps: [app, off, limits.app, editor.app], fakes: [fake, limits.fake, editor.fake] };
 }
 
 /**
@@ -640,6 +716,8 @@ export async function observeWorkbenchAdmin({ t, add }) {
   const stored = new Map();
   /** Every distinct provider inspection the stores held. @type {Map<string, any>} */
   const inspections = new Map();
+  /** Every distinct outcome view record and revision the stores held. @type {Map<'views'|'view-revisions', Map<string, any>>} */
+  const storedViews = new Map([['views', new Map()], ['view-revisions', new Map()]]);
   /** @param {string} label @param {string} location */
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
@@ -652,6 +730,9 @@ export async function observeWorkbenchAdmin({ t, add }) {
       const snapshot = async () => {
         for (const { doc } of await app.content.list('workbench')) stored.set(JSON.stringify(doc), doc);
         for (const { doc } of await app.content.list('inspections')) inspections.set(JSON.stringify(doc), doc);
+        for (const [collection, records] of storedViews) {
+          for (const { doc } of await app.content.list(collection)) records.set(JSON.stringify(doc), doc);
+        }
       };
       return async (label, req) => {
         // What the store holds before and after each request: every phase a turn passes through on the way.
@@ -673,6 +754,10 @@ export async function observeWorkbenchAdmin({ t, add }) {
   query('hostile notice, from and confirm', `${paths.home()}?${new URLSearchParams({ notice: '<script>', from: '../elsewhere', confirm: 'yes' })}`);
 
   [...stored.values()].forEach((doc, i) => add('workbench/conversation.schema.json', `workbench: stored conversation ${i + 1} (${doc.conversationId}: ${doc.turns.map((/** @type {any} */ x) => x.phase).join(', ')})`, doc));
+  for (const [collection, records] of storedViews) {
+    const file = collection === 'views' ? 'workbench/view-record.schema.json' : 'workbench/view-revision.schema.json';
+    for (const doc of records.values()) add(file, `workbench: ${collection}/${doc.id} revision ${doc.view.revision}`, doc);
+  }
   const phases = new Set([...stored.values()].flatMap((doc) => doc.turns.map((/** @type {any} */ x) => x.phase)));
   assert.deepEqual([...phases].sort(), ['admitting', 'cancelled', 'completed', 'failed', 'ready', 'refused', 'running', 'superseded', 'uncertain'], 'the crawl stored a turn in every phase');
   [...inspections.values()].forEach((doc, i) => add('workbench/inspection.schema.json', `workbench: stored inspection ${i + 1} (${doc.id})`, doc));
@@ -708,6 +793,18 @@ export async function observeWorkbenchAdmin({ t, add }) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
   }
   const keys = new Set(seen.map((s) => s.key));
-  for (const key of ['workbench-home', 'workbench-conversation', 'workbench-review', 'workbench-project', 'workbench-projects', 'workbench-capabilities', 'workbench-network', 'workbench-archived']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
-  for (const { key, ctx } of seen) add('page-context.schema.json', `workbench: ctx for view "${key}" at ${ctx.path}`, ctx);
+  for (const key of ['workbench-home', 'workbench-conversation', 'workbench-review', 'workbench-project', 'workbench-projects', 'workbench-capabilities', 'workbench-network', 'workbench-archived', 'workbench-views', 'workbench-view-editor', 'workbench-view-history']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  const outcomes = new Set();
+  for (const { key, ctx } of seen) {
+    add('page-context.schema.json', `workbench: ctx for view "${key}" at ${ctx.path}`, ctx);
+    if (ctx.data?.editor?.preview) add('workbench/outcome-model.schema.json', `workbench: preview for ${ctx.path}`, ctx.data.editor.preview);
+    for (const turn of ctx.data?.conversation?.turns ?? []) {
+      if (turn.outcome) {
+        outcomes.add(turn.outcome.kind);
+        add('workbench/outcome-model.schema.json', `workbench: outcome for turn ${turn.turnId}`, turn.outcome);
+      }
+    }
+  }
+  const model = /** @type {any} */ (contractValidator().getSchema(contractId('workbench/outcome-model.schema.json')))?.schema;
+  assert.deepEqual([...outcomes].sort(), model.oneOf.map((/** @type {any} */ branch) => branch.properties.kind.const).sort(), 'the workbench renders every outcome state');
 }

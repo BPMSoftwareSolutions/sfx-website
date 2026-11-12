@@ -65,7 +65,7 @@
             "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "$ref": "https://www.sidefx.io/contracts/policy/access/v3.json#/$defs/role"
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"
             },
             "$comment": "v2 (GD15): only a viewer holding one of these roles sees the project: it is listed, reachable and a move's target for them alone; anyone else gets the answer an undeclared project gets (404). The names are the access contract's own, so a project can never name a role the gate does not know. Absent: every viewer with the workbench role."
           }

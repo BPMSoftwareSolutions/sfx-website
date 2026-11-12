@@ -20,7 +20,7 @@
 /** The actor stored content records (contracts/identity/actor.schema.json). @typedef {string | {principalId: string, name: string}} Actor */
 
 /** Every role: a Basic viewer holds the admin password, which has always opened every admin surface. */
-export const ALL_ROLES = /** @type {Role[]} */ (['content', 'leads', 'workbench', 'operations']);
+export const ALL_ROLES = /** @type {Role[]} */ (['content', 'leads', 'workbench', 'views', 'operations']);
 
 /**
  * What stored content records as the author of a change. A Basic viewer is recorded by name, exactly as

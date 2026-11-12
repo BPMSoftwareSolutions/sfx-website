@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/score/v1.json",
+  "title": "Score outcome primitive",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "score",
+      "label": "Score",
+      "value": {
+        "pointer": "/fpaScore",
+        "as": "decimal",
+        "places": 2
+      },
+      "grade": {
+        "pointer": "/fpaGrade",
+        "as": "text"
+      },
+      "scale": {
+        "min": 0,
+        "max": 5
+      }
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "label",
+        "value"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "score"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        },
+        "value": {
+          "oneOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/numberBinding"
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/integerBinding"
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/decimalBinding"
+            }
+          ]
+        },
+        "grade": {
+          "oneOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/textBinding"
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/codeBinding"
+            }
+          ]
+        },
+        "scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "score",
+          "label": "Score",
+          "value": {
+            "pointer": "/fpaScore",
+            "as": "decimal",
+            "places": 2
+          },
+          "grade": {
+            "pointer": "/fpaGrade",
+            "as": "text"
+          },
+          "scale": {
+            "min": 0,
+            "max": 5
+          }
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "label",
+        "value"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "score"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        },
+        "value": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+        },
+        "grade": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+        },
+        "scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max",
+            "step"
+          ],
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "primitive": "score",
+          "label": "Score",
+          "value": {
+            "text": "2.75"
+          },
+          "grade": {
+            "text": "D+"
+          },
+          "scale": {
+            "min": 0,
+            "max": 5,
+            "step": 11
+          }
+        }
+      ]
+    }
+  }
+}

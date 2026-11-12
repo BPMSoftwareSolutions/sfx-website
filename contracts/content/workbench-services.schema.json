@@ -37,7 +37,7 @@
             "$comment": "Stable: a turn records it as its service's provenance."
           },
           "capabilityId": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId",
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId",
             "$comment": "The route the service names; shown as not declared while the catalog does not list it."
           },
           "namespaceId": {

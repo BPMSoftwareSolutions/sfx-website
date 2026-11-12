@@ -12,8 +12,10 @@
  *                         carries its turn and its progress revision (data-wb-live), so public/js/workbench.js can
  *                         swap in the server's newer rendering of it (GD9)
  *   completed, failed     the outcome as answered: the run's declared outcome and the review it opens
- *                         (./outcome.js), OV3's fulfillment and dispositions, the steps, the reply or summary, OV3's
- *                         turns, the failure, and the receipts (run id, digest, read)
+ *                         (./outcome.js), OV3's fulfillment and dispositions, the steps, OV3's turns, the failure,
+ *                         the answer as drawn (its published view, the generic view or Markdown, with the exact data a
+ *                         tab away: ./outcome/index.js, docs/outcome-views-plan.md 4.4), and the receipts (run id,
+ *                         digest, read)
  *   uncertain, refused,   honest notes; an uncertain run may exist (W2)
  *   cancelled, superseded
  */
@@ -23,12 +25,14 @@ import { icon } from './icons.js';
 import { post, hidden } from './forms.js';
 import { miniEmblem } from './art.js';
 import { paths } from './menus.js';
-import { time, duration, secondsBetween, shortDigest, paragraphs } from './format.js';
+import { time, duration, secondsBetween, shortDigest } from './format.js';
 import { fromChip } from './services.js';
 import { scopeBlocks } from './scope.js';
 import { observationLine, progressBody, routeList, keptList, truncatedNote, announcement } from './progress.js';
 import { outcomeBlock, resultTile, copyButton } from './outcome.js';
 import { actionApproval } from './actions.js';
+import { outcomeCard } from './outcome/index.js';
+import { isViewContractId } from '../../lib/outcome.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
 
@@ -177,17 +181,22 @@ function followed(p) {
 }
 
 /**
- * The finished run: its card (the run's outcome and the review it opens, then OV3's own answer), the reply, the
- * failure and the receipts (W5). Renders from the store: viewing it calls nothing (X6).
- * @param {any} d @param {any} turn
+ * The finished run: its card (the run's declared outcome and the review it opens, then OV3's own answer), the
+ * failure, the answer as drawn (view turn.outcome: its view, the generic view or Markdown, with "Edit view" or
+ * "Design a view" for a viewer holding the views role) and the receipts (W5). Renders from the store: viewing it
+ * calls nothing (X6).
+ * @param {PageContext} ctx @param {any} d @param {any} turn
  */
-function runResult(d, turn) {
+function runResult(ctx, d, turn) {
   const r = turn.result;
   const out = r.output;
   const failed = r.runState === 'failed';
   const id = `run-${turn.turnId}`;
   const took = secondsBetween(r.startedAt, r.endedAt);
-  const text = out?.reply ?? out?.summary;
+  const model = turn.outcome;
+  const editorHref = ctx.viewer?.roles.includes('views') && isViewContractId(model?.contractId)
+    ? paths.withQuery(paths.view(model.contractId), { sample: turn.turnId })
+    : undefined;
   const steps = out?.steps ?? [];
   const counts = [
     out?.turnCount !== undefined ? [ui.turn.steps, out.turnCount] : null,
@@ -202,14 +211,14 @@ function runResult(d, turn) {
         ${phasePill(r.runState)}
         ${took !== null ? html`<span class="wb-run-elapsed" title="${ui.turn.duration}">${duration(took)}</span>` : ''}
       </div>
-      ${turn.outcome ? outcomeBlock(turn.outcome) : ''}
+      ${turn.declaredOutcome ? outcomeBlock(turn.declaredOutcome) : ''}
       ${turn.evidence ? resultTile(d.conversation.id, turn) : ''}
       ${out && (out.objectiveFulfillment || out.disposition || out.pursuitDisposition)
         ? html`<div class="wb-badges">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`
         : ''}
       ${turn.progress ? followed(turn.progress) : ''}
       ${out
-        ? html`<details class="wb-run-more"${failed || !text ? html` open` : ''}>
+        ? html`<details class="wb-run-more"${failed || !model ? html` open` : ''}>
             <summary class="wb-run-sum"><span>${ui.turn.steps}</span><span class="wb-count">${steps.length + (out.stepsOmitted ?? 0)}</span>${icon('chev-down', 'wb-i-xs wb-run-chev')}</summary>
             ${steps.length ? html`<ol class="wb-steps">${steps.map(stepView)}</ol>` : html`<p class="wb-steps-none">${ui.turn.noSteps}</p>`}
             ${out.stepsOmitted ? html`<p class="wb-steps-more">${fill(ui.turn.stepsOmitted, { count: out.stepsOmitted })}</p>` : ''}
@@ -218,7 +227,7 @@ function runResult(d, turn) {
       ${counts.length ? html`<div class="wb-run-foot">${counts.map(([label, n]) => html`<span>${label} <b>${n}</b></span>`)}</div>` : ''}
     </section>
     ${failed ? failure(r.failure) : ''}
-    ${text ? html`<div class="wb-answer"><div class="wb-prose">${paragraphs(text).map((p) => html`<p>${p}</p>`)}</div></div>` : ''}
+    ${model ? outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref }) : ''}
     <div class="wb-receipts" aria-label="${ui.turn.receipts}">
       ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
       ${r.digest ? html`<span class="wb-rc" title="${r.digest}">${icon('shield', 'wb-i-xs')}${ui.turn.digest} <code>${shortDigest(r.digest)}</code>${copyButton(r.digest, ui.turn.digest)}</span>` : ''}
@@ -244,7 +253,7 @@ function ov3Side(ctx, d, turn, action) {
       return runLive(d, turn, action);
     case 'completed':
     case 'failed':
-      return turn.result ? runResult(d, turn) : html`${phasePill(turn.phase)}<p class="wb-steps-none">${ui.turn.noOutput}</p>`;
+      return turn.result ? runResult(ctx, d, turn) : html`${phasePill(turn.phase)}<p class="wb-steps-none">${ui.turn.noOutput}</p>`;
     case 'uncertain':
       return note('warn', 'alert', html`<p>${ui.turn.uncertain}</p>${turn.uncertain ? html`<p class="wb-note-sub">${fill(ui.turn.uncertainWhy, { reason: ui.turn.uncertainReasons[turn.uncertain.reason] ?? turn.uncertain.reason })}</p>` : ''}<p class="wb-note-sub">${ui.turn.uncertainNext}</p>`);
     case 'refused':

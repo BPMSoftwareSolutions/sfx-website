@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/access/v3.json",
+  "$id": "https://www.sidefx.io/contracts/policy/access/v4.json",
   "title": "Admin access policy",
   "description": "src/policy/access.json: which SideFX identities may use the website's admin surfaces, and which ones. The identity database decides who someone is (through the SideFX API); this list decides what the website lets them do (plan H8, decision HD5). A principal with no entry is refused, and an empty list admits nobody.",
   "$comment": "Interim, until the API projects grants for a website scope (upstream request U3). Who the editors are is a fact about the world, so the list is 0..n (architecture rule 9).",
@@ -25,6 +25,26 @@
           "name",
           "roles"
         ],
+        "if": {
+          "properties": {
+            "roles": {
+              "type": "array",
+              "contains": {
+                "const": "views"
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "roles": {
+              "type": "array",
+              "contains": {
+                "const": "workbench"
+              }
+            }
+          }
+        },
         "properties": {
           "principalId": {
             "type": "string",
@@ -45,7 +65,7 @@
             "items": {
               "$ref": "#/$defs/role"
             },
-            "$comment": "content: the content-management interface (adminContent). leads: the lead inbox and its CSV export (admin, adminCsv). workbench: the agentic workbench (adminWorkbench; v2, docs/workbench-plan.md). operations: the workbench's service levels and the programs that declare it (v3, docs/gcp-integration-plan.md GD6, GD15)."
+            "$comment": "content: the content-management interface (adminContent). leads: the lead inbox and its CSV export (admin, adminCsv). workbench: the agentic workbench (adminWorkbench; v2, docs/workbench-plan.md). views: manage outcome views inside the workbench, granted only with workbench (v3, docs/outcome-views-plan.md VD3). operations: the workbench's service levels and the programs that declare it (v4, docs/gcp-integration-plan.md GD6, GD15)."
           }
         }
       }
@@ -57,9 +77,10 @@
         "content",
         "leads",
         "workbench",
+        "views",
         "operations"
       ],
-      "$comment": "Every role the admin gate knows. Other contracts refer to this list (identity/view, content/workbench-projects), so no role can be named that the gate does not know."
+      "$comment": "Every role the admin gate knows. Other contracts refer to this list (identity/view, content/workbench-projects), so no role can be named that the gate does not know. v4: views (main's v3) and operations (the GCP integration's v3) together."
     }
   }
 }

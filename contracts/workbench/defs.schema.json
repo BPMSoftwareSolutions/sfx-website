@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/defs/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/defs/v2.json",
   "title": "Workbench shared definitions",
   "description": "Definitions shared by the stored conversation, the workbench's posts, its query, its view data and its state answer (docs/workbench-plan.md). One definition per concept.",
   "$defs": {
@@ -94,14 +94,24 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["steps"],
+          "dependentRequired": { "replyOmitted": ["reply"] },
           "properties": {
             "contractId": { "$ref": "#/$defs/code" },
             "conversationId": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]*$", "$comment": "OV3's own conversation id (OI-01), shown as provenance." },
             "disposition": { "$ref": "#/$defs/code" },
             "pursuitDisposition": { "$ref": "#/$defs/code" },
             "objectiveFulfillment": { "$ref": "#/$defs/code" },
-            "reply": { "type": "string", "minLength": 1, "maxLength": 20000 },
-            "summary": { "type": "string", "minLength": 1, "maxLength": 20000 },
+            "reply": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64000,
+              "examples": [
+                "{\"summary\":\"Several records were returned.\",\"rows\":[{\"name\":\"Primary\",\"count\":2,\"ok\":true},{\"name\":\"Secondary\",\"count\":1,\"ok\":false}],\"tags\":[\"Current\",\"Retained\"],\"selected\":null}",
+                "## Observations\n\nA **retained answer** with two points.\n\n- First point\n- Second point"
+              ]
+            },
+            "replyOmitted": { "type": "integer", "minimum": 1, "maximum": 9007199254740991, "$comment": "Code points removed when retaining a reply. Absent on complete replies and on earlier conversations." },
+            "summary": { "type": "string", "minLength": 1, "maxLength": 64000 },
             "turnCount": { "type": "integer", "minimum": 0 },
             "callsFailed": { "type": "integer", "minimum": 0 },
             "callsDeviated": { "type": "integer", "minimum": 0 },

@@ -29,6 +29,18 @@
       "title": "Archived",
       "description": "Conversations you archived, which you can restore."
     },
+    "views": {
+      "title": "Views",
+      "description": "Published outcome views and contracts seen in your runs."
+    },
+    "view-editor": {
+      "title": "Outcome view editor",
+      "description": "Edit and preview how an outcome is displayed."
+    },
+    "view-history": {
+      "title": "View history",
+      "description": "Browse and restore earlier revisions of an outcome view."
+    },
     "review": {
       "title": "The review",
       "description": "A delivered review: the page, its basis and why it took that long. Opening it runs nothing."
@@ -72,6 +84,11 @@
     "unavailable": "The SideFX API isn't answering right now. Nothing was sent; try again shortly.",
     "refused": "OV3 refused the run. Nothing is running.",
     "uncertain": "OV3 didn't confirm the run. It may still be running.",
+    "view-saved": "Draft saved.",
+    "view-published": "Outcome view published.",
+    "view-restored": "Revision restored as a draft.",
+    "view-archived": "Outcome view archived.",
+    "view-conflict": "This view changed in another tab. Review the latest revision and try again.",
     "not-found": "That conversation doesn't exist, or isn't yours.",
     "not-declared": "That service isn’t declared in the estate yet, so it can’t be started.",
     "provider-read": "Read from the registry. The inspection below is the one you just read."
@@ -542,7 +559,33 @@
       "basis": "Basis",
       "timingLink": "Timing",
       "asDelivered": "As delivered {time}.",
-      "asDeliveredText": "Opening this conversation ran nothing. The outcome and evidence below are the ones kept when the run ended."
+      "asDeliveredText": "Opening this conversation ran nothing. The outcome and evidence below are the ones kept when the run ended.",
+      "title": "Outcome",
+      "status": "Outcome status",
+      "view": "View",
+      "data": "Data",
+      "noContract": "No contract named",
+      "generic": "Generic view",
+      "viewRevision": "{name} r{revision}",
+      "shownWith": "Shown with {view}",
+      "mismatchTitle": "Doesn’t match its view ({view})",
+      "mismatchDetail": "Expected {expected} at {pointer}. Received {actual}.",
+      "also": "Also in this outcome",
+      "design": "Design a view",
+      "edit": "Edit view",
+      "noView": "No view for this outcome yet",
+      "truncated": "This answer was longer than the workbench keeps ({limit} characters). {count} characters were omitted.",
+      "dataCaption": "Outcome data, pretty-printed",
+      "copyData": "Copy data",
+      "moreRows": "{count} more rows in the Data tab",
+      "deeper": "More detail in the Data tab",
+      "empty": "Empty",
+      "documentUnavailable": "The report’s bytes aren’t readable through the SideFX API yet",
+      "documentId": "Artifact ID",
+      "digest": "Digest",
+      "mediaType": "Media type",
+      "bytes": "Size",
+      "draftRevision": "Draft preview"
     },
     "review": {
       "label": "The review",

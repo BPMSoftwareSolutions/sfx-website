@@ -1,6 +1,6 @@
 # Outcome views: the shape of an answer is data
 
-**Status:** proposal, draft 3, 2026-11-12. Nothing is built. Section 9 records each design choice with what settles it, and none is open; the owner confirmed VD1, VD3 and VD6. Only the guard extensions of section 8 wait on the owner, under docs/testing.md. The design is [designs/outcome-views/](../designs/outcome-views/index.html).
+**Status** — Stages 1–3 are implemented in the website. The workbench reads structured replies from retained text pending U11. Document bytes and estate-owned presentation wait on U16, GD12 and U18. The guard extensions in section 8 remain pending under the testing policy. [Design](../designs/outcome-views/index.html)
 
 This plan adds one foundational invariant to the workbench (W10) and the rules that hold it (V1–V9). It was checked against [architecture.md](architecture.md), the import guard (`test/invariants/deps.test.js`), the content store (`src/store/content/documents.js`) and the contracts it touches; section 5 lists every stated invariant it changes. It sits beside the [workbench plan](workbench-plan.md) (W1–W9) and the [GCP integration plan](gcp-integration-plan.md) (X1–X11, U8–U15), and coordinates the contract versions they share.
 
@@ -137,7 +137,7 @@ The store adds the etag and who changed it when (the recorded actor, `identity/a
 
 1. The run card renders as today, from the stored result (V7).
 2. The kept reply is classified (4.1).
-3. For an `outcome`, the published view for its contract id is read (cached per process for the policy's seconds; views are shared content, not a read made with one person's bearer). The resolver checks every required binding (V6), resolves values and formats them, evaluates conditions, applies maps (V7) and collects unaccounted members (V5). The result is a display model in `ctx.data`, validated by `workbench/view` v2 like every view's data (X1).
+3. For an `outcome`, the server reads the published view for its contract id from shared content. The policy defaults to zero cache seconds so the next request sees a publication on any server instance. The resolver checks required bindings (V6), formats values, evaluates conditions, applies maps (V7) and collects unaccounted members (V5). The validated display model reaches the view through `ctx.data` (X1).
 4. The primitive renderers draw the model. They receive display-ready values and labels, never the outcome or the view.
 5. The card shows two tabs: **View** (the model) and **Data** (the outcome, pretty-printed and escaped). Its footer names the view and revision ("Equity price r2"), with "Edit view" for those who may.
 
@@ -174,8 +174,8 @@ Views are managed in the workbench, on the OV3 network page's **Views** tab, by 
 
 The editor has three panes: the blocks (add, order, remove; each block's labels, bindings, formats, maps and conditions), the preview (the real renderer drawing the draft against a sample, at desktop or phone width), and the checks:
 
-- **Blocking:** the view's contract; every required pointer resolves in the samples, with the declared type; every code seen in the samples has a label in its map.
-- **Warnings:** a member unaccounted for (V5), a view with no headline, a map with codes never seen.
+- **Blocking checks** cover the declaration contract, required pointers and types, labels for the codes seen in samples, and every unaccounted member in a sample (V5).
+- **Warnings** identify a view with no headline and map entries that never appear in samples.
 
 Publishing saves revision n+1 as published, writes the immutable revision, and every card for that contract renders with it from the next request. Without a script the editor is a schema-checked JSON form with the same checks; the script adds the block list, pointer picking from the sample's fields and the live preview, which is always the server's rendering (one renderer).
 
@@ -203,7 +203,8 @@ This plan and the GCP plan change the same workbench contracts. The versions bel
 
 | Contract | New or changed | What it pins |
 |---|---|---|
-| `workbench/outcome-view` v1 | New, stored (collection `views`, key: the contract id) | The view: contract id, name, state, `outcomeStatus`, `blocks` through the generated dispatch, `omitted` with reasons, `maps`, the bounds of section 4.3; refuses HTML, scripts and links by having no field that can hold them |
+| `workbench/outcome-view` v1 | New declaration contract | Contract id, name, state, outcome status, blocks through the generated dispatch, omitted pointers with reasons, maps and declaration bounds |
+| `workbench/view-record` v1 | New stored head in `views`, keyed by contract id | The declaration and its author, timestamp, action and published revision. An editor can save a new draft while the current published revision remains live |
 | `workbench/view-revision` v1 | New, stored (collection `view-revisions`, key `<contractId>.<revision 6 digits>`) | An immutable snapshot after every write: action, who, when and the view |
 | `workbench/primitives/*` v1 | New, one per primitive | Each primitive's declaration props (`$defs/declaration`) and display model (`$defs/model`) |
 | `generated/outcome-primitives`, `generated/outcome-blocks` | New, generated | The primitive enum and the dispatch from `primitive` to its contract |
@@ -270,3 +271,4 @@ These continue the GCP plan's numbering (U8–U15).
 | 2026-11-12 | Draft 1, after the owner's two runs showed JSON in the answer area and asked for "render visual shape of response based on UX outcome contract" as a foundational invariant, with the UX for any capability managed as data. |
 | 2026-11-12 | **Owner decisions (draft 2).** VD1: views live in the website's content store now, in a contract the estate could adopt, and the estate owns them later (U18). VD3: a new `views` role, which the owner holds. VD6: the reply keep limit rises from 20,000 to 64,000 characters. Each as recommended. Checking them against the schemas and the code added what they carry: `identity/view` v3 beside `policy/access` v3, with the role granted only with `workbench`; `workbench/conversation` v2 beside `workbench/defs` v2; the summary, which shares the reply's bound; a cut reply recorded (`replyOmitted`), since `clip` cuts without a trace today; and the shared `page-context`, `query/workbench` and `content/workbench` versions, which section 6 had missed. Stage 1 also needs VD5. |
 | 2026-11-12 | **Draft 3.** The owner asked where the ambiguity was that required these decisions. There was none: VD2, VD4, VD5, VD7, VD8 and VD9 each follow from the request, W10 or the architecture, and two of the alternatives offered contradicted the request ("text until a view exists" and "download only"). Section 9 now records each choice with what settles it, and stage 1 waits on nothing. |
+| 2026-11-12 | **Merged with the GCP integration** (branch `gcp-merge`). This plan landed first, so the GCP integration took the next number for each contract both changed (section 6): `workbench/view` v3 (with `workbench/views-page` v2), `workbench/conversation` v3, `policy/workbench` v3, `policy/access` v4 and `identity/view` v4 (`views` and `operations`), `page-context` v10, `query/workbench` v3, `content/workbench` v3 and `observed/log-record` v5. `workbench/defs` v2 and `ui/hooks` v3 are this plan's. The views tab joins the OV3 network's one tab bar, and the answer is drawn below the run card, which keeps the run's declared outcome (V7) |

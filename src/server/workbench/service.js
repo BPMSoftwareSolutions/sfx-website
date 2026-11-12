@@ -280,7 +280,17 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     const out = {};
     for (const key of ['contractId', 'disposition', 'pursuitDisposition', 'objectiveFulfillment']) if (typeof o[key] === 'string' && CODE.test(o[key])) out[key] = o[key];
     if (isText(o.conversationId) && NO_CONTROLS.test(o.conversationId)) out.conversationId = clip(o.conversationId, CONVERSATION_REF_MAX);
-    for (const key of ['reply', 'summary']) if (isText(o[key])) out[key] = clip(/** @type {string} */ (o[key]), retained.replyMaxChars);
+    if (isText(o.reply)) {
+      const reply = /** @type {string} */ (o.reply);
+      const points = reply.length > retained.replyMaxChars ? Array.from(reply) : [];
+      if (points.length > retained.replyMaxChars) {
+        out.reply = points.slice(0, retained.replyMaxChars).join('');
+        out.replyOmitted = points.length - retained.replyMaxChars;
+      } else {
+        out.reply = reply;
+      }
+    }
+    if (isText(o.summary)) out.summary = clip(/** @type {string} */ (o.summary), retained.replyMaxChars);
     for (const key of ['turnCount', 'callsFailed', 'callsDeviated']) if (isCount(o[key])) out[key] = o[key];
     const turns = Array.isArray(o.turns) ? o.turns : [];
     const steps = turns.map(stepOf).filter(Boolean).slice(0, retained.stepsMax);

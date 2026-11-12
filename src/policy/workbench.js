@@ -28,6 +28,12 @@ import { loadData } from '../lib/data.js';
  *   admittingMaxSeconds: number,
  *   formBodyBytes: number,
  *   retained: {replyMaxChars: number, stepsMax: number, reasonMaxChars: number},
+ *   outcomes: {
+ *     parseMaxDepth: number, parseMaxMembers: number, maxBlocks: number, maxBindings: number,
+ *     maxMapEntries: number, maxLabelChars: number, maxCalloutChars: number, maxTableRows: number,
+ *     maxNestedDepth: number, maxViewBytes: number, maxDocumentBytes: number, cacheSeconds: number,
+ *     formBodyBytes: number,
+ *   },
  *   observe: ObservePolicy,
  *   evidence: {basisMax: number, timingStepsMax: number, attemptsMax: number, fieldsMax: number},
  *   review: {pageMaxBytes: number, pageCacheSeconds: number},

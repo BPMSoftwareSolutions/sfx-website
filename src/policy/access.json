@@ -1,6 +1,6 @@
 {
   "$schema": "../../contracts/editor/policy/access.schema.json",
   "principals": [
-    { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "name": "Sidney Jones", "roles": ["content", "leads", "workbench", "operations"] }
+    { "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "name": "Sidney Jones", "roles": ["content", "leads", "workbench", "views", "operations"] }
   ]
 }

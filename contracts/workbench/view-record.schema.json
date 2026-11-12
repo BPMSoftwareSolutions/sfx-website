@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/view-record/v1.json",
+  "title": "Outcome view record",
+  "description": "The conditionally written head of an outcome view. A draft may name the last published revision while editors prepare its replacement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "view", "updatedBy", "updatedAt", "action"],
+  "properties": {
+    "id": { "$ref": "#/$defs/contractId" },
+    "view": { "$ref": "https://www.sidefx.io/contracts/workbench/outcome-view/v1.json" },
+    "updatedBy": { "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json" },
+    "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+    "action": { "$ref": "#/$defs/action" },
+    "publishedRevision": { "$ref": "#/$defs/revision" },
+    "restoredFrom": { "$ref": "#/$defs/revision" }
+  },
+  "$defs": {
+    "contractId": { "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/contractId", "examples": ["example-outcome.v1"] },
+    "revision": { "type": "integer", "minimum": 1, "maximum": 999999 },
+    "action": { "enum": ["save", "publish", "restore", "archive"] },
+    "etag": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$", "examples": ["new", "\"b62f52bead613650\""] }
+  }
+}

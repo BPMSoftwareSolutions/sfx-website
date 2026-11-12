@@ -12,7 +12,7 @@
   ],
   "properties": {
     "_token": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
     },
     "intent": {
       "const": "inspect"

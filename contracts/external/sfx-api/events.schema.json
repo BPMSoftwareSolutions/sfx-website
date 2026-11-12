@@ -9,7 +9,7 @@
   "required": ["status", "runId", "chunkCount", "chunks"],
   "properties": {
     "status": { "const": "READ" },
-    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
     "chunkCount": { "type": "integer", "minimum": 0 },
     "lastCursor": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
     "chunks": {

@@ -1,10 +1,12 @@
 // @ts-check
 /**
- * The agentic workbench's paths (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md section 6.3), and
+ * The agentic workbench's paths (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md section 6.3;
+ * docs/outcome-views-plan.md section 4.7), and
  * the only place they are spelled out: the server routes requests by them, the views link with them and the tests
  * drive the workbench with them. Everything sits under the adminWorkbench endpoint (src/policy/endpoints.json,
  * kept under /admin, plan H11).
  */
+import { isViewContractId } from './outcome.js';
 
 /** A conversation id (contracts/workbench/defs.schema.json conversationId). */
 export const CONVERSATION_ID = /^c[0-9a-z]{12}$/;
@@ -25,6 +27,9 @@ export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
  *   | {kind: 'network'}
  *   | {kind: 'network-providers'}
  *   | {kind: 'network-service-levels'}
+ *   | {kind: 'views'}
+ *   | {kind: 'view-editor', id: string}
+ *   | {kind: 'view-history', id: string, revision?: number}
  *   | {kind: 'archived'}} WorkbenchRoute
  */
 
@@ -50,6 +55,13 @@ export function workbenchPaths(base) {
     network: () => `${base}/network`,
     networkProviders: () => `${base}/network/providers`,
     networkServiceLevels: () => `${base}/network/service-levels`,
+    views: () => `${base}/network/views`,
+    /** @param {string} id */
+    view: (id) => `${base}/network/views/${encodeURIComponent(id)}`,
+    /** @param {string} id */
+    viewHistory: (id) => `${base}/network/views/${encodeURIComponent(id)}/history`,
+    /** @param {string} id @param {number} revision */
+    viewRevision: (id, revision) => `${base}/network/views/${encodeURIComponent(id)}/history/${revision}`,
     archived: () => `${base}/archived`,
 
     /**
@@ -77,6 +89,16 @@ export function workbenchPaths(base) {
         if (parts[0] === 'capabilities') return { kind: 'capabilities' };
         if (parts[0] === 'network') return { kind: 'network' };
         if (parts[0] === 'archived') return { kind: 'archived' };
+        return null;
+      }
+      if (parts[0] === 'network' && parts[1] === 'views') {
+        if (parts.length === 2) return { kind: 'views' };
+        const id = parts[2];
+        if (!isViewContractId(id)) return null;
+        if (parts.length === 3) return { kind: 'view-editor', id };
+        if (parts[3] !== 'history') return null;
+        if (parts.length === 4) return { kind: 'view-history', id };
+        if (parts.length === 5 && /^[1-9][0-9]{0,5}$/.test(parts[4])) return { kind: 'view-history', id, revision: Number(parts[4]) };
         return null;
       }
       if (parts[0] === 'network' && parts.length === 2) {

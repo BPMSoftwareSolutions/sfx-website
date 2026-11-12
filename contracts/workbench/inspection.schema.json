@@ -29,10 +29,10 @@
       "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/providerId"
     },
     "readAt": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
     },
     "digest": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest"
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
     },
     "capturedBy": {
       "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/capturedBy"

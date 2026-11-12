@@ -66,12 +66,13 @@ import { contractId, contractValidator } from './contracts.js';
 /**
  * How runs admitted from now on behave: the state each successive read answers (null: the run's document isn't
  * written yet; the last state repeats), and whether a read of the run or of its output answers 404; the output's
- * shape (OV3's own, or route-shaped with an outcome variant), the nested capability its events name, how its
- * stream, its retained events and its page answer.
+ * shape (OV3's own, or route-shaped with an outcome variant) and OV3's reply in it, the nested capability its events
+ * name, how its stream, its retained events and its page answer.
  * @typedef {{
  *   states: Array<null|'running'|'completed'|'failed'>,
  *   read: 'ok'|'not-found',
  *   output: 'ok'|'not-found'|'route',
+ *   reply?: string,
  *   variant?: string,
  *   nested?: string,
  *   stream: 'ok'|'drop'|'session-ended'|'silent'|'no-head'|'not-held'|'unavailable',
@@ -231,9 +232,12 @@ export async function fakeSfxApi(t, opts = {}) {
     return { ...base, state, exitCode: 1, endedAt: dbInstant(now()), partial: true, output: { available }, failure: { code: 'RUN_FAILED', message: 'The run ended before its objective was fulfilled.' } };
   };
 
-  /** The run's output: OV3's own, or route-shaped with the plan's variant. @param {FakeRun} run */
+  /** The run's output: OV3's own (with the plan's reply, when it names one), or route-shaped with the plan's variant. @param {FakeRun} run */
   const outputOf = (run) => {
-    if (run.plan.output !== 'route') return { ...outputExample, runId: run.runId };
+    if (run.plan.output !== 'route') {
+      const output = run.plan.reply === undefined ? outputExample.output : { ...outputExample.output, reply: run.plan.reply };
+      return { ...outputExample, runId: run.runId, output };
+    }
     const routed = structuredClone(routeExample);
     routed.runId = run.runId;
     if (run.plan.variant) routed.output.invocationResult.result.status = run.plan.variant;

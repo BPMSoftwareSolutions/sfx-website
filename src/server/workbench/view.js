@@ -8,6 +8,7 @@
 import { IN_FLIGHT, latestOf } from './service.js';
 
 /** @typedef {import('./service.js').Live} Live */
+/** @typedef {import('../../lib/outcome-view.js').OutcomeModel} OutcomeModel */
 /** @typedef {{id: string, name: string, color: string, description?: string}} Project */
 
 const DAY_MS = 86_400_000;
@@ -73,7 +74,8 @@ export function listOf(docs, keep, limit = Infinity) {
 /**
  * A stored turn's journey fields as the view shows them (contracts/workbench/view.schema.json turn; docs/gcp-integration-plan.md
  * 6.4 to 6.8): the service chip, the scope read for a ready turn, the action's payload as rows, the progress with how
- * the run is followed, the outcome, and what the evidence holds.
+ * the run is followed, the run's declared outcome (declaredOutcome: the view's outcome is the answer as drawn), and
+ * what the evidence holds.
  * @param {any} turn @param {Live | undefined} live @param {Record<string, any> | undefined} scope
  * @param {Readonly<Record<string, string>>} names declared names by capability id, as the viewer's reads found them
  */
@@ -98,7 +100,7 @@ function journeyOf(turn, live, scope, names) {
     const { cursor: _cursor, ...progress } = turn.progress;
     out.progress = { observation: live?.observation ?? (turn.phase === 'running' ? 'unavailable' : 'ended'), ...progress };
   }
-  if (turn.outcome) out.outcome = turn.outcome;
+  if (turn.outcome) out.declaredOutcome = turn.outcome;
   if (turn.evidence) {
     const e = turn.evidence;
     out.evidence = { state: e.state, basisRows: e.basis?.length ?? 0, timing: Boolean(e.timing && (e.timing.steps?.length || e.timing.totalSeconds !== undefined)), attempts: e.attempts?.length ?? 0 };
@@ -109,9 +111,9 @@ function journeyOf(turn, live, scope, names) {
 /**
  * One turn as the conversation view shows it: never its idempotency key.
  * @param {any} turn @param {boolean} latest @param {Live | undefined} live @param {Record<string, any> | undefined} scope
- * @param {Readonly<Record<string, string>>} names
+ * @param {Readonly<Record<string, string>>} names @param {OutcomeModel | undefined} outcome the answer as drawn (./outcomes.js)
  */
-function turnOf(turn, latest, live, scope, names) {
+function turnOf(turn, latest, live, scope, names, outcome) {
   return {
     turnId: turn.turnId,
     ...(turn.objective !== undefined ? { objective: turn.objective } : {}),
@@ -125,6 +127,7 @@ function turnOf(turn, latest, live, scope, names) {
     ...(turn.uncertain ? { uncertain: turn.uncertain } : {}),
     ...(live ? { live: liveOf(live) } : {}),
     ...(turn.result ? { result: turn.result } : {}),
+    ...(outcome ? { outcome } : {}),
     ...journeyOf(turn, live, scope, names),
   };
 }
@@ -139,8 +142,9 @@ function liveOf(live) {
  * A conversation with its turns (view conversation.conversation).
  * @param {any} doc @param {Map<string, Live>} live @param {Map<string, Record<string, any>>} [scopes] each ready service turn's scope
  * @param {Readonly<Record<string, string>>} [names] declared names by capability id (the service chip's name)
+ * @param {Map<string, OutcomeModel>} [outcomes] each finished turn's answer as drawn (./outcomes.js)
  */
-export function conversationOf(doc, live, scopes = new Map(), names = {}) {
+export function conversationOf(doc, live, scopes = new Map(), names = {}, outcomes = new Map()) {
   const last = doc.turns.length - 1;
   return {
     id: doc.conversationId,
@@ -150,7 +154,7 @@ export function conversationOf(doc, live, scopes = new Map(), names = {}) {
     archived: doc.archived,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
-    turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId), scopes.get(t.turnId), names)),
+    turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId), scopes.get(t.turnId), names, outcomes.get(t.turnId))),
   };
 }
 
