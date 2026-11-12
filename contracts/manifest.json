@@ -423,7 +423,7 @@
         "export": "hookClasses"
       },
       "pick": "self",
-      "description": "Class names public/js/site.js toggles, checks or queries (from contracts/ui/hooks.json)"
+      "description": "Class names the client scripts toggle, check or query (from every hooks file the manifest validates against ui/hooks: site.js, workbench.js, workbench-door.js)"
     },
     {
       "name": "public-assets",
