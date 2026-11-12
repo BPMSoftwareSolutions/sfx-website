@@ -7,7 +7,7 @@
       "title": "GCP integration",
       "source": {
         "title": "GCP integration: implementation plan",
-        "href": "https://github.com/BPMSoftwareSolutions/sfx-website/blob/2897b8378008c3f7f20d9ec66151a25e81c3e520/docs/gcp-integration/implementation-plan.md",
+        "href": "https://github.com/BPMSoftwareSolutions/sfx-website/blob/807e452511c868cd6dace9edf0a9b6930c099036/docs/gcp-integration/implementation-plan.md",
         "revision": "Fifth revision, 2026-11-11",
         "status": "Proposal. Nothing in it is declared, provisioned or qualified yet."
       },
@@ -177,7 +177,7 @@
                     "repository": "sfx-website",
                     "revision": "2897b83"
                   },
-                  "digest": "sha256:ba374f157477f0d0af7229cdb5189e565c28227136572c90d8730f49a0f09a5b"
+                  "digest": "sha256:9ad63cba25fb52ece791cdf3c4a8709e7a72de82dd5dcf79c6b21fefde15ac75"
                 },
                 {
                   "label": "The GKE Autopilot cluster sfx-development applied by the owner-approved flight (1 added; private nodes, DNS-based endpoint only)",
@@ -210,7 +210,7 @@
                     "repository": "sfx-website",
                     "revision": "2897b83"
                   },
-                  "digest": "sha256:b9e0985aabf4299feab01c4906814e62f26c99e8b7e4e4ac075c0dc99ccebfae"
+                  "digest": "sha256:42e0427e6e23d27da8ae194565ab83b37dde263a8a873f147b44fbd06648867a"
                 }
               ]
             },
@@ -426,7 +426,7 @@
         ],
         "verticalsSource": {
           "title": "GCP integration: provider verticals",
-          "href": "https://github.com/BPMSoftwareSolutions/sfx-website/blob/2897b8378008c3f7f20d9ec66151a25e81c3e520/docs/gcp-integration/provider-verticals.md",
+          "href": "https://github.com/BPMSoftwareSolutions/sfx-website/blob/807e452511c868cd6dace9edf0a9b6930c099036/docs/gcp-integration/provider-verticals.md",
           "revision": "Written with the fifth revision, 2026-11-11",
           "status": "Proposal. These are candidate realizations. Nothing in this document is declared, provisioned or qualified, and nothing here recommends deploying every service."
         },
