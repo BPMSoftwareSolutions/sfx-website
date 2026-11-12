@@ -41,3 +41,6 @@ export function fillHtml(template, values) {
 
 /** "1 conversation" or "4 conversations". @param {number} count */
 export const conversationCount = (count) => (count === 1 ? ui.side.countOne : fill(ui.side.countMany, { count }));
+
+/** A count in the copy's words, its one form or its many: "1 service", "3 services". @param {number} n @param {string} one @param {string} many */
+export const counted = (n, one, many) => (n === 1 ? one : fill(many, { count: n }));

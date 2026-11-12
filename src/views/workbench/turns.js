@@ -1,23 +1,34 @@
 // @ts-check
 /**
  * One turn of a conversation: the person's objective, then OV3's side, by phase (docs/workbench-plan.md
- * section 6). Everything shown is what the API answered or the turn retained (W4, W5); nothing is estimated
- * or invented (WD6).
+ * section 6; docs/gcp-integration-plan.md section 2). Everything shown is what the API answered, the turn retained or
+ * a declaration said (W4, W5, X1); nothing is estimated or invented (WD6).
  *   ready                 the approval card, "Proposed workplan": the objective, the OV3 entry, that it runs
- *                         with the viewer's own SideFX session, and Approve and run / Edit / Cancel
- *   admitting, running    the run card: its state as last read, the elapsed time and, while the page polls,
- *                         live updates (public/js/workbench.js)
- *   completed, failed     the outcome as answered: fulfillment and dispositions, the reply or summary, OV3's
- *                         turns, failed and deviated calls, the failure, and the receipts (run id, digest, read)
+ *                         with the viewer's own SideFX session, and Approve and run / Edit / Cancel; started from a
+ *                         declared service, the service and its scope as declared (./scope.js). An action turn's
+ *                         card shows the exact payload that runs (./actions.js)
+ *   admitting, running    the run card: its state as last read, the elapsed time and, when the run's events are
+ *                         followed, its steps, what it kept so far and how it is followed (./progress.js). The card
+ *                         carries its turn and its progress revision (data-wb-live), so public/js/workbench.js can
+ *                         swap in the server's newer rendering of it (GD9)
+ *   completed, failed     the outcome as answered: the run's declared outcome and the review it opens
+ *                         (./outcome.js), OV3's fulfillment and dispositions, the steps, the reply or summary, OV3's
+ *                         turns, the failure, and the receipts (run id, digest, read)
  *   uncertain, refused,   honest notes; an uncertain run may exist (W2)
  *   cancelled, superseded
  */
 import { html, cx } from '../../lib/html.js';
 import { ui, fill, fillHtml } from './copy.js';
 import { icon } from './icons.js';
-import { post } from './forms.js';
+import { post, hidden } from './forms.js';
 import { miniEmblem } from './art.js';
+import { paths } from './menus.js';
 import { time, duration, secondsBetween, shortDigest, paragraphs } from './format.js';
+import { fromChip } from './services.js';
+import { scopeBlocks } from './scope.js';
+import { observationLine, progressBody, routeList, keptList, truncatedNote, announcement } from './progress.js';
+import { outcomeBlock, resultTile, copyButton } from './outcome.js';
+import { actionApproval } from './actions.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
 
@@ -32,15 +43,11 @@ export function phasePill(phase) {
   return html`<span class="${cx('wb-pill', pillClass(phase))}">${busy ? html`<span class="wb-pulse wb-busy" aria-hidden="true"></span>` : ic ? icon(ic, 'wb-i-xs') : ''}${ui.turn.pill[phase] ?? phase}</span>`;
 }
 
-/** A value with a copy button (site.js shows it where the clipboard is available). @param {string} value @param {string} what */
-const copyButton = (value, what) =>
-  html`<button class="wb-copy" type="button" data-copy="${value}" hidden aria-label="${fill(ui.turn.copy, { what })}" title="${fill(ui.turn.copy, { what })}">${icon('copy', 'wb-i-xs wb-copy-i')}${icon('check', 'wb-i-xs wb-copied-i')}</button>`;
-
 /** @param {any} turn */
 function userMessage(turn) {
   return html`<div class="wb-msg-user">
     <div class="wb-bubble" data-wb-objective-text>${turn.objective}</div>
-    <div class="wb-meta-chips"><span class="wb-mchip">${icon('clock', 'wb-i-xs')}${time(turn.createdAt)}</span></div>
+    <div class="wb-meta-chips">${turn.service ? fromChip(turn.service) : ''}<span class="wb-mchip">${icon('clock', 'wb-i-xs')}${time(turn.createdAt)}</span></div>
   </div>`;
 }
 
@@ -64,32 +71,70 @@ function approval(ctx, d, turn, action) {
     <div class="wb-approve-head"><span class="wb-ah-ico">${icon('route', 'wb-i-sm')}</span><div class="wb-ah-txt"><b id="${id}">${ui.turn.proposed}</b><span>${ui.turn.proposedSub}</span></div>${phasePill('ready')}</div>
     <div class="wb-plan-grid">
       <div class="wb-plan-block wb-span2"><p class="wb-plan-h">${ui.turn.objective}</p><p class="wb-plan-objective">${turn.objective}</p></div>
-      <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.entry}</p><p class="wb-plan-row">${icon('network', 'wb-i-sm')}<code>${d.network.capability}</code></p><p class="wb-plan-row wb-muted">${d.network.namespace}</p></div>
+      ${turn.service ? scopeBlocks(turn) : ''}
+      <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.entry}</p><p class="wb-plan-row">${icon('network', 'wb-i-sm')}<code>${d.network.capability}</code></p><p class="wb-plan-row wb-muted">${turn.service ? ui.scope.entry : d.network.namespace}</p></div>
       <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.session}</p><p class="wb-plan-row">${icon('lock', 'wb-i-sm')}<span>${viewer?.kind === 'identity' ? viewer.name : ui.turn.sessionText}</span></p><p class="wb-plan-row wb-muted">${ui.account.identity}</p></div>
     </div>
     ${actions}
   </section>`;
 }
 
-/** The run card of a turn in flight. @param {any} d @param {any} turn */
-function runLive(d, turn) {
+/**
+ * What a run card is called: the declared service's name when the objective came from one (X1), else an objective's
+ * run or a declared action's, by how far it got.
+ * @param {any} turn @param {'running'|'completed'|'failed'} what
+ */
+function runTitle(turn, what) {
+  if (turn.service?.name) return turn.service.name;
+  if (turn.kind === 'action') return ui.action[what];
+  if (what === 'running') return turn.phase === 'admitting' ? ui.turn.admitting : ui.turn.running;
+  return ui.turn[what];
+}
+
+/** A run card's icon: a declared service's route, or the OV3 network. @param {any} turn */
+const runIcon = (turn) => icon(turn.service ? 'route' : 'network', 'wb-i-sm');
+
+/**
+ * "Check now" (J2): a read of this page, which reads the run's state again; it runs nothing. A GET form, so it loads
+ * the page afresh without a script (the review page keeps its tab and turn); public/js/workbench.js checks the state
+ * answer at once instead.
+ * @param {any} d @param {string} action the conversation's path
+ */
+function checkNow(d, action) {
+  const r = d.review;
+  return html`<form class="wb-form wb-run-check" method="get" action="${r ? paths.review(d.conversation.id) : action}" data-wb-check>${r ? html`${hidden('tab', r.tab)}${hidden('turn', r.turnId)}` : ''}<button class="wb-btn wb-btn-ghost wb-btn-sm" type="submit">${icon('refresh', 'wb-i-sm')}${ui.progress.check}</button><span class="wb-muted">${ui.progress.checkNote}</span></form>`;
+}
+
+/**
+ * The run card of a turn in flight: one renderer for the page and for the card the script swaps in (GD9).
+ * @param {any} d @param {any} turn @param {string} action the conversation's path
+ */
+function runLive(d, turn, action) {
   const live = turn.live ?? {};
   const seconds = live.elapsedSeconds;
-  return html`<section class="${cx('wb-run', 'wb-run-live')}" aria-label="${ui.turn.details}">
+  const p = turn.progress;
+  return html`<section class="${cx('wb-run', 'wb-run-live', p && p.observation !== 'following' && 'wb-stale')}" aria-label="${ui.turn.details}" data-wb-live="${turn.turnId}" data-wb-revision="${p ? String(p.revision) : ''}" data-wb-observation="${p ? p.observation : ''}">
     <div class="wb-run-head">
-      <span class="wb-run-ico">${icon('network', 'wb-i-sm')}</span>
-      <div class="wb-run-ttl"><b>${turn.phase === 'admitting' ? ui.turn.admitting : ui.turn.running}</b><span class="wb-run-id">${turn.runId ?? ui.turn.admittingSub}</span></div>
+      <span class="wb-run-ico">${runIcon(turn)}</span>
+      <div class="wb-run-ttl"><b>${runTitle(turn, 'running')}</b><span class="wb-run-id">${turn.runId ?? ui.turn.admittingSub}</span></div>
       ${phasePill(turn.phase)}
       ${seconds !== undefined ? html`<span class="wb-run-elapsed" title="${ui.turn.elapsed}" data-wb-elapsed="${turn.turnId}" data-wb-seconds="${seconds}">${duration(seconds)}</span>` : ''}
     </div>
     <div class="wb-run-track" aria-hidden="true"><i></i></div>
+    ${p ? observationLine(p) : ''}
     <div class="wb-run-facts">
       <span class="wb-fact">${ui.turn.runState} <code data-wb-runstate="${turn.turnId}">${live.runState ?? turn.phase}</code></span>
       ${turn.approvedAt ? html`<span class="wb-fact">${icon('check-circle', 'wb-i-xs')}${fillHtml(ui.turn.approvedAt, { time: time(turn.approvedAt) })}</span>` : ''}
       ${turn.admittedAt ? html`<span class="wb-fact">${icon('bolt', 'wb-i-xs')}${fillHtml(ui.turn.admittedAt, { time: time(turn.admittedAt) })}</span>` : ''}
     </div>
     <p class="wb-run-unavailable" data-wb-unavailable="${turn.turnId}"${live.unavailable ? '' : html` hidden`}>${icon('info', 'wb-i-xs')}<span>${ui.turn.unavailable}</span></p>
-    ${turn.runId ? html`<div class="wb-run-foot"><span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span></div>` : ''}
+    ${p ? progressBody(p) : ''}
+    ${turn.phase === 'running' ? html`<p class="wb-leave">${icon('check-circle', 'wb-i-xs')}<span>${ui.progress.leave}</span></p>` : ''}
+    <div class="wb-run-foot">
+      ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
+      ${checkNow(d, action)}
+    </div>
+    ${p ? html`<p class="visually-hidden" data-wb-announce>${announcement(p)}</p>` : ''}
   </section>`;
 }
 
@@ -115,8 +160,28 @@ function failure(f) {
   return html`<div class="wb-callout wb-callout-danger">${icon('alert', 'wb-i-sm')}<div><b>${ui.turn.failure}</b>${f?.code ? html` <code>${f.code}</code>` : ''}${text ? html`<p>${text}</p>` : ''}</div></div>`;
 }
 
-/** The finished run: its card, the reply, the failure and the receipts (W5). @param {any} turn */
-function runResult(turn) {
+/**
+ * The steps a finished run's events gave, and what it kept, as followed (view turn.progress, kept after the end).
+ * @param {any} p
+ */
+function followed(p) {
+  if (!p.steps.length && !p.kept.length) return '';
+  return html`${p.steps.length
+      ? html`<details class="wb-run-more">
+          <summary class="wb-run-sum"><span>${ui.progress.route}</span><span class="wb-count">${p.steps.length}</span>${icon('chev-down', 'wb-i-xs wb-run-chev')}</summary>
+          ${routeList(p.steps)}
+        </details>`
+      : ''}
+    ${p.kept.length ? keptList(p.kept, ui.progress.keptDone) : ''}
+    ${p.truncated ? truncatedNote() : ''}`;
+}
+
+/**
+ * The finished run: its card (the run's outcome and the review it opens, then OV3's own answer), the reply, the
+ * failure and the receipts (W5). Renders from the store: viewing it calls nothing (X6).
+ * @param {any} d @param {any} turn
+ */
+function runResult(d, turn) {
   const r = turn.result;
   const out = r.output;
   const failed = r.runState === 'failed';
@@ -132,14 +197,17 @@ function runResult(turn) {
   ].filter((x) => x !== null);
   return html`<section class="${cx('wb-run', failed ? 'wb-run-failed' : 'wb-run-done')}" aria-labelledby="${id}">
       <div class="wb-run-head">
-        <span class="wb-run-ico">${icon('network', 'wb-i-sm')}</span>
-        <div class="wb-run-ttl"><b id="${id}">${failed ? ui.turn.failed : ui.turn.completed}</b><span class="wb-run-id">${turn.runId ?? ''}</span></div>
+        <span class="wb-run-ico">${runIcon(turn)}</span>
+        <div class="wb-run-ttl"><b id="${id}">${runTitle(turn, failed ? 'failed' : 'completed')}</b><span class="wb-run-id">${turn.runId ?? ''}</span></div>
         ${phasePill(r.runState)}
         ${took !== null ? html`<span class="wb-run-elapsed" title="${ui.turn.duration}">${duration(took)}</span>` : ''}
       </div>
+      ${turn.outcome ? outcomeBlock(turn.outcome) : ''}
+      ${turn.evidence ? resultTile(d.conversation.id, turn) : ''}
       ${out && (out.objectiveFulfillment || out.disposition || out.pursuitDisposition)
         ? html`<div class="wb-badges">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`
         : ''}
+      ${turn.progress ? followed(turn.progress) : ''}
       ${out
         ? html`<details class="wb-run-more"${failed || !text ? html` open` : ''}>
             <summary class="wb-run-sum"><span>${ui.turn.steps}</span><span class="wb-count">${steps.length + (out.stepsOmitted ?? 0)}</span>${icon('chev-down', 'wb-i-xs wb-run-chev')}</summary>
@@ -157,7 +225,8 @@ function runResult(turn) {
       <span class="wb-rc">${icon('clock', 'wb-i-xs')}${fillHtml(ui.turn.readAt, { time: time(r.readAt) })}</span>
       ${out?.conversationId ? html`<span class="wb-rc">${icon('chat', 'wb-i-xs')}${ui.turn.conversation} <code>${out.conversationId}</code></span>` : ''}
       ${out?.contractId ? html`<span class="wb-rc">${icon('file', 'wb-i-xs')}${ui.turn.contract} <code>${out.contractId}</code></span>` : ''}
-    </div>`;
+    </div>
+    ${turn.service && turn.latest ? html`<div class="wb-row wb-again"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.withQuery(paths.conversation(d.conversation.id), { service: turn.service.id })}">${icon('compose', 'wb-i-sm')}${ui.services.again}</a></div>` : ''}`;
 }
 
 /** @param {'warn'|'danger'|'quiet'} tone @param {string} ic @param {unknown} body @param {unknown} [action] */
@@ -169,13 +238,13 @@ const note = (tone, ic, body, action) => html`<div class="${cx('wb-note', `wb-no
 function ov3Side(ctx, d, turn, action) {
   switch (turn.phase) {
     case 'ready':
-      return approval(ctx, d, turn, action);
+      return turn.kind === 'action' && turn.action ? actionApproval(ctx, d, turn, action, phasePill) : approval(ctx, d, turn, action);
     case 'admitting':
     case 'running':
-      return runLive(d, turn);
+      return runLive(d, turn, action);
     case 'completed':
     case 'failed':
-      return turn.result ? runResult(turn) : html`${phasePill(turn.phase)}<p class="wb-steps-none">${ui.turn.noOutput}</p>`;
+      return turn.result ? runResult(d, turn) : html`${phasePill(turn.phase)}<p class="wb-steps-none">${ui.turn.noOutput}</p>`;
     case 'uncertain':
       return note('warn', 'alert', html`<p>${ui.turn.uncertain}</p>${turn.uncertain ? html`<p class="wb-note-sub">${fill(ui.turn.uncertainWhy, { reason: ui.turn.uncertainReasons[turn.uncertain.reason] ?? turn.uncertain.reason })}</p>` : ''}<p class="wb-note-sub">${ui.turn.uncertainNext}</p>`);
     case 'refused':
@@ -195,12 +264,13 @@ function ov3Side(ctx, d, turn, action) {
 export function turnView(ctx, d, turn, action) {
   const busy = turn.phase === 'admitting' || turn.phase === 'running';
   const at = turn.phase === 'ready' ? turn.createdAt : (turn.admittedAt ?? turn.approvedAt ?? turn.createdAt);
+  const isAction = turn.kind === 'action';
   return html`<article class="wb-turn" id="turn-${turn.turnId}" data-wb-turn="${turn.turnId}" data-wb-phase="${turn.phase}">
-    ${userMessage(turn)}
+    ${turn.objective !== undefined ? userMessage(turn) : ''}
     <div class="wb-msg-net">
       <div class="wb-net-ava" aria-hidden="true">${miniEmblem(busy)}</div>
       <div class="wb-net-body">
-        <div class="wb-msg-head"><b>${ui.turn.ov3}</b><span>${time(at)}</span></div>
+        <div class="wb-msg-head"><b>${isAction ? ui.action.head : ui.turn.ov3}</b><span>${time(at)}</span></div>
         ${ov3Side(ctx, d, turn, action)}
       </div>
     </div>

@@ -192,7 +192,8 @@
       "empty": "No matches",
       "move": "Move",
       "open": "Open",
-      "close": "Close"
+      "close": "Close",
+      "review": "Open the latest review"
     },
     "composer": {
       "label": "Objective",
@@ -436,6 +437,229 @@
       "restore": "Restore",
       "empty": "Nothing archived",
       "emptyText": "Archive a conversation from its menu to put it here."
+    },
+    "services": {
+      "title": "Start from a declared service",
+      "source": {
+        "ok": "Read from the estate’s declarations · {count}",
+        "unavailable": "The estate’s declarations couldn’t be read just now",
+        "needs-identity": "Reading the declarations needs a SideFX sign-in",
+        "disabled": "SideFX sign-in is off, so the declarations can’t be read"
+      },
+      "countOne": "1 service",
+      "countMany": "{count} services",
+      "empty": "No services are declared for the workbench yet.",
+      "state": {
+        "declared": "Declared",
+        "not-declared": "Not declared",
+        "unavailable": "Not read"
+      },
+      "stateText": {
+        "declared": "Its declaration states no promise.",
+        "not-declared": "The estate doesn’t declare this capability, so it can’t be started.",
+        "unavailable": "Its declaration hasn’t been read, so none of its words are shown. You can still start it: nothing runs until you approve."
+      },
+      "scenarioOne": "1 declared scenario",
+      "scenarioMany": "{count} declared scenarios",
+      "revision": "Revision {revision}",
+      "input": "One input: {name}",
+      "use": "Use it",
+      "picked": "In the composer",
+      "menu": "Start from a declared service",
+      "menuSub": "A service the estate declares, with its scope",
+      "remove": "Remove the service",
+      "inputHint": "The one input the service declares",
+      "from": "From the service: {name}",
+      "again": "Start again from this service"
+    },
+    "scope": {
+      "service": "The service you started from",
+      "title": "What you’ll get",
+      "outcomes": "Outcomes",
+      "deadline": "Deadline",
+      "notNamed": "The declaration doesn’t name them",
+      "notGiven": "Not given",
+      "state": {
+        "ok": "Read from the service’s declaration. Reading it ran nothing.",
+        "not-declared": "The estate doesn’t declare this service’s capability, so its scope can’t be read. Nothing about it is assumed.",
+        "unavailable": "The service’s declaration couldn’t be read just now, so its scope isn’t shown. Nothing about it is assumed."
+      },
+      "readAt": "Read {time}",
+      "entry": "OV3 resolves the route when it runs",
+      "revision": "Revision {revision}"
+    },
+    "progress": {
+      "observation": {
+        "following": "Following the run’s events",
+        "reconnecting": "Reconnecting to the run’s events",
+        "unavailable": "The run’s events can’t be followed right now",
+        "ended": "No longer following the run’s events"
+      },
+      "observationText": {
+        "following": "Each step shows its state as the run’s events say it.",
+        "reconnecting": "The connection dropped. Your run continues on SideFX, and this is its last known state. Events missed meanwhile are read back when it returns, so none is skipped.",
+        "unavailable": "Your run continues on SideFX. Its state is still read as this page asks, as before.",
+        "ended": "Its state is still read as this page asks."
+      },
+      "lastEvent": "Last event {time}",
+      "steps": "The run, step by step",
+      "stepState": {
+        "pending": "Not started",
+        "running": "Running",
+        "done": "Done",
+        "failed": "Failed",
+        "unknown": "Unknown: the run’s events stopped saying"
+      },
+      "eventsOne": "1 event seen",
+      "eventsMany": "{count} events seen",
+      "lastKind": "Last: {kind} at {time}",
+      "noEvents": "No events seen yet.",
+      "kept": "Kept so far",
+      "keptDone": "Kept",
+      "truncated": "The run reported more than the workbench keeps, so only the first part is shown.",
+      "leave": "You can close this page. The run continues on SideFX, and this conversation shows its true state when you come back.",
+      "check": "Check now",
+      "checkNote": "A read: it runs nothing",
+      "announce": "{done} of {total} steps done",
+      "route": "Steps"
+    },
+    "outcome": {
+      "label": "Outcome",
+      "noMeaning": "Its declared meaning couldn’t be read.",
+      "fields": "What the outcome names",
+      "review": "The review",
+      "evidence": {
+        "ok": "Its basis and timing were kept when the run ended.",
+        "partial": "Only part of its evidence could be read when the run ended.",
+        "unavailable": "Its evidence couldn’t be read when the run ended."
+      },
+      "basisOne": "1 basis row",
+      "basisMany": "{count} basis rows",
+      "timing": "Timing kept",
+      "attemptsOne": "1 provider attempt",
+      "attemptsMany": "{count} provider attempts",
+      "open": "Open the review",
+      "basis": "Basis",
+      "timingLink": "Timing",
+      "asDelivered": "As delivered {time}.",
+      "asDeliveredText": "Opening this conversation ran nothing. The outcome and evidence below are the ones kept when the run ended."
+    },
+    "review": {
+      "label": "The review",
+      "close": "Close the review",
+      "closeHint": "Close (Esc)",
+      "download": "Download the page",
+      "tabs": {
+        "page": "Page",
+        "basis": "Basis",
+        "timing": "Timing"
+      },
+      "delivered": "Delivered {time}",
+      "turn": "Run {n} of {count}",
+      "turnItem": "Run {n}",
+      "turns": "Choose a run",
+      "ranNothing": "Opening this ran nothing",
+      "frame": "The delivered page",
+      "digest": "Digest",
+      "size": "Size",
+      "page": {
+        "verified": "Digest verified",
+        "not-published": "Not published to this consumer yet",
+        "unverified": "The bytes didn’t match",
+        "unavailable": "The page couldn’t be read",
+        "none": "No page"
+      },
+      "pageText": {
+        "verified": "These are the delivered bytes, checked against the digest the outcome named.",
+        "not-published": "SideFX doesn’t publish delivered pages to the workbench yet, so the bytes can’t be shown or checked here.",
+        "unverified": "The bytes read didn’t match the digest the outcome named, so nothing is shown.",
+        "unavailable": "The page couldn’t be read just now. Nothing is shown until it can be read and checked.",
+        "none": "This run’s outcome names no page."
+      },
+      "expected": "Expected",
+      "read": "Read",
+      "units": {
+        "bytes": "{n} B",
+        "kilobytes": "{n} KB",
+        "megabytes": "{n} MB"
+      }
+    },
+    "basis": {
+      "title": "What produced this",
+      "sub": "Retained with the run",
+      "lede": "Each part names its exact revision or release as the run answered it. A later change never rewrites it.",
+      "keys": {
+        "request": "Request",
+        "route": "Route",
+        "source": "Sources",
+        "review": "Review",
+        "renderer": "Renderer",
+        "profile": "Presentation",
+        "delivery": "Delivery",
+        "other": "Also named"
+      },
+      "questions": {
+        "route": "Which contract governed it",
+        "renderer": "Which provider ran"
+      },
+      "state": {
+        "ok": "Read from the run’s retained evidence.",
+        "partial": "Only one of the run’s two evidence reads answered, so part of its basis may be missing.",
+        "unavailable": "The run’s evidence couldn’t be read when it ended, so its basis isn’t shown.",
+        "none": "No evidence was kept for this run, so there’s no basis to show."
+      },
+      "empty": "The evidence names no basis for this run.",
+      "truncated": "The evidence named more than the workbench keeps; the first rows are shown.",
+      "note": "This basis is part of the run’s retained evidence. A later change never rewrites it, and opening this tab ran nothing.",
+      "readAt": "Read {time}"
+    },
+    "timing": {
+      "title": "Where the time went",
+      "sub": "From the run’s retained evidence · reading it ran nothing",
+      "total": "from admission to the answer that showed it complete",
+      "situations": {
+        "before": "Before the renderer began",
+        "inside": "Inside the renderer",
+        "after": "After the page was ready"
+      },
+      "steps": "Step by step",
+      "stepsSub": "Seconds after admission",
+      "startsAt": "starts at {time}",
+      "attempts": "Provider attempts",
+      "attempt": "Attempt {n}",
+      "answered": "Answered in {time}",
+      "fields": {
+        "release": "Release",
+        "workload": "Workload",
+        "request": "Request",
+        "answer": "Answer",
+        "seconds": "Took",
+        "trace": "Trace",
+        "span": "Span"
+      },
+      "linksNothing": "The attempt’s own process figures stay with the provider, under this trace. The workbench links nothing there.",
+      "state": {
+        "ok": "Read from the run’s retained evidence.",
+        "unavailable": "The run’s timing couldn’t be read when it ended.",
+        "none": "No timing was kept for this run."
+      },
+      "noSteps": "The evidence names no steps.",
+      "noAttempts": "The evidence names no provider attempt."
+    },
+    "action": {
+      "head": "Proposed action",
+      "proposed": "Approve this action",
+      "proposedSub": "Nothing runs until you approve it",
+      "runs": "What runs",
+      "payload": "Exactly this input",
+      "noPayload": "It takes no input.",
+      "about": "About",
+      "aboutLink": "The run it follows",
+      "approve": "Approve and run",
+      "note": "One run, as you",
+      "running": "The action is running",
+      "completed": "Action completed",
+      "failed": "Action failed"
     }
   }
 }

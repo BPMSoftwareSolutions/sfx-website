@@ -45,11 +45,12 @@ const at = (where, ...kinds) => kinds.includes(where.kind);
 const railLink = (href, ic, label, current, extra) =>
   html`<a class="wb-rail-btn" href="${href}" aria-label="${label}" data-tip="${label}"${current ? CURRENT : ''}>${icon(ic)}${extra ?? ''}</a>`;
 
-/** @param {PageContext} ctx @param {any} d @param {Where} where */
-function rail(ctx, d, where) {
+/** @param {PageContext} ctx @param {any} d @param {Where} where @param {boolean} sideClosed the sidebar starts folded */
+function rail(ctx, d, where, sideClosed) {
+  const toggle = sideClosed ? ui.rail.openSidebar : ui.rail.closeSidebar;
   return html`<nav class="wb-rail" aria-label="${ui.rail.label}">
     <a class="wb-rail-brand" href="${paths.home()}" aria-label="${ui.rail.brand}" data-tip="${ui.brand}">${icon('brand')}</a>
-    <button class="wb-rail-btn" type="button" aria-controls="wb-side" aria-expanded="true" aria-label="${ui.rail.closeSidebar}" data-tip="${ui.rail.closeSidebar}" data-wb-side-toggle data-wb-open-label="${ui.rail.openSidebar}" data-wb-close-label="${ui.rail.closeSidebar}" hidden>${icon('sidebar')}</button>
+    <button class="wb-rail-btn" type="button" aria-controls="wb-side" aria-expanded="${sideClosed ? 'false' : 'true'}" aria-label="${toggle}" data-tip="${toggle}" data-wb-side-toggle data-wb-open-label="${ui.rail.openSidebar}" data-wb-close-label="${ui.rail.closeSidebar}" hidden>${icon('sidebar')}</button>
     <span class="wb-rail-div" aria-hidden="true"></span>
     ${railLink(paths.home(), 'home', ui.rail.home, at(where, 'home', 'conversation'))}
     ${railLink(paths.projects(), 'folders', ui.rail.projects, at(where, 'projects', 'project'), html`<span class="wb-rail-soon" aria-hidden="true"></span>`)}
@@ -238,10 +239,16 @@ function palette(d) {
   for (const s of n.pinned) conversations.set(s.id, { s, hint: ui.side.pinned });
   for (const pr of n.projects) for (const s of pr.conversations) conversations.set(s.id, { s, hint: pr.name });
   for (const g of n.groups) for (const s of g.conversations) conversations.set(s.id, { s, hint: ui.side.groups[g.key] ?? g.key });
+  // On a conversation, its latest run whose evidence was kept opens in the review panel (6.7).
+  const reviewable = (d.conversation?.turns ?? []).filter((/** @type {any} */ t) => t.evidence);
+  const latestReview = reviewable[reviewable.length - 1];
   return html`<dialog class="wb-pal" id="wb-pal" aria-label="${p.label}">
     <div class="wb-pal-search">${icon('search')}<input class="wb-pal-input" type="text" role="combobox" aria-expanded="true" aria-controls="wb-pal-list" aria-autocomplete="list" aria-label="${p.placeholder}" placeholder="${p.placeholder}" autocomplete="off" spellcheck="false" data-wb-pal-input>${keys(ui.keys.esc)}</div>
     <div class="wb-pal-list" id="wb-pal-list" role="listbox" aria-label="${p.label}">
-      ${group(p.actions, [item(paths.home(), 'compose', ui.side.newObjective)])}
+      ${group(p.actions, [
+        item(paths.home(), 'compose', ui.side.newObjective),
+        ...(latestReview ? [item(paths.withQuery(paths.review(d.conversation.id), { tab: 'page', turn: latestReview.turnId }), 'panel-right', p.review, d.conversation.title)] : []),
+      ])}
       ${group(p.goTo, [
         item(paths.network(), 'network', ui.side.network),
         item(paths.projects(), 'folders', ui.side.projects, ui.soon),
@@ -270,8 +277,12 @@ function palette(d) {
  *   busy?: boolean,
  *   conversationPath?: string,
  *   styles?: string[],
+ *   panel?: unknown,
+ *   sideClosed?: boolean,
  * }} ShellPage
  *   styles: stylesheets a page adds after workbench.css (e.g. the machinery tabs' /css/workbench-machinery.css).
+ *   panel: a panel beside the view and the dock (the review panel, docs/gcp-integration-plan.md 6.7).
+ *   sideClosed: the sidebar starts folded (the review's page); the rail's toggle opens it as on any page.
  */
 
 /**
@@ -290,11 +301,11 @@ export function workbenchPage(ctx, p) {
     scripts: ['/js/workbench.js'],
     body: html`<a class="wb-skip" href="#wb-view">${ui.skip}</a>
 ${iconSprite()}
-<div class="wb-app" id="wb-app">
-  ${rail(ctx, d, p.where)}
+<div class="${cx('wb-app', p.sideClosed && 'wb-side-closed')}" id="wb-app">
+  ${rail(ctx, d, p.where, p.sideClosed ?? false)}
   ${sidebar(ctx, d, p.where)}
   <a class="wb-scrim" href="#" tabindex="-1" aria-hidden="true" data-wb-scrim></a>
-  <div class="wb-main" data-wb-route="${p.where.kind}">
+  <div class="${cx('wb-main', p.panel && 'wb-reading')}" data-wb-route="${p.where.kind}">
     <div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>
     <header class="wb-top">
       <div class="wb-tb-left">
@@ -309,6 +320,7 @@ ${iconSprite()}
     </header>
     <div class="wb-view" id="wb-view" tabindex="-1">${p.body}</div>
     ${p.dock ? html`<div class="wb-dock">${p.dock}</div>` : ''}
+    ${p.panel ?? ''}
   </div>
 </div>
 ${toast(ctx, d, p.conversationPath)}

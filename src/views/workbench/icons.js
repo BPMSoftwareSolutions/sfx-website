@@ -1,6 +1,7 @@
 // @ts-check
 /**
- * The workbench's icon set, ported from the design (designs/agentic-workbench/icons.js): one 24px line family,
+ * The workbench's icon set, ported from the designs (designs/agentic-workbench/icons.js, and the GCP integration's 32
+ * icons from designs/gcp-integration/js/art.js): one 24px line family,
  * 1.7 stroke, round caps and joins, drawn on a 24x24 grid. Every glyph is currentColor, so color comes from
  * the context. The sprite is rendered once per page, inline (no request, CSP-safe); icon() references it with
  * <use href="#i-name">. An unknown name throws, so a typo fails the render and the crawl, not the page.
@@ -67,6 +68,40 @@ const ICONS = {
   bolt: '<path d="M13 3.5 5.5 13.5H12l-1 7 7.5-10H12z"/>',
   file: '<path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5z"/><path d="M14 3.5v5h5"/><path d="m10 12.5-2 2 2 2m4-4 2 2-2 2"/>',
   stop: '<rect x="7" y="7" width="10" height="10" rx="2.2"' + DOT + '/>',
+  // The GCP integration's icons (designs/gcp-integration/js/art.js): the same line family, for the journey, the
+  // machinery and the program.
+  contract: '<path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5z"/><path d="M14 3.5v5h5"/><path d="m9 14.2 2.1 2.1 4.1-4.2"/>',
+  page: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 8.5h17"/><path d="m10 11.5-2.2 2.2 2.2 2.2M14 11.5l2.2 2.2-2.2 2.2"/><path d="M6.2 6.5h.01M8.4 6.5h.01"/>',
+  cube: '<path d="M12 3.3 19.6 7.6v8.8L12 20.7 4.4 16.4V7.6z"/><path d="M4.4 7.6 12 12l7.6-4.4M12 12v8.7"/>',
+  cloud: '<path d="M7.2 18.5h10.1a3.7 3.7 0 0 0 .5-7.37A5.6 5.6 0 0 0 7 9.6a4.45 4.45 0 0 0 .2 8.9z"/>',
+  digest: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m10.2 7.5-1.4 9M15.2 7.5l-1.4 9M7.5 10.3h9.6M6.9 13.7h9.6"/>',
+  basis: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="12" r="2"/><path d="M6.5 7.5v9"/><path d="M8.4 6.2c4.5.6 7 2.4 7.6 4.1M8.4 17.8c4.5-.6 7-2.4 7.6-4.1"/>',
+  stopwatch: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.9M9.8 3.5h4.4M12 3.5v3M17.6 7.6 19 6.2"/>',
+  reconcile: '<path d="M19.4 9.2A7.8 7.8 0 0 0 5.4 7.4"/><path d="M4.6 14.8a7.8 7.8 0 0 0 14 1.8"/><path d="M19.6 4.6v4.6H15"/><path d="M4.4 19.4v-4.6H9"/><path d="M12 9.8v2.8"/><circle cx="12" cy="15.1" r=".95"' + DOT + '/>',
+  gauge: '<path d="M4.4 17a7.6 7.6 0 1 1 15.2 0"/><path d="m12 17 3.8-5.2"/><circle cx="12" cy="17" r="1.5"' + DOT + '/><path d="m7.2 9.8.9.9M12 7.6v1.3M16.8 9.8l-.9.9"/>',
+  flask: '<path d="M9.4 3.5h5.2"/><path d="M10.4 3.5v5.4l-5.1 8.7A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.7-2.9l-5.1-8.7V3.5"/><path d="M7.4 14.5h9.2"/>',
+  feedback: '<path d="M7.5 17.5 4 20V8.5a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3z"/><path d="m12 8.4 1 2 2.2.32-1.6 1.56.38 2.2L12 13.44l-1.98 1.04.38-2.2-1.6-1.56 2.2-.32z"/>',
+  statement: '<path d="M6.5 3.5h11A1.5 1.5 0 0 1 19 5v14a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M5 8.5h14M5 13h14M10.5 8.5v12"/>',
+  calc: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 14.75h.01M12 14.75h.01M15.5 14.75h.01M8.5 18h.01M12 18h3.5"/>',
+  gap: '<rect x="4.5" y="4.5" width="15" height="15" rx="3" stroke-dasharray="2.4 2.6"/><path d="M10.1 10.1a1.95 1.95 0 1 1 2.7 1.8c-.5.2-.8.7-.8 1.2v.4"/><circle cx="12" cy="15.9" r=".9"' + DOT + '/>',
+  download: '<path d="M12 4.5v10.2m-4.4-4.4 4.4 4.4 4.4-4.4"/><path d="M5 19.5h14"/>',
+  external: '<path d="M13.5 4.5h6v6M19.5 4.5l-8.2 8.2"/><path d="M17.5 13.5v4a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h4"/>',
+  plug: '<path d="M9 3.5v4M15 3.5v4"/><path d="M6.5 7.5h11V10a5.5 5.5 0 0 1-11 0z"/><path d="M12 15.5v5"/>',
+  release: '<path d="M3.8 12.1V5.3a1.5 1.5 0 0 1 1.5-1.5h6.8a1.5 1.5 0 0 1 1.06.44l6.9 6.9a1.5 1.5 0 0 1 0 2.12l-6.8 6.8a1.5 1.5 0 0 1-2.12 0l-6.9-6.9a1.5 1.5 0 0 1-.44-1.06z"/><circle cx="8.3" cy="8.3" r="1.4"/>',
+  envelope: '<path d="M4 8.5v-3A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.6"/>',
+  waterfall: '<path d="M4 5.5h7M7.5 10h9M12 14.5h5.5M9 19h10.5"/>',
+  checklist: '<path d="M10 6.5h9.5M10 12h9.5M10 17.5h9.5"/><path d="m4.3 6.4 1.3 1.3 2.3-2.5M4.3 11.9l1.3 1.3 2.3-2.5M4.3 17.4l1.3 1.3 2.3-2.5"/>',
+  key: '<circle cx="8" cy="15.5" r="3.6"/><path d="m10.6 12.9 8.6-8.6M16.6 6.9 19 9.3M14.2 9.3l1.8 1.8"/>',
+  eye: '<path d="M2.8 12S6.2 5.5 12 5.5 21.2 12 21.2 12 17.8 18.5 12 18.5 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  link: '<path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3.1-3.1a3.6 3.6 0 0 0-5.1-5.1l-.9.9"/><path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3.1 3.1a3.6 3.6 0 0 0 5.1 5.1l.9-.9"/>',
+  trend: '<path d="m4 17.5 5.2-5.2 3.6 3.6L20 8.7"/><path d="M14.6 8.7H20v5.4"/>',
+  verified: '<path d="m12 3.2 2.05 1.46 2.5-.1.78 2.38 2.03 1.48-.75 2.4.75 2.4-2.03 1.48-.78 2.38-2.5-.1L12 20.8l-2.05-1.46-2.5.1-.78-2.38-2.03-1.48.75-2.4-.75-2.4 2.03-1.48.78-2.38 2.5.1z"/><path d="m9 12.2 2.1 2.1 4-4.1"/>',
+  stages: '<circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 12h2.6M14.2 12h2.6"/>',
+  cluster: '<path d="M12 3.2 19.6 7.6v8.8L12 20.8l-7.6-4.4V7.6z"/><circle cx="12" cy="12" r="3"/>',
+  'panel-right': '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M14.5 4.5v15"/>',
+  company: '<path d="M4.5 20.5h15"/><path d="M6.5 20.5V5.5A1.5 1.5 0 0 1 8 4h6a1.5 1.5 0 0 1 1.5 1.5v15"/><path d="M15.5 9.5h2A1.5 1.5 0 0 1 19 11v9.5"/><path d="M9.5 7.5h3M9.5 11h3M9.5 14.5h3"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3.5v3M15.5 3.5v3"/>',
+  'signal-off': '<path d="M3.5 8.8a12.3 12.3 0 0 1 4.3-2.6M20.5 8.8a12.3 12.3 0 0 0-7-3.2"/><path d="M6.6 12.2a7.8 7.8 0 0 1 3-1.7M17.4 12.2a7.8 7.8 0 0 0-1.6-1.2"/><path d="M9.8 15.4a3.4 3.4 0 0 1 4.4 0"/><circle cx="12" cy="18.6" r="1"' + DOT + '/><path d="m4 4 16 16"/>',
 };
 
 /** Gradients shared by the OV3 emblem, the avatar mark and the network graph (in a rendered 0x0 svg, so every reference resolves). */

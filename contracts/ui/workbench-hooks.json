@@ -49,7 +49,18 @@
     { "selector": "[data-wb-elapsed]", "purpose": "A running turn's elapsed time, which counts up between polls" },
     { "selector": "[data-wb-poll]", "purpose": "A conversation with a turn in flight: its state path, polled every data-wb-poll-seconds" },
     { "selector": "[data-wb-runstate]", "purpose": "A running turn's run state as the API last answered it" },
-    { "selector": "[data-wb-unavailable]", "purpose": "A running turn's note that its state couldn't be read, shown or hidden by each state answer" }
+    { "selector": "[data-wb-unavailable]", "purpose": "A running turn's note that its state couldn't be read, shown or hidden by each state answer" },
+    { "selector": "[data-wb-live]", "purpose": "A running turn's card, by turn (its progress revision and observation state ride on it); swapped for the server's newer rendering (GD9)" },
+    { "selector": "[data-wb-status]", "purpose": "The thread's polite status line, which says what a swapped-in running card announces" },
+    { "selector": "[data-wb-announce]", "purpose": "A running card's summary for screen readers, read into the status line when the card is swapped in" },
+    { "selector": "[data-copy]", "purpose": "Copy buttons in markup swapped in after site.js armed the page's (a running card, the review panel), shown and armed the same way" },
+    { "selector": "form[data-wb-check]", "purpose": "Check now: a GET of the page without a script; with one, the state is polled at once instead" },
+    { "selector": "[data-wb-review]", "purpose": "The review panel beside a conversation (plan 6.7); opening a tab in place swaps in the panel as the server rendered that tab" },
+    { "selector": "[data-wb-tab]", "purpose": "The review panel's tabs (links), opened in place: arrows, Home and End move between them, Space opens one" },
+    { "selector": "[data-wb-tab][aria-selected=\"true\"]", "purpose": "The open tab, focused when the review page opens" },
+    { "selector": "[data-wb-review-close]", "purpose": "The review panel's close link back to the conversation, followed by Esc" },
+    { "selector": ".wb-top", "purpose": "The top bar, out of reach (inert) behind the review panel's full-screen sheet on a phone" },
+    { "selector": ".wb-dock", "purpose": "The composer dock, out of reach (inert) behind the review panel's full-screen sheet on a phone" }
   ],
   "toggledClasses": [
     { "class": "wb-float", "styledIn": "/css/workbench.css", "purpose": "An open menu whose popover is fixed in the viewport, so no sidebar or scroll area clips it" },
@@ -61,7 +72,8 @@
     { "class": "wb-toast-out", "styledIn": "/css/workbench.css", "purpose": "A toast leaving" },
     { "class": "wb-dragging", "styledIn": "/css/workbench.css", "purpose": "A conversation is being dragged: projects show they can take it" },
     { "class": "wb-dragging-row", "styledIn": "/css/workbench.css", "purpose": "The row being dragged" },
-    { "class": "wb-drop-ok", "styledIn": "/css/workbench.css", "purpose": "The project or section a drop would move the conversation to" }
+    { "class": "wb-drop-ok", "styledIn": "/css/workbench.css", "purpose": "The project or section a drop would move the conversation to" },
+    { "class": "is-copied", "styledIn": "/css/workbench.css", "purpose": "A swapped-in copy button shows its check for a moment after copying" }
   ],
   "checkedClasses": [
     { "class": "wb-drawer-open", "purpose": "Whether the drawer is open (toggle, Esc)" },
@@ -85,7 +97,12 @@
     { "attribute": "data-wb-turn", "purpose": "A turn's id" },
     { "attribute": "data-wb-phase", "purpose": "The phase a turn was rendered in; a different answered phase reloads the page" },
     { "attribute": "data-wb-runstate", "purpose": "The turn a run-state label belongs to" },
-    { "attribute": "data-wb-unavailable", "purpose": "The turn an unavailable note belongs to" }
+    { "attribute": "data-wb-unavailable", "purpose": "The turn an unavailable note belongs to" },
+    { "attribute": "data-wb-live", "purpose": "The turn a running card belongs to" },
+    { "attribute": "data-wb-revision", "purpose": "The progress revision a running card was rendered at, compared with each state answer" },
+    { "attribute": "data-wb-observation", "purpose": "The observation state a running card was rendered with, compared with each state answer" },
+    { "attribute": "data-copy", "purpose": "The value a swapped-in copy button copies" },
+    { "attribute": "aria-selected", "purpose": "Which of the review panel's tabs is open: it keeps the tablist's Tab stop" }
   ],
   "setAttributes": [
     { "attribute": "aria-expanded", "purpose": "The drawer and sidebar buttons say whether what they control is open" },
@@ -93,7 +110,8 @@
     { "attribute": "data-tip", "purpose": "The sidebar button's tooltip follows its state" },
     { "attribute": "aria-selected", "purpose": "The palette's selected item" },
     { "attribute": "aria-activedescendant", "purpose": "The palette field names its selected item" },
-    { "attribute": "draggable", "purpose": "Sidebar rows drag; their links don't" }
+    { "attribute": "draggable", "purpose": "Sidebar rows drag; their links don't" },
+    { "attribute": "tabindex", "purpose": "The review panel's tabs: the focused tab is the one Tab reaches (a roving tabindex)" }
   ],
   "customProperties": [
     { "name": "--wb-x", "purpose": "A floating popover's left edge" },
