@@ -1,0 +1,39 @@
+{
+  "$comment": "Owner bootstrap step 2 for the development environment (docs/gcp-integration/first-plan-2026-11-11.md, \"Owner bootstrap\", and Phase 1 unit 1): after the cluster exists, the namespace, the assessor's ServiceAccount with a read role in that namespace, the first subject workload pinned by digest, and the assessor's token, stored with store-credential. The Kubernetes objects are in step-2.manifest.json; the access lists are what the assessor must and must not be able to do (credential rule 4: the assessor reads one namespace).",
+  "project": "sidefx-514513",
+  "region": "us-east4",
+  "cluster": "sfx-development",
+  "namespace": "sfx-subjects",
+  "fieldManager": "sfx-owner-bootstrap",
+  "assessor": {
+    "serviceAccount": "sfx-assessor",
+    "tokenSecret": "sfx-assessor-token",
+    "credentialReference": "gke-sidefx-514513-development-assessor"
+  },
+  "subject": {
+    "deployment": "hello-app",
+    "tag": "1.0",
+    "digest": "sha256:649188051906c9df7f87fb2ef04a21acbdb009c0877fa67b3132b83230411f6e"
+  },
+  "access": {
+    "allowed": [
+      { "verb": "get", "group": "apps", "resource": "deployments" },
+      { "verb": "list", "group": "apps", "resource": "deployments" },
+      { "verb": "watch", "group": "apps", "resource": "deployments" },
+      { "verb": "list", "group": "apps", "resource": "replicasets" },
+      { "verb": "get", "group": "", "resource": "pods" },
+      { "verb": "list", "group": "", "resource": "pods" },
+      { "verb": "get", "group": "", "resource": "pods", "subresource": "proxy" }
+    ],
+    "refused": [
+      { "verb": "get", "group": "", "resource": "secrets" },
+      { "verb": "list", "group": "", "resource": "secrets" },
+      { "verb": "create", "group": "", "resource": "pods" },
+      { "verb": "create", "group": "", "resource": "pods", "subresource": "exec" },
+      { "verb": "update", "group": "apps", "resource": "deployments" },
+      { "verb": "delete", "group": "apps", "resource": "deployments" },
+      { "verb": "get", "group": "", "resource": "pods", "namespace": "kube-system" },
+      { "verb": "list", "group": "", "resource": "pods", "namespace": "" }
+    ]
+  }
+}

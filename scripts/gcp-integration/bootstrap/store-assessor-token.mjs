@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+// @ts-check
+/**
+ * Owner bootstrap step 2, its last item (docs/gcp-integration/first-plan-2026-11-11.md, "Owner bootstrap"): the
+ * assessor's token, stored with `store-credential` under the reference step-2.config.json names. Run by the owner,
+ * signed in to both gcloud and the SideFX CLI (`sfx login`), after owner-bootstrap-step-2.mjs --execute.
+ *
+ *   node scripts/gcp-integration/bootstrap/store-assessor-token.mjs [--sentinel-first]
+ *
+ * The token never appears on screen, in a log, in the repository or in a record. It is read once from the token
+ * Secret through the cluster's DNS-based endpoint (with the owner's Google access token, held in memory), sent to the
+ * CLI on stdin as `store-credential`'s secret, and dropped. If the store does not answer CREDENTIAL_STORED, the token
+ * Secret is deleted, which invalidates the token, so no assessor token exists that the vault does not hold
+ * (owner-bootstrap-step-2.mjs --execute makes a new one).
+ *
+ * --sentinel-first: before the token, store a random marker (not a credential) under a throwaway reference, read that
+ * run's retained evidence back, and stop if the marker appears anywhere in it (credential rule 5).
+ *
+ * The record (docs/gcp-integration/records/<date>-assessor-token-<time>Z.json) keeps the run ids, the receipts (which
+ * carry no secret), the ServiceAccount and the reference: never the token.
+ */
+import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../../..');
+const config = JSON.parse(fs.readFileSync(path.join(HERE, 'step-2.config.json'), 'utf8'));
+const SENTINEL_FIRST = process.argv.includes('--sentinel-first');
+const REFERENCE = config.assessor.credentialReference;
+const ACCOUNT = `system:serviceaccount:${config.namespace}:${config.assessor.serviceAccount}`;
+const GCLOUD = process.env.GCLOUD || path.join(process.env.LOCALAPPDATA ?? '', 'Google', 'Cloud SDK', 'google-cloud-sdk', 'bin', 'gcloud.cmd');
+const startedAt = new Date().toISOString();
+
+/** Run a command line through the shell (Windows .cmd launchers), stdin optional. @param {string} line @param {string} [input] */
+const sh = (line, input) =>
+  os.platform() === 'win32'
+    ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { input, encoding: 'utf8', windowsVerbatimArguments: true, maxBuffer: 256 * 1024 * 1024 })
+    : spawnSync('sh', ['-c', line], { input, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+const gcloud = (/** @type {string} */ args) => sh(`"${GCLOUD}" ${args}`);
+
+/** One store-credential run: the receipt (never a secret) and the run id. @param {string} referenceName @param {string} secret @param {string} scope */
+function store(referenceName, secret, scope) {
+  const r = sh('sfx-api capability observe store-credential --input=- --input-type json --json', JSON.stringify({ contractId: 'store-credential-request.v1', payload: { referenceName, secret, scope } }));
+  const runId = /Run ([0-9a-f-]{36})/.exec(r.stderr ?? '')?.[1] ?? null;
+  let receipt = null;
+  try {
+    receipt = JSON.parse(r.stdout);
+  } catch {
+    receipt = null;
+  }
+  if (receipt && JSON.stringify(receipt).includes(secret)) receipt = { echoedSecret: true };
+  return { runId, receipt, exit: r.status };
+}
+
+const record = { record: 'assessor-token', account: ACCOUNT, cluster: `projects/${config.project}/locations/${config.region}/clusters/${config.cluster}`, reference: REFERENCE, startedAt, steps: /** @type {any[]} */ ([]) };
+function finish(/** @type {number} */ code) {
+  /** @type {any} */ (record).endedAt = new Date().toISOString();
+  const dir = path.join(ROOT, 'docs', 'gcp-integration', 'records');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, `${startedAt.slice(0, 10)}-assessor-token-${startedAt.slice(11, 19).replace(/:/g, '')}Z.json`);
+  fs.writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
+  console.log(`record: ${path.relative(ROOT, file)}`);
+  process.exit(code);
+}
+
+// ------------------------------------------------------------------ the sentinel, first (optional)
+if (SENTINEL_FIRST) {
+  const marker = `SFX-SENTINEL-${crypto.randomBytes(12).toString('hex')}`;
+  const s = store(`sentinel-${REFERENCE}`, marker, 'non-disclosure check (not a credential)');
+  const evidence = s.runId ? sh(`sfx-api run ${s.runId} --json --events`) : null;
+  const text = `${evidence?.stdout ?? ''}${evidence?.stderr ?? ''}`;
+  const hits = text.split(marker).length - 1;
+  record.steps.push({ step: 'sentinel', runId: s.runId, disposition: s.receipt?.disposition ?? null, evidenceChars: (evidence?.stdout ?? '').length, markerFound: hits });
+  console.log(`sentinel: run ${s.runId}, ${s.receipt?.disposition ?? 'no receipt'}; the marker appears ${hits} time(s) in the run's retained evidence`);
+  if (s.receipt?.disposition !== 'CREDENTIAL_STORED' || hits > 0 || !evidence?.stdout) {
+    console.log('stopped: the vault path is not proven non-disclosing, so the token was not read.');
+    finish(2);
+  }
+}
+
+// ------------------------------------------------------------------ the token: read once, stored, dropped
+const described = gcloud(`container clusters describe ${config.cluster} --location=${config.region} --project=${config.project} --format=json`);
+let endpoint = null;
+try { endpoint = JSON.parse(described.stdout ?? '').controlPlaneEndpointsConfig?.dnsEndpointConfig?.endpoint ?? null; } catch { endpoint = null; }
+const accessToken = (gcloud('auth print-access-token').stdout ?? '').trim();
+if (!endpoint || !accessToken) {
+  record.steps.push({ step: 'token read', result: 'blocked', detail: 'the cluster or a Google access token could not be had (is gcloud signed in as the owner?)' });
+  console.log('the cluster or a Google access token could not be had (is gcloud signed in as the owner?)');
+  finish(1);
+}
+const secretPath = `/api/v1/namespaces/${config.namespace}/secrets/${config.assessor.tokenSecret}`;
+const res = await fetch(`https://${endpoint}${secretPath}`, { headers: { authorization: `Bearer ${accessToken}`, accept: 'application/json' }, redirect: 'error' });
+const body = /** @type {any} */ (res.status === 200 ? await res.json() : null);
+const encoded = body?.type === 'kubernetes.io/service-account-token' ? body?.data?.token : null;
+if (!encoded) {
+  record.steps.push({ step: 'token read', result: 'failed', detail: `the token Secret answered ${res.status}${body ? ' without a filled token' : ''}` });
+  console.log(`the token Secret answered ${res.status}${body ? ' without a filled token' : ''}: run owner-bootstrap-step-2.mjs --execute first.`);
+  finish(1);
+}
+let token = Buffer.from(encoded, 'base64').toString('utf8');
+record.steps.push({ step: 'token read', result: 'read', secret: `${config.namespace}/${config.assessor.tokenSecret}`, uid: body.metadata?.uid ?? null });
+const s = store(REFERENCE, token, `Kubernetes: ${ACCOUNT}, a read role in namespace ${config.namespace} of ${config.cluster} (${config.project}); for http-exchange to the DNS-based endpoint`);
+token = '';
+record.steps.push({ step: 'stored', runId: s.runId, receipt: s.receipt });
+console.log(`stored: run ${s.runId}, ${s.receipt?.disposition ?? 'no receipt'}, reference ${s.receipt?.referenceName ?? REFERENCE}, entry ${s.receipt?.entryId ?? '-'}`);
+if (s.receipt?.disposition !== 'CREDENTIAL_STORED') {
+  const del = await fetch(`https://${endpoint}${secretPath}`, { method: 'DELETE', headers: { authorization: `Bearer ${accessToken}`, accept: 'application/json' }, redirect: 'error' });
+  record.steps.push({ step: 'token Secret deleted (not stored)', result: del.status === 200 || del.status === 202 ? 'deleted' : `failed ${del.status}` });
+  console.log(`the vault did not take it; the token Secret was ${del.status === 200 || del.status === 202 ? 'deleted, so the token is invalid' : 'NOT deleted: delete it by hand'}.`);
+  finish(2);
+}
+finish(0);
