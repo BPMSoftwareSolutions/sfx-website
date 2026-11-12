@@ -155,6 +155,62 @@
                     "revision": "3a08d6e"
                   },
                   "digest": "sha256:2fd2a5fc97f48ab3a1b08b974860128a82060cf038155a80e0e0ededa45034c5"
+                },
+                {
+                  "label": "The network applied by the owner-approved flight: network sfx-development, subnetwork sfx-development-us-east4, the compute and container services (4 added)",
+                  "outcome": "APPLIED",
+                  "result": "passed",
+                  "at": "2026-11-12T17:00:34.364Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "6cc6a21a-c43b-9287-e212-77e53a40eef1"
+                  }
+                },
+                {
+                  "label": "The network's record: the plan, the owner's approval, the apply and its verification by gcloud and a new plan",
+                  "outcome": "COMPLETED",
+                  "result": "passed",
+                  "at": "2026-11-12T17:00:34.364Z",
+                  "ref": {
+                    "kind": "record",
+                    "id": "docs/gcp-integration/records/2026-11-12-phase-0-network-applied.md",
+                    "repository": "sfx-platform",
+                    "revision": "7433748"
+                  },
+                  "digest": "sha256:ba374f157477f0d0af7229cdb5189e565c28227136572c90d8730f49a0f09a5b"
+                },
+                {
+                  "label": "The GKE Autopilot cluster sfx-development applied by the owner-approved flight (1 added; private nodes, DNS-based endpoint only)",
+                  "outcome": "APPLIED",
+                  "result": "passed",
+                  "at": "2026-11-12T17:11:54.234Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "b5a75e56-89ee-54ea-0786-42d64f6354c9"
+                  }
+                },
+                {
+                  "label": "The running environment planned again: no changes",
+                  "outcome": "PLANNED",
+                  "result": "passed",
+                  "at": "2026-11-12T17:13:57.769Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "aae9a490-cc01-468c-19a1-94ed73be73c2"
+                  }
+                },
+                {
+                  "label": "The cluster's record: RUNNING, the control plane answering through its DNS endpoint, the converged plan",
+                  "outcome": "COMPLETED",
+                  "result": "passed",
+                  "at": "2026-11-12T17:13:57.769Z",
+                  "ref": {
+                    "kind": "record",
+                    "id": "docs/gcp-integration/records/2026-11-12-phase-0-cluster-applied.md",
+                    "repository": "sfx-platform",
+                    "revision": "408146c"
+                  },
+                  "digest": "sha256:b9e0985aabf4299feab01c4906814e62f26c99e8b7e4e4ac075c0dc99ccebfae"
                 }
               ]
             },
