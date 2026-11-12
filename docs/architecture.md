@@ -412,8 +412,8 @@ Referential integrity then reduces to ordinary schema validation. CI runs the ge
   - It validates every **observed** contract against what one crawl of the running site emits (`test/helpers/observe.js`).
   - A contract that is never observed fails, so an `observed` claim can't be empty.
 - **Outage-critical checks** C1–C5: approved by the owner, and the only ones.
-- **Ring 0 guards** G1–G10: behavior no schema can express, whose failure is silent and severe.
-  - The guards cover security, privacy, durable lead storage and import direction.
+- **Ring 0 guards** G1–G13: behavior no schema can express, whose failure is silent and severe.
+  - The guards cover import direction, security, privacy, durable lead storage, credential containment, outage isolation and public pages that don't vary by session.
   - They are written generically: paths from the registry and policy, fixtures generated from the contracts (`exampleOf`), values from policy.
   - No UX change touches them.
 - **Tool self-tests** (the version gate and the deploy script) run only when their tool changes. Every gate runs once in CI.
