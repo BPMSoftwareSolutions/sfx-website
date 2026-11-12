@@ -81,7 +81,7 @@ export function loadSchemaFiles() {
  * @typedef {{schema: string, out: string, description?: string}} ValidatorEntry
  * @typedef {{from: {dir: string, suffix: string}, out: string, description?: string}} BundleEntry
  * @typedef {{schema: string, description: string}} ObservedEntry
- * @typedef {{name: string, from: {dir: string, suffix: string}, discriminator: string, pointer?: string, description?: string}} DispatchEntry
+ * @typedef {{name: string, from: {dir?: string, suffix?: string, module?: string, export?: string}, discriminator: string, pointer?: string, description?: string}} DispatchEntry
  * @typedef {{name: string, from: {dir: string, suffix: string}, pointer: string, description?: string}} FieldsetEntry
  * @typedef {{source: string, css: string, js: string, templates?: {from: string, to: string}[], description?: string}} TokensEntry
  * @typedef {{sources: SourceEntry[], enums: EnumEntry[], validators: ValidatorEntry[], bundles?: BundleEntry[], observed?: ObservedEntry[], dispatches?: DispatchEntry[], fieldsets?: FieldsetEntry[], tokens?: TokensEntry[]}} Manifest

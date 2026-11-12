@@ -242,6 +242,8 @@ export function createSignIn({ sessions, renderer, signOutTokens: tokens, identi
     if (!inputValidators.signout(Object.fromEntries(fields))) return forbidden(req, res);
     sessions.clear(res);
     if (payload.kind === 'basic') return done('signed-out');
+    // The session ends here, whatever the API answers about revocation: its followers stop now (X11).
+    sessions.ended(payload.principalId);
     const api = /** @type {import('../sfx-api/identity.js').Identity} */ (identity);
     const revoked = await api.revokeSession(payload.token);
     logger.info('admin signed out', { principalId: payload.principalId, revocation: revoked.disposition });

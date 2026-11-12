@@ -1,8 +1,10 @@
 // @ts-check
 /**
- * The agentic workbench under the adminWorkbench endpoint (docs/workbench-plan.md): a person states an
- * objective, approves it, and OV3 pursues it; the workbench keeps their conversations, moves them into
- * projects, and shows each run's turns and outcome as the API answered them.
+ * The agentic workbench under the adminWorkbench endpoint (docs/workbench-plan.md; docs/gcp-integration-plan.md):
+ * a person states an objective, or starts from a declared service, approves it, and OV3 pursues it; the workbench
+ * keeps their conversations, moves them into projects, follows each run's progress, and shows its outcome, its
+ * review and its evidence as the API answered them. The network page's tabs show the declared providers and the
+ * service levels; a project that declares a program shows its board.
  *
  * Every request: admin enabled (else 404), the method guard, the admin gate with role `workbench` (Basic or a
  * signed-in SideFX identity, the shared lockout, X-Robots-Tag), private caching. Every POST, in this order, as
@@ -10,14 +12,18 @@
  * to the viewer -> the intent's input contract (contracts/workbench/input/) -> the service (./service.js).
  * Successful posts redirect (303) with a notice code (contracts/query/workbench.schema.json), and a move also
  * with where the conversation came from, so its notice can offer Undo. What the composer can't accept (an
- * empty or too long objective, a limit, a busy conversation, a form left open too long) is shown next to it with
- * the objective kept.
+ * empty or too long objective, a service input outside its rule, a limit, a busy conversation, a form left open
+ * too long) is shown next to it with what was typed kept.
  *
  * Conversations are the signed-in person's own: the principal comes from the session, and an unknown
  * conversation or another person's answers 404 alike (W6). A viewer without a SideFX identity (break-glass)
  * has no principal: it sees the workbench but can't run (needs-identity) or keep anything; with SideFX sign-in
  * off, nothing can run (disabled). Views receive ctx.data exactly as contracts/workbench/view.schema.json
  * defines it, and never a credential: the bearer goes from the sealed session to the service only (H5, W3).
+ *
+ * Roles (docs/gcp-integration-plan.md GD6, GD15): the service-levels tab needs `operations` (403 otherwise, as
+ * any surface a viewer's roles don't include); a project that declares roles is listed, reachable and a move's
+ * target only for a viewer holding one of them, and answers anyone else as an undeclared project does (404).
  */
 import { firstHeader, readBody } from '../../lib/http.js';
 import { isSameOrigin } from '../../lib/security.js';
@@ -28,28 +34,47 @@ import { validators as inputValidators } from '../../generated/workbench-input.j
 import { validate as validateState } from '../../generated/validators/workbench-state.js';
 import { viewerKey } from '../viewer.js';
 import { createWorkbenchService, lengthOf, normalizeObjective } from './service.js';
-import { conversationOf, listOf, navOf, pollingOf, stateOf } from './view.js';
+import { createDeclarations } from './declarations.js';
+import { createReview } from './review.js';
+import { createActions } from './actions.js';
+import { conversationOf, listOf, navOf, pollingOf, reviewOf, stateOf } from './view.js';
+import { afterOf, boardOf, unitOf } from './programs.js';
+import { providersOf, serviceLevelsOf } from './machinery.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
-/** @typedef {'objective'|'approve'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'} Intent */
-/** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'} ComposerError */
-/** @typedef {{objective?: string, error?: ComposerError}} ComposerState */
+/** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'} Intent */
+/** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
+/** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /** @typedef {{intent: Intent, input: Record<string, string>, expired: boolean, composerError?: ComposerError}} Post */
+/**
+ * The SideFX API functions the workbench's engine needs (src/app.js builds them over src/sfx-api/; G1).
+ * @typedef {{
+ *   openStream: import('./observe.js').OpenStream | null,
+ *   declarations: import('./declarations.js').DeclarationReads | null,
+ *   review: import('./review.js').ReviewReads | null,
+ *   admitAction: import('./actions.js').AdmitAction | null,
+ * }} WorkbenchApi
+ */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'} PageKind */
 
-/** The intents each route accepts (docs/workbench-plan.md section 5). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
+/** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
-  home: ['objective'],
-  project: ['objective'],
-  conversation: ['objective', 'approve', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete'],
+  home: ['objective', 'service'],
+  project: ['objective', 'service'],
+  conversation: ['objective', 'service', 'approve', 'action', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete'],
+  'network-providers': ['inspect'],
 };
 
 /** The bound of a page title (contracts/page-context.schema.json workbenchPage title). */
 const PAGE_TITLE_MAX = 140;
 /** The bound of the objective a refused composer shows again (contracts/workbench/view.schema.json composer). */
 const SHOWN_OBJECTIVE_MAX = 8000;
+/** The bound of a service input a refused composer shows again (view serviceInput value). */
+const SHOWN_INPUT_MAX = 400;
 
 /** At most `max` code points. @param {string} s @param {number} max */
 const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).join(''));
@@ -61,10 +86,14 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   store: import('../../store/content/documents.js').ContentStore,
  *   runs: import('../../sfx-api/runs.js').Runs | null,
  *   estate: ReturnType<typeof import('../../sfx-api/estate.js').createEstate> | null,
+ *   api: WorkbenchApi,
  *   apiState: () => 'ok'|'unavailable'|'unknown'|'disabled',
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   copy: any,
- *   projects: readonly import('../../content/workbench.js').WorkbenchProject[],
+ *   projects: readonly WorkbenchProject[],
+ *   services: readonly import('../../content/workbench.js').WorkbenchService[],
+ *   providers: readonly import('../../content/workbench.js').WorkbenchProvider[],
+ *   programs: readonly import('../../content/workbench.js').WorkbenchProgram[],
  *   renderer: import('../render.js').Renderer,
  *   http: import('../../lib/http.js').Http,
  *   respond: import('../respond.js').Responder,
@@ -75,16 +104,25 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   now: () => number,
  *   signOutForm: (viewer: import('../viewer.js').Viewer) => {action: string, token: string} | undefined,
  *   bearer: (req: Req) => string | null,
+ *   sessionExpiry: (req: Req) => number | null,
  * }} deps
  *   runs: OV3 runs through the SideFX API (null while SideFX sign-in is off). estate: the circuit catalog the
- *   network page counts (null likewise). apiState: the API's last known state for the header pill (the client's
- *   last call, or disabled). bearer: the viewer's own API bearer, from their sealed session after the gate
- *   admitted the request; null without a SideFX session. It never reaches a view, a URL or a log (H5, W3).
+ *   network page counts (null likewise). api: the SideFX API functions the journey's engine is handed by the
+ *   composition root (docs/gcp-integration-plan.md 6.2): reads only, except the one admission of an approved
+ *   action; each null while SideFX sign-in is off. apiState: the API's last known state for the header pill (the client's last call, or
+ *   disabled). bearer: the viewer's own API bearer, from their sealed session after the gate admitted the
+ *   request; null without a SideFX session. sessionExpiry: when that session ends (a follower never outlives it,
+ *   X11). Neither ever reaches a view, a URL or a log (H5, W3).
  */
 export function createWorkbenchAdmin(deps) {
-  const { config, gate, store, runs, estate, apiState, policy, copy, projects, renderer, http, respond, logger, tokens, endpoints, protocol, now, signOutForm, bearer } = deps;
+  const { config, gate, store, runs, estate, api, apiState, policy, copy, projects, services, providers, programs, renderer, http, respond, logger, tokens, endpoints, protocol, now, signOutForm, bearer, sessionExpiry } = deps;
   const paths = workbenchPaths(endpoints.adminWorkbench);
-  const service = createWorkbenchService({ store, runs, estate, policy, logger, now });
+  // The journey's engine (docs/gcp-integration-plan.md 6.2): each part is handed read functions only (X2); the
+  // one admission of an approved action goes to actions alone.
+  const declarations = createDeclarations({ store, reads: api.declarations, policy, services, providers, logger, now });
+  const review = createReview({ reads: api.review, policy, logger, now });
+  const actions = createActions({ admitAction: api.admitAction, policy, logger });
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, policy, logger, now });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
 
   /** Form tokens are bound to the viewer who rendered the form. @param {Viewer} viewer */
@@ -93,14 +131,23 @@ export function createWorkbenchAdmin(deps) {
   /** Whose conversations: a SideFX identity's principal; a viewer without one keeps none. @param {Viewer} viewer */
   const principalOf = (viewer) => (viewer.kind === 'identity' ? viewer.principalId : null);
 
+  /** A project this viewer may see (GD15): it declares no roles, or the viewer holds one of them. @param {WorkbenchProject} p @param {Viewer} viewer */
+  const visible = (p, viewer) => !p.roles || p.roles.some((r) => viewer.roles.includes(r));
+
+  /** The projects this viewer sees, in file order. @param {Viewer} viewer */
+  const projectsFor = (viewer) => projects.filter((p) => visible(p, viewer));
+
+  /** The project `id` names, when this viewer may see it. @param {string} id @param {Viewer} viewer */
+  const projectFor = (id, viewer) => projectsFor(viewer).find((p) => p.id === id) ?? null;
+
   /** @param {Viewer} viewer */
   const docsOf = async (viewer) => {
     const principal = principalOf(viewer);
     return principal ? service.list(principal) : [];
   };
 
-  /** @param {string | null | undefined} id */
-  const projectName = (id) => projects.find((p) => p.id === id)?.name;
+  /** @param {string | null | undefined} id @param {Viewer} viewer */
+  const projectName = (id, viewer) => projectsFor(viewer).find((p) => p.id === id)?.name;
 
   /** Who is signed in, as every workbench page shows it (contracts/identity/view.schema.json viewer). @param {Viewer} viewer */
   function viewerContext(viewer) {
@@ -109,14 +156,28 @@ export function createWorkbenchAdmin(deps) {
   }
 
   /** Whether this viewer can approve runs (view run). @param {Viewer} viewer */
-  const runOf = (viewer) => (!runs ? { canRun: false, reason: 'disabled' } : viewer.kind !== 'identity' ? { canRun: false, reason: 'needs-identity' } : { canRun: true });
+  const runOf = (viewer) => /** @type {{canRun: boolean, reason?: 'disabled'|'needs-identity'}} */ (!runs ? { canRun: false, reason: 'disabled' } : viewer.kind !== 'identity' ? { canRun: false, reason: 'needs-identity' } : { canRun: true });
 
-  /** @param {ComposerState} [state] */
-  const composerOf = (state = {}) => ({
-    maxChars: policy.limits.objectiveMaxChars,
-    ...(state.objective ? { objective: state.objective } : {}),
-    ...(state.error ? { error: state.error } : {}),
-  });
+  /** The network page's tabs (view networkTabs). @param {Viewer} viewer @param {'overview'|'providers'|'service-levels'} active */
+  const tabsOf = (viewer, active) => ({ active, serviceLevels: viewer.roles.includes('operations') });
+
+  /**
+   * The composer (view composer): the chosen service's chip and input, or the unit's request text.
+   * @param {Req} req @param {Viewer} viewer @param {ComposerState} [state]
+   */
+  async function composerOf(req, viewer, state = {}) {
+    /** @type {Record<string, any>} */
+    const composer = { maxChars: policy.limits.objectiveMaxChars };
+    if (state.objective) composer.objective = state.objective;
+    if (state.error) composer.error = state.error;
+    if (state.service) {
+      const principal = principalOf(viewer);
+      const chip = await declarations.chip(state.service, principal, principal ? bearer(req) : null, state.input ? clip(state.input, SHOWN_INPUT_MAX) : undefined);
+      if (chip) composer.service = chip;
+    }
+    if (state.unit) composer.unit = state.unit;
+    return composer;
+  }
 
   /** The objective a refused composer shows again, as typed. @param {unknown} raw */
   const shownAgain = (raw) => (typeof raw === 'string' ? clip(raw.replace(/\r\n?/g, '\n'), SHOWN_OBJECTIVE_MAX) : undefined);
@@ -128,7 +189,7 @@ export function createWorkbenchAdmin(deps) {
   function baseOf(viewer, docs, notice) {
     return {
       token: tokens.issue(formId(viewer)),
-      nav: navOf(docs, projects, now()),
+      nav: navOf(docs, projectsFor(viewer), now()),
       network: { state: apiState(), capability: policy.ov3.capability, namespace: policy.ov3.namespace },
       ...(notice ? { notice } : {}),
     };
@@ -137,19 +198,19 @@ export function createWorkbenchAdmin(deps) {
   /**
    * The notice a redirect carried, with what the page needs to show it: the project a move names, and the post
    * that undoes the change while it still holds (only on the conversation it changed).
-   * @param {Record<string, string>} query @param {any} [doc]
+   * @param {Record<string, string>} query @param {Viewer} viewer @param {any} [doc]
    */
-  function noticeOf(query, doc) {
+  function noticeOf(query, viewer, doc) {
     if (!query.notice) return undefined;
     /** @type {Record<string, any>} */
     const notice = { code: query.notice };
     if (!doc) return notice;
     const from = query.from;
     if (query.notice === 'moved' && doc.projectId) {
-      notice.project = projectName(doc.projectId);
+      notice.project = projectName(doc.projectId, viewer);
       if (from && from !== doc.projectId) notice.undo = { intent: 'move', value: from };
     } else if (query.notice === 'removed' && doc.projectId === null && from && from !== 'none') {
-      notice.project = projectName(from);
+      notice.project = projectName(from, viewer);
       notice.undo = { intent: 'move', value: from };
     } else if (query.notice === 'pinned' && doc.pinned) notice.undo = { intent: 'pin', value: 'false' };
     else if (query.notice === 'unpinned' && !doc.pinned) notice.undo = { intent: 'pin', value: 'true' };
@@ -161,7 +222,7 @@ export function createWorkbenchAdmin(deps) {
 
   /**
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer
-   * @param {'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'} kind @param {Record<string, any>} data
+   * @param {PageKind} kind @param {Record<string, any>} data
    * @param {{status?: number, title?: string}} [opts]
    */
   function render(req, res, url, viewer, kind, data, opts = {}) {
@@ -173,6 +234,9 @@ export function createWorkbenchAdmin(deps) {
   /** @param {Res} res @param {string} path @param {string} notice @param {Record<string, string>} [more] */
   const done = (res, path, notice, more = {}) => http.redirect(res, 303, paths.withQuery(path, { notice, ...more }));
 
+  /** @param {Req} req @param {Res} res */
+  const forbidden = (req, res) => respond.sendSimple(req, res, 403, protocol.forbidden.title, protocol.forbidden.text);
+
   // ------------------------------------------------------------------ pages
 
   /**
@@ -181,47 +245,112 @@ export function createWorkbenchAdmin(deps) {
    */
   async function showHome(req, res, url, viewer, state = {}) {
     const docs = await docsOf(viewer);
-    return render(req, res, url, viewer, 'home', { ...baseOf(viewer, docs, state.notice), run: runOf(viewer), composer: composerOf(state.composer) }, { status: state.status });
-  }
-
-  /**
-   * A conversation, its running turns refreshed first (W4).
-   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id
-   * @param {{query?: Record<string, string>, notice?: Record<string, any>, composer?: ComposerState, status?: number}} [state]
-   */
-  async function showConversation(req, res, url, viewer, id, state = {}) {
     const principal = principalOf(viewer);
-    const refreshed = principal ? await service.refresh(principal, id, bearer(req)) : null;
-    if (!principal || !refreshed) return renderer.notFound(req, res, url);
-    const { doc, live } = refreshed;
-    const docs = await service.list(principal);
     return render(
       req,
       res,
       url,
       viewer,
-      'conversation',
+      'home',
       {
-        ...baseOf(viewer, docs, state.notice ?? noticeOf(state.query ?? {}, doc)),
+        ...baseOf(viewer, docs, state.notice),
         run: runOf(viewer),
-        composer: composerOf(state.composer),
-        conversation: conversationOf(doc, live),
-        pollSeconds: policy.pollSeconds,
-        polling: pollingOf(doc),
-        confirmDelete: state.query?.confirm === 'delete',
+        composer: await composerOf(req, viewer, state.composer),
+        services: await declarations.services(principal, principal ? bearer(req) : null),
       },
-      { status: state.status, title: doc.title }
+      { status: state.status }
     );
   }
 
   /**
+   * A conversation's page data, its running turns refreshed first (W4), each running turn followed (6.5) and
+   * each ready turn from a service given its scope (6.6). Null when there is no such conversation of this viewer.
+   * @param {Req} req @param {Viewer} viewer @param {string} id
+   * @param {{query?: Record<string, string>, notice?: Record<string, any>, composer?: ComposerState}} state
+   */
+  async function conversationData(req, viewer, id, state) {
+    const principal = principalOf(viewer);
+    const token = principal ? bearer(req) : null;
+    const refreshed = principal ? await service.refresh(principal, id, token, sessionExpiry(req)) : null;
+    if (!principal || !refreshed) return null;
+    const { doc, live } = refreshed;
+    /** @type {Map<string, Record<string, any>>} */
+    const scopes = new Map();
+    for (const turn of doc.turns) if (turn.service && turn.phase === 'ready') scopes.set(turn.turnId, await declarations.scope(turn.service, principal, token));
+    const docs = await service.list(principal);
+    return {
+      doc,
+      data: {
+        ...baseOf(viewer, docs, state.notice ?? noticeOf(state.query ?? {}, viewer, doc)),
+        run: runOf(viewer),
+        composer: await composerOf(req, viewer, state.composer),
+        conversation: conversationOf(doc, live, scopes),
+        pollSeconds: policy.pollSeconds,
+        polling: pollingOf(doc),
+        confirmDelete: state.query?.confirm === 'delete',
+      },
+    };
+  }
+
+  /**
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id
-   * @param {{notice?: Record<string, any>, composer?: ComposerState, status?: number}} [state]
+   * @param {{query?: Record<string, string>, notice?: Record<string, any>, composer?: ComposerState, status?: number}} [state]
+   */
+  async function showConversation(req, res, url, viewer, id, state = {}) {
+    const shown = await conversationData(req, viewer, id, state);
+    if (!shown) return renderer.notFound(req, res, url);
+    return render(req, res, url, viewer, 'conversation', shown.data, { status: state.status, title: shown.doc.title });
+  }
+
+  /**
+   * The conversation with the review panel open (6.7): the delivered turn ?turn= names (the latest by default),
+   * on the tab ?tab= names. Opening it runs nothing. 404 when the conversation has no finished turn.
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id @param {Record<string, string>} query
+   */
+  async function showReview(req, res, url, viewer, id, query) {
+    const shown = await conversationData(req, viewer, id, { query });
+    if (!shown) return renderer.notFound(req, res, url);
+    const finished = shown.doc.turns.filter((/** @type {any} */ t) => t.result);
+    const turn = (query.turn ? finished.find((/** @type {any} */ t) => t.turnId === query.turn) : finished[finished.length - 1]) ?? null;
+    if (!turn) return renderer.notFound(req, res, url);
+    const principal = /** @type {string} */ (principalOf(viewer));
+    const page = await review.page({ principalId: principal, runId: turn.runId, token: bearer(req), outcome: turn.outcome });
+    const tab = /** @type {'page'|'basis'|'timing'} */ (query.tab ?? 'page');
+    return render(req, res, url, viewer, 'review', { ...shown.data, review: reviewOf(shown.doc, turn.turnId, tab, page) }, { title: shown.doc.title });
+  }
+
+  /**
+   * The delivered page's bytes (GD3, GD12): served only verified (X3), under the delivered-document response
+   * class. Anything else answers 404: the review panel shows why.
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id @param {Record<string, string>} query
+   */
+  async function sendReviewPage(req, res, url, viewer, id, query) {
+    const principal = principalOf(viewer);
+    const row = principal ? await service.get(principal, id) : null;
+    const finished = row ? row.turns.filter((/** @type {any} */ t) => t.result) : [];
+    const turn = (query.turn ? finished.find((/** @type {any} */ t) => t.turnId === query.turn) : finished[finished.length - 1]) ?? null;
+    if (!principal || !turn) return renderer.notFound(req, res, url);
+    const page = await review.page({ principalId: principal, runId: turn.runId, token: bearer(req), outcome: turn.outcome });
+    if (page.state !== 'verified') return renderer.notFound(req, res, url);
+    // Agent A: the delivered-document response class (policy/http v2, GD12) replaces these headers.
+    return renderer.notFound(req, res, url);
+  }
+
+  /**
+   * A project's page: its conversations, and its program's board when it declares one (GD7).
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id
+   * @param {{notice?: Record<string, any>, composer?: ComposerState, status?: number, query?: Record<string, string>}} [state]
    */
   async function showProject(req, res, url, viewer, id, state = {}) {
-    const project = projects.find((p) => p.id === id);
+    const project = projectFor(id, viewer);
     if (!project) return renderer.notFound(req, res, url);
     const docs = await docsOf(viewer);
+    const program = project.program ? programs.find((p) => p.id === project.program) : undefined;
+    const unitKey = state.query?.unit ?? state.composer?.unit;
+    const unit = program && unitKey ? unitOf(program, unitKey) : null;
+    const composerState = { ...(state.composer ?? {}), ...(unit && unitKey ? { unit: unitKey } : {}) };
+    const composer = await composerOf(req, viewer, composerState);
+    if (unit && !composer.objective) composer.request = unit.request;
     return render(
       req,
       res,
@@ -231,9 +360,10 @@ export function createWorkbenchAdmin(deps) {
       {
         ...baseOf(viewer, docs, state.notice),
         run: runOf(viewer),
-        composer: composerOf(state.composer),
+        composer,
         project: { id: project.id, name: project.name, color: project.color, ...(project.description ? { description: project.description } : {}) },
         conversations: listOf(docs, (d) => d.projectId === project.id && !d.archived),
+        ...(program ? { program: boardOf(program, docs), tab: 'demonstrations' } : {}),
       },
       { status: state.status, title: project.name }
     );
@@ -245,7 +375,7 @@ export function createWorkbenchAdmin(deps) {
    */
   async function sendState(req, res, url, viewer, id) {
     const principal = principalOf(viewer);
-    const refreshed = principal ? await service.refresh(principal, id, bearer(req)) : null;
+    const refreshed = principal ? await service.refresh(principal, id, bearer(req), sessionExpiry(req)) : null;
     if (!principal || !refreshed) return renderer.notFound(req, res, url);
     const answer = stateOf(refreshed.doc, refreshed.live, policy.pollSeconds);
     if (!validateState(answer)) {
@@ -260,45 +390,86 @@ export function createWorkbenchAdmin(deps) {
     const query = readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, url.searchParams);
     switch (route.kind) {
       case 'home':
-        return showHome(req, res, url, viewer, { notice: noticeOf(query) });
+        return showHome(req, res, url, viewer, { notice: noticeOf(query, viewer), composer: query.service ? { service: query.service } : {} });
       case 'conversation':
-        return showConversation(req, res, url, viewer, route.id, { query });
+        return showConversation(req, res, url, viewer, route.id, { query, composer: query.service ? { service: query.service } : {} });
       case 'state':
         return sendState(req, res, url, viewer, route.id);
+      case 'review':
+        return showReview(req, res, url, viewer, route.id, query);
+      case 'review-page':
+        return sendReviewPage(req, res, url, viewer, route.id, query);
       case 'project':
-        return showProject(req, res, url, viewer, route.id, { notice: noticeOf(query) });
+        return showProject(req, res, url, viewer, route.id, { notice: noticeOf(query, viewer), query, composer: query.service ? { service: query.service } : {} });
+      case 'project-after': {
+        const project = projectFor(route.id, viewer);
+        const program = project?.program ? programs.find((p) => p.id === project.program) : undefined;
+        if (!project || !program) return renderer.notFound(req, res, url);
+        return render(req, res, url, viewer, 'project-after', {
+          ...baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer)),
+          project: { id: project.id, name: project.name, color: project.color, ...(project.description ? { description: project.description } : {}) },
+          after: afterOf(program),
+        });
+      }
       case 'projects':
       case 'capabilities':
-        return render(req, res, url, viewer, route.kind, baseOf(viewer, await docsOf(viewer), noticeOf(query)));
+        return render(req, res, url, viewer, route.kind, baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer)));
       case 'network': {
         const docs = await docsOf(viewer);
         const principal = principalOf(viewer);
         return render(req, res, url, viewer, 'network', {
-          ...baseOf(viewer, docs, noticeOf(query)),
+          ...baseOf(viewer, docs, noticeOf(query, viewer)),
+          tabs: tabsOf(viewer, 'overview'),
           entry: { capability: policy.ov3.capability, namespace: policy.ov3.namespace, inputContract: policy.ov3.inputContract },
           catalog: await service.catalog(principal, principal ? bearer(req) : null),
           recent: listOf(docs, (d) => !d.archived && d.turns.some((/** @type {any} */ t) => t.runId), 10),
         });
       }
+      case 'network-providers':
+        return showProviders(req, res, url, viewer, { notice: noticeOf(query, viewer) });
+      case 'network-service-levels': {
+        if (!viewer.roles.includes('operations')) return forbidden(req, res);
+        return render(req, res, url, viewer, 'network-service-levels', {
+          ...baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer)),
+          tabs: tabsOf(viewer, 'service-levels'),
+          serviceLevels: serviceLevelsOf(),
+        });
+      }
       case 'archived': {
         const docs = await docsOf(viewer);
-        return render(req, res, url, viewer, 'archived', { ...baseOf(viewer, docs, noticeOf(query)), conversations: listOf(docs, (d) => d.archived) });
+        return render(req, res, url, viewer, 'archived', { ...baseOf(viewer, docs, noticeOf(query, viewer)), conversations: listOf(docs, (d) => d.archived) });
       }
       default:
         return renderer.notFound(req, res, url);
     }
   }
 
+  /**
+   * The Providers tab (6.9): every declared provider from its latest stored inspection. Viewing it reads nothing
+   * from the API (GD10).
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {{notice?: Record<string, any>}} state
+   */
+  async function showProviders(req, res, url, viewer, state) {
+    return render(req, res, url, viewer, 'network-providers', {
+      ...baseOf(viewer, await docsOf(viewer), state.notice),
+      tabs: tabsOf(viewer, 'providers'),
+      providers: providersOf({ providers, inspections: await declarations.inspections(), viewerPrincipal: principalOf(viewer), run: runOf(viewer) }),
+    });
+  }
+
   // ------------------------------------------------------------------ POST pipeline
 
   /**
-   * Why the composer can't take a post its contract refused only for the objective: blank, or longer than the
-   * policy allows. Anything else (a control character, a missing field) is a bad request.
-   * @param {Record<string, string>} input @param {Array<{instancePath: string}> | null | undefined} errors
+   * Why the composer can't take a post its contract refused only for what was typed: a blank or too long
+   * objective, or a service input outside that service's rule. Anything else (a control character in an
+   * objective, a missing field, an unknown service) is a bad request.
+   * @param {Intent} intent @param {Record<string, string>} input @param {Array<{instancePath: string}> | null | undefined} errors
    * @returns {ComposerError | undefined}
    */
-  function composerErrorOf(input, errors) {
-    if (typeof input.objective !== 'string' || !errors?.length || !errors.every((e) => e.instancePath === '/objective')) return undefined;
+  function composerErrorOf(intent, input, errors) {
+    if (!errors?.length) return undefined;
+    if (intent === 'service') return typeof input.input === 'string' && errors.every((e) => e.instancePath === '/input') ? 'input' : undefined;
+    if (intent !== 'objective' || typeof input.objective !== 'string' || !errors.every((e) => e.instancePath === '/objective')) return undefined;
     const objective = normalizeObjective(input.objective);
     if (!objective) return 'empty';
     if (lengthOf(objective) > policy.limits.objectiveMaxChars) return 'too-long';
@@ -317,7 +488,7 @@ export function createWorkbenchAdmin(deps) {
     if (!source || !isSameOrigin(req, config.siteUrl)) {
       req.resume();
       logger.warn('workbench post rejected: not same-origin', { path });
-      respond.sendSimple(req, res, 403, protocol.forbidden.title, protocol.forbidden.text);
+      forbidden(req, res);
       return null;
     }
     const type = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
@@ -334,14 +505,14 @@ export function createWorkbenchAdmin(deps) {
     const token = tokens.verify(fields.get('_token') ?? '', formId(viewer));
     if (!token.ok && token.reason !== 'expired') {
       logger.warn('workbench post rejected: form token', { path, reason: token.reason });
-      respond.sendSimple(req, res, 403, protocol.forbidden.title, protocol.forbidden.text);
+      forbidden(req, res);
       return null;
     }
     const intent = /** @type {Intent} */ (fields.get('intent') ?? '');
     const input = Object.fromEntries(fields);
     const validate = allowed.includes(intent) ? /** @type {any} */ (inputValidators)[intent] : null;
     if (validate && validate(input)) return { intent, input, expired: !token.ok };
-    const composerError = validate && intent === 'objective' ? composerErrorOf(input, validate.errors) : undefined;
+    const composerError = validate ? composerErrorOf(intent, input, validate.errors) : undefined;
     if (composerError) return { intent, input, expired: !token.ok, composerError };
     logger.warn('workbench post rejected: violates its input contract', {
       path,
@@ -355,7 +526,8 @@ export function createWorkbenchAdmin(deps) {
   // ------------------------------------------------------------------ posts
 
   /**
-   * An objective on the home or a project page: a new conversation, proposed for approval (nothing runs, W1).
+   * An objective, or a declared service with its input, on the home or a project page: a new conversation,
+   * proposed for approval (nothing runs, W1). From a program board it records the unit.
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {WorkbenchRoute} route @param {Post} post
    */
   async function postStart(req, res, url, viewer, route, post) {
@@ -363,15 +535,30 @@ export function createWorkbenchAdmin(deps) {
     const back = inProject ? paths.project(inProject) : paths.home();
     /** @param {{notice?: Record<string, any>, composer?: ComposerState, status?: number}} state */
     const show = (state) => (inProject ? showProject(req, res, url, viewer, inProject, state) : showHome(req, res, url, viewer, state));
-    const objective = shownAgain(post.input.objective);
-    if (post.expired) return show({ notice: { code: 'expired' }, composer: { objective }, status: 422 });
+    const typed = post.intent === 'service' ? { service: post.input.service, input: post.input.input, ...(post.input.unit ? { unit: post.input.unit } : {}) } : { objective: shownAgain(post.input.objective), ...(post.input.unit ? { unit: post.input.unit } : {}) };
+    if (post.expired) return show({ notice: { code: 'expired' }, composer: typed, status: 422 });
     if (!runs) return done(res, back, 'disabled');
     const principal = principalOf(viewer);
     if (!principal) return done(res, back, 'needs-identity');
-    if (post.composerError) return show({ composer: { objective, error: post.composerError }, status: 422 });
-    const started = await service.start(principal, { objective: post.input.objective, projectId: post.input.project ?? inProject });
+    if (post.composerError) return show({ composer: { ...typed, error: post.composerError }, status: 422 });
+    const projectId = post.input.project ?? inProject;
+    if (projectId && !projectFor(projectId, viewer)) return renderer.notFound(req, res, url);
+    const project = projectId ? projectFor(projectId, viewer) : null;
+    const program = project?.program ? programs.find((p) => p.id === project.program) : undefined;
+    const unit = program && post.input.unit ? unitOf(program, post.input.unit) : null;
+    const unitRef = unit && program ? { programId: program.id, demonstration: unit.demonstration, unit: unit.unit } : undefined;
+    let objective = post.input.objective;
+    /** @type {Record<string, any> | undefined} */
+    let serviceRef;
+    if (post.intent === 'service') {
+      const composed = declarations.compose(post.input.service, post.input.input);
+      if (!composed) return show({ composer: { ...typed, error: 'not-declared' }, status: 422 });
+      objective = composed.objective;
+      serviceRef = composed.service;
+    }
+    const started = await service.start(principal, { objective, projectId, ...(serviceRef ? { service: serviceRef } : {}), ...(unitRef ? { unit: unitRef } : {}) });
     if (started.disposition === 'created') return done(res, paths.conversation(started.conversationId), 'created');
-    return show({ composer: { objective, error: started.disposition }, status: 422 });
+    return show({ composer: { ...typed, error: started.disposition }, status: 422 });
   }
 
   /**
@@ -390,20 +577,33 @@ export function createWorkbenchAdmin(deps) {
 
     if (post.expired) {
       if (intent === 'objective') return show({ notice: { code: 'expired' }, composer: { objective: shownAgain(input.objective) }, status: 422 });
+      if (intent === 'service') return show({ notice: { code: 'expired' }, composer: { service: input.service, input: input.input }, status: 422 });
       return done(res, at, 'expired');
     }
     switch (intent) {
-      case 'objective': {
-        const objective = shownAgain(input.objective);
-        if (post.composerError) return show({ composer: { objective, error: post.composerError }, status: 422 });
-        const verdict = await service.followUp(principal, id, input.objective);
+      case 'objective':
+      case 'service': {
+        const typed = intent === 'service' ? { service: input.service, input: input.input } : { objective: shownAgain(input.objective) };
+        if (post.composerError) return show({ composer: { ...typed, error: post.composerError }, status: 422 });
+        let objective = input.objective;
+        /** @type {Record<string, any> | undefined} */
+        let serviceRef;
+        if (intent === 'service') {
+          const composed = declarations.compose(input.service, input.input);
+          if (!composed) return show({ composer: { ...typed, error: 'not-declared' }, status: 422 });
+          objective = composed.objective;
+          serviceRef = composed.service;
+        }
+        const verdict = await service.followUp(principal, id, objective, serviceRef);
         if (verdict === 'not-found') return renderer.notFound(req, res, url);
         if (verdict === 'added') return done(res, at, 'added');
-        if (verdict === 'conflict') return show({ notice: { code: 'conflict' }, composer: { objective }, status: 409 });
-        return show({ composer: { objective, error: verdict }, status: verdict === 'busy' ? 409 : 422 });
+        if (verdict === 'conflict') return show({ notice: { code: 'conflict' }, composer: typed, status: 409 });
+        return show({ composer: { ...typed, error: verdict }, status: verdict === 'busy' ? 409 : 422 });
       }
       case 'approve':
-        return answer(await service.approve(principal, id, input.turn, bearer(req)));
+        return answer(await service.approve(principal, id, input.turn, bearer(req), 'objective'));
+      case 'action':
+        return answer(await service.approve(principal, id, input.turn, bearer(req), 'action'));
       case 'cancel':
         return answer(await service.cancel(principal, id, input.turn));
       case 'restore':
@@ -411,6 +611,11 @@ export function createWorkbenchAdmin(deps) {
       case 'rename':
         return answer(await service.rename(principal, id, input.title));
       case 'move': {
+        // A project this viewer can't see is refused like an undeclared one (GD15).
+        if (input.project !== 'none' && !projectFor(input.project, viewer)) {
+          respond.sendSimple(req, res, 400, protocol.badRequest.title, protocol.badRequest.text);
+          return;
+        }
         const moved = await service.move(principal, id, input.project === 'none' ? null : input.project);
         if (moved.disposition === 'not-found') return renderer.notFound(req, res, url);
         if (moved.disposition === 'conflict') return done(res, at, 'conflict');
@@ -430,12 +635,31 @@ export function createWorkbenchAdmin(deps) {
     }
   }
 
+  /**
+   * "Read from the registry" on the Providers tab (GD10): one inspection read with the viewer's own bearer,
+   * stored with who read it. A read: it admits nothing (X2).
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {Post} post
+   */
+  async function postInspect(req, res, url, viewer, post) {
+    const at = paths.networkProviders();
+    if (post.expired) return done(res, at, 'expired');
+    const principal = principalOf(viewer);
+    if (!runs) return done(res, at, 'disabled');
+    if (viewer.kind !== 'identity' || !principal) return done(res, at, 'needs-identity');
+    const token = bearer(req);
+    if (!token) return done(res, at, 'needs-identity');
+    const verdict = await declarations.capture(post.input.provider, { principalId: principal, name: viewer.name }, token);
+    if (verdict === 'not-found') return renderer.notFound(req, res, url);
+    return done(res, at, verdict);
+  }
+
   /** @param {Req} req @param {Res} res @param {URL} url @param {WorkbenchRoute} route @param {Viewer} viewer */
   async function post(req, res, url, route, viewer) {
     const posted = await readPost(req, res, viewer, INTENTS[route.kind] ?? []);
     if (!posted) return;
     if (route.kind === 'conversation') return postConversation(req, res, url, viewer, route.id, posted);
-    if (route.kind === 'project' && !projects.some((p) => p.id === route.id)) return renderer.notFound(req, res, url);
+    if (route.kind === 'network-providers') return postInspect(req, res, url, viewer, posted);
+    if (route.kind === 'project' && !projectFor(route.id, viewer)) return renderer.notFound(req, res, url);
     return postStart(req, res, url, viewer, route, posted);
   }
 
@@ -443,6 +667,15 @@ export function createWorkbenchAdmin(deps) {
   const methodsFor = (route) => (route && INTENTS[route.kind] ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD']);
 
   return {
+    /**
+     * A person's identity session ended on this site (sign-out, a failed recheck, expiry): every follower holding
+     * their bearer stops now (X11). The composition root subscribes this to the session module.
+     * @param {string} principalId
+     */
+    sessionEnded(principalId) {
+      service.sessionEnded(principalId);
+    },
+
     /** @param {Req} req @param {Res} res @param {URL} url */
     async admin(req, res, url) {
       if (!gate.enabled()) return renderer.notFound(req, res, url);

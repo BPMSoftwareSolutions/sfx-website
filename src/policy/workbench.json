@@ -23,5 +23,33 @@
     "replyMaxChars": 20000,
     "stepsMax": 60,
     "reasonMaxChars": 400
-  }
+  },
+  "observe": {
+    "maxEventBytes": 1048576,
+    "maxEvents": 20000,
+    "maxSeconds": 1800,
+    "keepaliveTimeoutSeconds": 45,
+    "idleStopSeconds": 120,
+    "progressWriteSeconds": 3,
+    "stepsMax": 60,
+    "keptMax": 20,
+    "retrySeconds": 30,
+    "maxFollowers": 20
+  },
+  "evidence": {
+    "basisMax": 30,
+    "timingStepsMax": 60,
+    "attemptsMax": 10,
+    "fieldsMax": 40
+  },
+  "review": {
+    "pageMaxBytes": 4194304,
+    "pageCacheSeconds": 300
+  },
+  "declarationCacheSeconds": 600,
+  "inspection": {
+    "sectionsMax": 20,
+    "rowsMax": 100
+  },
+  "actions": {}
 }

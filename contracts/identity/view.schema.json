@@ -1,25 +1,59 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/identity/view/v2.json",
+  "$id": "https://www.sidefx.io/contracts/identity/view/v3.json",
   "title": "Admin identity view data",
   "description": "What the views receive about admin identity (contracts/page-context.schema.json): the sign-in page's data, and the signed-in viewer that admin and editor pages show with a sign-out button. No credential ever reaches a view: no bearer, password or session id (plan H5).",
   "$defs": {
     "viewer": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "name", "roles"],
+      "required": [
+        "kind",
+        "name",
+        "roles"
+      ],
       "properties": {
-        "kind": { "enum": ["identity", "basic"], "$comment": "identity: signed in with a SideFX identity. basic: break-glass Basic authentication." },
-        "name": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName" }, { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/basicName" }] },
-        "roles": { "type": "array", "uniqueItems": true, "items": { "enum": ["content", "leads", "workbench"] }, "$comment": "v2: the roles of contracts/policy/access.schema.json, workbench included (docs/workbench-plan.md)." },
+        "kind": {
+          "enum": [
+            "identity",
+            "basic"
+          ],
+          "$comment": "identity: signed in with a SideFX identity. basic: break-glass Basic authentication."
+        },
+        "name": {
+          "anyOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/editorName"
+            },
+            {
+              "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/basicName"
+            }
+          ]
+        },
+        "roles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/policy/access/v3.json#/$defs/role"
+          },
+          "$comment": "v3: the roles of contracts/policy/access.schema.json, by reference (operations added, docs/gcp-integration-plan.md GD6)."
+        },
         "signOut": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["action", "token"],
+          "required": [
+            "action",
+            "token"
+          ],
           "$comment": "Present when the viewer holds a session the website can end (not for Basic credentials a browser resends by itself).",
           "properties": {
-            "action": { "type": "string", "pattern": "^/admin/[a-z0-9-]+$" },
-            "token": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken" }
+            "action": {
+              "type": "string",
+              "pattern": "^/admin/[a-z0-9-]+$"
+            },
+            "token": {
+              "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken"
+            }
           }
         }
       }
@@ -27,13 +61,30 @@
     "signIn": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["action", "token", "identifier"],
+      "required": [
+        "action",
+        "token",
+        "identifier"
+      ],
       "properties": {
-        "action": { "type": "string", "pattern": "^/admin/[a-z0-9-]+$" },
-        "token": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken" },
-        "identifier": { "type": "string", "maxLength": 254, "$comment": "What the person typed, kept after a refusal. The password is never sent back." },
-        "return": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath" },
-        "notice": { "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition" },
+        "action": {
+          "type": "string",
+          "pattern": "^/admin/[a-z0-9-]+$"
+        },
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken"
+        },
+        "identifier": {
+          "type": "string",
+          "maxLength": 254,
+          "$comment": "What the person typed, kept after a refusal. The password is never sent back."
+        },
+        "return": {
+          "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath"
+        },
+        "notice": {
+          "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/disposition"
+        },
         "breakGlass": {
           "type": "string",
           "pattern": "^/admin/[a-z0-9-]+(?:\\?[A-Za-z0-9._~=&%/+-]*)?$",

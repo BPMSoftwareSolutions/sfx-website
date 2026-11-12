@@ -20,7 +20,7 @@ import { defaultViewLoader } from '../../src/app.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
-import { workbenchCopy, workbenchProjects } from '../../src/content/workbench.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders } from '../../src/content/workbench.js';
 import { CONTRACTS_DIR } from '../../scripts/contracts/lib.mjs';
 import { assertContract, contractId } from './contracts.js';
 
@@ -97,6 +97,18 @@ const network = (state = NETWORK_STATES[0]) => ({ state, capability: workbenchPo
 /** @param {Record<string, unknown>} [o] */
 const composer = (o = {}) => ({ maxChars: workbenchPolicy.limits.objectiveMaxChars, ...o });
 
+/**
+ * The home's declared services (view services): the first declared and read, the rest not declared. Agent B covers
+ * every state. @param {string} [state]
+ */
+const services = (state = 'ok') => ({
+  state,
+  ...(state === 'ok' ? { readAt: ts(5) } : {}),
+  items: workbenchServices.map((s, i) => ({ id: s.id, capabilityId: s.capabilityId, namespaceId: s.namespaceId, state: state !== 'ok' ? 'unavailable' : i ? 'not-declared' : 'declared', input: { name: s.input.name, maxLength: s.input.maxLength }, ...(state === 'ok' && !i ? { name: 'Executive financial review', promise: 'A board-ready review of one company, delivered as a page.', scenarios: 3 } : {}) })),
+});
+/** The network page's tabs. @param {'overview'|'providers'|'service-levels'} active */
+const tabs = (active) => ({ active, serviceLevels: true });
+
 const OBJECTIVE = 'Find which estate capabilities read the circuit catalog, and summarize how often each ran this week.\nKeep it to the sidefx:capabilities namespace.';
 
 /** @param {string} phase @param {Record<string, unknown>} [o] */
@@ -168,7 +180,7 @@ function notice(code, undo) {
 function fixtures() {
   /** @type {Fixture[]} */
   const out = [];
-  const home = (/** @type {string} */ label, /** @type {any} */ data, /** @type {any} */ viewer) => out.push({ label: `home${label}`, key: 'workbench-home', path: paths.home(), data: { token: TOKEN, nav: fullNav(), network: network(), run: { canRun: true }, composer: composer(), ...data }, viewer });
+  const home = (/** @type {string} */ label, /** @type {any} */ data, /** @type {any} */ viewer) => out.push({ label: `home${label}`, key: 'workbench-home', path: paths.home(), data: { token: TOKEN, nav: fullNav(), network: network(), run: { canRun: true }, composer: composer(), services: services(), ...data }, viewer });
 
   // The new-objective page: signed in, empty, every reason a viewer can't run, every composer error, every notice.
   home('', {}, IDENTITY);
@@ -255,6 +267,7 @@ function fixtures() {
         token: TOKEN,
         nav: fullNav(),
         network: network(NETWORK_STATES[i % NETWORK_STATES.length]),
+        tabs: tabs('overview'),
         entry: { capability: workbenchPolicy.ov3.capability, namespace: workbenchPolicy.ov3.namespace, inputContract: workbenchPolicy.ov3.inputContract },
         catalog: ok ? { state, capabilities: namespaces.reduce((n, x) => n + x.count, 0), namespaces, readAt: ts(12), digest: digest() } : { state },
         recent: ok ? recent.slice(0, 10) : [],
@@ -266,8 +279,19 @@ function fixtures() {
     key: 'workbench-network',
     path: paths.network(),
     viewer: IDENTITY,
-    data: { token: TOKEN, nav: fullNav(), network: network(), entry: { capability: workbenchPolicy.ov3.capability, namespace: workbenchPolicy.ov3.namespace, inputContract: workbenchPolicy.ov3.inputContract }, catalog: { state: 'ok', capabilities: 7, namespaces: namespaces.slice(0, 3).map((n) => ({ ...n, count: n.count % 5 || 1 })), readAt: ts(3) }, recent: recent.slice(3, 5) },
+    data: { token: TOKEN, nav: fullNav(), network: network(), tabs: tabs('overview'), entry: { capability: workbenchPolicy.ov3.capability, namespace: workbenchPolicy.ov3.namespace, inputContract: workbenchPolicy.ov3.inputContract }, catalog: { state: 'ok', capabilities: 7, namespaces: namespaces.slice(0, 3).map((n) => ({ ...n, count: n.count % 5 || 1 })), readAt: ts(3) }, recent: recent.slice(3, 5) },
   });
+
+  // The network's machinery tabs (foundation fixtures; agent C covers every state).
+  out.push({ label: 'providers (not read yet)', key: 'workbench-network-providers', path: paths.networkProviders(), viewer: IDENTITY, data: { token: TOKEN, nav: fullNav(), network: network(), tabs: tabs('providers'), providers: { canRead: true, items: workbenchProviders.map((p) => ({ id: p.id, providerId: p.providerId, state: 'not-read' })) } } });
+  out.push({ label: 'service levels (no capability)', key: 'workbench-network-service-levels', path: paths.networkServiceLevels(), viewer: IDENTITY, data: { token: TOKEN, nav: fullNav(), network: network(), tabs: tabs('service-levels'), serviceLevels: { state: 'no-capability' } } });
+
+  // The review panel (foundation fixture; agent B covers every state).
+  {
+    const data = conversationData({ title: 'Executive financial review for KSTD', turns: [turn('completed', { approvedAt: ts(45), admittedAt: ts(44), runId: runId(), result: result('completed') })] });
+    const turnId = data.conversation.turns[0].turnId;
+    out.push({ label: 'review (page not published)', key: 'workbench-review', path: paths.review(data.conversation.id), title: data.conversation.title, viewer: IDENTITY, data: { ...data, review: { turnId, tab: 'page', turns: [{ turnId, createdAt: ts(90) }], page: { state: 'not-published' }, basis: { state: 'none', rows: [] }, timing: { state: 'none', steps: [], attempts: [] } } } });
+  }
 
   // Archived: some, and none.
   out.push({ label: 'archived', key: 'workbench-archived', path: paths.archived(), viewer: IDENTITY, data: { token: TOKEN, nav: fullNav(), network: network(), conversations: [summary('An old objective', { archived: true, latest: 'completed' }), summary('Archived inside a project', { archived: true, projectId: p2.id, latest: 'failed' }), summary('Never approved', { archived: true, latest: 'cancelled' })] } });

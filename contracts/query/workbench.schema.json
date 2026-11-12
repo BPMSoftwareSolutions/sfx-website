@@ -1,20 +1,92 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench/v1.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench/v2.json",
   "title": "Query parameters of the workbench",
-  "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), and ?confirm=delete asks a conversation page to show its delete confirmation. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
+  "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "notice": {
-      "enum": ["created", "added", "admitted", "cancelled", "restored", "renamed", "moved", "removed", "pinned", "unpinned", "archived", "unarchived", "deleted", "expired", "busy", "conflict", "limit-conversations", "limit-turns", "limit-admissions", "needs-identity", "disabled", "ended", "unavailable", "refused", "uncertain", "not-found"],
+      "enum": [
+        "created",
+        "added",
+        "admitted",
+        "cancelled",
+        "restored",
+        "renamed",
+        "moved",
+        "removed",
+        "pinned",
+        "unpinned",
+        "archived",
+        "unarchived",
+        "deleted",
+        "expired",
+        "busy",
+        "conflict",
+        "limit-conversations",
+        "limit-turns",
+        "limit-admissions",
+        "needs-identity",
+        "disabled",
+        "ended",
+        "unavailable",
+        "refused",
+        "uncertain",
+        "not-found",
+        "not-declared",
+        "provider-read"
+      ],
       "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code."
     },
     "from": {
-      "anyOf": [{ "const": "none" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }],
+      "anyOf": [
+        {
+          "const": "none"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+        }
+      ],
       "$comment": "With notice=moved or removed: the project the conversation was in (none: no project). The Undo post moves it back."
     },
-    "confirm": { "const": "delete", "$comment": "Shows the delete confirmation without a script (the menu's Delete links here)." }
+    "confirm": {
+      "const": "delete",
+      "$comment": "Shows the delete confirmation without a script (the menu's Delete links here)."
+    },
+    "service": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId",
+      "$comment": "v2: the declared service whose chip and input the composer shows (J1)."
+    },
+    "unit": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey",
+      "$comment": "v2: the program unit a project page's composer starts (R1)."
+    },
+    "tab": {
+      "enum": [
+        "page",
+        "basis",
+        "timing"
+      ],
+      "$comment": "v2: the review panel's tab (6.7); page when absent."
+    },
+    "turn": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId",
+      "$comment": "v2: the delivered turn the review panel shows; the latest delivered one when absent."
+    },
+    "download": {
+      "const": "1",
+      "$comment": "v2: the review page route answers the verified bytes as an attachment."
+    }
   },
-  "examples": [{ "notice": "moved", "from": "none" }]
+  "examples": [
+    {
+      "notice": "moved",
+      "from": "none"
+    },
+    {
+      "tab": "basis",
+      "turn": "t0a1b2c3d4e"
+    }
+  ]
 }

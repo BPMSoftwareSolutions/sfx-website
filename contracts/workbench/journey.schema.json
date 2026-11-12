@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/journey/v1.json",
+  "title": "Workbench journey definitions",
+  "description": "Definitions the GCP integration's journey adds to the workbench (docs/gcp-integration-plan.md sections 6.4 to 6.10): declared services and actions, a running turn's progress and observation, a finished run's outcome and evidence, a program's units, and a provider's stored inspection. Shared by the stored conversation, the state answer, the view data, the posts and the stored inspections. One definition per concept; the workbench's original definitions stay in workbench/defs v1, which this file refers to and does not repeat.",
+  "$comment": "A file of its own rather than workbench/defs v2: every definition here is new, so workbench/defs v1 and the eighteen contracts that refer to it stay exactly as they are (architecture rule 7: a version bump only where a rule changes).",
+  "$defs": {
+    "turnKind": {
+      "enum": ["objective", "action"],
+      "$comment": "objective: an objective admitted to OV3, as every v1 turn is (a stored turn with no kind is an objective turn, X10). action: one run of a declared action (policy/workbench actions, plan section 6.8), admitted to that action's capability with the same approval first."
+    },
+    "serviceId": { "$ref": "https://www.sidefx.io/contracts/generated/workbench-service-ids.json" },
+    "providerEntryId": { "$ref": "https://www.sidefx.io/contracts/generated/workbench-provider-ids.json" },
+    "actionId": { "$ref": "https://www.sidefx.io/contracts/generated/workbench-action-ids.json" },
+    "programId": { "$ref": "https://www.sidefx.io/contracts/generated/workbench-program-ids.json" },
+    "namespaceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$",
+      "$comment": "An estate namespace as the API names it, e.g. sidefx:capabilities."
+    },
+    "providerId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+      "$comment": "A provider as the registry names it (GET /sfx/v1/providers/{providerId}/inspection), e.g. sfx-vault-file-host."
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$",
+      "$comment": "A revision, release or digest exactly as an estate answer names it (a definition digest, a route revision, a renderer release, a trace id). Its format is the estate's, so only its characters and length are bounded; the website's own digests use workbench/defs digest."
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+      "$comment": "A word or phrase read from a declaration or a retained answer, shown as read (X1): a service's or capability's name, a step's label, an outcome variant's meaning, a basis row's label."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "$comment": "A longer passage read from a declaration (a promise, a user story) or a retained answer (an event's declared message); tabs and line breaks allowed."
+    },
+    "inputName": { "type": "string", "pattern": "^[a-z][A-Za-z0-9-]{0,39}$", "$comment": "The name of a service's one declared input, e.g. company." },
+    "inputValue": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+      "not": { "pattern": "^\\s*$" },
+      "$comment": "What the person entered for a service's declared input; the service's own maxLength and pattern bound it further (the generated dispatch workbench-service-inputs)."
+    },
+    "serviceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["serviceId", "capabilityId", "namespaceId", "input"],
+      "$comment": "The declared service an objective was composed from (plan 6.6): which entry of content/workbench-services, the capability it names, the declaration's digest when it was read, and the input the person gave. Provenance only: OV3 is still what is admitted (GD2).",
+      "properties": {
+        "serviceId": { "$ref": "#/$defs/serviceId" },
+        "capabilityId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+        "namespaceId": { "$ref": "#/$defs/namespaceId" },
+        "definitionDigest": { "$ref": "#/$defs/revision" },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "value"],
+          "properties": { "name": { "$ref": "#/$defs/inputName" }, "value": { "$ref": "#/$defs/inputValue" } }
+        }
+      }
+    },
+    "payloadValue": {
+      "anyOf": [
+        { "type": "string", "maxLength": 2000, "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$" },
+        { "type": "integer" },
+        { "type": "boolean" }
+      ]
+    },
+    "actionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actionId", "capabilityId", "namespaceId", "inputContract", "payload"],
+      "$comment": "One declared action as proposed and admitted (plan 6.8): the policy's action id, the capability, namespace and input contract the policy pins for it, the bounded payload shown before approval and sent unchanged, and the turn it is about. The capability always comes from the policy, never from a request or a services list (section 5.1).",
+      "properties": {
+        "actionId": { "$ref": "#/$defs/actionId" },
+        "capabilityId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+        "namespaceId": { "$ref": "#/$defs/namespaceId" },
+        "inputContract": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code" },
+        "payload": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,39}$" },
+          "additionalProperties": { "$ref": "#/$defs/payloadValue" }
+        },
+        "about": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId", "$comment": "The delivered turn this action concerns (a next action after a failure, a feedback, a governed change)." }
+      }
+    },
+    "stepState": {
+      "enum": ["pending", "running", "done", "failed", "unknown"],
+      "$comment": "A route step's state as the run's events showed it. pending: declared, not started. unknown: the events stopped saying (the run ended without the step's end event). Nothing is inferred from time (WD3)."
+    },
+    "progressStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "state"],
+      "properties": {
+        "key": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "$comment": "Stable within the run: the capability or the declared step it follows." },
+        "label": { "$ref": "#/$defs/label", "$comment": "The capability's declared name when the declaration was read, else its id (X1)." },
+        "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+        "state": { "$ref": "#/$defs/stepState" },
+        "startedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "endedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "message": { "$ref": "#/$defs/text", "$comment": "Only when the event carried a declared message field; the workbench writes none (6.5 rule 4)." }
+      }
+    },
+    "keptRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "digest", "at"],
+      "$comment": "Something the run kept so far: a digest an event's payload named, labeled by the event's kind (6.5 rule 5).",
+      "properties": {
+        "label": { "$ref": "#/$defs/label" },
+        "digest": { "$ref": "#/$defs/revision" },
+        "at": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" }
+      }
+    },
+    "observation": {
+      "enum": ["following", "reconnecting", "unavailable", "ended"],
+      "$comment": "How the website is following a running turn's events (GD9, 6.5). following: the stream is open. reconnecting: it dropped and is being reopened after the last cursor. unavailable: no stream for observe.retrySeconds; the run-state read continues as before. ended: the stream said end, or the person's session ended."
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "updatedAt", "steps", "kept", "eventsSeen"],
+      "$comment": "The follower's bounded snapshot of a running turn (plan 6.4, 6.5), written at most every observe.progressWriteSeconds and at the end. Its revision is what the state answer repeats, so the page knows when to fetch the running card again (GD9).",
+      "properties": {
+        "revision": { "type": "integer", "minimum": 0 },
+        "cursor": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$", "$comment": "The last event cursor the follower saw: where a reconnect resumes (after=)." },
+        "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "steps": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/progressStep" } },
+        "kept": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/keptRow" } },
+        "eventsSeen": { "type": "integer", "minimum": 0 },
+        "lastEvent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at"],
+          "$comment": "What the card shows when events name no steps (6.5 rule 7).",
+          "properties": { "kind": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code" }, "at": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" } }
+        },
+        "truncated": { "const": true, "$comment": "A bound of policy/workbench observe was reached; what was kept is shown, and says so (X4)." }
+      }
+    },
+    "outcomeField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$" },
+        "value": { "anyOf": [{ "$ref": "#/$defs/revision" }, { "type": "integer" }] }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields"],
+      "$comment": "A run's declared outcome as answered, beside OV3's output (plan 6.4; J3): its contract, its status (the outcome variant), the variant's declared meaning when the declaration was readable, and the codes, digests, sizes and revisions found at its top level, bounded by policy/workbench evidence.fieldsMax. Generic: no code names a variant (GD4).",
+      "properties": {
+        "contractId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code" },
+        "status": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code" },
+        "meaning": { "$ref": "#/$defs/text" },
+        "fields": { "type": "array", "maxItems": 60, "items": { "$ref": "#/$defs/outcomeField" } }
+      }
+    },
+    "basisRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "value"],
+      "$comment": "One line of a delivered review's lineage (plan 6.7, Basis): present only when the outcome or the graph carried it (X8).",
+      "properties": {
+        "key": { "enum": ["request", "route", "source", "review", "renderer", "profile", "delivery", "other"], "$comment": "Which part of the lineage the row is: lets the view group rows and attach the five questions' marks." },
+        "label": { "$ref": "#/$defs/label", "$comment": "The field's name or declared label as answered (X1)." },
+        "value": { "$ref": "#/$defs/text" },
+        "digest": { "$ref": "#/$defs/revision" },
+        "at": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" }
+      }
+    },
+    "timingStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "startSeconds", "seconds"],
+      "properties": {
+        "label": { "$ref": "#/$defs/label" },
+        "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+        "startSeconds": { "type": "number", "minimum": 0, "$comment": "Seconds after admission." },
+        "seconds": { "type": "number", "minimum": 0 }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "One provider attempt as the evidence named it (plan 6.7, Timing).",
+      "properties": {
+        "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+        "release": { "$ref": "#/$defs/revision" },
+        "workload": { "$ref": "#/$defs/label" },
+        "requestBytes": { "type": "integer", "minimum": 0 },
+        "answerBytes": { "type": "integer", "minimum": 0 },
+        "seconds": { "type": "number", "minimum": 0 },
+        "trace": { "$ref": "#/$defs/revision" },
+        "span": { "$ref": "#/$defs/revision" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["readAt", "state"],
+      "$comment": "Read once at the run's end (W5; plan 6.4): one read each of the run's events and graph, reduced to the basis rows, the timing and the provider attempts, each bounded by policy/workbench evidence. A read that failed is kept as unavailable and never retried silently (X5).",
+      "properties": {
+        "readAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "state": { "enum": ["ok", "partial", "unavailable"], "$comment": "partial: one of the two reads answered." },
+        "eventsDigest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest" },
+        "graphDigest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest" },
+        "basis": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/basisRow" } },
+        "timing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["steps"],
+          "properties": {
+            "totalSeconds": { "type": "number", "minimum": 0, "$comment": "From admission to the state answer that showed completion." },
+            "situations": {
+              "type": "object",
+              "additionalProperties": false,
+              "$comment": "Before the renderer began, inside it, after the page was ready: classified by the step the route's declaration names as its render step.",
+              "properties": { "before": { "type": "number", "minimum": 0 }, "inside": { "type": "number", "minimum": 0 }, "after": { "type": "number", "minimum": 0 } }
+            },
+            "steps": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/timingStep" } }
+          }
+        },
+        "attempts": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/attempt" } },
+        "truncated": { "const": true }
+      }
+    },
+    "unitRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["programId", "demonstration", "unit"],
+      "$comment": "The program unit a conversation was started from on a program board (plan 6.10): the board derives the unit's state from this conversation's latest turn.",
+      "properties": {
+        "programId": { "$ref": "#/$defs/programId" },
+        "demonstration": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "unit": { "type": "integer", "minimum": 1, "maximum": 50 }
+      }
+    },
+    "unitKey": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]?\\.[1-9][0-9]?$",
+      "$comment": "A unit as a query or a post names it: <demonstration>.<unit>, within the project's own program."
+    },
+    "capturedBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principalId", "name"],
+      "$comment": "Whose bearer made a stored read (GD10): a read made with one person's session is never shown as another's without saying whose it is.",
+      "properties": {
+        "principalId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/principalId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[^\\u0000-\\u001f\\u007f]*$" }
+      }
+    },
+    "inspectionRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": { "name": { "$ref": "#/$defs/label" }, "value": { "$ref": "#/$defs/text" } }
+    },
+    "inspectionSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "rows"],
+      "$comment": "One result set of a provider inspection, as rows of what it answered (X1): the website names no section's fields.",
+      "properties": {
+        "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "$comment": "The result set's name as answered." },
+        "label": { "$ref": "#/$defs/label" },
+        "rows": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/inspectionRow" } },
+        "truncated": { "const": true }
+      }
+    }
+  }
+}

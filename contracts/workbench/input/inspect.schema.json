@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/inspect/v1.json",
+  "title": "Inspect post",
+  "description": "Reading one declared provider's inspection from the registry with the viewer's own bearer (docs/gcp-integration-plan.md GD10, M1): a read, so it admits nothing; the answer is stored bounded with who read it, when and its digest, and the Providers tab renders the stored inspection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "provider"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "inspect"
+    },
+    "provider": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/providerEntryId"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "inspect",
+      "provider": "vault-file-host"
+    }
+  ]
+}

@@ -1,14 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-projects/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-projects/v2.json",
   "title": "Workbench projects",
-  "description": "src/content/workbench-projects.json: the projects a workbench conversation can be moved into (docs/workbench-plan.md, WD1). They are declared data until managing projects in the workbench arrives (coming soon). A project's id is what a conversation records; the generated enum workbench-project-ids is the only set the move post, the query and the conversation contract accept.",
+  "description": "src/content/workbench-projects.json: the projects a workbench conversation can be moved into (docs/workbench-plan.md, WD1). They are declared data until managing projects in the workbench arrives (coming soon). A project's id is what a conversation records; the generated enum workbench-project-ids is the only set the move post, the query and the conversation contract accept. v2 (docs/gcp-integration-plan.md GD7, GD15): a project may name the program its page shows as a board, and the roles that see it.",
   "$comment": "Which projects exist is a fact about the world, so the list is 0..n (architecture rule 9).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "projects"],
+  "required": [
+    "$schema",
+    "projects"
+  ],
   "properties": {
-    "$schema": { "const": "../../contracts/editor/content/workbench-projects.schema.json" },
+    "$schema": {
+      "const": "../../contracts/editor/content/workbench-projects.schema.json"
+    },
     "projects": {
       "type": "array",
       "maxItems": 50,
@@ -16,13 +21,19 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "color"],
+        "required": [
+          "id",
+          "name",
+          "color"
+        ],
         "properties": {
           "id": {
             "type": "string",
             "maxLength": 40,
             "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
-            "not": { "const": "none" },
+            "not": {
+              "const": "none"
+            },
             "$comment": "Stable: a conversation records it. Never `none`, which the query uses for \"no project\"."
           },
           "name": {
@@ -31,8 +42,33 @@
             "maxLength": 80,
             "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"
           },
-          "color": { "enum": ["indigo", "green", "gold", "orchid"], "$comment": "One of the workbench's project tints." },
-          "description": { "type": "string", "minLength": 1, "maxLength": 200 }
+          "color": {
+            "enum": [
+              "indigo",
+              "green",
+              "gold",
+              "orchid"
+            ],
+            "$comment": "One of the workbench's project tints."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "program": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/programId",
+            "$comment": "v2: the program (content/workbench-programs) this project's page shows as its board."
+          },
+          "roles": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "https://www.sidefx.io/contracts/policy/access/v3.json#/$defs/role"
+            },
+            "$comment": "v2 (GD15): only a viewer holding one of these roles sees the project: it is listed, reachable and a move's target for them alone; anyone else gets the answer an undeclared project gets (404). The names are the access contract's own, so a project can never name a role the gate does not know. Absent: every viewer with the workbench role."
+          }
         }
       }
     }

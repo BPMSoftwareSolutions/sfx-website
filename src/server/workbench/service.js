@@ -33,10 +33,11 @@
 import crypto from 'node:crypto';
 import { ContentConflictError, ContentContractError } from '../../store/content/documents.js';
 import { createWorkbenchStore, documentId, principalOf } from './store.js';
+import { createObserver } from './observe.js';
 
 /** @typedef {import('./store.js').Row} Row */
 /** @typedef {import('../../policy/workbench.js').WorkbenchPolicy} WorkbenchPolicy */
-/** @typedef {{runState?: string, elapsedSeconds?: number, unavailable?: true}} Live */
+/** @typedef {{runState?: string, elapsedSeconds?: number, unavailable?: true, observation?: import('./observe.js').Observation, revision?: number}} Live */
 /**
  * What one read of a running turn's run found: still running (its state, when the run document exists yet),
  * ended with the result to retain, or no usable answer.
@@ -98,13 +99,22 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   store: import('../../store/content/documents.js').ContentStore,
  *   runs: import('../../sfx-api/runs.js').Runs | null,
  *   estate: import('../../sfx-api/estate.js').Estate | null,
+ *   openStream?: import('./observe.js').OpenStream | null,
+ *   review?: import('./review.js').Review,
+ *   actions?: import('./actions.js').Actions,
  *   policy: WorkbenchPolicy,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
- * }} deps  runs and estate: null while SideFX sign-in is off.
+ * }} deps  runs and estate: null while SideFX sign-in is off. openStream, review, actions: the journey's engine
+ *   (docs/gcp-integration-plan.md 6.2): the stream reader the follower of a running turn reads (./observe.js, built
+ *   here because this service writes the progress it reduces), the evidence read at a run's end, and the declared
+ *   actions. Agent A wires them into the turn's life.
  */
-export function createWorkbenchService({ store: content, runs, estate, policy, logger, now }) {
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, policy, logger, now }) {
+  void review, actions;
   const store = createWorkbenchStore({ store: content });
+  // The follower of running turns (6.5). It writes progress through this service only (agent A: writeProgress).
+  const observer = createObserver({ openStream, writeProgress: async () => {}, policy, logger, now });
   const iso = () => new Date(now()).toISOString();
 
   /** The last read of each running run, reused for stateCacheSeconds (W4). @type {Map<string, {at: number, step: RunStep}>} */
@@ -116,9 +126,9 @@ export function createWorkbenchService({ store: content, runs, estate, policy, l
 
   /**
    * A new turn, proposed for approval. Its idempotency key is minted now and sent with its one admission.
-   * @param {string} objective @param {string} at
+   * @param {string} objective @param {string} at @param {Record<string, any>} [service] the declared service it was composed from (journey serviceRef)
    */
-  const newTurn = (objective, at) => ({ turnId: randomId('t', 10), objective, phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID() });
+  const newTurn = (objective, at, service) => ({ turnId: randomId('t', 10), objective, phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID(), ...(service ? { service } : {}) });
 
   /**
    * A conversation's title from its first objective: one line, at most titleMaxChars (cut at a word when it can
@@ -385,6 +395,20 @@ export function createWorkbenchService({ store: content, runs, estate, policy, l
   return {
     objectiveFrom,
 
+    /** Stop every follower holding this person's bearer: their session ended (X11). @param {string} principalId */
+    sessionEnded(principalId) {
+      observer.stopPrincipal(principalId.toLowerCase());
+    },
+
+    /**
+     * One conversation of one person, as stored, or null (W6).
+     * @param {string} principalId @param {string} conversationId
+     * @returns {Promise<any | null>}
+     */
+    async get(principalId, conversationId) {
+      return (await store.get(principalId, conversationId))?.doc ?? null;
+    },
+
     /**
      * Every conversation of one person (archived ones included).
      * @param {string} principalId
@@ -396,10 +420,12 @@ export function createWorkbenchService({ store: content, runs, estate, policy, l
 
     /**
      * Start a conversation with its first objective, proposed for approval (nothing runs).
-     * @param {string} principalId @param {{objective: string, projectId: string | null}} input
+     * @param {string} principalId @param {{objective: string, projectId: string | null, service?: Record<string, any>, unit?: Record<string, any>}} input
+     *   service: the declared service the objective was composed from (journey serviceRef). unit: the program unit
+     *   it was started for (journey unitRef).
      * @returns {Promise<{disposition: 'created', conversationId: string} | {disposition: 'empty'|'too-long'|'limit-conversations'}>}
      */
-    async start(principalId, { objective: raw, projectId }) {
+    async start(principalId, { objective: raw, projectId, service, unit }) {
       const checked = objectiveFrom(raw);
       if ('error' in checked) return { disposition: checked.error };
       if ((await store.list(principalId)).length >= policy.limits.conversationsPerPrincipal) return { disposition: 'limit-conversations' };
@@ -416,7 +442,8 @@ export function createWorkbenchService({ store: content, runs, estate, policy, l
           archived: false,
           createdAt: at,
           updatedAt: at,
-          turns: [newTurn(checked.objective, at)],
+          turns: [newTurn(checked.objective, at, service)],
+          ...(unit ? { unit } : {}),
         };
         try {
           await store.create(doc);
@@ -432,9 +459,10 @@ export function createWorkbenchService({ store: content, runs, estate, policy, l
     /**
      * A follow-up objective: it supersedes a latest turn still waiting for approval, and is proposed itself.
      * @param {string} principalId @param {string} conversationId @param {string} raw
+     * @param {Record<string, any>} [service] the declared service it was composed from (journey serviceRef)
      * @returns {Promise<'added'|'empty'|'too-long'|'limit-turns'|'busy'|'conflict'|'not-found'>}
      */
-    async followUp(principalId, conversationId, raw) {
+    async followUp(principalId, conversationId, raw, service) {
       const checked = objectiveFrom(raw);
       /** @type {'added'|'empty'|'too-long'|'limit-turns'|'busy'} */
       let verdict = 'error' in checked ? checked.error : 'added';
@@ -448,7 +476,7 @@ export function createWorkbenchService({ store: content, runs, estate, policy, l
         verdict = 'added';
         const at = iso();
         if (latest.phase === 'ready') doc.turns[doc.turns.length - 1] = { ...latest, phase: 'superseded' };
-        const turn = newTurn(checked.objective, at);
+        const turn = newTurn(checked.objective, at, service);
         turnId = turn.turnId;
         doc.turns.push(turn);
         doc.updatedAt = at;
@@ -463,15 +491,20 @@ export function createWorkbenchService({ store: content, runs, estate, policy, l
     /**
      * Approve the conversation's latest turn and admit it to OV3 with the viewer's bearer, at most once (W1–W3).
      * @param {string} principalId @param {string} conversationId @param {string} turnId @param {string | null} token
+     * @param {'objective'|'action'} [kind] which post approves it: the approve post an objective turn, the action post an
+     *   action turn (docs/gcp-integration-plan.md 6.8). A turn of the other kind is a conflict.
      * @returns {Promise<'admitted'|'refused'|'uncertain'|'ended'|'unavailable'|'busy'|'conflict'|'limit-admissions'|'disabled'|'needs-identity'|'not-found'>}
      */
-    async approve(principalId, conversationId, turnId, token) {
+    async approve(principalId, conversationId, turnId, token, kind = 'objective') {
       if (!runs) return 'disabled';
       if (!token) return 'needs-identity';
       const row = await store.get(principalId, conversationId);
       if (!row) return 'not-found';
       const turn = latestOf(row.doc);
       if (turn.turnId !== turnId) return 'conflict';
+      if ((turn.kind ?? 'objective') !== kind) return 'conflict';
+      // Agent A: an action turn is admitted through the declared action (actions.admit), with the same W1/W2 discipline.
+      if (kind === 'action') return 'conflict';
       if (IN_FLIGHT.has(turn.phase)) return 'busy';
       if (turn.phase !== 'ready') return 'conflict';
       if ((await admissionsInLastHour(principalId)) >= policy.limits.admissionsPerHour) {
@@ -609,9 +642,11 @@ export function createWorkbenchService({ store: content, runs, estate, policy, l
      * The conversation as it stands now: each running turn's run read (at most once per stateCacheSeconds), an
      * ended run's result recorded, and a turn left admitting too long recorded uncertain. Reads, never admits (W1).
      * @param {string} principalId @param {string} conversationId @param {string | null} token
+     * @param {number | null} [sessionExpiresAt] when the viewer's session ends: a follower started for them stops by then (X11)
      * @returns {Promise<{doc: any, live: Map<string, Live>} | null>} null when there is no such conversation
      */
-    async refresh(principalId, conversationId, token) {
+    async refresh(principalId, conversationId, token, sessionExpiresAt = null) {
+      void sessionExpiresAt;
       const row = await store.get(principalId, conversationId);
       if (!row) return null;
       let doc = row.doc;

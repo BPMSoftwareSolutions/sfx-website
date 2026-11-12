@@ -46,7 +46,7 @@ import { sfxApiPolicy } from './policy/sfx-api.js';
 import { accessPolicy } from './policy/access.js';
 import { estateReadingsPolicy } from './policy/estate-readings.js';
 import { workbenchPolicy } from './policy/workbench.js';
-import { workbenchCopy, workbenchProjects } from './content/workbench.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms } from './content/workbench.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
@@ -279,6 +279,12 @@ export function createApp(opts) {
     const p = sessions.peek(req);
     return p?.kind === 'identity' ? p.token : null;
   };
+  // When the viewer's identity session ends: a workbench follower holding their bearer stops by then (X11).
+  /** @param {import('node:http').IncomingMessage} req */
+  const identityExpiry = (req) => {
+    const p = sessions.peek(req);
+    return p?.kind === 'identity' ? Date.parse(p.expiresAt) : null;
+  };
   const signIn = createSignIn({
     sessions,
     renderer,
@@ -323,16 +329,37 @@ export function createApp(opts) {
   });
   // The agentic workbench (docs/workbench-plan.md): objectives a person approves run on OV3 with their own session.
   const activeWorkbenchPolicy = opts.workbenchPolicy ?? workbenchPolicy;
+  // The SideFX API functions the GCP integration's journey is handed (docs/gcp-integration-plan.md 6.2): reads, and
+  // the one admission of an approved action. Only this root imports the API client (G1). Agent A0 adds the stream,
+  // events, graph, delivery and declaration reads (src/sfx-api/stream.js, events.js, estate.js) and admitAction.
+  /** @type {import('./server/workbench/admin.js').WorkbenchApi} */
+  const workbenchApi = {
+    openStream: null,
+    declarations: estate
+      ? {
+          readCatalog: (token) => estate.read('readCircuits', token),
+          readDetails: async () => ({ disposition: 'unavailable' }),
+          readScenario: async () => ({ disposition: 'unavailable' }),
+          readInspection: async () => ({ disposition: 'unavailable' }),
+        }
+      : null,
+    review: null,
+    admitAction: null,
+  };
   const workbench = createWorkbenchAdmin({
     config,
     gate,
     store: content,
     runs: apiClient ? createRuns({ client: apiClient, policy: activeWorkbenchPolicy }) : null,
     estate,
+    api: workbenchApi,
     apiState: () => (apiClient ? apiClient.last() : 'disabled'),
     policy: activeWorkbenchPolicy,
     copy: workbenchCopy,
     projects: workbenchProjects,
+    services: workbenchServices,
+    providers: workbenchProviders,
+    programs: workbenchPrograms,
     renderer,
     http,
     respond,
@@ -350,7 +377,10 @@ export function createApp(opts) {
     now,
     signOutForm,
     bearer: identityBearer,
+    sessionExpiry: identityExpiry,
   });
+  // A person's session ending anywhere on this site stops their workbench followers (X11).
+  sessions.onEnd((principalId) => workbench.sessionEnded(principalId));
 
   const handler = createHandler({
     config,

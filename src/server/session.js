@@ -58,6 +58,23 @@ export function createSessions({ policy, sealer, identity, access, config, logge
   /** Principals by lower-cased id: the API's ids are compared case-insensitively. */
   const admittedBy = new Map(access.principals.map((e) => [e.principalId.toLowerCase(), e]));
   const iso = (/** @type {number} */ t) => new Date(t).toISOString();
+  /**
+   * Who is told when a person's identity session ends on this site: expired, refused by its recheck, no longer
+   * admitted, or signed out. The workbench's followers subscribe, so a bearer never outlives its session (X11,
+   * docs/gcp-integration-plan.md). A listener's failure never changes the answer.
+   * @type {Set<(principalId: string) => void>}
+   */
+  const endListeners = new Set();
+  /** @param {string} principalId */
+  const ended = (principalId) => {
+    for (const listener of endListeners) {
+      try {
+        listener(principalId.toLowerCase());
+      } catch (err) {
+        logger.error('session end listener failed', { error: err instanceof Error ? err.name : 'unknown' });
+      }
+    }
+  };
 
   /** @returns {import('../lib/seal.js').Sealer} */
   const seal = () => {
@@ -167,6 +184,7 @@ export function createSessions({ policy, sealer, identity, access, config, logge
       const t = now();
       if (!(Date.parse(p.expiresAt) > t)) {
         clear(res);
+        if (p.kind === 'identity') ended(p.principalId);
         return { state: 'ended' };
       }
 
@@ -183,6 +201,7 @@ export function createSessions({ policy, sealer, identity, access, config, logge
       const entry = admitted(p.principalId);
       if (!entry) {
         clear(res);
+        ended(p.principalId);
         return { state: 'not-admitted' };
       }
       const bound = (opts.write ? policy.writeRecheckSeconds : policy.recheckSeconds) * 1000;
@@ -197,6 +216,7 @@ export function createSessions({ policy, sealer, identity, access, config, logge
           checked.session.sessionId.toLowerCase() === p.sessionId.toLowerCase();
         if (checked.disposition !== 'live' || !same) {
           clear(res);
+          ended(p.principalId);
           return { state: 'ended' };
         }
         const expires = Math.min(Date.parse(p.expiresAt), Date.parse(checked.session.expiresAt));
@@ -227,6 +247,17 @@ export function createSessions({ policy, sealer, identity, access, config, logge
 
     /** Clear the cookie. @param {Res} res */
     clear,
+
+    /**
+     * Subscribe to the end of identity sessions (X11): called with the principal id, lower case.
+     * @param {(principalId: string) => void} listener
+     */
+    onEnd(listener) {
+      endListeners.add(listener);
+    },
+
+    /** Tell the listeners a person signed out (src/server/sign-in.js). @param {string} principalId */
+    ended,
   };
 }
 

@@ -71,13 +71,45 @@ export function listOf(docs, keep, limit = Infinity) {
 }
 
 /**
- * One turn as the conversation view shows it: never its idempotency key.
- * @param {any} turn @param {boolean} latest @param {Live | undefined} live
+ * A stored turn's journey fields as the view shows them (contracts/workbench/view.schema.json turn; docs/gcp-integration-plan.md
+ * 6.4 to 6.8): the service chip, the scope read for a ready turn, the action's payload as rows, the progress with how
+ * the run is followed, the outcome, and what the evidence holds.
+ * @param {any} turn @param {Live | undefined} live @param {Record<string, any> | undefined} scope
  */
-function turnOf(turn, latest, live) {
+function journeyOf(turn, live, scope) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  if (turn.kind) out.kind = turn.kind;
+  if (turn.service) out.service = { id: turn.service.serviceId, capabilityId: turn.service.capabilityId, input: turn.service.input };
+  if (scope) out.scope = scope;
+  if (turn.action) {
+    out.action = {
+      actionId: turn.action.actionId,
+      capabilityId: turn.action.capabilityId,
+      payload: Object.entries(turn.action.payload).map(([name, value]) => ({ name, value })),
+      ...(turn.action.about ? { about: turn.action.about } : {}),
+    };
+  }
+  if (turn.progress) {
+    const { cursor: _cursor, ...progress } = turn.progress;
+    out.progress = { observation: live?.observation ?? (turn.phase === 'running' ? 'unavailable' : 'ended'), ...progress };
+  }
+  if (turn.outcome) out.outcome = turn.outcome;
+  if (turn.evidence) {
+    const e = turn.evidence;
+    out.evidence = { state: e.state, basisRows: e.basis?.length ?? 0, timing: Boolean(e.timing?.steps?.length), attempts: e.attempts?.length ?? 0 };
+  }
+  return out;
+}
+
+/**
+ * One turn as the conversation view shows it: never its idempotency key.
+ * @param {any} turn @param {boolean} latest @param {Live | undefined} live @param {Record<string, any>} [scope]
+ */
+function turnOf(turn, latest, live, scope) {
   return {
     turnId: turn.turnId,
-    objective: turn.objective,
+    ...(turn.objective !== undefined ? { objective: turn.objective } : {}),
     phase: turn.phase,
     createdAt: turn.createdAt,
     latest,
@@ -86,16 +118,23 @@ function turnOf(turn, latest, live) {
     ...(turn.runId ? { runId: turn.runId } : {}),
     ...(turn.refusal ? { refusal: turn.refusal } : {}),
     ...(turn.uncertain ? { uncertain: turn.uncertain } : {}),
-    ...(live ? { live } : {}),
+    ...(live ? { live: liveOf(live) } : {}),
     ...(turn.result ? { result: turn.result } : {}),
+    ...journeyOf(turn, live, scope),
   };
+}
+
+/** A running turn's live state as the view's turn.live holds it (the observation travels in progress). @param {Live} live */
+function liveOf(live) {
+  const { observation: _observation, revision: _revision, ...rest } = live;
+  return rest;
 }
 
 /**
  * A conversation with its turns (view conversation.conversation).
- * @param {any} doc @param {Map<string, Live>} live
+ * @param {any} doc @param {Map<string, Live>} live @param {Map<string, Record<string, any>>} [scopes] each ready service turn's scope
  */
-export function conversationOf(doc, live) {
+export function conversationOf(doc, live, scopes = new Map()) {
   const last = doc.turns.length - 1;
   return {
     id: doc.conversationId,
@@ -105,7 +144,7 @@ export function conversationOf(doc, live) {
     archived: doc.archived,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
-    turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId))),
+    turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId), scopes.get(t.turnId))),
   };
 }
 
@@ -113,14 +152,42 @@ export function conversationOf(doc, live) {
 export const pollingOf = (doc) => doc.turns.some((/** @type {any} */ t) => IN_FLIGHT.has(t.phase));
 
 /**
- * The state answer an open conversation polls (contracts/workbench/state.schema.json): phases and run states
- * only, never an objective, a reply or a credential.
+ * The state answer an open conversation polls (contracts/workbench/state.schema.json): phases and run states, and
+ * for a running turn its progress revision and observation state (GD9). Never an objective, a reply, a label, a
+ * message or a credential.
  * @param {any} doc @param {Map<string, Live>} live @param {number} pollSeconds
  */
 export function stateOf(doc, live, pollSeconds) {
   return {
     conversationId: doc.conversationId,
     pollSeconds,
-    turns: doc.turns.map((/** @type {any} */ t) => ({ turnId: t.turnId, phase: t.phase, terminal: !IN_FLIGHT.has(t.phase), ...(live.get(t.turnId) ?? {}) })),
+    turns: doc.turns.map((/** @type {any} */ t) => ({
+      turnId: t.turnId,
+      phase: t.phase,
+      terminal: !IN_FLIGHT.has(t.phase),
+      ...(live.get(t.turnId) ?? {}),
+      ...(t.phase === 'running' && t.progress ? { revision: t.progress.revision } : {}),
+    })),
+  };
+}
+
+/**
+ * The review panel (contracts/workbench/view.schema.json review; docs/gcp-integration-plan.md 6.7) for one finished
+ * turn of a conversation, from its stored evidence and the page's verified state. Opening it runs nothing.
+ * @param {any} doc @param {string} turnId @param {'page'|'basis'|'timing'} tab
+ * @param {import('./review.js').PageAnswer} page
+ */
+export function reviewOf(doc, turnId, tab, page) {
+  const finished = doc.turns.filter((/** @type {any} */ t) => t.result);
+  const turn = finished.find((/** @type {any} */ t) => t.turnId === turnId);
+  const e = turn?.evidence;
+  const timing = e?.timing;
+  return {
+    turnId,
+    tab,
+    turns: finished.map((/** @type {any} */ t) => ({ turnId: t.turnId, createdAt: t.createdAt, ...(t.result.endedAt ? { endedAt: t.result.endedAt } : {}) })),
+    page: page.state === 'verified' ? { state: 'verified', digest: page.digest, size: page.size } : page.state === 'unverified' ? { state: 'unverified', expected: page.expected, read: page.read } : { state: page.state, ...(page.digest ? { digest: page.digest } : {}), ...(page.size !== undefined ? { size: page.size } : {}) },
+    basis: e ? { state: e.state, readAt: e.readAt, rows: e.basis ?? [], ...(e.truncated ? { truncated: true } : {}) } : { state: 'none', rows: [] },
+    timing: timing ? { state: 'ok', ...(timing.totalSeconds !== undefined ? { totalSeconds: timing.totalSeconds } : {}), ...(timing.situations ? { situations: timing.situations } : {}), steps: timing.steps, attempts: e.attempts ?? [] } : { state: e?.state === 'unavailable' ? 'unavailable' : 'none', steps: [], attempts: [] },
   };
 }

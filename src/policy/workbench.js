@@ -2,12 +2,23 @@
 /**
  * The workbench policy (contracts/policy/workbench.schema.json), loaded through the contract-validating data
  * loader: an invalid file stops the server at startup with every violation listed. It names the objective
- * entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7).
+ * entry runs are admitted to (OV3), the declared actions the workbench may admit, and the workbench's bounds
+ * (docs/workbench-plan.md, W7; docs/gcp-integration-plan.md, X4 and section 6.8).
  */
 import { loadData } from '../lib/data.js';
 
 /**
  * @typedef {{object: 'capability', operation: 'observe', capability: string, namespace: string, inputContract: string}} Ov3Entry
+ * @typedef {{
+ *   capability: string, namespace: string, inputContract: string,
+ *   approval: 'card'|'send', about: 'required'|'none', role?: 'operations',
+ * }} DeclaredAction
+ *   A declared action (plan 6.8): the capability, namespace and input contract it admits (each const in the policy
+ *   contract), how it is approved, and whether it concerns an earlier delivered turn.
+ * @typedef {{
+ *   maxEventBytes: number, maxEvents: number, maxSeconds: number, keepaliveTimeoutSeconds: number, idleStopSeconds: number,
+ *   progressWriteSeconds: number, stepsMax: number, keptMax: number, retrySeconds: number, maxFollowers: number,
+ * }} ObservePolicy
  * @typedef {{
  *   ov3: Ov3Entry,
  *   limits: {objectiveMaxChars: number, titleMaxChars: number, conversationsPerPrincipal: number, turnsPerConversation: number, admissionsPerHour: number},
@@ -17,8 +28,17 @@ import { loadData } from '../lib/data.js';
  *   admittingMaxSeconds: number,
  *   formBodyBytes: number,
  *   retained: {replyMaxChars: number, stepsMax: number, reasonMaxChars: number},
+ *   observe: ObservePolicy,
+ *   evidence: {basisMax: number, timingStepsMax: number, attemptsMax: number, fieldsMax: number},
+ *   review: {pageMaxBytes: number, pageCacheSeconds: number},
+ *   declarationCacheSeconds: number,
+ *   inspection: {sectionsMax: number, rowsMax: number},
+ *   actions: Readonly<Record<string, DeclaredAction>>,
  * }} WorkbenchPolicy
  */
 
 /** @type {WorkbenchPolicy} */
 export const workbenchPolicy = Object.freeze((({ $schema, ...p }) => p)(loadData('policy/workbench.json')));
+
+/** Every declared action id, in file order: the source of the generated enum workbench-action-ids. */
+export const actionIds = Object.freeze(Object.keys(workbenchPolicy.actions));

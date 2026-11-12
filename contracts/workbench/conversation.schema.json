@@ -1,87 +1,456 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v2.json",
   "title": "Workbench conversation",
-  "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7): its title, its project, whether it is pinned or archived, and its turns. Each turn is one objective, its approval and, once admitted, the OV3 run that pursued it with what that run returned. Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
+  "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "principalId", "conversationId", "title", "projectId", "pinned", "archived", "createdAt", "updatedAt", "turns"],
+  "required": [
+    "id",
+    "principalId",
+    "conversationId",
+    "title",
+    "projectId",
+    "pinned",
+    "archived",
+    "createdAt",
+    "updatedAt",
+    "turns"
+  ],
   "properties": {
-    "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/documentId" },
-    "principalId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/principalId" },
-    "conversationId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId" },
-    "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title" },
+    "id": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/documentId"
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/principalId"
+    },
+    "conversationId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title"
+    },
     "projectId": {
-      "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }],
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId"
+        }
+      ],
       "$comment": "The project it sits in (src/content/workbench-projects.json), or null for none."
     },
-    "pinned": { "type": "boolean" },
-    "archived": { "type": "boolean" },
-    "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-    "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-    "turns": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/turn" } }
+    "pinned": {
+      "type": "boolean"
+    },
+    "archived": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+    },
+    "turns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/turn"
+      }
+    },
+    "unit": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitRef",
+      "$comment": "v2: set when the conversation was started from a program board's unit (plan 6.10)."
+    }
   },
   "$defs": {
     "turn": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["turnId", "objective", "phase", "createdAt", "idempotencyKey"],
+      "required": [
+        "turnId",
+        "phase",
+        "createdAt",
+        "idempotencyKey"
+      ],
       "properties": {
-        "turnId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId" },
-        "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective" },
-        "phase": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase" },
-        "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-        "idempotencyKey": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/idempotencyKey" },
-        "approvedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-        "admittedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"
+        },
+        "objective": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective",
+          "$comment": "What the person asked OV3 (an objective turn). An action turn carries none: its payload is what runs."
+        },
+        "phase": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase"
+        },
+        "createdAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+        },
+        "idempotencyKey": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/idempotencyKey"
+        },
+        "approvedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+        },
+        "admittedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"
+        },
         "refusal": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["status"],
+          "required": [
+            "status"
+          ],
           "$comment": "The API refused the admission: its status and, when it named one, its code.",
           "properties": {
-            "status": { "type": "integer", "minimum": 400, "maximum": 599 },
-            "code": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code" }
+            "status": {
+              "type": "integer",
+              "minimum": 400,
+              "maximum": 599
+            },
+            "code": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code"
+            }
           }
         },
         "uncertain": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["reason"],
+          "required": [
+            "reason"
+          ],
           "$comment": "Why the admission's answer never arrived (the client's unavailable reasons). The run may exist; it is never assumed to (W2).",
-          "properties": { "reason": { "enum": ["timeout", "network", "status", "not-json", "too-large", "contract"] } }
+          "properties": {
+            "reason": {
+              "enum": [
+                "timeout",
+                "network",
+                "status",
+                "not-json",
+                "too-large",
+                "contract"
+              ]
+            }
+          }
         },
-        "result": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/result" }
+        "result": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/result"
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"
+        },
+        "service": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceRef"
+        },
+        "action": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/actionRef"
+        },
+        "progress": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/progress"
+        },
+        "outcome": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/outcome"
+        },
+        "evidence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/evidence"
+        }
       },
       "allOf": [
         {
           "$comment": "Approved turns carry when they were approved.",
-          "if": { "type": "object", "required": ["phase"], "properties": { "phase": { "enum": ["admitting", "running", "completed", "failed", "uncertain", "refused"] } } },
-          "then": { "type": "object", "required": ["approvedAt"] }
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "admitting",
+                  "running",
+                  "completed",
+                  "failed",
+                  "uncertain",
+                  "refused"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "approvedAt"
+            ]
+          }
         },
         {
           "$comment": "An admitted run has its id and when it was admitted.",
-          "if": { "type": "object", "required": ["phase"], "properties": { "phase": { "enum": ["running", "completed", "failed"] } } },
-          "then": { "type": "object", "required": ["runId", "admittedAt"] }
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "running",
+                  "completed",
+                  "failed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "runId",
+              "admittedAt"
+            ]
+          }
         },
         {
           "$comment": "A finished run has its retained result (W5).",
-          "if": { "type": "object", "required": ["phase"], "properties": { "phase": { "enum": ["completed", "failed"] } } },
-          "then": { "type": "object", "required": ["result"] }
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "completed",
+                  "failed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "result"
+            ]
+          }
         },
         {
-          "if": { "type": "object", "required": ["phase"], "properties": { "phase": { "const": "refused" } } },
-          "then": { "type": "object", "required": ["refusal"] }
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "const": "refused"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "refusal"
+            ]
+          }
         },
         {
-          "if": { "type": "object", "required": ["phase"], "properties": { "phase": { "const": "uncertain" } } },
-          "then": { "type": "object", "required": ["uncertain"] }
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "const": "uncertain"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "uncertain"
+            ]
+          }
         },
         {
           "$comment": "Nothing ran for a turn that was never admitted: no run id, no result.",
-          "if": { "type": "object", "required": ["phase"], "properties": { "phase": { "enum": ["ready", "cancelled", "superseded", "admitting", "uncertain", "refused"] } } },
-          "then": { "type": "object", "not": { "anyOf": [{ "type": "object", "required": ["runId"] }, { "type": "object", "required": ["result"] }] } }
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "ready",
+                  "cancelled",
+                  "superseded",
+                  "admitting",
+                  "uncertain",
+                  "refused"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "runId"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "result"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: an objective turn (no kind, or kind objective) states its objective and names no action.",
+          "if": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "action"
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "objective"
+            ],
+            "not": {
+              "type": "object",
+              "required": [
+                "action"
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: an action turn carries the action it runs, and no objective or service.",
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "action"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "action"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "objective"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "service"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: progress exists only once a run was admitted.",
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "ready",
+                  "cancelled",
+                  "superseded",
+                  "admitting",
+                  "uncertain",
+                  "refused"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "progress"
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: an outcome and evidence exist only for a finished run (W5).",
+          "if": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "ready",
+                  "cancelled",
+                  "superseded",
+                  "admitting",
+                  "uncertain",
+                  "refused",
+                  "running"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "outcome"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "evidence"
+                  ]
+                }
+              ]
+            }
+          }
         }
       ]
     }
@@ -125,13 +494,147 @@
               "callsFailed": 0,
               "callsDeviated": 0,
               "steps": [
-                { "turn": 1, "action": "CALL", "capability": "list-capabilities", "disposition": "RETURNED", "status": "SUCCEEDED" },
-                { "turn": 2, "action": "ANSWER", "disposition": "RETURNED" }
+                {
+                  "turn": 1,
+                  "action": "CALL",
+                  "capability": "list-capabilities",
+                  "disposition": "RETURNED",
+                  "status": "SUCCEEDED"
+                },
+                {
+                  "turn": 2,
+                  "action": "ANSWER",
+                  "disposition": "RETURNED"
+                }
               ]
             }
           }
         }
       ]
+    },
+    {
+      "id": "p565de6d4ebcd408b935904d21dc62183.cr4x8m2n6p0q1",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "conversationId": "cr4x8m2n6p0q1",
+      "title": "Prepare the executive financial review for KSTD",
+      "projectId": null,
+      "pinned": false,
+      "archived": false,
+      "createdAt": "2026-11-11T18:05:00.000Z",
+      "updatedAt": "2026-11-11T18:10:24.000Z",
+      "turns": [
+        {
+          "turnId": "t1b2c3d4e5f",
+          "objective": "Prepare the executive financial review for KSTD.",
+          "phase": "completed",
+          "createdAt": "2026-11-11T18:05:00.000Z",
+          "idempotencyKey": "5f0c2b7e-1d3a-4e9b-8c6f-2a7d9e1b3c4d",
+          "approvedAt": "2026-11-11T18:08:40.000Z",
+          "admittedAt": "2026-11-11T18:08:41.000Z",
+          "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+          "result": {
+            "readAt": "2026-11-11T18:10:24.000Z",
+            "runState": "completed",
+            "digest": "sha256:43836543ee2d792483090be4750617e6743836543ee2d792483090be4750617e",
+            "startedAt": "2026-11-11T18:08:47.848Z",
+            "endedAt": "2026-11-11T18:10:23.965Z",
+            "exitCode": 0,
+            "output": {
+              "contractId": "objective-pursuit.v1",
+              "conversationId": "capabilities-by-namespace-20261111",
+              "disposition": "RETURNED",
+              "pursuitDisposition": "ANSWERED",
+              "objectiveFulfillment": "FULFILLED",
+              "reply": "The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.",
+              "turnCount": 2,
+              "callsFailed": 0,
+              "callsDeviated": 0,
+              "steps": [
+                {
+                  "turn": 1,
+                  "action": "CALL",
+                  "capability": "list-capabilities",
+                  "disposition": "RETURNED",
+                  "status": "SUCCEEDED"
+                },
+                {
+                  "turn": 2,
+                  "action": "ANSWER",
+                  "disposition": "RETURNED"
+                }
+              ]
+            }
+          },
+          "service": {
+            "serviceId": "executive-financial-review",
+            "capabilityId": "prepare-executive-financial-review",
+            "namespaceId": "sidefx:capabilities",
+            "input": {
+              "name": "company",
+              "value": "KSTD"
+            }
+          },
+          "progress": {
+            "revision": 7,
+            "cursor": "42",
+            "updatedAt": "2026-11-11T18:10:20.000Z",
+            "eventsSeen": 42,
+            "steps": [
+              {
+                "key": "render-markdown-html-page",
+                "label": "render-markdown-html-page",
+                "capability": "render-markdown-html-page",
+                "state": "done",
+                "startedAt": "2026-11-11T18:09:30.000Z",
+                "endedAt": "2026-11-11T18:10:10.000Z"
+              }
+            ],
+            "kept": [
+              {
+                "label": "run.exited",
+                "digest": "sha256:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+                "at": "2026-11-11T18:10:20.000Z"
+              }
+            ]
+          },
+          "outcome": {
+            "contractId": "objective-pursuit.v1",
+            "status": "FULFILLED",
+            "fields": [
+              {
+                "name": "turnCount",
+                "value": 2
+              }
+            ]
+          },
+          "evidence": {
+            "readAt": "2026-11-11T18:10:24.000Z",
+            "state": "ok",
+            "eventsDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "graphDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "basis": [
+              {
+                "key": "request",
+                "label": "runId",
+                "value": "6f891600-ebec-8848-b8b9-22a780323cce"
+              }
+            ],
+            "timing": {
+              "totalSeconds": 103,
+              "steps": [
+                {
+                  "label": "render-markdown-html-page",
+                  "capability": "render-markdown-html-page",
+                  "startSeconds": 49,
+                  "seconds": 40
+                }
+              ]
+            },
+            "attempts": []
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "$comment": "v2 (docs/gcp-integration-plan.md, X10): every member it adds is optional and nothing v1 allowed is narrowed, so every conversation stored under v1 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn."
 }

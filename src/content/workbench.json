@@ -1,13 +1,50 @@
 {
   "$schema": "../../contracts/editor/content/workbench.schema.json",
   "pages": {
-    "home": { "title": "New objective", "description": "State an objective; OV3 runs it once you approve, and shows its turns and outcome." },
-    "conversation": { "title": "Conversation", "description": "An objective, OV3's run and its outcome." },
-    "project": { "title": "Project", "description": "The conversations in this project." },
-    "projects": { "title": "Projects", "description": "Projects group related objectives. Managing them is coming soon." },
-    "capabilities": { "title": "Capability groups", "description": "Reviewed sets of capabilities an objective may use. Coming soon." },
-    "network": { "title": "OV3 network", "description": "The SideFX estate's objective entry and the capabilities it can call." },
-    "archived": { "title": "Archived", "description": "Conversations you archived, which you can restore." }
+    "home": {
+      "title": "New objective",
+      "description": "State an objective; OV3 runs it once you approve, and shows its turns and outcome."
+    },
+    "conversation": {
+      "title": "Conversation",
+      "description": "An objective, OV3's run and its outcome."
+    },
+    "project": {
+      "title": "Project",
+      "description": "The conversations in this project."
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Projects group related objectives. Managing them is coming soon."
+    },
+    "capabilities": {
+      "title": "Capability groups",
+      "description": "Reviewed sets of capabilities an objective may use. Coming soon."
+    },
+    "network": {
+      "title": "OV3 network",
+      "description": "The SideFX estate's objective entry and the capabilities it can call."
+    },
+    "archived": {
+      "title": "Archived",
+      "description": "Conversations you archived, which you can restore."
+    },
+    "review": {
+      "title": "The review",
+      "description": "A delivered review: the page, its basis and why it took that long. Opening it runs nothing."
+    },
+    "network-providers": {
+      "title": "Providers",
+      "description": "The providers the estate declares, from inspections read from the registry."
+    },
+    "network-service-levels": {
+      "title": "Service levels",
+      "description": "How the service met its objectives, from evaluations someone approved."
+    },
+    "project-after": {
+      "title": "After the MVP",
+      "description": "What comes after the first demonstrations, from the program's declared plan."
+    }
   },
   "notices": {
     "created": "Review the workplan below, then approve it to run.",
@@ -35,7 +72,9 @@
     "unavailable": "The SideFX API isn't answering right now. Nothing was sent; try again shortly.",
     "refused": "OV3 refused the run. Nothing is running.",
     "uncertain": "OV3 didn't confirm the run. It may still be running.",
-    "not-found": "That conversation doesn't exist, or isn't yours."
+    "not-found": "That conversation doesn't exist, or isn't yours.",
+    "not-declared": "That service isn’t declared in the estate yet, so it can’t be started.",
+    "provider-read": "Read from the registry. The inspection below is the one you just read."
   },
   "ui": {
     "brand": "Workbench",
@@ -71,7 +110,12 @@
       "pinned": "Pinned",
       "projectsSection": "Projects",
       "conversations": "Conversations",
-      "groups": { "today": "Today", "yesterday": "Yesterday", "week": "Previous 7 days", "older": "Older" },
+      "groups": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "week": "Previous 7 days",
+        "older": "Older"
+      },
       "empty": "No conversations yet",
       "emptyProject": "Drag a conversation here",
       "newProject": "New project · coming soon",
@@ -99,7 +143,13 @@
       "newObjective": "New objective",
       "options": "Conversation options",
       "netTitle": "The SideFX API at the workbench’s last call. Open the OV3 network.",
-      "net": { "ok": "Reachable", "unavailable": "Unreachable", "unknown": "Not checked", "disabled": "Off", "running": "Running" }
+      "net": {
+        "ok": "Reachable",
+        "unavailable": "Unreachable",
+        "unknown": "Not checked",
+        "disabled": "Off",
+        "running": "Running"
+      }
     },
     "menu": {
       "options": "Options for {title}",
@@ -165,7 +215,9 @@
         "too-long": "That objective is longer than {max} characters.",
         "limit-conversations": "You’ve reached the number of conversations you can keep, archived ones included. Delete one to start another.",
         "limit-turns": "This conversation holds as many objectives as it can. Start a new conversation.",
-        "busy": "OV3 is still working on this conversation. Send this when the run finishes."
+        "busy": "OV3 is still working on this conversation. Send this when the run finishes.",
+        "input": "That doesn’t fit what this service asks for. Check it and try again.",
+        "not-declared": "This service isn’t declared in the estate yet, so it can’t be started."
       },
       "blocked": {
         "needs-identity": "Approving a run needs a SideFX sign-in. You can still write objectives.",
@@ -255,14 +307,20 @@
         "superseded": "Replaced"
       }
     },
-    "toast": { "dismiss": "Dismiss", "undo": "Undo" },
+    "toast": {
+      "dismiss": "Dismiss",
+      "undo": "Undo"
+    },
     "confirm": {
       "title": "Delete this conversation?",
       "text": "“{title}” and its objectives will be deleted from the workbench. Runs that already happened stay in the SideFX estate.",
       "cancel": "Cancel",
       "delete": "Delete conversation"
     },
-    "list": { "noProject": "No project", "updated": "Updated {time}" },
+    "list": {
+      "noProject": "No project",
+      "updated": "Updated {time}"
+    },
     "projectsPage": {
       "kicker": "Projects",
       "title": "Projects",
@@ -274,12 +332,30 @@
       "yours": "Your projects",
       "next": "Coming next",
       "features": {
-        "organize": { "title": "Create and organize", "text": "Create, rename, color and archive projects." },
-        "instructions": { "title": "Project instructions", "text": "Standing guidance that every objective in the project inherits." },
-        "context": { "title": "Shared context", "text": "Files and repositories every run in the project can read." },
-        "members": { "title": "Members and roles", "text": "Who can see, run and approve work inside the project." },
-        "groups": { "title": "Default capability groups", "text": "The capabilities the project’s objectives may use." },
-        "receipts": { "title": "Project receipts", "text": "The receipts of every run in the project, in one place." }
+        "organize": {
+          "title": "Create and organize",
+          "text": "Create, rename, color and archive projects."
+        },
+        "instructions": {
+          "title": "Project instructions",
+          "text": "Standing guidance that every objective in the project inherits."
+        },
+        "context": {
+          "title": "Shared context",
+          "text": "Files and repositories every run in the project can read."
+        },
+        "members": {
+          "title": "Members and roles",
+          "text": "Who can see, run and approve work inside the project."
+        },
+        "groups": {
+          "title": "Default capability groups",
+          "text": "The capabilities the project’s objectives may use."
+        },
+        "receipts": {
+          "title": "Project receipts",
+          "text": "The receipts of every run in the project, in one place."
+        }
       }
     },
     "projectPage": {
@@ -302,9 +378,18 @@
       "how": "How it will work",
       "newGroup": "New group",
       "steps": {
-        "pick": { "title": "Pick capabilities", "text": "Choose from the capabilities the estate’s catalog declares." },
-        "scope": { "title": "Set scope and gates", "text": "What a run may read and change, and the checks it must pass." },
-        "attach": { "title": "Attach and reuse", "text": "Attach the group to an objective or a project. A change to a group is reviewed like code." }
+        "pick": {
+          "title": "Pick capabilities",
+          "text": "Choose from the capabilities the estate’s catalog declares."
+        },
+        "scope": {
+          "title": "Set scope and gates",
+          "text": "What a run may read and change, and the checks it must pass."
+        },
+        "attach": {
+          "title": "Attach and reuse",
+          "text": "Attach the group to an objective or a project. A change to a group is reviewed like code."
+        }
       }
     },
     "networkPage": {
@@ -325,14 +410,24 @@
       "recent": "Recent runs",
       "recentEmpty": "No runs yet. Approve a workplan to start one.",
       "newObjective": "New objective",
-      "catalogState": { "ok": "Catalog read", "unavailable": "Catalog unavailable", "disabled": "SideFX sign-in is off", "needs-identity": "Needs a SideFX sign-in" },
+      "catalogState": {
+        "ok": "Catalog read",
+        "unavailable": "Catalog unavailable",
+        "disabled": "SideFX sign-in is off",
+        "needs-identity": "Needs a SideFX sign-in"
+      },
       "catalogText": {
         "ok": "Read with your SideFX session.",
         "unavailable": "The catalog couldn’t be read just now. Try again shortly.",
         "disabled": "SideFX sign-in is off, so the catalog can’t be read.",
         "needs-identity": "Reading the catalog needs a SideFX sign-in."
       },
-      "apiState": { "ok": "Answered the last call", "unavailable": "Didn’t answer the last call", "unknown": "Not called yet", "disabled": "Sign-in is off" }
+      "apiState": {
+        "ok": "Answered the last call",
+        "unavailable": "Didn’t answer the last call",
+        "unknown": "Not called yet",
+        "disabled": "Sign-in is off"
+      }
     },
     "archivedPage": {
       "kicker": "Archived",

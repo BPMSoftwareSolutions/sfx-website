@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/action/v1.json",
+  "title": "Action post",
+  "description": "Approving one proposed action turn (docs/gcp-integration-plan.md section 6.8, A1): admits that declared action's run with the viewer's own SideFX session, at most once, with the payload the approval card showed (W1 and W2 as section 5.1 restates them). The payload and the capability come from the stored turn and the policy, never from this post.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "turn"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "action"
+    },
+    "turn": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "action",
+      "turn": "t0a1b2c3d4e"
+    }
+  ]
+}

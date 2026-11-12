@@ -1,140 +1,439 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench/v2.json",
   "title": "Workbench copy",
-  "description": "src/content/workbench.json: every string of the signed-in workbench (docs/workbench-plan.md). The page titles and descriptions per view, one message per notice code the workbench's query can carry (contracts/query/workbench.schema.json), and the views' own strings under `ui`.",
+  "description": "src/content/workbench.json: every string of the signed-in workbench (docs/workbench-plan.md). The page titles and descriptions per view, one message per notice code the workbench's query can carry (contracts/query/workbench.schema.json), and the views' own strings under `ui`. v2 (docs/gcp-integration-plan.md): the pages of the review panel, the network's Providers and Service levels tabs and a program's After the MVP tab, the new notices and composer errors. X1: the chrome's words only. Every word about a service, a step, an outcome, a basis row or a provider fact is read from a declaration or a retained answer and reaches the views as data, never from this file.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "pages", "notices", "ui"],
+  "required": [
+    "$schema",
+    "pages",
+    "notices",
+    "ui"
+  ],
   "properties": {
-    "$schema": { "const": "../../contracts/editor/content/workbench.schema.json" },
+    "$schema": {
+      "const": "../../contracts/editor/content/workbench.schema.json"
+    },
     "pages": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["home", "conversation", "project", "projects", "capabilities", "network", "archived"],
+      "required": [
+        "home",
+        "conversation",
+        "project",
+        "projects",
+        "capabilities",
+        "network",
+        "archived",
+        "review",
+        "network-providers",
+        "network-service-levels",
+        "project-after"
+      ],
       "$comment": "One per workbench view (src/views/pages/workbench-<key>.js). A conversation's and a project's own name replaces its title on its page.",
       "properties": {
-        "home": { "$ref": "#/$defs/page" },
-        "conversation": { "$ref": "#/$defs/page" },
-        "project": { "$ref": "#/$defs/page" },
-        "projects": { "$ref": "#/$defs/page" },
-        "capabilities": { "$ref": "#/$defs/page" },
-        "network": { "$ref": "#/$defs/page" },
-        "archived": { "$ref": "#/$defs/page" }
+        "home": {
+          "$ref": "#/$defs/page"
+        },
+        "conversation": {
+          "$ref": "#/$defs/page"
+        },
+        "project": {
+          "$ref": "#/$defs/page"
+        },
+        "projects": {
+          "$ref": "#/$defs/page"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/page"
+        },
+        "network": {
+          "$ref": "#/$defs/page"
+        },
+        "archived": {
+          "$ref": "#/$defs/page"
+        },
+        "review": {
+          "$ref": "#/$defs/page"
+        },
+        "network-providers": {
+          "$ref": "#/$defs/page"
+        },
+        "network-service-levels": {
+          "$ref": "#/$defs/page"
+        },
+        "project-after": {
+          "$ref": "#/$defs/page"
+        }
       }
     },
     "notices": {
       "type": "object",
       "$comment": "Exactly one message per notice code of contracts/query/workbench.schema.json, so a code can't reach a page without its words. {project} is the project's name where a move or removal names one.",
-      "required": ["created", "added", "admitted", "cancelled", "restored", "renamed", "moved", "removed", "pinned", "unpinned", "archived", "unarchived", "deleted", "expired", "busy", "conflict", "limit-conversations", "limit-turns", "limit-admissions", "needs-identity", "disabled", "ended", "unavailable", "refused", "uncertain", "not-found"],
-      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/query/workbench/v1.json#/properties/notice" },
-      "additionalProperties": { "$ref": "#/$defs/text" }
+      "required": [
+        "created",
+        "added",
+        "admitted",
+        "cancelled",
+        "restored",
+        "renamed",
+        "moved",
+        "removed",
+        "pinned",
+        "unpinned",
+        "archived",
+        "unarchived",
+        "deleted",
+        "expired",
+        "busy",
+        "conflict",
+        "limit-conversations",
+        "limit-turns",
+        "limit-admissions",
+        "needs-identity",
+        "disabled",
+        "ended",
+        "unavailable",
+        "refused",
+        "uncertain",
+        "not-found",
+        "not-declared",
+        "provider-read"
+      ],
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/query/workbench/v2.json#/properties/notice"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      }
     },
     "ui": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["brand", "tag", "skip", "soon", "comingSoon", "utc", "rail", "side", "account", "top", "menu", "keys", "palette", "composer", "home", "turn", "toast", "confirm", "list", "projectsPage", "projectPage", "capabilitiesPage", "networkPage", "archivedPage"],
+      "required": [
+        "brand",
+        "tag",
+        "skip",
+        "soon",
+        "comingSoon",
+        "utc",
+        "rail",
+        "side",
+        "account",
+        "top",
+        "menu",
+        "keys",
+        "palette",
+        "composer",
+        "home",
+        "turn",
+        "toast",
+        "confirm",
+        "list",
+        "projectsPage",
+        "projectPage",
+        "capabilitiesPage",
+        "networkPage",
+        "archivedPage"
+      ],
       "properties": {
-        "brand": { "$ref": "#/$defs/text", "$comment": "The workbench's name in its sidebar and page titles." },
-        "tag": { "$ref": "#/$defs/text" },
-        "skip": { "$ref": "#/$defs/text" },
-        "soon": { "$ref": "#/$defs/text" },
-        "comingSoon": { "$ref": "#/$defs/text" },
-        "utc": { "$ref": "#/$defs/text" },
+        "brand": {
+          "$ref": "#/$defs/text",
+          "$comment": "The workbench's name in its sidebar and page titles."
+        },
+        "tag": {
+          "$ref": "#/$defs/text"
+        },
+        "skip": {
+          "$ref": "#/$defs/text"
+        },
+        "soon": {
+          "$ref": "#/$defs/text"
+        },
+        "comingSoon": {
+          "$ref": "#/$defs/text"
+        },
+        "utc": {
+          "$ref": "#/$defs/text"
+        },
         "rail": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["label", "brand", "home", "projects", "capabilities", "network", "archived", "keys", "openSidebar", "closeSidebar", "account"],
+          "required": [
+            "label",
+            "brand",
+            "home",
+            "projects",
+            "capabilities",
+            "network",
+            "archived",
+            "keys",
+            "openSidebar",
+            "closeSidebar",
+            "account"
+          ],
           "properties": {
-            "label": { "$ref": "#/$defs/text" },
-            "brand": { "$ref": "#/$defs/text" },
-            "home": { "$ref": "#/$defs/text" },
-            "projects": { "$ref": "#/$defs/text" },
-            "capabilities": { "$ref": "#/$defs/text" },
-            "network": { "$ref": "#/$defs/text" },
-            "archived": { "$ref": "#/$defs/text" },
-            "keys": { "$ref": "#/$defs/text" },
-            "openSidebar": { "$ref": "#/$defs/text" },
-            "closeSidebar": { "$ref": "#/$defs/text" },
-            "account": { "$ref": "#/$defs/text" }
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "brand": {
+              "$ref": "#/$defs/text"
+            },
+            "home": {
+              "$ref": "#/$defs/text"
+            },
+            "projects": {
+              "$ref": "#/$defs/text"
+            },
+            "capabilities": {
+              "$ref": "#/$defs/text"
+            },
+            "network": {
+              "$ref": "#/$defs/text"
+            },
+            "archived": {
+              "$ref": "#/$defs/text"
+            },
+            "keys": {
+              "$ref": "#/$defs/text"
+            },
+            "openSidebar": {
+              "$ref": "#/$defs/text"
+            },
+            "closeSidebar": {
+              "$ref": "#/$defs/text"
+            },
+            "account": {
+              "$ref": "#/$defs/text"
+            }
           },
           "$comment": "The icon rail (desktop): labels and tooltips."
         },
         "side": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["label", "nav", "destinations", "newObjective", "search", "home", "projects", "capabilities", "network", "archived", "pinned", "projectsSection", "conversations", "groups", "empty", "emptyProject", "newProject", "showProject", "closeNavigation", "countOne", "countMany", "needsApproval", "starting", "running", "moveHere", "moveOut"],
+          "required": [
+            "label",
+            "nav",
+            "destinations",
+            "newObjective",
+            "search",
+            "home",
+            "projects",
+            "capabilities",
+            "network",
+            "archived",
+            "pinned",
+            "projectsSection",
+            "conversations",
+            "groups",
+            "empty",
+            "emptyProject",
+            "newProject",
+            "showProject",
+            "closeNavigation",
+            "countOne",
+            "countMany",
+            "needsApproval",
+            "starting",
+            "running",
+            "moveHere",
+            "moveOut"
+          ],
           "properties": {
-            "label": { "$ref": "#/$defs/text" },
-            "nav": { "$ref": "#/$defs/text" },
-            "destinations": { "$ref": "#/$defs/text" },
-            "newObjective": { "$ref": "#/$defs/text" },
-            "search": { "$ref": "#/$defs/text" },
-            "home": { "$ref": "#/$defs/text" },
-            "projects": { "$ref": "#/$defs/text" },
-            "capabilities": { "$ref": "#/$defs/text" },
-            "network": { "$ref": "#/$defs/text" },
-            "archived": { "$ref": "#/$defs/text" },
-            "pinned": { "$ref": "#/$defs/text" },
-            "projectsSection": { "$ref": "#/$defs/text" },
-            "conversations": { "$ref": "#/$defs/text" },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "nav": {
+              "$ref": "#/$defs/text"
+            },
+            "destinations": {
+              "$ref": "#/$defs/text"
+            },
+            "newObjective": {
+              "$ref": "#/$defs/text"
+            },
+            "search": {
+              "$ref": "#/$defs/text"
+            },
+            "home": {
+              "$ref": "#/$defs/text"
+            },
+            "projects": {
+              "$ref": "#/$defs/text"
+            },
+            "capabilities": {
+              "$ref": "#/$defs/text"
+            },
+            "network": {
+              "$ref": "#/$defs/text"
+            },
+            "archived": {
+              "$ref": "#/$defs/text"
+            },
+            "pinned": {
+              "$ref": "#/$defs/text"
+            },
+            "projectsSection": {
+              "$ref": "#/$defs/text"
+            },
+            "conversations": {
+              "$ref": "#/$defs/text"
+            },
             "groups": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["today", "yesterday", "week", "older"],
-              "properties": { "today": { "$ref": "#/$defs/text" }, "yesterday": { "$ref": "#/$defs/text" }, "week": { "$ref": "#/$defs/text" }, "older": { "$ref": "#/$defs/text" } },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/nav/properties/groups/items/properties/key" },
+              "required": [
+                "today",
+                "yesterday",
+                "week",
+                "older"
+              ],
+              "properties": {
+                "today": {
+                  "$ref": "#/$defs/text"
+                },
+                "yesterday": {
+                  "$ref": "#/$defs/text"
+                },
+                "week": {
+                  "$ref": "#/$defs/text"
+                },
+                "older": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/nav/properties/groups/items/properties/key"
+              },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
-            "empty": { "$ref": "#/$defs/text" },
-            "emptyProject": { "$ref": "#/$defs/text" },
-            "newProject": { "$ref": "#/$defs/text" },
-            "showProject": { "$ref": "#/$defs/text" },
-            "closeNavigation": { "$ref": "#/$defs/text" },
-            "countOne": { "$ref": "#/$defs/text" },
-            "countMany": { "$ref": "#/$defs/text" },
-            "needsApproval": { "$ref": "#/$defs/text" },
-            "starting": { "$ref": "#/$defs/text" },
-            "running": { "$ref": "#/$defs/text" },
-            "moveHere": { "$ref": "#/$defs/text" },
-            "moveOut": { "$ref": "#/$defs/text" }
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "emptyProject": {
+              "$ref": "#/$defs/text"
+            },
+            "newProject": {
+              "$ref": "#/$defs/text"
+            },
+            "showProject": {
+              "$ref": "#/$defs/text"
+            },
+            "closeNavigation": {
+              "$ref": "#/$defs/text"
+            },
+            "countOne": {
+              "$ref": "#/$defs/text"
+            },
+            "countMany": {
+              "$ref": "#/$defs/text"
+            },
+            "needsApproval": {
+              "$ref": "#/$defs/text"
+            },
+            "starting": {
+              "$ref": "#/$defs/text"
+            },
+            "running": {
+              "$ref": "#/$defs/text"
+            },
+            "moveHere": {
+              "$ref": "#/$defs/text"
+            },
+            "moveOut": {
+              "$ref": "#/$defs/text"
+            }
           },
           "$comment": "The sidebar: actions, destinations, sections and conversation rows."
         },
         "account": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["menu", "identity", "basic", "settings", "shortcuts", "site", "signOut"],
+          "required": [
+            "menu",
+            "identity",
+            "basic",
+            "settings",
+            "shortcuts",
+            "site",
+            "signOut"
+          ],
           "properties": {
-            "menu": { "$ref": "#/$defs/text" },
-            "identity": { "$ref": "#/$defs/text" },
-            "basic": { "$ref": "#/$defs/text" },
-            "settings": { "$ref": "#/$defs/text" },
-            "shortcuts": { "$ref": "#/$defs/text" },
-            "site": { "$ref": "#/$defs/text" },
-            "signOut": { "$ref": "#/$defs/text" }
+            "menu": {
+              "$ref": "#/$defs/text"
+            },
+            "identity": {
+              "$ref": "#/$defs/text"
+            },
+            "basic": {
+              "$ref": "#/$defs/text"
+            },
+            "settings": {
+              "$ref": "#/$defs/text"
+            },
+            "shortcuts": {
+              "$ref": "#/$defs/text"
+            },
+            "site": {
+              "$ref": "#/$defs/text"
+            },
+            "signOut": {
+              "$ref": "#/$defs/text"
+            }
           },
           "$comment": "The account menu (rail and sidebar foot)."
         },
         "top": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["openNavigation", "newObjective", "options", "netTitle", "net"],
+          "required": [
+            "openNavigation",
+            "newObjective",
+            "options",
+            "netTitle",
+            "net"
+          ],
           "properties": {
-            "openNavigation": { "$ref": "#/$defs/text" },
-            "newObjective": { "$ref": "#/$defs/text" },
-            "options": { "$ref": "#/$defs/text" },
-            "netTitle": { "$ref": "#/$defs/text" },
+            "openNavigation": {
+              "$ref": "#/$defs/text"
+            },
+            "newObjective": {
+              "$ref": "#/$defs/text"
+            },
+            "options": {
+              "$ref": "#/$defs/text"
+            },
+            "netTitle": {
+              "$ref": "#/$defs/text"
+            },
             "net": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["ok", "unavailable", "unknown", "disabled", "running"],
+              "required": [
+                "ok",
+                "unavailable",
+                "unknown",
+                "disabled",
+                "running"
+              ],
               "properties": {
-                "ok": { "$ref": "#/$defs/text" },
-                "unavailable": { "$ref": "#/$defs/text" },
-                "unknown": { "$ref": "#/$defs/text" },
-                "disabled": { "$ref": "#/$defs/text" },
-                "running": { "$ref": "#/$defs/text" }
+                "ok": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "unknown": {
+                  "$ref": "#/$defs/text"
+                },
+                "disabled": {
+                  "$ref": "#/$defs/text"
+                },
+                "running": {
+                  "$ref": "#/$defs/text"
+                }
               }
             }
           },
@@ -143,104 +442,304 @@
         "menu": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["options", "rename", "title", "save", "move", "current", "remove", "newProject", "pin", "unpin", "archive", "unarchive", "delete"],
+          "required": [
+            "options",
+            "rename",
+            "title",
+            "save",
+            "move",
+            "current",
+            "remove",
+            "newProject",
+            "pin",
+            "unpin",
+            "archive",
+            "unarchive",
+            "delete"
+          ],
           "properties": {
-            "options": { "$ref": "#/$defs/text" },
-            "rename": { "$ref": "#/$defs/text" },
-            "title": { "$ref": "#/$defs/text" },
-            "save": { "$ref": "#/$defs/text" },
-            "move": { "$ref": "#/$defs/text" },
-            "current": { "$ref": "#/$defs/text" },
-            "remove": { "$ref": "#/$defs/text" },
-            "newProject": { "$ref": "#/$defs/text" },
-            "pin": { "$ref": "#/$defs/text" },
-            "unpin": { "$ref": "#/$defs/text" },
-            "archive": { "$ref": "#/$defs/text" },
-            "unarchive": { "$ref": "#/$defs/text" },
-            "delete": { "$ref": "#/$defs/text" }
+            "options": {
+              "$ref": "#/$defs/text"
+            },
+            "rename": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "save": {
+              "$ref": "#/$defs/text"
+            },
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "current": {
+              "$ref": "#/$defs/text"
+            },
+            "remove": {
+              "$ref": "#/$defs/text"
+            },
+            "newProject": {
+              "$ref": "#/$defs/text"
+            },
+            "pin": {
+              "$ref": "#/$defs/text"
+            },
+            "unpin": {
+              "$ref": "#/$defs/text"
+            },
+            "archive": {
+              "$ref": "#/$defs/text"
+            },
+            "unarchive": {
+              "$ref": "#/$defs/text"
+            },
+            "delete": {
+              "$ref": "#/$defs/text"
+            }
           },
           "$comment": "A conversation's menu: rename, move, pin, archive and delete."
         },
         "keys": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["title", "close", "search", "newObjective", "sidebar", "focus", "send", "newline", "escape", "help", "ctrl", "shift", "enter", "esc"],
+          "required": [
+            "title",
+            "close",
+            "search",
+            "newObjective",
+            "sidebar",
+            "focus",
+            "send",
+            "newline",
+            "escape",
+            "help",
+            "ctrl",
+            "shift",
+            "enter",
+            "esc"
+          ],
           "properties": {
-            "title": { "$ref": "#/$defs/text" },
-            "close": { "$ref": "#/$defs/text" },
-            "search": { "$ref": "#/$defs/text" },
-            "newObjective": { "$ref": "#/$defs/text" },
-            "sidebar": { "$ref": "#/$defs/text" },
-            "focus": { "$ref": "#/$defs/text" },
-            "send": { "$ref": "#/$defs/text" },
-            "newline": { "$ref": "#/$defs/text" },
-            "escape": { "$ref": "#/$defs/text" },
-            "help": { "$ref": "#/$defs/text" },
-            "ctrl": { "$ref": "#/$defs/text" },
-            "shift": { "$ref": "#/$defs/text" },
-            "enter": { "$ref": "#/$defs/text" },
-            "esc": { "$ref": "#/$defs/text" }
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "close": {
+              "$ref": "#/$defs/text"
+            },
+            "search": {
+              "$ref": "#/$defs/text"
+            },
+            "newObjective": {
+              "$ref": "#/$defs/text"
+            },
+            "sidebar": {
+              "$ref": "#/$defs/text"
+            },
+            "focus": {
+              "$ref": "#/$defs/text"
+            },
+            "send": {
+              "$ref": "#/$defs/text"
+            },
+            "newline": {
+              "$ref": "#/$defs/text"
+            },
+            "escape": {
+              "$ref": "#/$defs/text"
+            },
+            "help": {
+              "$ref": "#/$defs/text"
+            },
+            "ctrl": {
+              "$ref": "#/$defs/text"
+            },
+            "shift": {
+              "$ref": "#/$defs/text"
+            },
+            "enter": {
+              "$ref": "#/$defs/text"
+            },
+            "esc": {
+              "$ref": "#/$defs/text"
+            }
           },
           "$comment": "The keyboard shortcuts dialog, with key names."
         },
         "palette": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["label", "placeholder", "actions", "goTo", "projects", "conversations", "empty", "move", "open", "close"],
+          "required": [
+            "label",
+            "placeholder",
+            "actions",
+            "goTo",
+            "projects",
+            "conversations",
+            "empty",
+            "move",
+            "open",
+            "close"
+          ],
           "properties": {
-            "label": { "$ref": "#/$defs/text" },
-            "placeholder": { "$ref": "#/$defs/text" },
-            "actions": { "$ref": "#/$defs/text" },
-            "goTo": { "$ref": "#/$defs/text" },
-            "projects": { "$ref": "#/$defs/text" },
-            "conversations": { "$ref": "#/$defs/text" },
-            "empty": { "$ref": "#/$defs/text" },
-            "move": { "$ref": "#/$defs/text" },
-            "open": { "$ref": "#/$defs/text" },
-            "close": { "$ref": "#/$defs/text" }
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "placeholder": {
+              "$ref": "#/$defs/text"
+            },
+            "actions": {
+              "$ref": "#/$defs/text"
+            },
+            "goTo": {
+              "$ref": "#/$defs/text"
+            },
+            "projects": {
+              "$ref": "#/$defs/text"
+            },
+            "conversations": {
+              "$ref": "#/$defs/text"
+            },
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "open": {
+              "$ref": "#/$defs/text"
+            },
+            "close": {
+              "$ref": "#/$defs/text"
+            }
           },
           "$comment": "The command palette (Ctrl/⌘K)."
         },
         "composer": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["label", "placeholder", "placeholderFollow", "placeholderAdjust", "placeholderRunning", "placeholderProject", "add", "group", "groupSub", "files", "filesSub", "mic", "send", "netTitle", "note", "errors", "blocked"],
+          "required": [
+            "label",
+            "placeholder",
+            "placeholderFollow",
+            "placeholderAdjust",
+            "placeholderRunning",
+            "placeholderProject",
+            "add",
+            "group",
+            "groupSub",
+            "files",
+            "filesSub",
+            "mic",
+            "send",
+            "netTitle",
+            "note",
+            "errors",
+            "blocked"
+          ],
           "properties": {
-            "label": { "$ref": "#/$defs/text" },
-            "placeholder": { "$ref": "#/$defs/text" },
-            "placeholderFollow": { "$ref": "#/$defs/text" },
-            "placeholderAdjust": { "$ref": "#/$defs/text" },
-            "placeholderRunning": { "$ref": "#/$defs/text" },
-            "placeholderProject": { "$ref": "#/$defs/text" },
-            "add": { "$ref": "#/$defs/text" },
-            "group": { "$ref": "#/$defs/text" },
-            "groupSub": { "$ref": "#/$defs/text" },
-            "files": { "$ref": "#/$defs/text" },
-            "filesSub": { "$ref": "#/$defs/text" },
-            "mic": { "$ref": "#/$defs/text" },
-            "send": { "$ref": "#/$defs/text" },
-            "netTitle": { "$ref": "#/$defs/text" },
-            "note": { "$ref": "#/$defs/text" },
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "placeholder": {
+              "$ref": "#/$defs/text"
+            },
+            "placeholderFollow": {
+              "$ref": "#/$defs/text"
+            },
+            "placeholderAdjust": {
+              "$ref": "#/$defs/text"
+            },
+            "placeholderRunning": {
+              "$ref": "#/$defs/text"
+            },
+            "placeholderProject": {
+              "$ref": "#/$defs/text"
+            },
+            "add": {
+              "$ref": "#/$defs/text"
+            },
+            "group": {
+              "$ref": "#/$defs/text"
+            },
+            "groupSub": {
+              "$ref": "#/$defs/text"
+            },
+            "files": {
+              "$ref": "#/$defs/text"
+            },
+            "filesSub": {
+              "$ref": "#/$defs/text"
+            },
+            "mic": {
+              "$ref": "#/$defs/text"
+            },
+            "send": {
+              "$ref": "#/$defs/text"
+            },
+            "netTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
             "errors": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["empty", "too-long", "limit-conversations", "limit-turns", "busy"],
+              "required": [
+                "empty",
+                "too-long",
+                "limit-conversations",
+                "limit-turns",
+                "busy",
+                "input",
+                "not-declared"
+              ],
               "properties": {
-                "empty": { "$ref": "#/$defs/text" },
-                "too-long": { "$ref": "#/$defs/text" },
-                "limit-conversations": { "$ref": "#/$defs/text" },
-                "limit-turns": { "$ref": "#/$defs/text" },
-                "busy": { "$ref": "#/$defs/text" }
+                "empty": {
+                  "$ref": "#/$defs/text"
+                },
+                "too-long": {
+                  "$ref": "#/$defs/text"
+                },
+                "limit-conversations": {
+                  "$ref": "#/$defs/text"
+                },
+                "limit-turns": {
+                  "$ref": "#/$defs/text"
+                },
+                "busy": {
+                  "$ref": "#/$defs/text"
+                },
+                "input": {
+                  "$ref": "#/$defs/text"
+                },
+                "not-declared": {
+                  "$ref": "#/$defs/text"
+                }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/composer/properties/error" },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/composer/properties/error"
+              },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
             "blocked": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["needs-identity", "disabled"],
-              "properties": { "needs-identity": { "$ref": "#/$defs/text" }, "disabled": { "$ref": "#/$defs/text" } },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/run/properties/reason" },
+              "required": [
+                "needs-identity",
+                "disabled"
+              ],
+              "properties": {
+                "needs-identity": {
+                  "$ref": "#/$defs/text"
+                },
+                "disabled": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/run/properties/reason"
+              },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
           },
@@ -249,102 +748,342 @@
         "home": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["title", "lede", "view", "footnote"],
-          "properties": { "title": { "$ref": "#/$defs/text" }, "lede": { "$ref": "#/$defs/text" }, "view": { "$ref": "#/$defs/text" }, "footnote": { "$ref": "#/$defs/text" } },
+          "required": [
+            "title",
+            "lede",
+            "view",
+            "footnote"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "view": {
+              "$ref": "#/$defs/text"
+            },
+            "footnote": {
+              "$ref": "#/$defs/text"
+            }
+          },
           "$comment": "The new-objective page."
         },
         "turn": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["you", "ov3", "proposed", "proposedSub", "objective", "entry", "session", "sessionText", "approve", "edit", "cancel", "approveNote", "waiting", "admitting", "admittingSub", "running", "completed", "failed", "runState", "unavailable", "elapsed", "approvedAt", "admittedAt", "fulfillment", "disposition", "pursuit", "steps", "stepTurn", "stepsOmitted", "noSteps", "callsFailed", "callsDeviated", "duration", "exitCode", "failure", "failureNone", "noOutput", "receipts", "runId", "digest", "readAt", "conversation", "contract", "copy", "details", "uncertain", "uncertainWhy", "uncertainNext", "uncertainReasons", "refused", "refusedStatus", "refusedCode", "cancelled", "restore", "superseded", "archived", "archivedRestore", "pill"],
+          "required": [
+            "you",
+            "ov3",
+            "proposed",
+            "proposedSub",
+            "objective",
+            "entry",
+            "session",
+            "sessionText",
+            "approve",
+            "edit",
+            "cancel",
+            "approveNote",
+            "waiting",
+            "admitting",
+            "admittingSub",
+            "running",
+            "completed",
+            "failed",
+            "runState",
+            "unavailable",
+            "elapsed",
+            "approvedAt",
+            "admittedAt",
+            "fulfillment",
+            "disposition",
+            "pursuit",
+            "steps",
+            "stepTurn",
+            "stepsOmitted",
+            "noSteps",
+            "callsFailed",
+            "callsDeviated",
+            "duration",
+            "exitCode",
+            "failure",
+            "failureNone",
+            "noOutput",
+            "receipts",
+            "runId",
+            "digest",
+            "readAt",
+            "conversation",
+            "contract",
+            "copy",
+            "details",
+            "uncertain",
+            "uncertainWhy",
+            "uncertainNext",
+            "uncertainReasons",
+            "refused",
+            "refusedStatus",
+            "refusedCode",
+            "cancelled",
+            "restore",
+            "superseded",
+            "archived",
+            "archivedRestore",
+            "pill"
+          ],
           "properties": {
-            "you": { "$ref": "#/$defs/text" },
-            "ov3": { "$ref": "#/$defs/text" },
-            "proposed": { "$ref": "#/$defs/text" },
-            "proposedSub": { "$ref": "#/$defs/text" },
-            "objective": { "$ref": "#/$defs/text" },
-            "entry": { "$ref": "#/$defs/text" },
-            "session": { "$ref": "#/$defs/text" },
-            "sessionText": { "$ref": "#/$defs/text" },
-            "approve": { "$ref": "#/$defs/text" },
-            "edit": { "$ref": "#/$defs/text" },
-            "cancel": { "$ref": "#/$defs/text" },
-            "approveNote": { "$ref": "#/$defs/text" },
-            "waiting": { "$ref": "#/$defs/text" },
-            "admitting": { "$ref": "#/$defs/text" },
-            "admittingSub": { "$ref": "#/$defs/text" },
-            "running": { "$ref": "#/$defs/text" },
-            "completed": { "$ref": "#/$defs/text" },
-            "failed": { "$ref": "#/$defs/text" },
-            "runState": { "$ref": "#/$defs/text" },
-            "unavailable": { "$ref": "#/$defs/text" },
-            "elapsed": { "$ref": "#/$defs/text" },
-            "approvedAt": { "$ref": "#/$defs/text" },
-            "admittedAt": { "$ref": "#/$defs/text" },
-            "fulfillment": { "$ref": "#/$defs/text" },
-            "disposition": { "$ref": "#/$defs/text" },
-            "pursuit": { "$ref": "#/$defs/text" },
-            "steps": { "$ref": "#/$defs/text" },
-            "stepTurn": { "$ref": "#/$defs/text" },
-            "stepsOmitted": { "$ref": "#/$defs/text" },
-            "noSteps": { "$ref": "#/$defs/text" },
-            "callsFailed": { "$ref": "#/$defs/text" },
-            "callsDeviated": { "$ref": "#/$defs/text" },
-            "duration": { "$ref": "#/$defs/text" },
-            "exitCode": { "$ref": "#/$defs/text" },
-            "failure": { "$ref": "#/$defs/text" },
-            "failureNone": { "$ref": "#/$defs/text" },
-            "noOutput": { "$ref": "#/$defs/text" },
-            "receipts": { "$ref": "#/$defs/text" },
-            "runId": { "$ref": "#/$defs/text" },
-            "digest": { "$ref": "#/$defs/text" },
-            "readAt": { "$ref": "#/$defs/text" },
-            "conversation": { "$ref": "#/$defs/text" },
-            "contract": { "$ref": "#/$defs/text" },
-            "copy": { "$ref": "#/$defs/text" },
-            "details": { "$ref": "#/$defs/text" },
-            "uncertain": { "$ref": "#/$defs/text" },
-            "uncertainWhy": { "$ref": "#/$defs/text" },
-            "uncertainNext": { "$ref": "#/$defs/text" },
+            "you": {
+              "$ref": "#/$defs/text"
+            },
+            "ov3": {
+              "$ref": "#/$defs/text"
+            },
+            "proposed": {
+              "$ref": "#/$defs/text"
+            },
+            "proposedSub": {
+              "$ref": "#/$defs/text"
+            },
+            "objective": {
+              "$ref": "#/$defs/text"
+            },
+            "entry": {
+              "$ref": "#/$defs/text"
+            },
+            "session": {
+              "$ref": "#/$defs/text"
+            },
+            "sessionText": {
+              "$ref": "#/$defs/text"
+            },
+            "approve": {
+              "$ref": "#/$defs/text"
+            },
+            "edit": {
+              "$ref": "#/$defs/text"
+            },
+            "cancel": {
+              "$ref": "#/$defs/text"
+            },
+            "approveNote": {
+              "$ref": "#/$defs/text"
+            },
+            "waiting": {
+              "$ref": "#/$defs/text"
+            },
+            "admitting": {
+              "$ref": "#/$defs/text"
+            },
+            "admittingSub": {
+              "$ref": "#/$defs/text"
+            },
+            "running": {
+              "$ref": "#/$defs/text"
+            },
+            "completed": {
+              "$ref": "#/$defs/text"
+            },
+            "failed": {
+              "$ref": "#/$defs/text"
+            },
+            "runState": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "elapsed": {
+              "$ref": "#/$defs/text"
+            },
+            "approvedAt": {
+              "$ref": "#/$defs/text"
+            },
+            "admittedAt": {
+              "$ref": "#/$defs/text"
+            },
+            "fulfillment": {
+              "$ref": "#/$defs/text"
+            },
+            "disposition": {
+              "$ref": "#/$defs/text"
+            },
+            "pursuit": {
+              "$ref": "#/$defs/text"
+            },
+            "steps": {
+              "$ref": "#/$defs/text"
+            },
+            "stepTurn": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsOmitted": {
+              "$ref": "#/$defs/text"
+            },
+            "noSteps": {
+              "$ref": "#/$defs/text"
+            },
+            "callsFailed": {
+              "$ref": "#/$defs/text"
+            },
+            "callsDeviated": {
+              "$ref": "#/$defs/text"
+            },
+            "duration": {
+              "$ref": "#/$defs/text"
+            },
+            "exitCode": {
+              "$ref": "#/$defs/text"
+            },
+            "failure": {
+              "$ref": "#/$defs/text"
+            },
+            "failureNone": {
+              "$ref": "#/$defs/text"
+            },
+            "noOutput": {
+              "$ref": "#/$defs/text"
+            },
+            "receipts": {
+              "$ref": "#/$defs/text"
+            },
+            "runId": {
+              "$ref": "#/$defs/text"
+            },
+            "digest": {
+              "$ref": "#/$defs/text"
+            },
+            "readAt": {
+              "$ref": "#/$defs/text"
+            },
+            "conversation": {
+              "$ref": "#/$defs/text"
+            },
+            "contract": {
+              "$ref": "#/$defs/text"
+            },
+            "copy": {
+              "$ref": "#/$defs/text"
+            },
+            "details": {
+              "$ref": "#/$defs/text"
+            },
+            "uncertain": {
+              "$ref": "#/$defs/text"
+            },
+            "uncertainWhy": {
+              "$ref": "#/$defs/text"
+            },
+            "uncertainNext": {
+              "$ref": "#/$defs/text"
+            },
             "uncertainReasons": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["timeout", "network", "status", "not-json", "too-large", "contract"],
+              "required": [
+                "timeout",
+                "network",
+                "status",
+                "not-json",
+                "too-large",
+                "contract"
+              ],
               "properties": {
-                "timeout": { "$ref": "#/$defs/text" },
-                "network": { "$ref": "#/$defs/text" },
-                "status": { "$ref": "#/$defs/text" },
-                "not-json": { "$ref": "#/$defs/text" },
-                "too-large": { "$ref": "#/$defs/text" },
-                "contract": { "$ref": "#/$defs/text" }
+                "timeout": {
+                  "$ref": "#/$defs/text"
+                },
+                "network": {
+                  "$ref": "#/$defs/text"
+                },
+                "status": {
+                  "$ref": "#/$defs/text"
+                },
+                "not-json": {
+                  "$ref": "#/$defs/text"
+                },
+                "too-large": {
+                  "$ref": "#/$defs/text"
+                },
+                "contract": {
+                  "$ref": "#/$defs/text"
+                }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v1.json#/$defs/turn/properties/uncertain/properties/reason" },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v2.json#/$defs/turn/properties/uncertain/properties/reason"
+              },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
-            "refused": { "$ref": "#/$defs/text" },
-            "refusedStatus": { "$ref": "#/$defs/text" },
-            "refusedCode": { "$ref": "#/$defs/text" },
-            "cancelled": { "$ref": "#/$defs/text" },
-            "restore": { "$ref": "#/$defs/text" },
-            "superseded": { "$ref": "#/$defs/text" },
-            "archived": { "$ref": "#/$defs/text" },
-            "archivedRestore": { "$ref": "#/$defs/text" },
+            "refused": {
+              "$ref": "#/$defs/text"
+            },
+            "refusedStatus": {
+              "$ref": "#/$defs/text"
+            },
+            "refusedCode": {
+              "$ref": "#/$defs/text"
+            },
+            "cancelled": {
+              "$ref": "#/$defs/text"
+            },
+            "restore": {
+              "$ref": "#/$defs/text"
+            },
+            "superseded": {
+              "$ref": "#/$defs/text"
+            },
+            "archived": {
+              "$ref": "#/$defs/text"
+            },
+            "archivedRestore": {
+              "$ref": "#/$defs/text"
+            },
             "pill": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["ready", "admitting", "running", "completed", "failed", "uncertain", "refused", "cancelled", "superseded"],
+              "required": [
+                "ready",
+                "admitting",
+                "running",
+                "completed",
+                "failed",
+                "uncertain",
+                "refused",
+                "cancelled",
+                "superseded"
+              ],
               "properties": {
-                "ready": { "$ref": "#/$defs/text" },
-                "admitting": { "$ref": "#/$defs/text" },
-                "running": { "$ref": "#/$defs/text" },
-                "completed": { "$ref": "#/$defs/text" },
-                "failed": { "$ref": "#/$defs/text" },
-                "uncertain": { "$ref": "#/$defs/text" },
-                "refused": { "$ref": "#/$defs/text" },
-                "cancelled": { "$ref": "#/$defs/text" },
-                "superseded": { "$ref": "#/$defs/text" }
+                "ready": {
+                  "$ref": "#/$defs/text"
+                },
+                "admitting": {
+                  "$ref": "#/$defs/text"
+                },
+                "running": {
+                  "$ref": "#/$defs/text"
+                },
+                "completed": {
+                  "$ref": "#/$defs/text"
+                },
+                "failed": {
+                  "$ref": "#/$defs/text"
+                },
+                "uncertain": {
+                  "$ref": "#/$defs/text"
+                },
+                "refused": {
+                  "$ref": "#/$defs/text"
+                },
+                "cancelled": {
+                  "$ref": "#/$defs/text"
+                },
+                "superseded": {
+                  "$ref": "#/$defs/text"
+                }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase" },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase"
+              },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
           },
@@ -353,78 +1092,212 @@
         "toast": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["dismiss", "undo"],
-          "properties": { "dismiss": { "$ref": "#/$defs/text" }, "undo": { "$ref": "#/$defs/text" } },
+          "required": [
+            "dismiss",
+            "undo"
+          ],
+          "properties": {
+            "dismiss": {
+              "$ref": "#/$defs/text"
+            },
+            "undo": {
+              "$ref": "#/$defs/text"
+            }
+          },
           "$comment": "Notices shown as toasts."
         },
         "confirm": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["title", "text", "cancel", "delete"],
-          "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" }, "cancel": { "$ref": "#/$defs/text" }, "delete": { "$ref": "#/$defs/text" } },
+          "required": [
+            "title",
+            "text",
+            "cancel",
+            "delete"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "cancel": {
+              "$ref": "#/$defs/text"
+            },
+            "delete": {
+              "$ref": "#/$defs/text"
+            }
+          },
           "$comment": "The delete confirmation (?confirm=delete)."
         },
         "list": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["noProject", "updated"],
-          "properties": { "noProject": { "$ref": "#/$defs/text" }, "updated": { "$ref": "#/$defs/text" } },
+          "required": [
+            "noProject",
+            "updated"
+          ],
+          "properties": {
+            "noProject": {
+              "$ref": "#/$defs/text"
+            },
+            "updated": {
+              "$ref": "#/$defs/text"
+            }
+          },
           "$comment": "Conversation lists on the project, network and archived pages."
         },
         "projectsPage": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kicker", "title", "lede", "heroTitle", "heroText", "newObjective", "newProject", "yours", "next", "features"],
+          "required": [
+            "kicker",
+            "title",
+            "lede",
+            "heroTitle",
+            "heroText",
+            "newObjective",
+            "newProject",
+            "yours",
+            "next",
+            "features"
+          ],
           "properties": {
-            "kicker": { "$ref": "#/$defs/text" },
-            "title": { "$ref": "#/$defs/text" },
-            "lede": { "$ref": "#/$defs/text" },
-            "heroTitle": { "$ref": "#/$defs/text" },
-            "heroText": { "$ref": "#/$defs/text" },
-            "newObjective": { "$ref": "#/$defs/text" },
-            "newProject": { "$ref": "#/$defs/text" },
-            "yours": { "$ref": "#/$defs/text" },
-            "next": { "$ref": "#/$defs/text" },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "heroTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "heroText": {
+              "$ref": "#/$defs/text"
+            },
+            "newObjective": {
+              "$ref": "#/$defs/text"
+            },
+            "newProject": {
+              "$ref": "#/$defs/text"
+            },
+            "yours": {
+              "$ref": "#/$defs/text"
+            },
+            "next": {
+              "$ref": "#/$defs/text"
+            },
             "features": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["organize", "instructions", "context", "members", "groups", "receipts"],
+              "required": [
+                "organize",
+                "instructions",
+                "context",
+                "members",
+                "groups",
+                "receipts"
+              ],
               "properties": {
                 "organize": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 },
                 "instructions": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 },
                 "context": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 },
                 "members": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 },
                 "groups": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 },
                 "receipts": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 }
               }
             }
@@ -434,54 +1307,139 @@
         "projectPage": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["manage", "soon", "conversations", "dragHint", "empty", "emptyText", "workspace"],
+          "required": [
+            "manage",
+            "soon",
+            "conversations",
+            "dragHint",
+            "empty",
+            "emptyText",
+            "workspace"
+          ],
           "properties": {
-            "manage": { "$ref": "#/$defs/text" },
-            "soon": { "$ref": "#/$defs/text" },
-            "conversations": { "$ref": "#/$defs/text" },
-            "dragHint": { "$ref": "#/$defs/text" },
-            "empty": { "$ref": "#/$defs/text" },
-            "emptyText": { "$ref": "#/$defs/text" },
-            "workspace": { "$ref": "#/$defs/text" }
+            "manage": {
+              "$ref": "#/$defs/text"
+            },
+            "soon": {
+              "$ref": "#/$defs/text"
+            },
+            "conversations": {
+              "$ref": "#/$defs/text"
+            },
+            "dragHint": {
+              "$ref": "#/$defs/text"
+            },
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "emptyText": {
+              "$ref": "#/$defs/text"
+            },
+            "workspace": {
+              "$ref": "#/$defs/text"
+            }
           },
           "$comment": "A project's page."
         },
         "capabilitiesPage": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kicker", "title", "lede", "heroTitle", "heroText", "today", "viewNetwork", "how", "newGroup", "steps"],
+          "required": [
+            "kicker",
+            "title",
+            "lede",
+            "heroTitle",
+            "heroText",
+            "today",
+            "viewNetwork",
+            "how",
+            "newGroup",
+            "steps"
+          ],
           "properties": {
-            "kicker": { "$ref": "#/$defs/text" },
-            "title": { "$ref": "#/$defs/text" },
-            "lede": { "$ref": "#/$defs/text" },
-            "heroTitle": { "$ref": "#/$defs/text" },
-            "heroText": { "$ref": "#/$defs/text" },
-            "today": { "$ref": "#/$defs/text" },
-            "viewNetwork": { "$ref": "#/$defs/text" },
-            "how": { "$ref": "#/$defs/text" },
-            "newGroup": { "$ref": "#/$defs/text" },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "heroTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "heroText": {
+              "$ref": "#/$defs/text"
+            },
+            "today": {
+              "$ref": "#/$defs/text"
+            },
+            "viewNetwork": {
+              "$ref": "#/$defs/text"
+            },
+            "how": {
+              "$ref": "#/$defs/text"
+            },
+            "newGroup": {
+              "$ref": "#/$defs/text"
+            },
             "steps": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["pick", "scope", "attach"],
+              "required": [
+                "pick",
+                "scope",
+                "attach"
+              ],
               "properties": {
                 "pick": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 },
                 "scope": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 },
                 "attach": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["title", "text"],
-                  "properties": { "title": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } }
+                  "required": [
+                    "title",
+                    "text"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "text": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
                 }
               }
             }
@@ -491,62 +1449,162 @@
         "networkPage": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kicker", "title", "lede", "entry", "namespace", "input", "catalog", "capabilities", "namespaces", "readAt", "api", "byNamespace", "more", "graph", "recent", "recentEmpty", "newObjective", "catalogState", "catalogText", "apiState"],
+          "required": [
+            "kicker",
+            "title",
+            "lede",
+            "entry",
+            "namespace",
+            "input",
+            "catalog",
+            "capabilities",
+            "namespaces",
+            "readAt",
+            "api",
+            "byNamespace",
+            "more",
+            "graph",
+            "recent",
+            "recentEmpty",
+            "newObjective",
+            "catalogState",
+            "catalogText",
+            "apiState"
+          ],
           "properties": {
-            "kicker": { "$ref": "#/$defs/text" },
-            "title": { "$ref": "#/$defs/text" },
-            "lede": { "$ref": "#/$defs/text" },
-            "entry": { "$ref": "#/$defs/text" },
-            "namespace": { "$ref": "#/$defs/text" },
-            "input": { "$ref": "#/$defs/text" },
-            "catalog": { "$ref": "#/$defs/text" },
-            "capabilities": { "$ref": "#/$defs/text" },
-            "namespaces": { "$ref": "#/$defs/text" },
-            "readAt": { "$ref": "#/$defs/text" },
-            "api": { "$ref": "#/$defs/text" },
-            "byNamespace": { "$ref": "#/$defs/text" },
-            "more": { "$ref": "#/$defs/text" },
-            "graph": { "$ref": "#/$defs/text" },
-            "recent": { "$ref": "#/$defs/text" },
-            "recentEmpty": { "$ref": "#/$defs/text" },
-            "newObjective": { "$ref": "#/$defs/text" },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "entry": {
+              "$ref": "#/$defs/text"
+            },
+            "namespace": {
+              "$ref": "#/$defs/text"
+            },
+            "input": {
+              "$ref": "#/$defs/text"
+            },
+            "catalog": {
+              "$ref": "#/$defs/text"
+            },
+            "capabilities": {
+              "$ref": "#/$defs/text"
+            },
+            "namespaces": {
+              "$ref": "#/$defs/text"
+            },
+            "readAt": {
+              "$ref": "#/$defs/text"
+            },
+            "api": {
+              "$ref": "#/$defs/text"
+            },
+            "byNamespace": {
+              "$ref": "#/$defs/text"
+            },
+            "more": {
+              "$ref": "#/$defs/text"
+            },
+            "graph": {
+              "$ref": "#/$defs/text"
+            },
+            "recent": {
+              "$ref": "#/$defs/text"
+            },
+            "recentEmpty": {
+              "$ref": "#/$defs/text"
+            },
+            "newObjective": {
+              "$ref": "#/$defs/text"
+            },
             "catalogState": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["ok", "unavailable", "disabled", "needs-identity"],
+              "required": [
+                "ok",
+                "unavailable",
+                "disabled",
+                "needs-identity"
+              ],
               "properties": {
-                "ok": { "$ref": "#/$defs/text" },
-                "unavailable": { "$ref": "#/$defs/text" },
-                "disabled": { "$ref": "#/$defs/text" },
-                "needs-identity": { "$ref": "#/$defs/text" }
+                "ok": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "disabled": {
+                  "$ref": "#/$defs/text"
+                },
+                "needs-identity": {
+                  "$ref": "#/$defs/text"
+                }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/network/properties/catalog/properties/state" },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/network/properties/catalog/properties/state"
+              },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
             "catalogText": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["ok", "unavailable", "disabled", "needs-identity"],
+              "required": [
+                "ok",
+                "unavailable",
+                "disabled",
+                "needs-identity"
+              ],
               "properties": {
-                "ok": { "$ref": "#/$defs/text" },
-                "unavailable": { "$ref": "#/$defs/text" },
-                "disabled": { "$ref": "#/$defs/text" },
-                "needs-identity": { "$ref": "#/$defs/text" }
+                "ok": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "disabled": {
+                  "$ref": "#/$defs/text"
+                },
+                "needs-identity": {
+                  "$ref": "#/$defs/text"
+                }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/network/properties/catalog/properties/state" },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/network/properties/catalog/properties/state"
+              },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
             "apiState": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["ok", "unavailable", "unknown", "disabled"],
+              "required": [
+                "ok",
+                "unavailable",
+                "unknown",
+                "disabled"
+              ],
               "properties": {
-                "ok": { "$ref": "#/$defs/text" },
-                "unavailable": { "$ref": "#/$defs/text" },
-                "unknown": { "$ref": "#/$defs/text" },
-                "disabled": { "$ref": "#/$defs/text" }
+                "ok": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "unknown": {
+                  "$ref": "#/$defs/text"
+                },
+                "disabled": {
+                  "$ref": "#/$defs/text"
+                }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/networkState/properties/state" },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/networkState/properties/state"
+              },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
           },
@@ -555,14 +1613,33 @@
         "archivedPage": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kicker", "title", "lede", "restore", "empty", "emptyText"],
+          "required": [
+            "kicker",
+            "title",
+            "lede",
+            "restore",
+            "empty",
+            "emptyText"
+          ],
           "properties": {
-            "kicker": { "$ref": "#/$defs/text" },
-            "title": { "$ref": "#/$defs/text" },
-            "lede": { "$ref": "#/$defs/text" },
-            "restore": { "$ref": "#/$defs/text" },
-            "empty": { "$ref": "#/$defs/text" },
-            "emptyText": { "$ref": "#/$defs/text" }
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "restore": {
+              "$ref": "#/$defs/text"
+            },
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "emptyText": {
+              "$ref": "#/$defs/text"
+            }
           },
           "$comment": "The archived page."
         }
@@ -571,14 +1648,42 @@
     }
   },
   "$defs": {
-    "text": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$" },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+      "not": {
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$",
+        "$comment": "X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."
+      }
+    },
     "page": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "description"],
+      "required": [
+        "title",
+        "description"
+      ],
       "properties": {
-        "title": { "type": "string", "minLength": 1, "maxLength": 70 },
-        "description": { "type": "string", "minLength": 1, "maxLength": 160 }
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "not": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$",
+            "$comment": "X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "not": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$",
+            "$comment": "X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."
+          }
+        }
       }
     }
   }

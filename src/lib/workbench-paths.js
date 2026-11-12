@@ -1,8 +1,9 @@
 // @ts-check
 /**
- * The agentic workbench's paths (docs/workbench-plan.md section 5), and the only place they are spelled out:
- * the server routes requests by them, the views link with them and the tests drive the workbench with them.
- * Everything sits under the adminWorkbench endpoint (src/policy/endpoints.json, kept under /admin, plan H11).
+ * The agentic workbench's paths (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md section 6.3), and
+ * the only place they are spelled out: the server routes requests by them, the views link with them and the tests
+ * drive the workbench with them. Everything sits under the adminWorkbench endpoint (src/policy/endpoints.json,
+ * kept under /admin, plan H11).
  */
 
 /** A conversation id (contracts/workbench/defs.schema.json conversationId). */
@@ -15,10 +16,15 @@ export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
  * @typedef {{kind: 'home'}
  *   | {kind: 'conversation', id: string}
  *   | {kind: 'state', id: string}
+ *   | {kind: 'review', id: string}
+ *   | {kind: 'review-page', id: string}
  *   | {kind: 'project', id: string}
+ *   | {kind: 'project-after', id: string}
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
+ *   | {kind: 'network-providers'}
+ *   | {kind: 'network-service-levels'}
  *   | {kind: 'archived'}} WorkbenchRoute
  */
 
@@ -31,11 +37,19 @@ export function workbenchPaths(base) {
     conversation: (id) => `${base}/c/${id}`,
     /** @param {string} id */
     state: (id) => `${base}/c/${id}/state`,
+    /** The conversation with the review panel open (plan 6.7). @param {string} id */
+    review: (id) => `${base}/c/${id}/review`,
+    /** The delivered page's verified bytes (GD3, GD12). @param {string} id */
+    reviewPage: (id) => `${base}/c/${id}/review/page`,
     /** @param {string} id */
     project: (id) => `${base}/p/${id}`,
+    /** A program's After the MVP tab (R2). @param {string} id */
+    projectAfter: (id) => `${base}/p/${id}/after`,
     projects: () => `${base}/projects`,
     capabilities: () => `${base}/capabilities`,
     network: () => `${base}/network`,
+    networkProviders: () => `${base}/network/providers`,
+    networkServiceLevels: () => `${base}/network/service-levels`,
     archived: () => `${base}/archived`,
 
     /**
@@ -65,12 +79,22 @@ export function workbenchPaths(base) {
         if (parts[0] === 'archived') return { kind: 'archived' };
         return null;
       }
+      if (parts[0] === 'network' && parts.length === 2) {
+        if (parts[1] === 'providers') return { kind: 'network-providers' };
+        if (parts[1] === 'service-levels') return { kind: 'network-service-levels' };
+        return null;
+      }
       if (parts[0] === 'c' && CONVERSATION_ID.test(parts[1])) {
         if (parts.length === 2) return { kind: 'conversation', id: parts[1] };
         if (parts.length === 3 && parts[2] === 'state') return { kind: 'state', id: parts[1] };
+        if (parts.length === 3 && parts[2] === 'review') return { kind: 'review', id: parts[1] };
+        if (parts.length === 4 && parts[2] === 'review' && parts[3] === 'page') return { kind: 'review-page', id: parts[1] };
         return null;
       }
-      if (parts[0] === 'p' && parts.length === 2 && PROJECT_ID.test(parts[1])) return { kind: 'project', id: parts[1] };
+      if (parts[0] === 'p' && PROJECT_ID.test(parts[1])) {
+        if (parts.length === 2) return { kind: 'project', id: parts[1] };
+        if (parts.length === 3 && parts[2] === 'after') return { kind: 'project-after', id: parts[1] };
+      }
       return null;
     },
   };

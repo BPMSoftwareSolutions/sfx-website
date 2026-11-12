@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-services.schema.json",
+  "services": [
+    {
+      "id": "executive-financial-review",
+      "capabilityId": "prepare-executive-financial-review",
+      "namespaceId": "sidefx:capabilities",
+      "input": {
+        "name": "company",
+        "maxLength": 120
+      },
+      "objective": "Prepare the executive financial review for {input}."
+    },
+    {
+      "id": "executive-financial-report",
+      "capabilityId": "generate-executive-financial-report",
+      "namespaceId": "sidefx:capabilities",
+      "input": {
+        "name": "company",
+        "maxLength": 120
+      },
+      "objective": "Generate the executive financial report for {input}."
+    }
+  ],
+  "providers": [
+    {
+      "id": "vault-file-host",
+      "providerId": "sfx-vault-file-host"
+    }
+  ]
+}

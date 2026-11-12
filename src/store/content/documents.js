@@ -21,9 +21,10 @@ import { validate as validateSettings } from '../../generated/validators/cms-set
 import { validate as validateVideo } from '../../generated/validators/cms-video.js';
 import { validate as validateReading } from '../../generated/validators/cms-estate-reading.js';
 import { validate as validateConversation } from '../../generated/validators/workbench-conversation.js';
+import { validate as validateInspection } from '../../generated/validators/workbench-inspection.js';
 import { describeErrors } from '../../lib/validate.js';
 
-/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'} Collection */
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'inspections'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -37,7 +38,9 @@ export const COLLECTIONS = Object.freeze({
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
   readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
   // One person's workbench conversations (docs/workbench-plan.md section 7), keyed by principal (W6).
-  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v1.json', validate: /** @type {Validator} */ (validateConversation) },
+  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v2.json', validate: /** @type {Validator} */ (validateConversation) },
+  // Provider inspections read from the registry, each with who read it and when (docs/gcp-integration-plan.md GD10).
+  inspections: { contract: 'https://www.sidefx.io/contracts/workbench/inspection/v1.json', validate: /** @type {Validator} */ (validateInspection) },
 });
 
 /** @type {readonly Collection[]} */

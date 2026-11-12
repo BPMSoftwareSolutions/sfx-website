@@ -110,13 +110,33 @@ export async function buildGenerated() {
   // Dispatch schemas: `discriminator` value -> that file's subschema, one if/then branch per schema
   // file in a directory. Replaces hand-written per-type branch lists (e.g. lead `type` -> form fields).
   for (const d of manifest.dispatches ?? []) {
-    const dir = path.join(ROOT, d.from.dir);
+    if (d.from.module) {
+      // A declared list (manifest v6): each entry {value, schema} becomes one branch, so a rule declared as data
+      // (e.g. a declared service's input bound) is enforced as a schema constraint (docs/gcp-integration-plan.md GD11).
+      const entries = await loadSource({ module: d.from.module, export: /** @type {string} */ (d.from.export) });
+      if (!Array.isArray(entries)) throw new Error(`dispatch ${d.name}: ${d.from.module} ${d.from.export} is not an array`);
+      const values = entries.map((e) => e?.value);
+      if (values.some((v) => typeof v !== 'string') || new Set(values).size !== values.length) throw new Error(`dispatch ${d.name}: entries need unique string values`);
+      const listed = {
+        $schema: DRAFT,
+        $id: `${ID_BASE}generated/${d.name}.json`,
+        $comment: entries.length ? GENERATED_BANNER : `${GENERATED_BANNER} The source currently yields no entries, so every value is accepted by this dispatch; the discriminator's own enum still refuses it.`,
+        ...(d.description ? { description: d.description } : {}),
+        allOf: entries.map((e) => ({
+          if: { type: 'object', required: [d.discriminator], properties: { [d.discriminator]: { const: e.value } } },
+          then: e.schema,
+        })),
+      };
+      files.set(path.join(GENERATED_SCHEMA_DIR, `${d.name}.json`), `${JSON.stringify(listed, null, 2)}\n`);
+      continue;
+    }
+    const dir = path.join(ROOT, /** @type {string} */ (d.from.dir));
     const branches = fs
       .readdirSync(dir)
-      .filter((f) => f.endsWith(d.from.suffix))
+      .filter((f) => f.endsWith(/** @type {string} */ (d.from.suffix)))
       .sort()
       .map((f) => {
-        const value = f.slice(0, f.length - d.from.suffix.length);
+        const value = f.slice(0, f.length - /** @type {string} */ (d.from.suffix).length);
         const schema = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
         if (typeof schema.$id !== 'string') throw new Error(`dispatch ${d.name}: ${f} has no $id`);
         return {
