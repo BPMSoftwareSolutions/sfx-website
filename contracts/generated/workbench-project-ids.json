@@ -8,6 +8,7 @@
     "ov3-foundry",
     "observatory",
     "reporting-flights",
-    "sidefx-website"
+    "sidefx-website",
+    "gcp-integration"
   ]
 }

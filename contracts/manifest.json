@@ -387,6 +387,11 @@
       "schema": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
       "file": "contracts/ui/workbench-door-hooks.json",
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v1.json",
+      "file": "src/content/workbench-machinery.json",
+      "description": "The workbench's machinery and program views' copy (src/content/workbench.js): the network page's tabs, the Providers and Service levels tabs, a program's board and its After the MVP tab (docs/gcp-integration-plan.md M1, M2, R1, R2)."
     }
   ],
   "enums": [
@@ -882,8 +887,8 @@
       "description": "Every run-state answer an open conversation polls during the workbench crawl (test/helpers/workbench-admin.js): running, unavailable, cached and ended"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/objective/v1.json",
-      "description": "Every objective post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): stating an objective on the home, a project page and a conversation (a follow-up), including one longer than the policy allows and forms left open too long"
+      "schema": "https://www.sidefx.io/contracts/workbench/input/objective/v2.json",
+      "description": "Every objective post the workbench's rendered forms make during the workbench crawls (test/helpers/workbench-admin.js, test/helpers/workbench-program.js): stating an objective on the home, a project page and a conversation (a follow-up), including one longer than the policy allows and forms left open too long, and starting a program unit from its board (v2: `unit`)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/approve/v1.json",

@@ -1,13 +1,17 @@
 // @ts-check
 /**
- * A project (/admin/workbench/p/{id}): its name and color, a composer that starts a conversation in it (the
- * hidden project field), its conversations, and the project workspace that is coming soon.
+ * A project (/admin/workbench/p/{id}). A project that declares a program (docs/gcp-integration-plan.md GD7, R1,
+ * screen 16) shows the program's board: done when and its questions, the demonstrations with their units and states,
+ * the owner inputs, a composer that starts a unit, and the project's conversations. Any other project shows its name
+ * and color, a composer that starts a conversation in it (the hidden project field), its conversations, and the
+ * project workspace that is coming soon.
  * ctx.data: contracts/workbench/view.schema.json#/$defs/project.
  */
 import { html } from '../../lib/html.js';
 import { workbenchPage, crumb, pageTitle, paths } from '../workbench/shell.js';
 import { composer } from '../workbench/composer.js';
 import { conversationItem, emptyState, feature } from '../workbench/lists.js';
+import { programBoard, programHero, programTabs } from '../workbench/program.js';
 import { icon } from '../workbench/icons.js';
 import { ui, fill, conversationCount } from '../workbench/copy.js';
 
@@ -15,12 +19,22 @@ import { ui, fill, conversationCount } from '../workbench/copy.js';
 export default function render(ctx) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
+  const top = html`${crumb(paths.projects(), 'folders', ui.side.projects)}${pageTitle('folder', p.name, `wb-pc-${p.color}`)}`;
+  if (d.program) {
+    return workbenchPage(ctx, {
+      title: `${p.name} · ${ui.brand}`,
+      where: { kind: 'project', id: p.id },
+      styles: ['/css/workbench-machinery.css'],
+      top,
+      body: html`<div class="wb-page">${programHero(d, d.program.source)}${programTabs(d, 'demonstrations')}${programBoard(d)}</div>`,
+    });
+  }
   const f = ui.projectsPage.features;
   const blocked = d.run.canRun ? '' : (ui.composer.blocked[d.run.reason ?? 'needs-identity'] ?? '');
   return workbenchPage(ctx, {
     title: `${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id },
-    top: html`${crumb(paths.projects(), 'folders', ui.side.projects)}${pageTitle('folder', p.name, `wb-pc-${p.color}`)}`,
+    top,
     body: html`<div class="wb-page">
       <div class="wb-page-head">
         <div class="wb-proj-hero wb-pc-${p.color}"><span class="wb-pc-ico">${icon('folder')}</span><div><h1>${p.name}</h1><p class="wb-sub">${conversationCount(d.conversations.length)} · ${ui.projectPage.soon}</p></div></div>

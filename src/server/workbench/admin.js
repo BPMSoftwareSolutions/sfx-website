@@ -337,7 +337,10 @@ export function createWorkbenchAdmin(deps) {
   }
 
   /**
-   * A project's page: its conversations, and its program's board when it declares one (GD7).
+   * A project's page: its conversations, and its program's board when it declares one (GD7, R1). The board's
+   * composer starts a unit: the one the page names (?unit=, or the unit a refused post named) when the workbench can
+   * start it, else the next one nobody has started; it is pre-filled with that unit's request unless it shows a
+   * refused objective again. Viewing the board runs nothing and reads nothing from the API.
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id
    * @param {{notice?: Record<string, any>, composer?: ComposerState, status?: number, query?: Record<string, string>}} [state]
    */
@@ -346,10 +349,14 @@ export function createWorkbenchAdmin(deps) {
     if (!project) return renderer.notFound(req, res, url);
     const docs = await docsOf(viewer);
     const program = project.program ? programs.find((p) => p.id === project.program) : undefined;
-    const unitKey = state.query?.unit ?? state.composer?.unit;
-    const unit = program && unitKey ? unitOf(program, unitKey) : null;
-    const composerState = { ...(state.composer ?? {}), ...(unit && unitKey ? { unit: unitKey } : {}) };
-    const composer = await composerOf(req, viewer, composerState);
+    const board = program ? boardOf(program, docs) : undefined;
+    const named = state.query?.unit ?? state.composer?.unit;
+    const key = program ? [named, board?.next].find((k) => k !== undefined && unitOf(program, k) !== null) : undefined;
+    const unit = program && key ? unitOf(program, key) : null;
+    /** @type {ComposerState} */
+    const typed = { ...(state.composer ?? {}) };
+    delete typed.unit;
+    const composer = await composerOf(req, viewer, { ...typed, ...(unit && key ? { unit: key } : {}) });
     if (unit && !composer.objective) composer.request = unit.request;
     return render(
       req,
@@ -363,7 +370,7 @@ export function createWorkbenchAdmin(deps) {
         composer,
         project: { id: project.id, name: project.name, color: project.color, ...(project.description ? { description: project.description } : {}) },
         conversations: listOf(docs, (d) => d.projectId === project.id && !d.archived),
-        ...(program ? { program: boardOf(program, docs), tab: 'demonstrations' } : {}),
+        ...(board ? { program: board } : {}),
       },
       { status: state.status, title: project.name }
     );

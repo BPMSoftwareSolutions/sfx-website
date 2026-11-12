@@ -715,6 +715,14 @@
             "manifest-source",
             "editor-bundle"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
         }
       ]
     },
@@ -1091,7 +1099,7 @@
       "carries": "Workbench form posts: objectives and declared services, approvals of turns and actions, cancel, restore, rename, move, pin, archive, delete, and reading a provider from the registry (docs/workbench-plan.md, docs/gcp-integration-plan.md)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/objective/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/objective/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
