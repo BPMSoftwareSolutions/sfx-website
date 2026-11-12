@@ -63,7 +63,8 @@ function isReviewPageOf(html, conversationId) {
   const own = /<meta\s+property="og:url"\s+content="([^"]*)"/.exec(html)?.[1];
   if (own === undefined) return true;
   try {
-    return new URL(decode(own)).pathname === wb.review(conversationId);
+    // Fixture renderings name themselves by path alone; served pages by absolute URL. Either way the path decides.
+    return new URL(decode(own), 'http://same-origin.invalid').pathname === wb.review(conversationId);
   } catch {
     return false;
   }
