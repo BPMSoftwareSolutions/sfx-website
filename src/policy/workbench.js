@@ -14,6 +14,8 @@ import { loadData } from '../lib/data.js';
  *   pollSeconds: number,
  *   stateCacheSeconds: number,
  *   catalogCacheSeconds: number,
+ *   admittingMaxSeconds: number,
+ *   formBodyBytes: number,
  *   retained: {replyMaxChars: number, stepsMax: number, reasonMaxChars: number},
  * }} WorkbenchPolicy
  */

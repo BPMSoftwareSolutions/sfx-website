@@ -11,9 +11,12 @@ import { pages } from '../../src/content/site.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { editorPaths } from '../../src/lib/editor-paths.js';
+import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { bootReal } from '../helpers/real-app.js';
 import { FORM_HEADERS, startApp } from '../helpers/server-harness.js';
 import { formFields } from '../helpers/cms-admin.js';
+import { contractId, contractValidator } from '../helpers/contracts.js';
+import { workbenchForm, workbenchForms } from '../helpers/workbench-forms.js';
 import { EDITOR, testPolicy } from '../helpers/sfx-api.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, setCookies, signIn, signOut } from '../helpers/identity.js';
 import { citedKinds, contentWithReading } from '../helpers/readings-public.js';
@@ -22,7 +25,7 @@ import { citedKinds, contentWithReading } from '../helpers/readings-public.js';
 
 test('G11: the password and the API bearer never appear in a response, a URL, a redirect or a log record, and the bearer reaches the API only in Authorization', async (t) => {
   const clock = { t: Date.now() };
-  const { app, fake } = await bootIdentity(t, bootReal, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, now: () => clock.t, boot: { captureLogs: true } });
+  const { app, fake } = await bootIdentity(t, bootReal, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, now: () => clock.t, roles: ['content', 'leads', 'workbench'], boot: { captureLogs: true } });
   /** @type {{label: string, res: Response}[]} */
   const responses = [];
   /** @type {(label: string, req: import('../helpers/server-harness.js').RequestOptions) => Promise<Response>} */
@@ -45,6 +48,23 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
   const captured = await fetch('capture', { method: 'POST', path: readingsPath, headers: { ...FORM_HEADERS, Origin: app.origin, Cookie: first }, body: captureForm.toString() });
   assert.equal(captured.status, 303, 'the capture stored a reading');
   await fetch('readings after the capture', { path: String(captured.headers.location), headers: { Cookie: first } });
+  // Extension of G11 to the workbench (docs/workbench-plan.md W3, section 10), PENDING OWNER APPROVAL: an objective
+  // admitted and its run read with the viewer's bearer, which never reaches the pages, the redirects, the state
+  // answer or the logs.
+  const wb = workbenchPaths(endpoints.adminWorkbench);
+  const posting = { ...FORM_HEADERS, Origin: app.origin, Cookie: first };
+  const proposal = workbenchForm((await fetch('workbench', { path: wb.home(), headers: { Cookie: first } })).text, wb.home(), { intent: 'objective' });
+  assert.ok(proposal, `${wb.home()} renders the objective composer`);
+  proposal.set('objective', /** @type {any} */ (contractValidator().getSchema(contractId('workbench/input/objective.schema.json')))?.schema.examples[0].objective);
+  const started = await fetch('workbench objective', { method: 'POST', path: wb.home(), headers: posting, body: proposal.toString() });
+  const conversation = String(started.headers.location).split('?')[0];
+  const [approval] = workbenchForms((await fetch('workbench conversation', { path: conversation, headers: { Cookie: first } })).text, conversation, 'approve');
+  assert.ok(approval, `${conversation} renders the approval`);
+  const approved = await fetch('workbench approve', { method: 'POST', path: conversation, headers: posting, body: approval.toString() });
+  await fetch('workbench running', { path: String(approved.headers.location), headers: { Cookie: first } });
+  await fetch('workbench state', { path: `${conversation}/state`, headers: { Cookie: first } });
+  await fetch('workbench network', { path: wb.network(), headers: { Cookie: first } });
+  assert.ok(fake.admissions.length === 1, 'the approval admitted one run');
   clock.t += (sfxApiPolicy.session.recheckSeconds + 1) * 1000;
   const recheck = await fetch('editor after the recheck interval', { path: endpoints.adminContent, headers: { Cookie: first } });
   const current = sessionCookie(recheck) ?? first;
@@ -76,6 +96,7 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
   }
   assert.ok(fake.requests.some((r) => /^Bearer /.test(String(r.headers.authorization ?? ''))), 'the recheck and sign-out carried the bearer in Authorization');
   assert.ok(fake.requests.some((r) => r.path.endsWith('/circuits') && /^Bearer /.test(String(r.headers.authorization ?? ''))), 'the capture carried the bearer in Authorization');
+  assert.ok(fake.requests.some((r) => r.path.startsWith('/sfx/v1/runs/') && /^Bearer /.test(String(r.headers.authorization ?? ''))), 'the run reads carried the bearer in Authorization');
 });
 
 test('G12: with the API down, slow, answering contract violations or a non-JSON 502, every page returns 200 (a page citing an estate reading with the stored reading), readiness status is unchanged, and sign-in answers unavailable', async (t) => {

@@ -16,8 +16,9 @@ import { assertCspSafe } from '../helpers/csp.js';
 import { parseCsvExport } from '../helpers/csv.js';
 import { fieldNames, formIds, freeTextFields, submissionFor } from '../helpers/leads.js';
 import { FORM_HEADERS, formBody, startApp } from '../helpers/server-harness.js';
-import { contractId, exampleOf } from '../helpers/contracts.js';
+import { contractId, contractValidator, exampleOf } from '../helpers/contracts.js';
 import { editorPaths } from '../../src/lib/editor-paths.js';
+import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { createSealer } from '../../src/lib/seal.js';
 import { EDITOR } from '../helpers/sfx-api.js';
@@ -309,4 +310,55 @@ test('G3 (identity sign-in): forged identity posts write no session, failures sh
     const own = /** @type {string} */ ((await signIn(narrow.app)).cookie);
     assert.equal((await narrow.app.request({ path: surface, headers: { Cookie: own } })).status, 403, `${surface} refuses a viewer with roles ${roles.join(', ')}`);
   }
+});
+
+// Extension of G3 to the workbench (docs/workbench-plan.md section 10): PENDING OWNER APPROVAL.
+test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged or other viewer\'s workbench post stores nothing and admits nothing', async (t) => {
+  const { app, fake } = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: ['workbench'] });
+  const own = { Cookie: /** @type {string} */ ((await signIn(app)).cookie) };
+  const wb = workbenchPaths(endpoints.adminWorkbench);
+  /** A contract's first example. @param {string} file */
+  const example = (file) => /** @type {any} */ (contractValidator().getSchema(contractId(file)))?.schema.examples[0];
+  const { objective } = example('workbench/input/objective.schema.json');
+  /** The view data a workbench page renders for a viewer (stub views record it). @param {string} path @param {Record<string, string>} headers */
+  const dataOf = async (path, headers) => {
+    assert.equal((await app.request({ path, headers })).status, 200, `${path} renders`);
+    return app.views.last().ctx.data;
+  };
+  const forged = `${Date.now()}.${'A'.repeat(43)}`;
+  /** Every refused way to post `base` to `path`, each answered 403. @param {string} path @param {Record<string, string>} base @param {string} good */
+  const refused = async (path, base, good) => {
+    for (const a of [
+      { label: 'cross-origin', headers: { Origin: FOREIGN }, body: { ...base, _token: good } },
+      { label: 'cross-site referer', headers: { Referer: `${FOREIGN}/page` }, body: { ...base, _token: good } },
+      { label: 'no origin or referer', headers: {}, body: { ...base, _token: good } },
+      { label: 'tokenless', headers: { Origin: app.origin }, body: base },
+      { label: 'forged token', headers: { Origin: app.origin }, body: { ...base, _token: forged } },
+    ]) {
+      const res = await app.request({ method: 'POST', path, headers: { ...FORM_HEADERS, ...own, ...a.headers }, body: formBody(a.body) });
+      assert.equal(res.status, 403, `${path} refuses a ${a.label} ${base.intent} post`);
+    }
+  };
+
+  // No conversation starts from a refused objective post.
+  const home = await dataOf(wb.home(), own);
+  await refused(wb.home(), { intent: 'objective', objective }, home.token);
+  assert.deepEqual(await app.content.list('workbench'), [], 'no refused objective post stored anything');
+
+  // A proposed turn: no refused post approves, cancels, renames or deletes it, and none admits a run.
+  const started = await app.request({ method: 'POST', path: wb.home(), headers: { ...FORM_HEADERS, ...own, Origin: app.origin }, body: formBody({ _token: home.token, intent: 'objective', objective }) });
+  assert.equal(started.status, 303, 'a same-origin post with its token starts a conversation');
+  const at = String(started.headers.location).split('?')[0];
+  const page = await dataOf(at, own);
+  const turn = page.conversation.turns[0].turnId;
+  const before = (await app.content.list('workbench')).map((r) => r.doc);
+  for (const base of [{ intent: 'approve', turn }, { intent: 'cancel', turn }, { intent: 'rename', title: example('workbench/input/rename.schema.json').title }, { intent: 'delete', confirm: 'delete' }]) {
+    await refused(at, base, page.token);
+  }
+  // A token rendered for another viewer (break-glass, which holds every role) is refused for this one.
+  const glass = await dataOf(wb.home(), breakGlassAuth(app));
+  const crossed = await app.request({ method: 'POST', path: at, headers: { ...FORM_HEADERS, ...own, Origin: app.origin }, body: formBody({ _token: glass.token, intent: 'approve', turn }) });
+  assert.equal(crossed.status, 403, 'a workbench token rendered for another viewer is refused');
+  assert.deepEqual((await app.content.list('workbench')).map((r) => r.doc), before, 'no refused post changed the conversation');
+  assert.equal(fake.admissions.length, 0, 'no refused post admitted a run');
 });

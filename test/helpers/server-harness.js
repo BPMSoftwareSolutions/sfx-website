@@ -68,9 +68,11 @@ export function publicFixture() {
  *   sfxApiPolicy?: import('../../src/policy/sfx-api.js').SfxApiPolicy,
  *   accessPolicy?: import('../../src/policy/access.js').AccessPolicy,
  *   estateReadingsPolicy?: import('../../src/policy/estate-readings.js').EstateReadingsPolicy,
+ *   workbenchPolicy?: import('../../src/policy/workbench.js').WorkbenchPolicy,
  * }} [opts]  captureLogs: keep every JSON line the server writes (debug level), exposed as logs().
  *   sfxApiPolicy: a contract-valid replacement for src/policy/sfx-api.json (test/helpers/sfx-api.js testPolicy).
  *   estateReadingsPolicy: a contract-valid replacement for src/policy/estate-readings.json (test/helpers/readings-admin.js)
+ *   workbenchPolicy: a contract-valid replacement for src/policy/workbench.json (test/helpers/workbench-admin.js)
  */
 export async function startApp(t, opts = {}) {
   const config = loadConfig({
@@ -87,7 +89,7 @@ export async function startApp(t, opts = {}) {
   const content = opts.content ?? createMemoryContentStore();
   const views = opts.views ?? stubViews();
   const publicDir = opts.publicDir ?? publicFixture();
-  const app = createApp({ config, store, content, logger, loadView: opts.loadView ?? views.loadView, publicDir, now: opts.now, sfxApiPolicy: opts.sfxApiPolicy, accessPolicy: opts.accessPolicy, estateReadingsPolicy: opts.estateReadingsPolicy });
+  const app = createApp({ config, store, content, logger, loadView: opts.loadView ?? views.loadView, publicDir, now: opts.now, sfxApiPolicy: opts.sfxApiPolicy, accessPolicy: opts.accessPolicy, estateReadingsPolicy: opts.estateReadingsPolicy, workbenchPolicy: opts.workbenchPolicy });
   const server = http.createServer(app.handler);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
   const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
