@@ -1,7 +1,7 @@
 # Cloud reliability and incident operations: build plan
 
 **Status:** proposal, draft 1, 2026-11-12. Nothing in it is designed, declared, provisioned or built. **Owner:** Sidney Jones. **Source:** the owner's direction, [SideFX Cloud Reliability & Incident Operations](SideFX%20Cloud%20Reliability%20and%20Incident%20Operations.md) (2026-11-12; cited below as "the source", by its section numbers). **Design:** `designs/incident-operations/`, not started. [Section 6](#6-design-brief) is its brief, and the design pass can start from this plan as written. **Extends:** the GCP integration program ([gcp-integration/implementation-plan.md](gcp-integration/implementation-plan.md), fifth revision, "the program"; its [realization](gcp-integration/realization.md) and [provider verticals](gcp-integration/provider-verticals.md)), the workbench that program runs in ([gcp-integration-plan.md](gcp-integration-plan.md), "the GCP plan") and the outcome views ([outcome-views-plan.md](outcome-views-plan.md)).
-**Rules:** the [README architecture rules](../README.md#architecture-rules), [architecture.md](architecture.md), H1–H12 ([sfx-api-integration-plan.md](sfx-api-integration-plan.md)), W1–W9 ([workbench-plan.md](workbench-plan.md)), X1–X11 (the GCP plan), W10 and V1–V9 (outcome views) and the program's invariants A–G. This plan keeps them. [Section 4.1](#41-statements-this-plan-changes) lists every statement it changes, with the choice that makes the change and the contract that carries it. It was written against the system at `666bfce`: the as-built documents, the live contract versions, the policy and content files, the import guard's rules and the program's plan set. Testing policy: [testing.md](testing.md).
+**Rules:** the [README architecture rules](../README.md#architecture-rules), [architecture.md](architecture.md), H1–H12 ([sfx-api-integration-plan.md](sfx-api-integration-plan.md)), W1–W9 ([workbench-plan.md](workbench-plan.md)), X1–X11 (the GCP plan), W10 and V1–V9 (outcome views) and the program's invariants A–G. This plan keeps them, and holds the whole of the work, the estate's circuit and the tooling included, to the target model of architecture.md's section 3: [section 4](#4-the-architecture-it-holds-to) places every element in its ring, writes each invariant as a schema constraint, and shows what each kind of change takes. [Section 4.5](#45-statements-this-plan-changes) lists every statement it changes, with the choice that makes the change and the contract that carries it. It was written against the system at `666bfce`: the as-built documents, the live contract versions, the policy and content files, the import guard's rules and the program's plan set. Testing policy: [testing.md](testing.md).
 
 **How to read it.** For the design pass: sections 1, 3, 4, 5 and 6. For the build: sections 7 to 11. Section 2 is the evidence both rest on.
 
@@ -43,7 +43,7 @@ The source asks for "an extension of the work already underway". Most of its ide
 | The declared recovery behavior (proposed): a render is repeated; generating the review is not; anything whose identity cannot be established is "left uncertain and reconciled before any repeat" | Realization, "Declared recovery behavior" | The first protocol's permitted acts |
 | Demonstration 3: a finding, the layer that should change, a governed change by its route, verified with the same cases. "'It did not improve' is a valid result" | Section 6 | Incident learning takes the same route; a hypothesis that fails in rehearsal stays in the record |
 | Counting: deadlines in the denominator; "a late delivery … never becomes on time"; "an empty cohort is no observations"; "missing telemetry is not success"; "at pilot volume a burn rate is unstable, so the report with counts stays primary" | "How fulfillment is counted" | Kept as written (RI5, RI7, RD10) |
-| Triggers after the MVP: Pub/Sub when "one event has more than one independently authorized consumer"; telemetry read by the estate when "a diagnosis … has to run without a person" | "Candidates and their triggers" | Both are met by this plan's first step: the alert is one event with two consumers, the responsible owner and the estate (4.1) |
+| Triggers after the MVP: Pub/Sub when "one event has more than one independently authorized consumer"; telemetry read by the estate when "a diagnosis … has to run without a person" | "Candidates and their triggers" | Both are met by this plan's first step: the alert is one event with two consumers, the responsible owner and the estate (4.5) |
 
 The four objectives are proposals, none adopted. All three demonstrations are not started; of Demonstration 1 only unit 2 (the environment) has records. No renderer runs on GKE yet.
 
@@ -177,30 +177,92 @@ The source (section 4) builds protocols on seven elements of a flight plan. Thre
 
 **Words.** A *flight recording* here is the estate's: what `fly-flight-plan` opens and closes. The realization also uses the words for a capture of the JVM's process; in this plan that is a JVM capture.
 
-## 4. Invariants
+## 4. The architecture it holds to
 
-These come on top of the invariants the status line names. Each is enforced by a contract where a schema can state it, otherwise by structure, and by a guard only where section 10 says so.
+The target model of [architecture.md](architecture.md) (section 3) applies to all of this, the estate's circuit and the tooling included: an invariant core, a variability shell, and contracts between them. Dependencies point inward. Every boundary has a JSON Schema contract, and a contract that isn't enforced doesn't count. An invariant is a constraint in a schema, so weakening one is a version and a review, never a data edit. A change in the facts is a data edit.
 
-| Id | Invariant | From | Enforced by |
+### 4.1 Rings
+
+| Element | Ring | Why |
+|---|---|---|
+| The laws of the circuit (RI1–RI16): three things stay distinct, absence is not health, recovery is not restoration, authority is explicit, repeats do not multiply, learning keeps its failures | 0 | Every incident on every provider depends on them. Each is written as a constraint in a contract (4.2) |
+| The nine capabilities' responsibilities and the circuit's order (3.3) | 0, in the estate | One responsibility, one declared result and one evidence contract each. Changing one is a governed change with a review |
+| In the workbench: the incident reads; the content-free state answer; keeping a closed incident once; the notice, statement by statement; the propose post's order (same-origin → content type → body limit → signed token → input contract); which capabilities may be admitted | 0 | Security and truth behavior. None of it moves when a protocol, a view or a word changes |
+| The record contracts; the protocol and response-profile contracts | 1 | Shared by the capabilities that write them, the tooling that validates them, the API that projects them and the workbench that reads them |
+| The workbench's contracts: view data, kept incident, state answer, posts, policy | 1 | The server's boundaries with its views, its store and the API |
+| Protocols, scenarios, response profiles, objectives, thresholds, restoration conditions, alert policies | 2 | They change as the service is understood. Each is a declaration, changed through the governed change, with no release of any component (invariant G) |
+| Signals, conditions, incidents, acts, communications, findings, hypotheses, rehearsals | 2 | Facts: they record the state of the world. 0..n, with status and provenance as contracted fields (4.3) |
+| How a record looks: its outcome view | 2 | Stored content, edited on the Views tab with no commit and no deploy (W10) |
+| The pages' frame, styles and words; the services and the program shown | 2 | Presentation, and declared lists |
+| Intervals and bounds (`src/policy/workbench.json`); the environment's facts (`infra/gcp-integration/environment.json`); the tooling's limits (`scripts/gcp-integration/limits.json`) | 2 | Policy and facts are data, each with a contract. No literal in the site's code or the tooling's (rule 4) |
+| The tooling's code, and the environment's revisions | Outside the rings; the revisions are 2 | Owner-run, never in the image, and nothing under `src/` imports it. Every value it reads, writes or sends is validated by a contract first (`tool-validator`) |
+
+**Nothing here is new in kind.** Each piece reuses a pattern the site already has:
+
+| Pattern, as built | Reused for |
+|---|---|
+| Estate readings and provider inspections: an answer read with the person's own session, validated, kept with who read it, when, and its digest | A closed incident, kept once (RD7) |
+| A running turn: the page polls a content-free state answer, and the server-rendered card is swapped in | An active incident's page |
+| Outcome views: a closed vocabulary of primitives, bound by pointers, chosen by the outcome's contract | Every incident record (RD5) |
+| Declared actions: a closed map, each capability `const`, admitted only by an approval | The incident's acts (RD6) |
+| The program board: declared data, states derived | The reliability program (RD2) |
+| Operator tooling: contracts for every input, output and answer; facts and limits as data | The new capabilities' build, and the environment's new revision |
+
+### 4.2 The invariants, as constraints
+
+These come on top of the invariants the status line names. Each is stated once, in a schema, wherever a schema can state it. The record contracts are this program's to declare (7.6), so a law of the circuit is a constraint in the record itself: a record that breaks it is not a valid record in the tooling, in the fake API's examples or in the workbench's read. What no schema can express is Ring 0 structure, and is named as such. The constraints are proposals until the contracts are written.
+
+| Id | Invariant | From | Carried by |
 |---|---|---|---|
-| **RI1** | **Three things stay distinct.** A signal, an incident and a request are separate objects with their own identities, linked explicitly. A signal keeps its source's identity through every correlation, and its kind is never merged with another's | The source, 1 and 4 | `workbench/view` v4 carries them as separate collections with link lists; a signal's source and source identity are required |
-| **RI2** | **The workbench has no incident authority.** It keeps no incident of its own and has no post that sets a state, a severity, an owner, a responsibility or a closure. Every change to an incident is the output of a declared capability's run | The source, 8 | Structure: `workbench/input/*` gains one post, which only proposes an act (7.2). What the workbench keeps of an incident is a read with its provenance (RD7) |
-| **RI3** | **An emergency widens nothing.** A response act is admitted from the workbench only by an explicit post that names its exact payload, approved by the person, once (W1, W2), for a capability the policy pins. A model may propose an act; a proposal is shown as one and admits nothing. What a response profile delegated in advance is executed by the estate and shown as executed under that delegation | The source, 5; the program ("not permission for a model to change infrastructure") | `policy/workbench` `actions`: each capability `const`. The crawl's X2 assertion, extended to every incident page, poll and read |
-| **RI4** | **The website is never the receiver.** No route accepts a provider's notification. Alerts reach the estate's admitted receiver | H1, W3, H7 | The route registry and `policy/endpoints` gain nothing; no public response changes (G13) |
-| **RI5** | **Absence of observation is not health.** A service with no current observation is unobserved, with since when. An empty cohort is no observations. A read that failed is unavailable. None is drawn as healthy | The source, 3; the program's counting rules | `workbench/view` v4: each absence is its own `state`, drawn by the page and never by a view's value map (X8) |
-| **RI6** | **Physical recovery is not restoration.** An act's success is physical evidence. Restoration is a separate assessment, from a new observation of the promised experience, and only it shows an incident as restored | The source, 4: "one of the governing laws" | The response and the restoration are separate members of the view data, each from its own record; no code derives one from the other (X1) |
-| **RI7** | **Recovery erases nothing.** A missed deadline stays missed and a late delivery stays late. A closed incident keeps both, and renders as it was retained | The source, 9; invariant A; X6 | A closed incident is kept once, with its digest (RD7); the evaluation's counts and the restoration are separate rows |
-| **RI8** | **Severity and ownership are answers.** Severity is what the impact assessment answered, shown with its criteria. Every active incident shows the accountable owner its record names, and one whose record names none says so. Command, operations and communications are the estate's delegations, shown as answered | The source, 5 | X1; `policy/access` gains no role (RD4) |
-| **RI9** | **Uncertain stays uncertain.** An act whose effect is not established is shown as uncertain, with what may repeat as declared. Nothing is retried on its own | Invariant C; X5; W4 | The act's state as answered; the workbench has no retry path |
-| **RI10** | **A notice says only what is retained.** The person whose request is affected sees a notice in their own conversation, statement by statement. A statement appears only with the retained fact it rests on. It names nobody else's request and nothing of the incident's inside | The source, 8; W6; X8 | `workbench/view` v4: a notice statement requires its evidence; the read is the person's own, for their own run (RD8) |
-| **RI11** | **Private to operations.** Signals, incidents, response plans, communications to responders, learning and rehearsals need the `operations` role. A row about another person's request links only when the viewer owns it | GD6; W6; X7 | The admin gate; the crawl's X7 assertion, extended |
-| **RI12** | **A record's shape is data.** Every incident record is an outcome that names its contract, drawn through the view published for it or generically, with the exact data one tab away. No module names an incident contract, a state or a capability | W10; invariant G | V1–V9; the copy's capability-id rule (X1) |
-| **RI13** | **Repeats are counted, never multiplied.** Several notifications of one condition show as one condition, its count and its source identities. Nothing in the workbench creates an incident, a response or a notice from a repeat | The source, 3 | The estate's receiver owns the identity (invariant C); RI2 leaves the workbench nothing to create |
-| **RI14** | **Learning keeps its failures.** A hypothesis that did not hold in rehearsal stays in the record as not held. Nothing becomes a rule by being seen twice: a correction enters only through the governed change | The source, 7; the program ("a model … does not promote that proposal into authority") | The learning record's states as answered; promotion is the GCP plan's `approve-plan` action (A4) |
-| **RI15** | **Measures stay apart.** Objective attainment, detection to recognition, response time, restoration time, repeated incidents and rehearsals are shown side by side, with their counts. There is no composite, and a rehearsal's incident is never counted with real ones | The source, 9; the program ("protect the measurement") | The view data has no composite member; a rehearsal's records carry their cohort |
-| **RI16** | **Bounded, and silent in logs.** What the workbench keeps of an incident is bounded by policy, and a log line names incident, signal and run identifiers and dispositions, never a signal's payload, a communication's text or a notice | X4, X9 | `policy/workbench` v4; `observed/log-record` v6 |
+| **RI1** | **Three things stay distinct.** A signal, an incident and a request are separate objects with their own identities, linked explicitly. A signal keeps its source's identity through every correlation, and its kind is never merged with another's | The source, 1 and 4 | The signal's record: `required` source, source identity, kind and payload digest; `kind` an `enum` of three. A condition's `signals` and an incident's `conditions` and `obligations` are lists of identities, never copies. `workbench/view` v4: three collections, each `x-uniqueBy` its identity, linked by identity |
+| **RI2** | **The workbench has no incident authority.** It keeps no incident of its own and has no post that sets a state, a severity, an owner, a responsibility or a closure. Every change to an incident is the output of a declared capability's run | The source, 8 | `workbench/input/propose` v1: `additionalProperties: false`, `intent` `const`, the act by identifier, the action a `$ref` to the generated `workbench-action-ids`. No post has a member for a state, so none can be sent. `workbench/incident-capture` v1 requires who read it, when, and the digest: what is kept is always someone's read of the estate's record |
+| **RI3** | **An emergency widens nothing.** A response act is admitted from the workbench only by an explicit post that names its exact payload, approved by the person, once (W1, W2), for a capability the policy pins. A model may propose an act; a proposal is shown as one and admits nothing. What a response profile delegated in advance is executed by the estate and shown as executed under that delegation | The source, 5; the program ("not permission for a model to change infrastructure") | `policy/workbench` `actions`: each act's capability, namespace and input contract `const`, its approval `const` `card`, its role `const` `operations`. `policy/sfx-api`: `admitRun` stays the only POST to `/runs`, its `retry` `const false`. Ring 0 structure: the incident modules are handed read functions only (X2) |
+| **RI4** | **The website is never the receiver.** No route accepts a provider's notification. Alerts reach the estate's admitted receiver | H1, W3, H7 | By absence, which the contracts enforce: the edge reads only declared headers, queries and posts, and no contract exists for a notification. `policy/endpoints` gains no path, `env` no setting, the image no package |
+| **RI5** | **Absence of observation is not health.** A service with no current observation is unobserved, with since when. An empty cohort is no observations. A read that failed is unavailable. None is drawn as healthy | The source, 3; the program's counting rules | The condition's record: `UNOBSERVED` is in the `enum`, and any other value requires its observation time and at least one signal (`if`/`then`, `minItems: 1`). The evaluation: counts are required; a ratio is not, and an empty cohort has none. `workbench/view` v4: each block's `state` `enum` carries the absences of 6.4, `unobserved` requires `since`, and content members are allowed only in the `ok` state |
+| **RI6** | **Physical recovery is not restoration.** An act's success is physical evidence. Restoration is a separate assessment, from a new observation of the promised experience, and only it shows an incident as restored | The source, 4: "one of the governing laws" | The incident's record: `CLOSED_RESTORED` requires its restoration assessment (`if`/`then`). The restoration's record: `VERIFIED` requires the observation and the condition it was held to. The response's record has no member that states restoration. `workbench/view` v4: the response and the restoration are separate required members, each with its own state |
+| **RI7** | **Recovery erases nothing.** A missed deadline stays missed and a late delivery stays late. A closed incident keeps both, and renders as it was retained | The source, 9; invariant A; X6 | An obligation's `state` `enum` keeps met, late and missed apart, and is required on a closed incident; the evaluation keeps `late` as its own count. Ring 0 structure: a kept incident is written create-only under `<incident id>.<sequence>` and never updated |
+| **RI8** | **Severity and ownership are answers.** Severity is what the impact assessment answered, shown with its criteria. Every active incident shows the accountable owner its record names, and one whose record names none says so. Command, operations and communications are the estate's delegations, shown as answered | The source, 5 | The incident's record requires its owner, and its severity with at least one criterion. The workbench's read tolerates a missing owner only so that it can show the fault (the owner block's `state`: named or none). `policy/access` v4's role `enum` is unchanged (RD4) |
+| **RI9** | **Uncertain stays uncertain.** An act whose effect is not established is shown as uncertain, with what may repeat as declared. Nothing is retried on its own | Invariant C; X5; W4 | An act's record requires its effect and whether it is established; a done state requires that it is (`if`/`then`); `UNCERTAIN` is in the `enum`. The workbench has no retry operation (`admitRun.retry` `const false`) |
+| **RI10** | **A notice says only what is retained.** The person whose request is affected sees a notice in their own conversation, statement by statement. A statement appears only with the retained fact it rests on. It names nobody else's request and nothing of the incident's inside | The source, 8; W6; X8 | `workbench/view` v4: a statement requires its kind and at least one evidence reference; a reference's kind is an `enum` (the person's own run, a kept digest, the service's state) and, with `additionalProperties: false`, has no member for an incident's or another run's identity |
+| **RI11** | **Private to operations.** Signals, incidents, response plans, communications to responders, learning and rehearsals need the `operations` role. A row about another person's request links only when the viewer owns it | GD6; W6; X7 | The access contract's role list; the gate, where the Service levels tab's is. `workbench/view` v4: an obligation's link is allowed only when `owned` is `const true` |
+| **RI12** | **A record's shape is data.** Every incident record is an outcome that names its contract, drawn through the view published for it or generically, with the exact data one tab away. No module names an incident contract, a state or a capability | W10; invariant G | V1–V4's contracts and the generated primitive dispatch. `content/workbench-operations` v1 refuses a string shaped like a capability or contract id (X1's `not` pattern) |
+| **RI13** | **Repeats are counted, never multiplied.** Several notifications of one condition show as one condition, its count and its source identities. Nothing in the workbench creates an incident, a response or a notice from a repeat | The source, 3 | The observation's input contract requires the provider's own identity for the notification, which the admission's key is made from. A condition's `signals` are `x-uniqueBy` their source identity, and a signal's `notifications` is an integer of at least 1. RI2 leaves the workbench nothing to create |
+| **RI14** | **Learning keeps its failures.** A hypothesis that did not hold in rehearsal stays in the record as not held. Nothing becomes a rule by being seen twice: a correction enters only through the governed change | The source, 7; the program ("a model … does not promote that proposal into authority") | A hypothesis's `state` `enum` includes not held; promoted requires its rehearsal and its change, whose closure is `const` `PROMISE_CLOSED` (`if`/`then`) |
+| **RI15** | **Measures stay apart.** Objective attainment, detection to recognition, response time, restoration time, repeated incidents and rehearsals are shown side by side, with their counts. There is no composite, and a rehearsal's incident is never counted with real ones | The source, 9; the program ("protect the measurement") | `workbench/view` v4 `measures`: `additionalProperties: false` with exactly the six members, each requiring its count and its cohort (an `enum`: service or rehearsal). Every record requires its cohort |
+| **RI16** | **Bounded, and silent in logs.** What the workbench keeps of an incident is bounded by policy, and a log line names incident, signal and run identifiers and dispositions, never a signal's payload, a communication's text or a notice | X4, X9 | `policy/workbench` v4: every interval and bound with a range; `maxItems` and `maxLength` in the kept incident. `observed/log-record` v6 refuses those fields |
 
-### 4.1 Statements this plan changes
+### 4.3 Facts are variability
+
+Signals, incidents, acts, findings and rehearsals record the state of the world. The five rules of architecture.md's "Facts are variability" apply to them as they do to releases and open roles:
+
+1. **Every fact collection is 0..n.** No contract puts `minItems: 1` on signals of a service, incidents, acts, communications, findings, hypotheses or rehearsals. Each empty state is data in the copy file, and the page renders it generically. "No incidents" is a state of the world, not an error.
+2. **Status and provenance are contracted fields from shared definitions,** rendered generically: an evidence reference (a source's identity, a run, a digest), who read a kept record and when (the existing `capturedBy`), the cohort (service or rehearsal), and the absence states. A fact changing state is a field in an answer, never an edit to a page.
+3. **Removing content never removes capability.** With no evaluation, no protocol and no incident, which is today, every tab, route, view and contract still stands, and says "not declared". An archived view falls back to the generic one.
+4. **Generated lists handle the empty set.** The generated action ids accept nothing today and gain each act as its capability is declared. The program and project ids gain the new program from its data.
+5. **Non-empty is for composition only.** A condition must rest on at least one signal, a severity on at least one criterion, a notice's statement on at least one fact: without it the object means nothing. A response plan with no permitted act is meaningful (a person is required), so it is 0..n.
+
+A provider's name is a fact too. A signal's source is an identifier as answered, never an `enum` in the website, so Apigee or a system outside Google Cloud joins with no website change. The three *kinds* of signal are meaning, and stay a closed list.
+
+### 4.4 What each change takes
+
+The test of the boundaries: a change in the first group must never need code or a contract version. If one does, the boundary is in the wrong place.
+
+| Change | Takes |
+|---|---|
+| A new incident, signal, finding or rehearsal | Nothing. It is a fact |
+| A new protocol, scenario or response profile; a changed threshold, objective or restoration condition | A declaration in the estate, through the governed change. No website change, no deploy |
+| How a record looks | Its outcome view, on the Views tab. No commit, no deploy |
+| A new provider as a source of signals | The estate's binding, and one line in `src/content/workbench-services.json` |
+| A new service whose levels are shown | A data edit in the same file |
+| A unit, a question or an owner input of the program | A data edit in `src/content/workbench-programs.json` |
+| The frame's words | `src/content/workbench-operations.json` |
+| An interval or a bound | `src/policy/workbench.json`, within its contract's range |
+| A resource in Google Cloud | A revision under `infra/gcp-integration/`, planned and applied through the estate, at a digest the owner approved |
+| *Deliberately harder:* a new capability the workbench may admit | A `policy/workbench` schema version, and a review (RI3) |
+| *Deliberately harder:* a new primitive | Code, a contract and a review (V3) |
+| *Deliberately harder:* a law of the circuit | A record contract's version, and a review |
+
+### 4.5 Statements this plan changes
 
 | Stated today | Where | Becomes | By | Carried by |
 |---|---|---|---|---|
@@ -208,8 +270,9 @@ These come on top of the invariants the status line names. Each is enforced by a
 | An action's `about` is "the turn it refers to" | The GCP plan 6.4 | An action may be about an incident, by its identifier; a conversation started from an incident records it, as one started from a board records its unit | RD6 | `workbench/journey` v2 and `workbench/conversation` v4, each new member optional (X10) |
 | `operations` gives "the network's Service levels tab, and the projects that declare the role" | workbench.md, "Who can use it"; GD6 | Also signals, incidents and rehearsals, and proposing an incident's acts. What an act may do is still the estate's authority | RD3, RD4 | No contract: `policy/access` v4 is unchanged. workbench.md's table |
 | The network's tabs are overview, providers and service levels; the Service levels tab has one state | `workbench/view` v3 | Incidents and Rehearsals join; Service levels gains its evaluated and absent states | RD3 | `workbench/view` v4 |
-| Service levels and provider facts are captures: a stored result, and viewing reads nothing | GD10 | Unchanged for evaluations and inspections. An active incident is read with the viewer's own bearer when its page is viewed or polled, within a cache interval, and kept once when it closes | RD7 | `policy/sfx-api` v5 (each read a `const` GET); `policy/workbench` v4 (the intervals and bounds) |
+| Service levels and provider facts are captures: a stored result, and viewing reads nothing | GD10 | Unchanged for evaluations and inspections. An active incident is read with the viewer's own bearer when its page is viewed or polled, reused for that person only and within a cache interval, and kept once when it closes | RD7 | `policy/sfx-api` v5 (each read a `const` GET); `policy/workbench` v4 (the intervals and bounds) |
 | Estate reads happen for the catalog, the declarations and an inspection | architecture.md 7.2, SideFX API (estate) and (declarations) | Also for a service's condition, an incident, a rehearsal and a run's notice: with the person's own bearer, never on a public page (H6) | RD7, RD8 | `policy/sfx-api` v5; a new boundary in `contracts/boundaries.json` |
+| "A preview uses only the editor's own retained outcomes" | V8 | Also the records of a kept incident, for an editor who holds `operations` as well as `views`. A record the circuit produced is in no turn of the editor's, so without this its view could not be previewed. A view still stores no outcome data | RD5 | `workbench/views-page` v3; `query/workbench` v4 (`sample` may name a kept incident's record) |
 | Pub/Sub is not in the MVP; asynchronous delivery waits for its trigger | The program, "Candidates and their triggers"; provider verticals, 3 | The trigger is met by one event, the alert, with two independently authorized consumers. Pub/Sub carries that event and nothing else. The vertical's own experiment is not started by this | RD11 | The plan set, edited in the commit that starts SL2 |
 | Telemetry read by the estate waits for "a diagnosis that has to run without a person" | The same table | Met in the same way: the observation capability reads the alert's notification, not the telemetry behind it | RD11 | The same commit |
 | The environment declares nine Google services | The bootstrap's configuration; revision 1c | It also declares Cloud Monitoring, Cloud Logging and Pub/Sub, and Service Health with LT1 | SL2 | A new revision under `infra/gcp-integration/`, applied by an owner-approved flight |
@@ -219,6 +282,7 @@ These come on top of the invariants the status line names. Each is enforced by a
 - **Admission.** Only an explicit post admits, once, and the client never retries it (W1, W2).
 - **State answers carry no content** (GD9). The incident's state answer carries a revision and nothing else.
 - **No new follower.** An incident is read inside a request. The bearer is held no longer than today (X11).
+- **No runtime dependency.** Validators are generated; the image still has no `node_modules`, and no Google client library enters the site or the tooling.
 - **The site-wide CSP and the two response classes** (GD12).
 - **The deployment.** It gains no step and no check ([deploy.md](deploy.md#what-changes-the-deployment)).
 
@@ -234,11 +298,11 @@ Each follows from the source, an invariant, the architecture or the program, so 
 | RD4 | **No new role.** `operations` opens the surface. Who commands, operates and communicates in an incident, and who may approve an act, are the estate's delegations, shown as answered. An approval the estate refuses shows as refused | The source (5): "existing identity and delegated authority, rather than … an independent organizational hierarchy". H8 |
 | RD5 | **Every incident record is drawn through an outcome view.** The page's frame is the workbench's; what a record says is drawn by its published view, or generically | W10, invariant G. A view is data, so a new record shape needs no deploy; only a new primitive is code |
 | RD6 | **An act is a declared action in the actor's own conversation,** proposed from the incident's page, approved on its card, followed and kept like any turn | The GCP plan 6.8 and W1; W6 keeps the conversation the actor's. The board's unit is the precedent for recording where a conversation started |
-| RD7 | **An active incident is read; a closed one is kept.** While it is active, its page polls a content-free state answer and the server reads the record with the viewer's own bearer, within a cache interval. When the record says closed it is kept once, with whose read it was, when, and its digest. Until the reads exist (U19), the workbench shows what the viewer's own approved runs returned and says the rest is not published to this consumer | W4 (a status must be current), GD9, W5 and X6, GD14 (never a run in order to read), H7, X8 |
+| RD7 | **An active incident is read; a closed one is kept.** While it is active, its page polls a content-free state answer and the server reads the record with the viewer's own bearer, reusing the answer for that person only and within a cache interval. When the record says closed it is kept once, with whose read it was, when, and its digest. Until the reads exist (U19), the workbench shows what the viewer's own approved runs returned and says the rest is not published to this consumer | W4 (a status must be current), GD9, W5 and X6, GD14 (never a run in order to read), H7, X8 |
 | RD8 | **The notice rides the person's own run.** It is read under their own session, for their own run only, and shown statement by statement, each with its fact | The source (8): "only when those facts are supported by retained evidence". W6, X7 |
 | RD9 | **The website receives nothing from Google.** The alert's second consumer is the estate's receiver | RI4 |
 | RD10 | **Counts first, burn second.** The Service levels tab leads with counts and the bad outcomes; a burn alert is a signal, not the headline | The program: "at pilot volume a burn rate is unstable, so the report with counts stays primary and every bad outcome is read individually" |
-| RD11 | **Two channels for one alert:** the responsible owner's, as unit 9 has it, and a Pub/Sub channel for the estate. The topic and the receiver's subscription belong to the environment's profile; the alert policies stay where unit 9 puts them | The source (3): Pub/Sub for automation, and redundant channels because delivery paths fail independently. The program's own trigger (4.1) |
+| RD11 | **Two channels for one alert:** the responsible owner's, as unit 9 has it, and a Pub/Sub channel for the estate. The topic and the receiver's subscription belong to the environment's profile; the alert policies stay where unit 9 puts them | The source (3): Pub/Sub for automation, and redundant channels because delivery paths fail independently. The program's own trigger (4.5) |
 | RD12 | **A rehearsal says it is one, everywhere.** Its disturbance is confined (FE5), its records carry their cohort, and every screen of a rehearsal's incident is labeled | The source (2): "an isolated environment". The program's bounded dimension "experiment cohort", and "protect the measurement" |
 | RD13 | **The words of section 6.6** | The source's vocabulary, GD8, and the collision with Cloud Monitoring's "incident" (3.1) |
 
@@ -329,6 +393,8 @@ Each of these is a screen state in its own right, never a blank and never a heal
 - **A proposal looks like a proposal.** What a model drafted names its author and is never styled as a decision (RI3).
 - **Other people's requests** are rows without links (RI11).
 - **The words about a service, a step or a state are data.** In the prototype they come from the sample records and their views, not from the page (X1).
+- **Frame and data are told apart.** On every screen it is possible to say which part is the workbench's frame, which is a record drawn through its view, and which is an absence the page states. A screen that needs a record-specific layout in the frame is a finding (RI12).
+- **Empty is designed.** Every list has its empty state, as data: no signals, no incidents, no acts yet, no findings (4.3).
 - **Motion means something is being followed.** Still when finished.
 - **The sample is labeled** on the review page and wherever a figure could be read as real.
 
@@ -384,14 +450,15 @@ No new design token is expected. The tones are the existing four; the three kind
 
 The design decides the layout of the incident page (sections or tabs, and their order), how the three states are shown together, how an active incident is surfaced elsewhere, which of the three candidate primitives are needed, the new icons, and every phone layout. It does not reopen sections 3 to 5; if a screen cannot be drawn within them, that is a finding for the decision log, not a quiet departure.
 
-The review page's sections, in order: the screens (grouped: service health, the incident, the person, learning and rehearsal, the program and the states; each tagged with who it is for, its proof step and the rules it shows); the circuit; three things kept apart; the rules (RI1–RI16, each with its screens); a record is data (one record and its view, annotated); navigation; what it reads (each read marked live, published, not published or new); the design choices (RD1–RD13, each with what settles it); the design system; the files. It has a "Decisions for you" section only if the design finds a question nothing here settles.
+The review page's sections, in order: the screens (grouped: service health, the incident, the person, learning and rehearsal, the program and the states; each tagged with who it is for, its proof step and the rules it shows); the circuit; three things kept apart; the rings (one screen marked up as frame, contract and data, and the table of 4.4: what each change takes); the rules (RI1–RI16, each with its screens); a record is data (one record and its view, annotated); navigation; what it reads (each read marked live, published, not published or new); the design choices (RD1–RD13, each with what settles it); the design system; the files. It has a "Decisions for you" section only if the design finds a question nothing here settles.
 
 ### 6.10 The design is done when
 
 - All 22 screens exist as hash routes, at desktop and phone width, and each state of 6.4 is drawn at least once.
 - The story of 6.2 can be followed from screen to screen, and the same identifiers, times and digests appear wherever the same thing is shown.
 - No screen has a control that sets a state, and every act ends at an approval card.
-- Every record on every screen is drawn from sample data through a view declaration, with its Data tab.
+- Every record on every screen is drawn from sample data through a view declaration, with its Data tab. Each sample record is one JSON object that names its contract and satisfies the constraints of 4.2, so it can become that contract's `examples`.
+- Changing a sample record's state, or a view's label, changes the screen with no change to a screen's own code: the prototype shows the boundary it asks the build to keep.
 - Each rule RI1–RI16 names at least one screen that shows it.
 - The review page says, per screen, what would be real today and what waits for which unit or request of sections 9 and 11.
 
@@ -423,7 +490,7 @@ All under `/admin/workbench`, behind the admin gate, built by `src/lib/workbench
 | `/network/rehearsals`, `/network/rehearsals/{rehearsalId}` | GET | `operations` | The scenarios and their rehearsals; one rehearsal |
 | `/c/{id}` (exists) | GET, POST | `workbench` | The notice on the person's own turn; an act's turn, approved by the existing `action` intent |
 
-The propose post goes through the editor's pipeline: same-origin, content type, body limit, a signed token bound to the viewer, its input contract, then the service.
+The propose post goes through the editor's pipeline: same-origin, content type, body limit, a signed token bound to the viewer, its input contract, then the service. Each route's role is checked where the Service levels tab's is (`src/server/workbench/admin.js`), against the access contract's list. Every interval and bound the routes use is read from `src/policy/workbench.json`.
 
 ### 7.3 Data
 
@@ -463,7 +530,7 @@ Establishing an incident and resolving its impact are not acts a person starts f
 
 ### 7.6 The estate's units
 
-Each capability is authored, reviewed, approved by the owner at an exact digest, flown and closed through the chain of 2.3, with this repository's builder. Its contracts are kept as declared in `contracts/external/sfx-estate/`, and every input the tooling writes is validated before it is sent, as today. The tooling lives under `scripts/gcp-integration/` until a second cloud needs it.
+Each capability is authored, reviewed, approved by the owner at an exact digest, flown and closed through the chain of 2.3, with this repository's builder. Its contracts are kept as declared in `contracts/external/sfx-estate/`, and every input the tooling writes is validated before it is sent, as today. The tooling lives under `scripts/gcp-integration/` until a second cloud needs it. It stays outside the image and imports inward only. Its validators are generated into `scripts/gcp-integration/generated/`, and what it knows about the environment and its own waits and limits stays in `environment.json` and `limits.json`, never in its code.
 
 Each record names its contract (so it is an outcome, V1), keeps the identities of what it rests on, and carries its cohort when it belongs to a rehearsal. The three scenarios of the source's section 6 are each capability's first declared scenario: an attributable incident disposition; an authorized response plan; a restoration disposition.
 
@@ -481,35 +548,42 @@ Each record names its contract (so it is an outcome, V1), keeps the identities o
 
 ## 8. Contracts
 
-Versions assume this plan lands after what the GCP plan still has open; whichever lands second takes the next number.
+Every boundary this plan opens, with the contract that governs it, what the schema pins and how it is enforced, in the form of architecture.md's catalog (7.2). Versions assume this plan lands after what the GCP plan still has open; whichever lands second takes the next number. Each is registered in `contracts/manifest.json` and in its boundary of `contracts/boundaries.json`, and `compat.mjs` gates every version.
 
-**New:**
+| Boundary | Contracts | What the schema pins | Enforced by |
+|---|---|---|---|
+| **Inputs** ||||
+| Workbench input | `workbench/input/propose` v1 | RI2: closed, `intent` `const`, the action from the generated action ids. Read only after the same-origin check, the content-type and body limits and a signed token bound to the viewer | runtime-validator, observed |
+| Query parameters | `query/workbench` v4 | The incident's `tab` values, the new notices, a kept incident's record as a view's `sample` | runtime-validator, observed |
+| **Policy** ||||
+| Workbench policy | `policy/workbench` v4 and later | RI3: each act's capability, approval and role `const`. RI16: the incident's poll and cache intervals and every bound, each with a range | runtime-data, manifest-source, editor-bundle |
+| SideFX API policy | `policy/sfx-api` v5 | Each read of 7.4 a `const` GET with its own response bound; `admitRun` unchanged | runtime-data, manifest-source, editor-bundle |
+| **Outputs we produce** ||||
+| Rendered pages | `page-context` v11, `workbench/view` v4 | RI1, RI5, RI6, RI10, RI11, RI15, as 4.2 states them. Every optional block has its `state` (6.4), and every word about a service, a state or an act arrives as data (X1) | manifest-source, observed (full crawl) |
+| Incident state | `workbench/incident-state` v1 | A revision and whether the read held; `additionalProperties: false`, so no code, label or identifier can be added | runtime-validator, observed |
+| Logs | `observed/log-record` v6 | RI16 | observed |
+| Classes and client hooks | `contracts/ui/workbench-hooks.json` (data), `observed/rendered-classes` | The script uses exactly the declared hooks; every class the new pages render is styled or a declared hook | manifest-source, editor-bundle, observed |
+| **Storage** ||||
+| Kept incidents | `workbench/incident-capture` v1 (shared `workbench/journey`) | RI2, RI7: the provenance required, the record bounded. Validated before every write and after every read (`src/store/content/documents.js` gains the collection) | runtime-validator, observed |
+| Conversations | `workbench/conversation` v4, `workbench/journey` v2 | The optional members of 7.3. v4 accepts every document v1 to v3 accepted, and keeps their `examples` (X10) | runtime-validator, observed |
+| Views of records | `workbench/primitives/*` v1 for each primitive the design shows is needed; `workbench/views-page` v3 | A new primitive's declaration props and display model; the generated primitive `enum` and dispatch gain it | runtime-validator, observed |
+| **External services** ||||
+| SideFX API (operations) | `external/sfx-api/*` for each read of 7.4, written when the read is published | Strict on what is shown, tolerant of the rest; an answer must name what was asked for. Where a read returns a record as declared, it refers to the record's contract below. A violating answer is unavailable, never partly used (H4) | runtime-validator, observed |
+| SideFX API (acts) | `external/sfx-api/action-*` v1 for each act of 7.5 | The admission body, mirrored from the declared input contract and checked before it leaves | runtime-validator, observed |
+| **Content and design** ||||
+| Site content | `content/workbench-operations` v1 | The frame's words and every empty state (4.3, rule 1); a string shaped like a capability or contract id is refused (RI12) | runtime-data, editor-bundle |
+| Declared lists | `content/workbench-programs` v1, `content/workbench-projects` v2, `content/workbench-services` v1 | Unchanged. The new program, its project and a new source are data, which is what those contracts were shaped for | runtime-data, editor-bundle |
+| Design tokens | `design/tokens` | Unchanged; no new token is expected (6.8) | manifest-source, editor-bundle |
+| **Operator tooling** (owner-run, outside the image) ||||
+| Estate build (to the estate) | `external/sfx-estate/*`: one per record (the condition, the evaluation, the impact, the incident, the response plan, the response execution, the restoration, the learning, the rehearsal), the protocol and the response profile; `gcp-integration/*` for what the builder writes | The laws of the circuit, as 4.2 states them, in the records as declared and flown. Every input is validated before it is written or sent | tool-validator, manifest-source |
+| The environment (to Google Cloud) | `gcp-integration/environment`; the `gcp-integration/gcloud-*` answers the new revision's runbook reads | The topic, the subscription and the receiver's identity are the environment's facts, stated once; an answer is validated before any member of it is read | tool-validator, manifest-source, editor-bundle |
+| Records (from the estate and Google Cloud) | `gcp-integration/catalogue-baseline` (FE1); a contract for the notification example (FE4) and for the proof's record (LR3) | Identities, digests and verdicts only: no token, no payload text. Each record's pattern is a manifest directory source, registered before its first record is committed | tool-validator, manifest-source (directory sources) |
+| **The contract system itself** ||||
+| Manifest, registry | `manifest`, `boundaries` | The new boundaries: the operations reads, the kept incidents, the estate build's new records | suite, manifest-source, editor-bundle |
 
-| Contract | Governs |
-|---|---|
-| `external/sfx-estate/*` (one per record: the condition, the evaluation, the impact, the incident, the response plan, the response execution, the restoration, the learning, the rehearsal) | The records as the estate declares them, as flown; the tooling validates against them, and their `examples` are the views' samples |
-| `external/sfx-api/*` for each read of 7.4 | The answers, strict on what is shown and tolerant of the rest; written when the read is published |
-| `external/sfx-api/action-*` for each act of 7.5 | The admission bodies, mirrored from the declared input contracts |
-| `workbench/incident-capture` v1 | A kept closed incident |
-| `workbench/incident-state` v1 | The state answer: a revision and the read's state |
-| `workbench/input/propose` v1 | The propose post |
-| `workbench/primitives/*` v1 for each primitive the design shows is needed | Its declaration props and display model |
-| `content/workbench-operations` v1 | The frame's words only; a string shaped like a capability id is refused (X1) |
+**Examples are part of the contract.** The design's sample records (6.1) are written so that they become the `examples` of the record contracts when those are authored. The crawl's fixtures and the fake API's answers come from them through `exampleOf`, never typed by hand. A view's preview does not: it uses retained outcomes only (V8, as 4.5 restates it).
 
-**Changed:**
-
-| Contract | Change |
-|---|---|
-| `workbench/view` v4 | The tabs; the service's condition, signals and measures; the incident and its sections; the notice; the rehearsals. Every optional block with its `state` (6.4); a notice statement requires its evidence |
-| `workbench/conversation` v4, `workbench/journey` v2 | The optional members of 7.3 |
-| `policy/workbench` v4 and later | The incident's intervals and bounds; the notice's bounds; each act as it is declared |
-| `policy/sfx-api` v5 | Each read of 7.4, as it is published |
-| `page-context` v11, `query/workbench` v4 | The new page keys; `tab` values and notices |
-| `observed/log-record` v6 | Refuses a signal's payload, a communication's text and a notice (RI16) |
-| `contracts/ui/workbench-hooks.json` (data) | The incident page's hooks |
-| `contracts/gcp-integration/*` | What the builder writes for the new capabilities, and the new revision's answers the runbooks read |
-
-Each is registered in `contracts/manifest.json` and `contracts/boundaries.json` (new boundaries: the incident reads, the kept incidents). The store's registry (`src/store/content/documents.js`) gains the `incidents` collection. `content/workbench-programs` and `workbench-projects` change as data, not as contracts.
+**A list two contracts share is declared once.** The incident's section keys are one definition that the query contract, the view data and the copy's fieldset refer to, as form copy covers exactly each form's fields. None is hand-copied.
 
 ## 9. Stages and items
 
@@ -521,7 +595,7 @@ Statuses: Not started, In progress, Done, Blocked (by what is named). W is the w
 |---|---|---|---|---|
 | DS1 | The design, by section 6 | 6.10 holds; the review page is published privately | Nothing | Not started |
 | DS2 | The owner's review | A row in section 13 | DS1 | Not started |
-| DS3 | This plan corrected from the design: 6.3 gains what is built and what is missing per screen; section 8 names the primitives; sections 5 and 7 take what the design found | The plan and the design agree | DS2 | Not started |
+| DS3 | This plan corrected from the design: 6.3 gains what is built and what is missing per screen; section 8 names the primitives; sections 5 and 7 take what the design found; the design's sample records are set aside as the record contracts' `examples` | The plan and the design agree | DS2 | Not started |
 
 ### 9.2 FE: first evidence
 
@@ -529,7 +603,7 @@ Reads and records. Nothing is built on a shape that one of these could change.
 
 | ID | Item | Done when | Depends on | Status |
 |---|---|---|---|---|
-| FE1 | Read the whole catalogue (a read; it admits nothing) and resolve the nine identities | Each row of 3.5 says reuse, revise or new, with the entry's digest | The owner's session | Not started |
+| FE1 | Read the whole catalogue (a read; it admits nothing) and resolve the nine identities | Each row of 3.5 says reuse, revise or new, with the entry's digest; the read is kept as a dated record under the catalogue baseline's contract | The owner's session | Not started |
 | FE2 | What a flight plan, a clearance and a flight recording can carry today: a work class that is not a capability build, a step's recovery, a standing clearance for a class of act, a step assigned to a person | 3.6 and 7.5 corrected | The owner's session | Not started |
 | FE3 | Who can read a run that a machine caller admitted, and whether an affected person can be told through their own run | U19 and U21 say which carrier | sfx-api | Not started |
 | FE4 | What a Cloud Monitoring notification on Pub/Sub carries, and what identifies a repeat: recorded as a contract example | An `examples` value in the observation's input contract | SL2 | Not started |
@@ -575,13 +649,13 @@ Reads and records. Nothing is built on a shape that one of these could change.
 |---|---|---|---|---|
 | LR1 (E) | `rehearse-reliability-scenario`, confined as FE5 says, and `resolve-incident-learning`: the finding, a candidate correction, its rehearsal, and the correction through the governed change by Demonstration 3's route | A hypothesis that did not hold is in the record; one that held is promoted and `PROMISE_CLOSED` | RV1; the program's Demonstration 2 | Not started |
 | LR2 (W) | The learning section, the Rehearsals tab, one rehearsal, the measures | Screens 17 to 20 | IN2; the GCP plan's A4 for the promotion | Not started |
-| LR3 | The proof's dated record in `docs/gcp-integration/records/`: run identifiers, plan digests, closures, the six measures' first counts, and what stayed unverified | The record validates against its contract | LR1 | Not started |
+| LR3 | The proof's dated record in `docs/gcp-integration/records/`: run identifiers, plan digests, closures, the six measures' first counts, and what stayed unverified | The record validates against its contract, whose pattern is a manifest directory source registered in the same commit | LR1 | Not started |
 
 ### 9.8 PG and LT: the program, and later
 
 | ID | Item | Trigger or dependency | Status |
 |---|---|---|---|
-| PG1 (W) | The program and its project as declared data: the five proof steps as demonstrations, their units, what each waits on, a link to this plan at its commit | This plan committed | Not started |
+| PG1 (W) | The program and its project as declared data: the five proof steps as demonstrations, their units, what each waits on, a link to this plan at its commit. A data edit and nothing else: `content/workbench-programs` v1 already takes a second program. One frame word assumes the first program (the board's "After the MVP" tab, in `workbench-machinery.json`) and becomes a general one, also a data edit | This plan committed | Not started |
 | LT1 | Provider-reported events as a third kind of signal | The first proof closed; FE6 | |
 | LT2 | Other providers through the same capabilities: Apigee, Pub/Sub as a workload, Spanner, BigQuery, Cloud Storage, systems outside Google Cloud | Each vertical's own trigger | |
 | LT3 | Incident evidence too large for the estate's retention, kept in Cloud Storage by reference | The program's Cloud Storage trigger | |
@@ -607,7 +681,7 @@ The testing policy holds: contracts are the authority, and a new check needs the
 | G11 | The bearer reaches the reads of 7.4 only in `Authorization`, and appears in no response, state answer or log |
 | G12 | With the API unreachable, slow, answering contract violations or a non-JSON 502: every registered page returns 200, a kept incident renders from the store, and an active one says its read is unavailable |
 
-No new guard is proposed. RI2 holds by structure (the posts that exist), and RI10 by the view contract.
+No new guard is proposed, and no test restates a rule. Each of RI1–RI16 is a constraint in a contract, which the suite enforces generically, or Ring 0 structure the existing crawl assertions already cover (4.2).
 
 ## 11. Upstream requests
 
@@ -638,3 +712,4 @@ Already asked, and needed here too: U10 (the offered services and providers), U1
 | Date | Entry |
 |---|---|
 | 2026-11-12 | **Draft 1**, from the owner's direction "SideFX Cloud Reliability & Incident Operations" and the request for a durable plan that guides the design. Written against `666bfce`. The source's ideas are mapped onto the program's unit 9 and Demonstrations 2 and 3 (2.1); the nine capability identities are resolved against the catalogue baseline as a first pass (3.5); the design brief names 22 screens (6.3). RD1–RD13 are recorded as choices with what settles each; no question is left for the owner before the design starts. |
+| 2026-11-12 | **Held to the target architecture model**, at the owner's request ("ensure it reinforces the target architecture model"). Section 4 is now the architecture the plan holds to: every element in its ring, the estate's circuit and the tooling included (4.1); each of RI1–RI16 written as the schema constraint that carries it, with Ring 0 structure named only where no schema can (4.2); the five rules of "Facts are variability" applied to signals, incidents and rehearsals (4.3); what each kind of change takes (4.4). Section 8 is the boundary catalog, with each contract's enforcement mode. The review found and corrected: a cache of a person's read that did not say it is per person (RD7); record examples offered as a view's preview samples, against V8, which 4.5 now restates for a kept incident's records; a provider's name that could have become an `enum` in the website (4.3); and the design brief now asks the prototype to show the boundary (6.5, 6.9, 6.10). |

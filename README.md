@@ -178,6 +178,7 @@ docs/workbench.md         the agentic workbench as built: objectives, declared s
 docs/workbench-plan.md    the workbench's build plan: decisions WD1-WD6, invariants W1-W9, routes, contracts
 docs/outcome-views-plan.md  outcome views: how a workbench answer is drawn (W10, V1-V9, VD1-VD9), stages, contracts
 docs/gcp-integration-plan.md  GCP integration in the workbench: build plan and its status: decisions GD1-GD15, invariants X1-X11 and the ones it changes, contracts as built, items, upstream requests
+docs/incident-operations-plan.md  cloud reliability and incident operations: proposal, nothing built: the circuit, invariants RI1-RI16 as schema constraints, design choices RD1-RD13, the brief for designs/incident-operations/, stages, upstream requests
 docs/gcp-integration/     the GCP integration program's plan set, maintained here: the implementation plan, its
                           realization and provider verticals, the owner's directions and sources; records/ holds
                           the dated records of its units
