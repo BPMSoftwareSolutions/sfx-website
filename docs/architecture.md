@@ -492,6 +492,10 @@ designs/sign-in-experience/       the sign-in experience design: walkthrough.jso
 designs/agentic-workbench/        the agentic workbench design (approved 2026-11-11, built per docs/workbench-plan.md):
                                   index.html (the review page) and workbench.html (the clickable prototype with sample
                                   data; never served or deployed)
+designs/gcp-integration/          sfx-platform's GCP integration plan in the workbench (draft 1, 2026-11-11; its
+                                  decisions are open): index.html (the review page) and workbench.html (the clickable
+                                  prototype with sample data; never served or deployed); css/site.css and
+                                  css/workbench.css are snapshots of the live stylesheets
 src/
   app.js                          composition root: the only server module that imports content; injects content
                                   and policy into every server module

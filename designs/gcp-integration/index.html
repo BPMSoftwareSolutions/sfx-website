@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<!--
+  Design review: GCP integration in the workbench. Every screen below is the live prototype (workbench.html) in a
+  frame, frozen at one state through its hash ("+still" stops motion, "+embed" hides the prototype's controls).
+  Open workbench.html directly to use it. Source: sfx-platform docs/gcp-integration (fifth revision, 2026-11-11).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GCP Integration Workbench</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23e2b53e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a review sheet, the same family as designs/agentic-workbench: a single column of sections, the screens as framed browser windows. */
+:root {
+  --bg: #f4f4f8; --surface: #ffffff; --fg: #17181e; --muted: #5b5e6d; --line: #dddee8;
+  --accent: #4b53c4; --accent-soft: #e6e7fa; --frame: #e8e8f0; --gold: #8a6100; --gold-soft: #f8eccc;
+  --green: #0f7a58; --green-soft: #dcf3ea; --orchid: #8a3fb0; --orchid-soft: #f3e6fa;
+  --site: #08090a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0f13; --surface: #17181e; --fg: #ececf2; --muted: #9b9dad; --line: #2b2d38;
+    --accent: #a6acf7; --accent-soft: #23264d; --frame: #1d1e26; --gold: #e8bd52; --gold-soft: #2f2711;
+    --green: #5fd3ab; --green-soft: #13302a; --orchid: #d8a1f2; --orchid-soft: #2e1d38;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f13; --surface: #17181e; --fg: #ececf2; --muted: #9b9dad; --line: #2b2d38;
+  --accent: #a6acf7; --accent-soft: #23264d; --frame: #1d1e26; --gold: #e8bd52; --gold-soft: #2f2711;
+  --green: #5fd3ab; --green-soft: #13302a; --orchid: #d8a1f2; --orchid-soft: #2e1d38;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; }
+h2 { font-size: 22px; line-height: 1.3; }
+h3 { font-size: 16px; line-height: 1.35; }
+p { margin: 0; }
+code, kbd { font-family: var(--mono); font-size: 0.88em; }
+kbd { padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); white-space: nowrap; }
+.page {
+  max-width: 1200px; margin-inline: auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 64px;
+}
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.intro { display: grid; gap: 18px; max-width: 76ch; }
+.lede { font-size: 18px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; font: 500 14px/1 var(--sans); text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.note { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.note strong { color: var(--gold); font-weight: 600; }
+
+.toolbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  padding-block: 10px; margin-block: -32px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--fg); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--frame); gap: 2px; }
+.seg button { font: 500 13px/1 var(--sans); color: var(--muted); background: transparent; border: 0; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+section { display: grid; gap: 22px; scroll-margin-top: 70px; }
+.section-head { display: grid; gap: 6px; max-width: 78ch; }
+.section-head p { color: var(--muted); }
+#screen-groups { display: grid; gap: 22px; }
+.group-head { display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.screens + .group-head { margin-top: 30px; }
+.group-head p { color: var(--muted); font-size: 14px; max-width: 78ch; }
+
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+body.phone .screens { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 32px 22px; }
+.screen { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.screen-head { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+.num { grid-row: span 3; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 500 12.5px/1 var(--mono); color: var(--accent); background: var(--accent-soft); margin-top: 1px; }
+.screen-head p { grid-column: 2; color: var(--muted); font-size: 14px; }
+.tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font: 500 11.5px/1 var(--sans); color: var(--muted); background: var(--frame); }
+.tag.who { color: var(--accent); background: var(--accent-soft); }
+.tag.q { color: var(--green); background: var(--green-soft); }
+.tag.later { color: var(--gold); background: var(--gold-soft); }
+.browser { display: block; border: 1px solid var(--line); border-radius: 12px; background: var(--frame); overflow: hidden; text-decoration: none; color: inherit; }
+.browser:hover { border-color: var(--accent); box-shadow: 0 10px 30px -14px rgb(0 0 0 / .35); }
+body.phone .browser { border-radius: 22px; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.addr { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 999px; padding: 5px 12px; font: 400 12px/1.2 var(--mono); color: var(--fg); }
+.addr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.open { flex: none; font: 500 12px/1 var(--sans); color: var(--accent); padding: 5px 4px; }
+body.phone .dots, body.phone .open { display: none; }
+.viewport { position: relative; overflow: hidden; background: var(--site); aspect-ratio: 1440 / 900; max-width: 100%; }
+body.phone .viewport { aspect-ratio: 390 / 844; }
+.viewport iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--site); }
+body.phone .viewport iframe { width: 390px; height: 844px; }
+
+.card { padding: 18px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.card h3 { margin-bottom: 12px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 500 11.5px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 10px 0; white-space: nowrap; }
+td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
+td code { color: var(--accent); }
+td .st { display: inline-block; padding: 2px 8px; border-radius: 999px; font: 500 11.5px/1.5 var(--sans); white-space: nowrap; }
+.st.live { color: var(--green); background: var(--green-soft); }
+.st.pub { color: var(--accent); background: var(--accent-soft); }
+.st.no { color: var(--gold); background: var(--gold-soft); }
+.st.new { color: var(--orchid); background: var(--orchid-soft); }
+.two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.list li { padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 4px; }
+.list li p { color: var(--muted); font-size: 14px; }
+.list .rec { color: var(--fg); }
+.list .rec b { color: var(--accent); font-weight: 600; }
+.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+.plain b { color: var(--fg); font-weight: 600; }
+
+.kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kind { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.kind i { grid-row: span 2; width: 34px; height: 34px; border-radius: 8px; }
+.kind b { font-size: 14px; }
+.kind span { font: 400 11.5px/1.3 var(--mono); color: var(--muted); }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ic { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 10px; background: #0d0f12; border: 1px solid #1f2229; color: #e8e9ee; }
+.ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ic span { font: 400 11px/1.2 var(--mono); color: #8a8f98; text-align: center; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
+.motion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.motion p { color: var(--muted); font-size: 14px; }
+
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 6px; }
+@media (max-width: 960px) {
+  .screens, .two, .motion { grid-template-columns: minmax(0, 1fr); }
+  .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) { .kinds { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) { .seg button, .browser { transition: background-color .15s, color .15s, border-color .15s, box-shadow .2s; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="intro">
+    <p class="eyebrow">SideFX · Design review · Draft 1 · November 11, 2026</p>
+    <h1>GCP integration in the workbench</h1>
+    <p class="lede">The executive financial review, end to end in the OV3 workbench: one real request, a Java renderer on Google Cloud underneath, and every moment the plan promises the person who asked. Each screen shows only what the estate declared, retained or verified.</p>
+    <div class="actions">
+      <a class="btn primary" href="workbench.html" target="_blank" rel="noopener">Open the prototype</a>
+      <a class="btn" href="#decisions">Jump to decisions</a>
+    </div>
+    <div class="note" role="note">
+      <strong>A working prototype with sample data</strong>
+      <span>Every screen here is the prototype, frozen at one state; click one to open it live. The companies (Kestrel Dynamics, KSTD, and the rest), figures, digests, run ids and times are invented. The plan behind it, sfx-platform’s docs/gcp-integration (fifth revision), is a proposal: nothing in it is declared, provisioned or qualified yet, and the program screen shows exactly that.</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <nav class="toc" aria-label="Sections">
+      <a href="#screens">Screens</a><a href="#questions">Five questions</a><a href="#moments">Six moments</a><a href="#navigation">Navigation</a><a href="#reads">What it reads</a><a href="#decisions">Decisions</a><a href="#system">Design system</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Frame size">
+      <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-size="phone" aria-pressed="false">Phone</button>
+    </div>
+  </div>
+
+  <section id="screens" aria-labelledby="screens-h">
+    <div class="section-head">
+      <h2 id="screens-h">Screens</h2>
+      <p>Nineteen states in three groups: what the pilot user sees, what the owner sees of the machinery, and where the owner runs the plan. The chrome is the live workbench’s, drawn by its own stylesheet. Switch to Phone above to see each at 390 pixels wide.</p>
+    </div>
+    <div id="screen-groups"></div>
+  </section>
+
+  <section id="questions" aria-labelledby="q-h">
+    <div class="section-head">
+      <h2 id="q-h">The five questions</h2>
+      <p>The plan says the MVP is understood when five questions have retained answers. This is where the workbench shows each one.</p>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Where it’s answered</th><th>What it reads</th></tr></thead>
+        <tbody>
+          <tr><td>Which provider ran?</td><td>Its basis (7); the provider attempt under Timing (8)</td><td>The run’s retained answer: the release digest, the workload and the trace reference</td></tr>
+          <tr><td>Which contract governed it?</td><td>Its basis (7); Providers (14)</td><td>The route, review and presentation revisions; the tool schema digest; the scenario verifications</td></tr>
+          <tr><td>Did the service objective hold?</td><td>Service levels (15)</td><td><code>evaluate-review-service-levels</code> over retained records, reconciled with the export</td></tr>
+          <tr><td>What happened during a disturbance?</td><td>Connection lost (4), Not delivered (9), Reconciling (10), Timing (8)</td><td>The disturbed run’s retained evidence, its named outcome and the declared recovery</td></tr>
+          <tr><td>What changed in response to learning?</td><td>Feedback (12), On return (13), the governed change (17, 18)</td><td>The feedback, the flight plan’s digest, the closure, and the builds that didn’t change</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="moments" aria-labelledby="m-h">
+    <div class="section-head">
+      <h2 id="m-h">The six moments</h2>
+      <p>The plan’s promised experience, moment by moment, and what carries each one. Nothing on these screens is shown that the run, the declarations or the evidence don’t contain.</p>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Moment</th><th>Screens</th><th>Carried by</th></tr></thead>
+        <tbody>
+          <tr><td>At submission</td><td>1, 2</td><td>The route’s declared promise and input contract, read through published reads that run nothing; admission returns a run id or a named refusal</td></tr>
+          <tr><td>While work is underway</td><td>3</td><td>The run’s events, step by step, under the names the estate declares; what’s been kept so far. No percentage</td></tr>
+          <tr><td>When something goes wrong</td><td>4, 9, 10, 11</td><td>Named outcome variants and refusals; the run’s state by id; the stream’s gap signals. A dropped connection is not a failed run</td></tr>
+          <tr><td>At delivery</td><td>5, 6, 7, 8</td><td>The report’s own sections, marked by kind; the page by its digest; the basis; the retained trace</td></tr>
+          <tr><td>On return</td><td>13</td><td>Run-scoped reads by id and the delivered digest. Opening runs nothing, and an old review is never regenerated as the original</td></tr>
+          <tr><td>After use</td><td>12</td><td><code>record-review-feedback</code>, against the run and the page’s digest (new)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="navigation" aria-labelledby="nav-h">
+    <div class="section-head">
+      <h2 id="nav-h">Navigation</h2>
+      <p>The rail and sidebar don’t change. Every new place sits inside a destination that already exists, so the live navigation stays as it is.</p>
+    </div>
+    <div class="two">
+      <div class="card table-wrap">
+        <h3>Where each new place is reached from</h3>
+        <table>
+          <thead><tr><th>Place</th><th>Route (proposed)</th><th>Reached from</th></tr></thead>
+          <tbody>
+            <tr><td>Declared services</td><td><code>/admin/workbench</code></td><td>The new-objective page; the composer’s + menu, “Start from a declared service”</td></tr>
+            <tr><td>The review</td><td><code>…/c/{id}/review</code>, <code>?tab=basis</code>, <code>?tab=timing</code></td><td>A delivered result’s Open the review, Basis and Timing; the palette’s “Open the latest review”</td></tr>
+            <tr><td>Providers</td><td><code>…/network/providers</code></td><td>The network page’s tabs; the rail’s OV3 network; the renderer row of a basis</td></tr>
+            <tr><td>Service levels</td><td><code>…/network/service-levels</code></td><td>The network page’s tabs, for the owner</td></tr>
+            <tr><td>A plan’s demonstrations</td><td><code>…/p/gcp-integration</code></td><td>The sidebar’s project, Projects, a unit conversation’s breadcrumb</td></tr>
+            <tr><td>After the MVP</td><td><code>…/p/gcp-integration/after</code></td><td>The project’s tabs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Keyboard and phones</h3>
+        <ul class="plain">
+          <li><b>Esc</b> closes the review and gives the sidebar back.</li>
+          <li><b>← →</b> move between the review’s tabs, and the network’s and project’s tabs, as tablists do.</li>
+          <li><b><kbd>Ctrl K</kbd></b> gains “Open the latest review”, “Providers” and “Service levels”.</li>
+          <li><b>Opening the review</b> folds the sidebar away on desktop, so the page and the conversation share the screen.</li>
+          <li><b>On phones</b> the review opens as a full-screen sheet with its tabs at the top; page tabs scroll sideways. The rest is the live workbench’s drawer and bottom sheets.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="reads" aria-labelledby="reads-h">
+    <div class="section-head">
+      <h2 id="reads-h">What it reads</h2>
+      <p>The workbench is a consumer of the published API, and these screens need more of it than the workbench reads today. Statuses are from the website’s code and sfx-api’s own records; the ones marked for checking were last recorded on 2026-10-31.</p>
+    </div>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>The screen needs</th><th>From</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Admit the objective, read the run and its output</td><td><code>POST /sfx/v1/runs</code>, <code>GET …/runs/{id}</code>, <code>…/output</code></td><td><span class="st live">Live in the workbench</span></td></tr>
+          <tr><td>A declared service’s promise, input and steps</td><td>The circuit and capability reads, <code>GET /sfx/v1/circuits/…</code></td><td><span class="st pub">Published; the workbench reads the catalog today</span></td></tr>
+          <tr><td>The route’s steps as they happen</td><td><code>GET …/runs/{id}/events</code>, <code>…/graph</code></td><td><span class="st pub">Published, not yet read</span> Recorded as empty for runs the declared API admitted: check</td></tr>
+          <tr><td>Following live, with gap signals</td><td><code>GET …/runs/{id}/events/stream</code></td><td><span class="st no">Answered 501 when last recorded</span> Until it exists, the workbench polls</td></tr>
+          <tr><td>The page’s bytes and its delivery</td><td><code>GET …/runs/{id}/delivery</code>, or the artifact read</td><td><span class="st no">Answered 501 when last recorded</span> See decision 3</td></tr>
+          <tr><td>The provider registry</td><td><code>GET /sfx/v1/providers/{id}/inspection</code>, <code>read-provider-registry</code></td><td><span class="st pub">Published</span></td></tr>
+          <tr><td>The route itself</td><td><code>prepare-executive-financial-review</code></td><td><span class="st new">New: Demonstration 1, unit 7</span></td></tr>
+          <tr><td>Feedback</td><td><code>record-review-feedback</code></td><td><span class="st new">New: Demonstration 1, unit 8</span></td></tr>
+          <tr><td>Service levels</td><td><code>evaluate-review-service-levels</code></td><td><span class="st new">New: Demonstration 1, unit 9</span></td></tr>
+          <tr><td>Governed changes</td><td><code>review-flight-plan</code>, <code>approve-flight-plan</code>, <code>read-flight-closure</code></td><td><span class="st pub">Declared in the estate</span> Admitted as runs, each after approval</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="decisions" aria-labelledby="dec-h">
+    <div class="section-head">
+      <h2 id="dec-h">Decisions for you</h2>
+      <p>Each one changes what gets built. My recommendation is first; the call is yours.</p>
+    </div>
+    <ul class="list">
+      <li><b>1. Where the journey lives</b><p class="rec"><b>Recommended:</b> the workbench becomes the plan’s primary surface, and the CLI stays the second consumer. The plan proposes Explorer and Content instead, but its own ledger marks that choice as an agent proposal, not a decision. The workbench is live, signed in and already built around OV3.</p><p>It then carries the plan’s consumer obligations: reading never runs anything (invariant F), and a declaration change reaches it with no release (invariant G).</p></li>
+      <li><b>2. Scope at submission</b><p class="rec"><b>Recommended:</b> start from a declared service. The workbench reads the route’s declaration, which runs nothing, and shows its scope before approval. The objective still goes through OV3, which resolves the route; the run then shows the route it actually took.</p><p>Alternative: admit the route directly from the service. The approval then shows exactly what runs, but the request skips OV3 and its fulfillment verification.</p></li>
+      <li><b>3. The page inside the workbench</b><p class="rec"><b>Recommended:</b> the review panel shows the delivered bytes, checked against their digest before display, in a sandboxed frame served with a strict policy and no scripts. Download gives the same bytes.</p><p>Alternative: link out to Content on staging, as the plan proposes for Explorer.</p></li>
+      <li><b>4. A generic consumer</b><p class="rec"><b>Recommended:</b> nothing in the workbench names the review’s capabilities. Steps, phases, outcome meanings and the basis come from declarations, so Demonstration 3’s change reaches the workbench with no build. The plan requires this of its consumers.</p></li>
+      <li><b>5. Feedback is a run</b><p class="rec"><b>Recommended:</b> Send feedback is the approval: one run, <code>record-review-feedback</code>, as the person, with no separate approval card. Every other effect keeps its card, including rendering a page from a kept review.</p></li>
+      <li><b>6. Who sees providers and service levels</b><p class="rec"><b>Recommended:</b> Providers for everyone with the workbench role, since it shows declared registry data. Service levels behind a new owner role, <code>operations</code>, because the list of bad outcomes names other people’s runs.</p></li>
+      <li><b>7. A plan as a project</b><p class="rec"><b>Recommended:</b> demonstrations and units as declared data beside the projects file, each unit linked to its conversation, with its state read from that conversation’s runs. Nothing on the board is typed in by hand.</p></li>
+      <li><b>8. Words</b><p class="rec"><b>Recommended:</b> “declared service” for a route offered with a promise, “the review” for the delivered page, “basis” for what produced it, and “kept” where the estate says retained.</p></li>
+    </ul>
+  </section>
+
+  <section id="system" aria-labelledby="sys-h">
+    <div class="section-head">
+      <h2 id="sys-h">Design system</h2>
+      <p>No new tokens. The four kinds of content take four tints the workbench already has, and the new icons join its line family.</p>
+    </div>
+    <div class="kinds">
+      <div class="kind"><i style="background:#4ec9a0"></i><b>Source facts</b><span>--green</span></div>
+      <div class="kind"><i style="background:#9aa0ff"></i><b>Calculations</b><span>--accent-3</span></div>
+      <div class="kind"><i style="background:#d08bf0"></i><b>Interpretation</b><span>--orchid</span></div>
+      <div class="kind"><i style="background:#e2b53e"></i><b>Missing</b><span>--gold</span></div>
+    </div>
+    <div class="section-head"><h3 id="icons-h">New icons</h3><p>Drawn on the workbench’s 24-pixel grid: 1.7 stroke, round caps and joins, colored by context.</p></div>
+    <div class="icons" id="icon-grid" aria-labelledby="icons-h"></div>
+    <div class="section-head"><h3>New components</h3></div>
+    <div class="chips">
+      <span>Declared service card</span><span>Service chip and declared input</span><span>Scope block</span><span>Route steps with phases</span><span>Provider hop</span><span>Kept so far</span><span>Outcome line</span><span>Result file</span><span>What exists</span><span>Review panel with tabs</span><span>Basis lineage</span><span>Three situations</span><span>Step waterfall</span><span>Provider attempt</span><span>Feedback</span><span>As delivered</span><span>Boundary diagram</span><span>Envelope and limits</span><span>Service-level cards</span><span>Demonstration board</span><span>Diff and closure chain</span><span>Stages and verticals</span>
+    </div>
+    <div class="motion">
+      <div class="card"><h3>Motion that carries meaning</h3><p>The current step’s name shimmers and its node turns; the provider hop flows while the call is open and slows when the answer is lost; the verified seal turns in once; the review panel slides in; bars grow from zero.</p></div>
+      <div class="card"><h3>Still when finished</h3><p>Finished things don’t move. Every animation’s resting frame is the finished state, so reduced motion and these frozen frames show complete screens.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Files: <code>workbench.html</code> (the prototype), <code>css/journey.css</code> (the new components), <code>js/journey.js</code> (screens and sample data), <code>js/art.js</code> (the live icons and emblems, plus the new ones), <code>css/site.css</code> and <code>css/workbench.css</code> (snapshots of the live stylesheets at f6c169e), and this page.</span>
+    <span>The prototype runs from these files alone. This page loads its fonts from Google Fonts and shows system fonts offline.</span>
+  </footer>
+</div>
+
+<script src="js/art.js"></script>
+<script>
+(() => {
+  'use strict';
+  const GROUPS = [
+    { title: 'The journey', text: 'What the pilot user sees, from choosing the service to giving feedback. Sample: a day of the pilot.', screens: [
+      ['service', 'Start from a declared service', 'The landing page lists the estate’s declared services. Choosing one puts it in the composer with the one input its contract declares, a ticker, and the objective in the service’s own words.', ['Pilot user', 'At submission']],
+      ['scope', 'The scope, before approval', 'The proposed workplan now says what you’ll get: company, period, sources, what the review contains and its deadline, read from the declaration. Nothing runs until you approve.', ['Pilot user', 'At submission']],
+      ['underway', 'Underway', 'The route’s declared steps with their real state, the render step’s own phases, and the renderer’s attempt in flight. What’s already kept is listed. No percentage, no estimate.', ['Pilot user', 'While work is underway']],
+      ['reconnecting', 'Connection lost', 'A dropped event stream isn’t a failed run. The card says so, keeps the last known state, and reads back what it missed.', ['Pilot user', 'When something goes wrong', '#4']],
+      ['delivered', 'Delivered', 'DELIVERED with the outcome contract’s own meaning, the page as a file to open, what it contains in four kinds, and the receipts. Feedback is one tap away.', ['Pilot user', 'At delivery']],
+      ['review', 'The review', 'The delivered page opens beside the conversation, as the bytes that were delivered. Source facts, calculations, interpretation and missing information each carry their own mark.', ['Pilot user', 'At delivery']],
+      ['basis', 'Its basis', 'Which route, review, renderer release and presentation produced it, from which sources, verified how. A later change never rewrites it.', ['Pilot user', 'At delivery', '#1', '#2']],
+      ['timing', 'Why it took that long', 'The plan’s three situations (before the renderer, inside it, after the page was ready), each step in seconds, and the renderer’s attempt with its trace reference for an operator.', ['Pilot user', 'At delivery', '#4']],
+      ['not-delivered', 'Not delivered', 'The review was kept but the page wasn’t rendered. The outcome names what exists; its next action renders the page from the kept review, after approval. Nothing is generated twice.', ['Pilot user', 'When something goes wrong', '#4']],
+      ['reconciling', 'Reconciling', 'The renderer’s answer was lost. Until SideFX knows what happened, the card says so and shows what may safely repeat. No second review, no second notification.', ['Pilot user', 'When something goes wrong', '#4']],
+      ['outcomes', 'Every outcome, named', 'Each way the route can end, with its variant and declared meaning: a success, three failures and two refusals.', ['Pilot user', 'When something goes wrong']],
+      ['feedback', 'Feedback', 'Three short questions under the result. The answers are kept against this run and this page’s digest, recorded as the person.', ['Pilot user', 'After use', '#5']],
+      ['return', 'On return', 'The next day: as delivered, and opening it ran nothing. A newer presentation exists; this review keeps the one it was delivered under, and a new review is a new request.', ['Pilot user', 'On return', '#5']],
+    ] },
+    { title: 'The machinery', text: 'What the owner sees of the renderer and of the promise. Sample numbers from a pilot week.', screens: [
+      ['providers', 'Providers', 'The Java renderer as the estate admits it: its responsibility, what crosses the boundary and what never does, its connection, release, envelope, three limits, first experiment, scenarios and access checks.', ['Owner', 'Execution and access', '#1', '#2']],
+      ['service-levels', 'Service levels', 'The four objectives, counts first and over deadlines, with every bad outcome read individually and the export reconciled. Proposed objectives, labeled as such.', ['Owner', '#3']],
+    ] },
+    { title: 'The program', text: 'Where the owner runs the plan. The first screen is today’s real state; the next two are a sample from later.', screens: [
+      ['program', 'GCP integration', 'The plan as a project: when it’s done, the five questions, three demonstrations with their units, and the owner inputs. Today, nothing has started.', ['Owner', 'Today']],
+      ['change', 'Approve exactly this revision', 'In Demonstration 3, OV3 prepares a governed change from pilot feedback. The owner approves this digest only, seeing what changes and what stays the same.', ['Owner', 'Later', 'Evolution']],
+      ['closed', 'The change landed', 'Approved, written, read back, closed, first call, and the builds that didn’t change: the improvement needed no consumer release.', ['Owner', 'Later', '#5']],
+      ['after-mvp', 'After the MVP', 'The four stages of the progression and the eight provider verticals, each with its trigger. Candidates, not a deployment plan.', ['Owner', 'Today']],
+    ] },
+  ];
+  const Q = { '#1': 'Which provider ran', '#2': 'Which contract governed it', '#3': 'Did the objective hold', '#4': 'A disturbance', '#5': 'What changed' };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const tagHtml = (t) => t.startsWith('#') ? `<span class="tag q">${esc(Q[t])}</span>` : t === 'Pilot user' || t === 'Owner' ? `<span class="tag who">${t}</span>` : t === 'Later' ? '<span class="tag later">Later · sample</span>' : `<span class="tag">${esc(t)}</span>`;
+  let size = 'desktop';
+  try { if (localStorage.getItem('gcp-review-size') === 'phone') size = 'phone'; } catch (_) { /* storage unavailable */ }
+
+  function render() {
+    document.body.classList.toggle('phone', size === 'phone');
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+    let n = 0;
+    document.getElementById('screen-groups').innerHTML = GROUPS.map((g) => `<div class="group-head"><h3>${g.title}</h3><p>${g.text}</p></div>
+      <div class="screens">${g.screens.map(([key, title, text, tags]) => { n += 1; return `<article class="screen">
+        <div class="screen-head"><span class="num">${n}</span><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="tags">${tags.map(tagHtml).join('')}</div></div>
+        <a class="browser" href="workbench.html#${key}" target="_blank" rel="noopener" aria-label="Open ${esc(title)} in the prototype">
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr"><span>workbench#${key}</span></span><span class="open">Open live ↗</span></div>
+          <div class="viewport"><iframe src="workbench.html#${key}+still+embed" title="${esc(title)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        </a></article>`; }).join('')}</div>`).join('');
+    scaleAll();
+  }
+  function scaleAll() {
+    const w = size === 'phone' ? 390 : 1440;
+    document.querySelectorAll('.viewport').forEach((v) => { const f = v.querySelector('iframe'); if (f) f.style.transform = `scale(${v.clientWidth / w})`; });
+  }
+  new ResizeObserver(scaleAll).observe(document.getElementById('screen-groups'));
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.size === size) return;
+    size = b.dataset.size;
+    try { localStorage.setItem('gcp-review-size', size); } catch (_) { /* storage unavailable */ }
+    render();
+  }));
+  render();
+
+  const art = window.GCP_ART;
+  if (art) {
+    document.body.insertAdjacentHTML('afterbegin', art.sprite.replace('class="wb-sprite"', 'style="position:absolute;width:0;height:0;overflow:hidden"'));
+    document.getElementById('icon-grid').innerHTML = art.newIcons.map((n) => `<div class="ic"><svg aria-hidden="true"><use href="#i-${n}"></use></svg><span>${esc(n)}</span></div>`).join('');
+  }
+})();
+</script>
+</body>
+</html>
