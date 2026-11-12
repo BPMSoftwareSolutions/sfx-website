@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/list/v1.json",
+  "title": "List outcome primitive",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "list",
+      "label": "Regions",
+      "style": "chips",
+      "items": {
+        "pointer": "/regions"
+      }
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "items",
+        "style"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "list"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        },
+        "items": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointerBinding"
+        },
+        "style": {
+          "enum": [
+            "chips",
+            "bullets"
+          ]
+        }
+      },
+      "examples": [
+        {
+          "primitive": "list",
+          "label": "Regions",
+          "style": "chips",
+          "items": {
+            "pointer": "/regions"
+          }
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "items",
+        "style"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "list"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "string"
+          }
+        },
+        "style": {
+          "enum": [
+            "chips",
+            "bullets"
+          ]
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "list",
+          "label": "Regions",
+          "style": "chips",
+          "items": [
+            "US",
+            "EU"
+          ]
+        }
+      ]
+    }
+  }
+}

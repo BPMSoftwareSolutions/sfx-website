@@ -1,4 +1,5 @@
 # SideFX website: architecture analysis
+"./docs/architecture.md"
 
 **Scope:** the web app in this repo (server, views, content, styles), its storage and its delivery path.
 **Lens:** separate **foundational invariants**, which are stable and enable everything downstream, from **variability**, where the end-user experience is expected to keep changing. Then define the **boundaries** and **contracts** between them.
@@ -151,6 +152,7 @@ flowchart LR
 | The sealed admin session (AES-256-GCM, validated after unsealing, rechecked against the API within policy bounds), and the admin gate (one lockout, roles) | 0 | Who may change content and read leads. A stolen cookie is an admin session on this site only, never an API session |
 | Estate readings: read with the editor's own SideFX session (never a machine credential), the answer validated by its contract, one value by a closed projection, stored immutable with its provenance (SHA-256 digest of the answer, origin, operation, observed time, who captured it); public pages render the stored value, never the API | 0 | A public number from the estate carries its evidence (plan H12), and the public site stays independent of the API (H6, H7) ([estate-readings.md](estate-readings.md)) |
 | Markdown subset (raw HTML never passes through), image type decided from the bytes, multipart parser | 0 | Everything an editor writes reaches readers through them |
+| Outcome classification, pointer resolution and revision lifecycle | 0 | Published presentation can change without affecting retained outcome data or run state |
 | Design tokens (`:root` custom properties) | 0 | Every stylesheet derives from them |
 | Route registry *schema* (path, key, form id, sitemap, noindex) | 1 | Drives routing and sitemap. Entries change; the shape must not |
 | Content meta-rules: every block and feature has a closed props contract; rich text is safe; links resolve to registered routes or the outbound allowlist; assets exist; claims carry evidence; fact collections are 0..n | 1 | Every page and feature depends on them. They change only through a reviewed decision |
@@ -171,6 +173,7 @@ flowchart LR
 | Toptal badge, product mocks, page sections | 2 | Features come and go |
 | Page stylesheets | 2 | Visual iteration |
 | Articles, blog posts, videos, authors, categories, media, publishing settings | 2 | Stored content: edited at `/admin/content`, with no commit and no deploy |
+| Outcome view declarations | 2 | Stored content edited on the OV3 network's Views tab. Publishing changes the presentation of retained outcomes without a deploy. [Outcome views plan](outcome-views-plan.md) |
 
 ### Facts are variability: the room for optionality must persist
 
@@ -352,6 +355,7 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 | **Outputs we produce** ||||
 | Rendered pages | `route`, `page-context`, `form-state`, `cms/editor-view`, `workbench/view` | Route paths, keys, unique titles, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives | manifest-source, observed (full crawl) |
 | Workbench state | `workbench/state` | The answer an open conversation polls while a turn is admitting or running: phases, run states and elapsed time, never content or credentials. Validated before it is sent | runtime-validator, observed |
+| Workbench views | `workbench/outcome-view`, `workbench/outcome-model`, `workbench/view-record`, `workbench/view-revision`, `workbench/primitives/*`, `workbench/input/view-*` | A closed vocabulary of primitives with pointer bindings. Declarations, display models and revision snapshots have their own contracts. Preview samples come from the editor's own retained outcomes | runtime-validator, observed |
 | Response headers | `observed/response-headers` | Security headers and cache classes on every response, as the HTTP policy defines them; no response sets a cookie | observed |
 | Health | `health`, `health-ready` | `/healthz` carries `build`; readiness carries the lead and content store kinds and both checks | observed, manifest-source (deploy-script fixture) |
 | Feeds | `observed/robots`, `observed/sitemap`, `observed/atom-feed`, `observed/articles-feed` | Each feed is served as the exact serialization of a contracted model; the sitemap lists every listed article | observed |

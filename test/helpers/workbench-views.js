@@ -23,6 +23,8 @@ import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { workbenchCopy, workbenchProjects } from '../../src/content/workbench.js';
 import { CONTRACTS_DIR } from '../../scripts/contracts/lib.mjs';
 import { assertContract, contractId } from './contracts.js';
+import { classifyOutcome } from '../../src/lib/outcome.js';
+import { resolveOutcome } from '../../src/lib/outcome-view.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const ORIGIN = 'http://workbench-fixtures.invalid';
@@ -34,6 +36,8 @@ const VIEW = schema('workbench/view.schema.json').$defs;
 const DEFS = schema('workbench/defs.schema.json').$defs;
 const TURN = schema('workbench/conversation.schema.json').$defs.turn.properties;
 const QUERY = schema('query/workbench.schema.json').properties;
+const OUTCOME_VIEW = schema('workbench/outcome-view.schema.json').examples[0];
+const OUTCOME_PRIMITIVES = schema('generated/outcome-primitives.json').enum;
 
 /** @type {string[]} */ const NOTICE_CODES = QUERY.notice.enum;
 /** @type {string[]} */ const PHASES = DEFS.phase.enum;
@@ -138,7 +142,11 @@ function result(runState, o = {}) {
  *   confirmDelete?: boolean, notice?: any, run?: any, composer?: any, network?: string}} o
  */
 function conversationData(o) {
-  const turns = o.turns.map((t, i) => ({ ...t, latest: i === o.turns.length - 1 }));
+  const turns = o.turns.map((t, i) => {
+    const reply = t.result?.output?.reply;
+    const outcome = t.outcome ?? (typeof reply === 'string' ? resolveOutcome(classifyOutcome(reply, workbenchPolicy.outcomes), { bounds: workbenchPolicy.outcomes, views: () => undefined }) : undefined);
+    return { ...t, latest: i === o.turns.length - 1, ...(outcome ? { outcome } : {}) };
+  });
   const conversation = { id: cid(), title: o.title, projectId: o.projectId ?? null, pinned: o.pinned ?? false, archived: o.archived ?? false, createdAt: ts(300), updatedAt: ts(2), turns };
   return {
     token: TOKEN,
@@ -169,6 +177,16 @@ function fixtures() {
   /** @type {Fixture[]} */
   const out = [];
   const home = (/** @type {string} */ label, /** @type {any} */ data, /** @type {any} */ viewer) => out.push({ label: `home${label}`, key: 'workbench-home', path: paths.home(), data: { token: TOKEN, nav: fullNav(), network: network(), run: { canRun: true }, composer: composer(), ...data }, viewer });
+
+  // The display fixtures exercise all declared primitives, including those absent from today's two
+  // domain declarations. The HTTP crawl separately resolves the domain examples and the fallback states.
+  for (const primitive of OUTCOME_PRIMITIVES) {
+    const blocks = schema(`workbench/primitives/${primitive}.schema.json`).$defs.model.examples;
+    const { contractId, name, revision } = OUTCOME_VIEW;
+    const outcome = { kind: 'view', contractId, view: { name, revision }, data: JSON.stringify({ contractId }), blocks, also: [] };
+    const data = conversationData({ title: name, turns: [turn('completed', { result: result('completed'), outcome })] });
+    out.push({ label: `outcome primitive ${primitive}`, key: 'workbench-conversation', path: paths.conversation(data.conversation.id), data, viewer: IDENTITY });
+  }
 
   // The new-objective page: signed in, empty, every reason a viewer can't run, every composer error, every notice.
   home('', {}, IDENTITY);

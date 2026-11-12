@@ -3,20 +3,20 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate78;
-const schema178 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/state/v1.json","title":"Workbench run state","description":"GET <adminWorkbench>/c/<conversation>/state: what an open conversation polls while one of its turns is admitting or running (docs/workbench-plan.md section 6). Each turn's phase, as the store now holds it after the service read its run (at most once per stateCacheSeconds), and whether it is terminal, so the page reloads to show the outcome. It carries no objective, reply or credential.","type":"object","additionalProperties":false,"required":["conversationId","pollSeconds","turns"],"properties":{"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId"},"pollSeconds":{"type":"integer","minimum":1,"maximum":30},"turns":{"type":"array","maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["turnId","phase","terminal"],"properties":{"turnId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"},"phase":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase"},"terminal":{"type":"boolean","$comment":"False only for admitting and running: nothing else changes without a post."},"runState":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"The run's state as the API last answered it (running turns)."},"elapsedSeconds":{"type":"integer","minimum":0,"$comment":"Since admission (running turns)."},"unavailable":{"const":true,"$comment":"The last read of this run failed; the phase is the stored one."}}}}},"examples":[{"conversationId":"ck3j2h4g5f6d7","pollSeconds":3,"turns":[{"turnId":"t0a1b2c3d4e","phase":"running","terminal":false,"runState":"running","elapsedSeconds":12}]}]};
-const schema147 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
-const schema154 = {"type":"string","pattern":"^t[0-9a-z]{10}$","$comment":"t and 10 random base-36 characters."};
-const schema156 = {"enum":["ready","admitting","running","completed","failed","uncertain","refused","cancelled","superseded"],"$comment":"A turn's life (docs/workbench-plan.md section 6). ready: proposed, waiting for approval. admitting: approved, the admission is in flight. running: admitted, with a run id. completed and failed: the run ended, with its result. uncertain: the admission's answer never arrived. refused: the API refused the admission. cancelled: the person cancelled it before approving. superseded: a newer objective replaced it before approval."};
+export const validate = validate391;
+const schema475 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/state/v1.json","title":"Workbench run state","description":"GET <adminWorkbench>/c/<conversation>/state: what an open conversation polls while one of its turns is admitting or running (docs/workbench-plan.md section 6). Each turn's phase, as the store now holds it after the service read its run (at most once per stateCacheSeconds), and whether it is terminal, so the page reloads to show the outcome. It carries no objective, reply or credential.","type":"object","additionalProperties":false,"required":["conversationId","pollSeconds","turns"],"properties":{"conversationId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId"},"pollSeconds":{"type":"integer","minimum":1,"maximum":30},"turns":{"type":"array","maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["turnId","phase","terminal"],"properties":{"turnId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId"},"phase":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase"},"terminal":{"type":"boolean","$comment":"False only for admitting and running: nothing else changes without a post."},"runState":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"The run's state as the API last answered it (running turns)."},"elapsedSeconds":{"type":"integer","minimum":0,"$comment":"Since admission (running turns)."},"unavailable":{"const":true,"$comment":"The last read of this run failed; the phase is the stored one."}}}}},"examples":[{"conversationId":"ck3j2h4g5f6d7","pollSeconds":3,"turns":[{"turnId":"t0a1b2c3d4e","phase":"running","terminal":false,"runState":"running","elapsedSeconds":12}]}]};
+const schema477 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
+const schema478 = {"type":"string","pattern":"^t[0-9a-z]{10}$","$comment":"t and 10 random base-36 characters."};
+const schema479 = {"enum":["ready","admitting","running","completed","failed","uncertain","refused","cancelled","superseded"],"$comment":"A turn's life (docs/workbench-plan.md section 6). ready: proposed, waiting for approval. admitting: approved, the admission is in flight. running: admitted, with a run id. completed and failed: the run ended, with its result. uncertain: the admission's answer never arrived. refused: the API refused the admission. cancelled: the person cancelled it before approving. superseded: a newer objective replaced it before approval."};
 const pattern122 = new RegExp("^c[0-9a-z]{12}$", "u");
 const pattern127 = new RegExp("^t[0-9a-z]{10}$", "u");
-const pattern152 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
+const pattern213 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
 
-function validate78(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate391(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/state/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate78.evaluated;
+const evaluated0 = validate391.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -213,7 +213,7 @@ errors++;
 if(data3.phase !== undefined){
 let data5 = data3.phase;
 if(!(((((((((data5 === "ready") || (data5 === "admitting")) || (data5 === "running")) || (data5 === "completed")) || (data5 === "failed")) || (data5 === "uncertain")) || (data5 === "refused")) || (data5 === "cancelled")) || (data5 === "superseded"))){
-const err16 = {instancePath:instancePath+"/turns/" + i0+"/phase",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase/enum",keyword:"enum",params:{allowedValues: schema156.enum},message:"must be equal to one of the allowed values"};
+const err16 = {instancePath:instancePath+"/turns/" + i0+"/phase",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase/enum",keyword:"enum",params:{allowedValues: schema479.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -238,7 +238,7 @@ errors++;
 if(data3.runState !== undefined){
 let data7 = data3.runState;
 if(typeof data7 === "string"){
-if(!pattern152.test(data7)){
+if(!pattern213.test(data7)){
 const err18 = {instancePath:instancePath+"/turns/" + i0+"/runState",schemaPath:"#/properties/turns/items/properties/runState/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z_-]{0,30}$"},message:"must match pattern \""+"^[a-z][a-z_-]{0,30}$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -332,7 +332,7 @@ vErrors.push(err25);
 }
 errors++;
 }
-validate78.errors = vErrors;
+validate391.errors = vErrors;
 return errors === 0;
 }
-validate78.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate391.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

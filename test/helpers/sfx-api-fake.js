@@ -40,7 +40,7 @@ import { contractId, contractValidator } from './contracts.js';
 /**
  * How runs admitted from now on behave: the state each successive read answers (null: the run's document isn't
  * written yet; the last state repeats), and whether a read of the run or of its output answers 404.
- * @typedef {{states: Array<null|'running'|'completed'|'failed'>, read: 'ok'|'not-found', output: 'ok'|'not-found'}} RunPlan
+ * @typedef {{states: Array<null|'running'|'completed'|'failed'>, read: 'ok'|'not-found', output: 'ok'|'not-found', reply?: string}} RunPlan
  */
 /** @typedef {{runId: string, principalId: string, idempotencyKey: string | undefined, body: unknown, plan: RunPlan, reads: number, admittedAt: number}} FakeRun */
 
@@ -193,7 +193,8 @@ export async function fakeSfxApi(t, opts = {}) {
       if (runPath[2]) {
         const ended = run.plan.states[Math.min(run.reads, run.plan.states.length) - 1];
         if (run.plan.output !== 'ok' || (ended !== 'completed' && ended !== 'failed')) return json(res, 404, notDeclared);
-        return json(res, 200, { ...outputExample, runId: run.runId });
+        const output = run.plan.reply === undefined ? outputExample.output : { ...outputExample.output, reply: run.plan.reply };
+        return json(res, 200, { ...outputExample, runId: run.runId, output });
       }
       if (run.plan.read !== 'ok') return json(res, 404, notDeclared);
       const state = run.plan.states[Math.min(run.reads, run.plan.states.length - 1)];

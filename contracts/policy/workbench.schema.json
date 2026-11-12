@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v1.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v2.json",
   "title": "Workbench policy",
   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3) and the workbench's bounds (docs/workbench-plan.md, invariant W7). The entry's fields are const, so pointing the workbench at another capability is a schema change.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "ov3", "limits", "pollSeconds", "stateCacheSeconds", "catalogCacheSeconds", "admittingMaxSeconds", "formBodyBytes", "retained"],
+  "required": ["$schema", "ov3", "limits", "pollSeconds", "stateCacheSeconds", "catalogCacheSeconds", "admittingMaxSeconds", "formBodyBytes", "retained", "outcomes"],
   "properties": {
     "$schema": { "const": "../../contracts/editor/policy/workbench.schema.json" },
     "ov3": {
@@ -38,13 +38,33 @@
     "catalogCacheSeconds": { "type": "integer", "minimum": 30, "maximum": 3600, "$comment": "How long the network page reuses the circuit catalog it read." },
     "admittingMaxSeconds": { "type": "integer", "minimum": 30, "maximum": 3600, "$comment": "How long a turn may stay admitting before a refresh records it as uncertain (reason timeout): the admission's answer never reached the store, e.g. the server restarted during the call (W2). Well beyond the API client's request timeout (policy/sfx-api requestTimeoutSeconds), so an admission still in flight is never overtaken." },
     "formBodyBytes": { "type": "integer", "minimum": 4096, "maximum": 262144, "$comment": "The largest workbench post read (larger ones answer 413 unread): an objective of objectiveMaxChars characters, URL-encoded (up to 12 bytes each), with the form's other fields." },
+    "outcomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parseMaxDepth","parseMaxMembers","maxBlocks","maxBindings","maxMapEntries","maxLabelChars","maxCalloutChars","maxTableRows","maxNestedDepth","maxViewBytes","maxDocumentBytes","cacheSeconds","formBodyBytes"],
+      "properties": {
+        "parseMaxDepth": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "parseMaxMembers": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "maxBlocks": { "type": "integer", "minimum": 1, "maximum": 40 },
+        "maxBindings": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "maxMapEntries": { "type": "integer", "minimum": 1, "maximum": 200 },
+        "maxLabelChars": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "maxCalloutChars": { "type": "integer", "minimum": 1, "maximum": 400 },
+        "maxTableRows": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "maxNestedDepth": { "type": "integer", "minimum": 1, "maximum": 2 },
+        "maxViewBytes": { "type": "integer", "minimum": 1, "maximum": 65536 },
+        "maxDocumentBytes": { "type": "integer", "minimum": 1, "maximum": 1048576 },
+        "cacheSeconds": { "type": "integer", "minimum": 0, "maximum": 60 },
+        "formBodyBytes": { "type": "integer", "minimum": 1, "maximum": 262144 }
+      }
+    },
     "retained": {
       "type": "object",
       "additionalProperties": false,
       "required": ["replyMaxChars", "stepsMax", "reasonMaxChars"],
       "$comment": "What a finished turn keeps of OV3's output (workbench/conversation#/$defs/result): bounded, so one run can't grow a document without limit.",
       "properties": {
-        "replyMaxChars": { "type": "integer", "minimum": 1000, "maximum": 20000 },
+        "replyMaxChars": { "type": "integer", "minimum": 1000, "maximum": 64000 },
         "stepsMax": { "type": "integer", "minimum": 1, "maximum": 200 },
         "reasonMaxChars": { "type": "integer", "minimum": 50, "maximum": 400 }
       }

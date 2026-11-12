@@ -12,14 +12,15 @@ Plan, decisions and invariants: [workbench-plan.md](workbench-plan.md) (WD1–WD
 | Ring | What | Where |
 |---|---|---|
 | 0 Invariants | The run client (admit once, never retried; read a run and its output, validated by their contracts); the conversation store, keyed by the signed-in person's principal; the service (the turn lifecycle, conditional writes, limits, run-read and catalog caches); every route and its post pipeline; the paths | `src/sfx-api/runs.js`, `src/server/workbench/{store,service,view,admin}.js`, `src/lib/workbench-paths.js`, `src/app.js` |
-| 1 Contracts | The stored conversation, the view data, the state answer and every post (`workbench/*`); the policy (`policy/workbench`); the run calls (`external/sfx-api/{admission,admitted,run,output}`, `policy/sfx-api` v3); the redirect query (`query/workbench`); the copy and projects (`content/workbench*`); the page data (`page-context` v8); the client hooks (`ui/hooks` v2) | `contracts/` |
+| 1 Contracts | `workbench/*` covers stored conversations and outcome views, display data, state and posts. Other contracts cover policy, run calls, query parameters, copy and projects, page context and client hooks | `contracts/` |
 | 2 Variability | The views, the stylesheets, the client scripts, the copy and the declared projects | `src/views/pages/workbench*.js`, `src/views/workbench/`, `public/css/workbench*.css`, `public/js/workbench*.js`, `src/content/workbench*.json` |
 
 ## Who can use it
 
 | Viewer | What they get |
 |---|---|
-| A SideFX identity whose access (`src/policy/access.json`) includes `workbench` | Everything. Sign-in lands on the workbench |
+| A SideFX identity whose access (`src/policy/access.json`) includes `workbench` | Their own conversations and runs. Sign-in lands on the workbench |
+| A SideFX identity with `workbench` and `views` | Manages shared outcome views and previews them with their own retained outcomes |
 | A SideFX identity without the role | 403, like any admin surface their roles don't include |
 | Break-glass | The workbench opens, but nothing can run: it has no SideFX session to run as (W3). Runs show as needing a SideFX sign-in |
 | Anyone, with SideFX sign-in off | No runs: the workbench says the network is disabled |
@@ -63,7 +64,7 @@ The design's layout, built on real data (WD6): nothing is simulated, and what is
 - **A conversation:** each objective, then OV3's card for its turn.
   - `ready`: the proposed workplan. It shows the objective, the objective entry and who it runs as, with Approve and run, Edit and Cancel. There is no estimate (WD3).
   - `running`: the run state as the API answered it, when it was approved and admitted, the elapsed time and the run id.
-  - `completed` and `failed`: OV3's fulfillment, disposition and pursuit, its turns, failed and deviated calls, the exit code and its reply. Below them, the provenance: the run id, the digest, when it was read, OV3's conversation and the output contract.
+  - `completed` and `failed` show the run state, fulfillment, disposition, pursuit, steps and provenance. The answer below the run card renders as Markdown or a structured outcome. Structured answers have View and Data tabs.
   - `refused`, `uncertain` ("the run may exist"), `cancelled` (with Restore) and `superseded`, each saying what happened.
 - **Composer:** Enter sends and Shift+Enter adds a line. The `+` menu (capability groups, files) and dictation are coming soon. The OV3 chip opens the network page.
 - **Notices** appear as toasts. A move, pin or archive offers Undo.
@@ -84,6 +85,9 @@ Every route is under `/admin/workbench`, behind the admin gate with role `workbe
 | `/admin/workbench/projects` | GET | The declared projects (managing them here is coming soon) |
 | `/admin/workbench/capabilities` | GET | Capability groups (coming soon) |
 | `/admin/workbench/network` | GET | The OV3 entry, the circuit catalog (read with the person's bearer, cached per person for `catalogCacheSeconds`), the client's last outcome, recent runs |
+| `/admin/workbench/network/views` | GET | Shared outcome views and contracts seen in the editor's own runs. Requires `views` |
+| `/admin/workbench/network/views/{contractId}` | GET, POST | Draft editor, server-rendered preview, save, publish, restore and archive. Requires `views` |
+| `/admin/workbench/network/views/{contractId}/history[/{revision}]` | GET | Revision history or a single revision. Requires `views` |
 | `/admin/workbench/archived` | GET | Archived conversations, with Restore |
 
 **Posts** go through the editor's pipeline, in order: same-origin → content type → body limit (`formBodyBytes`) → a signed form token bound to the viewer → the post's input contract → the service. A refusal is 403, 415, 413 or 400 and changes nothing.
@@ -109,11 +113,17 @@ Every route is under `/admin/workbench`, behind the admin gate with role `workbe
 | Conversations per person, archived ones included | 200 |
 | Objectives per conversation | 20 |
 | Runs admitted per hour | 30 |
-| Kept from a finished run | a reply of 20,000 characters, 60 steps, reasons of 400 characters |
+| Kept from a finished run | 64,000 characters each for the reply and summary, 60 steps, and reasons of 400 characters. `replyOmitted` counts the characters removed from a clipped reply |
+
+## Outcome views
+
+The workbench looks up a published view by the exact `contractId` in the retained answer. A published view applies to past turns as well as future ones. The card names the revision it used. Answers without a compatible declaration show a generic structured view, with the exact JSON data available in the Data tab. A binding mismatch names its pointer and the view revision.
+
+The Views tab supports editing, checking, publishing and restoring declarations. Saves and restores create drafts. Publication applies the draft, and archive removes it from delivery. A preview uses the editor's retained outcomes and runs the same renderer as a conversation. Document blocks show artifact metadata until the SideFX API publishes the run-scoped read described in the plan. [Outcome views plan](outcome-views-plan.md)
 
 ## Logs and privacy
 
-- A log line names conversation, turn and run ids and dispositions, never an objective, a title, a reply or a bearer (W9). `observed/log-record` v3 refuses `objective`, `reply` and `summary` fields, and the crawl checks every line the workbench writes.
+- Workbench logs carry operational metadata such as conversation, turn and run ids. `observed/log-record` v4 excludes objectives, replies, view labels and bound values. The contract crawl checks the emitted records.
 - Workbench pages are admin pages: `private, no-store` and `noindex`, and robots.txt disallows `/admin`.
 - The bearer stays in the sealed session cookie. It reaches the API only in `Authorization`, and never a page, a URL, a log or the state answer (G11).
 

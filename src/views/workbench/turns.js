@@ -17,7 +17,10 @@ import { ui, fill, fillHtml } from './copy.js';
 import { icon } from './icons.js';
 import { post } from './forms.js';
 import { miniEmblem } from './art.js';
-import { time, duration, secondsBetween, shortDigest, paragraphs } from './format.js';
+import { time, duration, secondsBetween, shortDigest } from './format.js';
+import { paths } from './menus.js';
+import { outcomeCard } from './outcome/index.js';
+import { isViewContractId } from '../../lib/outcome.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
 
@@ -115,14 +118,17 @@ function failure(f) {
   return html`<div class="wb-callout wb-callout-danger">${icon('alert', 'wb-i-sm')}<div><b>${ui.turn.failure}</b>${f?.code ? html` <code>${f.code}</code>` : ''}${text ? html`<p>${text}</p>` : ''}</div></div>`;
 }
 
-/** The finished run: its card, the reply, the failure and the receipts (W5). @param {any} turn */
-function runResult(turn) {
+/** The finished run: its card, the reply, the failure and the receipts (W5). @param {PageContext} ctx @param {any} turn */
+function runResult(ctx, turn) {
   const r = turn.result;
   const out = r.output;
   const failed = r.runState === 'failed';
   const id = `run-${turn.turnId}`;
   const took = secondsBetween(r.startedAt, r.endedAt);
-  const text = out?.reply ?? out?.summary;
+  const model = turn.outcome;
+  const editorHref = ctx.viewer?.roles.includes('views') && isViewContractId(model?.contractId)
+    ? paths.withQuery(paths.view(model.contractId), { sample: turn.turnId })
+    : undefined;
   const steps = out?.steps ?? [];
   const counts = [
     out?.turnCount !== undefined ? [ui.turn.steps, out.turnCount] : null,
@@ -141,7 +147,7 @@ function runResult(turn) {
         ? html`<div class="wb-badges">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`
         : ''}
       ${out
-        ? html`<details class="wb-run-more"${failed || !text ? html` open` : ''}>
+        ? html`<details class="wb-run-more"${failed || !model ? html` open` : ''}>
             <summary class="wb-run-sum"><span>${ui.turn.steps}</span><span class="wb-count">${steps.length + (out.stepsOmitted ?? 0)}</span>${icon('chev-down', 'wb-i-xs wb-run-chev')}</summary>
             ${steps.length ? html`<ol class="wb-steps">${steps.map(stepView)}</ol>` : html`<p class="wb-steps-none">${ui.turn.noSteps}</p>`}
             ${out.stepsOmitted ? html`<p class="wb-steps-more">${fill(ui.turn.stepsOmitted, { count: out.stepsOmitted })}</p>` : ''}
@@ -150,7 +156,7 @@ function runResult(turn) {
       ${counts.length ? html`<div class="wb-run-foot">${counts.map(([label, n]) => html`<span>${label} <b>${n}</b></span>`)}</div>` : ''}
     </section>
     ${failed ? failure(r.failure) : ''}
-    ${text ? html`<div class="wb-answer"><div class="wb-prose">${paragraphs(text).map((p) => html`<p>${p}</p>`)}</div></div>` : ''}
+    ${model ? outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref }) : ''}
     <div class="wb-receipts" aria-label="${ui.turn.receipts}">
       ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
       ${r.digest ? html`<span class="wb-rc" title="${r.digest}">${icon('shield', 'wb-i-xs')}${ui.turn.digest} <code>${shortDigest(r.digest)}</code>${copyButton(r.digest, ui.turn.digest)}</span>` : ''}
@@ -175,7 +181,7 @@ function ov3Side(ctx, d, turn, action) {
       return runLive(d, turn);
     case 'completed':
     case 'failed':
-      return turn.result ? runResult(turn) : html`${phasePill(turn.phase)}<p class="wb-steps-none">${ui.turn.noOutput}</p>`;
+      return turn.result ? runResult(ctx, turn) : html`${phasePill(turn.phase)}<p class="wb-steps-none">${ui.turn.noOutput}</p>`;
     case 'uncertain':
       return note('warn', 'alert', html`<p>${ui.turn.uncertain}</p>${turn.uncertain ? html`<p class="wb-note-sub">${fill(ui.turn.uncertainWhy, { reason: ui.turn.uncertainReasons[turn.uncertain.reason] ?? turn.uncertain.reason })}</p>` : ''}<p class="wb-note-sub">${ui.turn.uncertainNext}</p>`);
     case 'refused':

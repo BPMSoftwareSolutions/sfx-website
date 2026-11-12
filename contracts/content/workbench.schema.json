@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench/v2.json",
   "title": "Workbench copy",
   "description": "src/content/workbench.json: every string of the signed-in workbench (docs/workbench-plan.md). The page titles and descriptions per view, one message per notice code the workbench's query can carry (contracts/query/workbench.schema.json), and the views' own strings under `ui`.",
   "type": "object",
@@ -11,7 +11,7 @@
     "pages": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["home", "conversation", "project", "projects", "capabilities", "network", "archived"],
+      "required": ["home", "conversation", "project", "projects", "capabilities", "network", "archived", "views", "view-editor", "view-history"],
       "$comment": "One per workbench view (src/views/pages/workbench-<key>.js). A conversation's and a project's own name replaces its title on its page.",
       "properties": {
         "home": { "$ref": "#/$defs/page" },
@@ -20,21 +20,57 @@
         "projects": { "$ref": "#/$defs/page" },
         "capabilities": { "$ref": "#/$defs/page" },
         "network": { "$ref": "#/$defs/page" },
-        "archived": { "$ref": "#/$defs/page" }
+        "archived": { "$ref": "#/$defs/page" },
+        "views": { "$ref": "#/$defs/page" },
+        "view-editor": { "$ref": "#/$defs/page" },
+        "view-history": { "$ref": "#/$defs/page" }
       }
     },
     "notices": {
       "type": "object",
       "$comment": "Exactly one message per notice code of contracts/query/workbench.schema.json, so a code can't reach a page without its words. {project} is the project's name where a move or removal names one.",
-      "required": ["created", "added", "admitted", "cancelled", "restored", "renamed", "moved", "removed", "pinned", "unpinned", "archived", "unarchived", "deleted", "expired", "busy", "conflict", "limit-conversations", "limit-turns", "limit-admissions", "needs-identity", "disabled", "ended", "unavailable", "refused", "uncertain", "not-found"],
-      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/query/workbench/v1.json#/properties/notice" },
+      "required": ["created", "added", "admitted", "cancelled", "restored", "renamed", "moved", "removed", "pinned", "unpinned", "archived", "unarchived", "deleted", "expired", "busy", "conflict", "limit-conversations", "limit-turns", "limit-admissions", "needs-identity", "disabled", "ended", "unavailable", "refused", "uncertain", "not-found", "view-saved", "view-published", "view-restored", "view-archived", "view-conflict"],
+      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/query/workbench/v2.json#/properties/notice" },
       "additionalProperties": { "$ref": "#/$defs/text" }
     },
     "ui": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["brand", "tag", "skip", "soon", "comingSoon", "utc", "rail", "side", "account", "top", "menu", "keys", "palette", "composer", "home", "turn", "toast", "confirm", "list", "projectsPage", "projectPage", "capabilitiesPage", "networkPage", "archivedPage"],
+      "required": ["brand", "tag", "skip", "soon", "comingSoon", "utc", "rail", "side", "account", "top", "menu", "keys", "palette", "composer", "home", "turn", "toast", "confirm", "list", "projectsPage", "projectPage", "capabilitiesPage", "networkPage", "archivedPage", "outcome"],
       "properties": {
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "status", "view", "data", "noContract", "generic", "viewRevision", "shownWith", "mismatchTitle", "mismatchDetail", "also", "design", "edit", "noView", "truncated", "dataCaption", "copyData", "moreRows", "deeper", "empty", "documentUnavailable", "documentId", "digest", "mediaType", "bytes", "draftRevision"],
+          "properties": {
+            "title": { "$ref": "#/$defs/text" },
+            "status": { "$ref": "#/$defs/text" },
+            "view": { "$ref": "#/$defs/text" },
+            "data": { "$ref": "#/$defs/text" },
+            "noContract": { "$ref": "#/$defs/text" },
+            "generic": { "$ref": "#/$defs/text" },
+            "viewRevision": { "$ref": "#/$defs/text" },
+            "shownWith": { "$ref": "#/$defs/text" },
+            "mismatchTitle": { "$ref": "#/$defs/text" },
+            "mismatchDetail": { "$ref": "#/$defs/text" },
+            "also": { "$ref": "#/$defs/text" },
+            "design": { "$ref": "#/$defs/text" },
+            "edit": { "$ref": "#/$defs/text" },
+            "noView": { "$ref": "#/$defs/text" },
+            "truncated": { "$ref": "#/$defs/text" },
+            "dataCaption": { "$ref": "#/$defs/text" },
+            "copyData": { "$ref": "#/$defs/text" },
+            "moreRows": { "$ref": "#/$defs/text" },
+            "deeper": { "$ref": "#/$defs/text" },
+            "empty": { "$ref": "#/$defs/text" },
+            "documentUnavailable": { "$ref": "#/$defs/text" },
+            "documentId": { "$ref": "#/$defs/text" },
+            "digest": { "$ref": "#/$defs/text" },
+            "mediaType": { "$ref": "#/$defs/text" },
+            "bytes": { "$ref": "#/$defs/text" },
+            "draftRevision": { "$ref": "#/$defs/text" }
+          }
+        },
         "brand": { "$ref": "#/$defs/text", "$comment": "The workbench's name in its sidebar and page titles." },
         "tag": { "$ref": "#/$defs/text" },
         "skip": { "$ref": "#/$defs/text" },
@@ -83,7 +119,7 @@
               "additionalProperties": false,
               "required": ["today", "yesterday", "week", "older"],
               "properties": { "today": { "$ref": "#/$defs/text" }, "yesterday": { "$ref": "#/$defs/text" }, "week": { "$ref": "#/$defs/text" }, "older": { "$ref": "#/$defs/text" } },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/nav/properties/groups/items/properties/key" },
+              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/nav/properties/groups/items/properties/key" },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
             "empty": { "$ref": "#/$defs/text" },
@@ -232,7 +268,7 @@
                 "limit-turns": { "$ref": "#/$defs/text" },
                 "busy": { "$ref": "#/$defs/text" }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/composer/properties/error" },
+              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/composer/properties/error" },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
             "blocked": {
@@ -240,7 +276,7 @@
               "additionalProperties": false,
               "required": ["needs-identity", "disabled"],
               "properties": { "needs-identity": { "$ref": "#/$defs/text" }, "disabled": { "$ref": "#/$defs/text" } },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/run/properties/reason" },
+              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/run/properties/reason" },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
           },
@@ -318,7 +354,7 @@
                 "too-large": { "$ref": "#/$defs/text" },
                 "contract": { "$ref": "#/$defs/text" }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v1.json#/$defs/turn/properties/uncertain/properties/reason" },
+              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v2.json#/$defs/turn/properties/uncertain/properties/reason" },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
             "refused": { "$ref": "#/$defs/text" },
@@ -520,7 +556,7 @@
                 "disabled": { "$ref": "#/$defs/text" },
                 "needs-identity": { "$ref": "#/$defs/text" }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/network/properties/catalog/properties/state" },
+              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/network/properties/catalog/properties/state" },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
             "catalogText": {
@@ -533,7 +569,7 @@
                 "disabled": { "$ref": "#/$defs/text" },
                 "needs-identity": { "$ref": "#/$defs/text" }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/network/properties/catalog/properties/state" },
+              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/network/properties/catalog/properties/state" },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
             "apiState": {
@@ -546,7 +582,7 @@
                 "unknown": { "$ref": "#/$defs/text" },
                 "disabled": { "$ref": "#/$defs/text" }
               },
-              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v1.json#/$defs/networkState/properties/state" },
+              "propertyNames": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v2.json#/$defs/networkState/properties/state" },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
           },

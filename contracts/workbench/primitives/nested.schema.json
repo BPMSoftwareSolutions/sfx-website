@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/nested/v1.json",
+  "title": "Nested outcome primitive",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "nested",
+      "label": "Delivery receipt",
+      "pointer": "/delivery",
+      "optional": true,
+      "absence": "No delivery receipt was supplied."
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "pointer"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "nested"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        },
+        "pointer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "optional"
+        ],
+        "properties": {
+          "optional": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "absence"
+        ]
+      },
+      "else": {
+        "not": {
+          "type": "object",
+          "required": [
+            "absence"
+          ]
+        }
+      },
+      "examples": [
+        {
+          "primitive": "nested",
+          "label": "Delivery receipt",
+          "pointer": "/delivery",
+          "optional": true,
+          "absence": "No delivery receipt was supplied."
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "nested"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+        },
+        "outcome": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json"
+        },
+        "absence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/displayValue"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "nested",
+          "label": "Delivery receipt",
+          "outcome": {
+            "kind": "generic",
+            "contractId": "example-receipt.v1",
+            "data": "{\n  \"contractId\": \"example-receipt.v1\"\n}",
+            "items": []
+          }
+        }
+      ]
+    }
+  }
+}

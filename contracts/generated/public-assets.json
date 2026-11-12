@@ -15,12 +15,14 @@
     "/css/product.css",
     "/css/site.css",
     "/css/workbench-door.css",
+    "/css/workbench-views.css",
     "/css/workbench.css",
     "/favicon.ico",
     "/favicon.svg",
     "/img/og.png",
     "/js/site.js",
     "/js/workbench-door.js",
+    "/js/workbench-views.js",
     "/js/workbench.js",
     "/site.webmanifest"
   ]

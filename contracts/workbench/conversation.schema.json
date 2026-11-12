@@ -1,24 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v2.json",
   "title": "Workbench conversation",
   "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7): its title, its project, whether it is pinned or archived, and its turns. Each turn is one objective, its approval and, once admitted, the OV3 run that pursued it with what that run returned. Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "principalId", "conversationId", "title", "projectId", "pinned", "archived", "createdAt", "updatedAt", "turns"],
   "properties": {
-    "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/documentId" },
-    "principalId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/principalId" },
-    "conversationId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId" },
-    "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title" },
+    "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/documentId" },
+    "principalId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId" },
+    "conversationId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId" },
+    "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title" },
     "projectId": {
-      "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }],
+      "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId" }],
       "$comment": "The project it sits in (src/content/workbench-projects.json), or null for none."
     },
     "pinned": { "type": "boolean" },
     "archived": { "type": "boolean" },
-    "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-    "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+    "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+    "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
     "turns": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/turn" } }
   },
   "$defs": {
@@ -27,14 +27,14 @@
       "additionalProperties": false,
       "required": ["turnId", "objective", "phase", "createdAt", "idempotencyKey"],
       "properties": {
-        "turnId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId" },
-        "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective" },
-        "phase": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase" },
-        "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-        "idempotencyKey": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/idempotencyKey" },
-        "approvedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-        "admittedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+        "turnId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId" },
+        "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective" },
+        "phase": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase" },
+        "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+        "idempotencyKey": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/idempotencyKey" },
+        "approvedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+        "admittedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
         "refusal": {
           "type": "object",
           "additionalProperties": false,
@@ -42,7 +42,7 @@
           "$comment": "The API refused the admission: its status and, when it named one, its code.",
           "properties": {
             "status": { "type": "integer", "minimum": 400, "maximum": 599 },
-            "code": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/code" }
+            "code": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code" }
           }
         },
         "uncertain": {
@@ -52,7 +52,7 @@
           "$comment": "Why the admission's answer never arrived (the client's unavailable reasons). The run may exist; it is never assumed to (W2).",
           "properties": { "reason": { "enum": ["timeout", "network", "status", "not-json", "too-large", "contract"] } }
         },
-        "result": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/result" }
+        "result": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/result" }
       },
       "allOf": [
         {

@@ -40,6 +40,7 @@
     "wb-side-closed",
     "wb-toast-hold",
     "wb-toast-out",
-    "wb-toast-timed"
+    "wb-toast-timed",
+    "wv-phone"
   ]
 }

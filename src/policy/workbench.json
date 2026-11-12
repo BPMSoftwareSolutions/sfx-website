@@ -19,8 +19,23 @@
   "catalogCacheSeconds": 600,
   "admittingMaxSeconds": 120,
   "formBodyBytes": 65536,
+  "outcomes": {
+    "parseMaxDepth": 32,
+    "parseMaxMembers": 2000,
+    "maxBlocks": 40,
+    "maxBindings": 200,
+    "maxMapEntries": 200,
+    "maxLabelChars": 120,
+    "maxCalloutChars": 400,
+    "maxTableRows": 100,
+    "maxNestedDepth": 2,
+    "maxViewBytes": 65536,
+    "maxDocumentBytes": 1048576,
+    "cacheSeconds": 0,
+    "formBodyBytes": 200000
+  },
   "retained": {
-    "replyMaxChars": 20000,
+    "replyMaxChars": 64000,
     "stepsMax": 60,
     "reasonMaxChars": 400
   }

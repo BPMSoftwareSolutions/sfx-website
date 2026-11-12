@@ -1,9 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/view/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/view/v2.json",
   "title": "Workbench view data",
   "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js.",
   "$defs": {
+    "views": { "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v1.json#/$defs/views" },
+    "view-editor": { "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v1.json#/$defs/view-editor" },
+    "view-history": { "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v1.json#/$defs/view-history" },
     "token": { "type": "string", "minLength": 1, "maxLength": 200, "$comment": "The form token every post on the page carries, bound to the signed-in viewer." },
     "summary": {
       "type": "object",
@@ -11,14 +14,14 @@
       "required": ["id", "title", "projectId", "pinned", "archived", "updatedAt"],
       "$comment": "A conversation as lists show it.",
       "properties": {
-        "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId" },
-        "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title" },
-        "projectId": { "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }] },
+        "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId" },
+        "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title" },
+        "projectId": { "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId" }] },
         "pinned": { "type": "boolean" },
         "archived": { "type": "boolean" },
-        "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
         "attention": { "enum": ["ready", "admitting", "running"], "$comment": "The latest turn waits for approval (ready) or is in flight: the sidebar marks it." },
-        "latest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase", "$comment": "The latest turn's phase (recent runs, project lists)." }
+        "latest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase", "$comment": "The latest turn's phase (recent runs, project lists)." }
       }
     },
     "nav": {
@@ -35,7 +38,7 @@
             "additionalProperties": false,
             "required": ["id", "name", "color", "count", "conversations"],
             "properties": {
-              "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" },
+              "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId" },
               "name": { "type": "string", "minLength": 1, "maxLength": 80 },
               "color": { "enum": ["indigo", "green", "gold", "orchid"] },
               "count": { "type": "integer", "minimum": 0, "$comment": "Its conversations, pinned ones included." },
@@ -67,7 +70,7 @@
       "$comment": "Every view's `network`: the header's OV3 pill and the composer's network chip, the objective entry and the SideFX API's last known state (the client's last call; never a live probe). Named apart from the network page's own definition (`network`, below).",
       "properties": {
         "state": { "enum": ["ok", "unavailable", "unknown", "disabled"] },
-        "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+        "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId" },
         "namespace": { "type": "string", "minLength": 1, "maxLength": 100 }
       }
     },
@@ -96,7 +99,7 @@
       "additionalProperties": false,
       "required": ["code"],
       "properties": {
-        "code": { "$ref": "https://www.sidefx.io/contracts/query/workbench/v1.json#/properties/notice" },
+        "code": { "$ref": "https://www.sidefx.io/contracts/query/workbench/v2.json#/properties/notice" },
         "project": { "type": "string", "minLength": 1, "maxLength": 80, "$comment": "The project name a moved or removed notice names." },
         "undo": {
           "type": "object",
@@ -115,16 +118,16 @@
       "additionalProperties": false,
       "required": ["turnId", "objective", "phase", "createdAt", "latest"],
       "properties": {
-        "turnId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/turnId" },
-        "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective" },
-        "phase": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/phase" },
-        "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+        "turnId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId" },
+        "objective": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective" },
+        "phase": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase" },
+        "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
         "latest": { "type": "boolean", "$comment": "The conversation's latest turn: only it can be approved, cancelled or restored." },
-        "approvedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-        "admittedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
-        "refusal": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v1.json#/$defs/turn/properties/refusal" },
-        "uncertain": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v1.json#/$defs/turn/properties/uncertain" },
+        "approvedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+        "admittedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
+        "refusal": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v2.json#/$defs/turn/properties/refusal" },
+        "uncertain": { "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v2.json#/$defs/turn/properties/uncertain" },
         "live": {
           "type": "object",
           "additionalProperties": false,
@@ -135,7 +138,8 @@
             "unavailable": { "const": true }
           }
         },
-        "result": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/result" }
+        "outcome": { "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json" },
+        "result": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/result" }
       }
     },
     "base": {
@@ -174,13 +178,13 @@
           "additionalProperties": false,
           "required": ["id", "title", "projectId", "pinned", "archived", "createdAt", "updatedAt", "turns"],
           "properties": {
-            "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/conversationId" },
-            "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/title" },
-            "projectId": { "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" }] },
+            "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId" },
+            "title": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title" },
+            "projectId": { "anyOf": [{ "type": "null" }, { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId" }] },
             "pinned": { "type": "boolean" },
             "archived": { "type": "boolean" },
-            "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-            "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
+            "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+            "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
             "turns": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/turn" } }
           }
         },
@@ -203,7 +207,7 @@
           "additionalProperties": false,
           "required": ["id", "name", "color"],
           "properties": {
-            "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/projectId" },
+            "id": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId" },
             "name": { "type": "string", "minLength": 1, "maxLength": 80 },
             "color": { "enum": ["indigo", "green", "gold", "orchid"] },
             "description": { "type": "string", "minLength": 1, "maxLength": 200 }
@@ -240,7 +244,7 @@
           "required": ["capability", "namespace", "inputContract"],
           "$comment": "The objective entry runs are admitted to (policy/workbench ov3).",
           "properties": {
-            "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/capabilityId" },
+            "capability": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId" },
             "namespace": { "type": "string", "minLength": 1, "maxLength": 100 },
             "inputContract": { "type": "string", "minLength": 1, "maxLength": 100 }
           }
@@ -263,8 +267,8 @@
                 "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 200 }, "count": { "type": "integer", "minimum": 1 } }
               }
             },
-            "readAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp" },
-            "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest" }
+            "readAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+            "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest" }
           }
         },
         "recent": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/summary" }, "$comment": "The viewer's latest conversations with a run, newest first." }

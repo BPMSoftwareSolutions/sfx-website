@@ -269,6 +269,8 @@ function palette(d) {
  *   overlay?: unknown,
  *   busy?: boolean,
  *   conversationPath?: string,
+ *   styles?: string[],
+ *   scripts?: string[],
  * }} ShellPage
  */
 
@@ -284,8 +286,8 @@ export function workbenchPage(ctx, p) {
     bodyClass: 'wb-body',
     bare: true,
     noindex: true,
-    styles: ['/css/workbench.css'],
-    scripts: ['/js/workbench.js'],
+    styles: ['/css/workbench.css', ...(p.styles ?? [])],
+    scripts: ['/js/workbench.js', ...(p.scripts ?? [])],
     body: html`<a class="wb-skip" href="#wb-view">${ui.skip}</a>
 ${iconSprite()}
 <div class="wb-app" id="wb-app">

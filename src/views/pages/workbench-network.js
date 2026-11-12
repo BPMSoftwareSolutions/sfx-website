@@ -13,6 +13,7 @@ import { networkGraph } from '../workbench/art.js';
 import { icon } from '../workbench/icons.js';
 import { ui, pageCopy, fill, fillHtml } from '../workbench/copy.js';
 import { time, shortDigest } from '../workbench/format.js';
+import { networkViewTabs, viewsStylesheet } from '../workbench/views-navigation.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
@@ -25,12 +26,15 @@ export default function render(ctx) {
   const max = Math.max(1, ...namespaces.map((n) => n.count));
   const sorted = [...namespaces].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
   const capCount = (/** @type {number} */ n) => `${n}`;
+  const canEditViews = ctx.viewer?.roles.includes('views');
   return workbenchPage(ctx, {
     title: `${pageCopy.network.title} · ${ui.brand}`,
     where: { kind: 'network' },
     top: pageTitle('network', ui.side.network),
+    styles: canEditViews ? [viewsStylesheet] : [],
     body: html`<div class="wb-page">
       <div class="wb-page-head"><div><p class="wb-kicker">${icon('network', 'wb-i-xs')}${c.kicker}</p><h1>${c.title}</h1><p class="wb-lede">${c.lede}</p></div></div>
+      ${canEditViews ? networkViewTabs('overview') : ''}
       <div class="wb-net-hero">
         ${networkGraph({ label: c.graph, core: ui.tag, ok, namespaces, more: (n) => fill(c.more, { count: n }), countLabel: capCount })}
         <div class="wb-net-side">

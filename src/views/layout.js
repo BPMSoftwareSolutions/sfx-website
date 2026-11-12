@@ -47,7 +47,7 @@ function footerFeature(f) {
  * @property {import('../content/forms.js').FormState} [form] present on form pages
  * @property {any} [data]                        page-specific data supplied by the server (e.g. admin leads)
  * @property {number} [status]                   HTTP status being rendered (404/500 pages)
- * @property {{kind: 'identity'|'basic', name: string, roles: Array<'content'|'leads'|'workbench'>, signOut?: {action: string, token: string}}} [viewer]
+ * @property {{kind: 'identity'|'basic', name: string, roles: import('../policy/access.js').Role[], signOut?: {action: string, token: string}}} [viewer]
  *   who is signed in, on admin-space pages only (contracts/identity/view.schema.json viewer; never on a public page)
  * @property {{href: string}} [signIn]          where the header's "Sign in" link goes; the same for every visitor
  * @property {Record<string, {value: string | number | boolean, observedAt: string}>} [readings]

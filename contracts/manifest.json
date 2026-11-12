@@ -22,7 +22,7 @@
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v3.json",
       "file": "contracts/ui/hooks.json",
       "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
     },
@@ -319,7 +319,7 @@
       "description": "SideFX API client and session policy: the closed set of operations (the identity operations and the estate reads), timeouts, retries, response sizes, the sign-in body limit and the sealed session cookie with its recheck bounds; validated at load (src/policy/sfx-api.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/access/v2.json",
+      "schema": "https://www.sidefx.io/contracts/policy/access/v3.json",
       "file": "src/policy/access.json",
       "description": "Admin access policy: which SideFX principals may use the content and lead surfaces; validated at load (src/policy/access.js). Empty admits nobody."
     },
@@ -349,14 +349,24 @@
       "description": "How a public page states an estate reading's provenance beside the number it backs (src/views/features/home.js stats): one line for every reading of every kind."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/workbench/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/workbench/v2.json",
       "file": "src/policy/workbench.json",
       "description": "Workbench policy: the objective entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7); validated at load (src/policy/workbench.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench/v2.json",
       "file": "src/content/workbench.json",
       "description": "Workbench copy: page titles, one message per notice code, and every string of the signed-in workbench's views (src/content/workbench.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-views/v1.json",
+      "file": "src/content/workbench-views.json",
+      "description": "Copy for the workbench outcome view editor, network Views tab and revision history."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v3.json",
+      "file": "contracts/ui/workbench-views-hooks.json",
+      "description": "DOM hooks shared by the workbench view editor and its client script."
     },
     {
       "schema": "https://www.sidefx.io/contracts/content/workbench-front-door/v1.json",
@@ -369,12 +379,12 @@
       "description": "The projects a workbench conversation can be moved into; source of the generated enum workbench-project-ids."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v3.json",
       "file": "contracts/ui/workbench-hooks.json",
       "description": "What public/js/workbench.js relies on in the workbench's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v2.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v3.json",
       "file": "contracts/ui/workbench-door-hooks.json",
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     }
@@ -460,6 +470,15 @@
       },
       "pick": "basename",
       "description": "Page block types = the block contracts in contracts/content/blocks"
+    },
+    {
+      "name": "outcome-primitives",
+      "from": {
+        "dir": "contracts/workbench/primitives",
+        "suffix": ".schema.json"
+      },
+      "pick": "basename",
+      "description": "Outcome primitive types are the contracts in contracts/workbench/primitives."
     },
     {
       "name": "feature-names",
@@ -607,9 +626,29 @@
       "description": "Every estate reading is validated before the readings service writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v2.json",
       "out": "src/generated/validators/workbench-conversation.js",
       "description": "Every workbench conversation is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v1.json",
+      "out": "src/generated/validators/workbench-outcome-view.js",
+      "description": "Outcome view declarations, validated by the editor before previewing or storing them."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json",
+      "out": "src/generated/validators/workbench-outcome-model.js",
+      "description": "Outcome display models, validated before a workbench conversation renders them."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/view-record/v1.json",
+      "out": "src/generated/validators/workbench-view-record.js",
+      "description": "Current outcome view records, validated on every write and read."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json",
+      "out": "src/generated/validators/workbench-view-revision.js",
+      "description": "Immutable outcome view revisions, validated on every write and read."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/state/v1.json",
@@ -635,7 +674,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v8.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v9.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -659,7 +698,7 @@
       "description": "Every entity the Table store writes (captured by a fake Table service) (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/log-record/v3.json",
+      "schema": "https://www.sidefx.io/contracts/observed/log-record/v4.json",
       "description": "Every log line the server writes while the site is crawled, forms are submitted and admin is used (test/contracts/observed.test.js)"
     },
     {
@@ -819,12 +858,24 @@
       "description": "Every capture post the readings page's form makes during the readings crawl (test/helpers/readings-admin.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/workbench/v1.json",
+      "schema": "https://www.sidefx.io/contracts/query/workbench/v2.json",
       "description": "What every workbench page reads from each redirect and link the server produces during the workbench crawl (test/helpers/workbench-admin.js), plus a hostile value"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v2.json",
       "description": "Every conversation the content store holds before and after each request of the workbench crawl (test/helpers/workbench-admin.js): a turn in every phase, with retained results"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/view-record/v1.json",
+      "description": "Stored outcome view lifecycle records captured by the workbench editor crawl."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json",
+      "description": "Stored outcome view lifecycle records captured by the workbench editor crawl."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json",
+      "description": "The outcome display models the workbench renders in conversations and editor previews."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/state/v1.json",
@@ -867,6 +918,22 @@
       "description": "Every delete post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): deleting a conversation from its confirmation"
     },
     {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/view-save/v1.json",
+      "description": "The outcome view editor form posts exercised by the workbench editor crawl."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/view-publish/v1.json",
+      "description": "The outcome view editor form posts exercised by the workbench editor crawl."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/view-restore/v1.json",
+      "description": "The outcome view editor form posts exercised by the workbench editor crawl."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/view-archive/v1.json",
+      "description": "The outcome view editor form posts exercised by the workbench editor crawl."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json",
       "description": "Every admission body the website sent to the fake API: the run client directly (test/helpers/sfx-api.js) and the workbench's approvals (test/helpers/workbench-admin.js)"
     },
@@ -902,6 +969,26 @@
       },
       "discriminator": "type",
       "description": "A page block's `type` selects its block contract; one branch per file in contracts/content/blocks"
+    },
+    {
+      "name": "outcome-blocks",
+      "from": {
+        "dir": "contracts/workbench/primitives",
+        "suffix": ".schema.json"
+      },
+      "discriminator": "primitive",
+      "pointer": "#/$defs/declaration",
+      "description": "Each outcome primitive selects its declaration contract."
+    },
+    {
+      "name": "outcome-model-blocks",
+      "from": {
+        "dir": "contracts/workbench/primitives",
+        "suffix": ".schema.json"
+      },
+      "discriminator": "primitive",
+      "pointer": "#/$defs/model",
+      "description": "Each outcome primitive selects its display model contract."
     },
     {
       "name": "feature-props",

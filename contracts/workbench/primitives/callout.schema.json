@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/callout/v1.json",
+  "title": "Callout outcome primitive",
+  "$ref": "#/$defs/declaration",
+  "examples": [
+    {
+      "primitive": "callout",
+      "when": {
+        "pointer": "/analysisStatus",
+        "equals": "REFUSED"
+      },
+      "tone": "caution",
+      "text": "The analysis step refused this company."
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "when",
+        "tone",
+        "text"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "callout"
+        },
+        "when": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/condition"
+        },
+        "tone": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/tone"
+        },
+        "text": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/callout"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "callout",
+          "when": {
+            "pointer": "/analysisStatus",
+            "equals": "REFUSED"
+          },
+          "tone": "caution",
+          "text": "The analysis step refused this company."
+        }
+      ]
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primitive",
+        "tone",
+        "text"
+      ],
+      "properties": {
+        "primitive": {
+          "const": "callout"
+        },
+        "tone": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/tone"
+        },
+        "text": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/callout"
+        }
+      },
+      "examples": [
+        {
+          "primitive": "callout",
+          "tone": "caution",
+          "text": "The analysis step refused this company."
+        }
+      ]
+    }
+  }
+}

@@ -8,6 +8,7 @@
 import { IN_FLIGHT, latestOf } from './service.js';
 
 /** @typedef {import('./service.js').Live} Live */
+/** @typedef {import('../../lib/outcome-view.js').OutcomeModel} OutcomeModel */
 /** @typedef {{id: string, name: string, color: string, description?: string}} Project */
 
 const DAY_MS = 86_400_000;
@@ -72,9 +73,9 @@ export function listOf(docs, keep, limit = Infinity) {
 
 /**
  * One turn as the conversation view shows it: never its idempotency key.
- * @param {any} turn @param {boolean} latest @param {Live | undefined} live
+ * @param {any} turn @param {boolean} latest @param {Live | undefined} live @param {OutcomeModel | undefined} outcome
  */
-function turnOf(turn, latest, live) {
+function turnOf(turn, latest, live, outcome) {
   return {
     turnId: turn.turnId,
     objective: turn.objective,
@@ -88,14 +89,15 @@ function turnOf(turn, latest, live) {
     ...(turn.uncertain ? { uncertain: turn.uncertain } : {}),
     ...(live ? { live } : {}),
     ...(turn.result ? { result: turn.result } : {}),
+    ...(outcome ? { outcome } : {}),
   };
 }
 
 /**
  * A conversation with its turns (view conversation.conversation).
- * @param {any} doc @param {Map<string, Live>} live
+ * @param {any} doc @param {Map<string, Live>} live @param {Map<string, OutcomeModel>} outcomes
  */
-export function conversationOf(doc, live) {
+export function conversationOf(doc, live, outcomes) {
   const last = doc.turns.length - 1;
   return {
     id: doc.conversationId,
@@ -105,7 +107,7 @@ export function conversationOf(doc, live) {
     archived: doc.archived,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
-    turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId))),
+    turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId), outcomes.get(t.turnId))),
   };
 }
 

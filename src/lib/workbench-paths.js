@@ -4,6 +4,7 @@
  * the server routes requests by them, the views link with them and the tests drive the workbench with them.
  * Everything sits under the adminWorkbench endpoint (src/policy/endpoints.json, kept under /admin, plan H11).
  */
+import { isViewContractId } from './outcome.js';
 
 /** A conversation id (contracts/workbench/defs.schema.json conversationId). */
 export const CONVERSATION_ID = /^c[0-9a-z]{12}$/;
@@ -19,6 +20,9 @@ export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
+ *   | {kind: 'views'}
+ *   | {kind: 'view-editor', id: string}
+ *   | {kind: 'view-history', id: string, revision?: number}
  *   | {kind: 'archived'}} WorkbenchRoute
  */
 
@@ -36,6 +40,13 @@ export function workbenchPaths(base) {
     projects: () => `${base}/projects`,
     capabilities: () => `${base}/capabilities`,
     network: () => `${base}/network`,
+    views: () => `${base}/network/views`,
+    /** @param {string} id */
+    view: (id) => `${base}/network/views/${encodeURIComponent(id)}`,
+    /** @param {string} id */
+    viewHistory: (id) => `${base}/network/views/${encodeURIComponent(id)}/history`,
+    /** @param {string} id @param {number} revision */
+    viewRevision: (id, revision) => `${base}/network/views/${encodeURIComponent(id)}/history/${revision}`,
     archived: () => `${base}/archived`,
 
     /**
@@ -71,6 +82,15 @@ export function workbenchPaths(base) {
         return null;
       }
       if (parts[0] === 'p' && parts.length === 2 && PROJECT_ID.test(parts[1])) return { kind: 'project', id: parts[1] };
+      if (parts[0] === 'network' && parts[1] === 'views') {
+        if (parts.length === 2) return { kind: 'views' };
+        const id = parts[2];
+        if (!isViewContractId(id)) return null;
+        if (parts.length === 3) return { kind: 'view-editor', id };
+        if (parts[3] !== 'history') return null;
+        if (parts.length === 4) return { kind: 'view-history', id };
+        if (parts.length === 5 && /^[1-9][0-9]{0,5}$/.test(parts[4])) return { kind: 'view-history', id, revision: Number(parts[4]) };
+      }
       return null;
     },
   };
