@@ -3,6 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
   "title": "Run output",
   "description": "The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).",
+  "$comment": "The second example is a route-shaped output, assembled from OV3 output members recorded on 2026-11-09 (sfx-platform docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/msft-run.json: calls, invocationResult carrying the last call's whole outcome, CALL turns with disposition terminated) and the members a consumer reads of markdown-page-publication.v1 (sfx-embody examples/json-authoring/read-principal-html-receipts.dsl); its page digest is the delivered page of external/sfx-api/page's example, and its renderer and profile digests are illustrative.",
   "type": "object",
   "additionalProperties": true,
   "required": ["status", "runId", "output"],
@@ -37,6 +38,45 @@
           { "turn": 1, "action": "CALL", "capability": "list-capabilities", "input": {}, "disposition": "RETURNED", "status": "SUCCEEDED", "reason": "The catalog answers every declared capability." },
           { "turn": 2, "action": "ANSWER", "disposition": "RETURNED" }
         ]
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+        "status": "RETURNED",
+        "pursuitDisposition": "ANSWERED",
+        "disposition": "RETURNED",
+        "objectiveFulfillment": "FULFILLED",
+        "reply": "The review page is published and verified.",
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "calls": [{ "turn": 2, "capabilityId": "render-markdown-html-page", "status": "COMPLETE", "outcome": "RETURNED" }],
+        "capabilityId": "render-markdown-html-page",
+        "invocationDisposition": "terminated",
+        "childStatus": "COMPLETE",
+        "invocationResult": {
+          "executionTarget": "render-markdown-html-page",
+          "disposition": "terminated",
+          "result": {
+            "contractId": "markdown-page-publication.v1",
+            "status": "COMPLETE",
+            "contentDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
+            "filename": "executive-financial-review.html",
+            "rendererId": "python-markdown-page-libraries-v1",
+            "rendererDigest": "sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a",
+            "profileDigest": "sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59",
+            "verification": { "status": "VERIFIED", "outputDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4", "utf8Bytes": 332 }
+          }
+        },
+        "turnCount": 2,
+        "turns": [
+          { "turn": 1, "action": "CONTROL" },
+          { "turn": 2, "action": "CALL", "capability": "render-markdown-html-page", "input": { "contractId": "render-markdown-html-page-request.v1", "payload": { "title": "Executive financial review", "lang": "en", "profile": "technical-report-v1", "filename": "executive-financial-review.html" } }, "disposition": "terminated", "status": "COMPLETE", "reason": "The objective asks for the review page." }
+        ],
+        "remembered": []
       }
     }
   ]

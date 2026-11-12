@@ -81,6 +81,43 @@ export function createSecurityHeaders({ isProduction, policy }) {
   };
 }
 
+/**
+ * The two response classes the review adds (docs/gcp-integration-plan.md GD12; policy/http v2 responseClasses),
+ * as the headers each sets over the site-wide ones the router already applied:
+ *   reviewPage         the review page: the site's Content-Security-Policy with frame-src this origin, nothing else
+ *                      changed, so its sandboxed frame can show the delivered document
+ *   deliveredDocument  a delivered page's verified bytes: their own Content-Security-Policy (a sandbox with no
+ *                      allowances, then the class's directives), X-Frame-Options, Cache-Control, nosniff, the content
+ *                      type and the disposition (inline, or attachment for a download)
+ * Values come only from the policy; this module knows the header names and how to serialize them.
+ * @param {{isProduction: boolean, policy: HttpPolicy}} opts
+ */
+export function createResponseClasses({ isProduction, policy }) {
+  const classes = policy.responseClasses;
+  const reviewCsp = cspHeader({ ...policy.csp, directives: { ...policy.csp.directives, 'frame-src': classes.reviewPage.frameSrc } }, isProduction);
+  const doc = classes.deliveredDocument;
+  const documentCsp = [['sandbox', ...doc.csp.sandbox].join(' '), ...Object.entries(doc.csp.directives).map(([name, sources]) => `${name} ${sources.join(' ')}`)].join('; ');
+  return {
+    /** @returns {Record<string, string>} */
+    reviewPage: () => ({ 'Content-Security-Policy': reviewCsp }),
+    /**
+     * @param {{download: boolean, filename: string}} opts filename: a safe file name (letters, digits, dots, dashes)
+     * @returns {Record<string, string>}
+     */
+    deliveredDocument: ({ download, filename }) => ({
+      'Content-Security-Policy': documentCsp,
+      'X-Frame-Options': doc.frameOptions,
+      'X-Content-Type-Options': doc.contentTypeOptions,
+      'Content-Disposition': `${download ? doc.disposition.download : doc.disposition.inline}; filename="${filename}"`,
+    }),
+    /** The class's cache directive and content type. */
+    deliveredCacheControl: doc.cacheControl,
+    deliveredContentType: doc.contentType,
+  };
+}
+
+/** @typedef {ReturnType<typeof createResponseClasses>} ResponseClasses */
+
 /** @param {string} host */
 function normalizeHost(host) {
   return host.trim().toLowerCase().replace(/:(80|443)$/, '');

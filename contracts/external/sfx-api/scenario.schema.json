@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/scenario/v1.json",
+  "title": "Capability scenario read",
+  "description": "The answer to GET /sfx/v1/circuits/{capabilityId}/scenario (operation readCircuitScenario): a capability's live scenario circuit (read-live-scenario-circuit, live-scenario-circuit.v1): its identity with the definition digest, its scenarios, the navigation items (each declared contract among them, as contract:<pk>), and with ?detailId=<item id> the item's declaration in detail.body, which for a contract is its JSON Schema. Refusals arrive as {error: {code: CELL_EXECUTION_FAILED, message}}: LIVE_CIRCUIT_CAPABILITY_NOT_FOUND and LIVE_CIRCUIT_DETAIL_NOT_FOUND answer 404.",
+  "$comment": "Strict on what a reader of a declaration's contracts uses (the P0.2 evidence script, scripts/records/p0-2-evidence.mjs, records the input contracts of the declared actions through it): the status and the capability echoed, the identity's definition digest, the navigation items, and the detail; tolerant of the rest (slides, nodes, edges, the observation map), which the workbench does not show. Sources: sfx-embody sql/migrations/repair-provider-inspection.sql (the latest full reader) and declare-live-scenario-circuit.sql, sfx-platform clients/api/workspace.mjs; the example is the document recorded for ui-page-landing on 2026-10-09 (sfx-platform docs/ui-landing-acceptance/scene.json), trimmed, without the three members the legacy host added.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["contractId", "status", "capabilityId"],
+  "properties": {
+    "contractId": { "const": "live-scenario-circuit.v1" },
+    "status": { "enum": ["AVAILABLE", "DECLARATION_INCOMPLETE"] },
+    "capabilityId": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "namespaceId": { "type": "string", "maxLength": 400 },
+    "snapshotDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "identity": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": { "definitionDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "capabilityVersionPk": { "type": "string", "maxLength": 40 } }
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 20000,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["id", "kind"],
+            "properties": {
+              "id": { "type": "string", "maxLength": 1000 },
+              "kind": { "type": "string", "maxLength": 100 },
+              "label": { "type": "string", "maxLength": 1000 },
+              "definitionDigest": { "type": "string", "maxLength": 200 }
+            }
+          }
+        }
+      }
+    },
+    "detail": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "kind"],
+      "properties": { "id": { "type": "string", "maxLength": 1000 }, "kind": { "type": "string", "maxLength": 100 }, "label": { "type": "string", "maxLength": 1000 } }
+    }
+  },
+  "examples": [
+    {
+      "contractId": "live-scenario-circuit.v1",
+      "status": "AVAILABLE",
+      "capabilityId": "ui-page-landing",
+      "namespaceId": "sidefx:capabilities",
+      "rootScenarioId": "ui-page-landing",
+      "scenarioId": "ui-page-landing",
+      "snapshotDigest": "e58673474e52a02ce9bed0baf6988f2419264d45de60b3980dd254876400b110",
+      "id": "e58673474e52a02ce9bed0baf6988f2419264d45de60b3980dd254876400b110",
+      "readAt": "2026-10-09T18:49:53.6647012Z",
+      "presentationDigest": "2b37410a32657a1f7ed62970f5712b4062f8bcf33afe5a5205f9dd9357b89c04",
+      "identity": { "capabilityId": "ui-page-landing", "namespaceId": "sidefx:capabilities", "capabilityVersionPk": "3781914", "definitionDigest": "74f2b1251c9cab4dc41431b5ec3b413466d890a69745c66770f00fc863559906", "estateModelId": "34", "rootScenarioId": "ui-page-landing" },
+      "scenarios": [{ "id": "ui-page-landing", "name": "Read and drive the landing circuit", "versionPk": "103126", "definitionDigest": "7e4b5b8dec07761679829fb287a0ab530c45a23e1103a65df28dc2644fdfba1d", "owned": true, "isRoot": true }],
+      "scenarioCount": 7,
+      "operationCount": 6,
+      "providerCallCount": 1,
+      "providerCount": 1,
+      "navigation": {
+        "items": [
+          { "id": "capability:101079", "kind": "capability", "label": "ui-page-landing", "status": "DECLARED", "namespaceId": "sidefx:capabilities", "definitionPk": "226439", "definitionDigest": "74f2b1251c9cab4dc41431b5ec3b413466d890a69745c66770f00fc863559906" },
+          { "id": "contract:113858", "kind": "contract", "label": "ui-page-request.v1", "status": "DECLARED", "namespaceId": "sidefx:contracts", "definitionPk": "226417", "definitionDigest": "5cfddb8d98d7fe82614e1d24474b8d49165f12fe8523eca3d4616de7235775b4" },
+          { "id": "variant:ui-page-landing:READ", "kind": "variant", "label": "READ", "status": "DECLARED" }
+        ],
+        "links": []
+      },
+      "nodes": [{ "id": "input:ui-page-landing", "kind": "input", "label": "ui-page-request", "scenarioId": "ui-page-landing", "contractId": "ui-page-request.v1", "ref": "model:scenario_input/103126" }],
+      "edges": [],
+      "slides": [],
+      "verificationScope": "Database-selected declarations. Provider association does not prove installation or execution. No exported deck is required."
+    }
+  ]
+}

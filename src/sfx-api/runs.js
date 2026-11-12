@@ -10,7 +10,8 @@
  * status it has to interpret, a refusal body or an unvalidated member:
  *
  *   admit       an answer: admitted, with the run id. 401: ended (the person's API session is over; nothing was
- *               admitted). Another 4xx refusal: refused, with its status and code (nothing runs). A 5xx, a
+ *               admitted). Another 4xx refusal: refused, with its status and code, a failed dispatch's message
+ *               being its code when shaped like one (IDEMPOTENCY_KEY_CONFLICT; nothing runs). A 5xx, a
  *               timeout, a network failure or an answer outside its contract: uncertain, because the request
  *               was sent and nothing settles whether the run exists (plan section 6; W2). A body its contract
  *               refuses: invalid-request, and nothing was sent.
@@ -36,6 +37,16 @@
  *   | {kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable'}} OutputRead
  *   output: the run's output (external/sfx-api/output), with the SHA-256 of the answer's bytes.
  */
+
+/** A refusal code (contracts/external/sfx-api-defs.schema.json code), e.g. IDEMPOTENCY_KEY_CONFLICT. */
+const REFUSAL_CODE = /^[A-Z][A-Z0-9_]{0,79}$/;
+
+/**
+ * A refusal's code as the turn records it: a failed dispatch answers the generic CELL_EXECUTION_FAILED with its
+ * reason in message (external/sfx-api/refusal v2), so the message is the code when it is shaped like one.
+ * @param {{code: string, message?: string}} refusal
+ */
+const refusalCode = (refusal) => (refusal.message && REFUSAL_CODE.test(refusal.message) ? refusal.message : refusal.code);
 
 /**
  * A read that brought no answer, as its disposition.
@@ -75,7 +86,7 @@ export function createRuns({ client, policy }) {
         if (outcome.status === 401) return { kind: 'ended' };
         // A 5xx refusal comes from in front of the run store (a gateway, an outage): nothing settles whether the run exists.
         if (outcome.status >= 500) return { kind: 'uncertain', reason: 'status' };
-        return { kind: 'refused', status: outcome.status, code: outcome.code };
+        return { kind: 'refused', status: outcome.status, code: refusalCode(outcome) };
       }
       if (outcome.kind === 'unavailable') return { kind: 'uncertain', reason: outcome.reason };
       return { kind: 'invalid-request' };

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/events/v1.json",
+  "title": "Run events read",
+  "description": "The answer to GET /sfx/v1/runs/{runId}/events (operation readRunEvents): the run's retained trace as the run store keeps it (read-run-trace-chunks). Each chunk is a contiguous run of events: their JSON array, UTF-8, brotli-compressed, in base64, with the lowercase hex SHA-256 of the compressed bytes. The read never answers NOT_FOUND: a running run (chunks are written when the run ends), an unknown run and another principal's run all answer READ with no chunks, so a run that ended with none means no events were retained, which is shown as such and is not a failure.",
+  "$comment": "Strict on everything the reader uses, since each chunk is decoded (src/sfx-api/events.js): the status, the run echoed (checked against the run asked for), and each chunk's cursors, count, digest and base64 content. What the content expands to cannot be bounded here, because the digest covers the compressed bytes only: the reader is given policy/sfx-api readRunEvents.maxDecodedBytes and stops at it, and a chunk whose digest differs, whose cursors break contiguity from 1, or that passes the bound makes the whole read unavailable (H4). lastCursor is present only when there are chunks. after, limit and kinds are not read by the API, so none is sent. Sources: the read's SQL (sfx-embody sql/migrations/vault-reference-passing.sql, read-trace-chunks), the store (sfx-dal identity/sql/migrations/002-run-evidence.commit.sql), the encoder (sfx-api providers/sfx-api-run-trace.dependency.json), sfx-platform's decoder (clients/api/run-response.mjs); the empty answer recorded on sfx-api-test on 2026-10-31. The second example was generated locally from two recorded events of run 709daa0e with Node's brotli; it decodes and verifies by the same rule.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["status", "runId", "chunkCount", "chunks"],
+  "properties": {
+    "status": { "const": "READ" },
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+    "chunkCount": { "type": "integer", "minimum": 0 },
+    "lastCursor": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "chunks": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["firstCursor", "lastCursor", "recordCount", "sha256", "content"],
+        "properties": {
+          "firstCursor": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+          "lastCursor": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+          "recordCount": { "type": "integer", "minimum": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "$comment": "The SHA-256 of the compressed bytes (base64-decoded content), lowercase hex." },
+          "content": {
+            "type": "string",
+            "minLength": 4,
+            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+            "$comment": "Standard base64, padded: the store's varbinary as FOR JSON renders it."
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    { "status": "READ", "runId": "ba94da98-9684-491a-a2b0-3f370e0b8db6", "chunkCount": 0, "chunks": [] },
+    {
+      "status": "READ",
+      "runId": "709daa0e-d0d9-8310-396e-3b5b99c41f7f",
+      "chunkCount": 1,
+      "lastCursor": 2,
+      "chunks": [
+        {
+          "firstCursor": 1,
+          "lastCursor": 2,
+          "recordCount": 2,
+          "sha256": "7d5b2b65192473fde7f2bd8ba39341fd11cbd1da1b2e9d342e2fb90c1e9a9174",
+          "content": "Gy8CIIzTFfOihHXPnp9b6pd5+yZtkU4aaWqYtA5LV9/Bm66job9b+C5YFEfnY8qBlUpiGNTcCtHZUDe4f0IxOX9x+96xAtwvS7w2L8q3Pl7uCx2+GB0PVZ7zmipeBfJKcFLB1qQKU4RQatG4JgqEyX3oAuKA/AaQXFoSgng4cR5FiFokUvoMQZFvAJf7kuTV3N9udYWw5e9pzSv4wsU4QYmeYAehrwzgWBSMRQYgMKB3muD45MYWPRQCQwIuBuC6NK+oEC6tuaxF/Z8S2oDk/1D4orTX3yCks97wDH+YQQlPMsF7guXXpGp1t74CLbVa8f8D"
+        }
+      ]
+    }
+  ]
+}

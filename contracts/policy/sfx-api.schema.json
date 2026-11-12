@@ -1,19 +1,41 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/sfx-api/v3.json",
+  "$id": "https://www.sidefx.io/contracts/policy/sfx-api/v4.json",
   "title": "SideFX API client and session policy",
   "description": "src/policy/sfx-api.json: how the website talks to the declared SideFX API (sfx-api) and how it holds an editor's session (docs/sfx-api-integration-plan.md). The operations are a closed set with fixed methods and paths, so the website can never become a generic proxy (plan H3). Retries, timeouts, sizes and the session's cookie are bounded here, so a value that would weaken an invariant can't be configured.",
+  "$comment": "v4 (docs/gcp-integration-plan.md section 7): the operations the GCP integration's journey reads (the run's event stream, its retained events, graph and retained evidence, a capability's declaration and scenario, a provider's inspection) and the path and query parameters they name, each with its pattern. admitRun is still the only operation that POSTs to /runs (X2): every operation this version adds is const GET, so the follower, the declaration reads and the review, which are handed read functions only, can never reach an admission.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "prefix", "operations", "requestTimeoutSeconds", "retryDelaysMs", "retryStatuses", "maxResponseBytes", "forwardClientIp", "signIn", "session"],
+  "required": ["$schema", "prefix", "pathParameters", "queryParameters", "operations", "requestTimeoutSeconds", "retryDelaysMs", "retryStatuses", "maxResponseBytes", "forwardClientIp", "signIn", "session"],
   "properties": {
     "$schema": { "const": "../../contracts/editor/policy/sfx-api.schema.json" },
     "prefix": { "const": "/sfx/v1", "$comment": "The API version the contracts in contracts/external/sfx-api/ are written against. Moving to another version means re-validating every one of them: a schema change." },
+    "pathParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runId", "capabilityId", "providerId"],
+      "$comment": "v4: what each named parameter of an operation's path may hold. The client fills a parameter only with a value its pattern accepts, else it sends nothing, so no request can reach a path the operation does not name. The API decodes a path before splitting it, so no pattern allows a slash.",
+      "properties": {
+        "runId": { "const": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "$comment": "An API run id: a lower-case GUID (contracts/workbench/defs.schema.json runId)." },
+        "capabilityId": { "const": "^[a-z0-9][a-z0-9.-]{0,199}$", "$comment": "A capability id as the estate's ids are observed (the 104-entry catalogue baseline of 2026-11-11): lower-case letters, digits, dots and dashes. The API declares no pattern; the reader matches 1 to 400 characters exactly." },
+        "providerId": { "const": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$", "$comment": "A provider id as observed (sfx-vault-file-host, ScenarioKernel.NodePlatform). The API declares no pattern." }
+      }
+    },
+    "queryParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["after", "detailId"],
+      "$comment": "v4: the query parameters an operation may send (its `query` list), each with its pattern; a value the pattern refuses is never sent.",
+      "properties": {
+        "after": { "const": "^(?:0|[1-9][0-9]{0,15})$", "$comment": "A run stream's starting cursor, exclusive: the events after it are sent (open-api-run-stream)." },
+        "detailId": { "const": "^[a-z][a-z-]{0,39}:[0-9]{1,18}$", "$comment": "A scenario read's navigation item, e.g. contract:113858, whose declaration the answer carries in detail.body." }
+      }
+    },
     "operations": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["openSession", "readSession", "revokeSession", "readCircuits", "admitRun", "readRun", "readRunOutput"],
-      "$comment": "Every operation the website calls (plan H3): the identity operations, the estate reads an editor captures readings with (plan section 4.6), and the workbench's runs (docs/workbench-plan.md section 2). Each answer is validated by the contract the client names for it (src/sfx-api/identity.js, src/sfx-api/estate.js, src/sfx-api/runs.js). A POST is never retried: a repeated sign-in spends the API's throttle, a repeated sign-out proves nothing, and a repeated admission could start a second run (W2). An estate read is a GET with its own response bound. v3: the run operations; a path may name the one parameter {runId}, which the client fills only with a validated run id.",
+      "required": ["openSession", "readSession", "revokeSession", "readCircuits", "admitRun", "readRun", "readRunOutput", "streamRunEvents", "readRunEvents", "readRunGraph", "readRetainedRun", "readCircuitDetails", "readCircuitScenario", "readProviderInspection"],
+      "$comment": "Every operation the website calls (plan H3): the identity operations, the estate reads, the workbench's runs (docs/workbench-plan.md section 2) and the journey's reads (docs/gcp-integration-plan.md 6.2). Each answer is validated by the contract the client names for it (src/sfx-api/identity.js, estate.js, runs.js, stream.js, events.js). A POST is never retried: a repeated sign-in spends the API's throttle, a repeated sign-out proves nothing, and a repeated admission could start a second run (W2). An estate read is a GET with its own response bound. v3: the run operations and the {runId} path parameter. v4: the journey's reads, every one a GET.",
       "properties": {
         "openSession": {
           "type": "object",
@@ -37,30 +59,25 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["method", "path", "retry", "maxResponseBytes"],
-          "$comment": "The circuit catalog, every declared capability (contract external/sfx-api/circuits). Called only when an editor captures a reading (policy/estate-readings), with the editor's own bearer; never while a page renders (plan H6).",
+          "$comment": "The circuit catalog, every declared capability (contract external/sfx-api/circuits), read with the signed-in person's own bearer: when an editor captures a reading (policy/estate-readings), and when a signed-in person opens the workbench's network page, its home or a conversation (the declared services, and the catalog behind \"not declared\"; docs/gcp-integration-plan.md GD2, GD11), cached per person. Never while a public page renders (plan H6).",
           "properties": {
             "method": { "const": "GET" },
             "path": { "const": "/circuits" },
             "retry": { "type": "boolean" },
-            "maxResponseBytes": {
-              "type": "integer",
-              "minimum": 1024,
-              "maximum": 8388608,
-              "$comment": "At most 8 MiB. The catalog was about 0.6 MB for 740 capabilities (2026-10-31); the bound leaves room to grow without letting one answer exhaust the website's memory."
-            }
+            "maxResponseBytes": { "$ref": "#/$defs/largeAnswer", "$comment": "The catalog was about 0.6 MB for 740 capabilities (2026-10-31)." }
           }
         },
         "admitRun": {
           "type": "object",
           "additionalProperties": false,
           "required": ["method", "path", "retry", "accept", "idempotencyHeader"],
-          "$comment": "Admits a person's approved objective to OV3 (contracts/external/sfx-api/admission.schema.json), with their own bearer. Never retried: the API doesn't honor idempotency keys yet, so a retry could start a second run, and an answer that never arrived leaves the turn uncertain (W2). A successful admission answers 202 (the run is asynchronous) or 200.",
+          "$comment": "Admits a person's approved objective to OV3 (contracts/external/sfx-api/admission.schema.json), with their own bearer: the only operation that POSTs to /runs (X2). The client never retries an admission: retry stays const false, and an answer that never arrived leaves the turn uncertain (W2). The live admission honors the idempotency key (a replayed key answers the same run and executes nothing; the input is not compared), and the workbench mints a new key with every turn; re-sending the same admission with the same key, by one explicit post the person makes, waits for P0.2(h) (GD13), and is never automatic and never with a new key. A successful admission answers 202 (the run is asynchronous) or 200.",
           "properties": {
             "method": { "const": "POST" },
             "path": { "const": "/runs" },
             "retry": { "const": false },
             "accept": { "const": [200, 202] },
-            "idempotencyHeader": { "const": "idempotency-key", "$comment": "Sent with the turn's key, so the API can recognize the admission once it honors keys." }
+            "idempotencyHeader": { "const": "idempotency-key", "$comment": "Sent with the turn's key, so a replayed admission answers the same run." }
           }
         },
         "readRun": {
@@ -83,12 +100,121 @@
             "method": { "const": "GET" },
             "path": { "const": "/runs/{runId}/output" },
             "retry": { "type": "boolean" },
+            "maxResponseBytes": { "$ref": "#/$defs/largeAnswer", "$comment": "An OV3 output carries every turn with its input; one retained 16-turn run's output was well under 1 MB." }
+          }
+        },
+        "streamRunEvents": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path", "kind", "accept", "retry", "query"],
+          "$comment": "v4: a running run's events as server-sent events (external/sfx-api/event, streamend, sessionend), followed server-side by one follower per running run with the person's bearer (src/sfx-api/stream.js, src/server/workbench/observe.js; GD9, X11). A read: it admits nothing (X2). Never retried by the transport: the follower decides a reconnect, which resumes after the last cursor it saw, and never reconnects after the stream's session-ended. Its bounds (frame size, events, silence, length) are policy/workbench observe's, injected by the composition root.",
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "const": "/runs/{runId}/events/stream" },
+            "kind": { "const": "stream" },
+            "accept": { "const": "text/event-stream" },
+            "retry": { "const": false },
+            "query": { "const": ["after"] }
+          }
+        },
+        "readRunEvents": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path", "retry", "maxResponseBytes", "maxDecodedBytes"],
+          "$comment": "v4: a finished run's retained events (external/sfx-api/events), read once at its end for the evidence (W5): each chunk base64-decoded, its SHA-256 checked, brotli-decompressed and validated (src/sfx-api/events.js). Never retried: a read that fails is kept as unavailable, never repeated silently (X5).",
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "const": "/runs/{runId}/events" },
+            "retry": { "const": false },
             "maxResponseBytes": {
               "type": "integer",
               "minimum": 1024,
-              "maximum": 8388608,
-              "$comment": "At most 8 MiB. An OV3 output carries every turn with its input; one retained 16-turn run's output was well under 1 MB."
-            }
+              "maximum": 16777216,
+              "$comment": "At most 16 MiB, the API's own output bound. A run keeps at most 50,000 events, cut into chunks of at most 2,000 events and 512 KiB of JSON, each at most 1 MiB compressed."
+            },
+            "maxDecodedBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 67108864,
+              "$comment": "What all the chunks of one read may expand to once decompressed. The digest covers the compressed bytes only, so it cannot bound this: the decoder is given the bound and stops at it, and a read past it is unavailable, never partly used (X4, H4)."
+            },
+            "timeoutSeconds": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        "readRunGraph": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path", "retry", "maxResponseBytes"],
+          "$comment": "v4: a finished run's execution graphs (external/sfx-api/graph), read once at its end beside its events (W5). Null for every run the declared API executes. Never retried (X5).",
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "const": "/runs/{runId}/graph" },
+            "retry": { "const": false },
+            "maxResponseBytes": { "$ref": "#/$defs/largeAnswer" }
+          }
+        },
+        "readRetainedRun": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path", "retry", "maxResponseBytes"],
+          "$comment": "v4: a run of the caller as the run store retains it (external/sfx-api/retained), user callers only.",
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "const": "/retained-runs/{runId}" },
+            "retry": { "type": "boolean" },
+            "maxResponseBytes": { "$ref": "#/$defs/largeAnswer" }
+          }
+        },
+        "readCircuitDetails": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path", "retry", "maxResponseBytes"],
+          "$comment": "v4: a declared service's capability declaration (external/sfx-api/details), read with the signed-in person's own bearer when the workbench home or a conversation shows the service, cached per person for policy/workbench declarationCacheSeconds (GD11). Reading a declaration runs nothing (X2).",
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "const": "/circuits/{capabilityId}/details" },
+            "retry": { "type": "boolean" },
+            "maxResponseBytes": { "$ref": "#/$defs/largeAnswer", "$comment": "One capability's 45 sets; the details of read-capability-details were 160,561 bytes." },
+            "timeoutSeconds": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        "readCircuitScenario": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path", "retry", "maxResponseBytes", "query"],
+          "$comment": "v4: a capability's live scenario circuit (external/sfx-api/scenario), and with detailId the declaration of one of its items, e.g. an input contract's JSON Schema. Read by the P0.2 evidence script with the owner's session.",
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "const": "/circuits/{capabilityId}/scenario" },
+            "retry": { "type": "boolean" },
+            "maxResponseBytes": { "$ref": "#/$defs/largeAnswer", "$comment": "The scenario of ui-page-landing, with its slides, was 267 KB." },
+            "timeoutSeconds": { "$ref": "#/$defs/timeout" },
+            "query": { "const": ["detailId"] }
+          }
+        },
+        "readProviderInspection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path", "retry", "maxResponseBytes", "timeoutSeconds"],
+          "$comment": "v4: a declared provider as the registry declares it (external/sfx-api/inspection), read by the inspect post with the viewer's own bearer and stored with its provenance (GD10): never on a page view. Its own timeout and bound: the read took 18.5 s and answered 1.1 MB. Never retried: a repeated 18 s read would hold the post twice as long.",
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "const": "/providers/{providerId}/inspection" },
+            "retry": { "const": false },
+            "maxResponseBytes": { "type": "integer", "minimum": 2097152, "maximum": 8388608, "$comment": "At least 2 MiB: the answer for sfx-vault-file-host was 1,119,182 bytes." },
+            "timeoutSeconds": { "$ref": "#/$defs/timeout" }
+          }
+        },
+        "readRunPage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "path", "retry", "maxResponseBytes"],
+          "$comment": "v4: a delivered page's bytes in the API's byte carrier (external/sfx-api/page). Optional, and absent from the shipped policy: no such read is published (upstream request U8; GET /runs/{runId}/delivery is the run's execution delivery and answers 501), so the review's Page tab answers not-published and nothing is called. Only the fake API serves this path, so the verification path (X3) and G14 are built and guarded before U8 lands; when U8 names the real operation, this entry becomes it in a new version of this contract.",
+          "properties": {
+            "method": { "const": "GET" },
+            "path": { "const": "/runs/{runId}/page" },
+            "retry": { "type": "boolean" },
+            "maxResponseBytes": { "$ref": "#/$defs/largeAnswer" }
           }
         }
       }
@@ -97,7 +223,7 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 30,
-      "$comment": "Per attempt. At most 30 s: the API itself waits at most 30 s for a free kernel, and an editor shouldn't wait longer than that for an answer."
+      "$comment": "Per attempt, unless the operation names its own timeoutSeconds. At most 30 s: the API itself waits at most 30 s for a free kernel, and an editor shouldn't wait longer than that for an answer."
     },
     "retryDelaysMs": {
       "type": "array",
@@ -115,7 +241,7 @@
       "type": "integer",
       "minimum": 1024,
       "maximum": 1048576,
-      "$comment": "A larger answer is refused unread past this bound. It applies to the identity operations, which answer a few hundred bytes; an estate read declares its own bound."
+      "$comment": "A larger answer is refused unread past this bound. It applies to the identity operations, which answer a few hundred bytes; an estate or run read declares its own bound."
     },
     "forwardClientIp": {
       "type": "boolean",
@@ -166,6 +292,20 @@
           "$comment": "A write (any POST under the admin URL space) needs a verification no older than this. Keep it at or below recheckSeconds."
         }
       }
+    }
+  },
+  "$defs": {
+    "largeAnswer": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 8388608,
+      "$comment": "At most 8 MiB, so one answer can't exhaust the website's memory."
+    },
+    "timeout": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120,
+      "$comment": "v4: an operation's own timeout per attempt, in place of requestTimeoutSeconds, for a read the API takes longer to answer (a provider inspection took 18.5 s; the API allows a declaration read 90 s)."
     }
   }
 }

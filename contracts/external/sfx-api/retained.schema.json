@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/retained/v1.json",
+  "title": "Retained run read",
+  "description": "The answer to GET /sfx/v1/retained-runs/{runId} (operation readRetainedRun, user callers only): a run of the caller as the run store retains it (read-run-evidence): the capability admitted, when, the capture's status and completeness, the digest of the completion material, the run, its graphs and output, and the trust evaluation. An unknown run or another principal's answers 404 {status: NOT_FOUND}.",
+  "$comment": "Strict on the members a reader of a retained run relies on (the status, the run echoed and checked, the capture's status and the material digest when present); tolerant of the rest, whose content is the run's own. sessionId is the admitting session's id: the website never shows, stores or logs it. Used by the P0.2 evidence script (scripts/records/p0-2-evidence.mjs, item (g)); the workbench shows retained verifications only from runs the person approved (GD14). Sources: sfx-embody sql/migrations/vault-reference-passing.sql (the read-run-evidence statement), sfx-dal identity/sql/migrations/002-run-evidence.commit.sql (capture status and digest rules); the example was recorded on sfx-api-test on 2026-10-31 (sfx-api docs/azure-test-2026-10-31/public-test.json), for a run of the retired synchronous path.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["status", "runId"],
+  "properties": {
+    "status": { "const": "READ" },
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+    "captureStatus": { "enum": ["capturing", "complete", "incomplete"] },
+    "traceComplete": { "anyOf": [{ "type": "null" }, { "type": "boolean" }] },
+    "latestCursor": { "anyOf": [{ "type": "null" }, { "type": "integer", "minimum": 0 }] },
+    "materialDigest": { "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[0-9a-f]{64}$" }] },
+    "run": { "anyOf": [{ "type": "null" }, { "type": "object" }] }
+  },
+  "examples": [
+    {
+      "status": "READ",
+      "runId": "ba94da98-9684-491a-a2b0-3f370e0b8db6",
+      "capabilityId": "say-hello-world",
+      "namespaceId": "sidefx:capabilities",
+      "admittedAt": "2026-10-31T04:04:41.6035533Z",
+      "sessionId": "91acd063-397a-4884-b750-249e9a503488",
+      "captureStatus": "incomplete",
+      "traceComplete": false,
+      "latestCursor": 0,
+      "materialDigest": "4740eb95ddd76614dcb44e0966a7a7eda46270fede9f5bfad92a2508d439645f",
+      "run": { "runId": "ba94da98-9684-491a-a2b0-3f370e0b8db6", "state": "completed", "capability": { "object": "capability", "operation": "invoke", "subject": "say-hello-world" }, "exitCode": 0, "partial": false, "output": { "available": true } },
+      "graph": null,
+      "graphs": null,
+      "output": { "contractId": "hello-world-greeting.v1", "payload": { "message": "Hello, World!" } },
+      "trust": "NOT_EVALUATED"
+    }
+  ]
+}

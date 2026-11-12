@@ -2,9 +2,9 @@
   "$schema": "./manifest.schema.json",
   "sources": [
     {
-      "schema": "https://www.sidefx.io/contracts/policy/http/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/http/v2.json",
       "file": "src/policy/http.json",
-      "description": "HTTP policy: CSP, security headers, HSTS, cache classes, compression, static types, limits, form tokens, admin brute-force bounds. The contract encodes the security invariants; validated at load (src/policy/http.js)."
+      "description": "HTTP policy: CSP, security headers, HSTS, the two response classes of the review (the delivered document and the review page that frames it), cache classes, compression, static types, limits, form tokens, admin brute-force bounds. The contract encodes the security invariants; validated at load (src/policy/http.js)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/policy/cms/v2.json",
@@ -314,9 +314,9 @@
       "description": "Content-management interface copy: page titles, labels, hints, actions, notices, and a message for every refusal rule and contract keyword"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v3.json",
+      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v4.json",
       "file": "src/policy/sfx-api.json",
-      "description": "SideFX API client and session policy: the closed set of operations (the identity operations and the estate reads), timeouts, retries, response sizes, the sign-in body limit and the sealed session cookie with its recheck bounds; validated at load (src/policy/sfx-api.js)."
+      "description": "SideFX API client and session policy: the closed set of operations (the identity operations, the estate and declaration reads, the runs, the run event stream and the run evidence reads) with their path and query parameters, timeouts, retries, response sizes, the sign-in body limit and the sealed session cookie with its recheck bounds; validated at load (src/policy/sfx-api.js)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/policy/access/v3.json",
@@ -675,8 +675,8 @@
   ],
   "observed": [
     {
-      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v3.json",
-      "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages) in development, HTTPS and production modes (test/contracts/observed.test.js)"
+      "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
+      "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages, the workbench review page and the delivered document its page route serves) in development, HTTPS and production modes (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/lead/v1.json",
@@ -715,8 +715,8 @@
       "description": "Every entity the Table store writes (captured by a fake Table service) (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/log-record/v3.json",
-      "description": "Every log line the server writes while the site is crawled, forms are submitted and admin is used (test/contracts/observed.test.js)"
+      "schema": "https://www.sidefx.io/contracts/observed/log-record/v4.json",
+      "description": "Every log line the server writes while the site is crawled, forms are submitted, admin is used and the workbench follows, finishes and reviews runs (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/csv-export/v1.json",
@@ -843,7 +843,7 @@
       "description": "What the SideFX API client reads against the fake API (test/helpers/sfx-api.js): every answer of this shape, as the client received it"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v1.json",
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/refusal/v2.json",
       "description": "What the SideFX API client reads against the fake API (test/helpers/sfx-api.js): every answer of this shape, as the client received it"
     },
     {
@@ -937,6 +937,58 @@
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
       "description": "Every run output the run client reads from the fake API (test/helpers/sfx-api.js, test/helpers/workbench-admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/event/v1.json",
+      "description": "Every run event the client reads from the fake API: each event frame of a run stream (test/helpers/sfx-api.js, test/helpers/workbench-admin.js) and each event a retained chunk decodes to"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/streamend/v1.json",
+      "description": "The end frame of every run stream the client follows against the fake API (test/helpers/sfx-api.js, test/helpers/workbench-admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/sessionend/v1.json",
+      "description": "The session-ended frame of every run stream the fake API ends at a session's end (test/helpers/sfx-api.js, test/helpers/workbench-admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/events/v1.json",
+      "description": "Every retained-events answer the client reads from the fake API: empty, chunked, a chunk whose digest differs and a chunk past its decoded bound (test/helpers/sfx-api.js, test/helpers/workbench-admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/graph/v1.json",
+      "description": "Every run graph answer the client reads from the fake API, null as the declared API answers it (test/helpers/sfx-api.js, test/helpers/workbench-admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/retained/v1.json",
+      "description": "Every retained-run answer the client reads from the fake API (test/helpers/sfx-api.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/details/v1.json",
+      "description": "Every capability details answer the client reads from the fake API: READ for a declared service, NOT_FOUND for one the catalog does not list (test/helpers/sfx-api.js, test/helpers/workbench-admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/scenario/v1.json",
+      "description": "Every capability scenario answer the client reads from the fake API (test/helpers/sfx-api.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/inspection/v1.json",
+      "description": "Every provider inspection answer the client reads from the fake API (test/helpers/sfx-api.js, test/helpers/workbench-admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/page/v1.json",
+      "description": "Every delivered page answer the client reads from the fake API, which alone serves the page read until U8 publishes one: matching, wrong and mis-sized bytes (test/helpers/sfx-api.js, test/helpers/workbench-admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/service/v1.json",
+      "description": "Every service post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): starting from a declared service on the home and a conversation, an input outside its rule, a service the catalog does not list"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/inspect/v1.json",
+      "description": "Every inspect post the Providers tab's rendered form makes during the workbench crawl (test/helpers/workbench-admin.js): a capture, and a read while the API is unavailable"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/inspection/v1.json",
+      "description": "Every provider inspection the content store holds after each capture of the workbench crawl (test/helpers/workbench-admin.js)"
     }
   ],
   "dispatches": [

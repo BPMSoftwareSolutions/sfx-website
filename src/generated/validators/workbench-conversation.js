@@ -2732,7 +2732,7 @@ return errors === 0;
 }
 validate90.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema217 = {"type":"object","additionalProperties":false,"required":["readAt","state"],"$comment":"Read once at the run's end (W5; plan 6.4): one read each of the run's events and graph, reduced to the basis rows, the timing and the provider attempts, each bounded by policy/workbench evidence. A read that failed is kept as unavailable and never retried silently (X5).","properties":{"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"},"state":{"enum":["ok","partial","unavailable"],"$comment":"partial: one of the two reads answered."},"eventsDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest"},"graphDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest"},"basis":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/basisRow"}},"timing":{"type":"object","additionalProperties":false,"required":["steps"],"properties":{"totalSeconds":{"type":"number","minimum":0,"$comment":"From admission to the state answer that showed completion."},"situations":{"type":"object","additionalProperties":false,"$comment":"Before the renderer began, inside it, after the page was ready: classified by the step the route's declaration names as its render step.","properties":{"before":{"type":"number","minimum":0},"inside":{"type":"number","minimum":0},"after":{"type":"number","minimum":0}}},"steps":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/timingStep"}}}},"attempts":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/attempt"}},"truncated":{"const":true}}};
+const schema217 = {"type":"object","additionalProperties":false,"required":["readAt","state"],"$comment":"Read once at the run's end (W5; plan 6.4): one read each of the run's events and graph, reduced to the basis rows, the timing and the provider attempts, each bounded by policy/workbench evidence. A read that failed is kept as unavailable and never retried silently (X5).","properties":{"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"},"state":{"enum":["ok","partial","unavailable"],"$comment":"partial: one of the two reads answered."},"eventsDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest"},"graphDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/digest"},"events":{"type":"integer","minimum":0,"$comment":"How many events the events read decoded. 0 means the run retained none (the read answered no chunks), which is shown as such and is not a failure."},"basis":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/basisRow"}},"timing":{"type":"object","additionalProperties":false,"required":["steps"],"properties":{"totalSeconds":{"type":"number","minimum":0,"$comment":"From admission to the state answer that showed completion."},"situations":{"type":"object","additionalProperties":false,"$comment":"Before the renderer began, inside it, after the page was ready: classified by the step the route's declaration names as its render step.","properties":{"before":{"type":"number","minimum":0},"inside":{"type":"number","minimum":0},"after":{"type":"number","minimum":0}}},"steps":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/timingStep"}}}},"attempts":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/attempt"}},"truncated":{"const":true}}};
 const schema221 = {"type":"object","additionalProperties":false,"required":["key","label","value"],"$comment":"One line of a delivered review's lineage (plan 6.7, Basis): present only when the outcome or the graph carried it (X8).","properties":{"key":{"enum":["request","route","source","review","renderer","profile","delivery","other"],"$comment":"Which part of the lineage the row is: lets the view group rows and attach the five questions' marks."},"label":{"$ref":"#/$defs/label","$comment":"The field's name or declared label as answered (X1)."},"value":{"$ref":"#/$defs/text"},"digest":{"$ref":"#/$defs/revision"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/timestamp"}}};
 
 function validate95(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -3442,7 +3442,7 @@ vErrors.push(err1);
 errors++;
 }
 for(const key0 in data){
-if(!((((((((key0 === "readAt") || (key0 === "state")) || (key0 === "eventsDigest")) || (key0 === "graphDigest")) || (key0 === "basis")) || (key0 === "timing")) || (key0 === "attempts")) || (key0 === "truncated"))){
+if(!(func52.call(schema217.properties, key0))){
 const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err2];
@@ -3541,11 +3541,10 @@ vErrors.push(err9);
 errors++;
 }
 }
-if(data.basis !== undefined){
-let data4 = data.basis;
-if(Array.isArray(data4)){
-if(data4.length > 40){
-const err10 = {instancePath:instancePath+"/basis",schemaPath:"#/properties/basis/maxItems",keyword:"maxItems",params:{limit: 40},message:"must NOT have more than 40 items"};
+if(data.events !== undefined){
+let data4 = data.events;
+if(!(((typeof data4 == "number") && (!(data4 % 1) && !isNaN(data4))) && (isFinite(data4)))){
+const err10 = {instancePath:instancePath+"/events",schemaPath:"#/properties/events/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -3554,16 +3553,9 @@ vErrors.push(err10);
 }
 errors++;
 }
-const len0 = data4.length;
-for(let i0=0; i0<len0; i0++){
-if(!(validate95(data4[i0], {instancePath:instancePath+"/basis/" + i0,parentData:data4,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate95.errors : vErrors.concat(validate95.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err11 = {instancePath:instancePath+"/basis",schemaPath:"#/properties/basis/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if((typeof data4 == "number") && (isFinite(data4))){
+if(data4 < 0 || isNaN(data4)){
+const err11 = {instancePath:instancePath+"/events",schemaPath:"#/properties/events/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -3573,11 +3565,12 @@ vErrors.push(err11);
 errors++;
 }
 }
-if(data.timing !== undefined){
-let data6 = data.timing;
-if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
-if(data6.steps === undefined){
-const err12 = {instancePath:instancePath+"/timing",schemaPath:"#/properties/timing/required",keyword:"required",params:{missingProperty: "steps"},message:"must have required property '"+"steps"+"'"};
+}
+if(data.basis !== undefined){
+let data5 = data.basis;
+if(Array.isArray(data5)){
+if(data5.length > 40){
+const err12 = {instancePath:instancePath+"/basis",schemaPath:"#/properties/basis/maxItems",keyword:"maxItems",params:{limit: 40},message:"must NOT have more than 40 items"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -3586,9 +3579,16 @@ vErrors.push(err12);
 }
 errors++;
 }
-for(const key1 in data6){
-if(!(((key1 === "totalSeconds") || (key1 === "situations")) || (key1 === "steps"))){
-const err13 = {instancePath:instancePath+"/timing",schemaPath:"#/properties/timing/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+const len0 = data5.length;
+for(let i0=0; i0<len0; i0++){
+if(!(validate95(data5[i0], {instancePath:instancePath+"/basis/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate95.errors : vErrors.concat(validate95.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err13 = {instancePath:instancePath+"/basis",schemaPath:"#/properties/basis/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -3598,11 +3598,11 @@ vErrors.push(err13);
 errors++;
 }
 }
-if(data6.totalSeconds !== undefined){
-let data7 = data6.totalSeconds;
-if((typeof data7 == "number") && (isFinite(data7))){
-if(data7 < 0 || isNaN(data7)){
-const err14 = {instancePath:instancePath+"/timing/totalSeconds",schemaPath:"#/properties/timing/properties/totalSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(data.timing !== undefined){
+let data7 = data.timing;
+if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
+if(data7.steps === undefined){
+const err14 = {instancePath:instancePath+"/timing",schemaPath:"#/properties/timing/required",keyword:"required",params:{missingProperty: "steps"},message:"must have required property '"+"steps"+"'"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -3611,9 +3611,9 @@ vErrors.push(err14);
 }
 errors++;
 }
-}
-else {
-const err15 = {instancePath:instancePath+"/timing/totalSeconds",schemaPath:"#/properties/timing/properties/totalSeconds/type",keyword:"type",params:{type: "number"},message:"must be number"};
+for(const key1 in data7){
+if(!(((key1 === "totalSeconds") || (key1 === "situations")) || (key1 === "steps"))){
+const err15 = {instancePath:instancePath+"/timing",schemaPath:"#/properties/timing/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -3623,12 +3623,11 @@ vErrors.push(err15);
 errors++;
 }
 }
-if(data6.situations !== undefined){
-let data8 = data6.situations;
-if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
-for(const key2 in data8){
-if(!(((key2 === "before") || (key2 === "inside")) || (key2 === "after"))){
-const err16 = {instancePath:instancePath+"/timing/situations",schemaPath:"#/properties/timing/properties/situations/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(data7.totalSeconds !== undefined){
+let data8 = data7.totalSeconds;
+if((typeof data8 == "number") && (isFinite(data8))){
+if(data8 < 0 || isNaN(data8)){
+const err16 = {instancePath:instancePath+"/timing/totalSeconds",schemaPath:"#/properties/timing/properties/totalSeconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -3638,11 +3637,8 @@ vErrors.push(err16);
 errors++;
 }
 }
-if(data8.before !== undefined){
-let data9 = data8.before;
-if((typeof data9 == "number") && (isFinite(data9))){
-if(data9 < 0 || isNaN(data9)){
-const err17 = {instancePath:instancePath+"/timing/situations/before",schemaPath:"#/properties/timing/properties/situations/properties/before/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+else {
+const err17 = {instancePath:instancePath+"/timing/totalSeconds",schemaPath:"#/properties/timing/properties/totalSeconds/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -3652,8 +3648,12 @@ vErrors.push(err17);
 errors++;
 }
 }
-else {
-const err18 = {instancePath:instancePath+"/timing/situations/before",schemaPath:"#/properties/timing/properties/situations/properties/before/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data7.situations !== undefined){
+let data9 = data7.situations;
+if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
+for(const key2 in data9){
+if(!(((key2 === "before") || (key2 === "inside")) || (key2 === "after"))){
+const err18 = {instancePath:instancePath+"/timing/situations",schemaPath:"#/properties/timing/properties/situations/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -3663,11 +3663,11 @@ vErrors.push(err18);
 errors++;
 }
 }
-if(data8.inside !== undefined){
-let data10 = data8.inside;
+if(data9.before !== undefined){
+let data10 = data9.before;
 if((typeof data10 == "number") && (isFinite(data10))){
 if(data10 < 0 || isNaN(data10)){
-const err19 = {instancePath:instancePath+"/timing/situations/inside",schemaPath:"#/properties/timing/properties/situations/properties/inside/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+const err19 = {instancePath:instancePath+"/timing/situations/before",schemaPath:"#/properties/timing/properties/situations/properties/before/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -3678,7 +3678,7 @@ errors++;
 }
 }
 else {
-const err20 = {instancePath:instancePath+"/timing/situations/inside",schemaPath:"#/properties/timing/properties/situations/properties/inside/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err20 = {instancePath:instancePath+"/timing/situations/before",schemaPath:"#/properties/timing/properties/situations/properties/before/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -3688,11 +3688,11 @@ vErrors.push(err20);
 errors++;
 }
 }
-if(data8.after !== undefined){
-let data11 = data8.after;
+if(data9.inside !== undefined){
+let data11 = data9.inside;
 if((typeof data11 == "number") && (isFinite(data11))){
 if(data11 < 0 || isNaN(data11)){
-const err21 = {instancePath:instancePath+"/timing/situations/after",schemaPath:"#/properties/timing/properties/situations/properties/after/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+const err21 = {instancePath:instancePath+"/timing/situations/inside",schemaPath:"#/properties/timing/properties/situations/properties/inside/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -3703,7 +3703,7 @@ errors++;
 }
 }
 else {
-const err22 = {instancePath:instancePath+"/timing/situations/after",schemaPath:"#/properties/timing/properties/situations/properties/after/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err22 = {instancePath:instancePath+"/timing/situations/inside",schemaPath:"#/properties/timing/properties/situations/properties/inside/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -3713,9 +3713,11 @@ vErrors.push(err22);
 errors++;
 }
 }
-}
-else {
-const err23 = {instancePath:instancePath+"/timing/situations",schemaPath:"#/properties/timing/properties/situations/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data9.after !== undefined){
+let data12 = data9.after;
+if((typeof data12 == "number") && (isFinite(data12))){
+if(data12 < 0 || isNaN(data12)){
+const err23 = {instancePath:instancePath+"/timing/situations/after",schemaPath:"#/properties/timing/properties/situations/properties/after/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -3725,11 +3727,8 @@ vErrors.push(err23);
 errors++;
 }
 }
-if(data6.steps !== undefined){
-let data12 = data6.steps;
-if(Array.isArray(data12)){
-if(data12.length > 100){
-const err24 = {instancePath:instancePath+"/timing/steps",schemaPath:"#/properties/timing/properties/steps/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"};
+else {
+const err24 = {instancePath:instancePath+"/timing/situations/after",schemaPath:"#/properties/timing/properties/situations/properties/after/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -3738,16 +3737,10 @@ vErrors.push(err24);
 }
 errors++;
 }
-const len1 = data12.length;
-for(let i1=0; i1<len1; i1++){
-if(!(validate97(data12[i1], {instancePath:instancePath+"/timing/steps/" + i1,parentData:data12,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate97.errors : vErrors.concat(validate97.errors);
-errors = vErrors.length;
-}
 }
 }
 else {
-const err25 = {instancePath:instancePath+"/timing/steps",schemaPath:"#/properties/timing/properties/steps/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err25 = {instancePath:instancePath+"/timing/situations",schemaPath:"#/properties/timing/properties/situations/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -3757,9 +3750,11 @@ vErrors.push(err25);
 errors++;
 }
 }
-}
-else {
-const err26 = {instancePath:instancePath+"/timing",schemaPath:"#/properties/timing/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data7.steps !== undefined){
+let data13 = data7.steps;
+if(Array.isArray(data13)){
+if(data13.length > 100){
+const err26 = {instancePath:instancePath+"/timing/steps",schemaPath:"#/properties/timing/properties/steps/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -3768,12 +3763,16 @@ vErrors.push(err26);
 }
 errors++;
 }
+const len1 = data13.length;
+for(let i1=0; i1<len1; i1++){
+if(!(validate97(data13[i1], {instancePath:instancePath+"/timing/steps/" + i1,parentData:data13,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate97.errors : vErrors.concat(validate97.errors);
+errors = vErrors.length;
 }
-if(data.attempts !== undefined){
-let data14 = data.attempts;
-if(Array.isArray(data14)){
-if(data14.length > 20){
-const err27 = {instancePath:instancePath+"/attempts",schemaPath:"#/properties/attempts/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+}
+}
+else {
+const err27 = {instancePath:instancePath+"/timing/steps",schemaPath:"#/properties/timing/properties/steps/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -3782,16 +3781,10 @@ vErrors.push(err27);
 }
 errors++;
 }
-const len2 = data14.length;
-for(let i2=0; i2<len2; i2++){
-if(!(validate99(data14[i2], {instancePath:instancePath+"/attempts/" + i2,parentData:data14,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate99.errors : vErrors.concat(validate99.errors);
-errors = vErrors.length;
-}
 }
 }
 else {
-const err28 = {instancePath:instancePath+"/attempts",schemaPath:"#/properties/attempts/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err28 = {instancePath:instancePath+"/timing",schemaPath:"#/properties/timing/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -3801,9 +3794,11 @@ vErrors.push(err28);
 errors++;
 }
 }
-if(data.truncated !== undefined){
-if(true !== data.truncated){
-const err29 = {instancePath:instancePath+"/truncated",schemaPath:"#/properties/truncated/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+if(data.attempts !== undefined){
+let data15 = data.attempts;
+if(Array.isArray(data15)){
+if(data15.length > 20){
+const err29 = {instancePath:instancePath+"/attempts",schemaPath:"#/properties/attempts/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -3812,15 +3807,45 @@ vErrors.push(err29);
 }
 errors++;
 }
+const len2 = data15.length;
+for(let i2=0; i2<len2; i2++){
+if(!(validate99(data15[i2], {instancePath:instancePath+"/attempts/" + i2,parentData:data15,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate99.errors : vErrors.concat(validate99.errors);
+errors = vErrors.length;
+}
 }
 }
 else {
-const err30 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err30 = {instancePath:instancePath+"/attempts",schemaPath:"#/properties/attempts/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err30];
 }
 else {
 vErrors.push(err30);
+}
+errors++;
+}
+}
+if(data.truncated !== undefined){
+if(true !== data.truncated){
+const err31 = {instancePath:instancePath+"/truncated",schemaPath:"#/properties/truncated/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+}
+}
+else {
+const err32 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
 }
 errors++;
 }

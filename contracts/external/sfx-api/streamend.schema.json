@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/streamend/v1.json",
+  "title": "Run stream end",
+  "description": "The data of the last frame of GET /sfx/v1/runs/{runId}/events/stream when the run has ended (`event: end`, no id line): {runId, state, cursor}. For a run the host holds it follows run.exited, once the run store holds the completion, so the run, output and events reads agree by then; for a run the host no longer holds (past its 64 most recent ended runs, or after a restart) it comes at once, with the run store's state and the starting cursor, and nothing is replayed.",
+  "$comment": "Strict on what the follower reads: the run it names (checked against the run asked for, H4), the state and the cursor. state may be a non-terminal admitted when the host does not hold the run, so the follower treats end as the end of following and the run-state read decides the turn's phase. Sources: sfx-api declarations/12-open-api-run-stream.dsl (the end frame of a run the host does not hold) and 26-project-api-run-events.dsl (`event: end\\ndata: {d}`), host/serve.py stream().",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["runId", "state", "cursor"],
+  "properties": {
+    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId" },
+    "state": { "type": "string", "pattern": "^[a-z][a-z_-]{0,30}$" },
+    "cursor": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+  },
+  "examples": [
+    { "runId": "709daa0e-d0d9-8310-396e-3b5b99c41f7f", "state": "failed", "cursor": 128 },
+    { "runId": "a6d41ad0-a9c7-8afd-f050-d15b7a07fada", "state": "completed", "cursor": 0 }
+  ]
+}

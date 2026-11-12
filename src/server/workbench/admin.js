@@ -59,6 +59,12 @@ import { providersOf, serviceLevelsOf } from './machinery.js';
  *   admitAction: import('./actions.js').AdmitAction | null,
  * }} WorkbenchApi
  */
+/**
+ * The review's two response classes (src/lib/security.js createResponseClasses; policy/http v2, GD12).
+ * @typedef {import('../../lib/security.js').ResponseClasses} ResponseClasses
+ */
+/** A file name a download may carry: the run's id. */
+const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
 /** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'} PageKind */
 
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
@@ -105,6 +111,7 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   signOutForm: (viewer: import('../viewer.js').Viewer) => {action: string, token: string} | undefined,
  *   bearer: (req: Req) => string | null,
  *   sessionExpiry: (req: Req) => number | null,
+ *   responseClasses: ResponseClasses,
  * }} deps
  *   runs: OV3 runs through the SideFX API (null while SideFX sign-in is off). estate: the circuit catalog the
  *   network page counts (null likewise). api: the SideFX API functions the journey's engine is handed by the
@@ -112,17 +119,18 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   action; each null while SideFX sign-in is off. apiState: the API's last known state for the header pill (the client's last call, or
  *   disabled). bearer: the viewer's own API bearer, from their sealed session after the gate admitted the
  *   request; null without a SideFX session. sessionExpiry: when that session ends (a follower never outlives it,
- *   X11). Neither ever reaches a view, a URL or a log (H5, W3).
+ *   X11). Neither ever reaches a view, a URL or a log (H5, W3). responseClasses: the review page's and the
+ *   delivered document's headers (GD12).
  */
 export function createWorkbenchAdmin(deps) {
-  const { config, gate, store, runs, estate, api, apiState, policy, copy, projects, services, providers, programs, renderer, http, respond, logger, tokens, endpoints, protocol, now, signOutForm, bearer, sessionExpiry } = deps;
+  const { config, gate, store, runs, estate, api, apiState, policy, copy, projects, services, providers, programs, renderer, http, respond, logger, tokens, endpoints, protocol, now, signOutForm, bearer, sessionExpiry, responseClasses } = deps;
   const paths = workbenchPaths(endpoints.adminWorkbench);
   // The journey's engine (docs/gcp-integration-plan.md 6.2): each part is handed read functions only (X2); the
   // one admission of an approved action goes to actions alone.
   const declarations = createDeclarations({ store, reads: api.declarations, policy, services, providers, logger, now });
   const review = createReview({ reads: api.review, policy, logger, now });
   const actions = createActions({ admitAction: api.admitAction, policy, logger });
-  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, policy, logger, now });
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, policy, logger, now });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
 
   /** Form tokens are bound to the viewer who rendered the form. @param {Viewer} viewer */
@@ -223,12 +231,12 @@ export function createWorkbenchAdmin(deps) {
   /**
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer
    * @param {PageKind} kind @param {Record<string, any>} data
-   * @param {{status?: number, title?: string}} [opts]
+   * @param {{status?: number, title?: string, headers?: Record<string, string>}} [opts] headers: a response class's own (the review page's, GD12)
    */
   function render(req, res, url, viewer, kind, data, opts = {}) {
     const p = copy.pages[kind];
     const page = { path: url.pathname, key: `workbench-${kind}`, title: clip(opts.title ?? p.title, PAGE_TITLE_MAX), description: p.description, sitemap: false, noindex: true };
-    return renderer.renderPage(req, res, url, page, { data, viewer: viewerContext(viewer) }, opts.status ?? 200, privateHeaders());
+    return renderer.renderPage(req, res, url, page, { data, viewer: viewerContext(viewer) }, opts.status ?? 200, { ...privateHeaders(), ...(opts.headers ?? {}) });
   }
 
   /** @param {Res} res @param {string} path @param {string} notice @param {Record<string, string>} [more] */
@@ -271,7 +279,9 @@ export function createWorkbenchAdmin(deps) {
   async function conversationData(req, viewer, id, state) {
     const principal = principalOf(viewer);
     const token = principal ? bearer(req) : null;
-    const refreshed = principal ? await service.refresh(principal, id, token, sessionExpiry(req)) : null;
+    // A running turn's steps take the declared names this person's reads found (6.5 rule 2); reading them runs nothing.
+    const labels = declarations.labels(principal);
+    const refreshed = principal ? await service.refresh(principal, id, token, sessionExpiry(req), { labels }) : null;
     if (!principal || !refreshed) return null;
     const { doc, live } = refreshed;
     /** @type {Map<string, Record<string, any>>} */
@@ -284,7 +294,7 @@ export function createWorkbenchAdmin(deps) {
         ...baseOf(viewer, docs, state.notice ?? noticeOf(state.query ?? {}, viewer, doc)),
         run: runOf(viewer),
         composer: await composerOf(req, viewer, state.composer),
-        conversation: conversationOf(doc, live, scopes),
+        conversation: conversationOf(doc, live, scopes, declarations.labels(principal)),
         pollSeconds: policy.pollSeconds,
         polling: pollingOf(doc),
         confirmDelete: state.query?.confirm === 'delete',
@@ -316,12 +326,15 @@ export function createWorkbenchAdmin(deps) {
     const principal = /** @type {string} */ (principalOf(viewer));
     const page = await review.page({ principalId: principal, runId: turn.runId, token: bearer(req), outcome: turn.outcome });
     const tab = /** @type {'page'|'basis'|'timing'} */ (query.tab ?? 'page');
-    return render(req, res, url, viewer, 'review', { ...shown.data, review: reviewOf(shown.doc, turn.turnId, tab, page) }, { title: shown.doc.title });
+    // The one page whose response class may frame this origin: its sandboxed frame shows the delivered document (GD12).
+    return render(req, res, url, viewer, 'review', { ...shown.data, review: reviewOf(shown.doc, turn.turnId, tab, page) }, { title: shown.doc.title, headers: responseClasses.reviewPage() });
   }
 
   /**
-   * The delivered page's bytes (GD3, GD12): served only verified (X3), under the delivered-document response
-   * class. Anything else answers 404: the review panel shows why.
+   * The delivered page's bytes (GD3, GD12): served only verified (X3: their SHA-256 equals a digest the retained
+   * outcome named), under the delivered-document response class, inline or, with ?download=1, as an attachment.
+   * Anything else answers 404: the review panel says why. Until a page read is published (U8) nothing is verified,
+   * so this answers 404 without calling the API.
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id @param {Record<string, string>} query
    */
   async function sendReviewPage(req, res, url, viewer, id, query) {
@@ -332,8 +345,15 @@ export function createWorkbenchAdmin(deps) {
     if (!principal || !turn) return renderer.notFound(req, res, url);
     const page = await review.page({ principalId: principal, runId: turn.runId, token: bearer(req), outcome: turn.outcome });
     if (page.state !== 'verified') return renderer.notFound(req, res, url);
-    // Agent A: the delivered-document response class (policy/http v2, GD12) replaces these headers.
-    return renderer.notFound(req, res, url);
+    logger.info('workbench page served', { conversationId: id, turnId: turn.turnId, runId: turn.runId, disposition: query.download ? 'download' : 'inline' });
+    return http.send(req, res, {
+      status: 200,
+      body: page.bytes,
+      contentType: responseClasses.deliveredContentType,
+      cacheControl: responseClasses.deliveredCacheControl,
+      headers: responseClasses.deliveredDocument({ download: query.download === '1', filename: PAGE_FILE(turn.runId) }),
+      compress: false,
+    });
   }
 
   /**
@@ -475,7 +495,8 @@ export function createWorkbenchAdmin(deps) {
    */
   function composerErrorOf(intent, input, errors) {
     if (!errors?.length) return undefined;
-    if (intent === 'service') return typeof input.input === 'string' && errors.every((e) => e.instancePath === '/input') ? 'input' : undefined;
+    // The service's own rule is a branch of the generated dispatch: its `if` reports the branch failed, at the root.
+    if (intent === 'service') return typeof input.input === 'string' && errors.every((e) => e.instancePath === '/input' || /** @type {any} */ (e).keyword === 'if') ? 'input' : undefined;
     if (intent !== 'objective' || typeof input.objective !== 'string' || !errors.every((e) => e.instancePath === '/objective')) return undefined;
     const objective = normalizeObjective(input.objective);
     if (!objective) return 'empty';
@@ -558,7 +579,8 @@ export function createWorkbenchAdmin(deps) {
     /** @type {Record<string, any> | undefined} */
     let serviceRef;
     if (post.intent === 'service') {
-      const composed = declarations.compose(post.input.service, post.input.input);
+      // A service whose capability this person's catalog does not list cannot be started (X8).
+      const composed = (await declarations.startable(post.input.service, principal, bearer(req))) ? declarations.compose(post.input.service, post.input.input, principal) : null;
       if (!composed) return show({ composer: { ...typed, error: 'not-declared' }, status: 422 });
       objective = composed.objective;
       serviceRef = composed.service;
@@ -596,7 +618,7 @@ export function createWorkbenchAdmin(deps) {
         /** @type {Record<string, any> | undefined} */
         let serviceRef;
         if (intent === 'service') {
-          const composed = declarations.compose(input.service, input.input);
+          const composed = (await declarations.startable(input.service, principal, bearer(req))) ? declarations.compose(input.service, input.input, principal) : null;
           if (!composed) return show({ composer: { ...typed, error: 'not-declared' }, status: 422 });
           objective = composed.objective;
           serviceRef = composed.service;

@@ -51,13 +51,15 @@ import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
 import { createRuns } from './sfx-api/runs.js';
+import { createStreamReader } from './sfx-api/stream.js';
+import { createRunEvidence } from './sfx-api/events.js';
 import { createSealer } from './lib/seal.js';
 import { createSessions } from './server/session.js';
 import { createSignIn } from './server/sign-in.js';
 import { createSignOutForm } from './server/viewer.js';
 import { createHttp } from './lib/http.js';
 import { createStaticAssets } from './lib/static.js';
-import { createSecurityHeaders } from './lib/security.js';
+import { createResponseClasses, createSecurityHeaders } from './lib/security.js';
 import { createRateLimiter } from './lib/rate-limit.js';
 import { createFormTokens } from './lib/form-token.js';
 import { ViewNotFoundError, defaultViewLoader as moduleViewLoader } from './server/views.js';
@@ -329,21 +331,30 @@ export function createApp(opts) {
   });
   // The agentic workbench (docs/workbench-plan.md): objectives a person approves run on OV3 with their own session.
   const activeWorkbenchPolicy = opts.workbenchPolicy ?? workbenchPolicy;
-  // The SideFX API functions the GCP integration's journey is handed (docs/gcp-integration-plan.md 6.2): reads, and
-  // the one admission of an approved action. Only this root imports the API client (G1). Agent A0 adds the stream,
-  // events, graph, delivery and declaration reads (src/sfx-api/stream.js, events.js, estate.js) and admitAction.
+  // The SideFX API functions the GCP integration's journey is handed (docs/gcp-integration-plan.md 6.2): reads only.
+  // Only this root imports the API client (G1), and it hands each part exactly the reads it needs, so the follower,
+  // the declarations and the review can never reach an admission (X2). The stream's bounds are policy/workbench
+  // observe's; the events read's decoded bound is policy/sfx-api readRunEvents'. No action is declared yet
+  // (policy/workbench actions is empty), so no admission of an action is handed over. The page read answers
+  // not-published without a call while the policy declares no readRunPage (U8).
+  const evidenceReads = apiClient ? createRunEvidence({ client: apiClient, maxDecodedBytes: apiPolicy.operations.readRunEvents.maxDecodedBytes, logger }) : null;
   /** @type {import('./server/workbench/admin.js').WorkbenchApi} */
   const workbenchApi = {
-    openStream: null,
+    openStream: apiClient ? createStreamReader({ client: apiClient, bounds: activeWorkbenchPolicy.observe, logger, now }) : null,
     declarations: estate
       ? {
           readCatalog: (token) => estate.read('readCircuits', token),
-          readDetails: async () => ({ disposition: 'unavailable' }),
-          readScenario: async () => ({ disposition: 'unavailable' }),
-          readInspection: async () => ({ disposition: 'unavailable' }),
+          readDetails: (req) => estate.readDetails(req),
+          readInspection: (req) => estate.readInspection(req),
         }
       : null,
-    review: null,
+    review: evidenceReads
+      ? {
+          readEvents: (req) => evidenceReads.readEvents(req),
+          readGraph: (req) => evidenceReads.readGraph(req),
+          readPage: (req) => evidenceReads.readPage(req),
+        }
+      : null,
     admitAction: null,
   };
   const workbench = createWorkbenchAdmin({
@@ -378,6 +389,8 @@ export function createApp(opts) {
     signOutForm,
     bearer: identityBearer,
     sessionExpiry: identityExpiry,
+    // The review page and the delivered document it frames (GD12): their own headers over the site-wide ones.
+    responseClasses: createResponseClasses({ isProduction: config.isProduction, policy: httpPolicy }),
   });
   // A person's session ending anywhere on this site stops their workbench followers (X11).
   sessions.onEnd((principalId) => workbench.sessionEnded(principalId));

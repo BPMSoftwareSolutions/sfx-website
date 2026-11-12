@@ -1,15 +1,19 @@
 // @ts-check
 /**
- * The signed-in workbench in the crawls (docs/workbench-plan.md): every page state the workbench renders,
- * driven through HTTP against the fake API (sfx-api-fake.js serves runs) with SideFX sign-in enabled, plus a
- * viewer without a SideFX session (break-glass) and SideFX sign-in off.
+ * The signed-in workbench in the crawls (docs/workbench-plan.md; docs/gcp-integration-plan.md): every page state the
+ * workbench renders, driven through HTTP against the fake API (sfx-api-fake.js serves runs, their streams and
+ * evidence, declarations and inspections) with SideFX sign-in enabled, plus a viewer without a SideFX session
+ * (break-glass) and SideFX sign-in off.
  *
  *   renderWorkbenchAdminPages  every page state, for G2 and the rendered-classes contract via real-app.js
  *   observeWorkbenchAdmin      for the contract crawl (observe.js): the page contexts, every post
  *                              (workbench/input/*), the workbench query on every redirect and link
- *                              (query/workbench), every stored conversation (workbench/conversation), every state
- *                              answer (workbench/state), every run call (external/sfx-api/admission, admitted,
- *                              run, output, refusal) and every log line
+ *                              (query/workbench), every stored conversation (workbench/conversation) and provider
+ *                              inspection (workbench/inspection), every state answer (workbench/state), every API
+ *                              answer and stream frame the website read (external/sfx-api/*) and every log line
+ *   deliveredRun               one signed-in app with a finished, route-shaped turn whose page the fake delivers as
+ *                              the plan says (matching, wrong, mis-sized): the review page and its page route, for the
+ *                              response classes (responses.js), G2's delivered documents and G14
  *
  * States: the home and a new objective (ready); approve, then running (not written yet, running, a read that
  * failed), then completed or failed (with and without output); refused, uncertain (no answer; a 5xx), ended;
@@ -18,6 +22,13 @@
  * archived page; the delete confirmation and delete; the project, projects, capabilities and network pages
  * (the catalog read, cached, unavailable, needs-identity, disabled); every composer error and limit; a form left
  * open too long; an unknown conversation and another person's (404); the state answer.
+ * The journey (J1–J4, M1): the declared services (one the catalog lists, one it does not), the composer's service,
+ * a service post (started, refused not-declared, an input outside its rule) and its scope; a run followed by its
+ * stream (following, reconnecting after a drop, unavailable after retrySeconds, ended by session-ended, a stream that
+ * never ends stopped at maxSeconds); route-shaped outcomes with and without a declared meaning; evidence ok, partial,
+ * unavailable and with no events retained; the review panel's tabs with the page verified, unverified, unavailable,
+ * not published and none; a provider's inspection captured, and the capture while the API is down. Followed and polled
+ * as they are, no run is admitted but by an approval (X2).
  *
  * Inputs come from contract examples, the rendered forms (workbench-forms.js) and policy, never typed by hand.
  */
@@ -25,6 +36,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
 import { defaultViewLoader } from '../../src/app.js';
+import { workbenchServices, workbenchProviders } from '../../src/content/workbench.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { httpPolicy } from '../../src/policy/http.js';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
@@ -35,6 +47,7 @@ import { schemas as querySchemas, validators as queryValidators } from '../../sr
 import { assertContract, contractId, contractValidator } from './contracts.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, signIn } from './identity.js';
 import { FORM_HEADERS, startApp } from './server-harness.js';
+import { answerContract, observeFrames } from './sfx-api.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -44,7 +57,7 @@ const COOKIE = sfxApiPolicy.session.cookie.name;
 const START = Date.parse('2026-11-11T12:00:00.000Z');
 
 /** @typedef {import('./server-harness.js').RequestOptions} RequestOptions */
-/** @typedef {{status: number, text: string, headers: import('node:http').IncomingHttpHeaders}} Response */
+/** @typedef {{status: number, text: string, headers: import('node:http').IncomingHttpHeaders, body?: Buffer}} Response */
 /** @typedef {(label: string, req: RequestOptions) => Promise<Response>} Fetch */
 /** @typedef {(t: import('node:test').TestContext, opts?: any) => Promise<any>} Boot */
 /**
@@ -76,13 +89,36 @@ const conversationIn = (location) => /** @type {string} */ (/\/c\/(c[0-9a-z]{12}
 const noticeIn = (location) => new URL(location, 'http://redirect.invalid').searchParams.get('notice');
 
 /**
+ * Wait (in real time, bounded) until `ready` holds: the follower runs beside the requests that started it.
+ * @param {() => unknown | Promise<unknown>} ready @param {string} label @param {number} [ms]
+ */
+export async function until(ready, label, ms = 8000) {
+  const deadline = Date.now() + ms;
+  for (;;) {
+    if (await ready()) return;
+    assert.ok(Date.now() < deadline, `timed out waiting until ${label}`);
+    await new Promise((r) => setTimeout(r, 20));
+  }
+}
+
+/**
+ * The catalog the crawl's fake answers: the circuits contract's example, with every declared service but the first
+ * listed, so one service is declared and one is not (X8).
+ */
+export function journeyCatalog() {
+  const rows = firstExample('external/sfx-api/circuits.schema.json');
+  const digest = rows.find((/** @type {any} */ r) => typeof r.definitionDigest === 'string')?.definitionDigest;
+  return [...rows, ...workbenchServices.slice(1).map((s) => ({ capabilityId: s.capabilityId, namespaceId: s.namespaceId, ...(digest ? { definitionDigest: digest } : {}) }))];
+}
+
+/**
  * Requests as one browser makes them: its credentials on every request (a session cookie, kept current as the
  * server reseals it, or Basic credentials), and same-origin form posts.
- * @param {any} app @param {Fetch} fetch @param {{cookie?: string, auth?: Record<string, string>}} who
+ * @param {any} app @param {Fetch} fetch @param {{cookie?: string, auth?: Record<string, string>, headers?: Record<string, string>}} who
  */
 export function workbenchBrowser(app, fetch, who) {
   let cookie = who.cookie;
-  const headers = () => ({ ...(cookie ? { Cookie: cookie } : {}), ...(who.auth ?? {}) });
+  const headers = () => ({ ...(who.headers ?? {}), ...(cookie ? { Cookie: cookie } : {}), ...(who.auth ?? {}) });
   /** @param {Response} res */
   const keep = (res) => {
     const set = sessionCookie(res);
@@ -91,6 +127,8 @@ export function workbenchBrowser(app, fetch, who) {
   };
   return {
     app,
+    /** The session cookie it holds now. */
+    cookie: () => cookie,
     /** @param {string} label @param {string} path */
     get: async (label, path) => keep(await fetch(label, { path, headers: headers() })),
     /** @param {string} label @param {string} path @param {URLSearchParams} fields */
@@ -101,17 +139,12 @@ export function workbenchBrowser(app, fetch, who) {
 /** @typedef {ReturnType<typeof workbenchBrowser>} Browser */
 
 /**
- * Drive the workbench through every state, reporting each request through the app's fetch.
- * @param {{t: import('node:test').TestContext, boot: Boot, bootOpts?: Record<string, unknown>, fetchFor: (app: any) => Fetch} & Observers} ctx
- * @returns {Promise<{apps: any[], fakes: import('./sfx-api-fake.js').FakeSfxApi[]}>} every app and fake API it used
+ * The crawl's moves over one clock: posting a rendered form, polling the state, running a turn to its end.
+ * @param {{clock: {t: number}} & Observers} ctx
  */
-async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedirect, onState }) {
-  const policy = workbenchPolicy;
-  const clock = { t: START };
+function moves({ clock, onPost, onRedirect, onState }) {
   /** @param {number} seconds */
   const advance = (seconds) => void (clock.t += seconds * 1000);
-  const objective = firstExample('workbench/input/objective.schema.json').objective;
-  const title = firstExample('workbench/input/rename.schema.json').title;
 
   /**
    * Post a form the page rendered, as the browser would, and follow its redirect.
@@ -131,17 +164,6 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     const location = String(res.headers.location);
     onRedirect?.(label, location);
     return { res, page: await b.get(`${label} -> ${location}`, location), location };
-  };
-
-  /**
-   * An objective from a viewer who can't run: refused with `notice`. A view that offers such a viewer no composer
-   * shows the notice it would have led to instead.
-   * @param {Browser} b @param {string} label @param {Response} page @param {string} notice
-   */
-  const refusedObjective = async (b, label, page, notice) => {
-    if (!workbenchForm(page.text, paths.home(), { intent: 'objective' })) return b.get(`${label} (no composer offered)`, paths.withQuery(paths.home(), { notice }));
-    const { location } = await submit(b, label, page, paths.home(), { intent: 'objective' }, { set: { objective } });
-    assert.equal(noticeIn(location), notice, `${label}: ${notice}`);
   };
 
   /** @param {Browser} b @param {string} label @param {string} id */
@@ -164,14 +186,73 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   /** Poll a running conversation as its page would until every turn is terminal; then show it. @param {Browser} b @param {string} label @param {string} id */
   const runToEnd = async (b, label, id) => {
     for (let i = 1; i <= 6; i++) {
-      advance(policy.stateCacheSeconds + 1);
+      advance(workbenchPolicy.stateCacheSeconds + 1);
       if ((await state(b, `${label}: state poll ${i}`, id)).turns.every((/** @type {any} */ turn) => turn.terminal)) break;
     }
     return b.get(`${label}: ended`, paths.conversation(id));
   };
 
+  return { advance, submit, state, offered, runToEnd };
+}
+
+/**
+ * One signed-in app with a finished turn whose route-shaped output names the delivered page, and whose page the fake
+ * delivers as `page` says (no page read is published, U8: the test policy declares the fake's).
+ * @param {import('node:test').TestContext} t @param {Boot} boot
+ * @param {{page?: import('./sfx-api-fake.js').RunPlan['page'], env?: Record<string, string>, headers?: Record<string, string>, boot?: Record<string, unknown>, fetch?: (app: any) => Fetch}} [opts]
+ */
+export async function deliveredRun(t, boot, opts = {}) {
+  const clock = { t: START };
+  const { app, fake } = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD, ...opts.env }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: opts.boot });
+  // The journey's catalog from the first view on: the declarations are cached per person.
+  fake.setCatalog(journeyCatalog());
+  const headers = opts.headers ?? {};
+  /** @type {Fetch} */
+  const plain = (_label, req) => app.request({ ...req, headers: { ...headers, ...req.headers } });
+  const fetch = opts.fetch ? opts.fetch(app) : plain;
+  const { cookie } = await signIn(app, { fetch: plain });
+  assert.ok(cookie, 'the viewer signs in');
+  const b = workbenchBrowser(app, fetch, { cookie: /** @type {string} */ (cookie), headers });
+  const m = moves({ clock });
+  fake.planRuns({ output: 'route', page: opts.page ?? 'match' });
+  const objective = firstExample('workbench/input/objective.schema.json').objective;
+  const start = await m.submit(b, 'objective (a delivered review)', await b.get('home', paths.home()), paths.home(), { intent: 'objective' }, { set: { objective } });
+  const id = conversationIn(start.location);
+  const approved = await m.submit(b, 'approve (a delivered review)', start.page, paths.conversation(id), { intent: 'approve', turn: m.offered(start.page, id, 'approve') });
+  await m.runToEnd(b, 'a delivered review', id);
+  void approved;
+  const turn = (await app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === id)?.doc.turns.at(-1);
+  assert.ok(turn?.outcome, 'the delivered turn keeps its outcome');
+  return { app, fake, browser: b, conversationId: id, turnId: /** @type {string} */ (turn.turnId), headers };
+}
+
+/**
+ * Drive the workbench through every state, reporting each request through the app's fetch.
+ * @param {{t: import('node:test').TestContext, boot: Boot, bootOpts?: Record<string, unknown>, fetchFor: (app: any) => Fetch} & Observers} ctx
+ * @returns {Promise<{apps: any[], fakes: import('./sfx-api-fake.js').FakeSfxApi[]}>} every app and fake API it used
+ */
+async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedirect, onState }) {
+  const policy = workbenchPolicy;
+  const clock = { t: START };
+  const { advance, submit, state, offered, runToEnd } = moves({ clock, onPost, onRedirect, onState });
+  const objective = firstExample('workbench/input/objective.schema.json').objective;
+  const title = firstExample('workbench/input/rename.schema.json').title;
+
+  /**
+   * An objective from a viewer who can't run: refused with `notice`. A view that offers such a viewer no composer
+   * shows the notice it would have led to instead.
+   * @param {Browser} b @param {string} label @param {Response} page @param {string} notice
+   */
+  const refusedObjective = async (b, label, page, notice) => {
+    if (!workbenchForm(page.text, paths.home(), { intent: 'objective' })) return b.get(`${label} (no composer offered)`, paths.withQuery(paths.home(), { notice }));
+    const { location } = await submit(b, label, page, paths.home(), { intent: 'objective' }, { set: { objective } });
+    assert.equal(noticeIn(location), notice, `${label}: ${notice}`);
+  };
+
   // ------------------------------------------------------------ SideFX sign-in, a viewer with the workbench role
   const { app, fake, principalId } = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
+  // One declared service the catalog lists, one it does not (the declarations are cached per person from the first view).
+  fake.setCatalog(journeyCatalog());
   const fetch = fetchFor(app);
   const signedIn = async () => {
     const { cookie } = await signIn(app);
@@ -179,7 +260,10 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     return workbenchBrowser(app, fetch, { cookie: /** @type {string} */ (cookie) });
   };
   const admitted = () => fake.admissions.length;
-  const runReads = () => fake.requests.filter((r) => r.method === 'GET' && r.path.startsWith('/sfx/v1/runs/')).length;
+  // Run state reads only: the follower's stream and the evidence reads are other operations.
+  const runReads = () => fake.requests.filter((r) => r.method === 'GET' && /^\/sfx\/v1\/runs\/[^/]+$/.test(r.path)).length;
+  /** The stored conversation. @param {string} id */
+  const stored = async (id) => (await app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === id)?.doc;
   let b = await signedIn();
 
   // The home, empty; the composer's own refusals (blank; longer than the policy allows).
@@ -229,6 +313,8 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   assert.equal(admitted(), 1, 'reading, polling and refreshing never admit (W1)');
   assert.ok(fake.requests.some((r) => /^\/sfx\/v1\/runs\/[^/]+\/output$/.test(r.path)), 'an ended run has its output read');
   await state(b, 'state (completed)', first);
+  // Its review: OV3's own output names no page (none); its evidence was read once at its end.
+  await b.get('review (no page named)', paths.review(first));
 
   // Follow-ups: one proposed, a second supersedes it; the second fails.
   ({ page } = await submit(b, 'follow-up', page, at, { intent: 'objective' }, { set: { objective: `${objective} Then group them by owner.` } }));
@@ -281,6 +367,116 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   const catalogReads = fake.requests.filter((r) => r.path === '/sfx/v1/circuits').length;
   await b.get('network (catalog reused)', paths.network());
   assert.equal(fake.requests.filter((r) => r.path === '/sfx/v1/circuits').length, catalogReads, 'the catalog is reused for catalogCacheSeconds');
+
+  // ---------------------------------------------------------- the journey (docs/gcp-integration-plan.md J1–J4, M1)
+  const journeyStart = admitted();
+  const [notDeclared, declared] = workbenchServices;
+  const input = firstExample('workbench/input/service.schema.json').input;
+  /** The latest admission's fake run. */
+  const latestRun = () => /** @type {import('./sfx-api-fake.js').FakeRun} */ (fake.admissions.at(-1));
+  /** The observation the state answer gives a conversation's running turn. @param {string} label @param {string} id */
+  const observation = async (label, id) => (await state(b, label, id)).turns.find((/** @type {any} */ x) => !x.terminal)?.observation;
+  /**
+   * Start, approve and open one objective run under `plan`: the page view starts its follower.
+   * @param {string} label @param {Partial<import('./sfx-api-fake.js').RunPlan>} plan
+   */
+  const started = async (label, plan) => {
+    fake.planRuns(plan);
+    const s = await submit(b, `objective (${label})`, await b.get(`home (${label})`, paths.home()), paths.home(), { intent: 'objective' }, { set: { objective: `${objective} (${label})` } });
+    const id = conversationIn(s.location);
+    await submit(b, `approve (${label})`, s.page, paths.conversation(id), { intent: 'approve', turn: offered(s.page, id, 'approve') });
+    return id;
+  };
+
+  if (declared) {
+    // A declared service, chosen: its chip and input in the composer, the objective composed in its words, the scope
+    // read from its declaration; then approved, followed by its stream to the end, and its review.
+    fake.planRuns({ output: 'route', nested: declared.capabilityId, page: 'match' });
+    const chosen = await b.get('home (a declared service chosen)', paths.withQuery(paths.home(), { service: declared.id }));
+    await submit(b, 'service (an input outside its rule)', chosen, paths.home(), { intent: 'service', service: declared.id }, { set: { input: 'x'.repeat(declared.input.maxLength + 1) }, status: 422, observe: false });
+    ({ page, location } = await submit(b, 'service (declared)', chosen, paths.home(), { intent: 'service', service: declared.id }, { set: { input } }));
+    assert.equal(noticeIn(location), 'created');
+    const journey = conversationIn(location);
+    const jat = paths.conversation(journey);
+    assert.equal((await stored(journey))?.turns[0].service?.serviceId, declared.id, 'the turn records the service it was composed from');
+    ({ page } = await submit(b, 'approve (a declared service)', page, jat, { intent: 'approve', turn: offered(page, journey, 'approve') }));
+    await until(async () => (await stored(journey))?.turns.at(-1)?.progress, 'the follower wrote the running turn\'s progress');
+    assert.equal(await observation('state (following)', journey), 'following');
+    await b.get('conversation (followed)', jat);
+    page = await runToEnd(b, 'a declared service\'s run', journey);
+    const done = (await stored(journey))?.turns.at(-1);
+    assert.ok(done?.outcome && done?.evidence, 'a finished run keeps its outcome and its evidence');
+    for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, the page verified)`, paths.withQuery(paths.review(journey), { tab }));
+    // A follow-up from the service, where the conversation's composer offers it.
+    const offeredHere = await b.get('conversation (a service chosen)', paths.withQuery(jat, { service: declared.id }));
+    if (workbenchForm(offeredHere.text, jat, { intent: 'service', service: declared.id })) await submit(b, 'service (a follow-up)', offeredHere, jat, { intent: 'service', service: declared.id }, { set: { input } });
+  }
+  if (notDeclared && declared) {
+    // A service whose capability the catalog does not list: shown as such, and it cannot start (a view that offers
+    // no start for it shows only that).
+    const chosen = await b.get('home (a service not declared chosen)', paths.withQuery(paths.home(), { service: notDeclared.id }));
+    if (workbenchForm(chosen.text, paths.home(), { intent: 'service', service: notDeclared.id })) {
+      await submit(b, 'service (not declared)', chosen, paths.home(), { intent: 'service', service: notDeclared.id }, { set: { input }, status: 422 });
+    }
+  }
+
+  // A stream that drops: the follower reconnects after its cursor, and follows on.
+  const dropping = await started('a stream that drops', { stream: 'drop' });
+  await b.get('conversation (following after a drop)', paths.conversation(dropping));
+  await until(() => latestRun().streams >= 2, 'the follower reconnected after the drop');
+  await state(b, 'state (resumed after a drop)', dropping);
+  await runToEnd(b, 'a run whose stream dropped', dropping);
+  // A stream the API cannot serve: reconnecting, then unavailable after retrySeconds; the run is still read.
+  const busy = await started('a stream that cannot be served', { stream: 'unavailable' });
+  await b.get('conversation (stream unavailable)', paths.conversation(busy));
+  await until(async () => (await observation('state (reconnecting)', busy)) === 'reconnecting', 'the follower is reconnecting');
+  advance(policy.observe.retrySeconds + 1);
+  await until(async () => (await observation('state (stream unavailable)', busy)) === 'unavailable', 'the stream is unavailable after retrySeconds');
+  await runToEnd(b, 'a run followed by its state only', busy);
+  // The stream ends at the session's end: the follower stops and never reconnects with that session (X11).
+  const expiring = await started('a stream ended by the session', { stream: 'session-ended' });
+  await b.get('conversation (session-ended)', paths.conversation(expiring));
+  await until(async () => (await observation('state (stream ended)', expiring)) === 'ended', 'the follower stopped at session-ended');
+  await runToEnd(b, 'a run whose stream ended with the session', expiring);
+  // A stream that never ends: bounded by observe.maxSeconds.
+  const silent = await started('a stream that never ends', { stream: 'silent' });
+  await b.get('conversation (a quiet stream)', paths.conversation(silent));
+  await until(async () => (await stored(silent))?.turns.at(-1)?.progress, 'the follower wrote what the quiet stream sent');
+  advance(policy.observe.maxSeconds + 1);
+  await until(async () => (await observation('state (past maxSeconds)', silent)) === 'unavailable', 'the follower stopped at maxSeconds');
+  b = await signedIn(); // the clock moved past the recheck interval
+  await runToEnd(b, 'a run whose stream never ended', silent);
+
+  // Outcomes and evidence: a variant the declaration gives no meaning; evidence partial, unavailable, no events kept.
+  for (const [label, plan] of /** @type {const} */ ([
+    ['an outcome variant without a declared meaning', { output: 'route', variant: 'NOT_RETAINED' }],
+    ['evidence partial', { events: 'digest' }],
+    ['evidence unavailable', { events: 'digest', graph: 'unavailable' }],
+    ['no events retained', { events: 'none' }],
+    ['a page whose bytes differ', { output: 'route', page: 'wrong' }],
+    ['a page that cannot be read', { output: 'route', page: 'length' }],
+  ])) {
+    const id = await started(label, plan);
+    await runToEnd(b, label, id);
+    for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, ${label})`, paths.withQuery(paths.review(id), { tab }));
+  }
+  assert.equal(admitted(), journeyStart + 10 + (declared ? 1 : 0), 'following streams, polling, reading declarations and evidence admit nothing (X2)');
+  fake.planRuns();
+
+  // A declared provider's inspection, captured with the viewer's bearer, and a capture while the API is down.
+  const provider = workbenchProviders[0];
+  if (provider) {
+    const providers = await b.get('providers (not read yet)', paths.networkProviders());
+    if (workbenchForm(providers.text, paths.networkProviders(), { intent: 'inspect', provider: provider.id })) {
+      ({ location } = await submit(b, 'inspect (captured)', providers, paths.networkProviders(), { intent: 'inspect', provider: provider.id }));
+      assert.equal(noticeIn(location), 'provider-read');
+      fake.setMode('down');
+      ({ location } = await submit(b, 'inspect (the API down)', await b.get('providers (read)', paths.networkProviders()), paths.networkProviders(), { intent: 'inspect', provider: provider.id }));
+      fake.setMode('normal');
+      assert.equal(noticeIn(location), 'unavailable');
+      assert.equal(admitted(), journeyStart + 10 + (declared ? 1 : 0), 'a capture admits nothing (X2)');
+    }
+  }
 
   // Archive, the archived page, and restoring from it.
   ({ page } = await submit(b, 'archive', page, paths.conversation(inProject), { intent: 'archive', archived: 'true' }));
@@ -342,6 +538,7 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   await b.app.content.put('workbench', example.id, example);
   assert.equal((await b.get('another person\'s conversation', paths.conversation(example.conversationId))).status, 404, 'another person\'s conversation is not found');
   assert.equal((await b.get('another person\'s run state', paths.state(example.conversationId))).status, 404, 'another person\'s run state is not found');
+  assert.equal((await b.get('another person\'s review', paths.review(example.conversationId))).status, 404, 'another person\'s review is not found');
   assert.equal((await b.get('an unknown conversation', paths.conversation('c000000000000'))).status, 404, 'an unknown conversation is not found');
   page = await b.get('conversation (own)', at);
   const rename = /** @type {URLSearchParams} */ (workbenchForm(page.text, at, { intent: 'rename' }));
@@ -407,16 +604,25 @@ export async function renderWorkbenchAdminPages({ t, grab, bootReal }) {
   await driveWorkbench({ t, boot: bootReal, fetchFor: (app) => (label, req) => grab(app, `workbench: ${label}`, req) });
 }
 
+/**
+ * The delivered documents the review's page route serves (inline and as a download) for a page whose bytes match the
+ * outcome's digest, with their headers: G2 checks each against its own response class. They are never among the
+ * rendered pages, whose CSP is the site's.
+ * @param {{t: import('node:test').TestContext, bootReal: Boot}} ctx
+ * @returns {Promise<{label: string, status: number, html: string, headers: import('node:http').IncomingHttpHeaders}[]>}
+ */
+export async function renderDeliveredDocuments({ t, bootReal }) {
+  const { browser, conversationId, turnId } = await deliveredRun(t, bootReal);
+  const out = [];
+  for (const [label, query] of /** @type {const} */ ([['inline', { turn: turnId }], ['download', { turn: turnId, download: '1' }]])) {
+    const res = await browser.get(`delivered document (${label})`, paths.withQuery(paths.reviewPage(conversationId), query));
+    out.push({ label: `workbench: delivered document (${label})`, status: res.status, html: res.text, headers: res.headers });
+  }
+  return out;
+}
+
 /** @param {string} s */
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-
-/** The run-call contract each fake API answer is read with (refusals: their own contract). @param {import('./sfx-api-fake.js').FakeAnswer} a */
-function runAnswerContract(a) {
-  if (!a.path.startsWith('/sfx/v1/runs')) return null;
-  if (a.status >= 400) return 'external/sfx-api/refusal.schema.json';
-  if (a.method === 'POST') return 'external/sfx-api/admitted.schema.json';
-  return a.path.endsWith('/output') ? 'external/sfx-api/output.schema.json' : 'external/sfx-api/run.schema.json';
-}
 
 /**
  * @param {{t: import('node:test').TestContext, add: (contract: string, label: string, value: unknown) => void}} ctx
@@ -432,6 +638,8 @@ export async function observeWorkbenchAdmin({ t, add }) {
   };
   /** Every distinct conversation document the stores held during the crawl. @type {Map<string, any>} */
   const stored = new Map();
+  /** Every distinct provider inspection the stores held. @type {Map<string, any>} */
+  const inspections = new Map();
   /** @param {string} label @param {string} location */
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
@@ -443,6 +651,7 @@ export async function observeWorkbenchAdmin({ t, add }) {
     fetchFor: (app) => {
       const snapshot = async () => {
         for (const { doc } of await app.content.list('workbench')) stored.set(JSON.stringify(doc), doc);
+        for (const { doc } of await app.content.list('inspections')) inspections.set(JSON.stringify(doc), doc);
       };
       return async (label, req) => {
         // What the store holds before and after each request: every phase a turn passes through on the way.
@@ -466,18 +675,39 @@ export async function observeWorkbenchAdmin({ t, add }) {
   [...stored.values()].forEach((doc, i) => add('workbench/conversation.schema.json', `workbench: stored conversation ${i + 1} (${doc.conversationId}: ${doc.turns.map((/** @type {any} */ x) => x.phase).join(', ')})`, doc));
   const phases = new Set([...stored.values()].flatMap((doc) => doc.turns.map((/** @type {any} */ x) => x.phase)));
   assert.deepEqual([...phases].sort(), ['admitting', 'cancelled', 'completed', 'failed', 'ready', 'refused', 'running', 'superseded', 'uncertain'], 'the crawl stored a turn in every phase');
+  [...inspections.values()].forEach((doc, i) => add('workbench/inspection.schema.json', `workbench: stored inspection ${i + 1} (${doc.id})`, doc));
+  // Every bound of policy/workbench v2 holds on what the crawl stored (X4), and a capture keeps only the result sets the
+  // policy allows: never the raw SQL or the model prompts an inspection answers beside them.
+  const { observe, evidence, inspection } = workbenchPolicy;
+  for (const doc of stored.values()) {
+    for (const x of doc.turns) {
+      if (x.progress) assert.ok(x.progress.steps.length <= observe.stepsMax && x.progress.kept.length <= observe.keptMax, `${doc.conversationId}: progress within observe.stepsMax and keptMax`);
+      if (x.evidence) assert.ok((x.evidence.basis ?? []).length <= evidence.basisMax && (x.evidence.timing?.steps ?? []).length <= evidence.timingStepsMax && (x.evidence.attempts ?? []).length <= evidence.attemptsMax, `${doc.conversationId}: evidence within its bounds`);
+      if (x.outcome) assert.ok(x.outcome.fields.length <= evidence.fieldsMax, `${doc.conversationId}: outcome within evidence.fieldsMax`);
+    }
+  }
+  assert.ok([...stored.values()].some((doc) => doc.turns.some((/** @type {any} */ x) => x.progress && x.evidence && x.outcome)), 'the crawl stored a followed run with its outcome and evidence');
+  for (const doc of inspections.values()) {
+    assert.ok(doc.sections.length <= inspection.sectionsMax, `${doc.id}: within inspection.sectionsMax`);
+    for (const s of doc.sections) {
+      assert.ok(inspection.resultSets.includes(s.key), `${doc.id}: only an allowed result set is kept (${s.key})`);
+      assert.ok(s.rows.length <= inspection.rowsMax && s.rows.every((/** @type {any} */ r) => Array.from(r.value).length <= inspection.valueMaxChars), `${doc.id}: ${s.key} within inspection.rowsMax and valueMaxChars`);
+    }
+  }
+  if (workbenchProviders.length) assert.ok([...inspections.values()].some((doc) => doc.truncated), 'a capture past its bounds is kept truncated and says so');
 
   for (const [n, fake] of fakes.entries()) {
     fake.requests.filter((r) => r.method === 'POST' && r.path === '/sfx/v1/runs').forEach((r, i) => add('external/sfx-api/admission.schema.json', `workbench fake ${n + 1}: admission ${i + 1} the website sent`, r.body));
     fake.answers.forEach((a, i) => {
-      const contract = a.mode === 'garbage' ? null : runAnswerContract(a);
+      const contract = a.mode === 'garbage' || a.mode === 'html502' ? null : answerContract(a);
       if (contract) add(contract, `workbench fake ${n + 1}: answer ${i + 1}: ${a.method} ${a.path} ${a.status} (${a.mode})`, a.body);
     });
+    observeFrames(fake, `workbench fake ${n + 1}`, add);
   }
   for (const [i, app] of apps.entries()) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
   }
   const keys = new Set(seen.map((s) => s.key));
-  for (const key of ['workbench-home', 'workbench-conversation', 'workbench-project', 'workbench-projects', 'workbench-capabilities', 'workbench-network', 'workbench-archived']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  for (const key of ['workbench-home', 'workbench-conversation', 'workbench-review', 'workbench-project', 'workbench-projects', 'workbench-capabilities', 'workbench-network', 'workbench-archived']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench: ctx for view "${key}" at ${ctx.path}`, ctx);
 }
