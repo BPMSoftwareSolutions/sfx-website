@@ -96,10 +96,11 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
 server.js                 entry point (App Service runs `node server.js`)
 src/app.js                composition root: wires config, store, policy, content and views into src/server/*
 src/server/               router, rendering, form pipeline, admin, health, feeds (never reach content/views)
-src/policy/*.json         policy as contracted data: http (CSP, headers, caching, limits), endpoints, crawlers, storage, cms,
-                          sfx-api (API client and admin session), access (who may use which admin surface),
-                          estate-readings (which facts are read from the SideFX estate, and how),
-                          workbench (the OV3 entry, the workbench's limits and intervals)
+src/policy/*.json         policy as contracted data: http (CSP, headers, the workbench review's two response classes,
+                          caching, limits), endpoints, crawlers, storage, cms, sfx-api (API client and admin session),
+                          access (who may use which admin surface), estate-readings (which facts are read from the
+                          SideFX estate, and how), workbench (the OV3 entry, the declared actions, the workbench's
+                          limits, intervals and bounds)
 src/config.js             environment configuration, validated at startup against contracts/env.schema.json
 src/lib/                  html escaping, http, static assets, security headers, validation engine, tokens,
                           markdown (safe subset), image (type from bytes), multipart, editor paths, projection;
@@ -112,9 +113,13 @@ src/server/cms/           publishing service (lifecycle, visibility, revisions),
                           estate readings (readings.js: capture, history, the latest for public pages)
 src/server/session.js     admin identity: the sealed session, sign-in and sign-out (sign-in.js), the viewer (viewer.js)
 src/server/workbench/     the agentic workbench (/admin/workbench): conversations (store.js), the turn lifecycle
-                          (service.js), the view data (view.js), every route (admin.js)
-src/sfx-api/              the SideFX API client, identity operations, estate reads and objective runs (runs.js);
-                          only the composition root imports it
+                          (service.js), the follower of a running run (observe.js), declared services and provider
+                          inspections (declarations.js), evidence and verified pages (review.js), declared actions
+                          (actions.js, none declared yet), a program's board and the network's tabs (programs.js,
+                          machinery.js), the view data (view.js), every route (admin.js)
+src/sfx-api/              the SideFX API client, identity operations, estate and declaration reads, objective runs
+                          (runs.js), a run's event stream (stream.js) and its retained evidence (events.js); only the
+                          composition root imports it
 src/content/*.json        content as data: site, routes, navigation, footer, forms copy, messages, changelog …
 src/content/pages/*.json  every page's copy as an ordered list of typed blocks
 src/views/                layout, primitives, icons, blocks (renderer), features (bespoke visuals), pages,
@@ -139,11 +144,14 @@ public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
                           is checked against one crawl of the running site (test/helpers/observe.js)
 test/critical/            the five owner-approved outage-critical checks
-test/invariants/          Ring 0 guards: import direction, security, privacy, durable lead storage
+test/invariants/          Ring 0 guards: import direction, security, privacy, durable lead storage, credential
+                          containment, outage isolation, public pages that don't vary by session, verified bytes
 Dockerfile                production container (node:24-alpine + app files)
 infra/                    Bicep for a fresh environment only (see infra/README.md)
 scripts/contracts/        generate.mjs (all generated outputs, --check), compat.mjs (version gate), lib.mjs
 scripts/design/           sign-in-experience.mjs (renders the sign-in walkthrough from the running code)
+scripts/records/          p0-2-evidence.mjs: the GCP integration plan's first evidence against the SideFX API,
+                          run by the owner from a terminal (docs/records/README.md)
 scripts/deploy-container.ps1  build in ACR + deploy to the existing www.sidefx.io app
 scripts/deploy.ps1        provision a fresh environment from Bicep + zip deploy
 docs/architecture.md      architecture model: rings, boundaries, contract catalog
@@ -152,9 +160,11 @@ docs/sfx-api-integration-plan.md  SideFX API integration (editor identity, estat
 docs/cms.md               content management and distribution: collections, lifecycle, visibility, editor, delivery
 docs/identity.md          admin sign-in with a SideFX identity: sessions, access, break-glass, one-time setup
 docs/estate-readings.md   facts read from the SideFX estate: capture in the editor, provenance, public stats
-docs/workbench.md         the agentic workbench as built: objectives, approval, OV3 runs, conversations, projects
+docs/workbench.md         the agentic workbench as built: objectives, declared services, approval, OV3 runs followed
+                          as they run, outcomes and the review, conversations, projects, providers, programs
 docs/workbench-plan.md    the workbench's build plan: decisions WD1-WD6, invariants W1-W9, routes, contracts
-docs/gcp-integration-plan.md  GCP integration in the workbench: build plan: decisions GD1-GD15, invariants X1-X11 and the ones it changes, items, upstream requests
+docs/gcp-integration-plan.md  GCP integration in the workbench: build plan and its status: decisions GD1-GD15, invariants X1-X11 and the ones it changes, contracts as built, items, upstream requests
+docs/records/             dated evidence records, one file per run (none yet); README.md describes the P0.2 record's format
 docs/testing.md           testing policy and the register of every check (test-analysis.md: findings and decisions)
 docs/deploy.md            deployment guide
 ```
@@ -167,7 +177,7 @@ All copy is data in `src/content/`. Each JSON file starts with a `"$schema"` poi
 - **Navigation, footer, SEO titles and descriptions:** `navigation.json`, `footer.json`, `routes.json`.
 - **Changelog, roles, integrations, form labels and messages:** `changelog.json`, `careers.json`, `integrations.json`, `form-copy.json`, `messages.json`.
 - **Articles, blog posts, videos, authors, categories, images:** not files. Editors manage them at `/admin/content`, and they are stored content: create, preview, publish, schedule, update, unpublish and archive with no commit and no deploy. See [docs/cms.md](docs/cms.md). The copy around them is data as usual: `articles.json` (public pages, share targets) and `cms-admin.json` (the editor).
-- **The workbench:** its copy is `workbench.json` (the signed-in workbench) and `workbench-front-door.json` (`/workbench`); its projects are declared in `workbench-projects.json`. Conversations are stored content, private to each person. See [docs/workbench.md](docs/workbench.md).
+- **The workbench:** its copy is `workbench.json` (the signed-in workbench), `workbench-machinery.json` (the network's tabs and the program views) and `workbench-front-door.json` (`/workbench`). Its projects are declared in `workbench-projects.json`, the services it offers and the providers it shows in `workbench-services.json`, and its programs in `workbench-programs.json`. Conversations are stored content, private to each person; the provider inspections people read from the registry are stored content too, each shown with whose read it is. See [docs/workbench.md](docs/workbench.md).
 
 ### Adding a page
 
