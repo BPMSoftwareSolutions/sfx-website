@@ -1,22 +1,29 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v1.json",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v2.json",
   "title": "Kubernetes API answer: the token Secret as metadata",
   "description": "What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of Secrets by field selector (the token Secret's name and type), asked as PartialObjectMetadataList so that no Secret's data is ever sent: at most the one token Secret, as its metadata. The runbook reads its identity, labels and annotations (the token controller's mark, kubernetes.io/service-account.uid) after it validated the answer: an answer that violates this contract is never partly used, and the Secret's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
   "type": "object",
-  "required": ["items"],
+  "required": [],
   "properties": {
     "items": {
-      "type": "array",
+      "type": [
+        "array",
+        "null"
+      ],
       "maxItems": 1,
       "items": {
         "type": "object",
-        "required": ["metadata"],
+        "required": [
+          "metadata"
+        ],
         "properties": {
-          "metadata": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json#/$defs/metadata" }
+          "metadata": {
+            "$ref": "https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json#/$defs/metadata"
+          }
         }
       },
-      "$comment": "The field selector names one Secret by its name, which is unique in its namespace."
+      "$comment": "The field selector names one Secret by its name, which is unique in its namespace. When no Secret matches, the API answers `items: null` (a metadata-only list serializes an empty list as null; recorded 2026-11-12, inspection 210413Z, where v1 required an array and refused it), so null means none."
     }
   },
   "examples": [
@@ -29,12 +36,29 @@
             "name": "sfx-assessor-token",
             "namespace": "sfx-subjects",
             "uid": "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7",
-            "labels": { "app.kubernetes.io/part-of": "sfx-gcp-integration" },
-            "annotations": { "kubernetes.io/service-account.name": "sfx-assessor", "kubernetes.io/service-account.uid": "0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31" }
+            "labels": {
+              "app.kubernetes.io/part-of": "sfx-gcp-integration"
+            },
+            "annotations": {
+              "kubernetes.io/service-account.name": "sfx-assessor",
+              "kubernetes.io/service-account.uid": "0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31"
+            }
           }
         }
       ]
     },
-    { "kind": "PartialObjectMetadataList", "apiVersion": "meta.k8s.io/v1", "items": [] }
+    {
+      "kind": "PartialObjectMetadataList",
+      "apiVersion": "meta.k8s.io/v1",
+      "items": []
+    },
+    {
+      "kind": "PartialObjectMetadataList",
+      "apiVersion": "meta.k8s.io/v1",
+      "metadata": {
+        "resourceVersion": "1"
+      },
+      "items": null
+    }
   ]
 }

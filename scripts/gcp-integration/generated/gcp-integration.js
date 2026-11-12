@@ -34350,7 +34350,7 @@ validate665.evaluated = {"props":{"metadata":true,"status":true},"dynamicProps":
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_k8s_metadata_list = validate666;
-const schema1068 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v1.json","title":"Kubernetes API answer: the token Secret as metadata","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of Secrets by field selector (the token Secret's name and type), asked as PartialObjectMetadataList so that no Secret's data is ever sent: at most the one token Secret, as its metadata. The runbook reads its identity, labels and annotations (the token controller's mark, kubernetes.io/service-account.uid) after it validated the answer: an answer that violates this contract is never partly used, and the Secret's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["items"],"properties":{"items":{"type":"array","maxItems":1,"items":{"type":"object","required":["metadata"],"properties":{"metadata":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json#/$defs/metadata"}}},"$comment":"The field selector names one Secret by its name, which is unique in its namespace."}},"examples":[{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","items":[{"metadata":{"name":"sfx-assessor-token","namespace":"sfx-subjects","uid":"6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7","labels":{"app.kubernetes.io/part-of":"sfx-gcp-integration"},"annotations":{"kubernetes.io/service-account.name":"sfx-assessor","kubernetes.io/service-account.uid":"0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31"}}}]},{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","items":[]}]};
+const schema1068 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v2.json","title":"Kubernetes API answer: the token Secret as metadata","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of Secrets by field selector (the token Secret's name and type), asked as PartialObjectMetadataList so that no Secret's data is ever sent: at most the one token Secret, as its metadata. The runbook reads its identity, labels and annotations (the token controller's mark, kubernetes.io/service-account.uid) after it validated the answer: an answer that violates this contract is never partly used, and the Secret's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":[],"properties":{"items":{"type":["array","null"],"maxItems":1,"items":{"type":"object","required":["metadata"],"properties":{"metadata":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json#/$defs/metadata"}}},"$comment":"The field selector names one Secret by its name, which is unique in its namespace. When no Secret matches, the API answers `items: null` (a metadata-only list serializes an empty list as null; recorded 2026-11-12, inspection 210413Z, where v1 required an array and refused it), so null means none."}},"examples":[{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","items":[{"metadata":{"name":"sfx-assessor-token","namespace":"sfx-subjects","uid":"6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7","labels":{"app.kubernetes.io/part-of":"sfx-gcp-integration"},"annotations":{"kubernetes.io/service-account.name":"sfx-assessor","kubernetes.io/service-account.uid":"0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31"}}}]},{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","items":[]},{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","metadata":{"resourceVersion":"1"},"items":null}]};
 const schema1070 = {"type":"object","required":["name","uid"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"uid":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},"labels":{"type":"object","additionalProperties":{"type":"string"}},"annotations":{"type":"object","additionalProperties":{"type":"string"}}}};
 
 function validate670(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -34571,7 +34571,7 @@ validate670.evaluated = {"props":{"name":true,"namespace":true,"uid":true,"label
 
 
 function validate666(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v2.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate666.evaluated;
@@ -34582,8 +34582,10 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(data && typeof data == "object" && !Array.isArray(data)){
-if(data.items === undefined){
-const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "items"},message:"must have required property '"+"items"+"'"};
+if(data.items !== undefined){
+let data0 = data.items;
+if((!(Array.isArray(data0))) && (data0 !== null)){
+const err0 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: schema1068.properties.items.type},message:"must be array,null"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -34592,8 +34594,6 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(data.items !== undefined){
-let data0 = data.items;
 if(Array.isArray(data0)){
 if(data0.length > 1){
 const err1 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/maxItems",keyword:"maxItems",params:{limit: 1},message:"must NOT have more than 1 items"};
@@ -34638,25 +34638,15 @@ errors++;
 }
 }
 }
+}
+}
 else {
-const err4 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err4 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err4];
 }
 else {
 vErrors.push(err4);
-}
-errors++;
-}
-}
-}
-else {
-const err5 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err5];
-}
-else {
-vErrors.push(err5);
 }
 errors++;
 }
@@ -46858,16 +46848,17 @@ export const schemas = {
   },
   "k8s-metadata-list": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v1.json",
+    "$id": "https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v2.json",
     "title": "Kubernetes API answer: the token Secret as metadata",
     "description": "What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of Secrets by field selector (the token Secret's name and type), asked as PartialObjectMetadataList so that no Secret's data is ever sent: at most the one token Secret, as its metadata. The runbook reads its identity, labels and annotations (the token controller's mark, kubernetes.io/service-account.uid) after it validated the answer: an answer that violates this contract is never partly used, and the Secret's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.",
     "type": "object",
-    "required": [
-      "items"
-    ],
+    "required": [],
     "properties": {
       "items": {
-        "type": "array",
+        "type": [
+          "array",
+          "null"
+        ],
         "maxItems": 1,
         "items": {
           "type": "object",
@@ -46880,7 +46871,7 @@ export const schemas = {
             }
           }
         },
-        "$comment": "The field selector names one Secret by its name, which is unique in its namespace."
+        "$comment": "The field selector names one Secret by its name, which is unique in its namespace. When no Secret matches, the API answers `items: null` (a metadata-only list serializes an empty list as null; recorded 2026-11-12, inspection 210413Z, where v1 required an array and refused it), so null means none."
       }
     },
     "examples": [
@@ -46908,6 +46899,14 @@ export const schemas = {
         "kind": "PartialObjectMetadataList",
         "apiVersion": "meta.k8s.io/v1",
         "items": []
+      },
+      {
+        "kind": "PartialObjectMetadataList",
+        "apiVersion": "meta.k8s.io/v1",
+        "metadata": {
+          "resourceVersion": "1"
+        },
+        "items": null
       }
     ]
   },

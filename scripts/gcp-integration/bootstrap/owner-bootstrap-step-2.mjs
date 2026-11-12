@@ -207,7 +207,8 @@ async function read(o) {
     if (list.status !== 200) return { ...list, broken: '' };
     const broken = verdict('k8s-metadata-list', list.json);
     if (broken) return { status: 200, json: null, broken };
-    const item = list.json.items[0];
+    // No match answers `items: null` (k8s-metadata-list v2): none.
+    const item = list.json.items?.[0];
     return { status: item ? 200 : 404, json: item ? { metadata: item.metadata, type: o.type } : null, broken: '' };
   }
   const r = await k8s('GET', pathOf(o));

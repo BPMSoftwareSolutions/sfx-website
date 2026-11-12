@@ -1,0 +1,179 @@
+{
+  "record": "owner-bootstrap-step-2",
+  "mode": "inspect",
+  "project": "sidefx-514513",
+  "region": "us-east4",
+  "cluster": "sfx-development",
+  "namespace": "sfx-subjects",
+  "startedAt": "2026-11-12T21:05:21.554Z",
+  "endedAt": "2026-11-12T21:05:29.022Z",
+  "gcloud": "593.0.0",
+  "outcome": "INSPECTED",
+  "operations": [
+    {
+      "step": "cluster",
+      "result": "reused",
+      "resource": "projects/sidefx-514513/locations/us-east4/clusters/sfx-development (RUNNING, GKE 1.36.4-gke.2377000, DNS endpoint gke-254ca686159e494ca1135a892d09e05b4291-146446375475.us-east4.gke.goog)",
+      "evidence": "sha256:14b43eee709073220704e3e9c69b0577fee081a5d45ad1918b0016e3cb1aa4fa",
+      "detail": "Kubernetes tokens on the DNS endpoint: allowed"
+    },
+    {
+      "step": "Namespace",
+      "result": "would-create",
+      "resource": "Namespace sfx-subjects"
+    },
+    {
+      "step": "ServiceAccount",
+      "result": "would-create",
+      "resource": "ServiceAccount sfx-subjects/sfx-assessor"
+    },
+    {
+      "step": "Role",
+      "result": "would-create",
+      "resource": "Role sfx-subjects/sfx-assessor-read"
+    },
+    {
+      "step": "RoleBinding",
+      "result": "would-create",
+      "resource": "RoleBinding sfx-subjects/sfx-assessor-read"
+    },
+    {
+      "step": "Secret",
+      "result": "would-create",
+      "resource": "Secret sfx-subjects/sfx-assessor-token"
+    },
+    {
+      "step": "Deployment",
+      "result": "would-create",
+      "resource": "Deployment sfx-subjects/hello-app"
+    }
+  ],
+  "checks": {
+    "tokenSecret": {
+      "secret": "sfx-subjects/sfx-assessor-token",
+      "filledByTokenController": false,
+      "valueRead": false
+    },
+    "subject": {
+      "deployment": "sfx-subjects/hello-app",
+      "image": "us-docker.pkg.dev/google-samples/containers/gke/hello-app@sha256:649188051906c9df7f87fb2ef04a21acbdb009c0877fa67b3132b83230411f6e",
+      "tag": "1.0",
+      "availableReplicas": 0,
+      "pods": 0,
+      "readyPods": 0,
+      "podsOnPinnedDigest": 0
+    },
+    "access": {
+      "subject": "system:serviceaccount:sfx-subjects:sfx-assessor",
+      "held": 8,
+      "of": 15,
+      "reviews": [
+        {
+          "verb": "get",
+          "resource": "apps/deployments",
+          "namespace": "sfx-subjects",
+          "expected": "allowed",
+          "actual": "refused"
+        },
+        {
+          "verb": "list",
+          "resource": "apps/deployments",
+          "namespace": "sfx-subjects",
+          "expected": "allowed",
+          "actual": "refused"
+        },
+        {
+          "verb": "watch",
+          "resource": "apps/deployments",
+          "namespace": "sfx-subjects",
+          "expected": "allowed",
+          "actual": "refused"
+        },
+        {
+          "verb": "list",
+          "resource": "apps/replicasets",
+          "namespace": "sfx-subjects",
+          "expected": "allowed",
+          "actual": "refused"
+        },
+        {
+          "verb": "get",
+          "resource": "pods",
+          "namespace": "sfx-subjects",
+          "expected": "allowed",
+          "actual": "refused"
+        },
+        {
+          "verb": "list",
+          "resource": "pods",
+          "namespace": "sfx-subjects",
+          "expected": "allowed",
+          "actual": "refused"
+        },
+        {
+          "verb": "get",
+          "resource": "pods/proxy",
+          "namespace": "sfx-subjects",
+          "expected": "allowed",
+          "actual": "refused"
+        },
+        {
+          "verb": "get",
+          "resource": "secrets",
+          "namespace": "sfx-subjects",
+          "expected": "refused",
+          "actual": "refused"
+        },
+        {
+          "verb": "list",
+          "resource": "secrets",
+          "namespace": "sfx-subjects",
+          "expected": "refused",
+          "actual": "refused"
+        },
+        {
+          "verb": "create",
+          "resource": "pods",
+          "namespace": "sfx-subjects",
+          "expected": "refused",
+          "actual": "refused"
+        },
+        {
+          "verb": "create",
+          "resource": "pods/exec",
+          "namespace": "sfx-subjects",
+          "expected": "refused",
+          "actual": "refused"
+        },
+        {
+          "verb": "update",
+          "resource": "apps/deployments",
+          "namespace": "sfx-subjects",
+          "expected": "refused",
+          "actual": "refused"
+        },
+        {
+          "verb": "delete",
+          "resource": "apps/deployments",
+          "namespace": "sfx-subjects",
+          "expected": "refused",
+          "actual": "refused"
+        },
+        {
+          "verb": "get",
+          "resource": "pods",
+          "namespace": "kube-system",
+          "expected": "refused",
+          "actual": "refused"
+        },
+        {
+          "verb": "list",
+          "resource": "pods",
+          "namespace": "(all)",
+          "expected": "refused",
+          "actual": "refused"
+        }
+      ]
+    }
+  }
+}

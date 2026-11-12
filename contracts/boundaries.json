@@ -1820,7 +1820,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v1.json",
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v2.json",
           "enforcedBy": [
             "tool-validator"
           ]
