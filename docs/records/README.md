@@ -6,17 +6,23 @@ answer's content beyond its shape.
 
 ## P0.2 evidence: `p0-2-evidence-<date>[-n].json`
 
-Written by `scripts/records/p0-2-evidence.mjs`, which the owner runs from a terminal against `SFX_API_ORIGIN`
-([gcp-integration-plan.md](../gcp-integration-plan.md), section 8.1, P0.2):
+Written by `scripts/records/p0-2-evidence.mjs`, run from a terminal ([gcp-integration-plan.md](../gcp-integration-plan.md),
+section 8.1, P0.2), in one of two ways:
 
 ```
+node scripts/records/p0-2-evidence.mjs --cli-session --yes
 SFX_API_ORIGIN=https://<sfx-api-test host> node scripts/records/p0-2-evidence.mjs
 ```
 
-The script asks for the SideFX identifier and the password on the terminal (the password is not shown), signs in
-through the website's own client (`src/sfx-api/`, with the website's policy and contracts), and asks again before it
-admits the one OV3 run, and once more before it replays that admission with the same idempotency key. It signs out at
-the end, whatever happened. A second run on the same day writes `-2`, and so on.
+With `--cli-session` the script uses the user session the installed SideFX CLI already holds (`sfx-api login`, kept
+in the operating system's protected store), opened in the script's process only, against that session's endpoint;
+sign-in and sign-out are not exercised (`signIn.disposition` is `cli-session`), so the CLI stays signed in. `--yes`
+admits the suggested objective and replays the admission without asking. Without `--cli-session` the script asks for
+the SideFX identifier and the password on the terminal (the password is not shown), signs in through the website's
+own client, asks before it admits the one OV3 run and before it replays that admission with the same idempotency
+key, and signs out at the end, whatever happened. Either way every read and the admission go through the website's
+own client (`src/sfx-api/`, with the website's policy and contracts). A second run on the same day writes `-2`, and
+so on.
 
 | Member | What it holds |
 |---|---|
