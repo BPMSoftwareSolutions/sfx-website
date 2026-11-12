@@ -45,6 +45,7 @@ import { observeReadingsAdmin } from './readings-admin.js';
 import { observeReadingsPublic } from './readings-public.js';
 import { observeWorkbenchAdmin } from './workbench-admin.js';
 import { observeWorkbenchPublic } from './workbench-public.js';
+import { observeWorkbenchProgram } from './workbench-program.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
 
 /** @typedef {{label: string, value: unknown}} Observation */
@@ -257,6 +258,8 @@ export async function observeSite(t) {
   // The agentic workbench (docs/workbench-plan.md): signed in, and its public front door.
   await observeWorkbenchAdmin({ t, add });
   await observeWorkbenchPublic({ t, add });
+  // The workbench's machinery tabs and programs (docs/gcp-integration-plan.md M1, M2, R1-R3).
+  await observeWorkbenchProgram({ t, add });
 
   // check-leads over a file store holding valid, legacy (one per declared migration), violating and corrupt records.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-observe-'));
