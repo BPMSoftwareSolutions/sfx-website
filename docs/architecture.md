@@ -446,6 +446,7 @@ A test never restates a contract. A rule a schema can state goes into the schema
 
 - **CI and tests** use Ajv directly, in strict mode (unknown keywords are errors).
 - **Runtime validators are generated, not written.** Ajv's standalone mode compiles every runtime schema into plain ESM in `src/generated/`: bundles for the lead forms, queries, request headers, editor input, admin sign-in posts, workbench posts and the SideFX API's requests, answers and stream frames; `data-contracts.js` for every data file; and one module per record or response in `validators/` (env, leads and their migrations, the content collections, the workbench's conversations and provider inspections, its state answer, the sealed admin session, Azure tokens, Table and Blob responses). The server imports those functions, so the production image still has no `node_modules`.
+- **Operator tooling** compiles its validators the same way, outside `src/`: the GCP integration's runbooks, capability builder and plan script use `scripts/gcp-integration/generated/`, and the P0.2 evidence script uses `scripts/records/generated/`. They never reach the image, which carries only `src`, `public`, `server.js` and `package.json`.
 - **Guards** keep the generated code self-contained:
   - Schemas avoid keywords that need Ajv's runtime helpers: use `pattern`, not `format`.
   - CI asserts the generated files import nothing.
