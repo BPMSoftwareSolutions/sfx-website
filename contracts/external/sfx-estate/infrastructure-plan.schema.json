@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-plan/v1.json",
+  "title": "Estate contract infrastructure-plan.v1",
+  "description": "The outcome of the estate capabilities plan-infrastructure and plan-gcp-infrastructure, as the estate declares it; plan-gcp-infrastructure reuses it unchanged. Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations), checks it against the DSL and checks that its SHA-256 is the schema digest the estate recorded (wiring.json knownSchemaDigest). The GCP tooling validates every plan outcome it reads against it before it uses one: an outcome that violates it is not used.",
+  "examples": [
+    {
+      "contractId": "infrastructure-plan.v1",
+      "status": "PLANNED",
+      "workspace": "sidefx-514513-development",
+      "planDigest": "uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4=",
+      "plan": { "resource_changes": [] },
+      "diagnostics": {}
+    }
+  ],
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["contractId", "status", "workspace", "planDigest"],
+  "properties": {
+    "contractId": { "const": "infrastructure-plan.v1" },
+    "status": { "enum": ["PLANNED", "PLAN_FAILED"] },
+    "workspace": { "type": "string" },
+    "planDigest": { "type": "string" },
+    "plan": {},
+    "diagnostics": { "type": "object" }
+  }
+}

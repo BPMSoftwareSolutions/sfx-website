@@ -1,4 +1,5 @@
 {
+  "$schema": "../../../contracts/editor/gcp-integration/bootstrap-step-2-config.schema.json",
   "$comment": "Owner bootstrap step 2 for the development environment (docs/gcp-integration/first-plan-2026-11-11.md, \"Owner bootstrap\", and Phase 1 unit 1): after the cluster exists, the namespace, the assessor's ServiceAccount with a read role in that namespace, the first subject workload pinned by digest, and the assessor's token, stored with store-credential. The Kubernetes objects are in step-2.manifest.json; the access lists are what the assessor must and must not be able to do (credential rule 4: the assessor reads one namespace).",
   "project": "sidefx-514513",
   "region": "us-east4",

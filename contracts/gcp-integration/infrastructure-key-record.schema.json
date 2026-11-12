@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v1.json",
+  "title": "Infrastructure key record",
+  "description": "docs/gcp-integration/records/<date>-infrastructure-key-<time>Z.json: the last item of owner bootstrap step 1, written by store-infrastructure-key.mjs and validated before it is written. It keeps the run ids, the store-credential receipts (which carry no secret), the key's id and the account, never the key: no member can hold key material.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "account", "reference", "startedAt", "steps", "endedAt"],
+  "properties": {
+    "record": { "const": "infrastructure-key" },
+    "account": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccount" },
+    "reference": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference", "$comment": "The vault reference the key is stored under." },
+    "startedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant" },
+    "endedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant" },
+    "steps": { "type": "array", "minItems": 1, "maxItems": 5, "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["step"],
+      "properties": {
+        "step": { "enum": ["sentinel", "existing user-managed keys", "key created", "stored", "key deleted (not stored)"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "step": { "const": "sentinel" } } },
+          "then": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep" }
+        },
+        {
+          "if": { "properties": { "step": { "const": "existing user-managed keys" } } },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step", "count"],
+            "properties": { "step": true, "count": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count" } }
+          }
+        },
+        {
+          "if": { "properties": { "step": { "const": "key created" } } },
+          "then": {
+            "type": "object",
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "required": ["step", "result", "keyId"],
+                "properties": {
+                  "step": true,
+                  "result": { "const": "created" },
+                  "keyId": {
+                    "anyOf": [{ "type": "string", "pattern": "^[0-9a-f]{40}$" }, { "type": "null" }],
+                    "$comment": "The key's id (its private_key_id), which names it in Google Cloud; never the key."
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "required": ["step", "result"],
+                "properties": { "step": true, "result": { "const": "failed" } }
+              }
+            ]
+          }
+        },
+        {
+          "if": { "properties": { "step": { "const": "stored" } } },
+          "then": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep" }
+        },
+        {
+          "if": { "properties": { "step": { "const": "key deleted (not stored)" } } },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["step", "result"],
+            "properties": { "step": true, "result": { "enum": ["deleted", "failed"] } }
+          }
+        }
+      ]
+    }
+  }
+}

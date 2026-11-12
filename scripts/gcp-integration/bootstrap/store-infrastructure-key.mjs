@@ -18,6 +18,11 @@
  *
  * The record (docs/gcp-integration/records/<date>-infrastructure-key-<time>.json) keeps the run ids, the receipts
  * (which carry no secret), the key's id and the account: never the key.
+ *
+ * Contracts (../contracts.mjs): step-1.config.json (gcp-integration/bootstrap-step-1-config) and the request this run will
+ * send (gcp-integration/store-credential-request) are validated before anything is made; every request again before
+ * it is sent; every answer against gcp-integration/store-credential-receipt before it is read (one that violates it
+ * is no receipt, so the new key is deleted); the record against gcp-integration/infrastructure-key-record before it is written.
  */
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -25,10 +30,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contractId, refuseUnless, violations } from '../contracts.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const config = JSON.parse(fs.readFileSync(path.join(HERE, 'step-1.config.json'), 'utf8'));
+refuseUnless('bootstrap-step-1-config', config, 'scripts/gcp-integration/bootstrap/step-1.config.json', 'no key is made');
 const arg = (name) => {
   const i = process.argv.indexOf(name);
   return i > 0 ? process.argv[i + 1] : undefined;
@@ -36,8 +43,20 @@ const arg = (name) => {
 const REFERENCE = arg('--reference') ?? `gcp-${config.project}-infrastructure`;
 const SENTINEL_FIRST = process.argv.includes('--sentinel-first');
 const SA = `${config.infrastructureAccount.id}@${config.project}.iam.gserviceaccount.com`;
+const SCOPE = `Google Cloud: ${SA}, the infrastructure identity of ${config.project}`;
+const SENTINEL_REFERENCE = `sentinel-${REFERENCE}`;
+const SENTINEL_SCOPE = 'non-disclosure check (not a credential)';
 const GCLOUD = process.env.GCLOUD || path.join(process.env.LOCALAPPDATA ?? '', 'Google', 'Cloud SDK', 'google-cloud-sdk', 'bin', 'gcloud.cmd');
+const RUN = /Run ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/;
 const startedAt = new Date().toISOString();
+
+/** The store-credential input (contract gcp-integration/store-credential-request). @param {string} referenceName @param {string} secret @param {string} scope */
+const request = (referenceName, secret, scope) => ({ contractId: 'store-credential-request.v1', payload: { referenceName, secret, scope } });
+
+// Before anything is made: the requests this run will send satisfy their contract (the secret's place held by a
+// stand-in, since the key does not exist yet), so a bad --reference stops here, not after a key was created.
+refuseUnless('store-credential-request', request(REFERENCE, '<the key>', SCOPE), 'The store-credential request for the key', 'no key is made');
+if (SENTINEL_FIRST) refuseUnless('store-credential-request', request(SENTINEL_REFERENCE, '<the marker>', SENTINEL_SCOPE), 'The store-credential request for the sentinel', 'nothing is stored and no key is made');
 
 /** Run a command line through the shell (Windows .cmd launchers), stdin optional. @param {string} line @param {string} [input] */
 const sh = (line, input) =>
@@ -48,8 +67,14 @@ const gcloud = (/** @type {string} */ args) => sh(`"${GCLOUD}" ${args}`);
 
 /** One store-credential run: the receipt (never a secret) and the run id. @param {string} referenceName @param {string} secret @param {string} scope */
 function store(referenceName, secret, scope) {
-  const r = sh('sfx-api capability observe store-credential --input=- --input-type json --json', JSON.stringify({ contractId: 'store-credential-request.v1', payload: { referenceName, secret, scope } }));
-  const runId = /Run ([0-9a-f-]{36})/.exec(r.stderr ?? '')?.[1] ?? null;
+  const body = request(referenceName, secret, scope);
+  const refused = violations('store-credential-request', body);
+  if (refused.length) {
+    console.log(`the store-credential request violates ${contractId('store-credential-request')}; nothing was sent:\n  ${refused.join('\n  ')}`);
+    return { runId: null, receipt: null, exit: null };
+  }
+  const r = sh('sfx-api capability observe store-credential --input=- --input-type json --json', JSON.stringify(body));
+  const runId = RUN.exec(r.stderr ?? '')?.[1] ?? null;
   let receipt = null;
   try {
     receipt = JSON.parse(r.stdout);
@@ -58,12 +83,27 @@ function store(referenceName, secret, scope) {
   }
   // Belt and braces: a receipt that echoed the secret is never printed or kept.
   if (receipt && JSON.stringify(receipt).includes(secret)) receipt = { echoedSecret: true };
+  else if (receipt !== null) {
+    const broken = violations('store-credential-receipt', receipt);
+    if (broken.length) {
+      console.log(`the store-credential answer violates ${contractId('store-credential-receipt')}, so it is no receipt:\n  ${broken.join('\n  ')}`);
+      receipt = null;
+    }
+  }
   return { runId, receipt, exit: r.status };
 }
 
 const record = { record: 'infrastructure-key', account: SA, reference: REFERENCE, startedAt, steps: /** @type {any[]} */ ([]) };
+/** Removes the key file, if one was made; finish() runs it, because process.exit skips a pending finally. */
+let wipe = () => {};
 function finish(/** @type {number} */ code) {
+  wipe();
   record.endedAt = new Date().toISOString();
+  const broken = violations('infrastructure-key-record', record);
+  if (broken.length) {
+    console.log(`the record violates ${contractId('infrastructure-key-record')}, so it is not written (the steps above are as printed):\n  ${broken.join('\n  ')}`);
+    process.exit(1);
+  }
   const dir = path.join(ROOT, 'docs', 'gcp-integration', 'records');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${startedAt.slice(0, 10)}-infrastructure-key-${startedAt.slice(11, 19).replace(/:/g, '')}Z.json`);
@@ -75,7 +115,7 @@ function finish(/** @type {number} */ code) {
 // ------------------------------------------------------------------ the sentinel, first (optional)
 if (SENTINEL_FIRST) {
   const marker = `SFX-SENTINEL-${crypto.randomBytes(12).toString('hex')}`;
-  const s = store(`sentinel-${REFERENCE}`, marker, 'non-disclosure check (not a credential)');
+  const s = store(SENTINEL_REFERENCE, marker, SENTINEL_SCOPE);
   const evidence = s.runId ? sh(`sfx-api run ${s.runId} --json --events`) : null;
   const text = `${evidence?.stdout ?? ''}${evidence?.stderr ?? ''}`;
   const hits = text.split(marker).length - 1;
@@ -100,6 +140,10 @@ if (userKeys.length) console.log(`note: ${SA} already has ${userKeys.length} use
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-key-'));
 const keyFile = path.join(tmp, 'key.json');
+wipe = () => {
+  if (fs.existsSync(keyFile)) fs.writeFileSync(keyFile, crypto.randomBytes(4096));
+  fs.rmSync(tmp, { recursive: true, force: true });
+};
 let keyId = null;
 try {
   const made = gcloud(`iam service-accounts keys create "${keyFile}" --iam-account=${SA} --key-file-type=json`);
@@ -111,7 +155,7 @@ try {
   const secret = fs.readFileSync(keyFile, 'utf8');
   keyId = JSON.parse(secret).private_key_id ?? null;
   record.steps.push({ step: 'key created', result: 'created', keyId });
-  const s = store(REFERENCE, secret, `Google Cloud: ${SA}, the infrastructure identity of ${config.project}`);
+  const s = store(REFERENCE, secret, SCOPE);
   record.steps.push({ step: 'stored', runId: s.runId, receipt: s.receipt });
   console.log(`stored: run ${s.runId}, ${s.receipt?.disposition ?? 'no receipt'}, reference ${s.receipt?.referenceName ?? REFERENCE}, entry ${s.receipt?.entryId ?? '-'}`);
   if (s.receipt?.disposition !== 'CREDENTIAL_STORED') {
@@ -121,7 +165,6 @@ try {
     finish(2);
   }
 } finally {
-  if (fs.existsSync(keyFile)) fs.writeFileSync(keyFile, crypto.randomBytes(4096));
-  fs.rmSync(tmp, { recursive: true, force: true });
+  wipe();
 }
 finish(0);

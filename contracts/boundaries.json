@@ -851,7 +851,7 @@
       "carries": "The contract manifest that drives generation, runtime validators and the generic suite",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/manifest/v6.json",
+          "schema": "https://www.sidefx.io/contracts/manifest/v7.json",
           "enforcedBy": [
             "suite"
           ]
@@ -865,7 +865,7 @@
       "carries": "This registry: every boundary, its contracts and their enforcement",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/boundaries/v2.json",
+          "schema": "https://www.sidefx.io/contracts/boundaries/v3.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"
@@ -1419,6 +1419,234 @@
           "enforcedBy": [
             "runtime-validator",
             "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-project-bootstrap",
+      "from": "operator",
+      "to": "gcp",
+      "carries": "Owner bootstrap step 1: the configuration of what must exist in the Google Cloud project before the first plan, and the dated records of what the runbook found, did and read back (the billing account by its SHA-256 only)",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-config/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-record/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-cluster-bootstrap",
+      "from": "operator",
+      "to": "gcp",
+      "carries": "Owner bootstrap step 2: the Kubernetes objects applied to the cluster (namespace, a read-only assessor, its token Secret without data, the subject pinned by digest), their configuration, and the records of what was applied and verified",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-config/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-manifest/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-vault-credential",
+      "from": "operator",
+      "to": "sfx-api",
+      "carries": "A credential or a sentinel stored with store-credential: the request (its secret never printed or recorded), the receipt read back, and the dated records of the infrastructure key and the assessor token (never a key or a token)",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/store-credential-request/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/store-credential-receipt/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/assessor-token-record/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-estate-build",
+      "from": "operator",
+      "to": "sfx-api",
+      "carries": "The GCP OpenTofu path build: its wiring, the DEPENDENCY operations and read it builds on, every capability input it writes for the owner to send (flights, compile checks, reads, direct steps) and its manifests",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/estate-call/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/flight-plan/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/flight-promise/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/apply-manifest/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-infrastructure-runs",
+      "from": "operator",
+      "to": "sfx-api",
+      "carries": "Plan and apply requests of the estate capabilities plan-gcp-infrastructure and apply-gcp-infrastructure-plan, checked against the declared contracts before they are sent, and the plan and apply outcomes read back",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-plan/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-apply/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-non-disclosure-qualification",
+      "from": "sfx-api",
+      "to": "operator",
+      "carries": "The dated qualification of the GCP OpenTofu path: run ids, dispositions and marker counts of a sentinel stored, planned with and applied against, and the verdict; the marker by its SHA-256 only",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/non-disclosure-record/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gcp-catalogue-baseline",
+      "from": "sfx-api",
+      "to": "operator",
+      "carries": "Dated records of the live estate declarations the GCP integration plan builds on: definition digests, details reads with their contracts, scenarios and operations; published reads only",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/catalogue-baseline/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p0-2-evidence",
+      "from": "sfx-api",
+      "to": "operator",
+      "carries": "P0.2's dated record of the declared SideFX API's behavior: shapes, codes, counts, cursors, timings, the declared actions' contracts and every answer's contract verdict; never a token, a session or anyone's words",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         }
       ]

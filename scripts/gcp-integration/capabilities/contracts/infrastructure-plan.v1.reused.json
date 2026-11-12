@@ -1,1 +1,0 @@
-{"type":"object","additionalProperties":true,"required":["contractId","status","workspace","planDigest"],"properties":{"contractId":{"const":"infrastructure-plan.v1"},"status":{"enum":["PLANNED","PLAN_FAILED"]},"workspace":{"type":"string"},"planDigest":{"type":"string"},"plan":{},"diagnostics":{"type":"object"}}}

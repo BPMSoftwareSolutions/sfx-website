@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/estate-call/v1.json",
+  "title": "Estate capability input",
+  "description": "Every input build.mjs writes for the owner to send to an estate capability (`sfx-api capability observe <capability> --input @<file> --json`), by capability: each flight's seven calls (its promise declared as a content artifact, record, review, report, the approval and fly templates, closure), the compile checks, the runner-binding read, a step run directly when it is over the flight limit, and the first call. build.mjs validates {capabilityId, input} before it writes the file; the flight plan's steps are held to the same rules ($defs/dispatch). A plan or apply input is the estate's own request contract (contracts/external/sfx-estate/), not-pattern included.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["capabilityId", "input"],
+  "properties": {
+    "capabilityId": {
+      "enum": [
+        "apply-declared-change",
+        "record-flight-plan",
+        "review-flight-plan",
+        "generate-flight-plan-report-md",
+        "approve-flight-plan",
+        "fly-flight-plan",
+        "read-flight-closure",
+        "compile-capability-dsl",
+        "sql-database-reader",
+        "model-declare-semantic-object",
+        "analysis-read-selected-definition",
+        "model-declare-platform-capability",
+        "model-declare-provider-identity",
+        "model-set-definition-label",
+        "model-declare-port-provider-binding",
+        "model-reconcile-scenario-variants",
+        "read-declared-capability-document",
+        "read-topology-conformance",
+        "plan-gcp-infrastructure",
+        "apply-gcp-infrastructure-plan"
+      ]
+    },
+    "input": true
+  },
+  "allOf": [{ "$ref": "#/$defs/dispatch" }],
+  "$defs": {
+    "dispatch": {
+      "type": "object",
+      "$comment": "The input each capability takes, selected by capabilityId. Shared with the flight plan's steps.",
+      "allOf": [
+        { "if": { "properties": { "capabilityId": { "const": "apply-declared-change" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/apply-declared-change" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "record-flight-plan" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/record-flight-plan" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "review-flight-plan" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/review-flight-plan" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "generate-flight-plan-report-md" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/generate-flight-plan-report-md" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "approve-flight-plan" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/approve-flight-plan" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "fly-flight-plan" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/fly-flight-plan" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "read-flight-closure" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/read-flight-closure" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "compile-capability-dsl" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/compile-capability-dsl" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "sql-database-reader" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "model-declare-semantic-object" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/model-declare-semantic-object" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "analysis-read-selected-definition" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/analysis-read-selected-definition" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "model-declare-platform-capability" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/model-declare-platform-capability" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "model-declare-provider-identity" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/model-declare-provider-identity" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "model-set-definition-label" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/model-set-definition-label" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "model-declare-port-provider-binding" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/model-declare-port-provider-binding" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "model-reconcile-scenario-variants" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/model-reconcile-scenario-variants" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "read-declared-capability-document" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/capability-read" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "read-topology-conformance" } } }, "then": { "properties": { "input": { "$ref": "#/$defs/capability-read" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "plan-gcp-infrastructure" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "apply-gcp-infrastructure-plan" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json" } } } }
+      ]
+    },
+    "id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+    "principalId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid", "$comment": "The owner (wiring.json owner)." },
+    "agentId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId", "$comment": "A flight's agent id is its promise id." },
+    "promiseId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
+    "digest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" },
+    "effectClassification": { "enum": ["effect", "observation"] },
+    "dependencyRef": { "type": "string", "maxLength": 160, "pattern": "^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$" },
+    "dslSource": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536,
+      "pattern": "^[\\u0000-\\u007f]*$",
+      "$comment": "Capability DSL text: ASCII, at most compile-capability-dsl's 65,536 characters."
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolvedDisposition"],
+      "properties": { "resolvedDisposition": { "const": "terminated" } }
+    },
+    "preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "expected"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["changeKind", "includeDefinitions"],
+          "properties": {
+            "changeKind": { "enum": ["content-artifact-change", "capability-from-dsl"] },
+            "includeDefinitions": { "const": true }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["disposition"],
+          "properties": { "disposition": { "const": "terminated" } }
+        }
+      },
+      "$comment": "The verification read-harness-authoring-state makes of the change: it must reach the terminated disposition."
+    },
+    "apply-declared-change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractId", "changeKind", "payload"],
+      "properties": {
+        "contractId": { "const": "declared-change.v1" },
+        "changeKind": { "enum": ["content-artifact-change", "capability-from-dsl"] },
+        "payload": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "$comment": "A flight's promise, declared as a content artifact before the plan that closes it is recorded.",
+          "if": { "properties": { "changeKind": { "const": "content-artifact-change" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["contractId", "artifactKind", "text", "verificationCapabilityId", "preflight", "route"],
+                "properties": {
+                  "contractId": { "const": "content-artifact-change.v1" },
+                  "artifactKind": { "type": "string", "maxLength": 80, "pattern": "^flight-promise:[a-z0-9][a-z0-9-]*$" },
+                  "text": { "type": "string", "minLength": 2, "maxLength": 65536, "$comment": "The flight promise as JSON text (gcp-integration/flight-promise, validated before it is serialized)." },
+                  "verificationCapabilityId": { "const": "read-harness-authoring-state" },
+                  "preflight": {
+                    "$ref": "#/$defs/preflight",
+                    "type": "object",
+                    "properties": { "input": { "type": "object", "properties": { "changeKind": { "const": "content-artifact-change" } } } }
+                  },
+                  "route": { "$ref": "#/$defs/route" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A capability declared from its DSL source.",
+          "if": { "properties": { "changeKind": { "const": "capability-from-dsl" } } },
+          "then": {
+            "properties": {
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["contractId", "source", "isMcpTooling", "verificationCapabilityId", "preflight", "route"],
+                "properties": {
+                  "contractId": { "const": "capability-from-dsl-change.v1" },
+                  "source": { "$ref": "#/$defs/dslSource" },
+                  "isMcpTooling": { "type": "boolean" },
+                  "verificationCapabilityId": { "const": "read-harness-authoring-state" },
+                  "preflight": {
+                    "$ref": "#/$defs/preflight",
+                    "type": "object",
+                    "properties": { "input": { "type": "object", "properties": { "changeKind": { "const": "capability-from-dsl" } } } }
+                  },
+                  "route": { "$ref": "#/$defs/route" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "record-flight-plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principalId", "agentId", "objective", "stepsJson"],
+      "properties": {
+        "principalId": { "$ref": "#/$defs/principalId" },
+        "agentId": { "$ref": "#/$defs/agentId" },
+        "objective": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "stepsJson": { "type": "string", "minLength": 2, "maxLength": 1048576, "pattern": "^\\[\\{", "$comment": "The header and the steps as JSON text (gcp-integration/flight-plan, validated before it is serialized)." }
+      }
+    },
+    "review-flight-plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principalId", "agentId", "promiseId"],
+      "properties": {
+        "principalId": { "$ref": "#/$defs/principalId" },
+        "agentId": { "$ref": "#/$defs/agentId" },
+        "promiseId": { "$ref": "#/$defs/promiseId" }
+      }
+    },
+    "generate-flight-plan-report-md": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principalId", "agentId"],
+      "properties": {
+        "principalId": { "$ref": "#/$defs/principalId" },
+        "agentId": { "$ref": "#/$defs/agentId" }
+      }
+    },
+    "approve-flight-plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principalId", "agentId", "planDigest", "ownerStatement"],
+      "properties": {
+        "principalId": { "$ref": "#/$defs/principalId" },
+        "agentId": { "$ref": "#/$defs/agentId" },
+        "planDigest": { "const": "<planDigest from the record output>" },
+        "ownerStatement": { "const": "<the owner's own words>" }
+      },
+      "$comment": "A template: the owner puts in the plan digest the record answered and their own words, and sends it."
+    },
+    "fly-flight-plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principalId", "agentId", "promiseId", "planRevision"],
+      "properties": {
+        "principalId": { "$ref": "#/$defs/principalId" },
+        "agentId": { "$ref": "#/$defs/agentId" },
+        "promiseId": { "$ref": "#/$defs/promiseId" },
+        "planRevision": { "const": "<planRevision from the record output>" }
+      },
+      "$comment": "A template: the owner puts in the plan revision the record answered, after the approval, and sends it."
+    },
+    "read-flight-closure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["promiseId"],
+      "properties": { "promiseId": { "$ref": "#/$defs/promiseId" } }
+    },
+    "compile-capability-dsl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": { "source": { "$ref": "#/$defs/dslSource" } }
+    },
+    "model-declare-semantic-object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_kind", "namespace_id", "declared_id", "semantics_json"],
+      "properties": {
+        "object_kind": { "const": "DEPENDENCY" },
+        "namespace_id": { "$ref": "#/$defs/id" },
+        "declared_id": { "$ref": "#/$defs/id" },
+        "semantics_json": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json#/$defs/semantics", "$comment": "The DEPENDENCY revised: the read definition with the added operations and meaning." }
+      }
+    },
+    "analysis-read-selected-definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace_id", "declared_id"],
+      "properties": {
+        "namespace_id": { "$ref": "#/$defs/id" },
+        "declared_id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "model-declare-platform-capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability_id", "semantics_json"],
+      "properties": {
+        "capability_id": { "$ref": "#/$defs/id" },
+        "semantics_json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["projectionTarget", "status", "implementationRef", "authority"],
+          "properties": {
+            "projectionTarget": { "const": "csharp" },
+            "status": { "const": "DECLARED" },
+            "implementationRef": { "$ref": "#/$defs/dependencyRef" },
+            "authority": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode", "name", "userStory"],
+              "properties": {
+                "mode": { "const": "capability" },
+                "name": { "$ref": "#/$defs/id" },
+                "userStory": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/userStory" }
+              }
+            }
+          },
+          "$comment": "A mechanic: the platform capability a PROVIDER implements on the DEPENDENCY."
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId", "parameters", "result", "program"],
+      "properties": {
+        "operationId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId" },
+        "parameters": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/parameters" },
+        "result": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/result" },
+        "program": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/program" }
+      },
+      "$comment": "One DEPENDENCY operation as a provider profile carries it: its program is the operation's C# program."
+    },
+    "model-declare-provider-identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider_id", "catalog_json"],
+      "properties": {
+        "provider_id": { "$ref": "#/$defs/id" },
+        "catalog_json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["providerId", "name", "declarationProfile", "effectClassification", "profile", "dependency", "providerProfiles", "capabilities"],
+          "properties": {
+            "providerId": { "$ref": "#/$defs/id" },
+            "name": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+            "declarationProfile": { "const": "sda-platform-capability-catalog.v1" },
+            "effectClassification": { "$ref": "#/$defs/effectClassification" },
+            "profile": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["profileType", "profileId", "profileDigest", "providerId", "mechanicIds", "implementationRef", "sourceAuthorityDigest", "effectClassification", "determinism", "conformanceRefs", "physicalPrimitiveProfiles"],
+              "properties": {
+                "profileType": { "const": "sda-provider-profile.v2" },
+                "profileId": { "$ref": "#/$defs/id" },
+                "profileDigest": { "$ref": "#/$defs/digest" },
+                "providerId": { "$ref": "#/$defs/id" },
+                "mechanicIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+                "implementationRef": { "$ref": "#/$defs/dependencyRef" },
+                "sourceAuthorityDigest": { "$ref": "#/$defs/digest" },
+                "effectClassification": { "$ref": "#/$defs/effectClassification" },
+                "determinism": { "const": "testimony-governed" },
+                "conformanceRefs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "maxLength": 160, "pattern": "^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$" } },
+                "physicalPrimitiveProfiles": { "type": "array", "maxItems": 0 }
+              }
+            },
+            "dependency": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["objectKind", "namespace", "id", "definitionDigest", "operationId"],
+              "properties": {
+                "objectKind": { "const": "DEPENDENCY" },
+                "namespace": { "$ref": "#/$defs/id" },
+                "id": { "$ref": "#/$defs/id" },
+                "definitionDigest": { "$ref": "#/$defs/digest" },
+                "operationId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId" }
+              }
+            },
+            "providerProfiles": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["providerProfileId", "language", "providerModule", "providerAssembly", "providerExport", "factory", "effectClassification", "operations"],
+                "properties": {
+                  "providerProfileId": { "$ref": "#/$defs/id" },
+                  "language": { "const": "csharp" },
+                  "providerModule": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName" },
+                  "providerAssembly": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName" },
+                  "providerExport": { "const": ".ctor" },
+                  "factory": { "const": true },
+                  "effectClassification": { "$ref": "#/$defs/effectClassification" },
+                  "operations": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/operation" } }
+                }
+              }
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["capabilityId", "kind", "projectionTarget", "status", "implementationRef", "conformanceRef"],
+                "properties": {
+                  "capabilityId": { "$ref": "#/$defs/id" },
+                  "kind": { "const": "graph-profile" },
+                  "projectionTarget": { "const": "csharp" },
+                  "status": { "const": "DECLARED" },
+                  "implementationRef": { "type": "string", "maxLength": 300, "pattern": "^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$" },
+                  "conformanceRef": { "type": "string", "maxLength": 160, "pattern": "^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$" }
+                }
+              }
+            }
+          },
+          "$comment": "A PROVIDER in the catalog shape that reproduces opentofu-cli-plan b838e1d0 and opentofu-cli-apply 7131c481."
+        }
+      }
+    },
+    "model-set-definition-label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace_id", "declared_id", "version_label", "object_kind"],
+      "properties": {
+        "namespace_id": { "$ref": "#/$defs/id" },
+        "declared_id": { "$ref": "#/$defs/id" },
+        "version_label": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+        "object_kind": { "const": "PROVIDER" }
+      }
+    },
+    "model-declare-port-provider-binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace_id", "port_id", "provider_entry_json", "overlay_binding_json"],
+      "properties": {
+        "namespace_id": { "$ref": "#/$defs/id" },
+        "port_id": { "$ref": "#/$defs/id" },
+        "provider_entry_json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["providerProfileId", "language", "type", "method", "assembly", "factory", "effectClassification", "operations", "sourceProviderDefinitionDigest"],
+          "properties": {
+            "providerProfileId": { "$ref": "#/$defs/id" },
+            "language": { "const": "csharp" },
+            "type": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName" },
+            "method": { "const": ".ctor" },
+            "assembly": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName" },
+            "factory": { "const": true },
+            "effectClassification": { "$ref": "#/$defs/effectClassification" },
+            "operations": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/operation" } },
+            "sourceProviderDefinitionDigest": { "$ref": "#/$defs/digest" }
+          },
+          "$comment": "The runner's entry for the PROVIDER, citing the PROVIDER's definition digest."
+        },
+        "overlay_binding_json": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mechanicId", "providerProfileId", "providerProfileDigest", "implementationRef"],
+          "properties": {
+            "mechanicId": { "$ref": "#/$defs/id" },
+            "providerProfileId": { "$ref": "#/$defs/id" },
+            "providerProfileDigest": { "$ref": "#/$defs/digest" },
+            "implementationRef": { "$ref": "#/$defs/dependencyRef" }
+          },
+          "$comment": "The runner's overlay binding the mechanic to the provider profile at its digest."
+        }
+      }
+    },
+    "model-reconcile-scenario-variants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability_id", "scenario", "variants"],
+      "properties": {
+        "capability_id": { "$ref": "#/$defs/id" },
+        "scenario": { "$ref": "#/$defs/id" },
+        "variants": { "type": "string", "minLength": 2, "maxLength": 4000, "pattern": "^\\[\\{.*\\}\\]$", "$comment": "The capability's variants as JSON text, from wiring.json (validated when it is read)." }
+      }
+    },
+    "capability-read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId"],
+      "properties": { "capabilityId": { "$ref": "#/$defs/id" } },
+      "$comment": "read-declared-capability-document and read-topology-conformance take the capability they read."
+    }
+  }
+}

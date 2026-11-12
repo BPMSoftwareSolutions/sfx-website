@@ -49,5 +49,20 @@ API's vocabulary), `uuid`, `instant`, `sha256-digest`, `hex64`, `event-id`, `ide
 capability or contract id), `text(<length>)` for anything else, `integer`, `number`, `boolean`, `null`; arrays as
 their length and up to three distinct item shapes.
 
+**Its contract.** The table above is the record's contract, `records/p0-2-evidence` v1
+([contracts/records/p0-2-evidence.schema.json](../../contracts/records/p0-2-evidence.schema.json)), which the script
+validates the record against before it writes it (with `scripts/records/generated/records.js`, never shipped). A record
+that violates it is not written: the script prints the rules it broke and the record, for the owner to keep. Every
+member is closed and every shape is a structure of kinds, so a token, a session, a typed identifier or an objective's
+text has no place in it.
+
+**Registering the first record.** `docs/records/` is a closed directory (`closedDirectories` in
+`contracts/manifest.json`): the contract suite refuses any JSON file here that no manifest source accepts. So the
+commit that adds the first `p0-2-evidence-<date>.json` also adds its source, `{"schema":
+"https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json", "dir": "docs/records", "match":
+"^p0-2-evidence-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\\.json$"}`, and adds `manifest-source` to the contract's
+enforcement on the `p0-2-evidence` boundary in `contracts/boundaries.json`. The suite then validates that record and
+every later one.
+
 Each fact the record confirms or corrects goes into the plan's section 3 in place, with the date (plan section 12),
 and the contracts whose answers failed are corrected from it.

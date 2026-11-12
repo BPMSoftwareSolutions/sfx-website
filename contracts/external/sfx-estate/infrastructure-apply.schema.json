@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/infrastructure-apply/v1.json",
+  "title": "Estate contract infrastructure-apply.v1",
+  "description": "The outcome of the estate capabilities apply-infrastructure-plan and apply-gcp-infrastructure-plan, as the estate declares it; apply-gcp-infrastructure-plan reuses it unchanged. Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations), checks it against the DSL and checks that its SHA-256 is the schema digest the estate recorded (wiring.json knownSchemaDigest). The GCP tooling validates every apply outcome it reads against it before it uses one: an outcome that violates it is not used.",
+  "examples": [
+    {
+      "contractId": "infrastructure-apply.v1",
+      "status": "APPLIED",
+      "workspace": "sidefx-514513-development",
+      "planDigest": "uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4=",
+      "apply": { "exitCode": 0 },
+      "state": null
+    }
+  ],
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["contractId", "status", "workspace"],
+  "properties": {
+    "contractId": { "const": "infrastructure-apply.v1" },
+    "status": { "enum": ["APPLIED", "APPLY_FAILED"] },
+    "workspace": { "type": "string" },
+    "apply": { "type": "object" },
+    "state": {}
+  }
+}

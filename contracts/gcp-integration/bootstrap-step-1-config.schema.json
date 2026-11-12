@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-config/v1.json",
+  "title": "Owner bootstrap configuration (step 1)",
+  "description": "scripts/gcp-integration/bootstrap/step-1.config.json: what owner bootstrap step 1 makes exist in Google Cloud before the first infrastructure plan (the project, its budget alert, the protected OpenTofu state bucket, the services, the infrastructure service account and its roles). owner-bootstrap-step-1.mjs and store-infrastructure-key.mjs validate it before they run anything. It never holds the billing account id: the runbook reads it from SFX_GCP_BILLING_ACCOUNT and records its SHA-256 only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "project", "region", "budget", "stateBucket", "services", "infrastructureAccount"],
+  "properties": {
+    "$schema": { "const": "../../../contracts/editor/gcp-integration/bootstrap-step-1-config.schema.json" },
+    "$comment": { "$ref": "#/$defs/note" },
+    "project": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId" },
+    "region": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region", "$comment": "Where the state bucket is created; the environment profile's region." },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["displayName", "amount", "thresholds", "forecastThreshold"],
+      "properties": {
+        "$comment": { "$ref": "#/$defs/note" },
+        "displayName": { "type": "string", "$ref": "#/$defs/argument", "maxLength": 60, "$comment": "The budget's name in Cloud Billing; a budget is reused when it filters this project at this amount." },
+        "amount": { "type": "string", "pattern": "^[1-9][0-9]{0,8}$", "$comment": "Whole units of the billing account's own currency, as gcloud's --budget-amount takes it." },
+        "thresholds": { "type": "array", "minItems": 1, "maxItems": 10, "uniqueItems": true, "items": { "$ref": "#/$defs/threshold" }, "$comment": "Alert rules on current spend, as fractions of the amount." },
+        "forecastThreshold": { "$ref": "#/$defs/threshold", "$comment": "The alert rule on forecasted spend." }
+      }
+    },
+    "stateBucket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "storageClass", "keepNoncurrentVersions"],
+      "properties": {
+        "$comment": { "$ref": "#/$defs/note" },
+        "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$", "$comment": "A bucket name: 3 to 63 lower-case letters, digits, hyphens and underscores. Bucket names are global." },
+        "storageClass": { "enum": ["STANDARD", "NEARLINE", "COLDLINE", "ARCHIVE"] },
+        "keepNoncurrentVersions": { "type": "integer", "minimum": 1, "maximum": 1000, "$comment": "Noncurrent state versions kept beyond the newest; older ones are deleted by the lifecycle rule." }
+      }
+    },
+    "services": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*\\.googleapis\\.com$" },
+      "$comment": "The services the bootstrap and the environment profile need enabled on the project."
+    },
+    "infrastructureAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "displayName", "description", "projectRoles", "bucketRoles", "actAsComputeDefault"],
+      "properties": {
+        "$comment": { "$ref": "#/$defs/note" },
+        "id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountId" },
+        "displayName": { "type": "string", "$ref": "#/$defs/argument", "maxLength": 100 },
+        "description": { "type": "string", "$ref": "#/$defs/argument", "maxLength": 256 },
+        "projectRoles": { "$ref": "#/$defs/roles", "$comment": "Granted on the project, without a condition: only what the environment profile manages." },
+        "bucketRoles": { "$ref": "#/$defs/roles", "$comment": "Granted on the state bucket." },
+        "actAsComputeDefault": { "type": "boolean", "$comment": "Grant roles/iam.serviceAccountUser on the Compute Engine default service account alone (an Autopilot cluster runs its nodes as that account)." }
+      }
+    }
+  },
+  "$defs": {
+    "note": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "argument": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f\"%]+$",
+      "$comment": "Text the runbook passes to gcloud on its command line (through cmd.exe on Windows): no control characters, no double quote and no percent sign, the two a quoted cmd.exe argument does not keep literal."
+    },
+    "threshold": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^roles/[A-Za-z][A-Za-z0-9.]*$" }
+    }
+  }
+}

@@ -76,7 +76,7 @@ export function loadSchemaFiles() {
 
 /**
  * Shape of contracts/manifest.json (the authoritative definition is contracts/manifest.schema.json).
- * @typedef {{schema: string, file?: string, module?: string, export?: string, description?: string}} SourceEntry
+ * @typedef {{schema: string, file?: string, module?: string, export?: string, dir?: string, match?: string, description?: string}} SourceEntry
  * @typedef {{name: string, from: {module?: string, export?: string, dir?: string, suffix?: string}, pick: string, description?: string}} EnumEntry
  * @typedef {{schema: string, out: string, description?: string}} ValidatorEntry
  * @typedef {{from: {dir: string, suffix: string}, out: string, description?: string}} BundleEntry
@@ -84,7 +84,7 @@ export function loadSchemaFiles() {
  * @typedef {{name: string, from: {dir?: string, suffix?: string, module?: string, export?: string}, discriminator: string, pointer?: string, description?: string}} DispatchEntry
  * @typedef {{name: string, from: {dir: string, suffix: string}, pointer: string, description?: string}} FieldsetEntry
  * @typedef {{source: string, css: string, js: string, templates?: {from: string, to: string}[], description?: string}} TokensEntry
- * @typedef {{sources: SourceEntry[], enums: EnumEntry[], validators: ValidatorEntry[], bundles?: BundleEntry[], observed?: ObservedEntry[], dispatches?: DispatchEntry[], fieldsets?: FieldsetEntry[], tokens?: TokensEntry[]}} Manifest
+ * @typedef {{sources: SourceEntry[], enums: EnumEntry[], validators: ValidatorEntry[], bundles?: BundleEntry[], observed?: ObservedEntry[], dispatches?: DispatchEntry[], fieldsets?: FieldsetEntry[], tokens?: TokensEntry[], closedDirectories?: string[]}} Manifest
  */
 
 /** @returns {Manifest} */
@@ -171,6 +171,50 @@ export function createAjv(opts = {}) {
   addContractKeywords(ajv);
   if (opts.schemas !== false) for (const s of loadSchemaFiles()) ajv.addSchema(s.schema);
   return ajv;
+}
+
+/**
+ * The files a directory source names (manifest v7): every file directly in `dir` whose name `match` accepts, sorted.
+ * @param {SourceEntry} src
+ */
+function directoryFiles(src) {
+  const dir = path.join(ROOT, /** @type {string} */ (src.dir));
+  if (!fs.existsSync(dir)) return [];
+  const match = new RegExp(/** @type {string} */ (src.match), 'u');
+  return fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isFile() && match.test(e.name)).map((e) => `${src.dir}/${e.name}`).sort();
+}
+
+/**
+ * Manifest sources with every directory source (manifest v7) expanded into one `file` entry per file it accepts, so the
+ * suite validates each one like any other data file. `file` and `module` sources pass through unchanged.
+ * @param {SourceEntry[]} sources
+ * @returns {SourceEntry[]}
+ */
+export function expandSources(sources) {
+  return sources.flatMap((src) => (src.dir ? directoryFiles(src).map((file) => ({ schema: src.schema, file, ...(src.description ? { description: src.description } : {}) })) : [src]));
+}
+
+/**
+ * The closed directories (manifest v7: every directory a source names, and every `closedDirectories` entry): per
+ * directory, how many files each of its sources accepts, and the JSON files no source of that directory accepts (a
+ * file with no contract).
+ * @param {SourceEntry[]} sources
+ * @param {string[]} [closed]  manifest `closedDirectories`
+ * @returns {{dir: string, accepted: {schema: string, match: string, files: number}[], unaccepted: string[]}[]}
+ */
+export function sourceDirectories(sources, closed = []) {
+  const dirs = [...new Set([...sources.filter((s) => s.dir).map((s) => /** @type {string} */ (s.dir)), ...closed])].sort();
+  return dirs.map((dir) => {
+    const own = sources.filter((s) => s.dir === dir);
+    const accepted = new Set(own.flatMap(directoryFiles));
+    const full = path.join(ROOT, dir);
+    const json = fs.existsSync(full) ? fs.readdirSync(full, { withFileTypes: true }).filter((e) => e.isFile() && e.name.endsWith('.json')).map((e) => `${dir}/${e.name}`) : [];
+    return {
+      dir,
+      accepted: own.map((s) => ({ schema: s.schema, match: /** @type {string} */ (s.match), files: directoryFiles(s).length })),
+      unaccepted: json.filter((f) => !accepted.has(f)).sort(),
+    };
+  });
 }
 
 /**

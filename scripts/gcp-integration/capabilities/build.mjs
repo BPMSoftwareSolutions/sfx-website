@@ -19,11 +19,20 @@
  *   node build.mjs apply <plan-outcome.json> <out dir> [--run <planRunId>] [--tag <tag>]
  *       Writes the apply flight (F4) for exactly the saved plan the infrastructure-plan.v1 outcome names, and prints
  *       the plan's resource changes for the owner to read before approving.
+ *
+ * Contracts (../contracts.mjs; contracts/gcp-integration/ and contracts/external/sfx-estate/): wiring.json is validated
+ * before anything else is read; the dependency read and the plan outcome before they are used; the operations before
+ * they are written or compared; every flight's promise and plan before they are serialized; every capability input
+ * (gcp-integration/estate-call: a plan or apply request is the estate's own request contract, its configuration guard
+ * included) and both manifests before any file is written: nothing is written unless everything holds. The estate's
+ * request and outcome contracts are read from this repository's catalog by $id, and their declared text is derived
+ * from it (identity and annotations removed) and checked against the DSL.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { contractId, estateSchema, violations } from '../contracts.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const at = (f) => (path.isAbsolute(f) ? f : path.join(HERE, f));
@@ -31,9 +40,29 @@ const read = (f) => fs.readFileSync(at(f), 'utf8').replace(/^﻿/, '');
 const readJson = (f) => JSON.parse(read(f));
 /** @param {string} m @returns {never} */
 const fail = (m) => { console.error(`FAILED: ${m}`); process.exit(1); };
-const wiring = readJson('wiring.json');
+/** The value, when it satisfies the named contract; otherwise the build fails, naming each rule broken (never a value). @template T @param {string} name @param {T} value @param {string} label @returns {T} */
+const holds = (name, value, label) => {
+  const broken = violations(name, value);
+  if (broken.length) fail(`${label} violates ${contractId(name)}:\n  ${broken.join('\n  ')}`);
+  return value;
+};
+const wiring = holds('wiring', readJson('wiring.json'), 'wiring.json');
 const OWNER = wiring.owner;
 const DEP = wiring.dependency;
+
+// ------------------------------------------------------------------ output: validated first, written last
+/** Files of this command, by name: nothing is written until every one of them, and the manifest, holds. */
+const pending = new Map();
+/** A capability input the owner sends, held to what that capability takes (gcp-integration/estate-call). @param {string} file @param {string} capabilityId @param {unknown} input */
+const putInput = (file, capabilityId, input) => {
+  holds('estate-call', { capabilityId, input }, `${file} (the input of ${capabilityId})`);
+  pending.set(file, JSON.stringify(input));
+};
+/** @param {string} out */
+const flush = (out) => {
+  fs.mkdirSync(out, { recursive: true });
+  for (const [file, text] of pending) fs.writeFileSync(path.join(out, file), text);
+};
 
 // ------------------------------------------------------------------ canonical text and digests
 // model.put_semantic_definition stores {"address":{"id","kind","namespace"},"format":"sidefx-semantic-definition.v1",
@@ -306,6 +335,33 @@ function runnerRead(ours, generic) {
 }
 
 // ------------------------------------------------------------------ DSL and contracts
+// A contract the estate declares lives in this repository's catalog (contracts/external/sfx-estate/) with a versioned
+// $id and annotations; its declared text is the schema without them, every validation keyword in its order, written
+// compactly. Only schema positions are walked, so a value (a const, an enum) is never touched.
+const ANNOTATIONS = new Set(['title', 'description', '$comment', 'examples']);
+const SCHEMA_MAPS = new Set(['properties', 'patternProperties', '$defs', 'definitions', 'dependentSchemas']);
+const SCHEMA_VALUES = new Set(['items', 'additionalItems', 'contains', 'not', 'if', 'then', 'else', 'additionalProperties', 'unevaluatedProperties', 'unevaluatedItems', 'propertyNames', 'contentSchema']);
+const SCHEMA_ARRAYS = new Set(['allOf', 'anyOf', 'oneOf', 'prefixItems']);
+/** @param {any} schema @returns {any} */
+const declaredSchema = (schema) => {
+  if (!schema || typeof schema !== 'object' || Array.isArray(schema)) return schema;
+  /** @type {Record<string, unknown>} */
+  const out = {};
+  for (const [k, v] of Object.entries(schema)) {
+    if (ANNOTATIONS.has(k)) continue;
+    if (SCHEMA_MAPS.has(k) && v && typeof v === 'object') out[k] = Object.fromEntries(Object.entries(v).map(([n, x]) => [n, declaredSchema(x)]));
+    else if (SCHEMA_VALUES.has(k)) out[k] = Array.isArray(v) ? v.map(declaredSchema) : declaredSchema(v);
+    else if (SCHEMA_ARRAYS.has(k) && Array.isArray(v)) out[k] = v.map(declaredSchema);
+    else out[k] = v;
+  }
+  return out;
+};
+/** The text the estate declares for a contract of the catalog. @param {string} id */
+const declaredText = (id) => {
+  const { $schema: _schema, $id: _id, ...rest } = estateSchema(id);
+  return JSON.stringify(declaredSchema(rest));
+};
+
 function capabilitySources() {
   return wiring.capabilities.map((c) => {
     const source = read(c.dsl).replace(/\r\n/g, '\n');
@@ -318,8 +374,8 @@ function capabilitySources() {
       return line.slice(`${kind} contract ${id} `.length);
     };
     const input = contractLine('input', c.inputContract.id), output = contractLine('output', c.outputContract.id);
-    if (input !== read(c.inputContract.file).trim()) fail(`${c.dsl}: the input contract differs from ${c.inputContract.file}`);
-    if (output !== read(c.outputContract.file).trim()) fail(`${c.dsl}: the output contract differs from ${c.outputContract.file}`);
+    if (input !== declaredText(c.inputContract.schema)) fail(`${c.dsl}: the input contract differs from ${c.inputContract.schema}`);
+    if (output !== declaredText(c.outputContract.schema)) fail(`${c.dsl}: the output contract differs from ${c.outputContract.schema}`);
     if (sha(output) !== c.outputContract.knownSchemaDigest) fail(`${c.dsl}: ${c.outputContract.id} would not be the reused schema ${c.outputContract.knownSchemaDigest}`);
     JSON.parse(input);
     for (const port of c.operationPorts) if (!lines.includes(`platform bind ${port}`)) fail(`${c.dsl}: no platform bind ${port}`);
@@ -347,11 +403,12 @@ const BASIS = {
   apply: 'proven: apply-gcp-infrastructure-plan ran APPLIED for the network (6cc6a21a) and the cluster (b5a75e56) through owner-approved flights; apply-infrastructure-plan refused a wrong digest before anything ran (670bfa51) with the same gate steps',
 };
 
-function flightFiles(out, code, f) {
+function flightFiles(code, f) {
   const header = { stepId: 'plan-header', contractId: 'estate-flight-plan.v1', promiseId: f.promiseId, flightType: 'execution', workClass: 'capability-build', unknowns: f.unknowns ?? [] };
-  const stepsJson = JSON.stringify([header, ...f.steps]);
   if (f.promiseId.length > 60) fail(`promise id over 60 characters: ${f.promiseId}`);
-  const promise = { contractId: 'flight-promise.v1', promiseId: f.promiseId, workClass: 'capability-build', statement: f.statement, obligations: f.obligations };
+  holds('flight-plan', { header, steps: f.steps }, `${code}'s plan`);
+  const stepsJson = JSON.stringify([header, ...f.steps]);
+  const promise = holds('flight-promise', { contractId: 'flight-promise.v1', promiseId: f.promiseId, workClass: 'capability-build', statement: f.statement, obligations: f.obligations }, `${code}'s promise`);
   const files = [
     [`${code}-1-promise.json`, 'apply-declared-change', { contractId: 'declared-change.v1', changeKind: 'content-artifact-change', payload: { contractId: 'content-artifact-change.v1', artifactKind: `flight-promise:${f.promiseId}`, text: JSON.stringify(promise), ...verify('content-artifact-change') } }, '$.disposition = COMMITTED'],
     [`${code}-2-record.json`, 'record-flight-plan', { principalId: OWNER, agentId: f.agentId, objective: f.objective, stepsJson }, '$.status = RECORDED; keep planRevision and planDigest'],
@@ -361,7 +418,7 @@ function flightFiles(out, code, f) {
     [`${code}-6-fly.template.json`, 'fly-flight-plan', { principalId: OWNER, agentId: f.agentId, promiseId: f.promiseId, planRevision: '<planRevision from the record output>' }, `$.status = COMPLETE, ${f.steps.length} of ${f.steps.length} steps PASSED`],
     [`${code}-7-closure.json`, 'read-flight-closure', { promiseId: f.promiseId }, '$.verdict = PROMISE_CLOSED'],
   ];
-  for (const [name, , input] of files) fs.writeFileSync(path.join(out, name), JSON.stringify(input));
+  for (const [name, capability, input] of files) putInput(name, capability, input);
   return { code, agentId: f.agentId, promiseId: f.promiseId, steps: f.steps.map((s) => s.stepId), stepsJsonChars: stepsJson.length, files: files.map(([file, capability, , expect]) => ({ file, capability, expect })) };
 }
 
@@ -397,16 +454,17 @@ function check() {
     ['apply program gates before the vault opens', ap.findIndex((s) => s.bind === 'approvedDirectory') < ap.findIndex((s) => s.bind === 'voEntries')],
     ['the secret only reaches Environment.Add and Replace', [...pp, ...ap].every((s) => !JSON.stringify(s.arguments ?? []).includes('"path":"secret"') || /\.Environment\.Add$|\.Replace$/.test(s.invocation))],
     ['no outcome member is built from the secret or unredacted output', [...pp, ...ap].filter((s) => /^(head|holder|diagnostics|\w+Result)\.Add$/.test(s.invocation)).every((s) => !JSON.stringify(s.arguments).includes('"secret"') && !/OutRaw|ErrRaw/.test(JSON.stringify(s.arguments)))],
+    [`the operations satisfy ${contractId('dependency-operations')}`, violations('dependency-operations', operations()).length === 0],
     [`${OPERATIONS_FILE} equals this file`, fs.existsSync(at(OPERATIONS_FILE)) && read(OPERATIONS_FILE).trim() === JSON.stringify(operations(), null, 1)],
   ];
   capabilitySources();
-  results.push(['DSL contracts, ports and providers', true]);
+  results.push(['DSL contracts (as the catalog declares them), ports and providers', true]);
   for (const [name, ok] of results) console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
   if (results.some(([, ok]) => !ok)) process.exit(1);
 }
 
 function sources() {
-  fs.writeFileSync(at(OPERATIONS_FILE), `${JSON.stringify(operations(), null, 1)}\n`);
+  fs.writeFileSync(at(OPERATIONS_FILE), `${JSON.stringify(holds('dependency-operations', operations(), OPERATIONS_FILE), null, 1)}\n`);
   console.log(`wrote ${OPERATIONS_FILE}`);
 }
 
@@ -415,6 +473,7 @@ function readDependency(file) {
   if (typeof doc.value === 'string') doc.value = JSON.parse(doc.value);
   const row = doc.value?.semantics ? doc.value : doc.semantics ? doc : null;
   if (!row || typeof row.definitionDigest !== 'string') fail('the dependency read has no {definitionDigest, semantics}: save the output of sql-database-reader with read-dependency.request.json');
+  holds('dependency-read', row, `the dependency read in ${file}`);
   const computed = definitionDigest('DEPENDENCY', DEP.namespace, DEP.id, row.semantics);
   if (computed !== row.definitionDigest) fail(`the canonical text of the read semantics digests to ${computed}, not ${row.definitionDigest}; do not build`);
   return row;
@@ -444,7 +503,6 @@ function reviseDependency(current, keepVocabulary) {
 }
 
 function build(depFile, out, opts) {
-  fs.mkdirSync(out, { recursive: true });
   const tag = opts.tag ?? 'r1', limit = Number(opts.limit ?? 55000);
   const current = readDependency(depFile);
   if (current.definitionDigest !== DEP.knownDefinitionDigest) console.warn(`note: the DEPENDENCY is ${current.definitionDigest}, not the known ${DEP.knownDefinitionDigest}; building on the read definition`);
@@ -490,17 +548,17 @@ function build(depFile, out, opts) {
     order: [] };
   const say = (file, capability, expect, note) => manifest.order.push({ file, capability, expect, ...(note ? { note } : {}) });
   say('B0 read-dependency.request.json (already run)', 'sql-database-reader', `value.definitionDigest = ${current.definitionDigest}`);
-  fs.writeFileSync(path.join(out, 'B1-runner-before.json'), JSON.stringify(runner));
+  putInput('B1-runner-before.json', 'sql-database-reader', runner);
   say('B1-runner-before.json', 'sql-database-reader', '$.value.bound = 0 and $.value.genericBound = 4 (before the build)');
   direct.forEach((s, i) => {
     const file = `D${i + 1}-direct-${s.stepId}.json`;
-    fs.writeFileSync(path.join(out, file), JSON.stringify(s.input));
+    putInput(file, s.capabilityId, s.input);
     say(file, s.capabilityId, `${s.expect.path} = ${s.expect.equals}`, `over the ${limit}-character flight limit: run directly as the owner before F1a; its prove step stays in the flight`);
   });
   const flights = [];
   parts.forEach((gs, i) => {
     const code = `F1${String.fromCharCode(97 + i)}`;
-    const f = flightFiles(out, code, {
+    const f = flightFiles(code, {
       agentId: `gcp-opentofu-build-${tag}-${code.toLowerCase()}`, promiseId: `gcp-opentofu-build-${tag}-${code.toLowerCase()}`,
       objective: `GCP OpenTofu path, build ${code}: ${gs.map((g) => g.obligation.obligationId).join(', ')} of the DEPENDENCY opentofu-cli revision with plan-vault-google and apply-vault-google, their mechanics, PROVIDERs and runner bindings.`,
       statement: `GCP OpenTofu path, build part ${code}: ${gs.map((g) => g.obligation.statement).join(' ')}`,
@@ -513,7 +571,7 @@ function build(depFile, out, opts) {
   });
 
   // C: compile checks after F1 (DSL_PROVIDER_UNKNOWN needs the mechanics declared).
-  caps.forEach((c) => { const file = `C-compile-${c.capabilityId}.json`; fs.writeFileSync(path.join(out, file), JSON.stringify({ source: c.source })); say(file, 'compile-capability-dsl', 'COMPILED with no diagnostics (read only; after F1)'); });
+  caps.forEach((c) => { const file = `C-compile-${c.capabilityId}.json`; putInput(file, 'compile-capability-dsl', { source: c.source }); say(file, 'compile-capability-dsl', 'COMPILED with no diagnostics (read only; after F1)'); });
 
   // F2: the capabilities.
   const capSteps = caps.flatMap((c, i) => {
@@ -524,26 +582,29 @@ function build(depFile, out, opts) {
       step(`prove-${c.capabilityId}-conformant`, 'read-topology-conformance', BASIS.conformance, { capabilityId: c.capabilityId }, [o], '$.capabilities[0].conformanceStatus', 'CONFORMANT')];
   });
   const untouchedCaps = wiring.untouched.capabilities.map((id) => step(`prove-untouched-${id}-conformant`, 'read-topology-conformance', BASIS.conformance, { capabilityId: id }, ['O3'], '$.capabilities[0].conformanceStatus', 'CONFORMANT'));
-  const f2 = flightFiles(out, 'F2', {
+  const f2 = flightFiles('F2', {
     agentId: `gcp-opentofu-capabilities-${tag}`, promiseId: `gcp-opentofu-capabilities-${tag}`,
     objective: 'GCP OpenTofu path, build F2: declare plan-gcp-infrastructure and apply-gcp-infrastructure-plan from DSL over acquire, the vault read and the vault-google operations.',
     statement: 'GCP OpenTofu path, build part F2: plan-gcp-infrastructure and apply-gcp-infrastructure-plan are declared from DSL with their variants, read back and CONFORMANT, reusing infrastructure-plan.v1 and infrastructure-apply.v1 unchanged; plan-infrastructure and apply-infrastructure-plan stay CONFORMANT.',
     obligations: [...caps.map((c, i) => ({ obligationId: `O${i + 1}`, statement: `${c.capabilityId} is declared from ${c.dsl}, its variants reconciled, its document read back and CONFORMANT.`, evidence: 'COMMITTED x2; portId; CONFORMANT' })),
       { obligationId: 'O3', statement: 'plan-infrastructure and apply-infrastructure-plan remain CONFORMANT.', evidence: 'CONFORMANT x2' }],
     steps: [...capSteps, ...untouchedCaps],
-    // The declaration does not depend on it: qualification Q3 checks, after F2, that admission refuses a configuration
-    // naming a credential (the guard is a second layer: configurations are authored, and the outcome never carries one).
+    // The declaration does not depend on it. The configuration guard (the request contract's not-pattern) is a second
+    // layer: configurations are authored, and the outcome never carries one. The estate's admission does not enforce it
+    // (qualification Q3, 2026-11-12), so this repository refuses such a configuration before anything is written or sent.
     unknowns: [] });
   flights.push(f2);
   for (const x of f2.files) say(x.file, x.capability, x.expect);
 
   // Q: non-disclosure and refusal qualification (qualify-non-disclosure.mjs), then F3: the first call.
-  say('qualify-non-disclosure.mjs', 'store-credential, plan-gcp-infrastructure, apply-gcp-infrastructure-plan', 'Q1 CREDENTIAL_STORED; Q2 PLAN_FAILED and the sentinel in no outcome or retained evidence; Q3 refused at admission; Q4 refused before apply');
+  say('qualify-non-disclosure.mjs', 'store-credential, plan-gcp-infrastructure, apply-gcp-infrastructure-plan', 'Q1 CREDENTIAL_STORED; Q2 PLAN_FAILED and the sentinel in no outcome or retained evidence; Q3 refused before it is sent (this repository checks the not-pattern admission does not enforce); Q4 refused before apply');
   const fc = wiring.firstCall;
   const configuration = read(path.join(HERE, fc.configuration)).replace(/\r\n/g, '\n');
-  const firstCall = { workspace: fc.workspace, configuration, credentialReference: fc.credentialReference };
-  fs.writeFileSync(path.join(out, 'first-call.request.json'), JSON.stringify(firstCall));
-  const f3 = flightFiles(out, 'F3', {
+  // The plan request, held to the estate's own contract before it is written anywhere: a configuration with a line that
+  // sets credentials or access_token is refused here, because the estate's admission does not refuse it.
+  const firstCall = holds('sfx-estate/gcp-infrastructure-plan-request', { workspace: fc.workspace, configuration, credentialReference: fc.credentialReference }, `the first call's plan request (${fc.configuration})`);
+  putInput('first-call.request.json', 'plan-gcp-infrastructure', firstCall);
+  const f3 = flightFiles('F3', {
     agentId: `gcp-opentofu-first-call-${tag}`, promiseId: `gcp-opentofu-first-call-${tag}`,
     objective: `GCP OpenTofu path, first call: plan environment profile revision 1a in workspace ${fc.workspace} through plan-gcp-infrastructure with the vault reference ${fc.credentialReference}. Nothing is applied.`,
     statement: `GCP OpenTofu path, first call: plan-gcp-infrastructure plans ${fc.configuration} for workspace ${fc.workspace} with the key under ${fc.credentialReference}: PLANNED with a saved-plan digest. Nothing is applied.`,
@@ -558,7 +619,8 @@ function build(depFile, out, opts) {
   for (const x of f3.files) say(x.file, x.capability, x.expect);
   say('first-call.request.json', 'plan-gcp-infrastructure', 'PLANNED: the review plan, run directly when the F3 outcome cannot be read whole; its planDigest is the one to approve');
   manifest.flights = flights.map(({ files, ...f }) => f);
-  fs.writeFileSync(path.join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  pending.set('manifest.json', `${JSON.stringify(holds('build-manifest', manifest, 'manifest.json'), null, 2)}\n`);
+  flush(out);
   console.log(`DEPENDENCY ${current.definitionDigest} -> ${depDigest} (${changes.join('; ')})`);
   for (const d of manifest.declarations) console.log(`  ${d.operationId}: mechanic ${d.mechanicDigest.slice(0, 12)} provider ${d.providerDigest.slice(0, 12)} profile ${d.profileDigest.slice(0, 12)} (${d.programSteps} steps)`);
   for (const f of manifest.flights) console.log(`  ${f.code}: ${f.steps.length} steps, stepsJson ${f.stepsJsonChars} characters`);
@@ -575,9 +637,9 @@ function findOutcome(v) {
 }
 
 function applyFlight(planFile, out, opts) {
-  fs.mkdirSync(out, { recursive: true });
   const outcome = findOutcome(JSON.parse(fs.readFileSync(planFile, 'utf8').replace(/^﻿/, '')));
   if (!outcome) fail('no infrastructure-plan.v1 outcome in that file');
+  holds('sfx-estate/infrastructure-plan', outcome, `the plan outcome in ${planFile}`);
   if (outcome.status !== 'PLANNED') fail(`the plan is ${outcome.status}; only a PLANNED saved plan is applied`);
   if (!/^[A-Za-z0-9+/]{43}=$/.test(outcome.planDigest ?? '')) fail('the outcome has no base64 SHA-256 planDigest');
   const changes = (outcome.plan?.resource_changes ?? []).map((r) => `${r.change?.actions?.join('+') ?? '?'} ${r.address}`);
@@ -586,14 +648,16 @@ function applyFlight(planFile, out, opts) {
   for (const c of changes) console.log(`  ${c}`);
   console.log(`  ${JSON.stringify(counts)}`);
   const short = sha(outcome.planDigest).slice(0, 12), tag = opts.tag ?? 'r1';
-  const request = { workspace: outcome.workspace, planDigest: outcome.planDigest, credentialReference: opts.reference ?? wiring.firstCall.credentialReference };
-  const f4 = flightFiles(out, 'F4', {
+  const request = holds('sfx-estate/gcp-infrastructure-apply-request', { workspace: outcome.workspace, planDigest: outcome.planDigest, credentialReference: opts.reference ?? wiring.firstCall.credentialReference }, 'the apply request');
+  const f4 = flightFiles('F4', {
     agentId: `gcp-opentofu-apply-${tag}-${short}`, promiseId: `gcp-opentofu-apply-${tag}-${short}`,
     objective: `GCP OpenTofu path: apply exactly saved plan ${outcome.planDigest} of workspace ${outcome.workspace}${opts.run ? ` (plan run ${opts.run})` : ''}: ${JSON.stringify(counts)}.`,
     statement: `Apply exactly the saved plan ${outcome.planDigest} of workspace ${outcome.workspace}${opts.run ? `, planned by run ${opts.run}` : ''}, with the key under ${request.credentialReference}; any other saved plan is refused before anything is applied.`,
     obligations: [{ obligationId: 'O1', statement: `apply-gcp-infrastructure-plan returns infrastructure-apply.v1 APPLIED for saved plan ${outcome.planDigest}.`, evidence: 'APPLIED; planDigest' }],
     steps: [step('apply-approved-saved-plan', 'apply-gcp-infrastructure-plan', BASIS.apply, request, ['O1'], '$.status', 'APPLIED')] });
-  fs.writeFileSync(path.join(out, 'F4-manifest.json'), `${JSON.stringify({ planDigest: outcome.planDigest, workspace: outcome.workspace, planRun: opts.run ?? null, changes, flight: (({ files, ...f }) => f)(f4), files: f4.files }, null, 2)}\n`);
+  const applyManifest = holds('apply-manifest', { planDigest: outcome.planDigest, workspace: outcome.workspace, planRun: opts.run ?? null, changes, flight: (({ files, ...f }) => f)(f4), files: f4.files }, 'F4-manifest.json');
+  pending.set('F4-manifest.json', `${JSON.stringify(applyManifest, null, 2)}\n`);
+  flush(out);
   console.log(`wrote ${out}: F4 binds saved plan ${outcome.planDigest}; the owner's statement should name it`);
 }
 
