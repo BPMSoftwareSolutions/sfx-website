@@ -10,7 +10,7 @@ of each plan and apply are in [docs/gcp-integration/records/](../../docs/gcp-int
 | --- | --- | --- | --- |
 | 1a | `revision-1a/` | The project services the network and the cluster need; the VPC network and its `us-east4` subnetwork with the pod and service ranges | Applied 2026-11-12 (run `6cc6a21a`) |
 | 1b | `revision-1b/` | 1a, plus the GKE Autopilot cluster: DNS-based control plane endpoint on, IP-based endpoints off | Applied 2026-11-12 (run `b5a75e56`); a later plan showed no changes (run `aae9a490`) |
-| 1c | `revision-1c/` | 1b on the google provider 7, with Kubernetes ServiceAccount tokens allowed on the DNS-based endpoint (first plan, "Environments": on for Phase 1, off again in Phase 2) | Planned 2026-11-12 (run `8222ce52`: 0 to add, 1 to change in place, 0 to destroy); waits for the owner's approval of its saved-plan digest |
+| 1c | `revision-1c/` | 1b on the google provider 7, with Kubernetes ServiceAccount tokens allowed on the DNS-based endpoint (first plan, "Environments": on for Phase 1, off again in Phase 2) | Applied 2026-11-12 (flight run `ab82e398`: 0 added, 1 changed, 0 destroyed); a later plan showed no changes (run `c0e7f61f`) |
 
 **Workspaces.** The estate keeps each workspace's provider lock file between runs, and its plan does not run
 `tofu init -upgrade`. Revisions 1a and 1b used the workspace `sidefx-514513-development`, whose lock file holds
