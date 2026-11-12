@@ -211,6 +211,39 @@
                     "revision": "2897b83"
                   },
                   "digest": "sha256:42e0427e6e23d27da8ae194565ab83b37dde263a8a873f147b44fbd06648867a"
+                },
+                {
+                  "label": "Revision 1c in the first workspace: refused at init, whose lock file holds google 6.50.0; nothing planned",
+                  "outcome": "PLAN_FAILED",
+                  "result": "failed",
+                  "at": "2026-11-12T17:42:16.922Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "5f9df689-cb27-3654-1e40-336d7ea741c1"
+                  }
+                },
+                {
+                  "label": "Revision 1c planned in a workspace on google 7: Kubernetes tokens allowed on the DNS endpoint (0 to add, 1 to change in place, 0 to destroy)",
+                  "outcome": "PLANNED",
+                  "result": "passed",
+                  "at": "2026-11-12T17:44:35.767Z",
+                  "ref": {
+                    "kind": "run",
+                    "id": "8222ce52-a7ff-1701-83dc-55234385558d"
+                  }
+                },
+                {
+                  "label": "Revision 1c's record: the saved plan, its one change and its apply flight, reviewed and waiting for the owner's approval",
+                  "outcome": "PLANNED",
+                  "result": "passed",
+                  "at": "2026-11-12T17:53:53.000Z",
+                  "ref": {
+                    "kind": "record",
+                    "id": "docs/gcp-integration/records/2026-11-12-phase-0-revision-1c-planned.md",
+                    "repository": "sfx-website",
+                    "revision": "5c00b6f"
+                  },
+                  "digest": "sha256:1b824e31016c53f57d8c91535ed540fc7d7347b638e9aacf8a9b00898323fa2a"
                 }
               ]
             },
