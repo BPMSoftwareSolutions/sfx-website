@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * The installed SideFX CLI's user session, for scripts/records/p0-2-evidence.mjs --cli-session: the established
- * credential custody path (docs/records/README.md). The module is the one the `sfx-api` command on PATH launches, as its
+ * The installed SideFX CLI's user session, for the records scripts' --cli-session (p0-2-evidence.mjs,
+ * compose-evidence.mjs): the established credential custody path (docs/records/README.md). The module is the one the `sfx-api` command on PATH launches, as its
  * shim names it, never a directory picked by name; the session's endpoint and bearer are validated against
  * records/cli-session (scripts/records/generated/records.js) before either is used, and neither is ever printed, logged
  * or written.

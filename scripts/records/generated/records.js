@@ -182,15 +182,11004 @@ return errors === 0;
 validate755.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_p0_2_evidence_config = validate756;
-const schema1276 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json","title":"P0.2 evidence script: its waits and thresholds","description":"scripts/records/p0-2-evidence.config.json: the P0.2 evidence script's own bounds, as data with a contract, never literals in code (architecture.md section 3): how long it follows the run's stream before it reads the run instead, how often it then reads the run until it ends, and after how many events it drops the stream to prove a resume (P0.2 a). The script validates the file before anything is read or run. Every other bound it applies is the website's own policy (policy/sfx-api, policy/workbench), as its client runs with it.","type":"object","additionalProperties":false,"required":["$schema","followSeconds","runPollSeconds","dropAfterEvents"],"properties":{"$schema":{"const":"../../contracts/editor/records/p0-2-evidence-config.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"followSeconds":{"type":"integer","minimum":60,"maximum":3600,"$comment":"The longest the stream is followed, and then the longest the run is read until it ends."},"runPollSeconds":{"type":"integer","minimum":1,"maximum":60,"$comment":"How often the run is read while waiting for it to end."},"dropAfterEvents":{"type":"integer","minimum":1,"maximum":1000,"$comment":"How many events the first connection lets through before it drops, so the second can resume after the last cursor."}}};
+export const validate_compose_evidence = validate756;
+const schema1276 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/compose-evidence/v1.json","title":"Capability Composer first evidence record","description":"docs/records/compose-evidence-<date>[-n].json (format 1, docs/records/README.md): the Capability Composer's first evidence (docs/capability-composer-plan.md section 9.2, EV1 to EV6), written by scripts/records/compose-evidence.mjs from GET reads of the declared SideFX API (the catalog, a bounded sample of capabilities' details and scenario reads, and at most a few contract details) through the installed SideFX CLI's user session, and validated before it is written. It holds counts, member, set, column and kind names, codes, string kinds and length ranges, published capability and contract ids with their digests, declared contracts' structure and every answer's contract verdict.","$comment":"Every member is closed, and a declaration's words (a name, a promise, a user story, an intent, a label, a description) enter only as a presence count, a string kind or a length range, never as text; the only values kept are the API's vocabulary (UPPER_SNAKE codes, namespaces, a member's values when every one is a code or an identifier and there are at most 8), published capability and contract ids, navigation and pk ids, and definition digests. No member can hold a token, a session, an endpoint's credentials or an objective.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","signIn","signOut","bounds","sample","items","answers","contracts","seconds"],"properties":{"record":{"const":"compose-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host (the CLI session's endpoint)."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"signIn":{"type":"object","additionalProperties":false,"required":["disposition","exercised"],"properties":{"disposition":{"const":"cli-session"},"exercised":{"const":false}},"$comment":"The installed CLI's user session, opened in the script's process: sign-in is never exercised."},"signOut":{"type":"object","additionalProperties":false,"required":["disposition","reason"],"properties":{"disposition":{"const":"not-exercised"},"reason":{"type":"string","maxLength":200}},"$comment":"Sign-out is never exercised: the CLI stays signed in."},"bounds":{"type":"object","additionalProperties":false,"required":["across","contractDetails","matchesKept","idsPerTerm"],"properties":{"across":{"$ref":"#/$defs/count","$comment":"How many capabilities the sample takes across the namespaces, beside the named ones."},"contractDetails":{"$ref":"#/$defs/count","$comment":"At most how many ?detailId=contract:<pk> reads."},"matchesKept":{"$ref":"#/$defs/count","$comment":"At most how many EV1 matches are kept (the count is always whole)."},"idsPerTerm":{"$ref":"#/$defs/count","$comment":"At most how many capability ids EV5 keeps per term."}},"$comment":"The script's constants: how much it reads and keeps."},"sample":{"type":"object","additionalProperties":false,"required":["named","read"],"properties":{"named":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","listed"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}],"$comment":"Whether the catalog lists it; null when the catalog could not be read."}}},"$comment":"The capabilities read by name when the catalog lists them."},"read":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","chosen"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"chosen":{"enum":["named","across"]}}},"$comment":"Every capability whose details and scenario were read, in order: the named ones, then the sample across namespaces (at least one per namespace, the rest by size, evenly spaced by id)."}}},"items":{"type":"object","additionalProperties":false,"required":["ev1","ev2","ev3","ev4","ev5","ev6"],"properties":{"ev1":{"$ref":"#/$defs/ev1"},"ev2":{"$ref":"#/$defs/ev2"},"ev3":{"$ref":"#/$defs/ev3"},"ev4":{"$ref":"#/$defs/ev4"},"ev5":{"$ref":"#/$defs/ev5"},"ev6":{"$ref":"#/$defs/ev6"}}},"answers":{"type":"array","maxItems":500,"items":{"$ref":"#/$defs/answer"},"$comment":"Every answer the client read, in order: operation (capability ids in the path, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke. No answer's shape or content."},"contracts":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}},"$comment":"Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."},"seconds":{"type":"number","minimum":0}},"$defs":{"count":{"type":"integer","minimum":0},"id":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words."},"maybeId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"name":{"type":"string","maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$","$comment":"A member, set, column or property name as the API answered it: its vocabulary."},"names":{"type":"array","maxItems":300,"items":{"$ref":"#/$defs/name"}},"code":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code: the API's vocabulary."},"maybeCode":{"anyOf":[{"$ref":"#/$defs/code"},{"type":"null"}]},"vocab":{"type":"string","maxLength":120,"pattern":"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$","$comment":"A code or a lower-case identifier: a vocabulary value, never text."},"maybeVocab":{"anyOf":[{"$ref":"#/$defs/vocab"},{"type":"null"}]},"digest":{"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$"},"status":{"anyOf":[{"type":"integer","minimum":100,"maximum":599},{"type":"null"}],"$comment":"The HTTP status the read ended with; null when nothing was sent."},"read":{"enum":["answer","not-found","ended","unavailable"],"$comment":"The website client's disposition of a read."},"readCounts":{"type":"object","additionalProperties":false,"properties":{"answer":{"$ref":"#/$defs/count"},"not-found":{"$ref":"#/$defs/count"},"ended":{"$ref":"#/$defs/count"},"unavailable":{"$ref":"#/$defs/count"}}},"counts":{"type":"object","maxProperties":500,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Names with how many times each was seen."},"codeCounts":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/code"},"additionalProperties":{"$ref":"#/$defs/count"}},"codesByName":{"type":"object","maxProperties":300,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/codeCounts"},"$comment":"Per member or column whose every value is a code (at most 30 distinct): each code with its count."},"range":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}},"maybeRange":{"anyOf":[{"$ref":"#/$defs/range"},{"type":"null"}]},"typeName":{"enum":["string","integer","number","boolean","null","object","array"]},"stringKind":{"enum":["sha256-digest","hex64","uuid","instant","code","identifier","json-object","json-array","text"],"$comment":"A string's kind: never its words. json-object and json-array are strings holding JSON."},"problem":{"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."},"termKey":{"type":"string","pattern":"^[a-z][a-z-]{0,39}$"},"term":{"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/termKey"},"pattern":{"type":"string","maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The case-insensitive regular expression searched with."}}},"termCounts":{"type":"object","maxProperties":40,"propertyNames":{"$ref":"#/$defs/termKey"},"additionalProperties":{"$ref":"#/$defs/count"}},"field":{"enum":["capabilityId","name","promise","userStory"],"$comment":"A catalog row's member searched: its words are matched in the script, never kept."},"fieldCounts":{"type":"object","additionalProperties":false,"properties":{"capabilityId":{"$ref":"#/$defs/count"},"name":{"$ref":"#/$defs/count"},"promise":{"$ref":"#/$defs/count"},"userStory":{"$ref":"#/$defs/count"}}},"place":{"type":"string","maxLength":300,"pattern":"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$","$comment":"Where in the API's vocabulary (member, set, column or kind names) a term matched."},"vocabularyMatches":{"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["term","places"],"properties":{"term":{"$ref":"#/$defs/termKey"},"places":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}}}},"$comment":"Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."},"memberSummary":{"type":"object","additionalProperties":false,"required":["member","rows","types"],"properties":{"member":{"$ref":"#/$defs/name"},"rows":{"$ref":"#/$defs/count","$comment":"How many rows carry it."},"types":{"type":"object","maxProperties":7,"propertyNames":{"$ref":"#/$defs/typeName"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Its JSON types, each with how many rows."},"kinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"For strings: their kinds, each with how many rows."},"length":{"$ref":"#/$defs/range","$comment":"For strings: the shortest and longest, in characters."},"range":{"$ref":"#/$defs/range","$comment":"For numbers: the smallest and largest."},"booleans":{"type":"object","additionalProperties":false,"required":["true","false"],"properties":{"true":{"$ref":"#/$defs/count"},"false":{"$ref":"#/$defs/count"}}},"distinct":{"$ref":"#/$defs/count","$comment":"How many distinct string or number values."},"equalsCapabilityId":{"$ref":"#/$defs/count","$comment":"For strings: how many equal the row's capabilityId."},"values":{"type":"object","maxProperties":8,"propertyNames":{"$ref":"#/$defs/vocab"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Only when every value is a code or an identifier and there are at most 8: the vocabulary, each value with its count."},"jsonMembers":{"$ref":"#/$defs/counts","$comment":"For strings holding a JSON object: its member names, never their values."},"objectMembers":{"$ref":"#/$defs/counts","$comment":"For object values: their member names."}}},"kindSummary":{"type":"object","additionalProperties":false,"required":["kind","items","capabilities","members","idForms","detailIdShaped","codes","labelLength","digestKinds"],"properties":{"kind":{"$ref":"#/$defs/maybeId","$comment":"The kind; null for elements that carry none."},"items":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many of the answers read carry this kind."},"members":{"$ref":"#/$defs/counts","$comment":"The member names elements of this kind carry, each with how many."},"idForms":{"type":"object","maxProperties":10,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9<>:._/-]+$"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."},"detailIdShaped":{"$ref":"#/$defs/count","$comment":"How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."},"codes":{"$ref":"#/$defs/codesByName"},"labelLength":{"$ref":"#/$defs/maybeRange","$comment":"The labels' lengths: never their words."},"digestKinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The kinds of the definitionDigest members."}}},"kinds":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/kindSummary"}},"propertySummary":{"type":"object","additionalProperties":false,"required":["name","type","maxLength","minLength","format","enum","ref","variants","maxItems","items","members"],"properties":{"name":{"$ref":"#/$defs/name"},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"maxLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"minLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"format":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z0-9-]{0,40}$"},{"type":"null"}]},"enum":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"How many values an enum allows: never the values."},"ref":{"type":"boolean","$comment":"Whether it is (or a branch is) a $ref."},"variants":{"$ref":"#/$defs/count","$comment":"How many anyOf or oneOf branches."},"maxItems":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"items":{"anyOf":[{"type":"object","additionalProperties":false,"required":["type","members","required"],"properties":{"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}]},"required":{"$ref":"#/$defs/names"}}},{"type":"null"}],"$comment":"For an array: its items' type, property names and required names (a local $ref resolved once)."},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}],"$comment":"For an object: its property names (a local $ref resolved once)."}}},"schemaSummary":{"type":"object","additionalProperties":false,"required":["id","type","properties","required","additionalProperties"],"properties":{"id":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^[^\\s\\u0000-\\u001f]+$"},{"type":"null"}],"$comment":"The schema's $id, when it has one: a published name."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"properties":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/propertySummary"}},"required":{"$ref":"#/$defs/names"},"additionalProperties":{"enum":[true,false,"schema",null],"$comment":"false when closed, true or null (absent) when open, schema when constrained by one."}},"$comment":"A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."},"contractDetail":{"type":"object","additionalProperties":false,"required":["capabilityId","itemId","contractId","role","why","disposition","status","members","detail","schema"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/id","$comment":"The navigation item read with ?detailId=, contract:<pk>."},"contractId":{"$ref":"#/$defs/maybeId","$comment":"The item's label: the contract id."},"role":{"$ref":"#/$defs/maybeVocab","$comment":"The contract's role in the capability's details, when it is listed there."},"why":{"enum":["ov3-input","other"]},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"members":{"$ref":"#/$defs/names","$comment":"The answer's top-level member names."},"detail":{"anyOf":[{"type":"object","additionalProperties":false,"required":["members","kind","idEchoed","body"],"properties":{"members":{"$ref":"#/$defs/names"},"kind":{"$ref":"#/$defs/maybeId"},"idEchoed":{"type":"boolean","$comment":"Whether detail.id is the item id asked for."},"body":{"type":"object","additionalProperties":false,"required":["type","inString","jsonSchema","dialect","members"],"properties":{"type":{"enum":["string","integer","number","boolean","null","object","array","absent"]},"inString":{"type":"boolean","$comment":"Whether the body is a string holding JSON."},"jsonSchema":{"type":"boolean","$comment":"Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."},"dialect":{"anyOf":[{"type":"string","maxLength":300,"pattern":"^https?://[^\\s]+$"},{"type":"null"}],"$comment":"Its $schema URI."},"members":{"$ref":"#/$defs/names"}}}}},{"type":"null"}],"$comment":"What the answer's detail holds; null when it has none."},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^GET /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"GET and the path, query keys only: only reads are ever sent."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}},"ev1":{"type":"object","additionalProperties":false,"required":["terms","fields","rows","perTerm","matched","truncated","matches","vocabulary"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}},"rows":{"$ref":"#/$defs/count","$comment":"How many catalog rows were searched."},"perTerm":{"$ref":"#/$defs/termCounts","$comment":"Per term, how many rows matched it."},"matched":{"$ref":"#/$defs/count","$comment":"How many rows matched any term."},"truncated":{"type":"boolean","$comment":"Whether more rows matched than matches keeps."},"matches":{"type":"array","maxItems":400,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","definitionDigest","terms","fields"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"definitionDigest":{"anyOf":[{"$ref":"#/$defs/digest"},{"type":"null"}]},"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/termKey"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}}}},"$comment":"Each matching row's published id, namespace and digest, with the terms and the members that matched: never the words."},"vocabulary":{"$ref":"#/$defs/vocabularyMatches"}},"$comment":"EV1, its cheap part: the whole catalog searched for assemblies, bindings, composition, validation of a candidate, projection or simulation, fixtures and change proposals."},"ev2":{"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","setsPerAnswer","sets","roles","sameContractSeveralRoles","chains","perCapability"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts","$comment":"The documents' status codes."},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"setsPerAnswer":{"$ref":"#/$defs/maybeRange","$comment":"How many named sets a document with sets carries."},"sets":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","capabilities","rows","columns","contractColumns","portColumns","contractValued","codes"],"properties":{"name":{"$ref":"#/$defs/name"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many documents carry a row in it (an EMPTY row is no row)."},"rows":{"$ref":"#/$defs/count"},"columns":{"$ref":"#/$defs/names"},"contractColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a contract (contract or contracts as a word)."},"portColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a port (port or ports as a word)."},"contractValued":{"$ref":"#/$defs/names","$comment":"Columns with a value that is one of the document's contract ids or a versioned id (<id>.v<n>)."},"codes":{"$ref":"#/$defs/codesByName"}}},"$comment":"Every set the documents carry: its column names and counts, never a value but a code."},"roles":{"type":"array","maxItems":30,"items":{"type":"object","additionalProperties":false,"required":["role","rows","capabilities","maxPerCapability","rootScenario","otherScenario","noScenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"rows":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count"},"maxPerCapability":{"$ref":"#/$defs/count"},"rootScenario":{"$ref":"#/$defs/count","$comment":"Rows whose scenario_id is the catalog's declaredRootScenarioId."},"otherScenario":{"$ref":"#/$defs/count"},"noScenario":{"$ref":"#/$defs/count"}}},"$comment":"sets.contracts[].contract_role as answered: each role with its rows and capabilities."},"sameContractSeveralRoles":{"type":"object","additionalProperties":false,"required":["capabilities","pairs","examples"],"properties":{"capabilities":{"$ref":"#/$defs/count"},"pairs":{"type":"object","maxProperties":30,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},"additionalProperties":{"$ref":"#/$defs/count"}},"examples":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/id"}}},"$comment":"Whether a capability lists one contract id under two roles or more: how many capabilities do, the role pairs, and up to 10 of them."},"chains":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["from","to","contractId","fromRole"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"fromRole":{"$ref":"#/$defs/maybeVocab"}}},"$comment":"Among the capabilities read: a contract one lists under a role other than INPUT that another lists as INPUT (a binding the declarations would type)."},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","contracts"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/maybeCode"},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId","scenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"},"scenario":{"enum":["root","other","none"]}}}}}},"$comment":"Each capability read: its document's status and its contracts rows (role, published contract id, and whether the row is the root scenario's)."}},"$comment":"EV2: what the details read says a capability takes and produces."},"ev3":{"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","navigation","nodes","edges","perCapability","contractDetails"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts"},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"navigation":{"type":"object","additionalProperties":false,"required":["members","items","kinds","links"],"properties":{"members":{"$ref":"#/$defs/counts"},"items":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"},"links":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}}}},"nodes":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"edges":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","scenarioStatus","items","kinds"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"scenarioStatus":{"$ref":"#/$defs/maybeCode"},"items":{"$ref":"#/$defs/count"},"kinds":{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}}}}},"contractDetails":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/contractDetail"}}},"$comment":"EV3: what the scenario read's navigation carries per kind (and its links, nodes and edges), and what a contract's ?detailId= answer holds."},"ev4":{"type":"object","additionalProperties":false,"required":["disposition","rows","sortedByCapabilityId","idsInSeveralNamespaces","idsOutsidePolicy","namespaces","members","documented","notCarried","undocumented"],"properties":{"disposition":{"$ref":"#/$defs/read"},"rows":{"$ref":"#/$defs/count"},"sortedByCapabilityId":{"type":"boolean"},"idsInSeveralNamespaces":{"$ref":"#/$defs/count","$comment":"How many capability ids more than one namespace lists."},"idsOutsidePolicy":{"$ref":"#/$defs/count","$comment":"How many capability ids the website's capabilityId path pattern (policy/sfx-api) refuses, so no details or scenario read can name them."},"namespaces":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["namespaceId","rows"],"properties":{"namespaceId":{"$ref":"#/$defs/id"},"rows":{"$ref":"#/$defs/count"}}}},"members":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/memberSummary"}},"documented":{"$ref":"#/$defs/names","$comment":"The members circuits v1 documents (its example rows')."},"notCarried":{"$ref":"#/$defs/names","$comment":"Documented members no row carries."},"undocumented":{"$ref":"#/$defs/names","$comment":"Members rows carry that circuits v1 does not document."}},"$comment":"EV4: what a catalog row carries on the live API, over every row."},"ev5":{"type":"object","additionalProperties":false,"required":["terms","statedBy","cli"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"statedBy":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["term","catalog","vocabulary","cli"],"properties":{"term":{"$ref":"#/$defs/termKey"},"catalog":{"type":"object","additionalProperties":false,"required":["rows","fields","capabilities"],"properties":{"rows":{"$ref":"#/$defs/count"},"fields":{"$ref":"#/$defs/fieldCounts"},"capabilities":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/id"}}}},"vocabulary":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}},"cli":{"$ref":"#/$defs/count","$comment":"How many times the CLI's help output states it."}}}},"cli":{"type":"object","additionalProperties":false,"required":["build","invocations"],"properties":{"build":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{16,64}$"},{"type":"null"}],"$comment":"The installed CLI's build directory (%LOCALAPPDATA%\\sfx\\api-client\\<hex>) its command launches."},"invocations":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["args","exitCode","lines","usage","terms"],"properties":{"args":{"type":"array","maxItems":4,"items":{"type":"string","pattern":"^[a-z-]{1,40}$"}},"exitCode":{"anyOf":[{"type":"integer"},{"type":"null"}]},"lines":{"$ref":"#/$defs/count"},"usage":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100,"pattern":"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},"$comment":"The commands its usage lines name."},"terms":{"$ref":"#/$defs/termCounts","$comment":"EV5's and EV1's terms, each with how many times the output states it."}}},"$comment":"Each help invocation of the installed sfx-api command: never its text."}}}},"$comment":"EV5: whether a published read or the installed CLI states the altitude names or assembly."},"ev6":{"type":"object","additionalProperties":false,"required":["capabilityId","listed","details","contracts","inputs"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"details":{"anyOf":[{"$ref":"#/$defs/read"},{"type":"null"}]},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"}}}},"inputs":{"type":"array","maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["contractId","itemId","disposition","schema"],"properties":{"contractId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/maybeId"},"disposition":{"enum":["answer","not-found","ended","unavailable","no-item","not-read"]},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"$comment":"Each INPUT contract: its navigation item, and its JSON Schema's structure as the detail answered it (no-item when the scenario lists none for it)."}},"$comment":"EV6: what OV3's input accepts beyond an objective."}}};
+const schema860 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"An instant the tooling itself takes (Date.prototype.toISOString: UTC, milliseconds).","examples":["2026-11-12T14:28:08.982Z"]};
+const schema1278 = {"type":"integer","minimum":0};
+const schema1282 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words."};
+const schema1422 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."};
+const func52 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
+const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
+const pattern823 = new RegExp("^[a-z0-9.-]+(?::[0-9]{1,5})?$", "u");
+const pattern824 = new RegExp("^[0-9a-f]{4,40}$", "u");
+const pattern300 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
+const pattern872 = new RegExp("^external/sfx-api/[a-z]+$", "u");
+const pattern871 = new RegExp("^(?:\\(root\\)|/[^\\s]*) .+$", "u");
+const schema1284 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
+
+function validate757(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate757.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+const _errs0 = errors;
+let valid0 = false;
+const _errs1 = errors;
+if(typeof data === "string"){
+if(func1(data) > 200){
+const err0 = {instancePath,schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(!pattern300.test(data)){
+const err1 = {instancePath,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+else {
+const err2 = {instancePath,schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+var _valid0 = _errs1 === errors;
+valid0 = valid0 || _valid0;
+const _errs5 = errors;
+if(data !== null){
+const err3 = {instancePath,schemaPath:"#/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+var _valid0 = _errs5 === errors;
+valid0 = valid0 || _valid0;
+if(!valid0){
+const err4 = {instancePath,schemaPath:"#/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+else {
+errors = _errs0;
+if(vErrors !== null){
+if(_errs0){
+vErrors.length = _errs0;
+}
+else {
+vErrors = null;
+}
+}
+}
+validate757.errors = vErrors;
+return errors === 0;
+}
+validate757.evaluated = {"dynamicProps":false,"dynamicItems":false};
+
+const schema1286 = {"type":"object","additionalProperties":false,"required":["terms","fields","rows","perTerm","matched","truncated","matches","vocabulary"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}},"rows":{"$ref":"#/$defs/count","$comment":"How many catalog rows were searched."},"perTerm":{"$ref":"#/$defs/termCounts","$comment":"Per term, how many rows matched it."},"matched":{"$ref":"#/$defs/count","$comment":"How many rows matched any term."},"truncated":{"type":"boolean","$comment":"Whether more rows matched than matches keeps."},"matches":{"type":"array","maxItems":400,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","namespaceId","definitionDigest","terms","fields"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"namespaceId":{"$ref":"#/$defs/maybeId"},"definitionDigest":{"anyOf":[{"$ref":"#/$defs/digest"},{"type":"null"}]},"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/termKey"}},"fields":{"type":"array","maxItems":4,"items":{"$ref":"#/$defs/field"}}}},"$comment":"Each matching row's published id, namespace and digest, with the terms and the members that matched: never the words."},"vocabulary":{"$ref":"#/$defs/vocabularyMatches"}},"$comment":"EV1, its cheap part: the whole catalog searched for assemblies, bindings, composition, validation of a candidate, projection or simulation, fixtures and change proposals."};
+const schema1289 = {"enum":["capabilityId","name","promise","userStory"],"$comment":"A catalog row's member searched: its words are matched in the script, never kept."};
+const schema1296 = {"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$"};
+const schema1288 = {"type":"string","pattern":"^[a-z][a-z-]{0,39}$"};
+const schema1287 = {"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/termKey"},"pattern":{"type":"string","maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The case-insensitive regular expression searched with."}}};
+const pattern828 = new RegExp("^[a-z][a-z-]{0,39}$", "u");
+const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
+
+function validate760(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate760.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.term === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "term"},message:"must have required property '"+"term"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.pattern === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "pattern"},message:"must have required property '"+"pattern"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+for(const key0 in data){
+if(!((key0 === "term") || (key0 === "pattern"))){
+const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+if(data.term !== undefined){
+let data0 = data.term;
+if(typeof data0 === "string"){
+if(!pattern828.test(data0)){
+const err3 = {instancePath:instancePath+"/term",schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+else {
+const err4 = {instancePath:instancePath+"/term",schemaPath:"#/$defs/termKey/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+if(data.pattern !== undefined){
+let data1 = data.pattern;
+if(typeof data1 === "string"){
+if(func1(data1) > 200){
+const err5 = {instancePath:instancePath+"/pattern",schemaPath:"#/properties/pattern/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(!pattern57.test(data1)){
+const err6 = {instancePath:instancePath+"/pattern",schemaPath:"#/properties/pattern/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f]+$"+"\""};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+else {
+const err7 = {instancePath:instancePath+"/pattern",schemaPath:"#/properties/pattern/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+}
+else {
+const err8 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+validate760.errors = vErrors;
+return errors === 0;
+}
+validate760.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1291 = {"type":"object","maxProperties":40,"propertyNames":{"$ref":"#/$defs/termKey"},"additionalProperties":{"$ref":"#/$defs/count"}};
+
+function validate762(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate762.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(Object.keys(data).length > 40){
+const err0 = {instancePath,schemaPath:"#/maxProperties",keyword:"maxProperties",params:{limit: 40},message:"must NOT have more than 40 properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+for(const key0 in data){
+const _errs1 = errors;
+if(typeof key0 === "string"){
+if(!pattern828.test(key0)){
+const err1 = {instancePath,schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\"",propertyName:key0};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+else {
+const err2 = {instancePath,schemaPath:"#/$defs/termKey/type",keyword:"type",params:{type: "string"},message:"must be string",propertyName:key0};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+var valid0 = _errs1 === errors;
+if(!valid0){
+const err3 = {instancePath,schemaPath:"#/propertyNames",keyword:"propertyNames",params:{propertyName: key0},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+for(const key1 in data){
+let data0 = data[key1];
+if(!(((typeof data0 == "number") && (!(data0 % 1) && !isNaN(data0))) && (isFinite(data0)))){
+const err4 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if((typeof data0 == "number") && (isFinite(data0))){
+if(data0 < 0 || isNaN(data0)){
+const err5 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err6 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+validate762.errors = vErrors;
+return errors === 0;
+}
+validate762.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1299 = {"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["term","places"],"properties":{"term":{"$ref":"#/$defs/termKey"},"places":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}}}},"$comment":"Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."};
+const schema1301 = {"type":"string","maxLength":300,"pattern":"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$","$comment":"Where in the API's vocabulary (member, set, column or kind names) a term matched."};
+const pattern835 = new RegExp("^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$", "u");
+
+function validate765(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate765.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(Array.isArray(data)){
+if(data.length > 40){
+const err0 = {instancePath,schemaPath:"#/maxItems",keyword:"maxItems",params:{limit: 40},message:"must NOT have more than 40 items"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+const len0 = data.length;
+for(let i0=0; i0<len0; i0++){
+let data0 = data[i0];
+if(data0 && typeof data0 == "object" && !Array.isArray(data0)){
+if(data0.term === undefined){
+const err1 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "term"},message:"must have required property '"+"term"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data0.places === undefined){
+const err2 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/required",keyword:"required",params:{missingProperty: "places"},message:"must have required property '"+"places"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+for(const key0 in data0){
+if(!((key0 === "term") || (key0 === "places"))){
+const err3 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data0.term !== undefined){
+let data1 = data0.term;
+if(typeof data1 === "string"){
+if(!pattern828.test(data1)){
+const err4 = {instancePath:instancePath+"/" + i0+"/term",schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+else {
+const err5 = {instancePath:instancePath+"/" + i0+"/term",schemaPath:"#/$defs/termKey/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data0.places !== undefined){
+let data2 = data0.places;
+if(Array.isArray(data2)){
+if(data2.length > 50){
+const err6 = {instancePath:instancePath+"/" + i0+"/places",schemaPath:"#/items/properties/places/maxItems",keyword:"maxItems",params:{limit: 50},message:"must NOT have more than 50 items"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+const len1 = data2.length;
+for(let i1=0; i1<len1; i1++){
+let data3 = data2[i1];
+if(typeof data3 === "string"){
+if(func1(data3) > 300){
+const err7 = {instancePath:instancePath+"/" + i0+"/places/" + i1,schemaPath:"#/$defs/place/maxLength",keyword:"maxLength",params:{limit: 300},message:"must NOT have more than 300 characters"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(!pattern835.test(data3)){
+const err8 = {instancePath:instancePath+"/" + i0+"/places/" + i1,schemaPath:"#/$defs/place/pattern",keyword:"pattern",params:{pattern: "^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"},message:"must match pattern \""+"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"+"\""};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+else {
+const err9 = {instancePath:instancePath+"/" + i0+"/places/" + i1,schemaPath:"#/$defs/place/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+}
+}
+else {
+const err10 = {instancePath:instancePath+"/" + i0+"/places",schemaPath:"#/items/properties/places/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+}
+else {
+const err11 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+}
+else {
+const err12 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+validate765.errors = vErrors;
+return errors === 0;
+}
+validate765.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+
+const pattern832 = new RegExp("^(?:sha256:)?[0-9a-f]{64}$", "u");
+
+function validate759(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate759.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.terms === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "terms"},message:"must have required property '"+"terms"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.fields === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "fields"},message:"must have required property '"+"fields"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.rows === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "rows"},message:"must have required property '"+"rows"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.perTerm === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "perTerm"},message:"must have required property '"+"perTerm"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.matched === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "matched"},message:"must have required property '"+"matched"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(data.truncated === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "truncated"},message:"must have required property '"+"truncated"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.matches === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "matches"},message:"must have required property '"+"matches"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data.vocabulary === undefined){
+const err7 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "vocabulary"},message:"must have required property '"+"vocabulary"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+for(const key0 in data){
+if(!((((((((key0 === "terms") || (key0 === "fields")) || (key0 === "rows")) || (key0 === "perTerm")) || (key0 === "matched")) || (key0 === "truncated")) || (key0 === "matches")) || (key0 === "vocabulary"))){
+const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+if(data.terms !== undefined){
+let data0 = data.terms;
+if(Array.isArray(data0)){
+if(data0.length > 20){
+const err9 = {instancePath:instancePath+"/terms",schemaPath:"#/properties/terms/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+const len0 = data0.length;
+for(let i0=0; i0<len0; i0++){
+if(!(validate760(data0[i0], {instancePath:instancePath+"/terms/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err10 = {instancePath:instancePath+"/terms",schemaPath:"#/properties/terms/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+if(data.fields !== undefined){
+let data2 = data.fields;
+if(Array.isArray(data2)){
+if(data2.length > 4){
+const err11 = {instancePath:instancePath+"/fields",schemaPath:"#/properties/fields/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+const len1 = data2.length;
+for(let i1=0; i1<len1; i1++){
+let data3 = data2[i1];
+if(!((((data3 === "capabilityId") || (data3 === "name")) || (data3 === "promise")) || (data3 === "userStory"))){
+const err12 = {instancePath:instancePath+"/fields/" + i1,schemaPath:"#/$defs/field/enum",keyword:"enum",params:{allowedValues: schema1289.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+}
+else {
+const err13 = {instancePath:instancePath+"/fields",schemaPath:"#/properties/fields/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+if(data.rows !== undefined){
+let data4 = data.rows;
+if(!(((typeof data4 == "number") && (!(data4 % 1) && !isNaN(data4))) && (isFinite(data4)))){
+const err14 = {instancePath:instancePath+"/rows",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if((typeof data4 == "number") && (isFinite(data4))){
+if(data4 < 0 || isNaN(data4)){
+const err15 = {instancePath:instancePath+"/rows",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+}
+if(data.perTerm !== undefined){
+if(!(validate762(data.perTerm, {instancePath:instancePath+"/perTerm",parentData:data,parentDataProperty:"perTerm",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate762.errors : vErrors.concat(validate762.errors);
+errors = vErrors.length;
+}
+}
+if(data.matched !== undefined){
+let data6 = data.matched;
+if(!(((typeof data6 == "number") && (!(data6 % 1) && !isNaN(data6))) && (isFinite(data6)))){
+const err16 = {instancePath:instancePath+"/matched",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+if((typeof data6 == "number") && (isFinite(data6))){
+if(data6 < 0 || isNaN(data6)){
+const err17 = {instancePath:instancePath+"/matched",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+}
+if(data.truncated !== undefined){
+if(typeof data.truncated !== "boolean"){
+const err18 = {instancePath:instancePath+"/truncated",schemaPath:"#/properties/truncated/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+if(data.matches !== undefined){
+let data8 = data.matches;
+if(Array.isArray(data8)){
+if(data8.length > 400){
+const err19 = {instancePath:instancePath+"/matches",schemaPath:"#/properties/matches/maxItems",keyword:"maxItems",params:{limit: 400},message:"must NOT have more than 400 items"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+const len2 = data8.length;
+for(let i2=0; i2<len2; i2++){
+let data9 = data8[i2];
+if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
+if(data9.capabilityId === undefined){
+const err20 = {instancePath:instancePath+"/matches/" + i2,schemaPath:"#/properties/matches/items/required",keyword:"required",params:{missingProperty: "capabilityId"},message:"must have required property '"+"capabilityId"+"'"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+if(data9.namespaceId === undefined){
+const err21 = {instancePath:instancePath+"/matches/" + i2,schemaPath:"#/properties/matches/items/required",keyword:"required",params:{missingProperty: "namespaceId"},message:"must have required property '"+"namespaceId"+"'"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+if(data9.definitionDigest === undefined){
+const err22 = {instancePath:instancePath+"/matches/" + i2,schemaPath:"#/properties/matches/items/required",keyword:"required",params:{missingProperty: "definitionDigest"},message:"must have required property '"+"definitionDigest"+"'"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+if(data9.terms === undefined){
+const err23 = {instancePath:instancePath+"/matches/" + i2,schemaPath:"#/properties/matches/items/required",keyword:"required",params:{missingProperty: "terms"},message:"must have required property '"+"terms"+"'"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+if(data9.fields === undefined){
+const err24 = {instancePath:instancePath+"/matches/" + i2,schemaPath:"#/properties/matches/items/required",keyword:"required",params:{missingProperty: "fields"},message:"must have required property '"+"fields"+"'"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+for(const key1 in data9){
+if(!(((((key1 === "capabilityId") || (key1 === "namespaceId")) || (key1 === "definitionDigest")) || (key1 === "terms")) || (key1 === "fields"))){
+const err25 = {instancePath:instancePath+"/matches/" + i2,schemaPath:"#/properties/matches/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+if(data9.capabilityId !== undefined){
+let data10 = data9.capabilityId;
+if(typeof data10 === "string"){
+if(func1(data10) > 200){
+const err26 = {instancePath:instancePath+"/matches/" + i2+"/capabilityId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+if(!pattern300.test(data10)){
+const err27 = {instancePath:instancePath+"/matches/" + i2+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+else {
+const err28 = {instancePath:instancePath+"/matches/" + i2+"/capabilityId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+if(data9.namespaceId !== undefined){
+if(!(validate757(data9.namespaceId, {instancePath:instancePath+"/matches/" + i2+"/namespaceId",parentData:data9,parentDataProperty:"namespaceId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate757.errors : vErrors.concat(validate757.errors);
+errors = vErrors.length;
+}
+}
+if(data9.definitionDigest !== undefined){
+let data12 = data9.definitionDigest;
+const _errs36 = errors;
+let valid12 = false;
+const _errs37 = errors;
+if(typeof data12 === "string"){
+if(!pattern832.test(data12)){
+const err29 = {instancePath:instancePath+"/matches/" + i2+"/definitionDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^(?:sha256:)?[0-9a-f]{64}$"},message:"must match pattern \""+"^(?:sha256:)?[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+else {
+const err30 = {instancePath:instancePath+"/matches/" + i2+"/definitionDigest",schemaPath:"#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+var _valid0 = _errs37 === errors;
+valid12 = valid12 || _valid0;
+const _errs40 = errors;
+if(data12 !== null){
+const err31 = {instancePath:instancePath+"/matches/" + i2+"/definitionDigest",schemaPath:"#/properties/matches/items/properties/definitionDigest/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+var _valid0 = _errs40 === errors;
+valid12 = valid12 || _valid0;
+if(!valid12){
+const err32 = {instancePath:instancePath+"/matches/" + i2+"/definitionDigest",schemaPath:"#/properties/matches/items/properties/definitionDigest/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+else {
+errors = _errs36;
+if(vErrors !== null){
+if(_errs36){
+vErrors.length = _errs36;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data9.terms !== undefined){
+let data13 = data9.terms;
+if(Array.isArray(data13)){
+if(data13.length > 20){
+const err33 = {instancePath:instancePath+"/matches/" + i2+"/terms",schemaPath:"#/properties/matches/items/properties/terms/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+const len3 = data13.length;
+for(let i3=0; i3<len3; i3++){
+let data14 = data13[i3];
+if(typeof data14 === "string"){
+if(!pattern828.test(data14)){
+const err34 = {instancePath:instancePath+"/matches/" + i2+"/terms/" + i3,schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+}
+else {
+const err35 = {instancePath:instancePath+"/matches/" + i2+"/terms/" + i3,schemaPath:"#/$defs/termKey/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+}
+}
+else {
+const err36 = {instancePath:instancePath+"/matches/" + i2+"/terms",schemaPath:"#/properties/matches/items/properties/terms/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+}
+if(data9.fields !== undefined){
+let data15 = data9.fields;
+if(Array.isArray(data15)){
+if(data15.length > 4){
+const err37 = {instancePath:instancePath+"/matches/" + i2+"/fields",schemaPath:"#/properties/matches/items/properties/fields/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+const len4 = data15.length;
+for(let i4=0; i4<len4; i4++){
+let data16 = data15[i4];
+if(!((((data16 === "capabilityId") || (data16 === "name")) || (data16 === "promise")) || (data16 === "userStory"))){
+const err38 = {instancePath:instancePath+"/matches/" + i2+"/fields/" + i4,schemaPath:"#/$defs/field/enum",keyword:"enum",params:{allowedValues: schema1289.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+}
+}
+else {
+const err39 = {instancePath:instancePath+"/matches/" + i2+"/fields",schemaPath:"#/properties/matches/items/properties/fields/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+}
+}
+else {
+const err40 = {instancePath:instancePath+"/matches/" + i2,schemaPath:"#/properties/matches/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+}
+}
+else {
+const err41 = {instancePath:instancePath+"/matches",schemaPath:"#/properties/matches/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+}
+if(data.vocabulary !== undefined){
+if(!(validate765(data.vocabulary, {instancePath:instancePath+"/vocabulary",parentData:data,parentDataProperty:"vocabulary",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate765.errors : vErrors.concat(validate765.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err42 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+validate759.errors = vErrors;
+return errors === 0;
+}
+validate759.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1302 = {"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","setsPerAnswer","sets","roles","sameContractSeveralRoles","chains","perCapability"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts","$comment":"The documents' status codes."},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"setsPerAnswer":{"$ref":"#/$defs/maybeRange","$comment":"How many named sets a document with sets carries."},"sets":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","capabilities","rows","columns","contractColumns","portColumns","contractValued","codes"],"properties":{"name":{"$ref":"#/$defs/name"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many documents carry a row in it (an EMPTY row is no row)."},"rows":{"$ref":"#/$defs/count"},"columns":{"$ref":"#/$defs/names"},"contractColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a contract (contract or contracts as a word)."},"portColumns":{"$ref":"#/$defs/names","$comment":"Columns whose name names a port (port or ports as a word)."},"contractValued":{"$ref":"#/$defs/names","$comment":"Columns with a value that is one of the document's contract ids or a versioned id (<id>.v<n>)."},"codes":{"$ref":"#/$defs/codesByName"}}},"$comment":"Every set the documents carry: its column names and counts, never a value but a code."},"roles":{"type":"array","maxItems":30,"items":{"type":"object","additionalProperties":false,"required":["role","rows","capabilities","maxPerCapability","rootScenario","otherScenario","noScenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"rows":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count"},"maxPerCapability":{"$ref":"#/$defs/count"},"rootScenario":{"$ref":"#/$defs/count","$comment":"Rows whose scenario_id is the catalog's declaredRootScenarioId."},"otherScenario":{"$ref":"#/$defs/count"},"noScenario":{"$ref":"#/$defs/count"}}},"$comment":"sets.contracts[].contract_role as answered: each role with its rows and capabilities."},"sameContractSeveralRoles":{"type":"object","additionalProperties":false,"required":["capabilities","pairs","examples"],"properties":{"capabilities":{"$ref":"#/$defs/count"},"pairs":{"type":"object","maxProperties":30,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},"additionalProperties":{"$ref":"#/$defs/count"}},"examples":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/id"}}},"$comment":"Whether a capability lists one contract id under two roles or more: how many capabilities do, the role pairs, and up to 10 of them."},"chains":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["from","to","contractId","fromRole"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"contractId":{"$ref":"#/$defs/id"},"fromRole":{"$ref":"#/$defs/maybeVocab"}}},"$comment":"Among the capabilities read: a contract one lists under a role other than INPUT that another lists as INPUT (a binding the declarations would type)."},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","contracts"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/maybeCode"},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId","scenario"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"},"scenario":{"enum":["root","other","none"]}}}}}},"$comment":"Each capability read: its document's status and its contracts rows (role, published contract id, and whether the row is the root scenario's)."}},"$comment":"EV2: what the details read says a capability takes and produces."};
+const schema1313 = {"type":"string","maxLength":100,"pattern":"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$","$comment":"A member, set, column or property name as the API answered it: its vocabulary."};
+const schema1339 = {"enum":["answer","not-found","ended","unavailable"],"$comment":"The website client's disposition of a read."};
+const schema1304 = {"type":"object","additionalProperties":false,"properties":{"answer":{"$ref":"#/$defs/count"},"not-found":{"$ref":"#/$defs/count"},"ended":{"$ref":"#/$defs/count"},"unavailable":{"$ref":"#/$defs/count"}}};
+
+function validate769(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate769.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+for(const key0 in data){
+if(!((((key0 === "answer") || (key0 === "not-found")) || (key0 === "ended")) || (key0 === "unavailable"))){
+const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+}
+if(data.answer !== undefined){
+let data0 = data.answer;
+if(!(((typeof data0 == "number") && (!(data0 % 1) && !isNaN(data0))) && (isFinite(data0)))){
+const err1 = {instancePath:instancePath+"/answer",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if((typeof data0 == "number") && (isFinite(data0))){
+if(data0 < 0 || isNaN(data0)){
+const err2 = {instancePath:instancePath+"/answer",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+}
+if(data["not-found"] !== undefined){
+let data1 = data["not-found"];
+if(!(((typeof data1 == "number") && (!(data1 % 1) && !isNaN(data1))) && (isFinite(data1)))){
+const err3 = {instancePath:instancePath+"/not-found",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if((typeof data1 == "number") && (isFinite(data1))){
+if(data1 < 0 || isNaN(data1)){
+const err4 = {instancePath:instancePath+"/not-found",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+}
+if(data.ended !== undefined){
+let data2 = data.ended;
+if(!(((typeof data2 == "number") && (!(data2 % 1) && !isNaN(data2))) && (isFinite(data2)))){
+const err5 = {instancePath:instancePath+"/ended",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if((typeof data2 == "number") && (isFinite(data2))){
+if(data2 < 0 || isNaN(data2)){
+const err6 = {instancePath:instancePath+"/ended",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+}
+if(data.unavailable !== undefined){
+let data3 = data.unavailable;
+if(!(((typeof data3 == "number") && (!(data3 % 1) && !isNaN(data3))) && (isFinite(data3)))){
+const err7 = {instancePath:instancePath+"/unavailable",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if((typeof data3 == "number") && (isFinite(data3))){
+if(data3 < 0 || isNaN(data3)){
+const err8 = {instancePath:instancePath+"/unavailable",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err9 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+validate769.errors = vErrors;
+return errors === 0;
+}
+validate769.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1309 = {"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/code"},"additionalProperties":{"$ref":"#/$defs/count"}};
+const schema1310 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code: the API's vocabulary."};
+const pattern378 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+
+function validate771(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate771.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(Object.keys(data).length > 60){
+const err0 = {instancePath,schemaPath:"#/maxProperties",keyword:"maxProperties",params:{limit: 60},message:"must NOT have more than 60 properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+for(const key0 in data){
+const _errs1 = errors;
+if(typeof key0 === "string"){
+if(!pattern378.test(key0)){
+const err1 = {instancePath,schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\"",propertyName:key0};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+else {
+const err2 = {instancePath,schemaPath:"#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string",propertyName:key0};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+var valid0 = _errs1 === errors;
+if(!valid0){
+const err3 = {instancePath,schemaPath:"#/propertyNames",keyword:"propertyNames",params:{propertyName: key0},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+for(const key1 in data){
+let data0 = data[key1];
+if(!(((typeof data0 == "number") && (!(data0 % 1) && !isNaN(data0))) && (isFinite(data0)))){
+const err4 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if((typeof data0 == "number") && (isFinite(data0))){
+if(data0 < 0 || isNaN(data0)){
+const err5 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err6 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+validate771.errors = vErrors;
+return errors === 0;
+}
+validate771.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1312 = {"type":"object","maxProperties":500,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Names with how many times each was seen."};
+const pattern837 = new RegExp("^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$", "u");
+
+function validate773(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate773.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(Object.keys(data).length > 500){
+const err0 = {instancePath,schemaPath:"#/maxProperties",keyword:"maxProperties",params:{limit: 500},message:"must NOT have more than 500 properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+for(const key0 in data){
+const _errs2 = errors;
+if(typeof key0 === "string"){
+if(func1(key0) > 100){
+const err1 = {instancePath,schemaPath:"#/$defs/name/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters",propertyName:key0};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(!pattern837.test(key0)){
+const err2 = {instancePath,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\"",propertyName:key0};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+else {
+const err3 = {instancePath,schemaPath:"#/$defs/name/type",keyword:"type",params:{type: "string"},message:"must be string",propertyName:key0};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+var valid0 = _errs2 === errors;
+if(!valid0){
+const err4 = {instancePath,schemaPath:"#/propertyNames",keyword:"propertyNames",params:{propertyName: key0},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+for(const key1 in data){
+let data0 = data[key1];
+if(!(((typeof data0 == "number") && (!(data0 % 1) && !isNaN(data0))) && (isFinite(data0)))){
+const err5 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if((typeof data0 == "number") && (isFinite(data0))){
+if(data0 < 0 || isNaN(data0)){
+const err6 = {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err7 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+validate773.errors = vErrors;
+return errors === 0;
+}
+validate773.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1315 = {"anyOf":[{"$ref":"#/$defs/range"},{"type":"null"}]};
+const schema1316 = {"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}};
+
+function validate775(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate775.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+const _errs0 = errors;
+let valid0 = false;
+const _errs1 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.min === undefined){
+const err0 = {instancePath,schemaPath:"#/$defs/range/required",keyword:"required",params:{missingProperty: "min"},message:"must have required property '"+"min"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.max === undefined){
+const err1 = {instancePath,schemaPath:"#/$defs/range/required",keyword:"required",params:{missingProperty: "max"},message:"must have required property '"+"max"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+for(const key0 in data){
+if(!((key0 === "min") || (key0 === "max"))){
+const err2 = {instancePath,schemaPath:"#/$defs/range/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+if(data.min !== undefined){
+let data0 = data.min;
+if(!((typeof data0 == "number") && (isFinite(data0)))){
+const err3 = {instancePath:instancePath+"/min",schemaPath:"#/$defs/range/properties/min/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.max !== undefined){
+let data1 = data.max;
+if(!((typeof data1 == "number") && (isFinite(data1)))){
+const err4 = {instancePath:instancePath+"/max",schemaPath:"#/$defs/range/properties/max/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+}
+else {
+const err5 = {instancePath,schemaPath:"#/$defs/range/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+var _valid0 = _errs1 === errors;
+valid0 = valid0 || _valid0;
+if(_valid0){
+var props0 = true;
+}
+const _errs9 = errors;
+if(data !== null){
+const err6 = {instancePath,schemaPath:"#/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+var _valid0 = _errs9 === errors;
+valid0 = valid0 || _valid0;
+if(!valid0){
+const err7 = {instancePath,schemaPath:"#/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+else {
+errors = _errs0;
+if(vErrors !== null){
+if(_errs0){
+vErrors.length = _errs0;
+}
+else {
+vErrors = null;
+}
+}
+}
+validate775.errors = vErrors;
+evaluated0.props = props0;
+return errors === 0;
+}
+validate775.evaluated = {"dynamicProps":true,"dynamicItems":false};
+
+const schema1320 = {"type":"array","maxItems":300,"items":{"$ref":"#/$defs/name"}};
+
+function validate777(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate777.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(Array.isArray(data)){
+if(data.length > 300){
+const err0 = {instancePath,schemaPath:"#/maxItems",keyword:"maxItems",params:{limit: 300},message:"must NOT have more than 300 items"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+const len0 = data.length;
+for(let i0=0; i0<len0; i0++){
+let data0 = data[i0];
+if(typeof data0 === "string"){
+if(func1(data0) > 100){
+const err1 = {instancePath:instancePath+"/" + i0,schemaPath:"#/$defs/name/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(!pattern837.test(data0)){
+const err2 = {instancePath:instancePath+"/" + i0,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+else {
+const err3 = {instancePath:instancePath+"/" + i0,schemaPath:"#/$defs/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+}
+else {
+const err4 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+validate777.errors = vErrors;
+return errors === 0;
+}
+validate777.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1322 = {"type":"object","maxProperties":300,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/codeCounts"},"$comment":"Per member or column whose every value is a code (at most 30 distinct): each code with its count."};
+
+function validate782(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate782.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(Object.keys(data).length > 300){
+const err0 = {instancePath,schemaPath:"#/maxProperties",keyword:"maxProperties",params:{limit: 300},message:"must NOT have more than 300 properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+for(const key0 in data){
+const _errs2 = errors;
+if(typeof key0 === "string"){
+if(func1(key0) > 100){
+const err1 = {instancePath,schemaPath:"#/$defs/name/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters",propertyName:key0};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(!pattern837.test(key0)){
+const err2 = {instancePath,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\"",propertyName:key0};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+else {
+const err3 = {instancePath,schemaPath:"#/$defs/name/type",keyword:"type",params:{type: "string"},message:"must be string",propertyName:key0};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+var valid0 = _errs2 === errors;
+if(!valid0){
+const err4 = {instancePath,schemaPath:"#/propertyNames",keyword:"propertyNames",params:{propertyName: key0},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+for(const key1 in data){
+if(!(validate771(data[key1], {instancePath:instancePath+"/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data,parentDataProperty:key1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err5 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+validate782.errors = vErrors;
+return errors === 0;
+}
+validate782.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1324 = {"anyOf":[{"$ref":"#/$defs/vocab"},{"type":"null"}]};
+const schema1325 = {"type":"string","maxLength":120,"pattern":"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$","$comment":"A code or a lower-case identifier: a vocabulary value, never text."};
+const pattern841 = new RegExp("^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$", "u");
+
+function validate785(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate785.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+const _errs0 = errors;
+let valid0 = false;
+const _errs1 = errors;
+if(typeof data === "string"){
+if(func1(data) > 120){
+const err0 = {instancePath,schemaPath:"#/$defs/vocab/maxLength",keyword:"maxLength",params:{limit: 120},message:"must NOT have more than 120 characters"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(!pattern841.test(data)){
+const err1 = {instancePath,schemaPath:"#/$defs/vocab/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"},message:"must match pattern \""+"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"+"\""};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+}
+else {
+const err2 = {instancePath,schemaPath:"#/$defs/vocab/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+var _valid0 = _errs1 === errors;
+valid0 = valid0 || _valid0;
+const _errs5 = errors;
+if(data !== null){
+const err3 = {instancePath,schemaPath:"#/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+var _valid0 = _errs5 === errors;
+valid0 = valid0 || _valid0;
+if(!valid0){
+const err4 = {instancePath,schemaPath:"#/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+else {
+errors = _errs0;
+if(vErrors !== null){
+if(_errs0){
+vErrors.length = _errs0;
+}
+else {
+vErrors = null;
+}
+}
+}
+validate785.errors = vErrors;
+return errors === 0;
+}
+validate785.evaluated = {"dynamicProps":false,"dynamicItems":false};
+
+const schema1340 = {"anyOf":[{"$ref":"#/$defs/code"},{"type":"null"}]};
+
+function validate788(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate788.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+const _errs0 = errors;
+let valid0 = false;
+const _errs1 = errors;
+if(typeof data === "string"){
+if(!pattern378.test(data)){
+const err0 = {instancePath,schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+}
+else {
+const err1 = {instancePath,schemaPath:"#/$defs/code/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+var _valid0 = _errs1 === errors;
+valid0 = valid0 || _valid0;
+const _errs5 = errors;
+if(data !== null){
+const err2 = {instancePath,schemaPath:"#/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+var _valid0 = _errs5 === errors;
+valid0 = valid0 || _valid0;
+if(!valid0){
+const err3 = {instancePath,schemaPath:"#/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+else {
+errors = _errs0;
+if(vErrors !== null){
+if(_errs0){
+vErrors.length = _errs0;
+}
+else {
+vErrors = null;
+}
+}
+}
+validate788.errors = vErrors;
+return errors === 0;
+}
+validate788.evaluated = {"dynamicProps":false,"dynamicItems":false};
+
+const pattern842 = new RegExp("^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$", "u");
+
+function validate768(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate768.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.reads === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "reads"},message:"must have required property '"+"reads"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.dispositions === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "dispositions"},message:"must have required property '"+"dispositions"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.statuses === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "statuses"},message:"must have required property '"+"statuses"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.members === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.setsPerAnswer === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "setsPerAnswer"},message:"must have required property '"+"setsPerAnswer"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(data.sets === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "sets"},message:"must have required property '"+"sets"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.roles === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "roles"},message:"must have required property '"+"roles"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data.sameContractSeveralRoles === undefined){
+const err7 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "sameContractSeveralRoles"},message:"must have required property '"+"sameContractSeveralRoles"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(data.chains === undefined){
+const err8 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "chains"},message:"must have required property '"+"chains"+"'"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if(data.perCapability === undefined){
+const err9 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "perCapability"},message:"must have required property '"+"perCapability"+"'"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema1302.properties, key0))){
+const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+if(data.reads !== undefined){
+let data0 = data.reads;
+if(!(((typeof data0 == "number") && (!(data0 % 1) && !isNaN(data0))) && (isFinite(data0)))){
+const err11 = {instancePath:instancePath+"/reads",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+if((typeof data0 == "number") && (isFinite(data0))){
+if(data0 < 0 || isNaN(data0)){
+const err12 = {instancePath:instancePath+"/reads",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+}
+if(data.dispositions !== undefined){
+if(!(validate769(data.dispositions, {instancePath:instancePath+"/dispositions",parentData:data,parentDataProperty:"dispositions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate769.errors : vErrors.concat(validate769.errors);
+errors = vErrors.length;
+}
+}
+if(data.statuses !== undefined){
+if(!(validate771(data.statuses, {instancePath:instancePath+"/statuses",parentData:data,parentDataProperty:"statuses",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data.members !== undefined){
+if(!(validate773(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate773.errors : vErrors.concat(validate773.errors);
+errors = vErrors.length;
+}
+}
+if(data.setsPerAnswer !== undefined){
+if(!(validate775(data.setsPerAnswer, {instancePath:instancePath+"/setsPerAnswer",parentData:data,parentDataProperty:"setsPerAnswer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate775.errors : vErrors.concat(validate775.errors);
+errors = vErrors.length;
+}
+}
+if(data.sets !== undefined){
+let data5 = data.sets;
+if(Array.isArray(data5)){
+if(data5.length > 100){
+const err13 = {instancePath:instancePath+"/sets",schemaPath:"#/properties/sets/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+const len0 = data5.length;
+for(let i0=0; i0<len0; i0++){
+let data6 = data5[i0];
+if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
+if(data6.name === undefined){
+const err14 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if(data6.capabilities === undefined){
+const err15 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/required",keyword:"required",params:{missingProperty: "capabilities"},message:"must have required property '"+"capabilities"+"'"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+if(data6.rows === undefined){
+const err16 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/required",keyword:"required",params:{missingProperty: "rows"},message:"must have required property '"+"rows"+"'"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+if(data6.columns === undefined){
+const err17 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/required",keyword:"required",params:{missingProperty: "columns"},message:"must have required property '"+"columns"+"'"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+if(data6.contractColumns === undefined){
+const err18 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/required",keyword:"required",params:{missingProperty: "contractColumns"},message:"must have required property '"+"contractColumns"+"'"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+if(data6.portColumns === undefined){
+const err19 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/required",keyword:"required",params:{missingProperty: "portColumns"},message:"must have required property '"+"portColumns"+"'"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+if(data6.contractValued === undefined){
+const err20 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/required",keyword:"required",params:{missingProperty: "contractValued"},message:"must have required property '"+"contractValued"+"'"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+if(data6.codes === undefined){
+const err21 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/required",keyword:"required",params:{missingProperty: "codes"},message:"must have required property '"+"codes"+"'"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+for(const key1 in data6){
+if(!((((((((key1 === "name") || (key1 === "capabilities")) || (key1 === "rows")) || (key1 === "columns")) || (key1 === "contractColumns")) || (key1 === "portColumns")) || (key1 === "contractValued")) || (key1 === "codes"))){
+const err22 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+if(data6.name !== undefined){
+let data7 = data6.name;
+if(typeof data7 === "string"){
+if(func1(data7) > 100){
+const err23 = {instancePath:instancePath+"/sets/" + i0+"/name",schemaPath:"#/$defs/name/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+if(!pattern837.test(data7)){
+const err24 = {instancePath:instancePath+"/sets/" + i0+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/sets/" + i0+"/name",schemaPath:"#/$defs/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+if(data6.capabilities !== undefined){
+let data8 = data6.capabilities;
+if(!(((typeof data8 == "number") && (!(data8 % 1) && !isNaN(data8))) && (isFinite(data8)))){
+const err26 = {instancePath:instancePath+"/sets/" + i0+"/capabilities",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+if((typeof data8 == "number") && (isFinite(data8))){
+if(data8 < 0 || isNaN(data8)){
+const err27 = {instancePath:instancePath+"/sets/" + i0+"/capabilities",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+}
+if(data6.rows !== undefined){
+let data9 = data6.rows;
+if(!(((typeof data9 == "number") && (!(data9 % 1) && !isNaN(data9))) && (isFinite(data9)))){
+const err28 = {instancePath:instancePath+"/sets/" + i0+"/rows",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+if((typeof data9 == "number") && (isFinite(data9))){
+if(data9 < 0 || isNaN(data9)){
+const err29 = {instancePath:instancePath+"/sets/" + i0+"/rows",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+}
+if(data6.columns !== undefined){
+if(!(validate777(data6.columns, {instancePath:instancePath+"/sets/" + i0+"/columns",parentData:data6,parentDataProperty:"columns",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data6.contractColumns !== undefined){
+if(!(validate777(data6.contractColumns, {instancePath:instancePath+"/sets/" + i0+"/contractColumns",parentData:data6,parentDataProperty:"contractColumns",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data6.portColumns !== undefined){
+if(!(validate777(data6.portColumns, {instancePath:instancePath+"/sets/" + i0+"/portColumns",parentData:data6,parentDataProperty:"portColumns",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data6.contractValued !== undefined){
+if(!(validate777(data6.contractValued, {instancePath:instancePath+"/sets/" + i0+"/contractValued",parentData:data6,parentDataProperty:"contractValued",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data6.codes !== undefined){
+if(!(validate782(data6.codes, {instancePath:instancePath+"/sets/" + i0+"/codes",parentData:data6,parentDataProperty:"codes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate782.errors : vErrors.concat(validate782.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err30 = {instancePath:instancePath+"/sets/" + i0,schemaPath:"#/properties/sets/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+}
+}
+else {
+const err31 = {instancePath:instancePath+"/sets",schemaPath:"#/properties/sets/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+}
+if(data.roles !== undefined){
+let data15 = data.roles;
+if(Array.isArray(data15)){
+if(data15.length > 30){
+const err32 = {instancePath:instancePath+"/roles",schemaPath:"#/properties/roles/maxItems",keyword:"maxItems",params:{limit: 30},message:"must NOT have more than 30 items"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+const len1 = data15.length;
+for(let i1=0; i1<len1; i1++){
+let data16 = data15[i1];
+if(data16 && typeof data16 == "object" && !Array.isArray(data16)){
+if(data16.role === undefined){
+const err33 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/required",keyword:"required",params:{missingProperty: "role"},message:"must have required property '"+"role"+"'"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+if(data16.rows === undefined){
+const err34 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/required",keyword:"required",params:{missingProperty: "rows"},message:"must have required property '"+"rows"+"'"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+if(data16.capabilities === undefined){
+const err35 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/required",keyword:"required",params:{missingProperty: "capabilities"},message:"must have required property '"+"capabilities"+"'"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+if(data16.maxPerCapability === undefined){
+const err36 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/required",keyword:"required",params:{missingProperty: "maxPerCapability"},message:"must have required property '"+"maxPerCapability"+"'"};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+if(data16.rootScenario === undefined){
+const err37 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/required",keyword:"required",params:{missingProperty: "rootScenario"},message:"must have required property '"+"rootScenario"+"'"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+if(data16.otherScenario === undefined){
+const err38 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/required",keyword:"required",params:{missingProperty: "otherScenario"},message:"must have required property '"+"otherScenario"+"'"};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+if(data16.noScenario === undefined){
+const err39 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/required",keyword:"required",params:{missingProperty: "noScenario"},message:"must have required property '"+"noScenario"+"'"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+for(const key2 in data16){
+if(!(((((((key2 === "role") || (key2 === "rows")) || (key2 === "capabilities")) || (key2 === "maxPerCapability")) || (key2 === "rootScenario")) || (key2 === "otherScenario")) || (key2 === "noScenario"))){
+const err40 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+}
+if(data16.role !== undefined){
+if(!(validate785(data16.role, {instancePath:instancePath+"/roles/" + i1+"/role",parentData:data16,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+errors = vErrors.length;
+}
+}
+if(data16.rows !== undefined){
+let data18 = data16.rows;
+if(!(((typeof data18 == "number") && (!(data18 % 1) && !isNaN(data18))) && (isFinite(data18)))){
+const err41 = {instancePath:instancePath+"/roles/" + i1+"/rows",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+if((typeof data18 == "number") && (isFinite(data18))){
+if(data18 < 0 || isNaN(data18)){
+const err42 = {instancePath:instancePath+"/roles/" + i1+"/rows",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+}
+}
+if(data16.capabilities !== undefined){
+let data19 = data16.capabilities;
+if(!(((typeof data19 == "number") && (!(data19 % 1) && !isNaN(data19))) && (isFinite(data19)))){
+const err43 = {instancePath:instancePath+"/roles/" + i1+"/capabilities",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
+if((typeof data19 == "number") && (isFinite(data19))){
+if(data19 < 0 || isNaN(data19)){
+const err44 = {instancePath:instancePath+"/roles/" + i1+"/capabilities",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+}
+}
+if(data16.maxPerCapability !== undefined){
+let data20 = data16.maxPerCapability;
+if(!(((typeof data20 == "number") && (!(data20 % 1) && !isNaN(data20))) && (isFinite(data20)))){
+const err45 = {instancePath:instancePath+"/roles/" + i1+"/maxPerCapability",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err45];
+}
+else {
+vErrors.push(err45);
+}
+errors++;
+}
+if((typeof data20 == "number") && (isFinite(data20))){
+if(data20 < 0 || isNaN(data20)){
+const err46 = {instancePath:instancePath+"/roles/" + i1+"/maxPerCapability",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err46];
+}
+else {
+vErrors.push(err46);
+}
+errors++;
+}
+}
+}
+if(data16.rootScenario !== undefined){
+let data21 = data16.rootScenario;
+if(!(((typeof data21 == "number") && (!(data21 % 1) && !isNaN(data21))) && (isFinite(data21)))){
+const err47 = {instancePath:instancePath+"/roles/" + i1+"/rootScenario",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err47];
+}
+else {
+vErrors.push(err47);
+}
+errors++;
+}
+if((typeof data21 == "number") && (isFinite(data21))){
+if(data21 < 0 || isNaN(data21)){
+const err48 = {instancePath:instancePath+"/roles/" + i1+"/rootScenario",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err48];
+}
+else {
+vErrors.push(err48);
+}
+errors++;
+}
+}
+}
+if(data16.otherScenario !== undefined){
+let data22 = data16.otherScenario;
+if(!(((typeof data22 == "number") && (!(data22 % 1) && !isNaN(data22))) && (isFinite(data22)))){
+const err49 = {instancePath:instancePath+"/roles/" + i1+"/otherScenario",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err49];
+}
+else {
+vErrors.push(err49);
+}
+errors++;
+}
+if((typeof data22 == "number") && (isFinite(data22))){
+if(data22 < 0 || isNaN(data22)){
+const err50 = {instancePath:instancePath+"/roles/" + i1+"/otherScenario",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+}
+}
+if(data16.noScenario !== undefined){
+let data23 = data16.noScenario;
+if(!(((typeof data23 == "number") && (!(data23 % 1) && !isNaN(data23))) && (isFinite(data23)))){
+const err51 = {instancePath:instancePath+"/roles/" + i1+"/noScenario",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err51];
+}
+else {
+vErrors.push(err51);
+}
+errors++;
+}
+if((typeof data23 == "number") && (isFinite(data23))){
+if(data23 < 0 || isNaN(data23)){
+const err52 = {instancePath:instancePath+"/roles/" + i1+"/noScenario",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err53 = {instancePath:instancePath+"/roles/" + i1,schemaPath:"#/properties/roles/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
+}
+errors++;
+}
+}
+}
+else {
+const err54 = {instancePath:instancePath+"/roles",schemaPath:"#/properties/roles/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err54];
+}
+else {
+vErrors.push(err54);
+}
+errors++;
+}
+}
+if(data.sameContractSeveralRoles !== undefined){
+let data24 = data.sameContractSeveralRoles;
+if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
+if(data24.capabilities === undefined){
+const err55 = {instancePath:instancePath+"/sameContractSeveralRoles",schemaPath:"#/properties/sameContractSeveralRoles/required",keyword:"required",params:{missingProperty: "capabilities"},message:"must have required property '"+"capabilities"+"'"};
+if(vErrors === null){
+vErrors = [err55];
+}
+else {
+vErrors.push(err55);
+}
+errors++;
+}
+if(data24.pairs === undefined){
+const err56 = {instancePath:instancePath+"/sameContractSeveralRoles",schemaPath:"#/properties/sameContractSeveralRoles/required",keyword:"required",params:{missingProperty: "pairs"},message:"must have required property '"+"pairs"+"'"};
+if(vErrors === null){
+vErrors = [err56];
+}
+else {
+vErrors.push(err56);
+}
+errors++;
+}
+if(data24.examples === undefined){
+const err57 = {instancePath:instancePath+"/sameContractSeveralRoles",schemaPath:"#/properties/sameContractSeveralRoles/required",keyword:"required",params:{missingProperty: "examples"},message:"must have required property '"+"examples"+"'"};
+if(vErrors === null){
+vErrors = [err57];
+}
+else {
+vErrors.push(err57);
+}
+errors++;
+}
+for(const key3 in data24){
+if(!(((key3 === "capabilities") || (key3 === "pairs")) || (key3 === "examples"))){
+const err58 = {instancePath:instancePath+"/sameContractSeveralRoles",schemaPath:"#/properties/sameContractSeveralRoles/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+}
+if(data24.capabilities !== undefined){
+let data25 = data24.capabilities;
+if(!(((typeof data25 == "number") && (!(data25 % 1) && !isNaN(data25))) && (isFinite(data25)))){
+const err59 = {instancePath:instancePath+"/sameContractSeveralRoles/capabilities",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
+}
+errors++;
+}
+if((typeof data25 == "number") && (isFinite(data25))){
+if(data25 < 0 || isNaN(data25)){
+const err60 = {instancePath:instancePath+"/sameContractSeveralRoles/capabilities",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err60];
+}
+else {
+vErrors.push(err60);
+}
+errors++;
+}
+}
+}
+if(data24.pairs !== undefined){
+let data26 = data24.pairs;
+if(data26 && typeof data26 == "object" && !Array.isArray(data26)){
+if(Object.keys(data26).length > 30){
+const err61 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs",schemaPath:"#/properties/sameContractSeveralRoles/properties/pairs/maxProperties",keyword:"maxProperties",params:{limit: 30},message:"must NOT have more than 30 properties"};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+for(const key4 in data26){
+const _errs73 = errors;
+if(typeof key4 === "string"){
+if(func1(key4) > 200){
+const err62 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs",schemaPath:"#/properties/sameContractSeveralRoles/properties/pairs/propertyNames/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters",propertyName:key4};
+if(vErrors === null){
+vErrors = [err62];
+}
+else {
+vErrors.push(err62);
+}
+errors++;
+}
+if(!pattern842.test(key4)){
+const err63 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs",schemaPath:"#/properties/sameContractSeveralRoles/properties/pairs/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},message:"must match pattern \""+"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"+"\"",propertyName:key4};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+}
+else {
+const err64 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs",schemaPath:"#/properties/sameContractSeveralRoles/properties/pairs/propertyNames/type",keyword:"type",params:{type: "string"},message:"must be string",propertyName:key4};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+var valid19 = _errs73 === errors;
+if(!valid19){
+const err65 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs",schemaPath:"#/properties/sameContractSeveralRoles/properties/pairs/propertyNames",keyword:"propertyNames",params:{propertyName: key4},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err65];
+}
+else {
+vErrors.push(err65);
+}
+errors++;
+}
+}
+for(const key5 in data26){
+let data27 = data26[key5];
+if(!(((typeof data27 == "number") && (!(data27 % 1) && !isNaN(data27))) && (isFinite(data27)))){
+const err66 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs/" + key5.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
+}
+errors++;
+}
+if((typeof data27 == "number") && (isFinite(data27))){
+if(data27 < 0 || isNaN(data27)){
+const err67 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs/" + key5.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err67];
+}
+else {
+vErrors.push(err67);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err68 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs",schemaPath:"#/properties/sameContractSeveralRoles/properties/pairs/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err68];
+}
+else {
+vErrors.push(err68);
+}
+errors++;
+}
+}
+if(data24.examples !== undefined){
+let data28 = data24.examples;
+if(Array.isArray(data28)){
+if(data28.length > 10){
+const err69 = {instancePath:instancePath+"/sameContractSeveralRoles/examples",schemaPath:"#/properties/sameContractSeveralRoles/properties/examples/maxItems",keyword:"maxItems",params:{limit: 10},message:"must NOT have more than 10 items"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+const len2 = data28.length;
+for(let i2=0; i2<len2; i2++){
+let data29 = data28[i2];
+if(typeof data29 === "string"){
+if(func1(data29) > 200){
+const err70 = {instancePath:instancePath+"/sameContractSeveralRoles/examples/" + i2,schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err70];
+}
+else {
+vErrors.push(err70);
+}
+errors++;
+}
+if(!pattern300.test(data29)){
+const err71 = {instancePath:instancePath+"/sameContractSeveralRoles/examples/" + i2,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err71];
+}
+else {
+vErrors.push(err71);
+}
+errors++;
+}
+}
+else {
+const err72 = {instancePath:instancePath+"/sameContractSeveralRoles/examples/" + i2,schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err72];
+}
+else {
+vErrors.push(err72);
+}
+errors++;
+}
+}
+}
+else {
+const err73 = {instancePath:instancePath+"/sameContractSeveralRoles/examples",schemaPath:"#/properties/sameContractSeveralRoles/properties/examples/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err73];
+}
+else {
+vErrors.push(err73);
+}
+errors++;
+}
+}
+}
+else {
+const err74 = {instancePath:instancePath+"/sameContractSeveralRoles",schemaPath:"#/properties/sameContractSeveralRoles/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err74];
+}
+else {
+vErrors.push(err74);
+}
+errors++;
+}
+}
+if(data.chains !== undefined){
+let data30 = data.chains;
+if(Array.isArray(data30)){
+if(data30.length > 100){
+const err75 = {instancePath:instancePath+"/chains",schemaPath:"#/properties/chains/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"};
+if(vErrors === null){
+vErrors = [err75];
+}
+else {
+vErrors.push(err75);
+}
+errors++;
+}
+const len3 = data30.length;
+for(let i3=0; i3<len3; i3++){
+let data31 = data30[i3];
+if(data31 && typeof data31 == "object" && !Array.isArray(data31)){
+if(data31.from === undefined){
+const err76 = {instancePath:instancePath+"/chains/" + i3,schemaPath:"#/properties/chains/items/required",keyword:"required",params:{missingProperty: "from"},message:"must have required property '"+"from"+"'"};
+if(vErrors === null){
+vErrors = [err76];
+}
+else {
+vErrors.push(err76);
+}
+errors++;
+}
+if(data31.to === undefined){
+const err77 = {instancePath:instancePath+"/chains/" + i3,schemaPath:"#/properties/chains/items/required",keyword:"required",params:{missingProperty: "to"},message:"must have required property '"+"to"+"'"};
+if(vErrors === null){
+vErrors = [err77];
+}
+else {
+vErrors.push(err77);
+}
+errors++;
+}
+if(data31.contractId === undefined){
+const err78 = {instancePath:instancePath+"/chains/" + i3,schemaPath:"#/properties/chains/items/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
+if(vErrors === null){
+vErrors = [err78];
+}
+else {
+vErrors.push(err78);
+}
+errors++;
+}
+if(data31.fromRole === undefined){
+const err79 = {instancePath:instancePath+"/chains/" + i3,schemaPath:"#/properties/chains/items/required",keyword:"required",params:{missingProperty: "fromRole"},message:"must have required property '"+"fromRole"+"'"};
+if(vErrors === null){
+vErrors = [err79];
+}
+else {
+vErrors.push(err79);
+}
+errors++;
+}
+for(const key6 in data31){
+if(!((((key6 === "from") || (key6 === "to")) || (key6 === "contractId")) || (key6 === "fromRole"))){
+const err80 = {instancePath:instancePath+"/chains/" + i3,schemaPath:"#/properties/chains/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err80];
+}
+else {
+vErrors.push(err80);
+}
+errors++;
+}
+}
+if(data31.from !== undefined){
+let data32 = data31.from;
+if(typeof data32 === "string"){
+if(func1(data32) > 200){
+const err81 = {instancePath:instancePath+"/chains/" + i3+"/from",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err81];
+}
+else {
+vErrors.push(err81);
+}
+errors++;
+}
+if(!pattern300.test(data32)){
+const err82 = {instancePath:instancePath+"/chains/" + i3+"/from",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err82];
+}
+else {
+vErrors.push(err82);
+}
+errors++;
+}
+}
+else {
+const err83 = {instancePath:instancePath+"/chains/" + i3+"/from",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err83];
+}
+else {
+vErrors.push(err83);
+}
+errors++;
+}
+}
+if(data31.to !== undefined){
+let data33 = data31.to;
+if(typeof data33 === "string"){
+if(func1(data33) > 200){
+const err84 = {instancePath:instancePath+"/chains/" + i3+"/to",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err84];
+}
+else {
+vErrors.push(err84);
+}
+errors++;
+}
+if(!pattern300.test(data33)){
+const err85 = {instancePath:instancePath+"/chains/" + i3+"/to",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err85];
+}
+else {
+vErrors.push(err85);
+}
+errors++;
+}
+}
+else {
+const err86 = {instancePath:instancePath+"/chains/" + i3+"/to",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err86];
+}
+else {
+vErrors.push(err86);
+}
+errors++;
+}
+}
+if(data31.contractId !== undefined){
+let data34 = data31.contractId;
+if(typeof data34 === "string"){
+if(func1(data34) > 200){
+const err87 = {instancePath:instancePath+"/chains/" + i3+"/contractId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err87];
+}
+else {
+vErrors.push(err87);
+}
+errors++;
+}
+if(!pattern300.test(data34)){
+const err88 = {instancePath:instancePath+"/chains/" + i3+"/contractId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err88];
+}
+else {
+vErrors.push(err88);
+}
+errors++;
+}
+}
+else {
+const err89 = {instancePath:instancePath+"/chains/" + i3+"/contractId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err89];
+}
+else {
+vErrors.push(err89);
+}
+errors++;
+}
+}
+if(data31.fromRole !== undefined){
+if(!(validate785(data31.fromRole, {instancePath:instancePath+"/chains/" + i3+"/fromRole",parentData:data31,parentDataProperty:"fromRole",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err90 = {instancePath:instancePath+"/chains/" + i3,schemaPath:"#/properties/chains/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err90];
+}
+else {
+vErrors.push(err90);
+}
+errors++;
+}
+}
+}
+else {
+const err91 = {instancePath:instancePath+"/chains",schemaPath:"#/properties/chains/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err91];
+}
+else {
+vErrors.push(err91);
+}
+errors++;
+}
+}
+if(data.perCapability !== undefined){
+let data36 = data.perCapability;
+if(Array.isArray(data36)){
+if(data36.length > 60){
+const err92 = {instancePath:instancePath+"/perCapability",schemaPath:"#/properties/perCapability/maxItems",keyword:"maxItems",params:{limit: 60},message:"must NOT have more than 60 items"};
+if(vErrors === null){
+vErrors = [err92];
+}
+else {
+vErrors.push(err92);
+}
+errors++;
+}
+const len4 = data36.length;
+for(let i4=0; i4<len4; i4++){
+let data37 = data36[i4];
+if(data37 && typeof data37 == "object" && !Array.isArray(data37)){
+if(data37.capabilityId === undefined){
+const err93 = {instancePath:instancePath+"/perCapability/" + i4,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "capabilityId"},message:"must have required property '"+"capabilityId"+"'"};
+if(vErrors === null){
+vErrors = [err93];
+}
+else {
+vErrors.push(err93);
+}
+errors++;
+}
+if(data37.disposition === undefined){
+const err94 = {instancePath:instancePath+"/perCapability/" + i4,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "disposition"},message:"must have required property '"+"disposition"+"'"};
+if(vErrors === null){
+vErrors = [err94];
+}
+else {
+vErrors.push(err94);
+}
+errors++;
+}
+if(data37.status === undefined){
+const err95 = {instancePath:instancePath+"/perCapability/" + i4,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "status"},message:"must have required property '"+"status"+"'"};
+if(vErrors === null){
+vErrors = [err95];
+}
+else {
+vErrors.push(err95);
+}
+errors++;
+}
+if(data37.contracts === undefined){
+const err96 = {instancePath:instancePath+"/perCapability/" + i4,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "contracts"},message:"must have required property '"+"contracts"+"'"};
+if(vErrors === null){
+vErrors = [err96];
+}
+else {
+vErrors.push(err96);
+}
+errors++;
+}
+for(const key7 in data37){
+if(!((((key7 === "capabilityId") || (key7 === "disposition")) || (key7 === "status")) || (key7 === "contracts"))){
+const err97 = {instancePath:instancePath+"/perCapability/" + i4,schemaPath:"#/properties/perCapability/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err97];
+}
+else {
+vErrors.push(err97);
+}
+errors++;
+}
+}
+if(data37.capabilityId !== undefined){
+let data38 = data37.capabilityId;
+if(typeof data38 === "string"){
+if(func1(data38) > 200){
+const err98 = {instancePath:instancePath+"/perCapability/" + i4+"/capabilityId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err98];
+}
+else {
+vErrors.push(err98);
+}
+errors++;
+}
+if(!pattern300.test(data38)){
+const err99 = {instancePath:instancePath+"/perCapability/" + i4+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err99];
+}
+else {
+vErrors.push(err99);
+}
+errors++;
+}
+}
+else {
+const err100 = {instancePath:instancePath+"/perCapability/" + i4+"/capabilityId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err100];
+}
+else {
+vErrors.push(err100);
+}
+errors++;
+}
+}
+if(data37.disposition !== undefined){
+let data39 = data37.disposition;
+if(!((((data39 === "answer") || (data39 === "not-found")) || (data39 === "ended")) || (data39 === "unavailable"))){
+const err101 = {instancePath:instancePath+"/perCapability/" + i4+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1339.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err101];
+}
+else {
+vErrors.push(err101);
+}
+errors++;
+}
+}
+if(data37.status !== undefined){
+if(!(validate788(data37.status, {instancePath:instancePath+"/perCapability/" + i4+"/status",parentData:data37,parentDataProperty:"status",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate788.errors : vErrors.concat(validate788.errors);
+errors = vErrors.length;
+}
+}
+if(data37.contracts !== undefined){
+let data41 = data37.contracts;
+if(Array.isArray(data41)){
+if(data41.length > 60){
+const err102 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts",schemaPath:"#/properties/perCapability/items/properties/contracts/maxItems",keyword:"maxItems",params:{limit: 60},message:"must NOT have more than 60 items"};
+if(vErrors === null){
+vErrors = [err102];
+}
+else {
+vErrors.push(err102);
+}
+errors++;
+}
+const len5 = data41.length;
+for(let i5=0; i5<len5; i5++){
+let data42 = data41[i5];
+if(data42 && typeof data42 == "object" && !Array.isArray(data42)){
+if(data42.role === undefined){
+const err103 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5,schemaPath:"#/properties/perCapability/items/properties/contracts/items/required",keyword:"required",params:{missingProperty: "role"},message:"must have required property '"+"role"+"'"};
+if(vErrors === null){
+vErrors = [err103];
+}
+else {
+vErrors.push(err103);
+}
+errors++;
+}
+if(data42.contractId === undefined){
+const err104 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5,schemaPath:"#/properties/perCapability/items/properties/contracts/items/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
+if(vErrors === null){
+vErrors = [err104];
+}
+else {
+vErrors.push(err104);
+}
+errors++;
+}
+if(data42.scenario === undefined){
+const err105 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5,schemaPath:"#/properties/perCapability/items/properties/contracts/items/required",keyword:"required",params:{missingProperty: "scenario"},message:"must have required property '"+"scenario"+"'"};
+if(vErrors === null){
+vErrors = [err105];
+}
+else {
+vErrors.push(err105);
+}
+errors++;
+}
+for(const key8 in data42){
+if(!(((key8 === "role") || (key8 === "contractId")) || (key8 === "scenario"))){
+const err106 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5,schemaPath:"#/properties/perCapability/items/properties/contracts/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err106];
+}
+else {
+vErrors.push(err106);
+}
+errors++;
+}
+}
+if(data42.role !== undefined){
+if(!(validate785(data42.role, {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/role",parentData:data42,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+errors = vErrors.length;
+}
+}
+if(data42.contractId !== undefined){
+if(!(validate757(data42.contractId, {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/contractId",parentData:data42,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate757.errors : vErrors.concat(validate757.errors);
+errors = vErrors.length;
+}
+}
+if(data42.scenario !== undefined){
+let data45 = data42.scenario;
+if(!(((data45 === "root") || (data45 === "other")) || (data45 === "none"))){
+const err107 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5+"/scenario",schemaPath:"#/properties/perCapability/items/properties/contracts/items/properties/scenario/enum",keyword:"enum",params:{allowedValues: schema1302.properties.perCapability.items.properties.contracts.items.properties.scenario.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err107];
+}
+else {
+vErrors.push(err107);
+}
+errors++;
+}
+}
+}
+else {
+const err108 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts/" + i5,schemaPath:"#/properties/perCapability/items/properties/contracts/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err108];
+}
+else {
+vErrors.push(err108);
+}
+errors++;
+}
+}
+}
+else {
+const err109 = {instancePath:instancePath+"/perCapability/" + i4+"/contracts",schemaPath:"#/properties/perCapability/items/properties/contracts/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err109];
+}
+else {
+vErrors.push(err109);
+}
+errors++;
+}
+}
+}
+else {
+const err110 = {instancePath:instancePath+"/perCapability/" + i4,schemaPath:"#/properties/perCapability/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err110];
+}
+else {
+vErrors.push(err110);
+}
+errors++;
+}
+}
+}
+else {
+const err111 = {instancePath:instancePath+"/perCapability",schemaPath:"#/properties/perCapability/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err111];
+}
+else {
+vErrors.push(err111);
+}
+errors++;
+}
+}
+}
+else {
+const err112 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err112];
+}
+else {
+vErrors.push(err112);
+}
+errors++;
+}
+validate768.errors = vErrors;
+return errors === 0;
+}
+validate768.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1342 = {"type":"object","additionalProperties":false,"required":["reads","dispositions","statuses","members","navigation","nodes","edges","perCapability","contractDetails"],"properties":{"reads":{"$ref":"#/$defs/count"},"dispositions":{"$ref":"#/$defs/readCounts"},"statuses":{"$ref":"#/$defs/codeCounts"},"members":{"$ref":"#/$defs/counts","$comment":"The documents' top-level member names."},"navigation":{"type":"object","additionalProperties":false,"required":["members","items","kinds","links"],"properties":{"members":{"$ref":"#/$defs/counts"},"items":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"},"links":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}}}},"nodes":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"edges":{"type":"object","additionalProperties":false,"required":["count","kinds"],"properties":{"count":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kinds"}}},"perCapability":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","disposition","status","scenarioStatus","items","kinds"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"scenarioStatus":{"$ref":"#/$defs/maybeCode"},"items":{"$ref":"#/$defs/count"},"kinds":{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}}}}},"contractDetails":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/contractDetail"}}},"$comment":"EV3: what the scenario read's navigation carries per kind (and its links, nodes and edges), and what a contract's ?detailId= answer holds."};
+const schema1358 = {"anyOf":[{"type":"integer","minimum":100,"maximum":599},{"type":"null"}],"$comment":"The HTTP status the read ended with; null when nothing was sent."};
+const schema1345 = {"type":"array","maxItems":100,"items":{"$ref":"#/$defs/kindSummary"}};
+const schema1346 = {"type":"object","additionalProperties":false,"required":["kind","items","capabilities","members","idForms","detailIdShaped","codes","labelLength","digestKinds"],"properties":{"kind":{"$ref":"#/$defs/maybeId","$comment":"The kind; null for elements that carry none."},"items":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many of the answers read carry this kind."},"members":{"$ref":"#/$defs/counts","$comment":"The member names elements of this kind carry, each with how many."},"idForms":{"type":"object","maxProperties":10,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9<>:._/-]+$"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."},"detailIdShaped":{"$ref":"#/$defs/count","$comment":"How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."},"codes":{"$ref":"#/$defs/codesByName"},"labelLength":{"$ref":"#/$defs/maybeRange","$comment":"The labels' lengths: never their words."},"digestKinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The kinds of the definitionDigest members."}}};
+const schema1351 = {"enum":["sha256-digest","hex64","uuid","instant","code","identifier","json-object","json-array","text"],"$comment":"A string's kind: never its words. json-object and json-array are strings holding JSON."};
+const pattern849 = new RegExp("^[A-Za-z0-9<>:._/-]+$", "u");
+
+function validate799(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate799.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.kind === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "kind"},message:"must have required property '"+"kind"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.items === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "items"},message:"must have required property '"+"items"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.capabilities === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "capabilities"},message:"must have required property '"+"capabilities"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.members === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.idForms === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "idForms"},message:"must have required property '"+"idForms"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(data.detailIdShaped === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "detailIdShaped"},message:"must have required property '"+"detailIdShaped"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.codes === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "codes"},message:"must have required property '"+"codes"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data.labelLength === undefined){
+const err7 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "labelLength"},message:"must have required property '"+"labelLength"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(data.digestKinds === undefined){
+const err8 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "digestKinds"},message:"must have required property '"+"digestKinds"+"'"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema1346.properties, key0))){
+const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+}
+if(data.kind !== undefined){
+if(!(validate757(data.kind, {instancePath:instancePath+"/kind",parentData:data,parentDataProperty:"kind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate757.errors : vErrors.concat(validate757.errors);
+errors = vErrors.length;
+}
+}
+if(data.items !== undefined){
+let data1 = data.items;
+if(!(((typeof data1 == "number") && (!(data1 % 1) && !isNaN(data1))) && (isFinite(data1)))){
+const err10 = {instancePath:instancePath+"/items",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+if((typeof data1 == "number") && (isFinite(data1))){
+if(data1 < 0 || isNaN(data1)){
+const err11 = {instancePath:instancePath+"/items",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+}
+if(data.capabilities !== undefined){
+let data2 = data.capabilities;
+if(!(((typeof data2 == "number") && (!(data2 % 1) && !isNaN(data2))) && (isFinite(data2)))){
+const err12 = {instancePath:instancePath+"/capabilities",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+if((typeof data2 == "number") && (isFinite(data2))){
+if(data2 < 0 || isNaN(data2)){
+const err13 = {instancePath:instancePath+"/capabilities",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+}
+if(data.members !== undefined){
+if(!(validate773(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate773.errors : vErrors.concat(validate773.errors);
+errors = vErrors.length;
+}
+}
+if(data.idForms !== undefined){
+let data4 = data.idForms;
+if(data4 && typeof data4 == "object" && !Array.isArray(data4)){
+if(Object.keys(data4).length > 10){
+const err14 = {instancePath:instancePath+"/idForms",schemaPath:"#/properties/idForms/maxProperties",keyword:"maxProperties",params:{limit: 10},message:"must NOT have more than 10 properties"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+for(const key1 in data4){
+const _errs16 = errors;
+if(typeof key1 === "string"){
+if(func1(key1) > 200){
+const err15 = {instancePath:instancePath+"/idForms",schemaPath:"#/properties/idForms/propertyNames/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters",propertyName:key1};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+if(!pattern849.test(key1)){
+const err16 = {instancePath:instancePath+"/idForms",schemaPath:"#/properties/idForms/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9<>:._/-]+$"},message:"must match pattern \""+"^[A-Za-z0-9<>:._/-]+$"+"\"",propertyName:key1};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+}
+else {
+const err17 = {instancePath:instancePath+"/idForms",schemaPath:"#/properties/idForms/propertyNames/type",keyword:"type",params:{type: "string"},message:"must be string",propertyName:key1};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+var valid3 = _errs16 === errors;
+if(!valid3){
+const err18 = {instancePath:instancePath+"/idForms",schemaPath:"#/properties/idForms/propertyNames",keyword:"propertyNames",params:{propertyName: key1},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+for(const key2 in data4){
+let data5 = data4[key2];
+if(!(((typeof data5 == "number") && (!(data5 % 1) && !isNaN(data5))) && (isFinite(data5)))){
+const err19 = {instancePath:instancePath+"/idForms/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+if((typeof data5 == "number") && (isFinite(data5))){
+if(data5 < 0 || isNaN(data5)){
+const err20 = {instancePath:instancePath+"/idForms/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err21 = {instancePath:instancePath+"/idForms",schemaPath:"#/properties/idForms/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+if(data.detailIdShaped !== undefined){
+let data6 = data.detailIdShaped;
+if(!(((typeof data6 == "number") && (!(data6 % 1) && !isNaN(data6))) && (isFinite(data6)))){
+const err22 = {instancePath:instancePath+"/detailIdShaped",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+if((typeof data6 == "number") && (isFinite(data6))){
+if(data6 < 0 || isNaN(data6)){
+const err23 = {instancePath:instancePath+"/detailIdShaped",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+}
+if(data.codes !== undefined){
+if(!(validate782(data.codes, {instancePath:instancePath+"/codes",parentData:data,parentDataProperty:"codes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate782.errors : vErrors.concat(validate782.errors);
+errors = vErrors.length;
+}
+}
+if(data.labelLength !== undefined){
+if(!(validate775(data.labelLength, {instancePath:instancePath+"/labelLength",parentData:data,parentDataProperty:"labelLength",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate775.errors : vErrors.concat(validate775.errors);
+errors = vErrors.length;
+}
+}
+if(data.digestKinds !== undefined){
+let data9 = data.digestKinds;
+if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
+if(Object.keys(data9).length > 9){
+const err24 = {instancePath:instancePath+"/digestKinds",schemaPath:"#/properties/digestKinds/maxProperties",keyword:"maxProperties",params:{limit: 9},message:"must NOT have more than 9 properties"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+for(const key3 in data9){
+const _errs32 = errors;
+if(!(((((((((key3 === "sha256-digest") || (key3 === "hex64")) || (key3 === "uuid")) || (key3 === "instant")) || (key3 === "code")) || (key3 === "identifier")) || (key3 === "json-object")) || (key3 === "json-array")) || (key3 === "text"))){
+const err25 = {instancePath:instancePath+"/digestKinds",schemaPath:"#/$defs/stringKind/enum",keyword:"enum",params:{allowedValues: schema1351.enum},message:"must be equal to one of the allowed values",propertyName:key3};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+var valid7 = _errs32 === errors;
+if(!valid7){
+const err26 = {instancePath:instancePath+"/digestKinds",schemaPath:"#/properties/digestKinds/propertyNames",keyword:"propertyNames",params:{propertyName: key3},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+for(const key4 in data9){
+let data10 = data9[key4];
+if(!(((typeof data10 == "number") && (!(data10 % 1) && !isNaN(data10))) && (isFinite(data10)))){
+const err27 = {instancePath:instancePath+"/digestKinds/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+if((typeof data10 == "number") && (isFinite(data10))){
+if(data10 < 0 || isNaN(data10)){
+const err28 = {instancePath:instancePath+"/digestKinds/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err29 = {instancePath:instancePath+"/digestKinds",schemaPath:"#/properties/digestKinds/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+}
+else {
+const err30 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+validate799.errors = vErrors;
+return errors === 0;
+}
+validate799.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+
+function validate798(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate798.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(Array.isArray(data)){
+if(data.length > 100){
+const err0 = {instancePath,schemaPath:"#/maxItems",keyword:"maxItems",params:{limit: 100},message:"must NOT have more than 100 items"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+const len0 = data.length;
+for(let i0=0; i0<len0; i0++){
+if(!(validate799(data[i0], {instancePath:instancePath+"/" + i0,parentData:data,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate799.errors : vErrors.concat(validate799.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err1 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+validate798.errors = vErrors;
+return errors === 0;
+}
+validate798.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1362 = {"type":"object","additionalProperties":false,"required":["capabilityId","itemId","contractId","role","why","disposition","status","members","detail","schema"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/id","$comment":"The navigation item read with ?detailId=, contract:<pk>."},"contractId":{"$ref":"#/$defs/maybeId","$comment":"The item's label: the contract id."},"role":{"$ref":"#/$defs/maybeVocab","$comment":"The contract's role in the capability's details, when it is listed there."},"why":{"enum":["ov3-input","other"]},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"members":{"$ref":"#/$defs/names","$comment":"The answer's top-level member names."},"detail":{"anyOf":[{"type":"object","additionalProperties":false,"required":["members","kind","idEchoed","body"],"properties":{"members":{"$ref":"#/$defs/names"},"kind":{"$ref":"#/$defs/maybeId"},"idEchoed":{"type":"boolean","$comment":"Whether detail.id is the item id asked for."},"body":{"type":"object","additionalProperties":false,"required":["type","inString","jsonSchema","dialect","members"],"properties":{"type":{"enum":["string","integer","number","boolean","null","object","array","absent"]},"inString":{"type":"boolean","$comment":"Whether the body is a string holding JSON."},"jsonSchema":{"type":"boolean","$comment":"Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."},"dialect":{"anyOf":[{"type":"string","maxLength":300,"pattern":"^https?://[^\\s]+$"},{"type":"null"}],"$comment":"Its $schema URI."},"members":{"$ref":"#/$defs/names"}}}}},{"type":"null"}],"$comment":"What the answer's detail holds; null when it has none."},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}};
+const pattern854 = new RegExp("^https?://[^\\s]+$", "u");
+const schema1367 = {"type":"object","additionalProperties":false,"required":["id","type","properties","required","additionalProperties"],"properties":{"id":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^[^\\s\\u0000-\\u001f]+$"},{"type":"null"}],"$comment":"The schema's $id, when it has one: a published name."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"properties":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/propertySummary"}},"required":{"$ref":"#/$defs/names"},"additionalProperties":{"enum":[true,false,"schema",null],"$comment":"false when closed, true or null (absent) when open, schema when constrained by one."}},"$comment":"A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."};
+const schema1368 = {"enum":["string","integer","number","boolean","null","object","array"]};
+const pattern855 = new RegExp("^[^\\s\\u0000-\\u001f]+$", "u");
+const schema1370 = {"type":"object","additionalProperties":false,"required":["name","type","maxLength","minLength","format","enum","ref","variants","maxItems","items","members"],"properties":{"name":{"$ref":"#/$defs/name"},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"maxLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"minLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"format":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z0-9-]{0,40}$"},{"type":"null"}]},"enum":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"How many values an enum allows: never the values."},"ref":{"type":"boolean","$comment":"Whether it is (or a branch is) a $ref."},"variants":{"$ref":"#/$defs/count","$comment":"How many anyOf or oneOf branches."},"maxItems":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"items":{"anyOf":[{"type":"object","additionalProperties":false,"required":["type","members","required"],"properties":{"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}]},"required":{"$ref":"#/$defs/names"}}},{"type":"null"}],"$comment":"For an array: its items' type, property names and required names (a local $ref resolved once)."},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}],"$comment":"For an object: its property names (a local $ref resolved once)."}}};
+const pattern857 = new RegExp("^[a-z][a-z0-9-]{0,40}$", "u");
+
+function validate818(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate818.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.name === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.type === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "type"},message:"must have required property '"+"type"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.maxLength === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "maxLength"},message:"must have required property '"+"maxLength"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.minLength === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "minLength"},message:"must have required property '"+"minLength"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.format === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "format"},message:"must have required property '"+"format"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(data.enum === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "enum"},message:"must have required property '"+"enum"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.ref === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "ref"},message:"must have required property '"+"ref"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data.variants === undefined){
+const err7 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "variants"},message:"must have required property '"+"variants"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(data.maxItems === undefined){
+const err8 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "maxItems"},message:"must have required property '"+"maxItems"+"'"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if(data.items === undefined){
+const err9 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "items"},message:"must have required property '"+"items"+"'"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+if(data.members === undefined){
+const err10 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema1370.properties, key0))){
+const err11 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+if(data.name !== undefined){
+let data0 = data.name;
+if(typeof data0 === "string"){
+if(func1(data0) > 100){
+const err12 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/name/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+if(!pattern837.test(data0)){
+const err13 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+else {
+const err14 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+}
+if(data.type !== undefined){
+let data1 = data.type;
+const _errs7 = errors;
+let valid2 = false;
+const _errs8 = errors;
+if(!(((((((data1 === "string") || (data1 === "integer")) || (data1 === "number")) || (data1 === "boolean")) || (data1 === "null")) || (data1 === "object")) || (data1 === "array"))){
+const err15 = {instancePath:instancePath+"/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1368.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+var _valid0 = _errs8 === errors;
+valid2 = valid2 || _valid0;
+const _errs10 = errors;
+if(Array.isArray(data1)){
+if(data1.length > 7){
+const err16 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/1/maxItems",keyword:"maxItems",params:{limit: 7},message:"must NOT have more than 7 items"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+const len0 = data1.length;
+for(let i0=0; i0<len0; i0++){
+let data2 = data1[i0];
+if(!(((((((data2 === "string") || (data2 === "integer")) || (data2 === "number")) || (data2 === "boolean")) || (data2 === "null")) || (data2 === "object")) || (data2 === "array"))){
+const err17 = {instancePath:instancePath+"/type/" + i0,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1368.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+}
+else {
+const err18 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/1/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+var _valid0 = _errs10 === errors;
+valid2 = valid2 || _valid0;
+const _errs14 = errors;
+if(data1 !== null){
+const err19 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/2/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+var _valid0 = _errs14 === errors;
+valid2 = valid2 || _valid0;
+if(!valid2){
+const err20 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+else {
+errors = _errs7;
+if(vErrors !== null){
+if(_errs7){
+vErrors.length = _errs7;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.maxLength !== undefined){
+let data3 = data.maxLength;
+const _errs17 = errors;
+let valid7 = false;
+const _errs18 = errors;
+if(!(((typeof data3 == "number") && (!(data3 % 1) && !isNaN(data3))) && (isFinite(data3)))){
+const err21 = {instancePath:instancePath+"/maxLength",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+if((typeof data3 == "number") && (isFinite(data3))){
+if(data3 < 0 || isNaN(data3)){
+const err22 = {instancePath:instancePath+"/maxLength",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+var _valid1 = _errs18 === errors;
+valid7 = valid7 || _valid1;
+const _errs21 = errors;
+if(data3 !== null){
+const err23 = {instancePath:instancePath+"/maxLength",schemaPath:"#/properties/maxLength/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+var _valid1 = _errs21 === errors;
+valid7 = valid7 || _valid1;
+if(!valid7){
+const err24 = {instancePath:instancePath+"/maxLength",schemaPath:"#/properties/maxLength/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+else {
+errors = _errs17;
+if(vErrors !== null){
+if(_errs17){
+vErrors.length = _errs17;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.minLength !== undefined){
+let data4 = data.minLength;
+const _errs24 = errors;
+let valid9 = false;
+const _errs25 = errors;
+if(!(((typeof data4 == "number") && (!(data4 % 1) && !isNaN(data4))) && (isFinite(data4)))){
+const err25 = {instancePath:instancePath+"/minLength",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+if((typeof data4 == "number") && (isFinite(data4))){
+if(data4 < 0 || isNaN(data4)){
+const err26 = {instancePath:instancePath+"/minLength",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+var _valid2 = _errs25 === errors;
+valid9 = valid9 || _valid2;
+const _errs28 = errors;
+if(data4 !== null){
+const err27 = {instancePath:instancePath+"/minLength",schemaPath:"#/properties/minLength/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+var _valid2 = _errs28 === errors;
+valid9 = valid9 || _valid2;
+if(!valid9){
+const err28 = {instancePath:instancePath+"/minLength",schemaPath:"#/properties/minLength/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+else {
+errors = _errs24;
+if(vErrors !== null){
+if(_errs24){
+vErrors.length = _errs24;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.format !== undefined){
+let data5 = data.format;
+const _errs31 = errors;
+let valid11 = false;
+const _errs32 = errors;
+if(typeof data5 === "string"){
+if(!pattern857.test(data5)){
+const err29 = {instancePath:instancePath+"/format",schemaPath:"#/properties/format/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,40}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,40}$"+"\""};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+else {
+const err30 = {instancePath:instancePath+"/format",schemaPath:"#/properties/format/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+var _valid3 = _errs32 === errors;
+valid11 = valid11 || _valid3;
+const _errs34 = errors;
+if(data5 !== null){
+const err31 = {instancePath:instancePath+"/format",schemaPath:"#/properties/format/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+var _valid3 = _errs34 === errors;
+valid11 = valid11 || _valid3;
+if(!valid11){
+const err32 = {instancePath:instancePath+"/format",schemaPath:"#/properties/format/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+else {
+errors = _errs31;
+if(vErrors !== null){
+if(_errs31){
+vErrors.length = _errs31;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.enum !== undefined){
+let data6 = data.enum;
+const _errs38 = errors;
+let valid12 = false;
+const _errs39 = errors;
+if(!(((typeof data6 == "number") && (!(data6 % 1) && !isNaN(data6))) && (isFinite(data6)))){
+const err33 = {instancePath:instancePath+"/enum",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+if((typeof data6 == "number") && (isFinite(data6))){
+if(data6 < 0 || isNaN(data6)){
+const err34 = {instancePath:instancePath+"/enum",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+}
+var _valid4 = _errs39 === errors;
+valid12 = valid12 || _valid4;
+const _errs42 = errors;
+if(data6 !== null){
+const err35 = {instancePath:instancePath+"/enum",schemaPath:"#/properties/enum/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+var _valid4 = _errs42 === errors;
+valid12 = valid12 || _valid4;
+if(!valid12){
+const err36 = {instancePath:instancePath+"/enum",schemaPath:"#/properties/enum/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+else {
+errors = _errs38;
+if(vErrors !== null){
+if(_errs38){
+vErrors.length = _errs38;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.ref !== undefined){
+if(typeof data.ref !== "boolean"){
+const err37 = {instancePath:instancePath+"/ref",schemaPath:"#/properties/ref/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+}
+if(data.variants !== undefined){
+let data8 = data.variants;
+if(!(((typeof data8 == "number") && (!(data8 % 1) && !isNaN(data8))) && (isFinite(data8)))){
+const err38 = {instancePath:instancePath+"/variants",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+if((typeof data8 == "number") && (isFinite(data8))){
+if(data8 < 0 || isNaN(data8)){
+const err39 = {instancePath:instancePath+"/variants",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+}
+}
+if(data.maxItems !== undefined){
+let data9 = data.maxItems;
+const _errs52 = errors;
+let valid15 = false;
+const _errs53 = errors;
+if(!(((typeof data9 == "number") && (!(data9 % 1) && !isNaN(data9))) && (isFinite(data9)))){
+const err40 = {instancePath:instancePath+"/maxItems",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+if((typeof data9 == "number") && (isFinite(data9))){
+if(data9 < 0 || isNaN(data9)){
+const err41 = {instancePath:instancePath+"/maxItems",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+}
+var _valid5 = _errs53 === errors;
+valid15 = valid15 || _valid5;
+const _errs56 = errors;
+if(data9 !== null){
+const err42 = {instancePath:instancePath+"/maxItems",schemaPath:"#/properties/maxItems/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+var _valid5 = _errs56 === errors;
+valid15 = valid15 || _valid5;
+if(!valid15){
+const err43 = {instancePath:instancePath+"/maxItems",schemaPath:"#/properties/maxItems/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
+else {
+errors = _errs52;
+if(vErrors !== null){
+if(_errs52){
+vErrors.length = _errs52;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.items !== undefined){
+let data10 = data.items;
+const _errs60 = errors;
+let valid17 = false;
+const _errs61 = errors;
+if(data10 && typeof data10 == "object" && !Array.isArray(data10)){
+if(data10.type === undefined){
+const err44 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/anyOf/0/required",keyword:"required",params:{missingProperty: "type"},message:"must have required property '"+"type"+"'"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+if(data10.members === undefined){
+const err45 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/anyOf/0/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err45];
+}
+else {
+vErrors.push(err45);
+}
+errors++;
+}
+if(data10.required === undefined){
+const err46 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/anyOf/0/required",keyword:"required",params:{missingProperty: "required"},message:"must have required property '"+"required"+"'"};
+if(vErrors === null){
+vErrors = [err46];
+}
+else {
+vErrors.push(err46);
+}
+errors++;
+}
+for(const key1 in data10){
+if(!(((key1 === "type") || (key1 === "members")) || (key1 === "required"))){
+const err47 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/anyOf/0/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err47];
+}
+else {
+vErrors.push(err47);
+}
+errors++;
+}
+}
+if(data10.type !== undefined){
+let data11 = data10.type;
+const _errs65 = errors;
+let valid19 = false;
+const _errs66 = errors;
+if(!(((((((data11 === "string") || (data11 === "integer")) || (data11 === "number")) || (data11 === "boolean")) || (data11 === "null")) || (data11 === "object")) || (data11 === "array"))){
+const err48 = {instancePath:instancePath+"/items/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1368.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err48];
+}
+else {
+vErrors.push(err48);
+}
+errors++;
+}
+var _valid7 = _errs66 === errors;
+valid19 = valid19 || _valid7;
+const _errs68 = errors;
+if(Array.isArray(data11)){
+if(data11.length > 7){
+const err49 = {instancePath:instancePath+"/items/type",schemaPath:"#/properties/items/anyOf/0/properties/type/anyOf/1/maxItems",keyword:"maxItems",params:{limit: 7},message:"must NOT have more than 7 items"};
+if(vErrors === null){
+vErrors = [err49];
+}
+else {
+vErrors.push(err49);
+}
+errors++;
+}
+const len1 = data11.length;
+for(let i1=0; i1<len1; i1++){
+let data12 = data11[i1];
+if(!(((((((data12 === "string") || (data12 === "integer")) || (data12 === "number")) || (data12 === "boolean")) || (data12 === "null")) || (data12 === "object")) || (data12 === "array"))){
+const err50 = {instancePath:instancePath+"/items/type/" + i1,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1368.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+}
+}
+else {
+const err51 = {instancePath:instancePath+"/items/type",schemaPath:"#/properties/items/anyOf/0/properties/type/anyOf/1/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err51];
+}
+else {
+vErrors.push(err51);
+}
+errors++;
+}
+var _valid7 = _errs68 === errors;
+valid19 = valid19 || _valid7;
+const _errs72 = errors;
+if(data11 !== null){
+const err52 = {instancePath:instancePath+"/items/type",schemaPath:"#/properties/items/anyOf/0/properties/type/anyOf/2/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+var _valid7 = _errs72 === errors;
+valid19 = valid19 || _valid7;
+if(!valid19){
+const err53 = {instancePath:instancePath+"/items/type",schemaPath:"#/properties/items/anyOf/0/properties/type/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
+}
+errors++;
+}
+else {
+errors = _errs65;
+if(vErrors !== null){
+if(_errs65){
+vErrors.length = _errs65;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data10.members !== undefined){
+let data13 = data10.members;
+const _errs75 = errors;
+let valid24 = false;
+const _errs76 = errors;
+if(!(validate777(data13, {instancePath:instancePath+"/items/members",parentData:data10,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+var _valid8 = _errs76 === errors;
+valid24 = valid24 || _valid8;
+const _errs77 = errors;
+if(data13 !== null){
+const err54 = {instancePath:instancePath+"/items/members",schemaPath:"#/properties/items/anyOf/0/properties/members/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err54];
+}
+else {
+vErrors.push(err54);
+}
+errors++;
+}
+var _valid8 = _errs77 === errors;
+valid24 = valid24 || _valid8;
+if(!valid24){
+const err55 = {instancePath:instancePath+"/items/members",schemaPath:"#/properties/items/anyOf/0/properties/members/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err55];
+}
+else {
+vErrors.push(err55);
+}
+errors++;
+}
+else {
+errors = _errs75;
+if(vErrors !== null){
+if(_errs75){
+vErrors.length = _errs75;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data10.required !== undefined){
+if(!(validate777(data10.required, {instancePath:instancePath+"/items/required",parentData:data10,parentDataProperty:"required",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err56 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/anyOf/0/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err56];
+}
+else {
+vErrors.push(err56);
+}
+errors++;
+}
+var _valid6 = _errs61 === errors;
+valid17 = valid17 || _valid6;
+const _errs80 = errors;
+if(data10 !== null){
+const err57 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err57];
+}
+else {
+vErrors.push(err57);
+}
+errors++;
+}
+var _valid6 = _errs80 === errors;
+valid17 = valid17 || _valid6;
+if(!valid17){
+const err58 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+else {
+errors = _errs60;
+if(vErrors !== null){
+if(_errs60){
+vErrors.length = _errs60;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.members !== undefined){
+let data15 = data.members;
+const _errs84 = errors;
+let valid25 = false;
+const _errs85 = errors;
+if(!(validate777(data15, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+var _valid9 = _errs85 === errors;
+valid25 = valid25 || _valid9;
+const _errs86 = errors;
+if(data15 !== null){
+const err59 = {instancePath:instancePath+"/members",schemaPath:"#/properties/members/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
+}
+errors++;
+}
+var _valid9 = _errs86 === errors;
+valid25 = valid25 || _valid9;
+if(!valid25){
+const err60 = {instancePath:instancePath+"/members",schemaPath:"#/properties/members/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err60];
+}
+else {
+vErrors.push(err60);
+}
+errors++;
+}
+else {
+errors = _errs84;
+if(vErrors !== null){
+if(_errs84){
+vErrors.length = _errs84;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+}
+else {
+const err61 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+validate818.errors = vErrors;
+return errors === 0;
+}
+validate818.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+
+function validate817(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate817.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.id === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "id"},message:"must have required property '"+"id"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.type === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "type"},message:"must have required property '"+"type"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.properties === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "properties"},message:"must have required property '"+"properties"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.required === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "required"},message:"must have required property '"+"required"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.additionalProperties === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "additionalProperties"},message:"must have required property '"+"additionalProperties"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(((((key0 === "id") || (key0 === "type")) || (key0 === "properties")) || (key0 === "required")) || (key0 === "additionalProperties"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.id !== undefined){
+let data0 = data.id;
+const _errs5 = errors;
+let valid1 = false;
+const _errs6 = errors;
+if(typeof data0 === "string"){
+if(func1(data0) > 400){
+const err6 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/anyOf/0/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(!pattern855.test(data0)){
+const err7 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[^\\s\\u0000-\\u001f]+$"},message:"must match pattern \""+"^[^\\s\\u0000-\\u001f]+$"+"\""};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+else {
+const err8 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+var _valid0 = _errs6 === errors;
+valid1 = valid1 || _valid0;
+const _errs8 = errors;
+if(data0 !== null){
+const err9 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+var _valid0 = _errs8 === errors;
+valid1 = valid1 || _valid0;
+if(!valid1){
+const err10 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+else {
+errors = _errs5;
+if(vErrors !== null){
+if(_errs5){
+vErrors.length = _errs5;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.type !== undefined){
+let data1 = data.type;
+const _errs11 = errors;
+let valid2 = false;
+const _errs12 = errors;
+if(!(((((((data1 === "string") || (data1 === "integer")) || (data1 === "number")) || (data1 === "boolean")) || (data1 === "null")) || (data1 === "object")) || (data1 === "array"))){
+const err11 = {instancePath:instancePath+"/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1368.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+var _valid1 = _errs12 === errors;
+valid2 = valid2 || _valid1;
+const _errs14 = errors;
+if(Array.isArray(data1)){
+if(data1.length > 7){
+const err12 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/1/maxItems",keyword:"maxItems",params:{limit: 7},message:"must NOT have more than 7 items"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+const len0 = data1.length;
+for(let i0=0; i0<len0; i0++){
+let data2 = data1[i0];
+if(!(((((((data2 === "string") || (data2 === "integer")) || (data2 === "number")) || (data2 === "boolean")) || (data2 === "null")) || (data2 === "object")) || (data2 === "array"))){
+const err13 = {instancePath:instancePath+"/type/" + i0,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1368.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+}
+else {
+const err14 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/1/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+var _valid1 = _errs14 === errors;
+valid2 = valid2 || _valid1;
+const _errs18 = errors;
+if(data1 !== null){
+const err15 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/2/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+var _valid1 = _errs18 === errors;
+valid2 = valid2 || _valid1;
+if(!valid2){
+const err16 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+else {
+errors = _errs11;
+if(vErrors !== null){
+if(_errs11){
+vErrors.length = _errs11;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.properties !== undefined){
+let data3 = data.properties;
+if(Array.isArray(data3)){
+if(data3.length > 200){
+const err17 = {instancePath:instancePath+"/properties",schemaPath:"#/properties/properties/maxItems",keyword:"maxItems",params:{limit: 200},message:"must NOT have more than 200 items"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+const len1 = data3.length;
+for(let i1=0; i1<len1; i1++){
+if(!(validate818(data3[i1], {instancePath:instancePath+"/properties/" + i1,parentData:data3,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate818.errors : vErrors.concat(validate818.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err18 = {instancePath:instancePath+"/properties",schemaPath:"#/properties/properties/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+if(data.required !== undefined){
+if(!(validate777(data.required, {instancePath:instancePath+"/required",parentData:data,parentDataProperty:"required",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data.additionalProperties !== undefined){
+let data6 = data.additionalProperties;
+if(!((((data6 === true) || (data6 === false)) || (data6 === "schema")) || (data6 === null))){
+const err19 = {instancePath:instancePath+"/additionalProperties",schemaPath:"#/properties/additionalProperties/enum",keyword:"enum",params:{allowedValues: schema1367.properties.additionalProperties.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+}
+else {
+const err20 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+validate817.errors = vErrors;
+return errors === 0;
+}
+validate817.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+
+function validate810(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate810.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.capabilityId === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "capabilityId"},message:"must have required property '"+"capabilityId"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.itemId === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "itemId"},message:"must have required property '"+"itemId"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.contractId === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.role === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "role"},message:"must have required property '"+"role"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.why === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "why"},message:"must have required property '"+"why"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(data.disposition === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "disposition"},message:"must have required property '"+"disposition"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.status === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "status"},message:"must have required property '"+"status"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data.members === undefined){
+const err7 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(data.detail === undefined){
+const err8 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "detail"},message:"must have required property '"+"detail"+"'"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if(data.schema === undefined){
+const err9 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "schema"},message:"must have required property '"+"schema"+"'"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema1362.properties, key0))){
+const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+if(data.capabilityId !== undefined){
+let data0 = data.capabilityId;
+if(typeof data0 === "string"){
+if(func1(data0) > 200){
+const err11 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+if(!pattern300.test(data0)){
+const err12 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+else {
+const err13 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+if(data.itemId !== undefined){
+let data1 = data.itemId;
+if(typeof data1 === "string"){
+if(func1(data1) > 200){
+const err14 = {instancePath:instancePath+"/itemId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if(!pattern300.test(data1)){
+const err15 = {instancePath:instancePath+"/itemId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+else {
+const err16 = {instancePath:instancePath+"/itemId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+}
+if(data.contractId !== undefined){
+if(!(validate757(data.contractId, {instancePath:instancePath+"/contractId",parentData:data,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate757.errors : vErrors.concat(validate757.errors);
+errors = vErrors.length;
+}
+}
+if(data.role !== undefined){
+if(!(validate785(data.role, {instancePath:instancePath+"/role",parentData:data,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+errors = vErrors.length;
+}
+}
+if(data.why !== undefined){
+let data4 = data.why;
+if(!((data4 === "ov3-input") || (data4 === "other"))){
+const err17 = {instancePath:instancePath+"/why",schemaPath:"#/properties/why/enum",keyword:"enum",params:{allowedValues: schema1362.properties.why.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+if(data.disposition !== undefined){
+let data5 = data.disposition;
+if(!((((data5 === "answer") || (data5 === "not-found")) || (data5 === "ended")) || (data5 === "unavailable"))){
+const err18 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1339.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+if(data.status !== undefined){
+let data6 = data.status;
+const _errs22 = errors;
+let valid5 = false;
+const _errs23 = errors;
+if(!(((typeof data6 == "number") && (!(data6 % 1) && !isNaN(data6))) && (isFinite(data6)))){
+const err19 = {instancePath:instancePath+"/status",schemaPath:"#/$defs/status/anyOf/0/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+if((typeof data6 == "number") && (isFinite(data6))){
+if(data6 > 599 || isNaN(data6)){
+const err20 = {instancePath:instancePath+"/status",schemaPath:"#/$defs/status/anyOf/0/maximum",keyword:"maximum",params:{comparison: "<=", limit: 599},message:"must be <= 599"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+if(data6 < 100 || isNaN(data6)){
+const err21 = {instancePath:instancePath+"/status",schemaPath:"#/$defs/status/anyOf/0/minimum",keyword:"minimum",params:{comparison: ">=", limit: 100},message:"must be >= 100"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+var _valid0 = _errs23 === errors;
+valid5 = valid5 || _valid0;
+const _errs25 = errors;
+if(data6 !== null){
+const err22 = {instancePath:instancePath+"/status",schemaPath:"#/$defs/status/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+var _valid0 = _errs25 === errors;
+valid5 = valid5 || _valid0;
+if(!valid5){
+const err23 = {instancePath:instancePath+"/status",schemaPath:"#/$defs/status/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+else {
+errors = _errs22;
+if(vErrors !== null){
+if(_errs22){
+vErrors.length = _errs22;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.members !== undefined){
+if(!(validate777(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data.detail !== undefined){
+let data8 = data.detail;
+const _errs31 = errors;
+let valid6 = false;
+const _errs32 = errors;
+if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
+if(data8.members === undefined){
+const err24 = {instancePath:instancePath+"/detail",schemaPath:"#/properties/detail/anyOf/0/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+if(data8.kind === undefined){
+const err25 = {instancePath:instancePath+"/detail",schemaPath:"#/properties/detail/anyOf/0/required",keyword:"required",params:{missingProperty: "kind"},message:"must have required property '"+"kind"+"'"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+if(data8.idEchoed === undefined){
+const err26 = {instancePath:instancePath+"/detail",schemaPath:"#/properties/detail/anyOf/0/required",keyword:"required",params:{missingProperty: "idEchoed"},message:"must have required property '"+"idEchoed"+"'"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+if(data8.body === undefined){
+const err27 = {instancePath:instancePath+"/detail",schemaPath:"#/properties/detail/anyOf/0/required",keyword:"required",params:{missingProperty: "body"},message:"must have required property '"+"body"+"'"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+for(const key1 in data8){
+if(!((((key1 === "members") || (key1 === "kind")) || (key1 === "idEchoed")) || (key1 === "body"))){
+const err28 = {instancePath:instancePath+"/detail",schemaPath:"#/properties/detail/anyOf/0/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+if(data8.members !== undefined){
+if(!(validate777(data8.members, {instancePath:instancePath+"/detail/members",parentData:data8,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data8.kind !== undefined){
+if(!(validate757(data8.kind, {instancePath:instancePath+"/detail/kind",parentData:data8,parentDataProperty:"kind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate757.errors : vErrors.concat(validate757.errors);
+errors = vErrors.length;
+}
+}
+if(data8.idEchoed !== undefined){
+if(typeof data8.idEchoed !== "boolean"){
+const err29 = {instancePath:instancePath+"/detail/idEchoed",schemaPath:"#/properties/detail/anyOf/0/properties/idEchoed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+if(data8.body !== undefined){
+let data12 = data8.body;
+if(data12 && typeof data12 == "object" && !Array.isArray(data12)){
+if(data12.type === undefined){
+const err30 = {instancePath:instancePath+"/detail/body",schemaPath:"#/properties/detail/anyOf/0/properties/body/required",keyword:"required",params:{missingProperty: "type"},message:"must have required property '"+"type"+"'"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+if(data12.inString === undefined){
+const err31 = {instancePath:instancePath+"/detail/body",schemaPath:"#/properties/detail/anyOf/0/properties/body/required",keyword:"required",params:{missingProperty: "inString"},message:"must have required property '"+"inString"+"'"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+if(data12.jsonSchema === undefined){
+const err32 = {instancePath:instancePath+"/detail/body",schemaPath:"#/properties/detail/anyOf/0/properties/body/required",keyword:"required",params:{missingProperty: "jsonSchema"},message:"must have required property '"+"jsonSchema"+"'"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+if(data12.dialect === undefined){
+const err33 = {instancePath:instancePath+"/detail/body",schemaPath:"#/properties/detail/anyOf/0/properties/body/required",keyword:"required",params:{missingProperty: "dialect"},message:"must have required property '"+"dialect"+"'"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+if(data12.members === undefined){
+const err34 = {instancePath:instancePath+"/detail/body",schemaPath:"#/properties/detail/anyOf/0/properties/body/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+for(const key2 in data12){
+if(!(((((key2 === "type") || (key2 === "inString")) || (key2 === "jsonSchema")) || (key2 === "dialect")) || (key2 === "members"))){
+const err35 = {instancePath:instancePath+"/detail/body",schemaPath:"#/properties/detail/anyOf/0/properties/body/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+}
+if(data12.type !== undefined){
+let data13 = data12.type;
+if(!((((((((data13 === "string") || (data13 === "integer")) || (data13 === "number")) || (data13 === "boolean")) || (data13 === "null")) || (data13 === "object")) || (data13 === "array")) || (data13 === "absent"))){
+const err36 = {instancePath:instancePath+"/detail/body/type",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/type/enum",keyword:"enum",params:{allowedValues: schema1362.properties.detail.anyOf[0].properties.body.properties.type.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+}
+if(data12.inString !== undefined){
+if(typeof data12.inString !== "boolean"){
+const err37 = {instancePath:instancePath+"/detail/body/inString",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/inString/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+}
+if(data12.jsonSchema !== undefined){
+if(typeof data12.jsonSchema !== "boolean"){
+const err38 = {instancePath:instancePath+"/detail/body/jsonSchema",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/jsonSchema/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+}
+if(data12.dialect !== undefined){
+let data16 = data12.dialect;
+const _errs52 = errors;
+let valid9 = false;
+const _errs53 = errors;
+if(typeof data16 === "string"){
+if(func1(data16) > 300){
+const err39 = {instancePath:instancePath+"/detail/body/dialect",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/dialect/anyOf/0/maxLength",keyword:"maxLength",params:{limit: 300},message:"must NOT have more than 300 characters"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+if(!pattern854.test(data16)){
+const err40 = {instancePath:instancePath+"/detail/body/dialect",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/dialect/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^https?://[^\\s]+$"},message:"must match pattern \""+"^https?://[^\\s]+$"+"\""};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+}
+else {
+const err41 = {instancePath:instancePath+"/detail/body/dialect",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/dialect/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+var _valid2 = _errs53 === errors;
+valid9 = valid9 || _valid2;
+const _errs55 = errors;
+if(data16 !== null){
+const err42 = {instancePath:instancePath+"/detail/body/dialect",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/dialect/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+var _valid2 = _errs55 === errors;
+valid9 = valid9 || _valid2;
+if(!valid9){
+const err43 = {instancePath:instancePath+"/detail/body/dialect",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/dialect/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
+else {
+errors = _errs52;
+if(vErrors !== null){
+if(_errs52){
+vErrors.length = _errs52;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data12.members !== undefined){
+if(!(validate777(data12.members, {instancePath:instancePath+"/detail/body/members",parentData:data12,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err44 = {instancePath:instancePath+"/detail/body",schemaPath:"#/properties/detail/anyOf/0/properties/body/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+}
+}
+else {
+const err45 = {instancePath:instancePath+"/detail",schemaPath:"#/properties/detail/anyOf/0/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err45];
+}
+else {
+vErrors.push(err45);
+}
+errors++;
+}
+var _valid1 = _errs32 === errors;
+valid6 = valid6 || _valid1;
+const _errs58 = errors;
+if(data8 !== null){
+const err46 = {instancePath:instancePath+"/detail",schemaPath:"#/properties/detail/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err46];
+}
+else {
+vErrors.push(err46);
+}
+errors++;
+}
+var _valid1 = _errs58 === errors;
+valid6 = valid6 || _valid1;
+if(!valid6){
+const err47 = {instancePath:instancePath+"/detail",schemaPath:"#/properties/detail/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err47];
+}
+else {
+vErrors.push(err47);
+}
+errors++;
+}
+else {
+errors = _errs31;
+if(vErrors !== null){
+if(_errs31){
+vErrors.length = _errs31;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.schema !== undefined){
+let data18 = data.schema;
+const _errs61 = errors;
+let valid10 = false;
+const _errs62 = errors;
+if(!(validate817(data18, {instancePath:instancePath+"/schema",parentData:data,parentDataProperty:"schema",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate817.errors : vErrors.concat(validate817.errors);
+errors = vErrors.length;
+}
+var _valid3 = _errs62 === errors;
+valid10 = valid10 || _valid3;
+const _errs63 = errors;
+if(data18 !== null){
+const err48 = {instancePath:instancePath+"/schema",schemaPath:"#/properties/schema/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err48];
+}
+else {
+vErrors.push(err48);
+}
+errors++;
+}
+var _valid3 = _errs63 === errors;
+valid10 = valid10 || _valid3;
+if(!valid10){
+const err49 = {instancePath:instancePath+"/schema",schemaPath:"#/properties/schema/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err49];
+}
+else {
+vErrors.push(err49);
+}
+errors++;
+}
+else {
+errors = _errs61;
+if(vErrors !== null){
+if(_errs61){
+vErrors.length = _errs61;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+}
+else {
+const err50 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+validate810.errors = vErrors;
+return errors === 0;
+}
+validate810.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+
+function validate793(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate793.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.reads === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "reads"},message:"must have required property '"+"reads"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.dispositions === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "dispositions"},message:"must have required property '"+"dispositions"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.statuses === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "statuses"},message:"must have required property '"+"statuses"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.members === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.navigation === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "navigation"},message:"must have required property '"+"navigation"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(data.nodes === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "nodes"},message:"must have required property '"+"nodes"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.edges === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "edges"},message:"must have required property '"+"edges"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data.perCapability === undefined){
+const err7 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "perCapability"},message:"must have required property '"+"perCapability"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(data.contractDetails === undefined){
+const err8 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "contractDetails"},message:"must have required property '"+"contractDetails"+"'"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema1342.properties, key0))){
+const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+}
+if(data.reads !== undefined){
+let data0 = data.reads;
+if(!(((typeof data0 == "number") && (!(data0 % 1) && !isNaN(data0))) && (isFinite(data0)))){
+const err10 = {instancePath:instancePath+"/reads",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+if((typeof data0 == "number") && (isFinite(data0))){
+if(data0 < 0 || isNaN(data0)){
+const err11 = {instancePath:instancePath+"/reads",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+}
+if(data.dispositions !== undefined){
+if(!(validate769(data.dispositions, {instancePath:instancePath+"/dispositions",parentData:data,parentDataProperty:"dispositions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate769.errors : vErrors.concat(validate769.errors);
+errors = vErrors.length;
+}
+}
+if(data.statuses !== undefined){
+if(!(validate771(data.statuses, {instancePath:instancePath+"/statuses",parentData:data,parentDataProperty:"statuses",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data.members !== undefined){
+if(!(validate773(data.members, {instancePath:instancePath+"/members",parentData:data,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate773.errors : vErrors.concat(validate773.errors);
+errors = vErrors.length;
+}
+}
+if(data.navigation !== undefined){
+let data4 = data.navigation;
+if(data4 && typeof data4 == "object" && !Array.isArray(data4)){
+if(data4.members === undefined){
+const err12 = {instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+if(data4.items === undefined){
+const err13 = {instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/required",keyword:"required",params:{missingProperty: "items"},message:"must have required property '"+"items"+"'"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+if(data4.kinds === undefined){
+const err14 = {instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/required",keyword:"required",params:{missingProperty: "kinds"},message:"must have required property '"+"kinds"+"'"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if(data4.links === undefined){
+const err15 = {instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/required",keyword:"required",params:{missingProperty: "links"},message:"must have required property '"+"links"+"'"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+for(const key1 in data4){
+if(!((((key1 === "members") || (key1 === "items")) || (key1 === "kinds")) || (key1 === "links"))){
+const err16 = {instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+}
+if(data4.members !== undefined){
+if(!(validate773(data4.members, {instancePath:instancePath+"/navigation/members",parentData:data4,parentDataProperty:"members",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate773.errors : vErrors.concat(validate773.errors);
+errors = vErrors.length;
+}
+}
+if(data4.items !== undefined){
+let data6 = data4.items;
+if(!(((typeof data6 == "number") && (!(data6 % 1) && !isNaN(data6))) && (isFinite(data6)))){
+const err17 = {instancePath:instancePath+"/navigation/items",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+if((typeof data6 == "number") && (isFinite(data6))){
+if(data6 < 0 || isNaN(data6)){
+const err18 = {instancePath:instancePath+"/navigation/items",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+}
+if(data4.kinds !== undefined){
+if(!(validate798(data4.kinds, {instancePath:instancePath+"/navigation/kinds",parentData:data4,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate798.errors : vErrors.concat(validate798.errors);
+errors = vErrors.length;
+}
+}
+if(data4.links !== undefined){
+let data8 = data4.links;
+if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
+if(data8.count === undefined){
+const err19 = {instancePath:instancePath+"/navigation/links",schemaPath:"#/properties/navigation/properties/links/required",keyword:"required",params:{missingProperty: "count"},message:"must have required property '"+"count"+"'"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+if(data8.kinds === undefined){
+const err20 = {instancePath:instancePath+"/navigation/links",schemaPath:"#/properties/navigation/properties/links/required",keyword:"required",params:{missingProperty: "kinds"},message:"must have required property '"+"kinds"+"'"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+for(const key2 in data8){
+if(!((key2 === "count") || (key2 === "kinds"))){
+const err21 = {instancePath:instancePath+"/navigation/links",schemaPath:"#/properties/navigation/properties/links/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+if(data8.count !== undefined){
+let data9 = data8.count;
+if(!(((typeof data9 == "number") && (!(data9 % 1) && !isNaN(data9))) && (isFinite(data9)))){
+const err22 = {instancePath:instancePath+"/navigation/links/count",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+if((typeof data9 == "number") && (isFinite(data9))){
+if(data9 < 0 || isNaN(data9)){
+const err23 = {instancePath:instancePath+"/navigation/links/count",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+}
+if(data8.kinds !== undefined){
+if(!(validate798(data8.kinds, {instancePath:instancePath+"/navigation/links/kinds",parentData:data8,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate798.errors : vErrors.concat(validate798.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err24 = {instancePath:instancePath+"/navigation/links",schemaPath:"#/properties/navigation/properties/links/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/navigation",schemaPath:"#/properties/navigation/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+if(data.nodes !== undefined){
+let data11 = data.nodes;
+if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
+if(data11.count === undefined){
+const err26 = {instancePath:instancePath+"/nodes",schemaPath:"#/properties/nodes/required",keyword:"required",params:{missingProperty: "count"},message:"must have required property '"+"count"+"'"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+if(data11.kinds === undefined){
+const err27 = {instancePath:instancePath+"/nodes",schemaPath:"#/properties/nodes/required",keyword:"required",params:{missingProperty: "kinds"},message:"must have required property '"+"kinds"+"'"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+for(const key3 in data11){
+if(!((key3 === "count") || (key3 === "kinds"))){
+const err28 = {instancePath:instancePath+"/nodes",schemaPath:"#/properties/nodes/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+if(data11.count !== undefined){
+let data12 = data11.count;
+if(!(((typeof data12 == "number") && (!(data12 % 1) && !isNaN(data12))) && (isFinite(data12)))){
+const err29 = {instancePath:instancePath+"/nodes/count",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+if((typeof data12 == "number") && (isFinite(data12))){
+if(data12 < 0 || isNaN(data12)){
+const err30 = {instancePath:instancePath+"/nodes/count",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+}
+}
+if(data11.kinds !== undefined){
+if(!(validate798(data11.kinds, {instancePath:instancePath+"/nodes/kinds",parentData:data11,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate798.errors : vErrors.concat(validate798.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err31 = {instancePath:instancePath+"/nodes",schemaPath:"#/properties/nodes/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+}
+if(data.edges !== undefined){
+let data14 = data.edges;
+if(data14 && typeof data14 == "object" && !Array.isArray(data14)){
+if(data14.count === undefined){
+const err32 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "count"},message:"must have required property '"+"count"+"'"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+if(data14.kinds === undefined){
+const err33 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "kinds"},message:"must have required property '"+"kinds"+"'"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+for(const key4 in data14){
+if(!((key4 === "count") || (key4 === "kinds"))){
+const err34 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+}
+if(data14.count !== undefined){
+let data15 = data14.count;
+if(!(((typeof data15 == "number") && (!(data15 % 1) && !isNaN(data15))) && (isFinite(data15)))){
+const err35 = {instancePath:instancePath+"/edges/count",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+if((typeof data15 == "number") && (isFinite(data15))){
+if(data15 < 0 || isNaN(data15)){
+const err36 = {instancePath:instancePath+"/edges/count",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+}
+}
+if(data14.kinds !== undefined){
+if(!(validate798(data14.kinds, {instancePath:instancePath+"/edges/kinds",parentData:data14,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate798.errors : vErrors.concat(validate798.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err37 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+}
+if(data.perCapability !== undefined){
+let data17 = data.perCapability;
+if(Array.isArray(data17)){
+if(data17.length > 60){
+const err38 = {instancePath:instancePath+"/perCapability",schemaPath:"#/properties/perCapability/maxItems",keyword:"maxItems",params:{limit: 60},message:"must NOT have more than 60 items"};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+const len0 = data17.length;
+for(let i0=0; i0<len0; i0++){
+let data18 = data17[i0];
+if(data18 && typeof data18 == "object" && !Array.isArray(data18)){
+if(data18.capabilityId === undefined){
+const err39 = {instancePath:instancePath+"/perCapability/" + i0,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "capabilityId"},message:"must have required property '"+"capabilityId"+"'"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+if(data18.disposition === undefined){
+const err40 = {instancePath:instancePath+"/perCapability/" + i0,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "disposition"},message:"must have required property '"+"disposition"+"'"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+if(data18.status === undefined){
+const err41 = {instancePath:instancePath+"/perCapability/" + i0,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "status"},message:"must have required property '"+"status"+"'"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+if(data18.scenarioStatus === undefined){
+const err42 = {instancePath:instancePath+"/perCapability/" + i0,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "scenarioStatus"},message:"must have required property '"+"scenarioStatus"+"'"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+if(data18.items === undefined){
+const err43 = {instancePath:instancePath+"/perCapability/" + i0,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "items"},message:"must have required property '"+"items"+"'"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
+if(data18.kinds === undefined){
+const err44 = {instancePath:instancePath+"/perCapability/" + i0,schemaPath:"#/properties/perCapability/items/required",keyword:"required",params:{missingProperty: "kinds"},message:"must have required property '"+"kinds"+"'"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+for(const key5 in data18){
+if(!((((((key5 === "capabilityId") || (key5 === "disposition")) || (key5 === "status")) || (key5 === "scenarioStatus")) || (key5 === "items")) || (key5 === "kinds"))){
+const err45 = {instancePath:instancePath+"/perCapability/" + i0,schemaPath:"#/properties/perCapability/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err45];
+}
+else {
+vErrors.push(err45);
+}
+errors++;
+}
+}
+if(data18.capabilityId !== undefined){
+let data19 = data18.capabilityId;
+if(typeof data19 === "string"){
+if(func1(data19) > 200){
+const err46 = {instancePath:instancePath+"/perCapability/" + i0+"/capabilityId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err46];
+}
+else {
+vErrors.push(err46);
+}
+errors++;
+}
+if(!pattern300.test(data19)){
+const err47 = {instancePath:instancePath+"/perCapability/" + i0+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err47];
+}
+else {
+vErrors.push(err47);
+}
+errors++;
+}
+}
+else {
+const err48 = {instancePath:instancePath+"/perCapability/" + i0+"/capabilityId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err48];
+}
+else {
+vErrors.push(err48);
+}
+errors++;
+}
+}
+if(data18.disposition !== undefined){
+let data20 = data18.disposition;
+if(!((((data20 === "answer") || (data20 === "not-found")) || (data20 === "ended")) || (data20 === "unavailable"))){
+const err49 = {instancePath:instancePath+"/perCapability/" + i0+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1339.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err49];
+}
+else {
+vErrors.push(err49);
+}
+errors++;
+}
+}
+if(data18.status !== undefined){
+let data21 = data18.status;
+const _errs54 = errors;
+let valid16 = false;
+const _errs55 = errors;
+if(!(((typeof data21 == "number") && (!(data21 % 1) && !isNaN(data21))) && (isFinite(data21)))){
+const err50 = {instancePath:instancePath+"/perCapability/" + i0+"/status",schemaPath:"#/$defs/status/anyOf/0/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+if((typeof data21 == "number") && (isFinite(data21))){
+if(data21 > 599 || isNaN(data21)){
+const err51 = {instancePath:instancePath+"/perCapability/" + i0+"/status",schemaPath:"#/$defs/status/anyOf/0/maximum",keyword:"maximum",params:{comparison: "<=", limit: 599},message:"must be <= 599"};
+if(vErrors === null){
+vErrors = [err51];
+}
+else {
+vErrors.push(err51);
+}
+errors++;
+}
+if(data21 < 100 || isNaN(data21)){
+const err52 = {instancePath:instancePath+"/perCapability/" + i0+"/status",schemaPath:"#/$defs/status/anyOf/0/minimum",keyword:"minimum",params:{comparison: ">=", limit: 100},message:"must be >= 100"};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+}
+var _valid0 = _errs55 === errors;
+valid16 = valid16 || _valid0;
+const _errs57 = errors;
+if(data21 !== null){
+const err53 = {instancePath:instancePath+"/perCapability/" + i0+"/status",schemaPath:"#/$defs/status/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
+}
+errors++;
+}
+var _valid0 = _errs57 === errors;
+valid16 = valid16 || _valid0;
+if(!valid16){
+const err54 = {instancePath:instancePath+"/perCapability/" + i0+"/status",schemaPath:"#/$defs/status/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err54];
+}
+else {
+vErrors.push(err54);
+}
+errors++;
+}
+else {
+errors = _errs54;
+if(vErrors !== null){
+if(_errs54){
+vErrors.length = _errs54;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data18.scenarioStatus !== undefined){
+if(!(validate788(data18.scenarioStatus, {instancePath:instancePath+"/perCapability/" + i0+"/scenarioStatus",parentData:data18,parentDataProperty:"scenarioStatus",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate788.errors : vErrors.concat(validate788.errors);
+errors = vErrors.length;
+}
+}
+if(data18.items !== undefined){
+let data23 = data18.items;
+if(!(((typeof data23 == "number") && (!(data23 % 1) && !isNaN(data23))) && (isFinite(data23)))){
+const err55 = {instancePath:instancePath+"/perCapability/" + i0+"/items",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err55];
+}
+else {
+vErrors.push(err55);
+}
+errors++;
+}
+if((typeof data23 == "number") && (isFinite(data23))){
+if(data23 < 0 || isNaN(data23)){
+const err56 = {instancePath:instancePath+"/perCapability/" + i0+"/items",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err56];
+}
+else {
+vErrors.push(err56);
+}
+errors++;
+}
+}
+}
+if(data18.kinds !== undefined){
+let data24 = data18.kinds;
+if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
+if(Object.keys(data24).length > 100){
+const err57 = {instancePath:instancePath+"/perCapability/" + i0+"/kinds",schemaPath:"#/properties/perCapability/items/properties/kinds/maxProperties",keyword:"maxProperties",params:{limit: 100},message:"must NOT have more than 100 properties"};
+if(vErrors === null){
+vErrors = [err57];
+}
+else {
+vErrors.push(err57);
+}
+errors++;
+}
+for(const key6 in data24){
+const _errs65 = errors;
+if(typeof key6 === "string"){
+if(func1(key6) > 200){
+const err58 = {instancePath:instancePath+"/perCapability/" + i0+"/kinds",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters",propertyName:key6};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+if(!pattern300.test(key6)){
+const err59 = {instancePath:instancePath+"/perCapability/" + i0+"/kinds",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\"",propertyName:key6};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
+}
+errors++;
+}
+}
+else {
+const err60 = {instancePath:instancePath+"/perCapability/" + i0+"/kinds",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string",propertyName:key6};
+if(vErrors === null){
+vErrors = [err60];
+}
+else {
+vErrors.push(err60);
+}
+errors++;
+}
+var valid18 = _errs65 === errors;
+if(!valid18){
+const err61 = {instancePath:instancePath+"/perCapability/" + i0+"/kinds",schemaPath:"#/properties/perCapability/items/properties/kinds/propertyNames",keyword:"propertyNames",params:{propertyName: key6},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+}
+for(const key7 in data24){
+let data25 = data24[key7];
+if(!(((typeof data25 == "number") && (!(data25 % 1) && !isNaN(data25))) && (isFinite(data25)))){
+const err62 = {instancePath:instancePath+"/perCapability/" + i0+"/kinds/" + key7.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err62];
+}
+else {
+vErrors.push(err62);
+}
+errors++;
+}
+if((typeof data25 == "number") && (isFinite(data25))){
+if(data25 < 0 || isNaN(data25)){
+const err63 = {instancePath:instancePath+"/perCapability/" + i0+"/kinds/" + key7.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err64 = {instancePath:instancePath+"/perCapability/" + i0+"/kinds",schemaPath:"#/properties/perCapability/items/properties/kinds/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+}
+}
+else {
+const err65 = {instancePath:instancePath+"/perCapability/" + i0,schemaPath:"#/properties/perCapability/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err65];
+}
+else {
+vErrors.push(err65);
+}
+errors++;
+}
+}
+}
+else {
+const err66 = {instancePath:instancePath+"/perCapability",schemaPath:"#/properties/perCapability/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
+}
+errors++;
+}
+}
+if(data.contractDetails !== undefined){
+let data26 = data.contractDetails;
+if(Array.isArray(data26)){
+if(data26.length > 10){
+const err67 = {instancePath:instancePath+"/contractDetails",schemaPath:"#/properties/contractDetails/maxItems",keyword:"maxItems",params:{limit: 10},message:"must NOT have more than 10 items"};
+if(vErrors === null){
+vErrors = [err67];
+}
+else {
+vErrors.push(err67);
+}
+errors++;
+}
+const len1 = data26.length;
+for(let i1=0; i1<len1; i1++){
+if(!(validate810(data26[i1], {instancePath:instancePath+"/contractDetails/" + i1,parentData:data26,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate810.errors : vErrors.concat(validate810.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err68 = {instancePath:instancePath+"/contractDetails",schemaPath:"#/properties/contractDetails/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err68];
+}
+else {
+vErrors.push(err68);
+}
+errors++;
+}
+}
+}
+else {
+const err69 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+validate793.errors = vErrors;
+return errors === 0;
+}
+validate793.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1381 = {"type":"object","additionalProperties":false,"required":["disposition","rows","sortedByCapabilityId","idsInSeveralNamespaces","idsOutsidePolicy","namespaces","members","documented","notCarried","undocumented"],"properties":{"disposition":{"$ref":"#/$defs/read"},"rows":{"$ref":"#/$defs/count"},"sortedByCapabilityId":{"type":"boolean"},"idsInSeveralNamespaces":{"$ref":"#/$defs/count","$comment":"How many capability ids more than one namespace lists."},"idsOutsidePolicy":{"$ref":"#/$defs/count","$comment":"How many capability ids the website's capabilityId path pattern (policy/sfx-api) refuses, so no details or scenario read can name them."},"namespaces":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["namespaceId","rows"],"properties":{"namespaceId":{"$ref":"#/$defs/id"},"rows":{"$ref":"#/$defs/count"}}}},"members":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/memberSummary"}},"documented":{"$ref":"#/$defs/names","$comment":"The members circuits v1 documents (its example rows')."},"notCarried":{"$ref":"#/$defs/names","$comment":"Documented members no row carries."},"undocumented":{"$ref":"#/$defs/names","$comment":"Members rows carry that circuits v1 does not document."}},"$comment":"EV4: what a catalog row carries on the live API, over every row."};
+const schema1388 = {"type":"object","additionalProperties":false,"required":["member","rows","types"],"properties":{"member":{"$ref":"#/$defs/name"},"rows":{"$ref":"#/$defs/count","$comment":"How many rows carry it."},"types":{"type":"object","maxProperties":7,"propertyNames":{"$ref":"#/$defs/typeName"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Its JSON types, each with how many rows."},"kinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"For strings: their kinds, each with how many rows."},"length":{"$ref":"#/$defs/range","$comment":"For strings: the shortest and longest, in characters."},"range":{"$ref":"#/$defs/range","$comment":"For numbers: the smallest and largest."},"booleans":{"type":"object","additionalProperties":false,"required":["true","false"],"properties":{"true":{"$ref":"#/$defs/count"},"false":{"$ref":"#/$defs/count"}}},"distinct":{"$ref":"#/$defs/count","$comment":"How many distinct string or number values."},"equalsCapabilityId":{"$ref":"#/$defs/count","$comment":"For strings: how many equal the row's capabilityId."},"values":{"type":"object","maxProperties":8,"propertyNames":{"$ref":"#/$defs/vocab"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Only when every value is a code or an identifier and there are at most 8: the vocabulary, each value with its count."},"jsonMembers":{"$ref":"#/$defs/counts","$comment":"For strings holding a JSON object: its member names, never their values."},"objectMembers":{"$ref":"#/$defs/counts","$comment":"For object values: their member names."}}};
+
+function validate828(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate828.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.member === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "member"},message:"must have required property '"+"member"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.rows === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "rows"},message:"must have required property '"+"rows"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.types === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "types"},message:"must have required property '"+"types"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema1388.properties, key0))){
+const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.member !== undefined){
+let data0 = data.member;
+if(typeof data0 === "string"){
+if(func1(data0) > 100){
+const err4 = {instancePath:instancePath+"/member",schemaPath:"#/$defs/name/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(!pattern837.test(data0)){
+const err5 = {instancePath:instancePath+"/member",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+else {
+const err6 = {instancePath:instancePath+"/member",schemaPath:"#/$defs/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+if(data.rows !== undefined){
+let data1 = data.rows;
+if(!(((typeof data1 == "number") && (!(data1 % 1) && !isNaN(data1))) && (isFinite(data1)))){
+const err7 = {instancePath:instancePath+"/rows",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if((typeof data1 == "number") && (isFinite(data1))){
+if(data1 < 0 || isNaN(data1)){
+const err8 = {instancePath:instancePath+"/rows",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+}
+if(data.types !== undefined){
+let data2 = data.types;
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+if(Object.keys(data2).length > 7){
+const err9 = {instancePath:instancePath+"/types",schemaPath:"#/properties/types/maxProperties",keyword:"maxProperties",params:{limit: 7},message:"must NOT have more than 7 properties"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+for(const key1 in data2){
+const _errs13 = errors;
+if(!(((((((key1 === "string") || (key1 === "integer")) || (key1 === "number")) || (key1 === "boolean")) || (key1 === "null")) || (key1 === "object")) || (key1 === "array"))){
+const err10 = {instancePath:instancePath+"/types",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema1368.enum},message:"must be equal to one of the allowed values",propertyName:key1};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+var valid3 = _errs13 === errors;
+if(!valid3){
+const err11 = {instancePath:instancePath+"/types",schemaPath:"#/properties/types/propertyNames",keyword:"propertyNames",params:{propertyName: key1},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+for(const key2 in data2){
+let data3 = data2[key2];
+if(!(((typeof data3 == "number") && (!(data3 % 1) && !isNaN(data3))) && (isFinite(data3)))){
+const err12 = {instancePath:instancePath+"/types/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+if((typeof data3 == "number") && (isFinite(data3))){
+if(data3 < 0 || isNaN(data3)){
+const err13 = {instancePath:instancePath+"/types/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err14 = {instancePath:instancePath+"/types",schemaPath:"#/properties/types/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+}
+if(data.kinds !== undefined){
+let data4 = data.kinds;
+if(data4 && typeof data4 == "object" && !Array.isArray(data4)){
+if(Object.keys(data4).length > 9){
+const err15 = {instancePath:instancePath+"/kinds",schemaPath:"#/properties/kinds/maxProperties",keyword:"maxProperties",params:{limit: 9},message:"must NOT have more than 9 properties"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+for(const key3 in data4){
+const _errs22 = errors;
+if(!(((((((((key3 === "sha256-digest") || (key3 === "hex64")) || (key3 === "uuid")) || (key3 === "instant")) || (key3 === "code")) || (key3 === "identifier")) || (key3 === "json-object")) || (key3 === "json-array")) || (key3 === "text"))){
+const err16 = {instancePath:instancePath+"/kinds",schemaPath:"#/$defs/stringKind/enum",keyword:"enum",params:{allowedValues: schema1351.enum},message:"must be equal to one of the allowed values",propertyName:key3};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+var valid7 = _errs22 === errors;
+if(!valid7){
+const err17 = {instancePath:instancePath+"/kinds",schemaPath:"#/properties/kinds/propertyNames",keyword:"propertyNames",params:{propertyName: key3},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+for(const key4 in data4){
+let data5 = data4[key4];
+if(!(((typeof data5 == "number") && (!(data5 % 1) && !isNaN(data5))) && (isFinite(data5)))){
+const err18 = {instancePath:instancePath+"/kinds/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+if((typeof data5 == "number") && (isFinite(data5))){
+if(data5 < 0 || isNaN(data5)){
+const err19 = {instancePath:instancePath+"/kinds/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/kinds",schemaPath:"#/properties/kinds/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data.length !== undefined){
+let data6 = data.length;
+if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
+if(data6.min === undefined){
+const err21 = {instancePath:instancePath+"/length",schemaPath:"#/$defs/range/required",keyword:"required",params:{missingProperty: "min"},message:"must have required property '"+"min"+"'"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+if(data6.max === undefined){
+const err22 = {instancePath:instancePath+"/length",schemaPath:"#/$defs/range/required",keyword:"required",params:{missingProperty: "max"},message:"must have required property '"+"max"+"'"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+for(const key5 in data6){
+if(!((key5 === "min") || (key5 === "max"))){
+const err23 = {instancePath:instancePath+"/length",schemaPath:"#/$defs/range/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+if(data6.min !== undefined){
+let data7 = data6.min;
+if(!((typeof data7 == "number") && (isFinite(data7)))){
+const err24 = {instancePath:instancePath+"/length/min",schemaPath:"#/$defs/range/properties/min/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+if(data6.max !== undefined){
+let data8 = data6.max;
+if(!((typeof data8 == "number") && (isFinite(data8)))){
+const err25 = {instancePath:instancePath+"/length/max",schemaPath:"#/$defs/range/properties/max/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+}
+else {
+const err26 = {instancePath:instancePath+"/length",schemaPath:"#/$defs/range/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+if(data.range !== undefined){
+let data9 = data.range;
+if(data9 && typeof data9 == "object" && !Array.isArray(data9)){
+if(data9.min === undefined){
+const err27 = {instancePath:instancePath+"/range",schemaPath:"#/$defs/range/required",keyword:"required",params:{missingProperty: "min"},message:"must have required property '"+"min"+"'"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+if(data9.max === undefined){
+const err28 = {instancePath:instancePath+"/range",schemaPath:"#/$defs/range/required",keyword:"required",params:{missingProperty: "max"},message:"must have required property '"+"max"+"'"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+for(const key6 in data9){
+if(!((key6 === "min") || (key6 === "max"))){
+const err29 = {instancePath:instancePath+"/range",schemaPath:"#/$defs/range/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+if(data9.min !== undefined){
+let data10 = data9.min;
+if(!((typeof data10 == "number") && (isFinite(data10)))){
+const err30 = {instancePath:instancePath+"/range/min",schemaPath:"#/$defs/range/properties/min/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+}
+if(data9.max !== undefined){
+let data11 = data9.max;
+if(!((typeof data11 == "number") && (isFinite(data11)))){
+const err31 = {instancePath:instancePath+"/range/max",schemaPath:"#/$defs/range/properties/max/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+}
+}
+else {
+const err32 = {instancePath:instancePath+"/range",schemaPath:"#/$defs/range/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+}
+if(data.booleans !== undefined){
+let data12 = data.booleans;
+if(data12 && typeof data12 == "object" && !Array.isArray(data12)){
+if(data12.true === undefined){
+const err33 = {instancePath:instancePath+"/booleans",schemaPath:"#/properties/booleans/required",keyword:"required",params:{missingProperty: "true"},message:"must have required property '"+"true"+"'"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+if(data12.false === undefined){
+const err34 = {instancePath:instancePath+"/booleans",schemaPath:"#/properties/booleans/required",keyword:"required",params:{missingProperty: "false"},message:"must have required property '"+"false"+"'"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+for(const key7 in data12){
+if(!((key7 === "true") || (key7 === "false"))){
+const err35 = {instancePath:instancePath+"/booleans",schemaPath:"#/properties/booleans/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+}
+if(data12.true !== undefined){
+let data13 = data12.true;
+if(!(((typeof data13 == "number") && (!(data13 % 1) && !isNaN(data13))) && (isFinite(data13)))){
+const err36 = {instancePath:instancePath+"/booleans/true",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+if((typeof data13 == "number") && (isFinite(data13))){
+if(data13 < 0 || isNaN(data13)){
+const err37 = {instancePath:instancePath+"/booleans/true",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+}
+}
+if(data12.false !== undefined){
+let data14 = data12.false;
+if(!(((typeof data14 == "number") && (!(data14 % 1) && !isNaN(data14))) && (isFinite(data14)))){
+const err38 = {instancePath:instancePath+"/booleans/false",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+if((typeof data14 == "number") && (isFinite(data14))){
+if(data14 < 0 || isNaN(data14)){
+const err39 = {instancePath:instancePath+"/booleans/false",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err40 = {instancePath:instancePath+"/booleans",schemaPath:"#/properties/booleans/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+}
+if(data.distinct !== undefined){
+let data15 = data.distinct;
+if(!(((typeof data15 == "number") && (!(data15 % 1) && !isNaN(data15))) && (isFinite(data15)))){
+const err41 = {instancePath:instancePath+"/distinct",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+if((typeof data15 == "number") && (isFinite(data15))){
+if(data15 < 0 || isNaN(data15)){
+const err42 = {instancePath:instancePath+"/distinct",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+}
+}
+if(data.equalsCapabilityId !== undefined){
+let data16 = data.equalsCapabilityId;
+if(!(((typeof data16 == "number") && (!(data16 % 1) && !isNaN(data16))) && (isFinite(data16)))){
+const err43 = {instancePath:instancePath+"/equalsCapabilityId",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
+if((typeof data16 == "number") && (isFinite(data16))){
+if(data16 < 0 || isNaN(data16)){
+const err44 = {instancePath:instancePath+"/equalsCapabilityId",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+}
+}
+if(data.values !== undefined){
+let data17 = data.values;
+if(data17 && typeof data17 == "object" && !Array.isArray(data17)){
+if(Object.keys(data17).length > 8){
+const err45 = {instancePath:instancePath+"/values",schemaPath:"#/properties/values/maxProperties",keyword:"maxProperties",params:{limit: 8},message:"must NOT have more than 8 properties"};
+if(vErrors === null){
+vErrors = [err45];
+}
+else {
+vErrors.push(err45);
+}
+errors++;
+}
+for(const key8 in data17){
+const _errs67 = errors;
+if(typeof key8 === "string"){
+if(func1(key8) > 120){
+const err46 = {instancePath:instancePath+"/values",schemaPath:"#/$defs/vocab/maxLength",keyword:"maxLength",params:{limit: 120},message:"must NOT have more than 120 characters",propertyName:key8};
+if(vErrors === null){
+vErrors = [err46];
+}
+else {
+vErrors.push(err46);
+}
+errors++;
+}
+if(!pattern841.test(key8)){
+const err47 = {instancePath:instancePath+"/values",schemaPath:"#/$defs/vocab/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"},message:"must match pattern \""+"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"+"\"",propertyName:key8};
+if(vErrors === null){
+vErrors = [err47];
+}
+else {
+vErrors.push(err47);
+}
+errors++;
+}
+}
+else {
+const err48 = {instancePath:instancePath+"/values",schemaPath:"#/$defs/vocab/type",keyword:"type",params:{type: "string"},message:"must be string",propertyName:key8};
+if(vErrors === null){
+vErrors = [err48];
+}
+else {
+vErrors.push(err48);
+}
+errors++;
+}
+var valid20 = _errs67 === errors;
+if(!valid20){
+const err49 = {instancePath:instancePath+"/values",schemaPath:"#/properties/values/propertyNames",keyword:"propertyNames",params:{propertyName: key8},message:"property name must be valid"};
+if(vErrors === null){
+vErrors = [err49];
+}
+else {
+vErrors.push(err49);
+}
+errors++;
+}
+}
+for(const key9 in data17){
+let data18 = data17[key9];
+if(!(((typeof data18 == "number") && (!(data18 % 1) && !isNaN(data18))) && (isFinite(data18)))){
+const err50 = {instancePath:instancePath+"/values/" + key9.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+if((typeof data18 == "number") && (isFinite(data18))){
+if(data18 < 0 || isNaN(data18)){
+const err51 = {instancePath:instancePath+"/values/" + key9.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err51];
+}
+else {
+vErrors.push(err51);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err52 = {instancePath:instancePath+"/values",schemaPath:"#/properties/values/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+}
+if(data.jsonMembers !== undefined){
+if(!(validate773(data.jsonMembers, {instancePath:instancePath+"/jsonMembers",parentData:data,parentDataProperty:"jsonMembers",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate773.errors : vErrors.concat(validate773.errors);
+errors = vErrors.length;
+}
+}
+if(data.objectMembers !== undefined){
+if(!(validate773(data.objectMembers, {instancePath:instancePath+"/objectMembers",parentData:data,parentDataProperty:"objectMembers",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate773.errors : vErrors.concat(validate773.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err53 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
+}
+errors++;
+}
+validate828.errors = vErrors;
+return errors === 0;
+}
+validate828.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+
+function validate827(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate827.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.disposition === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "disposition"},message:"must have required property '"+"disposition"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.rows === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "rows"},message:"must have required property '"+"rows"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.sortedByCapabilityId === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "sortedByCapabilityId"},message:"must have required property '"+"sortedByCapabilityId"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.idsInSeveralNamespaces === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "idsInSeveralNamespaces"},message:"must have required property '"+"idsInSeveralNamespaces"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.idsOutsidePolicy === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "idsOutsidePolicy"},message:"must have required property '"+"idsOutsidePolicy"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(data.namespaces === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "namespaces"},message:"must have required property '"+"namespaces"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.members === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data.documented === undefined){
+const err7 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "documented"},message:"must have required property '"+"documented"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(data.notCarried === undefined){
+const err8 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "notCarried"},message:"must have required property '"+"notCarried"+"'"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if(data.undocumented === undefined){
+const err9 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "undocumented"},message:"must have required property '"+"undocumented"+"'"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema1381.properties, key0))){
+const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+if(data.disposition !== undefined){
+let data0 = data.disposition;
+if(!((((data0 === "answer") || (data0 === "not-found")) || (data0 === "ended")) || (data0 === "unavailable"))){
+const err11 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1339.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+if(data.rows !== undefined){
+let data1 = data.rows;
+if(!(((typeof data1 == "number") && (!(data1 % 1) && !isNaN(data1))) && (isFinite(data1)))){
+const err12 = {instancePath:instancePath+"/rows",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+if((typeof data1 == "number") && (isFinite(data1))){
+if(data1 < 0 || isNaN(data1)){
+const err13 = {instancePath:instancePath+"/rows",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+}
+if(data.sortedByCapabilityId !== undefined){
+if(typeof data.sortedByCapabilityId !== "boolean"){
+const err14 = {instancePath:instancePath+"/sortedByCapabilityId",schemaPath:"#/properties/sortedByCapabilityId/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+}
+if(data.idsInSeveralNamespaces !== undefined){
+let data3 = data.idsInSeveralNamespaces;
+if(!(((typeof data3 == "number") && (!(data3 % 1) && !isNaN(data3))) && (isFinite(data3)))){
+const err15 = {instancePath:instancePath+"/idsInSeveralNamespaces",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+if((typeof data3 == "number") && (isFinite(data3))){
+if(data3 < 0 || isNaN(data3)){
+const err16 = {instancePath:instancePath+"/idsInSeveralNamespaces",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+}
+}
+if(data.idsOutsidePolicy !== undefined){
+let data4 = data.idsOutsidePolicy;
+if(!(((typeof data4 == "number") && (!(data4 % 1) && !isNaN(data4))) && (isFinite(data4)))){
+const err17 = {instancePath:instancePath+"/idsOutsidePolicy",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+if((typeof data4 == "number") && (isFinite(data4))){
+if(data4 < 0 || isNaN(data4)){
+const err18 = {instancePath:instancePath+"/idsOutsidePolicy",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+}
+if(data.namespaces !== undefined){
+let data5 = data.namespaces;
+if(Array.isArray(data5)){
+if(data5.length > 200){
+const err19 = {instancePath:instancePath+"/namespaces",schemaPath:"#/properties/namespaces/maxItems",keyword:"maxItems",params:{limit: 200},message:"must NOT have more than 200 items"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+const len0 = data5.length;
+for(let i0=0; i0<len0; i0++){
+let data6 = data5[i0];
+if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
+if(data6.namespaceId === undefined){
+const err20 = {instancePath:instancePath+"/namespaces/" + i0,schemaPath:"#/properties/namespaces/items/required",keyword:"required",params:{missingProperty: "namespaceId"},message:"must have required property '"+"namespaceId"+"'"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+if(data6.rows === undefined){
+const err21 = {instancePath:instancePath+"/namespaces/" + i0,schemaPath:"#/properties/namespaces/items/required",keyword:"required",params:{missingProperty: "rows"},message:"must have required property '"+"rows"+"'"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+for(const key1 in data6){
+if(!((key1 === "namespaceId") || (key1 === "rows"))){
+const err22 = {instancePath:instancePath+"/namespaces/" + i0,schemaPath:"#/properties/namespaces/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+if(data6.namespaceId !== undefined){
+let data7 = data6.namespaceId;
+if(typeof data7 === "string"){
+if(func1(data7) > 200){
+const err23 = {instancePath:instancePath+"/namespaces/" + i0+"/namespaceId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+if(!pattern300.test(data7)){
+const err24 = {instancePath:instancePath+"/namespaces/" + i0+"/namespaceId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/namespaces/" + i0+"/namespaceId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+if(data6.rows !== undefined){
+let data8 = data6.rows;
+if(!(((typeof data8 == "number") && (!(data8 % 1) && !isNaN(data8))) && (isFinite(data8)))){
+const err26 = {instancePath:instancePath+"/namespaces/" + i0+"/rows",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+if((typeof data8 == "number") && (isFinite(data8))){
+if(data8 < 0 || isNaN(data8)){
+const err27 = {instancePath:instancePath+"/namespaces/" + i0+"/rows",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err28 = {instancePath:instancePath+"/namespaces/" + i0,schemaPath:"#/properties/namespaces/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+}
+else {
+const err29 = {instancePath:instancePath+"/namespaces",schemaPath:"#/properties/namespaces/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+if(data.members !== undefined){
+let data9 = data.members;
+if(Array.isArray(data9)){
+if(data9.length > 200){
+const err30 = {instancePath:instancePath+"/members",schemaPath:"#/properties/members/maxItems",keyword:"maxItems",params:{limit: 200},message:"must NOT have more than 200 items"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+const len1 = data9.length;
+for(let i1=0; i1<len1; i1++){
+if(!(validate828(data9[i1], {instancePath:instancePath+"/members/" + i1,parentData:data9,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate828.errors : vErrors.concat(validate828.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err31 = {instancePath:instancePath+"/members",schemaPath:"#/properties/members/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+}
+if(data.documented !== undefined){
+if(!(validate777(data.documented, {instancePath:instancePath+"/documented",parentData:data,parentDataProperty:"documented",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data.notCarried !== undefined){
+if(!(validate777(data.notCarried, {instancePath:instancePath+"/notCarried",parentData:data,parentDataProperty:"notCarried",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+if(data.undocumented !== undefined){
+if(!(validate777(data.undocumented, {instancePath:instancePath+"/undocumented",parentData:data,parentDataProperty:"undocumented",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate777.errors : vErrors.concat(validate777.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err32 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+validate827.errors = vErrors;
+return errors === 0;
+}
+validate827.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1403 = {"type":"object","additionalProperties":false,"required":["terms","statedBy","cli"],"properties":{"terms":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/term"}},"statedBy":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["term","catalog","vocabulary","cli"],"properties":{"term":{"$ref":"#/$defs/termKey"},"catalog":{"type":"object","additionalProperties":false,"required":["rows","fields","capabilities"],"properties":{"rows":{"$ref":"#/$defs/count"},"fields":{"$ref":"#/$defs/fieldCounts"},"capabilities":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/id"}}}},"vocabulary":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}},"cli":{"$ref":"#/$defs/count","$comment":"How many times the CLI's help output states it."}}}},"cli":{"type":"object","additionalProperties":false,"required":["build","invocations"],"properties":{"build":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{16,64}$"},{"type":"null"}],"$comment":"The installed CLI's build directory (%LOCALAPPDATA%\\sfx\\api-client\\<hex>) its command launches."},"invocations":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["args","exitCode","lines","usage","terms"],"properties":{"args":{"type":"array","maxItems":4,"items":{"type":"string","pattern":"^[a-z-]{1,40}$"}},"exitCode":{"anyOf":[{"type":"integer"},{"type":"null"}]},"lines":{"$ref":"#/$defs/count"},"usage":{"type":"array","maxItems":20,"items":{"type":"string","maxLength":100,"pattern":"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},"$comment":"The commands its usage lines name."},"terms":{"$ref":"#/$defs/termCounts","$comment":"EV5's and EV1's terms, each with how many times the output states it."}}},"$comment":"Each help invocation of the installed sfx-api command: never its text."}}}},"$comment":"EV5: whether a published read or the installed CLI states the altitude names or assembly."};
+const schema1406 = {"type":"object","additionalProperties":false,"properties":{"capabilityId":{"$ref":"#/$defs/count"},"name":{"$ref":"#/$defs/count"},"promise":{"$ref":"#/$defs/count"},"userStory":{"$ref":"#/$defs/count"}}};
+
+function validate838(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate838.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+for(const key0 in data){
+if(!((((key0 === "capabilityId") || (key0 === "name")) || (key0 === "promise")) || (key0 === "userStory"))){
+const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+}
+if(data.capabilityId !== undefined){
+let data0 = data.capabilityId;
+if(!(((typeof data0 == "number") && (!(data0 % 1) && !isNaN(data0))) && (isFinite(data0)))){
+const err1 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if((typeof data0 == "number") && (isFinite(data0))){
+if(data0 < 0 || isNaN(data0)){
+const err2 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+}
+}
+if(data.name !== undefined){
+let data1 = data.name;
+if(!(((typeof data1 == "number") && (!(data1 % 1) && !isNaN(data1))) && (isFinite(data1)))){
+const err3 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if((typeof data1 == "number") && (isFinite(data1))){
+if(data1 < 0 || isNaN(data1)){
+const err4 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+}
+}
+if(data.promise !== undefined){
+let data2 = data.promise;
+if(!(((typeof data2 == "number") && (!(data2 % 1) && !isNaN(data2))) && (isFinite(data2)))){
+const err5 = {instancePath:instancePath+"/promise",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if((typeof data2 == "number") && (isFinite(data2))){
+if(data2 < 0 || isNaN(data2)){
+const err6 = {instancePath:instancePath+"/promise",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+}
+}
+if(data.userStory !== undefined){
+let data3 = data.userStory;
+if(!(((typeof data3 == "number") && (!(data3 % 1) && !isNaN(data3))) && (isFinite(data3)))){
+const err7 = {instancePath:instancePath+"/userStory",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if((typeof data3 == "number") && (isFinite(data3))){
+if(data3 < 0 || isNaN(data3)){
+const err8 = {instancePath:instancePath+"/userStory",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err9 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+validate838.errors = vErrors;
+return errors === 0;
+}
+validate838.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const pattern864 = new RegExp("^[0-9a-f]{16,64}$", "u");
+const pattern865 = new RegExp("^[a-z-]{1,40}$", "u");
+const pattern866 = new RegExp("^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$", "u");
+
+function validate836(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate836.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.terms === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "terms"},message:"must have required property '"+"terms"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.statedBy === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "statedBy"},message:"must have required property '"+"statedBy"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.cli === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "cli"},message:"must have required property '"+"cli"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(((key0 === "terms") || (key0 === "statedBy")) || (key0 === "cli"))){
+const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+}
+if(data.terms !== undefined){
+let data0 = data.terms;
+if(Array.isArray(data0)){
+if(data0.length > 20){
+const err4 = {instancePath:instancePath+"/terms",schemaPath:"#/properties/terms/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+const len0 = data0.length;
+for(let i0=0; i0<len0; i0++){
+if(!(validate760(data0[i0], {instancePath:instancePath+"/terms/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err5 = {instancePath:instancePath+"/terms",schemaPath:"#/properties/terms/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.statedBy !== undefined){
+let data2 = data.statedBy;
+if(Array.isArray(data2)){
+if(data2.length > 20){
+const err6 = {instancePath:instancePath+"/statedBy",schemaPath:"#/properties/statedBy/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+const len1 = data2.length;
+for(let i1=0; i1<len1; i1++){
+let data3 = data2[i1];
+if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
+if(data3.term === undefined){
+const err7 = {instancePath:instancePath+"/statedBy/" + i1,schemaPath:"#/properties/statedBy/items/required",keyword:"required",params:{missingProperty: "term"},message:"must have required property '"+"term"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(data3.catalog === undefined){
+const err8 = {instancePath:instancePath+"/statedBy/" + i1,schemaPath:"#/properties/statedBy/items/required",keyword:"required",params:{missingProperty: "catalog"},message:"must have required property '"+"catalog"+"'"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if(data3.vocabulary === undefined){
+const err9 = {instancePath:instancePath+"/statedBy/" + i1,schemaPath:"#/properties/statedBy/items/required",keyword:"required",params:{missingProperty: "vocabulary"},message:"must have required property '"+"vocabulary"+"'"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+if(data3.cli === undefined){
+const err10 = {instancePath:instancePath+"/statedBy/" + i1,schemaPath:"#/properties/statedBy/items/required",keyword:"required",params:{missingProperty: "cli"},message:"must have required property '"+"cli"+"'"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+for(const key1 in data3){
+if(!((((key1 === "term") || (key1 === "catalog")) || (key1 === "vocabulary")) || (key1 === "cli"))){
+const err11 = {instancePath:instancePath+"/statedBy/" + i1,schemaPath:"#/properties/statedBy/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+if(data3.term !== undefined){
+let data4 = data3.term;
+if(typeof data4 === "string"){
+if(!pattern828.test(data4)){
+const err12 = {instancePath:instancePath+"/statedBy/" + i1+"/term",schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+else {
+const err13 = {instancePath:instancePath+"/statedBy/" + i1+"/term",schemaPath:"#/$defs/termKey/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+if(data3.catalog !== undefined){
+let data5 = data3.catalog;
+if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
+if(data5.rows === undefined){
+const err14 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog",schemaPath:"#/properties/statedBy/items/properties/catalog/required",keyword:"required",params:{missingProperty: "rows"},message:"must have required property '"+"rows"+"'"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if(data5.fields === undefined){
+const err15 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog",schemaPath:"#/properties/statedBy/items/properties/catalog/required",keyword:"required",params:{missingProperty: "fields"},message:"must have required property '"+"fields"+"'"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+if(data5.capabilities === undefined){
+const err16 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog",schemaPath:"#/properties/statedBy/items/properties/catalog/required",keyword:"required",params:{missingProperty: "capabilities"},message:"must have required property '"+"capabilities"+"'"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+for(const key2 in data5){
+if(!(((key2 === "rows") || (key2 === "fields")) || (key2 === "capabilities"))){
+const err17 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog",schemaPath:"#/properties/statedBy/items/properties/catalog/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+if(data5.rows !== undefined){
+let data6 = data5.rows;
+if(!(((typeof data6 == "number") && (!(data6 % 1) && !isNaN(data6))) && (isFinite(data6)))){
+const err18 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog/rows",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+if((typeof data6 == "number") && (isFinite(data6))){
+if(data6 < 0 || isNaN(data6)){
+const err19 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog/rows",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+}
+if(data5.fields !== undefined){
+if(!(validate838(data5.fields, {instancePath:instancePath+"/statedBy/" + i1+"/catalog/fields",parentData:data5,parentDataProperty:"fields",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate838.errors : vErrors.concat(validate838.errors);
+errors = vErrors.length;
+}
+}
+if(data5.capabilities !== undefined){
+let data8 = data5.capabilities;
+if(Array.isArray(data8)){
+if(data8.length > 20){
+const err20 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog/capabilities",schemaPath:"#/properties/statedBy/items/properties/catalog/properties/capabilities/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+const len2 = data8.length;
+for(let i2=0; i2<len2; i2++){
+let data9 = data8[i2];
+if(typeof data9 === "string"){
+if(func1(data9) > 200){
+const err21 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog/capabilities/" + i2,schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+if(!pattern300.test(data9)){
+const err22 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog/capabilities/" + i2,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+else {
+const err23 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog/capabilities/" + i2,schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+}
+else {
+const err24 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog/capabilities",schemaPath:"#/properties/statedBy/items/properties/catalog/properties/capabilities/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/statedBy/" + i1+"/catalog",schemaPath:"#/properties/statedBy/items/properties/catalog/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+if(data3.vocabulary !== undefined){
+let data10 = data3.vocabulary;
+if(Array.isArray(data10)){
+if(data10.length > 50){
+const err26 = {instancePath:instancePath+"/statedBy/" + i1+"/vocabulary",schemaPath:"#/properties/statedBy/items/properties/vocabulary/maxItems",keyword:"maxItems",params:{limit: 50},message:"must NOT have more than 50 items"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+const len3 = data10.length;
+for(let i3=0; i3<len3; i3++){
+let data11 = data10[i3];
+if(typeof data11 === "string"){
+if(func1(data11) > 300){
+const err27 = {instancePath:instancePath+"/statedBy/" + i1+"/vocabulary/" + i3,schemaPath:"#/$defs/place/maxLength",keyword:"maxLength",params:{limit: 300},message:"must NOT have more than 300 characters"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+if(!pattern835.test(data11)){
+const err28 = {instancePath:instancePath+"/statedBy/" + i1+"/vocabulary/" + i3,schemaPath:"#/$defs/place/pattern",keyword:"pattern",params:{pattern: "^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"},message:"must match pattern \""+"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"+"\""};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+else {
+const err29 = {instancePath:instancePath+"/statedBy/" + i1+"/vocabulary/" + i3,schemaPath:"#/$defs/place/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+}
+else {
+const err30 = {instancePath:instancePath+"/statedBy/" + i1+"/vocabulary",schemaPath:"#/properties/statedBy/items/properties/vocabulary/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+}
+if(data3.cli !== undefined){
+let data12 = data3.cli;
+if(!(((typeof data12 == "number") && (!(data12 % 1) && !isNaN(data12))) && (isFinite(data12)))){
+const err31 = {instancePath:instancePath+"/statedBy/" + i1+"/cli",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+if((typeof data12 == "number") && (isFinite(data12))){
+if(data12 < 0 || isNaN(data12)){
+const err32 = {instancePath:instancePath+"/statedBy/" + i1+"/cli",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err33 = {instancePath:instancePath+"/statedBy/" + i1,schemaPath:"#/properties/statedBy/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+}
+}
+else {
+const err34 = {instancePath:instancePath+"/statedBy",schemaPath:"#/properties/statedBy/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+}
+if(data.cli !== undefined){
+let data13 = data.cli;
+if(data13 && typeof data13 == "object" && !Array.isArray(data13)){
+if(data13.build === undefined){
+const err35 = {instancePath:instancePath+"/cli",schemaPath:"#/properties/cli/required",keyword:"required",params:{missingProperty: "build"},message:"must have required property '"+"build"+"'"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+if(data13.invocations === undefined){
+const err36 = {instancePath:instancePath+"/cli",schemaPath:"#/properties/cli/required",keyword:"required",params:{missingProperty: "invocations"},message:"must have required property '"+"invocations"+"'"};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+for(const key3 in data13){
+if(!((key3 === "build") || (key3 === "invocations"))){
+const err37 = {instancePath:instancePath+"/cli",schemaPath:"#/properties/cli/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+}
+if(data13.build !== undefined){
+let data14 = data13.build;
+const _errs42 = errors;
+let valid17 = false;
+const _errs43 = errors;
+if(typeof data14 === "string"){
+if(!pattern864.test(data14)){
+const err38 = {instancePath:instancePath+"/cli/build",schemaPath:"#/properties/cli/properties/build/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{16,64}$"},message:"must match pattern \""+"^[0-9a-f]{16,64}$"+"\""};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+}
+else {
+const err39 = {instancePath:instancePath+"/cli/build",schemaPath:"#/properties/cli/properties/build/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+var _valid0 = _errs43 === errors;
+valid17 = valid17 || _valid0;
+const _errs45 = errors;
+if(data14 !== null){
+const err40 = {instancePath:instancePath+"/cli/build",schemaPath:"#/properties/cli/properties/build/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+var _valid0 = _errs45 === errors;
+valid17 = valid17 || _valid0;
+if(!valid17){
+const err41 = {instancePath:instancePath+"/cli/build",schemaPath:"#/properties/cli/properties/build/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+else {
+errors = _errs42;
+if(vErrors !== null){
+if(_errs42){
+vErrors.length = _errs42;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data13.invocations !== undefined){
+let data15 = data13.invocations;
+if(Array.isArray(data15)){
+if(data15.length > 5){
+const err42 = {instancePath:instancePath+"/cli/invocations",schemaPath:"#/properties/cli/properties/invocations/maxItems",keyword:"maxItems",params:{limit: 5},message:"must NOT have more than 5 items"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+const len4 = data15.length;
+for(let i4=0; i4<len4; i4++){
+let data16 = data15[i4];
+if(data16 && typeof data16 == "object" && !Array.isArray(data16)){
+if(data16.args === undefined){
+const err43 = {instancePath:instancePath+"/cli/invocations/" + i4,schemaPath:"#/properties/cli/properties/invocations/items/required",keyword:"required",params:{missingProperty: "args"},message:"must have required property '"+"args"+"'"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
+if(data16.exitCode === undefined){
+const err44 = {instancePath:instancePath+"/cli/invocations/" + i4,schemaPath:"#/properties/cli/properties/invocations/items/required",keyword:"required",params:{missingProperty: "exitCode"},message:"must have required property '"+"exitCode"+"'"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+if(data16.lines === undefined){
+const err45 = {instancePath:instancePath+"/cli/invocations/" + i4,schemaPath:"#/properties/cli/properties/invocations/items/required",keyword:"required",params:{missingProperty: "lines"},message:"must have required property '"+"lines"+"'"};
+if(vErrors === null){
+vErrors = [err45];
+}
+else {
+vErrors.push(err45);
+}
+errors++;
+}
+if(data16.usage === undefined){
+const err46 = {instancePath:instancePath+"/cli/invocations/" + i4,schemaPath:"#/properties/cli/properties/invocations/items/required",keyword:"required",params:{missingProperty: "usage"},message:"must have required property '"+"usage"+"'"};
+if(vErrors === null){
+vErrors = [err46];
+}
+else {
+vErrors.push(err46);
+}
+errors++;
+}
+if(data16.terms === undefined){
+const err47 = {instancePath:instancePath+"/cli/invocations/" + i4,schemaPath:"#/properties/cli/properties/invocations/items/required",keyword:"required",params:{missingProperty: "terms"},message:"must have required property '"+"terms"+"'"};
+if(vErrors === null){
+vErrors = [err47];
+}
+else {
+vErrors.push(err47);
+}
+errors++;
+}
+for(const key4 in data16){
+if(!(((((key4 === "args") || (key4 === "exitCode")) || (key4 === "lines")) || (key4 === "usage")) || (key4 === "terms"))){
+const err48 = {instancePath:instancePath+"/cli/invocations/" + i4,schemaPath:"#/properties/cli/properties/invocations/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err48];
+}
+else {
+vErrors.push(err48);
+}
+errors++;
+}
+}
+if(data16.args !== undefined){
+let data17 = data16.args;
+if(Array.isArray(data17)){
+if(data17.length > 4){
+const err49 = {instancePath:instancePath+"/cli/invocations/" + i4+"/args",schemaPath:"#/properties/cli/properties/invocations/items/properties/args/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+if(vErrors === null){
+vErrors = [err49];
+}
+else {
+vErrors.push(err49);
+}
+errors++;
+}
+const len5 = data17.length;
+for(let i5=0; i5<len5; i5++){
+let data18 = data17[i5];
+if(typeof data18 === "string"){
+if(!pattern865.test(data18)){
+const err50 = {instancePath:instancePath+"/cli/invocations/" + i4+"/args/" + i5,schemaPath:"#/properties/cli/properties/invocations/items/properties/args/items/pattern",keyword:"pattern",params:{pattern: "^[a-z-]{1,40}$"},message:"must match pattern \""+"^[a-z-]{1,40}$"+"\""};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+}
+else {
+const err51 = {instancePath:instancePath+"/cli/invocations/" + i4+"/args/" + i5,schemaPath:"#/properties/cli/properties/invocations/items/properties/args/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err51];
+}
+else {
+vErrors.push(err51);
+}
+errors++;
+}
+}
+}
+else {
+const err52 = {instancePath:instancePath+"/cli/invocations/" + i4+"/args",schemaPath:"#/properties/cli/properties/invocations/items/properties/args/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+}
+if(data16.exitCode !== undefined){
+let data19 = data16.exitCode;
+const _errs58 = errors;
+let valid23 = false;
+const _errs59 = errors;
+if(!(((typeof data19 == "number") && (!(data19 % 1) && !isNaN(data19))) && (isFinite(data19)))){
+const err53 = {instancePath:instancePath+"/cli/invocations/" + i4+"/exitCode",schemaPath:"#/properties/cli/properties/invocations/items/properties/exitCode/anyOf/0/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
+}
+errors++;
+}
+var _valid1 = _errs59 === errors;
+valid23 = valid23 || _valid1;
+const _errs61 = errors;
+if(data19 !== null){
+const err54 = {instancePath:instancePath+"/cli/invocations/" + i4+"/exitCode",schemaPath:"#/properties/cli/properties/invocations/items/properties/exitCode/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err54];
+}
+else {
+vErrors.push(err54);
+}
+errors++;
+}
+var _valid1 = _errs61 === errors;
+valid23 = valid23 || _valid1;
+if(!valid23){
+const err55 = {instancePath:instancePath+"/cli/invocations/" + i4+"/exitCode",schemaPath:"#/properties/cli/properties/invocations/items/properties/exitCode/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err55];
+}
+else {
+vErrors.push(err55);
+}
+errors++;
+}
+else {
+errors = _errs58;
+if(vErrors !== null){
+if(_errs58){
+vErrors.length = _errs58;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data16.lines !== undefined){
+let data20 = data16.lines;
+if(!(((typeof data20 == "number") && (!(data20 % 1) && !isNaN(data20))) && (isFinite(data20)))){
+const err56 = {instancePath:instancePath+"/cli/invocations/" + i4+"/lines",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err56];
+}
+else {
+vErrors.push(err56);
+}
+errors++;
+}
+if((typeof data20 == "number") && (isFinite(data20))){
+if(data20 < 0 || isNaN(data20)){
+const err57 = {instancePath:instancePath+"/cli/invocations/" + i4+"/lines",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err57];
+}
+else {
+vErrors.push(err57);
+}
+errors++;
+}
+}
+}
+if(data16.usage !== undefined){
+let data21 = data16.usage;
+if(Array.isArray(data21)){
+if(data21.length > 20){
+const err58 = {instancePath:instancePath+"/cli/invocations/" + i4+"/usage",schemaPath:"#/properties/cli/properties/invocations/items/properties/usage/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+const len6 = data21.length;
+for(let i6=0; i6<len6; i6++){
+let data22 = data21[i6];
+if(typeof data22 === "string"){
+if(func1(data22) > 100){
+const err59 = {instancePath:instancePath+"/cli/invocations/" + i4+"/usage/" + i6,schemaPath:"#/properties/cli/properties/invocations/items/properties/usage/items/maxLength",keyword:"maxLength",params:{limit: 100},message:"must NOT have more than 100 characters"};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
+}
+errors++;
+}
+if(!pattern866.test(data22)){
+const err60 = {instancePath:instancePath+"/cli/invocations/" + i4+"/usage/" + i6,schemaPath:"#/properties/cli/properties/invocations/items/properties/usage/items/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},message:"must match pattern \""+"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"+"\""};
+if(vErrors === null){
+vErrors = [err60];
+}
+else {
+vErrors.push(err60);
+}
+errors++;
+}
+}
+else {
+const err61 = {instancePath:instancePath+"/cli/invocations/" + i4+"/usage/" + i6,schemaPath:"#/properties/cli/properties/invocations/items/properties/usage/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+}
+}
+else {
+const err62 = {instancePath:instancePath+"/cli/invocations/" + i4+"/usage",schemaPath:"#/properties/cli/properties/invocations/items/properties/usage/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err62];
+}
+else {
+vErrors.push(err62);
+}
+errors++;
+}
+}
+if(data16.terms !== undefined){
+if(!(validate762(data16.terms, {instancePath:instancePath+"/cli/invocations/" + i4+"/terms",parentData:data16,parentDataProperty:"terms",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate762.errors : vErrors.concat(validate762.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err63 = {instancePath:instancePath+"/cli/invocations/" + i4,schemaPath:"#/properties/cli/properties/invocations/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+}
+}
+else {
+const err64 = {instancePath:instancePath+"/cli/invocations",schemaPath:"#/properties/cli/properties/invocations/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+}
+}
+else {
+const err65 = {instancePath:instancePath+"/cli",schemaPath:"#/properties/cli/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err65];
+}
+else {
+vErrors.push(err65);
+}
+errors++;
+}
+}
+}
+else {
+const err66 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
+}
+errors++;
+}
+validate836.errors = vErrors;
+return errors === 0;
+}
+validate836.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1415 = {"type":"object","additionalProperties":false,"required":["capabilityId","listed","details","contracts","inputs"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"listed":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"details":{"anyOf":[{"$ref":"#/$defs/read"},{"type":"null"}]},"contracts":{"type":"array","maxItems":60,"items":{"type":"object","additionalProperties":false,"required":["role","contractId"],"properties":{"role":{"$ref":"#/$defs/maybeVocab"},"contractId":{"$ref":"#/$defs/maybeId"}}}},"inputs":{"type":"array","maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["contractId","itemId","disposition","schema"],"properties":{"contractId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/maybeId"},"disposition":{"enum":["answer","not-found","ended","unavailable","no-item","not-read"]},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}},"$comment":"Each INPUT contract: its navigation item, and its JSON Schema's structure as the detail answered it (no-item when the scenario lists none for it)."}},"$comment":"EV6: what OV3's input accepts beyond an objective."};
+
+function validate842(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate842.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.capabilityId === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "capabilityId"},message:"must have required property '"+"capabilityId"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.listed === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "listed"},message:"must have required property '"+"listed"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.details === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "details"},message:"must have required property '"+"details"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.contracts === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "contracts"},message:"must have required property '"+"contracts"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.inputs === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "inputs"},message:"must have required property '"+"inputs"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(((((key0 === "capabilityId") || (key0 === "listed")) || (key0 === "details")) || (key0 === "contracts")) || (key0 === "inputs"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.capabilityId !== undefined){
+let data0 = data.capabilityId;
+if(typeof data0 === "string"){
+if(func1(data0) > 200){
+const err6 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(!pattern300.test(data0)){
+const err7 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+else {
+const err8 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+if(data.listed !== undefined){
+let data1 = data.listed;
+const _errs8 = errors;
+let valid2 = false;
+const _errs9 = errors;
+if(typeof data1 !== "boolean"){
+const err9 = {instancePath:instancePath+"/listed",schemaPath:"#/properties/listed/anyOf/0/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+var _valid0 = _errs9 === errors;
+valid2 = valid2 || _valid0;
+const _errs11 = errors;
+if(data1 !== null){
+const err10 = {instancePath:instancePath+"/listed",schemaPath:"#/properties/listed/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+var _valid0 = _errs11 === errors;
+valid2 = valid2 || _valid0;
+if(!valid2){
+const err11 = {instancePath:instancePath+"/listed",schemaPath:"#/properties/listed/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+else {
+errors = _errs8;
+if(vErrors !== null){
+if(_errs8){
+vErrors.length = _errs8;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.details !== undefined){
+let data2 = data.details;
+const _errs14 = errors;
+let valid3 = false;
+const _errs15 = errors;
+if(!((((data2 === "answer") || (data2 === "not-found")) || (data2 === "ended")) || (data2 === "unavailable"))){
+const err12 = {instancePath:instancePath+"/details",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1339.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+var _valid1 = _errs15 === errors;
+valid3 = valid3 || _valid1;
+const _errs18 = errors;
+if(data2 !== null){
+const err13 = {instancePath:instancePath+"/details",schemaPath:"#/properties/details/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+var _valid1 = _errs18 === errors;
+valid3 = valid3 || _valid1;
+if(!valid3){
+const err14 = {instancePath:instancePath+"/details",schemaPath:"#/properties/details/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+else {
+errors = _errs14;
+if(vErrors !== null){
+if(_errs14){
+vErrors.length = _errs14;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.contracts !== undefined){
+let data3 = data.contracts;
+if(Array.isArray(data3)){
+if(data3.length > 60){
+const err15 = {instancePath:instancePath+"/contracts",schemaPath:"#/properties/contracts/maxItems",keyword:"maxItems",params:{limit: 60},message:"must NOT have more than 60 items"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+const len0 = data3.length;
+for(let i0=0; i0<len0; i0++){
+let data4 = data3[i0];
+if(data4 && typeof data4 == "object" && !Array.isArray(data4)){
+if(data4.role === undefined){
+const err16 = {instancePath:instancePath+"/contracts/" + i0,schemaPath:"#/properties/contracts/items/required",keyword:"required",params:{missingProperty: "role"},message:"must have required property '"+"role"+"'"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+if(data4.contractId === undefined){
+const err17 = {instancePath:instancePath+"/contracts/" + i0,schemaPath:"#/properties/contracts/items/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+for(const key1 in data4){
+if(!((key1 === "role") || (key1 === "contractId"))){
+const err18 = {instancePath:instancePath+"/contracts/" + i0,schemaPath:"#/properties/contracts/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+if(data4.role !== undefined){
+if(!(validate785(data4.role, {instancePath:instancePath+"/contracts/" + i0+"/role",parentData:data4,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate785.errors : vErrors.concat(validate785.errors);
+errors = vErrors.length;
+}
+}
+if(data4.contractId !== undefined){
+if(!(validate757(data4.contractId, {instancePath:instancePath+"/contracts/" + i0+"/contractId",parentData:data4,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate757.errors : vErrors.concat(validate757.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err19 = {instancePath:instancePath+"/contracts/" + i0,schemaPath:"#/properties/contracts/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/contracts",schemaPath:"#/properties/contracts/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data.inputs !== undefined){
+let data7 = data.inputs;
+if(Array.isArray(data7)){
+if(data7.length > 4){
+const err21 = {instancePath:instancePath+"/inputs",schemaPath:"#/properties/inputs/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+const len1 = data7.length;
+for(let i1=0; i1<len1; i1++){
+let data8 = data7[i1];
+if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
+if(data8.contractId === undefined){
+const err22 = {instancePath:instancePath+"/inputs/" + i1,schemaPath:"#/properties/inputs/items/required",keyword:"required",params:{missingProperty: "contractId"},message:"must have required property '"+"contractId"+"'"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+if(data8.itemId === undefined){
+const err23 = {instancePath:instancePath+"/inputs/" + i1,schemaPath:"#/properties/inputs/items/required",keyword:"required",params:{missingProperty: "itemId"},message:"must have required property '"+"itemId"+"'"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+if(data8.disposition === undefined){
+const err24 = {instancePath:instancePath+"/inputs/" + i1,schemaPath:"#/properties/inputs/items/required",keyword:"required",params:{missingProperty: "disposition"},message:"must have required property '"+"disposition"+"'"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+if(data8.schema === undefined){
+const err25 = {instancePath:instancePath+"/inputs/" + i1,schemaPath:"#/properties/inputs/items/required",keyword:"required",params:{missingProperty: "schema"},message:"must have required property '"+"schema"+"'"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+for(const key2 in data8){
+if(!((((key2 === "contractId") || (key2 === "itemId")) || (key2 === "disposition")) || (key2 === "schema"))){
+const err26 = {instancePath:instancePath+"/inputs/" + i1,schemaPath:"#/properties/inputs/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+if(data8.contractId !== undefined){
+let data9 = data8.contractId;
+if(typeof data9 === "string"){
+if(func1(data9) > 200){
+const err27 = {instancePath:instancePath+"/inputs/" + i1+"/contractId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+if(!pattern300.test(data9)){
+const err28 = {instancePath:instancePath+"/inputs/" + i1+"/contractId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+else {
+const err29 = {instancePath:instancePath+"/inputs/" + i1+"/contractId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+if(data8.itemId !== undefined){
+if(!(validate757(data8.itemId, {instancePath:instancePath+"/inputs/" + i1+"/itemId",parentData:data8,parentDataProperty:"itemId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate757.errors : vErrors.concat(validate757.errors);
+errors = vErrors.length;
+}
+}
+if(data8.disposition !== undefined){
+let data11 = data8.disposition;
+if(!((((((data11 === "answer") || (data11 === "not-found")) || (data11 === "ended")) || (data11 === "unavailable")) || (data11 === "no-item")) || (data11 === "not-read"))){
+const err30 = {instancePath:instancePath+"/inputs/" + i1+"/disposition",schemaPath:"#/properties/inputs/items/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1415.properties.inputs.items.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+}
+if(data8.schema !== undefined){
+let data12 = data8.schema;
+const _errs40 = errors;
+let valid12 = false;
+const _errs41 = errors;
+if(!(validate817(data12, {instancePath:instancePath+"/inputs/" + i1+"/schema",parentData:data8,parentDataProperty:"schema",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate817.errors : vErrors.concat(validate817.errors);
+errors = vErrors.length;
+}
+var _valid2 = _errs41 === errors;
+valid12 = valid12 || _valid2;
+const _errs42 = errors;
+if(data12 !== null){
+const err31 = {instancePath:instancePath+"/inputs/" + i1+"/schema",schemaPath:"#/properties/inputs/items/properties/schema/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+var _valid2 = _errs42 === errors;
+valid12 = valid12 || _valid2;
+if(!valid12){
+const err32 = {instancePath:instancePath+"/inputs/" + i1+"/schema",schemaPath:"#/properties/inputs/items/properties/schema/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+else {
+errors = _errs40;
+if(vErrors !== null){
+if(_errs40){
+vErrors.length = _errs40;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+}
+else {
+const err33 = {instancePath:instancePath+"/inputs/" + i1,schemaPath:"#/properties/inputs/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+}
+}
+else {
+const err34 = {instancePath:instancePath+"/inputs",schemaPath:"#/properties/inputs/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+}
+}
+else {
+const err35 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+validate842.errors = vErrors;
+return errors === 0;
+}
+validate842.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema1419 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^GET /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"GET and the path, query keys only: only reads are ever sent."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}};
+const pattern869 = new RegExp("^GET /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
+const pattern769 = new RegExp("^[a-z]+$", "u");
+
+function validate848(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate848.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.operation === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "operation"},message:"must have required property '"+"operation"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.status === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "status"},message:"must have required property '"+"status"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.ms === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "ms"},message:"must have required property '"+"ms"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.bytes === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "bytes"},message:"must have required property '"+"bytes"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.contract === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "contract"},message:"must have required property '"+"contract"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(((((((key0 === "operation") || (key0 === "status")) || (key0 === "ms")) || (key0 === "bytes")) || (key0 === "contract")) || (key0 === "passed")) || (key0 === "problems"))){
+const err5 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+if(data.operation !== undefined){
+let data0 = data.operation;
+if(typeof data0 === "string"){
+if(func1(data0) > 400){
+const err6 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(!pattern869.test(data0)){
+const err7 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/pattern",keyword:"pattern",params:{pattern: "^GET /[^\\s?]*(?: \\?[^\\s]*)?$"},message:"must match pattern \""+"^GET /[^\\s?]*(?: \\?[^\\s]*)?$"+"\""};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+}
+else {
+const err8 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+}
+if(data.status !== undefined){
+let data1 = data.status;
+if(!(((typeof data1 == "number") && (!(data1 % 1) && !isNaN(data1))) && (isFinite(data1)))){
+const err9 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+if((typeof data1 == "number") && (isFinite(data1))){
+if(data1 > 599 || isNaN(data1)){
+const err10 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/maximum",keyword:"maximum",params:{comparison: "<=", limit: 599},message:"must be <= 599"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+if(data1 < 100 || isNaN(data1)){
+const err11 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/minimum",keyword:"minimum",params:{comparison: ">=", limit: 100},message:"must be >= 100"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+}
+if(data.ms !== undefined){
+let data2 = data.ms;
+if(!(((typeof data2 == "number") && (!(data2 % 1) && !isNaN(data2))) && (isFinite(data2)))){
+const err12 = {instancePath:instancePath+"/ms",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+if((typeof data2 == "number") && (isFinite(data2))){
+if(data2 < 0 || isNaN(data2)){
+const err13 = {instancePath:instancePath+"/ms",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+}
+if(data.bytes !== undefined){
+let data3 = data.bytes;
+if(!(((typeof data3 == "number") && (!(data3 % 1) && !isNaN(data3))) && (isFinite(data3)))){
+const err14 = {instancePath:instancePath+"/bytes",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+if((typeof data3 == "number") && (isFinite(data3))){
+if(data3 < 0 || isNaN(data3)){
+const err15 = {instancePath:instancePath+"/bytes",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+}
+if(data.contract !== undefined){
+let data4 = data.contract;
+const _errs15 = errors;
+let valid3 = false;
+const _errs16 = errors;
+if(typeof data4 === "string"){
+if(!pattern769.test(data4)){
+const err16 = {instancePath:instancePath+"/contract",schemaPath:"#/properties/contract/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[a-z]+$"},message:"must match pattern \""+"^[a-z]+$"+"\""};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+}
+else {
+const err17 = {instancePath:instancePath+"/contract",schemaPath:"#/properties/contract/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+var _valid0 = _errs16 === errors;
+valid3 = valid3 || _valid0;
+const _errs18 = errors;
+if(data4 !== null){
+const err18 = {instancePath:instancePath+"/contract",schemaPath:"#/properties/contract/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+var _valid0 = _errs18 === errors;
+valid3 = valid3 || _valid0;
+if(!valid3){
+const err19 = {instancePath:instancePath+"/contract",schemaPath:"#/properties/contract/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+else {
+errors = _errs15;
+if(vErrors !== null){
+if(_errs15){
+vErrors.length = _errs15;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.passed !== undefined){
+if(typeof data.passed !== "boolean"){
+const err20 = {instancePath:instancePath+"/passed",schemaPath:"#/properties/passed/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data.problems !== undefined){
+let data6 = data.problems;
+if(Array.isArray(data6)){
+if(data6.length > 10){
+const err21 = {instancePath:instancePath+"/problems",schemaPath:"#/properties/problems/maxItems",keyword:"maxItems",params:{limit: 10},message:"must NOT have more than 10 items"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+const len0 = data6.length;
+for(let i0=0; i0<len0; i0++){
+let data7 = data6[i0];
+if(typeof data7 === "string"){
+if(func1(data7) > 400){
+const err22 = {instancePath:instancePath+"/problems/" + i0,schemaPath:"#/$defs/problem/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+if(!pattern871.test(data7)){
+const err23 = {instancePath:instancePath+"/problems/" + i0,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+else {
+const err24 = {instancePath:instancePath+"/problems/" + i0,schemaPath:"#/$defs/problem/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/problems",schemaPath:"#/properties/problems/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+}
+else {
+const err26 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+validate848.errors = vErrors;
+return errors === 0;
+}
+validate848.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
 
 function validate756(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/records/compose-evidence/v1.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate756.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.record === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "record"},message:"must have required property '"+"record"+"'"};
+if(vErrors === null){
+vErrors = [err0];
+}
+else {
+vErrors.push(err0);
+}
+errors++;
+}
+if(data.format === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "format"},message:"must have required property '"+"format"+"'"};
+if(vErrors === null){
+vErrors = [err1];
+}
+else {
+vErrors.push(err1);
+}
+errors++;
+}
+if(data.recordedAt === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "recordedAt"},message:"must have required property '"+"recordedAt"+"'"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+if(data.api === undefined){
+const err3 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "api"},message:"must have required property '"+"api"+"'"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
+}
+errors++;
+}
+if(data.website === undefined){
+const err4 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "website"},message:"must have required property '"+"website"+"'"};
+if(vErrors === null){
+vErrors = [err4];
+}
+else {
+vErrors.push(err4);
+}
+errors++;
+}
+if(data.signIn === undefined){
+const err5 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "signIn"},message:"must have required property '"+"signIn"+"'"};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+if(data.signOut === undefined){
+const err6 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "signOut"},message:"must have required property '"+"signOut"+"'"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+}
+if(data.bounds === undefined){
+const err7 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "bounds"},message:"must have required property '"+"bounds"+"'"};
+if(vErrors === null){
+vErrors = [err7];
+}
+else {
+vErrors.push(err7);
+}
+errors++;
+}
+if(data.sample === undefined){
+const err8 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "sample"},message:"must have required property '"+"sample"+"'"};
+if(vErrors === null){
+vErrors = [err8];
+}
+else {
+vErrors.push(err8);
+}
+errors++;
+}
+if(data.items === undefined){
+const err9 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "items"},message:"must have required property '"+"items"+"'"};
+if(vErrors === null){
+vErrors = [err9];
+}
+else {
+vErrors.push(err9);
+}
+errors++;
+}
+if(data.answers === undefined){
+const err10 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "answers"},message:"must have required property '"+"answers"+"'"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+if(data.contracts === undefined){
+const err11 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "contracts"},message:"must have required property '"+"contracts"+"'"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+if(data.seconds === undefined){
+const err12 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "seconds"},message:"must have required property '"+"seconds"+"'"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema1276.properties, key0))){
+const err13 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+if(data.record !== undefined){
+if("compose-evidence" !== data.record){
+const err14 = {instancePath:instancePath+"/record",schemaPath:"#/properties/record/const",keyword:"const",params:{allowedValue: "compose-evidence"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+}
+if(data.format !== undefined){
+if(1 !== data.format){
+const err15 = {instancePath:instancePath+"/format",schemaPath:"#/properties/format/const",keyword:"const",params:{allowedValue: 1},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+}
+if(data.recordedAt !== undefined){
+let data2 = data.recordedAt;
+if(typeof data2 === "string"){
+if(!pattern99.test(data2)){
+const err16 = {instancePath:instancePath+"/recordedAt",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+}
+else {
+const err17 = {instancePath:instancePath+"/recordedAt",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+if(data.api !== undefined){
+let data3 = data.api;
+if(typeof data3 === "string"){
+if(func1(data3) > 253){
+const err18 = {instancePath:instancePath+"/api",schemaPath:"#/properties/api/maxLength",keyword:"maxLength",params:{limit: 253},message:"must NOT have more than 253 characters"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+if(!pattern823.test(data3)){
+const err19 = {instancePath:instancePath+"/api",schemaPath:"#/properties/api/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9.-]+(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^[a-z0-9.-]+(?::[0-9]{1,5})?$"+"\""};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/api",schemaPath:"#/properties/api/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data.website !== undefined){
+let data4 = data.website;
+const _errs15 = errors;
+let valid2 = false;
+const _errs16 = errors;
+if(typeof data4 === "string"){
+if(!pattern824.test(data4)){
+const err21 = {instancePath:instancePath+"/website",schemaPath:"#/properties/website/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{4,40}$"},message:"must match pattern \""+"^[0-9a-f]{4,40}$"+"\""};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+else {
+const err22 = {instancePath:instancePath+"/website",schemaPath:"#/properties/website/anyOf/0/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+var _valid0 = _errs16 === errors;
+valid2 = valid2 || _valid0;
+const _errs18 = errors;
+if(data4 !== null){
+const err23 = {instancePath:instancePath+"/website",schemaPath:"#/properties/website/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+var _valid0 = _errs18 === errors;
+valid2 = valid2 || _valid0;
+if(!valid2){
+const err24 = {instancePath:instancePath+"/website",schemaPath:"#/properties/website/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+else {
+errors = _errs15;
+if(vErrors !== null){
+if(_errs15){
+vErrors.length = _errs15;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data.signIn !== undefined){
+let data5 = data.signIn;
+if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
+if(data5.disposition === undefined){
+const err25 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/required",keyword:"required",params:{missingProperty: "disposition"},message:"must have required property '"+"disposition"+"'"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+if(data5.exercised === undefined){
+const err26 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/required",keyword:"required",params:{missingProperty: "exercised"},message:"must have required property '"+"exercised"+"'"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+for(const key1 in data5){
+if(!((key1 === "disposition") || (key1 === "exercised"))){
+const err27 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+if(data5.disposition !== undefined){
+if("cli-session" !== data5.disposition){
+const err28 = {instancePath:instancePath+"/signIn/disposition",schemaPath:"#/properties/signIn/properties/disposition/const",keyword:"const",params:{allowedValue: "cli-session"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+if(data5.exercised !== undefined){
+if(false !== data5.exercised){
+const err29 = {instancePath:instancePath+"/signIn/exercised",schemaPath:"#/properties/signIn/properties/exercised/const",keyword:"const",params:{allowedValue: false},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+}
+}
+else {
+const err30 = {instancePath:instancePath+"/signIn",schemaPath:"#/properties/signIn/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err30];
+}
+else {
+vErrors.push(err30);
+}
+errors++;
+}
+}
+if(data.signOut !== undefined){
+let data8 = data.signOut;
+if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
+if(data8.disposition === undefined){
+const err31 = {instancePath:instancePath+"/signOut",schemaPath:"#/properties/signOut/required",keyword:"required",params:{missingProperty: "disposition"},message:"must have required property '"+"disposition"+"'"};
+if(vErrors === null){
+vErrors = [err31];
+}
+else {
+vErrors.push(err31);
+}
+errors++;
+}
+if(data8.reason === undefined){
+const err32 = {instancePath:instancePath+"/signOut",schemaPath:"#/properties/signOut/required",keyword:"required",params:{missingProperty: "reason"},message:"must have required property '"+"reason"+"'"};
+if(vErrors === null){
+vErrors = [err32];
+}
+else {
+vErrors.push(err32);
+}
+errors++;
+}
+for(const key2 in data8){
+if(!((key2 === "disposition") || (key2 === "reason"))){
+const err33 = {instancePath:instancePath+"/signOut",schemaPath:"#/properties/signOut/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err33];
+}
+else {
+vErrors.push(err33);
+}
+errors++;
+}
+}
+if(data8.disposition !== undefined){
+if("not-exercised" !== data8.disposition){
+const err34 = {instancePath:instancePath+"/signOut/disposition",schemaPath:"#/properties/signOut/properties/disposition/const",keyword:"const",params:{allowedValue: "not-exercised"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+}
+if(data8.reason !== undefined){
+let data10 = data8.reason;
+if(typeof data10 === "string"){
+if(func1(data10) > 200){
+const err35 = {instancePath:instancePath+"/signOut/reason",schemaPath:"#/properties/signOut/properties/reason/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err35];
+}
+else {
+vErrors.push(err35);
+}
+errors++;
+}
+}
+else {
+const err36 = {instancePath:instancePath+"/signOut/reason",schemaPath:"#/properties/signOut/properties/reason/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err36];
+}
+else {
+vErrors.push(err36);
+}
+errors++;
+}
+}
+}
+else {
+const err37 = {instancePath:instancePath+"/signOut",schemaPath:"#/properties/signOut/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+}
+if(data.bounds !== undefined){
+let data11 = data.bounds;
+if(data11 && typeof data11 == "object" && !Array.isArray(data11)){
+if(data11.across === undefined){
+const err38 = {instancePath:instancePath+"/bounds",schemaPath:"#/properties/bounds/required",keyword:"required",params:{missingProperty: "across"},message:"must have required property '"+"across"+"'"};
+if(vErrors === null){
+vErrors = [err38];
+}
+else {
+vErrors.push(err38);
+}
+errors++;
+}
+if(data11.contractDetails === undefined){
+const err39 = {instancePath:instancePath+"/bounds",schemaPath:"#/properties/bounds/required",keyword:"required",params:{missingProperty: "contractDetails"},message:"must have required property '"+"contractDetails"+"'"};
+if(vErrors === null){
+vErrors = [err39];
+}
+else {
+vErrors.push(err39);
+}
+errors++;
+}
+if(data11.matchesKept === undefined){
+const err40 = {instancePath:instancePath+"/bounds",schemaPath:"#/properties/bounds/required",keyword:"required",params:{missingProperty: "matchesKept"},message:"must have required property '"+"matchesKept"+"'"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+if(data11.idsPerTerm === undefined){
+const err41 = {instancePath:instancePath+"/bounds",schemaPath:"#/properties/bounds/required",keyword:"required",params:{missingProperty: "idsPerTerm"},message:"must have required property '"+"idsPerTerm"+"'"};
+if(vErrors === null){
+vErrors = [err41];
+}
+else {
+vErrors.push(err41);
+}
+errors++;
+}
+for(const key3 in data11){
+if(!((((key3 === "across") || (key3 === "contractDetails")) || (key3 === "matchesKept")) || (key3 === "idsPerTerm"))){
+const err42 = {instancePath:instancePath+"/bounds",schemaPath:"#/properties/bounds/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err42];
+}
+else {
+vErrors.push(err42);
+}
+errors++;
+}
+}
+if(data11.across !== undefined){
+let data12 = data11.across;
+if(!(((typeof data12 == "number") && (!(data12 % 1) && !isNaN(data12))) && (isFinite(data12)))){
+const err43 = {instancePath:instancePath+"/bounds/across",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err43];
+}
+else {
+vErrors.push(err43);
+}
+errors++;
+}
+if((typeof data12 == "number") && (isFinite(data12))){
+if(data12 < 0 || isNaN(data12)){
+const err44 = {instancePath:instancePath+"/bounds/across",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+}
+}
+if(data11.contractDetails !== undefined){
+let data13 = data11.contractDetails;
+if(!(((typeof data13 == "number") && (!(data13 % 1) && !isNaN(data13))) && (isFinite(data13)))){
+const err45 = {instancePath:instancePath+"/bounds/contractDetails",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err45];
+}
+else {
+vErrors.push(err45);
+}
+errors++;
+}
+if((typeof data13 == "number") && (isFinite(data13))){
+if(data13 < 0 || isNaN(data13)){
+const err46 = {instancePath:instancePath+"/bounds/contractDetails",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err46];
+}
+else {
+vErrors.push(err46);
+}
+errors++;
+}
+}
+}
+if(data11.matchesKept !== undefined){
+let data14 = data11.matchesKept;
+if(!(((typeof data14 == "number") && (!(data14 % 1) && !isNaN(data14))) && (isFinite(data14)))){
+const err47 = {instancePath:instancePath+"/bounds/matchesKept",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err47];
+}
+else {
+vErrors.push(err47);
+}
+errors++;
+}
+if((typeof data14 == "number") && (isFinite(data14))){
+if(data14 < 0 || isNaN(data14)){
+const err48 = {instancePath:instancePath+"/bounds/matchesKept",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err48];
+}
+else {
+vErrors.push(err48);
+}
+errors++;
+}
+}
+}
+if(data11.idsPerTerm !== undefined){
+let data15 = data11.idsPerTerm;
+if(!(((typeof data15 == "number") && (!(data15 % 1) && !isNaN(data15))) && (isFinite(data15)))){
+const err49 = {instancePath:instancePath+"/bounds/idsPerTerm",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err49];
+}
+else {
+vErrors.push(err49);
+}
+errors++;
+}
+if((typeof data15 == "number") && (isFinite(data15))){
+if(data15 < 0 || isNaN(data15)){
+const err50 = {instancePath:instancePath+"/bounds/idsPerTerm",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err50];
+}
+else {
+vErrors.push(err50);
+}
+errors++;
+}
+}
+}
+}
+else {
+const err51 = {instancePath:instancePath+"/bounds",schemaPath:"#/properties/bounds/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err51];
+}
+else {
+vErrors.push(err51);
+}
+errors++;
+}
+}
+if(data.sample !== undefined){
+let data16 = data.sample;
+if(data16 && typeof data16 == "object" && !Array.isArray(data16)){
+if(data16.named === undefined){
+const err52 = {instancePath:instancePath+"/sample",schemaPath:"#/properties/sample/required",keyword:"required",params:{missingProperty: "named"},message:"must have required property '"+"named"+"'"};
+if(vErrors === null){
+vErrors = [err52];
+}
+else {
+vErrors.push(err52);
+}
+errors++;
+}
+if(data16.read === undefined){
+const err53 = {instancePath:instancePath+"/sample",schemaPath:"#/properties/sample/required",keyword:"required",params:{missingProperty: "read"},message:"must have required property '"+"read"+"'"};
+if(vErrors === null){
+vErrors = [err53];
+}
+else {
+vErrors.push(err53);
+}
+errors++;
+}
+for(const key4 in data16){
+if(!((key4 === "named") || (key4 === "read"))){
+const err54 = {instancePath:instancePath+"/sample",schemaPath:"#/properties/sample/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err54];
+}
+else {
+vErrors.push(err54);
+}
+errors++;
+}
+}
+if(data16.named !== undefined){
+let data17 = data16.named;
+if(Array.isArray(data17)){
+if(data17.length > 20){
+const err55 = {instancePath:instancePath+"/sample/named",schemaPath:"#/properties/sample/properties/named/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err55];
+}
+else {
+vErrors.push(err55);
+}
+errors++;
+}
+const len0 = data17.length;
+for(let i0=0; i0<len0; i0++){
+let data18 = data17[i0];
+if(data18 && typeof data18 == "object" && !Array.isArray(data18)){
+if(data18.capabilityId === undefined){
+const err56 = {instancePath:instancePath+"/sample/named/" + i0,schemaPath:"#/properties/sample/properties/named/items/required",keyword:"required",params:{missingProperty: "capabilityId"},message:"must have required property '"+"capabilityId"+"'"};
+if(vErrors === null){
+vErrors = [err56];
+}
+else {
+vErrors.push(err56);
+}
+errors++;
+}
+if(data18.listed === undefined){
+const err57 = {instancePath:instancePath+"/sample/named/" + i0,schemaPath:"#/properties/sample/properties/named/items/required",keyword:"required",params:{missingProperty: "listed"},message:"must have required property '"+"listed"+"'"};
+if(vErrors === null){
+vErrors = [err57];
+}
+else {
+vErrors.push(err57);
+}
+errors++;
+}
+for(const key5 in data18){
+if(!((key5 === "capabilityId") || (key5 === "listed"))){
+const err58 = {instancePath:instancePath+"/sample/named/" + i0,schemaPath:"#/properties/sample/properties/named/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+}
+if(data18.capabilityId !== undefined){
+let data19 = data18.capabilityId;
+if(typeof data19 === "string"){
+if(func1(data19) > 200){
+const err59 = {instancePath:instancePath+"/sample/named/" + i0+"/capabilityId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err59];
+}
+else {
+vErrors.push(err59);
+}
+errors++;
+}
+if(!pattern300.test(data19)){
+const err60 = {instancePath:instancePath+"/sample/named/" + i0+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err60];
+}
+else {
+vErrors.push(err60);
+}
+errors++;
+}
+}
+else {
+const err61 = {instancePath:instancePath+"/sample/named/" + i0+"/capabilityId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err61];
+}
+else {
+vErrors.push(err61);
+}
+errors++;
+}
+}
+if(data18.listed !== undefined){
+let data20 = data18.listed;
+const _errs68 = errors;
+let valid15 = false;
+const _errs69 = errors;
+if(typeof data20 !== "boolean"){
+const err62 = {instancePath:instancePath+"/sample/named/" + i0+"/listed",schemaPath:"#/properties/sample/properties/named/items/properties/listed/anyOf/0/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err62];
+}
+else {
+vErrors.push(err62);
+}
+errors++;
+}
+var _valid1 = _errs69 === errors;
+valid15 = valid15 || _valid1;
+const _errs71 = errors;
+if(data20 !== null){
+const err63 = {instancePath:instancePath+"/sample/named/" + i0+"/listed",schemaPath:"#/properties/sample/properties/named/items/properties/listed/anyOf/1/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err63];
+}
+else {
+vErrors.push(err63);
+}
+errors++;
+}
+var _valid1 = _errs71 === errors;
+valid15 = valid15 || _valid1;
+if(!valid15){
+const err64 = {instancePath:instancePath+"/sample/named/" + i0+"/listed",schemaPath:"#/properties/sample/properties/named/items/properties/listed/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err64];
+}
+else {
+vErrors.push(err64);
+}
+errors++;
+}
+else {
+errors = _errs68;
+if(vErrors !== null){
+if(_errs68){
+vErrors.length = _errs68;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+}
+else {
+const err65 = {instancePath:instancePath+"/sample/named/" + i0,schemaPath:"#/properties/sample/properties/named/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err65];
+}
+else {
+vErrors.push(err65);
+}
+errors++;
+}
+}
+}
+else {
+const err66 = {instancePath:instancePath+"/sample/named",schemaPath:"#/properties/sample/properties/named/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
+}
+errors++;
+}
+}
+if(data16.read !== undefined){
+let data21 = data16.read;
+if(Array.isArray(data21)){
+if(data21.length > 60){
+const err67 = {instancePath:instancePath+"/sample/read",schemaPath:"#/properties/sample/properties/read/maxItems",keyword:"maxItems",params:{limit: 60},message:"must NOT have more than 60 items"};
+if(vErrors === null){
+vErrors = [err67];
+}
+else {
+vErrors.push(err67);
+}
+errors++;
+}
+const len1 = data21.length;
+for(let i1=0; i1<len1; i1++){
+let data22 = data21[i1];
+if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
+if(data22.capabilityId === undefined){
+const err68 = {instancePath:instancePath+"/sample/read/" + i1,schemaPath:"#/properties/sample/properties/read/items/required",keyword:"required",params:{missingProperty: "capabilityId"},message:"must have required property '"+"capabilityId"+"'"};
+if(vErrors === null){
+vErrors = [err68];
+}
+else {
+vErrors.push(err68);
+}
+errors++;
+}
+if(data22.namespaceId === undefined){
+const err69 = {instancePath:instancePath+"/sample/read/" + i1,schemaPath:"#/properties/sample/properties/read/items/required",keyword:"required",params:{missingProperty: "namespaceId"},message:"must have required property '"+"namespaceId"+"'"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+if(data22.chosen === undefined){
+const err70 = {instancePath:instancePath+"/sample/read/" + i1,schemaPath:"#/properties/sample/properties/read/items/required",keyword:"required",params:{missingProperty: "chosen"},message:"must have required property '"+"chosen"+"'"};
+if(vErrors === null){
+vErrors = [err70];
+}
+else {
+vErrors.push(err70);
+}
+errors++;
+}
+for(const key6 in data22){
+if(!(((key6 === "capabilityId") || (key6 === "namespaceId")) || (key6 === "chosen"))){
+const err71 = {instancePath:instancePath+"/sample/read/" + i1,schemaPath:"#/properties/sample/properties/read/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err71];
+}
+else {
+vErrors.push(err71);
+}
+errors++;
+}
+}
+if(data22.capabilityId !== undefined){
+let data23 = data22.capabilityId;
+if(typeof data23 === "string"){
+if(func1(data23) > 200){
+const err72 = {instancePath:instancePath+"/sample/read/" + i1+"/capabilityId",schemaPath:"#/$defs/id/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err72];
+}
+else {
+vErrors.push(err72);
+}
+errors++;
+}
+if(!pattern300.test(data23)){
+const err73 = {instancePath:instancePath+"/sample/read/" + i1+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err73];
+}
+else {
+vErrors.push(err73);
+}
+errors++;
+}
+}
+else {
+const err74 = {instancePath:instancePath+"/sample/read/" + i1+"/capabilityId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err74];
+}
+else {
+vErrors.push(err74);
+}
+errors++;
+}
+}
+if(data22.namespaceId !== undefined){
+if(!(validate757(data22.namespaceId, {instancePath:instancePath+"/sample/read/" + i1+"/namespaceId",parentData:data22,parentDataProperty:"namespaceId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate757.errors : vErrors.concat(validate757.errors);
+errors = vErrors.length;
+}
+}
+if(data22.chosen !== undefined){
+let data25 = data22.chosen;
+if(!((data25 === "named") || (data25 === "across"))){
+const err75 = {instancePath:instancePath+"/sample/read/" + i1+"/chosen",schemaPath:"#/properties/sample/properties/read/items/properties/chosen/enum",keyword:"enum",params:{allowedValues: schema1276.properties.sample.properties.read.items.properties.chosen.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err75];
+}
+else {
+vErrors.push(err75);
+}
+errors++;
+}
+}
+}
+else {
+const err76 = {instancePath:instancePath+"/sample/read/" + i1,schemaPath:"#/properties/sample/properties/read/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err76];
+}
+else {
+vErrors.push(err76);
+}
+errors++;
+}
+}
+}
+else {
+const err77 = {instancePath:instancePath+"/sample/read",schemaPath:"#/properties/sample/properties/read/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err77];
+}
+else {
+vErrors.push(err77);
+}
+errors++;
+}
+}
+}
+else {
+const err78 = {instancePath:instancePath+"/sample",schemaPath:"#/properties/sample/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err78];
+}
+else {
+vErrors.push(err78);
+}
+errors++;
+}
+}
+if(data.items !== undefined){
+let data26 = data.items;
+if(data26 && typeof data26 == "object" && !Array.isArray(data26)){
+if(data26.ev1 === undefined){
+const err79 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/required",keyword:"required",params:{missingProperty: "ev1"},message:"must have required property '"+"ev1"+"'"};
+if(vErrors === null){
+vErrors = [err79];
+}
+else {
+vErrors.push(err79);
+}
+errors++;
+}
+if(data26.ev2 === undefined){
+const err80 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/required",keyword:"required",params:{missingProperty: "ev2"},message:"must have required property '"+"ev2"+"'"};
+if(vErrors === null){
+vErrors = [err80];
+}
+else {
+vErrors.push(err80);
+}
+errors++;
+}
+if(data26.ev3 === undefined){
+const err81 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/required",keyword:"required",params:{missingProperty: "ev3"},message:"must have required property '"+"ev3"+"'"};
+if(vErrors === null){
+vErrors = [err81];
+}
+else {
+vErrors.push(err81);
+}
+errors++;
+}
+if(data26.ev4 === undefined){
+const err82 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/required",keyword:"required",params:{missingProperty: "ev4"},message:"must have required property '"+"ev4"+"'"};
+if(vErrors === null){
+vErrors = [err82];
+}
+else {
+vErrors.push(err82);
+}
+errors++;
+}
+if(data26.ev5 === undefined){
+const err83 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/required",keyword:"required",params:{missingProperty: "ev5"},message:"must have required property '"+"ev5"+"'"};
+if(vErrors === null){
+vErrors = [err83];
+}
+else {
+vErrors.push(err83);
+}
+errors++;
+}
+if(data26.ev6 === undefined){
+const err84 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/required",keyword:"required",params:{missingProperty: "ev6"},message:"must have required property '"+"ev6"+"'"};
+if(vErrors === null){
+vErrors = [err84];
+}
+else {
+vErrors.push(err84);
+}
+errors++;
+}
+for(const key7 in data26){
+if(!((((((key7 === "ev1") || (key7 === "ev2")) || (key7 === "ev3")) || (key7 === "ev4")) || (key7 === "ev5")) || (key7 === "ev6"))){
+const err85 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err85];
+}
+else {
+vErrors.push(err85);
+}
+errors++;
+}
+}
+if(data26.ev1 !== undefined){
+if(!(validate759(data26.ev1, {instancePath:instancePath+"/items/ev1",parentData:data26,parentDataProperty:"ev1",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate759.errors : vErrors.concat(validate759.errors);
+errors = vErrors.length;
+}
+}
+if(data26.ev2 !== undefined){
+if(!(validate768(data26.ev2, {instancePath:instancePath+"/items/ev2",parentData:data26,parentDataProperty:"ev2",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate768.errors : vErrors.concat(validate768.errors);
+errors = vErrors.length;
+}
+}
+if(data26.ev3 !== undefined){
+if(!(validate793(data26.ev3, {instancePath:instancePath+"/items/ev3",parentData:data26,parentDataProperty:"ev3",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate793.errors : vErrors.concat(validate793.errors);
+errors = vErrors.length;
+}
+}
+if(data26.ev4 !== undefined){
+if(!(validate827(data26.ev4, {instancePath:instancePath+"/items/ev4",parentData:data26,parentDataProperty:"ev4",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate827.errors : vErrors.concat(validate827.errors);
+errors = vErrors.length;
+}
+}
+if(data26.ev5 !== undefined){
+if(!(validate836(data26.ev5, {instancePath:instancePath+"/items/ev5",parentData:data26,parentDataProperty:"ev5",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate836.errors : vErrors.concat(validate836.errors);
+errors = vErrors.length;
+}
+}
+if(data26.ev6 !== undefined){
+if(!(validate842(data26.ev6, {instancePath:instancePath+"/items/ev6",parentData:data26,parentDataProperty:"ev6",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate842.errors : vErrors.concat(validate842.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err86 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err86];
+}
+else {
+vErrors.push(err86);
+}
+errors++;
+}
+}
+if(data.answers !== undefined){
+let data33 = data.answers;
+if(Array.isArray(data33)){
+if(data33.length > 500){
+const err87 = {instancePath:instancePath+"/answers",schemaPath:"#/properties/answers/maxItems",keyword:"maxItems",params:{limit: 500},message:"must NOT have more than 500 items"};
+if(vErrors === null){
+vErrors = [err87];
+}
+else {
+vErrors.push(err87);
+}
+errors++;
+}
+const len2 = data33.length;
+for(let i2=0; i2<len2; i2++){
+if(!(validate848(data33[i2], {instancePath:instancePath+"/answers/" + i2,parentData:data33,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate848.errors : vErrors.concat(validate848.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err88 = {instancePath:instancePath+"/answers",schemaPath:"#/properties/answers/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err88];
+}
+else {
+vErrors.push(err88);
+}
+errors++;
+}
+}
+if(data.contracts !== undefined){
+let data35 = data.contracts;
+if(Array.isArray(data35)){
+if(data35.length > 20){
+const err89 = {instancePath:instancePath+"/contracts",schemaPath:"#/properties/contracts/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err89];
+}
+else {
+vErrors.push(err89);
+}
+errors++;
+}
+const len3 = data35.length;
+for(let i3=0; i3<len3; i3++){
+let data36 = data35[i3];
+if(data36 && typeof data36 == "object" && !Array.isArray(data36)){
+if(data36.contract === undefined){
+const err90 = {instancePath:instancePath+"/contracts/" + i3,schemaPath:"#/properties/contracts/items/required",keyword:"required",params:{missingProperty: "contract"},message:"must have required property '"+"contract"+"'"};
+if(vErrors === null){
+vErrors = [err90];
+}
+else {
+vErrors.push(err90);
+}
+errors++;
+}
+if(data36.answers === undefined){
+const err91 = {instancePath:instancePath+"/contracts/" + i3,schemaPath:"#/properties/contracts/items/required",keyword:"required",params:{missingProperty: "answers"},message:"must have required property '"+"answers"+"'"};
+if(vErrors === null){
+vErrors = [err91];
+}
+else {
+vErrors.push(err91);
+}
+errors++;
+}
+if(data36.passed === undefined){
+const err92 = {instancePath:instancePath+"/contracts/" + i3,schemaPath:"#/properties/contracts/items/required",keyword:"required",params:{missingProperty: "passed"},message:"must have required property '"+"passed"+"'"};
+if(vErrors === null){
+vErrors = [err92];
+}
+else {
+vErrors.push(err92);
+}
+errors++;
+}
+if(data36.failed === undefined){
+const err93 = {instancePath:instancePath+"/contracts/" + i3,schemaPath:"#/properties/contracts/items/required",keyword:"required",params:{missingProperty: "failed"},message:"must have required property '"+"failed"+"'"};
+if(vErrors === null){
+vErrors = [err93];
+}
+else {
+vErrors.push(err93);
+}
+errors++;
+}
+if(data36.problems === undefined){
+const err94 = {instancePath:instancePath+"/contracts/" + i3,schemaPath:"#/properties/contracts/items/required",keyword:"required",params:{missingProperty: "problems"},message:"must have required property '"+"problems"+"'"};
+if(vErrors === null){
+vErrors = [err94];
+}
+else {
+vErrors.push(err94);
+}
+errors++;
+}
+for(const key8 in data36){
+if(!(((((key8 === "contract") || (key8 === "answers")) || (key8 === "passed")) || (key8 === "failed")) || (key8 === "problems"))){
+const err95 = {instancePath:instancePath+"/contracts/" + i3,schemaPath:"#/properties/contracts/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err95];
+}
+else {
+vErrors.push(err95);
+}
+errors++;
+}
+}
+if(data36.contract !== undefined){
+let data37 = data36.contract;
+if(typeof data37 === "string"){
+if(!pattern872.test(data37)){
+const err96 = {instancePath:instancePath+"/contracts/" + i3+"/contract",schemaPath:"#/properties/contracts/items/properties/contract/pattern",keyword:"pattern",params:{pattern: "^external/sfx-api/[a-z]+$"},message:"must match pattern \""+"^external/sfx-api/[a-z]+$"+"\""};
+if(vErrors === null){
+vErrors = [err96];
+}
+else {
+vErrors.push(err96);
+}
+errors++;
+}
+}
+else {
+const err97 = {instancePath:instancePath+"/contracts/" + i3+"/contract",schemaPath:"#/properties/contracts/items/properties/contract/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err97];
+}
+else {
+vErrors.push(err97);
+}
+errors++;
+}
+}
+if(data36.answers !== undefined){
+let data38 = data36.answers;
+if(!(((typeof data38 == "number") && (!(data38 % 1) && !isNaN(data38))) && (isFinite(data38)))){
+const err98 = {instancePath:instancePath+"/contracts/" + i3+"/answers",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err98];
+}
+else {
+vErrors.push(err98);
+}
+errors++;
+}
+if((typeof data38 == "number") && (isFinite(data38))){
+if(data38 < 0 || isNaN(data38)){
+const err99 = {instancePath:instancePath+"/contracts/" + i3+"/answers",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err99];
+}
+else {
+vErrors.push(err99);
+}
+errors++;
+}
+}
+}
+if(data36.passed !== undefined){
+let data39 = data36.passed;
+if(!(((typeof data39 == "number") && (!(data39 % 1) && !isNaN(data39))) && (isFinite(data39)))){
+const err100 = {instancePath:instancePath+"/contracts/" + i3+"/passed",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err100];
+}
+else {
+vErrors.push(err100);
+}
+errors++;
+}
+if((typeof data39 == "number") && (isFinite(data39))){
+if(data39 < 0 || isNaN(data39)){
+const err101 = {instancePath:instancePath+"/contracts/" + i3+"/passed",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err101];
+}
+else {
+vErrors.push(err101);
+}
+errors++;
+}
+}
+}
+if(data36.failed !== undefined){
+let data40 = data36.failed;
+if(!(((typeof data40 == "number") && (!(data40 % 1) && !isNaN(data40))) && (isFinite(data40)))){
+const err102 = {instancePath:instancePath+"/contracts/" + i3+"/failed",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err102];
+}
+else {
+vErrors.push(err102);
+}
+errors++;
+}
+if((typeof data40 == "number") && (isFinite(data40))){
+if(data40 < 0 || isNaN(data40)){
+const err103 = {instancePath:instancePath+"/contracts/" + i3+"/failed",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err103];
+}
+else {
+vErrors.push(err103);
+}
+errors++;
+}
+}
+}
+if(data36.problems !== undefined){
+let data41 = data36.problems;
+if(Array.isArray(data41)){
+if(data41.length > 20){
+const err104 = {instancePath:instancePath+"/contracts/" + i3+"/problems",schemaPath:"#/properties/contracts/items/properties/problems/maxItems",keyword:"maxItems",params:{limit: 20},message:"must NOT have more than 20 items"};
+if(vErrors === null){
+vErrors = [err104];
+}
+else {
+vErrors.push(err104);
+}
+errors++;
+}
+const len4 = data41.length;
+for(let i4=0; i4<len4; i4++){
+let data42 = data41[i4];
+if(typeof data42 === "string"){
+if(func1(data42) > 400){
+const err105 = {instancePath:instancePath+"/contracts/" + i3+"/problems/" + i4,schemaPath:"#/$defs/problem/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
+if(vErrors === null){
+vErrors = [err105];
+}
+else {
+vErrors.push(err105);
+}
+errors++;
+}
+if(!pattern871.test(data42)){
+const err106 = {instancePath:instancePath+"/contracts/" + i3+"/problems/" + i4,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
+if(vErrors === null){
+vErrors = [err106];
+}
+else {
+vErrors.push(err106);
+}
+errors++;
+}
+}
+else {
+const err107 = {instancePath:instancePath+"/contracts/" + i3+"/problems/" + i4,schemaPath:"#/$defs/problem/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err107];
+}
+else {
+vErrors.push(err107);
+}
+errors++;
+}
+}
+}
+else {
+const err108 = {instancePath:instancePath+"/contracts/" + i3+"/problems",schemaPath:"#/properties/contracts/items/properties/problems/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err108];
+}
+else {
+vErrors.push(err108);
+}
+errors++;
+}
+}
+}
+else {
+const err109 = {instancePath:instancePath+"/contracts/" + i3,schemaPath:"#/properties/contracts/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err109];
+}
+else {
+vErrors.push(err109);
+}
+errors++;
+}
+}
+}
+else {
+const err110 = {instancePath:instancePath+"/contracts",schemaPath:"#/properties/contracts/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err110];
+}
+else {
+vErrors.push(err110);
+}
+errors++;
+}
+}
+if(data.seconds !== undefined){
+let data43 = data.seconds;
+if((typeof data43 == "number") && (isFinite(data43))){
+if(data43 < 0 || isNaN(data43)){
+const err111 = {instancePath:instancePath+"/seconds",schemaPath:"#/properties/seconds/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err111];
+}
+else {
+vErrors.push(err111);
+}
+errors++;
+}
+}
+else {
+const err112 = {instancePath:instancePath+"/seconds",schemaPath:"#/properties/seconds/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err112];
+}
+else {
+vErrors.push(err112);
+}
+errors++;
+}
+}
+}
+else {
+const err113 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err113];
+}
+else {
+vErrors.push(err113);
+}
+errors++;
+}
+validate756.errors = vErrors;
+return errors === 0;
+}
+validate756.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_p0_2_evidence_config = validate850;
+const schema1427 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json","title":"P0.2 evidence script: its waits and thresholds","description":"scripts/records/p0-2-evidence.config.json: the P0.2 evidence script's own bounds, as data with a contract, never literals in code (architecture.md section 3): how long it follows the run's stream before it reads the run instead, how often it then reads the run until it ends, and after how many events it drops the stream to prove a resume (P0.2 a). The script validates the file before anything is read or run. Every other bound it applies is the website's own policy (policy/sfx-api, policy/workbench), as its client runs with it.","type":"object","additionalProperties":false,"required":["$schema","followSeconds","runPollSeconds","dropAfterEvents"],"properties":{"$schema":{"const":"../../contracts/editor/records/p0-2-evidence-config.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"followSeconds":{"type":"integer","minimum":60,"maximum":3600,"$comment":"The longest the stream is followed, and then the longest the run is read until it ends."},"runPollSeconds":{"type":"integer","minimum":1,"maximum":60,"$comment":"How often the run is read while waiting for it to end."},"dropAfterEvents":{"type":"integer","minimum":1,"maximum":1000,"$comment":"How many events the first connection lets through before it drops, so the second can resume after the last cursor."}}};
+
+function validate850(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/records/p0-2-evidence-config/v1.json" */;
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate850.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -413,41 +11402,32 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate756.errors = vErrors;
+validate850.errors = vErrors;
 return errors === 0;
 }
-validate756.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate850.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_p0_2_evidence = validate757;
-const schema1277 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json","title":"P0.2 evidence record","description":"docs/records/p0-2-evidence-<date>[-n].json (format 1, docs/records/README.md): the first evidence against the declared SideFX API, written by scripts/records/p0-2-evidence.mjs and validated before it is written. It holds shapes, codes, counts, cursors, timings, capability and contract ids, the declared actions' contract schemas and every answer's contract verdict. A shape is a value's structure with every scalar reduced to its kind, so no member can hold a token, a session id, a password, an identifier typed in or an objective's text.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","items","answers","signIn","signOut","seconds","contracts"],"properties":{"record":{"const":"p0-2-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"items":{"$ref":"#/$defs/items"},"answers":{"type":"array","maxItems":5000,"items":{"$ref":"#/$defs/answer"}},"signIn":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","exercised"],"properties":{"disposition":{"const":"cli-session"},"exercised":{"const":false}}},{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"signed-in"}}}]},"admission":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"status":{"type":"integer","minimum":100,"maximum":599},"code":{"type":"string","maxLength":100}}},"run":{"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$"},{"type":"null"}],"$comment":"The run's end state, or why it could not be read."}}},"signOut":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","reason"],"properties":{"disposition":{"const":"not-exercised"},"reason":{"type":"string","maxLength":200}}},{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["revoked","ended","unconfirmed"]}}}]},"seconds":{"type":"number","minimum":0},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}},"$comment":"Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."}},"$defs":{"count":{"type":"integer","minimum":0},"id":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words."},"maybeId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"label":{"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."},"problem":{"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."},"read":{"enum":["answer","not-found","ended","unavailable"]},"shape":{"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]},"kindCounts":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}},"skipped":{"type":"object","additionalProperties":false,"required":["skipped"],"properties":{"skipped":{"const":"not confirmed"}}},"items":{"type":"object","additionalProperties":false,"required":["d","e"],"properties":{"d":{"$ref":"#/$defs/declarations"},"e":{"$ref":"#/$defs/inspection"},"a":{"oneOf":[{"$ref":"#/$defs/skipped"},{"$ref":"#/$defs/stream"}]},"b":{"$ref":"#/$defs/retainedEvents"},"c":{"type":"object","additionalProperties":false,"required":["disposition","graphs"],"properties":{"disposition":{"enum":["graph","not-found","ended","unavailable"]},"graphs":{"anyOf":[{"const":"null"},{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"\"null\" when the answer's graphs were null; their number otherwise."}}},"f":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":100,"maximum":599},"code":{"anyOf":[{"type":"string","maxLength":100},{"type":"null"}]}}},"g":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["retained","not-found","ended","unavailable"]},"captureStatus":{"anyOf":[{"enum":["capturing","complete","incomplete"]},{"type":"null"}]},"traceComplete":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"latestCursor":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]}}},"h":{"oneOf":[{"$ref":"#/$defs/skipped"},{"type":"object","additionalProperties":false,"required":["disposition","sameRun","shape"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"sameRun":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"shape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]}}}]},"i":{"type":"object","additionalProperties":false,"required":["output","outputShape","finalOutcome","inEvents","inGraph"],"properties":{"output":{"enum":["output","not-found","ended","unavailable"]},"outputShape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]},"finalOutcome":{"anyOf":[{"type":"object","additionalProperties":false,"required":["contractId","status","digestMembers"],"properties":{"contractId":{"$ref":"#/$defs/maybeId"},"status":{"anyOf":[{"type":"string","maxLength":80,"pattern":"^[A-Za-z][A-Za-z0-9_.-]*$"},{"type":"null"}]},"digestMembers":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":200}}}},{"type":"null"}]},"inEvents":{"type":"object","additionalProperties":false,"required":["returns","outcomeShapes"],"properties":{"returns":{"$ref":"#/$defs/count"},"outcomeShapes":{"$ref":"#/$defs/count"}}},"inGraph":{"type":"boolean"}}}},"$comment":"d and e always; a, then (when the run was admitted) b, c, f, g, h and i."},"declarations":{"type":"object","additionalProperties":false,"required":["declarations","actionContracts"],"properties":{"declarations":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["details","members","scenario"],"properties":{"details":{"type":"object","additionalProperties":false,"required":["disposition","status","sets"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"sets":{"anyOf":[{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"anyOf":[{"$ref":"#/$defs/count"},{"const":"not an array"}]}},{"type":"null"}],"$comment":"Each result set's row count."}}},"members":{"anyOf":[{"type":"object","additionalProperties":false,"required":["name","promise","userStory","inputs","outcomes","scenarios","steps","variants","meanings"],"properties":{"name":{"type":"boolean"},"promise":{"type":"boolean"},"userStory":{"type":"boolean"},"inputs":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"outcomes":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"scenarios":{"$ref":"#/$defs/count"},"steps":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["variant","classification"],"properties":{"variant":{"$ref":"#/$defs/maybeId"},"classification":{"$ref":"#/$defs/maybeId"}}}},"meanings":{"$ref":"#/$defs/count"}},"$comment":"Which members the declaration has, never their words."},{"type":"null"}]},"scenario":{"type":"object","additionalProperties":false,"required":["disposition","status","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/label"}}}}}}}}},"actionContracts":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["disposition","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"contracts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","disposition","definitionDigest","schema"],"properties":{"id":{"$ref":"#/$defs/id"},"contract":{"$ref":"#/$defs/label"},"definitionDigest":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9:+/=_-]*$"},{"type":"null"}]},"disposition":{"$ref":"#/$defs/read"},"schema":{"$comment":"The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content."}}}}}},"$comment":"The declared actions' contracts, so a later round can pin those actions in policy/workbench."}}},"inspection":{"type":"object","additionalProperties":false,"required":["provider","disposition","ms","resultSets"],"properties":{"provider":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"ms":{"$ref":"#/$defs/count"},"resultSets":{"anyOf":[{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"$ref":"#/$defs/count","$comment":"How many rows: never a value."}}}},{"type":"null"}]}}},"stream":{"type":"object","additionalProperties":false,"required":["events","kinds","cursors","closing","drop","seconds","connections"],"properties":{"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"cursors":{"type":"object","additionalProperties":false,"required":["first","last","contiguous"],"properties":{"first":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"last":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"contiguous":{"type":"boolean"}}},"closing":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"enum":["end","session-ended","dropped","none within the bound"]},"state":{"type":"string","maxLength":40},"reason":{"enum":["network","timeout","idle","status","ended","not-found","refused","invalid","contract","too-large","limit"]}}},"drop":{"anyOf":[{"type":"object","additionalProperties":false,"required":["afterCursor","resumedAt","resumedOnNext"],"properties":{"afterCursor":{"$ref":"#/$defs/cursor"},"resumedAt":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"resumedOnNext":{"type":"boolean"}}},{"type":"null"}]},"seconds":{"type":"number","minimum":0},"connections":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["frames","keepalives","firstFrameMs","gapsMs","framesWithoutId","endData","sessionEndedData","eventShapes","passedEventContract"],"properties":{"frames":{"$ref":"#/$defs/count"},"keepalives":{"$ref":"#/$defs/count"},"firstFrameMs":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"gapsMs":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/count"}},"framesWithoutId":{"type":"array","items":{"type":"string","maxLength":100}},"endData":{"$ref":"#/$defs/shape"},"sessionEndedData":{"$ref":"#/$defs/shape"},"eventShapes":{"type":"object","maxProperties":30,"propertyNames":{"maxLength":100},"additionalProperties":{"$ref":"#/$defs/shape"}},"passedEventContract":{"type":"boolean"}}}}}},"cursor":{"type":"string","maxLength":40,"pattern":"^[0-9]+$"},"retainedEvents":{"type":"object","additionalProperties":false,"required":["disposition","events","kinds","nestedExecutions","sameAsStream"],"properties":{"disposition":{"enum":["events","not-found","ended","unavailable"]},"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"nestedExecutions":{"type":"object","additionalProperties":false,"required":["appear","capabilities","carryCapability","carryMessage","digests","returns","payloadMembers"],"properties":{"appear":{"type":"boolean"},"capabilities":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/maybeId"}},"carryCapability":{"type":"boolean"},"carryMessage":{"type":"boolean"},"digests":{"$ref":"#/$defs/kindCounts"},"returns":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["outcomeContractId","outcomeVariant","disposition"],"properties":{"outcomeContractId":{"$ref":"#/$defs/maybeId"},"outcomeVariant":{"$ref":"#/$defs/maybeId"},"disposition":{"$ref":"#/$defs/maybeId"}}}},"payloadMembers":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","maxItems":200,"items":{"type":"string","maxLength":200}},"$comment":"Per event kind, the names of the payload members it carries: never their values."}}},"sameAsStream":{"type":"boolean"}}}}};
-const schema860 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"An instant the tooling itself takes (Date.prototype.toISOString: UTC, milliseconds).","examples":["2026-11-12T14:28:08.982Z"]};
-const schema1285 = {"type":"integer","minimum":0};
-const schema1332 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."};
-const func52 = Object.prototype.hasOwnProperty;
-const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const pattern823 = new RegExp("^[a-z0-9.-]+(?::[0-9]{1,5})?$", "u");
-const pattern824 = new RegExp("^[0-9a-f]{4,40}$", "u");
+export const validate_p0_2_evidence = validate851;
+const schema1428 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json","title":"P0.2 evidence record","description":"docs/records/p0-2-evidence-<date>[-n].json (format 1, docs/records/README.md): the first evidence against the declared SideFX API, written by scripts/records/p0-2-evidence.mjs and validated before it is written. It holds shapes, codes, counts, cursors, timings, capability and contract ids, the declared actions' contract schemas and every answer's contract verdict. A shape is a value's structure with every scalar reduced to its kind, so no member can hold a token, a session id, a password, an identifier typed in or an objective's text.","type":"object","additionalProperties":false,"required":["record","format","recordedAt","api","website","items","answers","signIn","signOut","seconds","contracts"],"properties":{"record":{"const":"p0-2-evidence"},"format":{"const":1},"recordedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant","$comment":"When the run started, UTC."},"api":{"type":"string","maxLength":253,"pattern":"^[a-z0-9.-]+(?::[0-9]{1,5})?$","$comment":"The API's host."},"website":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{4,40}$"},{"type":"null"}],"$comment":"The website's commit the script ran from."},"items":{"$ref":"#/$defs/items"},"answers":{"type":"array","maxItems":5000,"items":{"$ref":"#/$defs/answer"}},"signIn":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","exercised"],"properties":{"disposition":{"const":"cli-session"},"exercised":{"const":false}}},{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"signed-in"}}}]},"admission":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"status":{"type":"integer","minimum":100,"maximum":599},"code":{"type":"string","maxLength":100}}},"run":{"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$"},{"type":"null"}],"$comment":"The run's end state, or why it could not be read."}}},"signOut":{"oneOf":[{"type":"object","additionalProperties":false,"required":["disposition","reason"],"properties":{"disposition":{"const":"not-exercised"},"reason":{"type":"string","maxLength":200}}},{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["revoked","ended","unconfirmed"]}}}]},"seconds":{"type":"number","minimum":0},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["contract","answers","passed","failed","problems"],"properties":{"contract":{"type":"string","pattern":"^external/sfx-api/[a-z]+$"},"answers":{"$ref":"#/$defs/count"},"passed":{"$ref":"#/$defs/count"},"failed":{"$ref":"#/$defs/count"},"problems":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/problem"}}}},"$comment":"Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."}},"$defs":{"count":{"type":"integer","minimum":0},"id":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words."},"maybeId":{"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},"label":{"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."},"problem":{"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."},"read":{"enum":["answer","not-found","ended","unavailable"]},"shape":{"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]},"answer":{"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]},"kindCounts":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}},"skipped":{"type":"object","additionalProperties":false,"required":["skipped"],"properties":{"skipped":{"const":"not confirmed"}}},"items":{"type":"object","additionalProperties":false,"required":["d","e"],"properties":{"d":{"$ref":"#/$defs/declarations"},"e":{"$ref":"#/$defs/inspection"},"a":{"oneOf":[{"$ref":"#/$defs/skipped"},{"$ref":"#/$defs/stream"}]},"b":{"$ref":"#/$defs/retainedEvents"},"c":{"type":"object","additionalProperties":false,"required":["disposition","graphs"],"properties":{"disposition":{"enum":["graph","not-found","ended","unavailable"]},"graphs":{"anyOf":[{"const":"null"},{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"\"null\" when the answer's graphs were null; their number otherwise."}}},"f":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":100,"maximum":599},"code":{"anyOf":[{"type":"string","maxLength":100},{"type":"null"}]}}},"g":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["retained","not-found","ended","unavailable"]},"captureStatus":{"anyOf":[{"enum":["capturing","complete","incomplete"]},{"type":"null"}]},"traceComplete":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"latestCursor":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]}}},"h":{"oneOf":[{"$ref":"#/$defs/skipped"},{"type":"object","additionalProperties":false,"required":["disposition","sameRun","shape"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"sameRun":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"shape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]}}}]},"i":{"type":"object","additionalProperties":false,"required":["output","outputShape","finalOutcome","inEvents","inGraph"],"properties":{"output":{"enum":["output","not-found","ended","unavailable"]},"outputShape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]},"finalOutcome":{"anyOf":[{"type":"object","additionalProperties":false,"required":["contractId","status","digestMembers"],"properties":{"contractId":{"$ref":"#/$defs/maybeId"},"status":{"anyOf":[{"type":"string","maxLength":80,"pattern":"^[A-Za-z][A-Za-z0-9_.-]*$"},{"type":"null"}]},"digestMembers":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":200}}}},{"type":"null"}]},"inEvents":{"type":"object","additionalProperties":false,"required":["returns","outcomeShapes"],"properties":{"returns":{"$ref":"#/$defs/count"},"outcomeShapes":{"$ref":"#/$defs/count"}}},"inGraph":{"type":"boolean"}}}},"$comment":"d and e always; a, then (when the run was admitted) b, c, f, g, h and i."},"declarations":{"type":"object","additionalProperties":false,"required":["declarations","actionContracts"],"properties":{"declarations":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["details","members","scenario"],"properties":{"details":{"type":"object","additionalProperties":false,"required":["disposition","status","sets"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"sets":{"anyOf":[{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"anyOf":[{"$ref":"#/$defs/count"},{"const":"not an array"}]}},{"type":"null"}],"$comment":"Each result set's row count."}}},"members":{"anyOf":[{"type":"object","additionalProperties":false,"required":["name","promise","userStory","inputs","outcomes","scenarios","steps","variants","meanings"],"properties":{"name":{"type":"boolean"},"promise":{"type":"boolean"},"userStory":{"type":"boolean"},"inputs":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"outcomes":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"scenarios":{"$ref":"#/$defs/count"},"steps":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["variant","classification"],"properties":{"variant":{"$ref":"#/$defs/maybeId"},"classification":{"$ref":"#/$defs/maybeId"}}}},"meanings":{"$ref":"#/$defs/count"}},"$comment":"Which members the declaration has, never their words."},{"type":"null"}]},"scenario":{"type":"object","additionalProperties":false,"required":["disposition","status","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/label"}}}}}}}}},"actionContracts":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["disposition","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"contracts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","disposition","definitionDigest","schema"],"properties":{"id":{"$ref":"#/$defs/id"},"contract":{"$ref":"#/$defs/label"},"definitionDigest":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9:+/=_-]*$"},{"type":"null"}]},"disposition":{"$ref":"#/$defs/read"},"schema":{"$comment":"The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content."}}}}}},"$comment":"The declared actions' contracts, so a later round can pin those actions in policy/workbench."}}},"inspection":{"type":"object","additionalProperties":false,"required":["provider","disposition","ms","resultSets"],"properties":{"provider":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"ms":{"$ref":"#/$defs/count"},"resultSets":{"anyOf":[{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"$ref":"#/$defs/count","$comment":"How many rows: never a value."}}}},{"type":"null"}]}}},"stream":{"type":"object","additionalProperties":false,"required":["events","kinds","cursors","closing","drop","seconds","connections"],"properties":{"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"cursors":{"type":"object","additionalProperties":false,"required":["first","last","contiguous"],"properties":{"first":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"last":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"contiguous":{"type":"boolean"}}},"closing":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"enum":["end","session-ended","dropped","none within the bound"]},"state":{"type":"string","maxLength":40},"reason":{"enum":["network","timeout","idle","status","ended","not-found","refused","invalid","contract","too-large","limit"]}}},"drop":{"anyOf":[{"type":"object","additionalProperties":false,"required":["afterCursor","resumedAt","resumedOnNext"],"properties":{"afterCursor":{"$ref":"#/$defs/cursor"},"resumedAt":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"resumedOnNext":{"type":"boolean"}}},{"type":"null"}]},"seconds":{"type":"number","minimum":0},"connections":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["frames","keepalives","firstFrameMs","gapsMs","framesWithoutId","endData","sessionEndedData","eventShapes","passedEventContract"],"properties":{"frames":{"$ref":"#/$defs/count"},"keepalives":{"$ref":"#/$defs/count"},"firstFrameMs":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"gapsMs":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/count"}},"framesWithoutId":{"type":"array","items":{"type":"string","maxLength":100}},"endData":{"$ref":"#/$defs/shape"},"sessionEndedData":{"$ref":"#/$defs/shape"},"eventShapes":{"type":"object","maxProperties":30,"propertyNames":{"maxLength":100},"additionalProperties":{"$ref":"#/$defs/shape"}},"passedEventContract":{"type":"boolean"}}}}}},"cursor":{"type":"string","maxLength":40,"pattern":"^[0-9]+$"},"retainedEvents":{"type":"object","additionalProperties":false,"required":["disposition","events","kinds","nestedExecutions","sameAsStream"],"properties":{"disposition":{"enum":["events","not-found","ended","unavailable"]},"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"nestedExecutions":{"type":"object","additionalProperties":false,"required":["appear","capabilities","carryCapability","carryMessage","digests","returns","payloadMembers"],"properties":{"appear":{"type":"boolean"},"capabilities":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/maybeId"}},"carryCapability":{"type":"boolean"},"carryMessage":{"type":"boolean"},"digests":{"$ref":"#/$defs/kindCounts"},"returns":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["outcomeContractId","outcomeVariant","disposition"],"properties":{"outcomeContractId":{"$ref":"#/$defs/maybeId"},"outcomeVariant":{"$ref":"#/$defs/maybeId"},"disposition":{"$ref":"#/$defs/maybeId"}}}},"payloadMembers":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","maxItems":200,"items":{"type":"string","maxLength":200}},"$comment":"Per event kind, the names of the payload members it carries: never their values."}}},"sameAsStream":{"type":"boolean"}}}}};
+const schema1436 = {"type":"integer","minimum":0};
+const schema1483 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[^\\s]*) .+$","$comment":"A rule an answer broke: its place and the rule, never the value."};
 const pattern274 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
-const pattern850 = new RegExp("^external/sfx-api/[a-z]+$", "u");
-const pattern848 = new RegExp("^(?:\\(root\\)|/[^\\s]*) .+$", "u");
-const schema1279 = {"type":"object","additionalProperties":false,"required":["d","e"],"properties":{"d":{"$ref":"#/$defs/declarations"},"e":{"$ref":"#/$defs/inspection"},"a":{"oneOf":[{"$ref":"#/$defs/skipped"},{"$ref":"#/$defs/stream"}]},"b":{"$ref":"#/$defs/retainedEvents"},"c":{"type":"object","additionalProperties":false,"required":["disposition","graphs"],"properties":{"disposition":{"enum":["graph","not-found","ended","unavailable"]},"graphs":{"anyOf":[{"const":"null"},{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"\"null\" when the answer's graphs were null; their number otherwise."}}},"f":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":100,"maximum":599},"code":{"anyOf":[{"type":"string","maxLength":100},{"type":"null"}]}}},"g":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["retained","not-found","ended","unavailable"]},"captureStatus":{"anyOf":[{"enum":["capturing","complete","incomplete"]},{"type":"null"}]},"traceComplete":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"latestCursor":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]}}},"h":{"oneOf":[{"$ref":"#/$defs/skipped"},{"type":"object","additionalProperties":false,"required":["disposition","sameRun","shape"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"sameRun":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"shape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]}}}]},"i":{"type":"object","additionalProperties":false,"required":["output","outputShape","finalOutcome","inEvents","inGraph"],"properties":{"output":{"enum":["output","not-found","ended","unavailable"]},"outputShape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]},"finalOutcome":{"anyOf":[{"type":"object","additionalProperties":false,"required":["contractId","status","digestMembers"],"properties":{"contractId":{"$ref":"#/$defs/maybeId"},"status":{"anyOf":[{"type":"string","maxLength":80,"pattern":"^[A-Za-z][A-Za-z0-9_.-]*$"},{"type":"null"}]},"digestMembers":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":200}}}},{"type":"null"}]},"inEvents":{"type":"object","additionalProperties":false,"required":["returns","outcomeShapes"],"properties":{"returns":{"$ref":"#/$defs/count"},"outcomeShapes":{"$ref":"#/$defs/count"}}},"inGraph":{"type":"boolean"}}}},"$comment":"d and e always; a, then (when the run was admitted) b, c, f, g, h and i."};
-const schema1305 = {"type":"object","additionalProperties":false,"required":["skipped"],"properties":{"skipped":{"const":"not confirmed"}}};
-const schema1280 = {"type":"object","additionalProperties":false,"required":["declarations","actionContracts"],"properties":{"declarations":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["details","members","scenario"],"properties":{"details":{"type":"object","additionalProperties":false,"required":["disposition","status","sets"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"sets":{"anyOf":[{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"anyOf":[{"$ref":"#/$defs/count"},{"const":"not an array"}]}},{"type":"null"}],"$comment":"Each result set's row count."}}},"members":{"anyOf":[{"type":"object","additionalProperties":false,"required":["name","promise","userStory","inputs","outcomes","scenarios","steps","variants","meanings"],"properties":{"name":{"type":"boolean"},"promise":{"type":"boolean"},"userStory":{"type":"boolean"},"inputs":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"outcomes":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"scenarios":{"$ref":"#/$defs/count"},"steps":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["variant","classification"],"properties":{"variant":{"$ref":"#/$defs/maybeId"},"classification":{"$ref":"#/$defs/maybeId"}}}},"meanings":{"$ref":"#/$defs/count"}},"$comment":"Which members the declaration has, never their words."},{"type":"null"}]},"scenario":{"type":"object","additionalProperties":false,"required":["disposition","status","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/label"}}}}}}}}},"actionContracts":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["disposition","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"contracts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","disposition","definitionDigest","schema"],"properties":{"id":{"$ref":"#/$defs/id"},"contract":{"$ref":"#/$defs/label"},"definitionDigest":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9:+/=_-]*$"},{"type":"null"}]},"disposition":{"$ref":"#/$defs/read"},"schema":{"$comment":"The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content."}}}}}},"$comment":"The declared actions' contracts, so a later round can pin those actions in policy/workbench."}}};
-const schema1281 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words."};
-const schema1282 = {"enum":["answer","not-found","ended","unavailable"]};
+const schema1430 = {"type":"object","additionalProperties":false,"required":["d","e"],"properties":{"d":{"$ref":"#/$defs/declarations"},"e":{"$ref":"#/$defs/inspection"},"a":{"oneOf":[{"$ref":"#/$defs/skipped"},{"$ref":"#/$defs/stream"}]},"b":{"$ref":"#/$defs/retainedEvents"},"c":{"type":"object","additionalProperties":false,"required":["disposition","graphs"],"properties":{"disposition":{"enum":["graph","not-found","ended","unavailable"]},"graphs":{"anyOf":[{"const":"null"},{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"\"null\" when the answer's graphs were null; their number otherwise."}}},"f":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":100,"maximum":599},"code":{"anyOf":[{"type":"string","maxLength":100},{"type":"null"}]}}},"g":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"enum":["retained","not-found","ended","unavailable"]},"captureStatus":{"anyOf":[{"enum":["capturing","complete","incomplete"]},{"type":"null"}]},"traceComplete":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"latestCursor":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]}}},"h":{"oneOf":[{"$ref":"#/$defs/skipped"},{"type":"object","additionalProperties":false,"required":["disposition","sameRun","shape"],"properties":{"disposition":{"enum":["admitted","refused","ended","uncertain","invalid-request"]},"sameRun":{"anyOf":[{"type":"boolean"},{"type":"null"}]},"shape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]}}}]},"i":{"type":"object","additionalProperties":false,"required":["output","outputShape","finalOutcome","inEvents","inGraph"],"properties":{"output":{"enum":["output","not-found","ended","unavailable"]},"outputShape":{"anyOf":[{"$ref":"#/$defs/shape"},{"type":"null"}]},"finalOutcome":{"anyOf":[{"type":"object","additionalProperties":false,"required":["contractId","status","digestMembers"],"properties":{"contractId":{"$ref":"#/$defs/maybeId"},"status":{"anyOf":[{"type":"string","maxLength":80,"pattern":"^[A-Za-z][A-Za-z0-9_.-]*$"},{"type":"null"}]},"digestMembers":{"type":"array","maxItems":50,"items":{"type":"string","maxLength":200}}}},{"type":"null"}]},"inEvents":{"type":"object","additionalProperties":false,"required":["returns","outcomeShapes"],"properties":{"returns":{"$ref":"#/$defs/count"},"outcomeShapes":{"$ref":"#/$defs/count"}}},"inGraph":{"type":"boolean"}}}},"$comment":"d and e always; a, then (when the run was admitted) b, c, f, g, h and i."};
+const schema1456 = {"type":"object","additionalProperties":false,"required":["skipped"],"properties":{"skipped":{"const":"not confirmed"}}};
+const schema1431 = {"type":"object","additionalProperties":false,"required":["declarations","actionContracts"],"properties":{"declarations":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["details","members","scenario"],"properties":{"details":{"type":"object","additionalProperties":false,"required":["disposition","status","sets"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"sets":{"anyOf":[{"type":"object","maxProperties":100,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"anyOf":[{"$ref":"#/$defs/count"},{"const":"not an array"}]}},{"type":"null"}],"$comment":"Each result set's row count."}}},"members":{"anyOf":[{"type":"object","additionalProperties":false,"required":["name","promise","userStory","inputs","outcomes","scenarios","steps","variants","meanings"],"properties":{"name":{"type":"boolean"},"promise":{"type":"boolean"},"userStory":{"type":"boolean"},"inputs":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"outcomes":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/maybeId"}},"scenarios":{"$ref":"#/$defs/count"},"steps":{"$ref":"#/$defs/count"},"variants":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["variant","classification"],"properties":{"variant":{"$ref":"#/$defs/maybeId"},"classification":{"$ref":"#/$defs/maybeId"}}}},"meanings":{"$ref":"#/$defs/count"}},"$comment":"Which members the declaration has, never their words."},{"type":"null"}]},"scenario":{"type":"object","additionalProperties":false,"required":["disposition","status","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"contracts":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"$ref":"#/$defs/label"}}}}}}}}},"actionContracts":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["disposition","contracts"],"properties":{"disposition":{"$ref":"#/$defs/read"},"contracts":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","disposition","definitionDigest","schema"],"properties":{"id":{"$ref":"#/$defs/id"},"contract":{"$ref":"#/$defs/label"},"definitionDigest":{"anyOf":[{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9:+/=_-]*$"},{"type":"null"}]},"disposition":{"$ref":"#/$defs/read"},"schema":{"$comment":"The declared contract's JSON Schema as the scenario's detail answered it: a declaration, not anyone's content."}}}}}},"$comment":"The declared actions' contracts, so a later round can pin those actions in policy/workbench."}}};
+const schema1432 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A capability, contract, provider, event kind or navigation id: the API's vocabulary, never anyone's words."};
+const schema1433 = {"enum":["answer","not-found","ended","unavailable"]};
 const schema893 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code of the estate's vocabulary: a disposition, a status, a variant.","examples":["CREDENTIAL_STORED"]};
-const schema1294 = {"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."};
-const pattern300 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
-const pattern378 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+const schema1445 = {"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."};
 const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
-const pattern835 = new RegExp("^[A-Za-z0-9:+/=_-]*$", "u");
-const schema1286 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
+const pattern887 = new RegExp("^[A-Za-z0-9:+/=_-]*$", "u");
+const schema1437 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
 
-function validate760(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate854(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate760.evaluated;
+const evaluated0 = validate854.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -525,16 +11505,16 @@ vErrors = null;
 }
 }
 }
-validate760.errors = vErrors;
+validate854.errors = vErrors;
 return errors === 0;
 }
-validate760.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate854.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate759(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate853(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate759.evaluated;
+const evaluated0 = validate853.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -726,7 +11706,7 @@ errors++;
 if(data2.disposition !== undefined){
 let data3 = data2.disposition;
 if(!((((data3 === "answer") || (data3 === "not-found")) || (data3 === "ended")) || (data3 === "unavailable"))){
-const err16 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/details/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1282.enum},message:"must be equal to one of the allowed values"};
+const err16 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/details/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1433.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -1083,7 +12063,7 @@ vErrors.push(err42);
 errors++;
 }
 for(const key7 in data7){
-if(!(func52.call(schema1280.properties.declarations.additionalProperties.properties.members.anyOf[0].properties, key7))){
+if(!(func52.call(schema1431.properties.declarations.additionalProperties.properties.members.anyOf[0].properties, key7))){
 const err43 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members",schemaPath:"#/properties/declarations/additionalProperties/properties/members/anyOf/0/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err43];
@@ -1145,8 +12125,8 @@ errors++;
 }
 const len0 = data11.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate760(data11[i0], {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/inputs/" + i0,parentData:data11,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data11[i0], {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/inputs/" + i0,parentData:data11,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
@@ -1177,8 +12157,8 @@ errors++;
 }
 const len1 = data13.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate760(data13[i1], {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/outcomes/" + i1,parentData:data13,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data13[i1], {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/outcomes/" + i1,parentData:data13,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
@@ -1294,14 +12274,14 @@ errors++;
 }
 }
 if(data18.variant !== undefined){
-if(!(validate760(data18.variant, {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/variants/" + i2+"/variant",parentData:data18,parentDataProperty:"variant",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data18.variant, {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/variants/" + i2+"/variant",parentData:data18,parentDataProperty:"variant",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
 if(data18.classification !== undefined){
-if(!(validate760(data18.classification, {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/variants/" + i2+"/classification",parentData:data18,parentDataProperty:"classification",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data18.classification, {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/members/variants/" + i2+"/classification",parentData:data18,parentDataProperty:"classification",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
@@ -1450,7 +12430,7 @@ errors++;
 if(data22.disposition !== undefined){
 let data23 = data22.disposition;
 if(!((((data23 === "answer") || (data23 === "not-found")) || (data23 === "ended")) || (data23 === "unavailable"))){
-const err70 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/scenario/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1282.enum},message:"must be equal to one of the allowed values"};
+const err70 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/scenario/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1433.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err70];
 }
@@ -1790,7 +12770,7 @@ errors++;
 if(data30.disposition !== undefined){
 let data31 = data30.disposition;
 if(!((((data31 === "answer") || (data31 === "not-found")) || (data31 === "ended")) || (data31 === "unavailable"))){
-const err97 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1282.enum},message:"must be equal to one of the allowed values"};
+const err97 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1433.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err97];
 }
@@ -1955,7 +12935,7 @@ vErrors.push(err110);
 }
 errors++;
 }
-if(!pattern835.test(data36)){
+if(!pattern887.test(data36)){
 const err111 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/contracts/" + i4+"/definitionDigest",schemaPath:"#/properties/actionContracts/additionalProperties/properties/contracts/items/properties/definitionDigest/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9:+/=_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9:+/=_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err111];
@@ -2016,7 +12996,7 @@ vErrors = null;
 if(data33.disposition !== undefined){
 let data37 = data33.disposition;
 if(!((((data37 === "answer") || (data37 === "not-found")) || (data37 === "ended")) || (data37 === "unavailable"))){
-const err115 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/contracts/" + i4+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1282.enum},message:"must be equal to one of the allowed values"};
+const err115 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/contracts/" + i4+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1433.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err115];
 }
@@ -2085,18 +13065,18 @@ vErrors.push(err120);
 }
 errors++;
 }
-validate759.errors = vErrors;
+validate853.errors = vErrors;
 return errors === 0;
 }
-validate759.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate853.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1300 = {"type":"object","additionalProperties":false,"required":["provider","disposition","ms","resultSets"],"properties":{"provider":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"ms":{"$ref":"#/$defs/count"},"resultSets":{"anyOf":[{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"$ref":"#/$defs/count","$comment":"How many rows: never a value."}}}},{"type":"null"}]}}};
+const schema1451 = {"type":"object","additionalProperties":false,"required":["provider","disposition","ms","resultSets"],"properties":{"provider":{"$ref":"#/$defs/id"},"disposition":{"$ref":"#/$defs/read"},"ms":{"$ref":"#/$defs/count"},"resultSets":{"anyOf":[{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"$ref":"#/$defs/count","$comment":"How many rows: never a value."}}}},{"type":"null"}]}}};
 const pattern178 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
 
-function validate766(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate860(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate766.evaluated;
+const evaluated0 = validate860.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2194,7 +13174,7 @@ errors++;
 if(data.disposition !== undefined){
 let data1 = data.disposition;
 if(!((((data1 === "answer") || (data1 === "not-found")) || (data1 === "ended")) || (data1 === "unavailable"))){
-const err8 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1282.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/read/enum",keyword:"enum",params:{allowedValues: schema1433.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -2473,19 +13453,19 @@ vErrors.push(err29);
 }
 errors++;
 }
-validate766.errors = vErrors;
+validate860.errors = vErrors;
 return errors === 0;
 }
-validate766.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate860.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1306 = {"type":"object","additionalProperties":false,"required":["events","kinds","cursors","closing","drop","seconds","connections"],"properties":{"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"cursors":{"type":"object","additionalProperties":false,"required":["first","last","contiguous"],"properties":{"first":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"last":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"contiguous":{"type":"boolean"}}},"closing":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"enum":["end","session-ended","dropped","none within the bound"]},"state":{"type":"string","maxLength":40},"reason":{"enum":["network","timeout","idle","status","ended","not-found","refused","invalid","contract","too-large","limit"]}}},"drop":{"anyOf":[{"type":"object","additionalProperties":false,"required":["afterCursor","resumedAt","resumedOnNext"],"properties":{"afterCursor":{"$ref":"#/$defs/cursor"},"resumedAt":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"resumedOnNext":{"type":"boolean"}}},{"type":"null"}]},"seconds":{"type":"number","minimum":0},"connections":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["frames","keepalives","firstFrameMs","gapsMs","framesWithoutId","endData","sessionEndedData","eventShapes","passedEventContract"],"properties":{"frames":{"$ref":"#/$defs/count"},"keepalives":{"$ref":"#/$defs/count"},"firstFrameMs":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"gapsMs":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/count"}},"framesWithoutId":{"type":"array","items":{"type":"string","maxLength":100}},"endData":{"$ref":"#/$defs/shape"},"sessionEndedData":{"$ref":"#/$defs/shape"},"eventShapes":{"type":"object","maxProperties":30,"propertyNames":{"maxLength":100},"additionalProperties":{"$ref":"#/$defs/shape"}},"passedEventContract":{"type":"boolean"}}}}}};
-const schema1311 = {"type":"string","maxLength":40,"pattern":"^[0-9]+$"};
-const schema1308 = {"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}};
+const schema1457 = {"type":"object","additionalProperties":false,"required":["events","kinds","cursors","closing","drop","seconds","connections"],"properties":{"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"cursors":{"type":"object","additionalProperties":false,"required":["first","last","contiguous"],"properties":{"first":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"last":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"contiguous":{"type":"boolean"}}},"closing":{"type":"object","additionalProperties":false,"required":["type"],"properties":{"type":{"enum":["end","session-ended","dropped","none within the bound"]},"state":{"type":"string","maxLength":40},"reason":{"enum":["network","timeout","idle","status","ended","not-found","refused","invalid","contract","too-large","limit"]}}},"drop":{"anyOf":[{"type":"object","additionalProperties":false,"required":["afterCursor","resumedAt","resumedOnNext"],"properties":{"afterCursor":{"$ref":"#/$defs/cursor"},"resumedAt":{"anyOf":[{"$ref":"#/$defs/cursor"},{"type":"null"}]},"resumedOnNext":{"type":"boolean"}}},{"type":"null"}]},"seconds":{"type":"number","minimum":0},"connections":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["frames","keepalives","firstFrameMs","gapsMs","framesWithoutId","endData","sessionEndedData","eventShapes","passedEventContract"],"properties":{"frames":{"$ref":"#/$defs/count"},"keepalives":{"$ref":"#/$defs/count"},"firstFrameMs":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"gapsMs":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/count"}},"framesWithoutId":{"type":"array","items":{"type":"string","maxLength":100}},"endData":{"$ref":"#/$defs/shape"},"sessionEndedData":{"$ref":"#/$defs/shape"},"eventShapes":{"type":"object","maxProperties":30,"propertyNames":{"maxLength":100},"additionalProperties":{"$ref":"#/$defs/shape"}},"passedEventContract":{"type":"boolean"}}}}}};
+const schema1462 = {"type":"string","maxLength":40,"pattern":"^[0-9]+$"};
+const schema1459 = {"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/count"}};
 
-function validate769(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate863(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate769.evaluated;
+const evaluated0 = validate863.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2585,19 +13565,19 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate769.errors = vErrors;
+validate863.errors = vErrors;
 return errors === 0;
 }
-validate769.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate863.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1319 = {"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]};
-const pattern843 = new RegExp("^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$", "u");
-const wrapper8 = {validate: validate771};
+const schema1470 = {"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]};
+const pattern895 = new RegExp("^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$", "u");
+const wrapper8 = {validate: validate865};
 
-function validate771(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate865(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate771.evaluated;
+const evaluated0 = validate865.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2608,7 +13588,7 @@ const _errs0 = errors;
 let valid0 = false;
 const _errs1 = errors;
 if(typeof data === "string"){
-if(!pattern843.test(data)){
+if(!pattern895.test(data)){
 const err0 = {instancePath,schemaPath:"#/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$"},message:"must match pattern \""+"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -2821,18 +13801,18 @@ vErrors = null;
 }
 }
 }
-validate771.errors = vErrors;
+validate865.errors = vErrors;
 evaluated0.props = props1;
 return errors === 0;
 }
-validate771.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate865.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 const pattern8 = new RegExp("^[0-9]+$", "u");
 
-function validate768(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate862(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate768.evaluated;
+const evaluated0 = validate862.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2948,8 +13928,8 @@ errors++;
 }
 }
 if(data.kinds !== undefined){
-if(!(validate769(data.kinds, {instancePath:instancePath+"/kinds",parentData:data,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate769.errors : vErrors.concat(validate769.errors);
+if(!(validate863(data.kinds, {instancePath:instancePath+"/kinds",parentData:data,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate863.errors : vErrors.concat(validate863.errors);
 errors = vErrors.length;
 }
 }
@@ -3198,7 +14178,7 @@ errors++;
 if(data6.type !== undefined){
 let data7 = data6.type;
 if(!((((data7 === "end") || (data7 === "session-ended")) || (data7 === "dropped")) || (data7 === "none within the bound"))){
-const err28 = {instancePath:instancePath+"/closing/type",schemaPath:"#/properties/closing/properties/type/enum",keyword:"enum",params:{allowedValues: schema1306.properties.closing.properties.type.enum},message:"must be equal to one of the allowed values"};
+const err28 = {instancePath:instancePath+"/closing/type",schemaPath:"#/properties/closing/properties/type/enum",keyword:"enum",params:{allowedValues: schema1457.properties.closing.properties.type.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -3236,7 +14216,7 @@ errors++;
 if(data6.reason !== undefined){
 let data9 = data6.reason;
 if(!(((((((((((data9 === "network") || (data9 === "timeout")) || (data9 === "idle")) || (data9 === "status")) || (data9 === "ended")) || (data9 === "not-found")) || (data9 === "refused")) || (data9 === "invalid")) || (data9 === "contract")) || (data9 === "too-large")) || (data9 === "limit"))){
-const err31 = {instancePath:instancePath+"/closing/reason",schemaPath:"#/properties/closing/properties/reason/enum",keyword:"enum",params:{allowedValues: schema1306.properties.closing.properties.reason.enum},message:"must be equal to one of the allowed values"};
+const err31 = {instancePath:instancePath+"/closing/reason",schemaPath:"#/properties/closing/properties/reason/enum",keyword:"enum",params:{allowedValues: schema1457.properties.closing.properties.reason.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -3608,7 +14588,7 @@ vErrors.push(err60);
 errors++;
 }
 for(const key4 in data16){
-if(!(func52.call(schema1306.properties.connections.items.properties, key4))){
+if(!(func52.call(schema1457.properties.connections.items.properties, key4))){
 const err61 = {instancePath:instancePath+"/connections/" + i0,schemaPath:"#/properties/connections/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err61];
@@ -3826,14 +14806,14 @@ errors++;
 }
 }
 if(data16.endData !== undefined){
-if(!(validate771(data16.endData, {instancePath:instancePath+"/connections/" + i0+"/endData",parentData:data16,parentDataProperty:"endData",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+if(!(validate865(data16.endData, {instancePath:instancePath+"/connections/" + i0+"/endData",parentData:data16,parentDataProperty:"endData",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate865.errors : vErrors.concat(validate865.errors);
 errors = vErrors.length;
 }
 }
 if(data16.sessionEndedData !== undefined){
-if(!(validate771(data16.sessionEndedData, {instancePath:instancePath+"/connections/" + i0+"/sessionEndedData",parentData:data16,parentDataProperty:"sessionEndedData",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+if(!(validate865(data16.sessionEndedData, {instancePath:instancePath+"/connections/" + i0+"/sessionEndedData",parentData:data16,parentDataProperty:"sessionEndedData",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate865.errors : vErrors.concat(validate865.errors);
 errors = vErrors.length;
 }
 }
@@ -3877,8 +14857,8 @@ errors++;
 }
 }
 for(const key6 in data26){
-if(!(validate771(data26[key6], {instancePath:instancePath+"/connections/" + i0+"/eventShapes/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data26,parentDataProperty:key6,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+if(!(validate865(data26[key6], {instancePath:instancePath+"/connections/" + i0+"/eventShapes/" + key6.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data26,parentDataProperty:key6,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate865.errors : vErrors.concat(validate865.errors);
 errors = vErrors.length;
 }
 }
@@ -3941,17 +14921,17 @@ vErrors.push(err84);
 }
 errors++;
 }
-validate768.errors = vErrors;
+validate862.errors = vErrors;
 return errors === 0;
 }
-validate768.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate862.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1321 = {"type":"object","additionalProperties":false,"required":["disposition","events","kinds","nestedExecutions","sameAsStream"],"properties":{"disposition":{"enum":["events","not-found","ended","unavailable"]},"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"nestedExecutions":{"type":"object","additionalProperties":false,"required":["appear","capabilities","carryCapability","carryMessage","digests","returns","payloadMembers"],"properties":{"appear":{"type":"boolean"},"capabilities":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/maybeId"}},"carryCapability":{"type":"boolean"},"carryMessage":{"type":"boolean"},"digests":{"$ref":"#/$defs/kindCounts"},"returns":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["outcomeContractId","outcomeVariant","disposition"],"properties":{"outcomeContractId":{"$ref":"#/$defs/maybeId"},"outcomeVariant":{"$ref":"#/$defs/maybeId"},"disposition":{"$ref":"#/$defs/maybeId"}}}},"payloadMembers":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","maxItems":200,"items":{"type":"string","maxLength":200}},"$comment":"Per event kind, the names of the payload members it carries: never their values."}}},"sameAsStream":{"type":"boolean"}}};
+const schema1472 = {"type":"object","additionalProperties":false,"required":["disposition","events","kinds","nestedExecutions","sameAsStream"],"properties":{"disposition":{"enum":["events","not-found","ended","unavailable"]},"events":{"$ref":"#/$defs/count"},"kinds":{"$ref":"#/$defs/kindCounts"},"nestedExecutions":{"type":"object","additionalProperties":false,"required":["appear","capabilities","carryCapability","carryMessage","digests","returns","payloadMembers"],"properties":{"appear":{"type":"boolean"},"capabilities":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/maybeId"}},"carryCapability":{"type":"boolean"},"carryMessage":{"type":"boolean"},"digests":{"$ref":"#/$defs/kindCounts"},"returns":{"type":"array","maxItems":500,"items":{"type":"object","additionalProperties":false,"required":["outcomeContractId","outcomeVariant","disposition"],"properties":{"outcomeContractId":{"$ref":"#/$defs/maybeId"},"outcomeVariant":{"$ref":"#/$defs/maybeId"},"disposition":{"$ref":"#/$defs/maybeId"}}}},"payloadMembers":{"type":"object","maxProperties":200,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"type":"array","maxItems":200,"items":{"type":"string","maxLength":200}},"$comment":"Per event kind, the names of the payload members it carries: never their values."}}},"sameAsStream":{"type":"boolean"}}};
 
-function validate776(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate870(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate776.evaluated;
+const evaluated0 = validate870.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4024,7 +15004,7 @@ errors++;
 if(data.disposition !== undefined){
 let data0 = data.disposition;
 if(!((((data0 === "events") || (data0 === "not-found")) || (data0 === "ended")) || (data0 === "unavailable"))){
-const err6 = {instancePath:instancePath+"/disposition",schemaPath:"#/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1321.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err6 = {instancePath:instancePath+"/disposition",schemaPath:"#/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1472.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -4060,8 +15040,8 @@ errors++;
 }
 }
 if(data.kinds !== undefined){
-if(!(validate769(data.kinds, {instancePath:instancePath+"/kinds",parentData:data,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate769.errors : vErrors.concat(validate769.errors);
+if(!(validate863(data.kinds, {instancePath:instancePath+"/kinds",parentData:data,parentDataProperty:"kinds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate863.errors : vErrors.concat(validate863.errors);
 errors = vErrors.length;
 }
 }
@@ -4177,8 +15157,8 @@ errors++;
 }
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate760(data5[i0], {instancePath:instancePath+"/nestedExecutions/capabilities/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data5[i0], {instancePath:instancePath+"/nestedExecutions/capabilities/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
@@ -4219,8 +15199,8 @@ errors++;
 }
 }
 if(data3.digests !== undefined){
-if(!(validate769(data3.digests, {instancePath:instancePath+"/nestedExecutions/digests",parentData:data3,parentDataProperty:"digests",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate769.errors : vErrors.concat(validate769.errors);
+if(!(validate863(data3.digests, {instancePath:instancePath+"/nestedExecutions/digests",parentData:data3,parentDataProperty:"digests",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate863.errors : vErrors.concat(validate863.errors);
 errors = vErrors.length;
 }
 }
@@ -4284,20 +15264,20 @@ errors++;
 }
 }
 if(data11.outcomeContractId !== undefined){
-if(!(validate760(data11.outcomeContractId, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/outcomeContractId",parentData:data11,parentDataProperty:"outcomeContractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data11.outcomeContractId, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/outcomeContractId",parentData:data11,parentDataProperty:"outcomeContractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
 if(data11.outcomeVariant !== undefined){
-if(!(validate760(data11.outcomeVariant, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/outcomeVariant",parentData:data11,parentDataProperty:"outcomeVariant",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data11.outcomeVariant, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/outcomeVariant",parentData:data11,parentDataProperty:"outcomeVariant",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
 if(data11.disposition !== undefined){
-if(!(validate760(data11.disposition, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/disposition",parentData:data11,parentDataProperty:"disposition",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data11.disposition, {instancePath:instancePath+"/nestedExecutions/returns/" + i1+"/disposition",parentData:data11,parentDataProperty:"disposition",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
@@ -4482,17 +15462,17 @@ vErrors.push(err41);
 }
 errors++;
 }
-validate776.errors = vErrors;
+validate870.errors = vErrors;
 return errors === 0;
 }
-validate776.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate870.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern845 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]*$", "u");
+const pattern897 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]*$", "u");
 
-function validate758(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate852(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate758.evaluated;
+const evaluated0 = validate852.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4521,7 +15501,7 @@ vErrors.push(err1);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1279.properties, key0))){
+if(!(func52.call(schema1430.properties, key0))){
 const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err2];
@@ -4533,14 +15513,14 @@ errors++;
 }
 }
 if(data.d !== undefined){
-if(!(validate759(data.d, {instancePath:instancePath+"/d",parentData:data,parentDataProperty:"d",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate759.errors : vErrors.concat(validate759.errors);
+if(!(validate853(data.d, {instancePath:instancePath+"/d",parentData:data,parentDataProperty:"d",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate853.errors : vErrors.concat(validate853.errors);
 errors = vErrors.length;
 }
 }
 if(data.e !== undefined){
-if(!(validate766(data.e, {instancePath:instancePath+"/e",parentData:data,parentDataProperty:"e",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate766.errors : vErrors.concat(validate766.errors);
+if(!(validate860(data.e, {instancePath:instancePath+"/e",parentData:data,parentDataProperty:"e",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate860.errors : vErrors.concat(validate860.errors);
 errors = vErrors.length;
 }
 }
@@ -4603,8 +15583,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs12 = errors;
-if(!(validate768(data2, {instancePath:instancePath+"/a",parentData:data,parentDataProperty:"a",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate768.errors : vErrors.concat(validate768.errors);
+if(!(validate862(data2, {instancePath:instancePath+"/a",parentData:data,parentDataProperty:"a",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate862.errors : vErrors.concat(validate862.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs12 === errors;
@@ -4644,8 +15624,8 @@ vErrors = null;
 }
 }
 if(data.b !== undefined){
-if(!(validate776(data.b, {instancePath:instancePath+"/b",parentData:data,parentDataProperty:"b",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate776.errors : vErrors.concat(validate776.errors);
+if(!(validate870(data.b, {instancePath:instancePath+"/b",parentData:data,parentDataProperty:"b",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate870.errors : vErrors.concat(validate870.errors);
 errors = vErrors.length;
 }
 }
@@ -4687,7 +15667,7 @@ errors++;
 if(data5.disposition !== undefined){
 let data6 = data5.disposition;
 if(!((((data6 === "graph") || (data6 === "not-found")) || (data6 === "ended")) || (data6 === "unavailable"))){
-const err11 = {instancePath:instancePath+"/c/disposition",schemaPath:"#/properties/c/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1279.properties.c.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err11 = {instancePath:instancePath+"/c/disposition",schemaPath:"#/properties/c/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1430.properties.c.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -4960,7 +15940,7 @@ errors++;
 if(data11.disposition !== undefined){
 let data12 = data11.disposition;
 if(!((((data12 === "retained") || (data12 === "not-found")) || (data12 === "ended")) || (data12 === "unavailable"))){
-const err31 = {instancePath:instancePath+"/g/disposition",schemaPath:"#/properties/g/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1279.properties.g.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err31 = {instancePath:instancePath+"/g/disposition",schemaPath:"#/properties/g/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1430.properties.g.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -4976,7 +15956,7 @@ const _errs43 = errors;
 let valid10 = false;
 const _errs44 = errors;
 if(!(((data13 === "capturing") || (data13 === "complete")) || (data13 === "incomplete"))){
-const err32 = {instancePath:instancePath+"/g/captureStatus",schemaPath:"#/properties/g/properties/captureStatus/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema1279.properties.g.properties.captureStatus.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err32 = {instancePath:instancePath+"/g/captureStatus",schemaPath:"#/properties/g/properties/captureStatus/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema1430.properties.g.properties.captureStatus.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err32];
 }
@@ -5255,7 +16235,7 @@ errors++;
 if(data16.disposition !== undefined){
 let data18 = data16.disposition;
 if(!(((((data18 === "admitted") || (data18 === "refused")) || (data18 === "ended")) || (data18 === "uncertain")) || (data18 === "invalid-request"))){
-const err51 = {instancePath:instancePath+"/h/disposition",schemaPath:"#/properties/h/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1279.properties.h.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err51 = {instancePath:instancePath+"/h/disposition",schemaPath:"#/properties/h/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1430.properties.h.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -5322,8 +16302,8 @@ let data20 = data16.shape;
 const _errs78 = errors;
 let valid19 = false;
 const _errs79 = errors;
-if(!(validate771(data20, {instancePath:instancePath+"/h/shape",parentData:data16,parentDataProperty:"shape",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+if(!(validate865(data20, {instancePath:instancePath+"/h/shape",parentData:data16,parentDataProperty:"shape",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate865.errors : vErrors.concat(validate865.errors);
 errors = vErrors.length;
 }
 var _valid8 = _errs79 === errors;
@@ -5478,7 +16458,7 @@ errors++;
 if(data21.output !== undefined){
 let data22 = data21.output;
 if(!((((data22 === "output") || (data22 === "not-found")) || (data22 === "ended")) || (data22 === "unavailable"))){
-const err65 = {instancePath:instancePath+"/i/output",schemaPath:"#/properties/i/properties/output/enum",keyword:"enum",params:{allowedValues: schema1279.properties.i.properties.output.enum},message:"must be equal to one of the allowed values"};
+const err65 = {instancePath:instancePath+"/i/output",schemaPath:"#/properties/i/properties/output/enum",keyword:"enum",params:{allowedValues: schema1430.properties.i.properties.output.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -5493,8 +16473,8 @@ let data23 = data21.outputShape;
 const _errs87 = errors;
 let valid21 = false;
 const _errs88 = errors;
-if(!(validate771(data23, {instancePath:instancePath+"/i/outputShape",parentData:data21,parentDataProperty:"outputShape",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+if(!(validate865(data23, {instancePath:instancePath+"/i/outputShape",parentData:data21,parentDataProperty:"outputShape",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate865.errors : vErrors.concat(validate865.errors);
 errors = vErrors.length;
 }
 var _valid9 = _errs88 === errors;
@@ -5583,8 +16563,8 @@ errors++;
 }
 }
 if(data24.contractId !== undefined){
-if(!(validate760(data24.contractId, {instancePath:instancePath+"/i/finalOutcome/contractId",parentData:data24,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate760.errors : vErrors.concat(validate760.errors);
+if(!(validate854(data24.contractId, {instancePath:instancePath+"/i/finalOutcome/contractId",parentData:data24,parentDataProperty:"contractId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate854.errors : vErrors.concat(validate854.errors);
 errors = vErrors.length;
 }
 }
@@ -5604,7 +16584,7 @@ vErrors.push(err72);
 }
 errors++;
 }
-if(!pattern845.test(data26)){
+if(!pattern897.test(data26)){
 const err73 = {instancePath:instancePath+"/i/finalOutcome/status",schemaPath:"#/properties/i/properties/finalOutcome/anyOf/0/properties/status/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -5893,19 +16873,18 @@ vErrors.push(err94);
 }
 errors++;
 }
-validate758.errors = vErrors;
+validate852.errors = vErrors;
 return errors === 0;
 }
-validate758.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate852.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1329 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]};
-const pattern846 = new RegExp("^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
-const pattern769 = new RegExp("^[a-z]+$", "u");
+const schema1480 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]};
+const pattern898 = new RegExp("^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
 
-function validate788(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate882(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate788.evaluated;
+const evaluated0 = validate882.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6058,7 +17037,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern846.test(data1)){
+if(!pattern898.test(data1)){
 const err10 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/pattern",keyword:"pattern",params:{pattern: "^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$"},message:"must match pattern \""+"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -6268,7 +17247,7 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(!pattern848.test(data8)){
+if(!pattern871.test(data8)){
 const err26 = {instancePath:instancePath+"/problems/" + i0,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -6303,8 +17282,8 @@ errors++;
 }
 }
 if(data.shape !== undefined){
-if(!(validate771(data.shape, {instancePath:instancePath+"/shape",parentData:data,parentDataProperty:"shape",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+if(!(validate865(data.shape, {instancePath:instancePath+"/shape",parentData:data,parentDataProperty:"shape",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate865.errors : vErrors.concat(validate865.errors);
 errors = vErrors.length;
 }
 }
@@ -6319,17 +17298,17 @@ vErrors.push(err29);
 }
 errors++;
 }
-validate788.errors = vErrors;
+validate882.errors = vErrors;
 return errors === 0;
 }
-validate788.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate882.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate757(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate851(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/records/p0-2-evidence/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate757.evaluated;
+const evaluated0 = validate851.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6448,7 +17427,7 @@ vErrors.push(err10);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema1277.properties, key0))){
+if(!(func52.call(schema1428.properties, key0))){
 const err11 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err11];
@@ -6608,8 +17587,8 @@ vErrors = null;
 }
 }
 if(data.items !== undefined){
-if(!(validate758(data.items, {instancePath:instancePath+"/items",parentData:data,parentDataProperty:"items",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate758.errors : vErrors.concat(validate758.errors);
+if(!(validate852(data.items, {instancePath:instancePath+"/items",parentData:data,parentDataProperty:"items",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate852.errors : vErrors.concat(validate852.errors);
 errors = vErrors.length;
 }
 }
@@ -6628,8 +17607,8 @@ errors++;
 }
 const len0 = data6.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate788(data6[i0], {instancePath:instancePath+"/answers/" + i0,parentData:data6,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate788.errors : vErrors.concat(validate788.errors);
+if(!(validate882(data6[i0], {instancePath:instancePath+"/answers/" + i0,parentData:data6,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate882.errors : vErrors.concat(validate882.errors);
 errors = vErrors.length;
 }
 }
@@ -6836,7 +17815,7 @@ errors++;
 if(data12.disposition !== undefined){
 let data13 = data12.disposition;
 if(!(((((data13 === "admitted") || (data13 === "refused")) || (data13 === "ended")) || (data13 === "uncertain")) || (data13 === "invalid-request"))){
-const err38 = {instancePath:instancePath+"/admission/disposition",schemaPath:"#/properties/admission/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1277.properties.admission.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err38 = {instancePath:instancePath+"/admission/disposition",schemaPath:"#/properties/admission/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1428.properties.admission.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -7139,7 +18118,7 @@ errors++;
 if(data18.disposition !== undefined){
 let data21 = data18.disposition;
 if(!(((data21 === "revoked") || (data21 === "ended")) || (data21 === "unconfirmed"))){
-const err61 = {instancePath:instancePath+"/signOut/disposition",schemaPath:"#/properties/signOut/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1277.properties.signOut.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err61 = {instancePath:instancePath+"/signOut/disposition",schemaPath:"#/properties/signOut/oneOf/1/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1428.properties.signOut.oneOf[1].properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -7303,7 +18282,7 @@ errors++;
 if(data24.contract !== undefined){
 let data25 = data24.contract;
 if(typeof data25 === "string"){
-if(!pattern850.test(data25)){
+if(!pattern872.test(data25)){
 const err73 = {instancePath:instancePath+"/contracts/" + i1+"/contract",schemaPath:"#/properties/contracts/items/properties/contract/pattern",keyword:"pattern",params:{pattern: "^external/sfx-api/[a-z]+$"},message:"must match pattern \""+"^external/sfx-api/[a-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -7427,7 +18406,7 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(!pattern848.test(data30)){
+if(!pattern871.test(data30)){
 const err83 = {instancePath:instancePath+"/contracts/" + i1+"/problems/" + i2,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err83];
@@ -7496,10 +18475,10 @@ vErrors.push(err88);
 }
 errors++;
 }
-validate757.errors = vErrors;
+validate851.errors = vErrors;
 return errors === 0;
 }
-validate757.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate851.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/records). */
 export const schemas = {
@@ -7529,6 +18508,1956 @@ export const schemas = {
       "token": {
         "$ref": "https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer",
         "$comment": "The session's bearer: held in memory only, sent only in Authorization, never printed, logged or written."
+      }
+    }
+  },
+  "compose-evidence": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
+    "title": "Capability Composer first evidence record",
+    "description": "docs/records/compose-evidence-<date>[-n].json (format 1, docs/records/README.md): the Capability Composer's first evidence (docs/capability-composer-plan.md section 9.2, EV1 to EV6), written by scripts/records/compose-evidence.mjs from GET reads of the declared SideFX API (the catalog, a bounded sample of capabilities' details and scenario reads, and at most a few contract details) through the installed SideFX CLI's user session, and validated before it is written. It holds counts, member, set, column and kind names, codes, string kinds and length ranges, published capability and contract ids with their digests, declared contracts' structure and every answer's contract verdict.",
+    "$comment": "Every member is closed, and a declaration's words (a name, a promise, a user story, an intent, a label, a description) enter only as a presence count, a string kind or a length range, never as text; the only values kept are the API's vocabulary (UPPER_SNAKE codes, namespaces, a member's values when every one is a code or an identifier and there are at most 8), published capability and contract ids, navigation and pk ids, and definition digests. No member can hold a token, a session, an endpoint's credentials or an objective.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "record",
+      "format",
+      "recordedAt",
+      "api",
+      "website",
+      "signIn",
+      "signOut",
+      "bounds",
+      "sample",
+      "items",
+      "answers",
+      "contracts",
+      "seconds"
+    ],
+    "properties": {
+      "record": {
+        "const": "compose-evidence"
+      },
+      "format": {
+        "const": 1
+      },
+      "recordedAt": {
+        "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant",
+        "$comment": "When the run started, UTC."
+      },
+      "api": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9.-]+(?::[0-9]{1,5})?$",
+        "$comment": "The API's host (the CLI session's endpoint)."
+      },
+      "website": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{4,40}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "$comment": "The website's commit the script ran from."
+      },
+      "signIn": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "disposition",
+          "exercised"
+        ],
+        "properties": {
+          "disposition": {
+            "const": "cli-session"
+          },
+          "exercised": {
+            "const": false
+          }
+        },
+        "$comment": "The installed CLI's user session, opened in the script's process: sign-in is never exercised."
+      },
+      "signOut": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "disposition",
+          "reason"
+        ],
+        "properties": {
+          "disposition": {
+            "const": "not-exercised"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "$comment": "Sign-out is never exercised: the CLI stays signed in."
+      },
+      "bounds": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "across",
+          "contractDetails",
+          "matchesKept",
+          "idsPerTerm"
+        ],
+        "properties": {
+          "across": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many capabilities the sample takes across the namespaces, beside the named ones."
+          },
+          "contractDetails": {
+            "$ref": "#/$defs/count",
+            "$comment": "At most how many ?detailId=contract:<pk> reads."
+          },
+          "matchesKept": {
+            "$ref": "#/$defs/count",
+            "$comment": "At most how many EV1 matches are kept (the count is always whole)."
+          },
+          "idsPerTerm": {
+            "$ref": "#/$defs/count",
+            "$comment": "At most how many capability ids EV5 keeps per term."
+          }
+        },
+        "$comment": "The script's constants: how much it reads and keeps."
+      },
+      "sample": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "named",
+          "read"
+        ],
+        "properties": {
+          "named": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilityId",
+                "listed"
+              ],
+              "properties": {
+                "capabilityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "listed": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "$comment": "Whether the catalog lists it; null when the catalog could not be read."
+                }
+              }
+            },
+            "$comment": "The capabilities read by name when the catalog lists them."
+          },
+          "read": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilityId",
+                "namespaceId",
+                "chosen"
+              ],
+              "properties": {
+                "capabilityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "namespaceId": {
+                  "$ref": "#/$defs/maybeId"
+                },
+                "chosen": {
+                  "enum": [
+                    "named",
+                    "across"
+                  ]
+                }
+              }
+            },
+            "$comment": "Every capability whose details and scenario were read, in order: the named ones, then the sample across namespaces (at least one per namespace, the rest by size, evenly spaced by id)."
+          }
+        }
+      },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ev1",
+          "ev2",
+          "ev3",
+          "ev4",
+          "ev5",
+          "ev6"
+        ],
+        "properties": {
+          "ev1": {
+            "$ref": "#/$defs/ev1"
+          },
+          "ev2": {
+            "$ref": "#/$defs/ev2"
+          },
+          "ev3": {
+            "$ref": "#/$defs/ev3"
+          },
+          "ev4": {
+            "$ref": "#/$defs/ev4"
+          },
+          "ev5": {
+            "$ref": "#/$defs/ev5"
+          },
+          "ev6": {
+            "$ref": "#/$defs/ev6"
+          }
+        }
+      },
+      "answers": {
+        "type": "array",
+        "maxItems": 500,
+        "items": {
+          "$ref": "#/$defs/answer"
+        },
+        "$comment": "Every answer the client read, in order: operation (capability ids in the path, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke. No answer's shape or content."
+      },
+      "contracts": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contract",
+            "answers",
+            "passed",
+            "failed",
+            "problems"
+          ],
+          "properties": {
+            "contract": {
+              "type": "string",
+              "pattern": "^external/sfx-api/[a-z]+$"
+            },
+            "answers": {
+              "$ref": "#/$defs/count"
+            },
+            "passed": {
+              "$ref": "#/$defs/count"
+            },
+            "failed": {
+              "$ref": "#/$defs/count"
+            },
+            "problems": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "$ref": "#/$defs/problem"
+              }
+            }
+          }
+        },
+        "$comment": "Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."
+      },
+      "seconds": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "$defs": {
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "id": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$",
+        "$comment": "A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words."
+      },
+      "maybeId": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/id"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 100,
+        "pattern": "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$",
+        "$comment": "A member, set, column or property name as the API answered it: its vocabulary."
+      },
+      "names": {
+        "type": "array",
+        "maxItems": 300,
+        "items": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]{0,79}$",
+        "$comment": "An UPPER_SNAKE code: the API's vocabulary."
+      },
+      "maybeCode": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/code"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "vocab": {
+        "type": "string",
+        "maxLength": 120,
+        "pattern": "^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$",
+        "$comment": "A code or a lower-case identifier: a vocabulary value, never text."
+      },
+      "maybeVocab": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/vocab"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "digest": {
+        "type": "string",
+        "pattern": "^(?:sha256:)?[0-9a-f]{64}$"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "$comment": "The HTTP status the read ended with; null when nothing was sent."
+      },
+      "read": {
+        "enum": [
+          "answer",
+          "not-found",
+          "ended",
+          "unavailable"
+        ],
+        "$comment": "The website client's disposition of a read."
+      },
+      "readCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "$ref": "#/$defs/count"
+          },
+          "not-found": {
+            "$ref": "#/$defs/count"
+          },
+          "ended": {
+            "$ref": "#/$defs/count"
+          },
+          "unavailable": {
+            "$ref": "#/$defs/count"
+          }
+        }
+      },
+      "counts": {
+        "type": "object",
+        "maxProperties": 500,
+        "propertyNames": {
+          "$ref": "#/$defs/name"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/count"
+        },
+        "$comment": "Names with how many times each was seen."
+      },
+      "codeCounts": {
+        "type": "object",
+        "maxProperties": 60,
+        "propertyNames": {
+          "$ref": "#/$defs/code"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/count"
+        }
+      },
+      "codesByName": {
+        "type": "object",
+        "maxProperties": 300,
+        "propertyNames": {
+          "$ref": "#/$defs/name"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/codeCounts"
+        },
+        "$comment": "Per member or column whose every value is a code (at most 30 distinct): each code with its count."
+      },
+      "range": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "min",
+          "max"
+        ],
+        "properties": {
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          }
+        }
+      },
+      "maybeRange": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/range"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "typeName": {
+        "enum": [
+          "string",
+          "integer",
+          "number",
+          "boolean",
+          "null",
+          "object",
+          "array"
+        ]
+      },
+      "stringKind": {
+        "enum": [
+          "sha256-digest",
+          "hex64",
+          "uuid",
+          "instant",
+          "code",
+          "identifier",
+          "json-object",
+          "json-array",
+          "text"
+        ],
+        "$comment": "A string's kind: never its words. json-object and json-array are strings holding JSON."
+      },
+      "problem": {
+        "type": "string",
+        "maxLength": 400,
+        "pattern": "^(?:\\(root\\)|/[^\\s]*) .+$",
+        "$comment": "A rule an answer broke: its place and the rule, never the value."
+      },
+      "termKey": {
+        "type": "string",
+        "pattern": "^[a-z][a-z-]{0,39}$"
+      },
+      "term": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term",
+          "pattern"
+        ],
+        "properties": {
+          "term": {
+            "$ref": "#/$defs/termKey"
+          },
+          "pattern": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+            "$comment": "The case-insensitive regular expression searched with."
+          }
+        }
+      },
+      "termCounts": {
+        "type": "object",
+        "maxProperties": 40,
+        "propertyNames": {
+          "$ref": "#/$defs/termKey"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/count"
+        }
+      },
+      "field": {
+        "enum": [
+          "capabilityId",
+          "name",
+          "promise",
+          "userStory"
+        ],
+        "$comment": "A catalog row's member searched: its words are matched in the script, never kept."
+      },
+      "fieldCounts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "capabilityId": {
+            "$ref": "#/$defs/count"
+          },
+          "name": {
+            "$ref": "#/$defs/count"
+          },
+          "promise": {
+            "$ref": "#/$defs/count"
+          },
+          "userStory": {
+            "$ref": "#/$defs/count"
+          }
+        }
+      },
+      "place": {
+        "type": "string",
+        "maxLength": 300,
+        "pattern": "^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$",
+        "$comment": "Where in the API's vocabulary (member, set, column or kind names) a term matched."
+      },
+      "vocabularyMatches": {
+        "type": "array",
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "term",
+            "places"
+          ],
+          "properties": {
+            "term": {
+              "$ref": "#/$defs/termKey"
+            },
+            "places": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "$ref": "#/$defs/place"
+              }
+            }
+          }
+        },
+        "$comment": "Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."
+      },
+      "memberSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "member",
+          "rows",
+          "types"
+        ],
+        "properties": {
+          "member": {
+            "$ref": "#/$defs/name"
+          },
+          "rows": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many rows carry it."
+          },
+          "types": {
+            "type": "object",
+            "maxProperties": 7,
+            "propertyNames": {
+              "$ref": "#/$defs/typeName"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/count"
+            },
+            "$comment": "Its JSON types, each with how many rows."
+          },
+          "kinds": {
+            "type": "object",
+            "maxProperties": 9,
+            "propertyNames": {
+              "$ref": "#/$defs/stringKind"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/count"
+            },
+            "$comment": "For strings: their kinds, each with how many rows."
+          },
+          "length": {
+            "$ref": "#/$defs/range",
+            "$comment": "For strings: the shortest and longest, in characters."
+          },
+          "range": {
+            "$ref": "#/$defs/range",
+            "$comment": "For numbers: the smallest and largest."
+          },
+          "booleans": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "true",
+              "false"
+            ],
+            "properties": {
+              "true": {
+                "$ref": "#/$defs/count"
+              },
+              "false": {
+                "$ref": "#/$defs/count"
+              }
+            }
+          },
+          "distinct": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many distinct string or number values."
+          },
+          "equalsCapabilityId": {
+            "$ref": "#/$defs/count",
+            "$comment": "For strings: how many equal the row's capabilityId."
+          },
+          "values": {
+            "type": "object",
+            "maxProperties": 8,
+            "propertyNames": {
+              "$ref": "#/$defs/vocab"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/count"
+            },
+            "$comment": "Only when every value is a code or an identifier and there are at most 8: the vocabulary, each value with its count."
+          },
+          "jsonMembers": {
+            "$ref": "#/$defs/counts",
+            "$comment": "For strings holding a JSON object: its member names, never their values."
+          },
+          "objectMembers": {
+            "$ref": "#/$defs/counts",
+            "$comment": "For object values: their member names."
+          }
+        }
+      },
+      "kindSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "items",
+          "capabilities",
+          "members",
+          "idForms",
+          "detailIdShaped",
+          "codes",
+          "labelLength",
+          "digestKinds"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/maybeId",
+            "$comment": "The kind; null for elements that carry none."
+          },
+          "items": {
+            "$ref": "#/$defs/count"
+          },
+          "capabilities": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many of the answers read carry this kind."
+          },
+          "members": {
+            "$ref": "#/$defs/counts",
+            "$comment": "The member names elements of this kind carry, each with how many."
+          },
+          "idForms": {
+            "type": "object",
+            "maxProperties": 10,
+            "propertyNames": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9<>:._/-]+$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/count"
+            },
+            "$comment": "The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."
+          },
+          "detailIdShaped": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."
+          },
+          "codes": {
+            "$ref": "#/$defs/codesByName"
+          },
+          "labelLength": {
+            "$ref": "#/$defs/maybeRange",
+            "$comment": "The labels' lengths: never their words."
+          },
+          "digestKinds": {
+            "type": "object",
+            "maxProperties": 9,
+            "propertyNames": {
+              "$ref": "#/$defs/stringKind"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/count"
+            },
+            "$comment": "The kinds of the definitionDigest members."
+          }
+        }
+      },
+      "kinds": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "$ref": "#/$defs/kindSummary"
+        }
+      },
+      "propertySummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "maxLength",
+          "minLength",
+          "format",
+          "enum",
+          "ref",
+          "variants",
+          "maxItems",
+          "items",
+          "members"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/typeName"
+              },
+              {
+                "type": "array",
+                "maxItems": 7,
+                "items": {
+                  "$ref": "#/$defs/typeName"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxLength": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/count"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minLength": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/count"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enum": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "$comment": "How many values an enum allows: never the values."
+          },
+          "ref": {
+            "type": "boolean",
+            "$comment": "Whether it is (or a branch is) a $ref."
+          },
+          "variants": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many anyOf or oneOf branches."
+          },
+          "maxItems": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/count"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "members",
+                  "required"
+                ],
+                "properties": {
+                  "type": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/typeName"
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 7,
+                        "items": {
+                          "$ref": "#/$defs/typeName"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "members": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/names"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "required": {
+                    "$ref": "#/$defs/names"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "$comment": "For an array: its items' type, property names and required names (a local $ref resolved once)."
+          },
+          "members": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/names"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "$comment": "For an object: its property names (a local $ref resolved once)."
+          }
+        }
+      },
+      "schemaSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "properties",
+          "required",
+          "additionalProperties"
+        ],
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 400,
+                "pattern": "^[^\\s\\u0000-\\u001f]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "$comment": "The schema's $id, when it has one: a published name."
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/typeName"
+              },
+              {
+                "type": "array",
+                "maxItems": 7,
+                "items": {
+                  "$ref": "#/$defs/typeName"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "properties": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/$defs/propertySummary"
+            }
+          },
+          "required": {
+            "$ref": "#/$defs/names"
+          },
+          "additionalProperties": {
+            "enum": [
+              true,
+              false,
+              "schema",
+              null
+            ],
+            "$comment": "false when closed, true or null (absent) when open, schema when constrained by one."
+          }
+        },
+        "$comment": "A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."
+      },
+      "contractDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capabilityId",
+          "itemId",
+          "contractId",
+          "role",
+          "why",
+          "disposition",
+          "status",
+          "members",
+          "detail",
+          "schema"
+        ],
+        "properties": {
+          "capabilityId": {
+            "$ref": "#/$defs/id"
+          },
+          "itemId": {
+            "$ref": "#/$defs/id",
+            "$comment": "The navigation item read with ?detailId=, contract:<pk>."
+          },
+          "contractId": {
+            "$ref": "#/$defs/maybeId",
+            "$comment": "The item's label: the contract id."
+          },
+          "role": {
+            "$ref": "#/$defs/maybeVocab",
+            "$comment": "The contract's role in the capability's details, when it is listed there."
+          },
+          "why": {
+            "enum": [
+              "ov3-input",
+              "other"
+            ]
+          },
+          "disposition": {
+            "$ref": "#/$defs/read"
+          },
+          "status": {
+            "$ref": "#/$defs/status"
+          },
+          "members": {
+            "$ref": "#/$defs/names",
+            "$comment": "The answer's top-level member names."
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "members",
+                  "kind",
+                  "idEchoed",
+                  "body"
+                ],
+                "properties": {
+                  "members": {
+                    "$ref": "#/$defs/names"
+                  },
+                  "kind": {
+                    "$ref": "#/$defs/maybeId"
+                  },
+                  "idEchoed": {
+                    "type": "boolean",
+                    "$comment": "Whether detail.id is the item id asked for."
+                  },
+                  "body": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "type",
+                      "inString",
+                      "jsonSchema",
+                      "dialect",
+                      "members"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "string",
+                          "integer",
+                          "number",
+                          "boolean",
+                          "null",
+                          "object",
+                          "array",
+                          "absent"
+                        ]
+                      },
+                      "inString": {
+                        "type": "boolean",
+                        "$comment": "Whether the body is a string holding JSON."
+                      },
+                      "jsonSchema": {
+                        "type": "boolean",
+                        "$comment": "Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."
+                      },
+                      "dialect": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 300,
+                            "pattern": "^https?://[^\\s]+$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "$comment": "Its $schema URI."
+                      },
+                      "members": {
+                        "$ref": "#/$defs/names"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "$comment": "What the answer's detail holds; null when it has none."
+          },
+          "schema": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/schemaSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "status",
+          "ms",
+          "bytes",
+          "contract"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "maxLength": 400,
+            "pattern": "^GET /[^\\s?]*(?: \\?[^\\s]*)?$",
+            "$comment": "GET and the path, query keys only: only reads are ever sent."
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 599
+          },
+          "ms": {
+            "$ref": "#/$defs/count"
+          },
+          "bytes": {
+            "$ref": "#/$defs/count"
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "$comment": "The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "problems": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/$defs/problem"
+            }
+          }
+        }
+      },
+      "ev1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "terms",
+          "fields",
+          "rows",
+          "perTerm",
+          "matched",
+          "truncated",
+          "matches",
+          "vocabulary"
+        ],
+        "properties": {
+          "terms": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/term"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/$defs/field"
+            }
+          },
+          "rows": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many catalog rows were searched."
+          },
+          "perTerm": {
+            "$ref": "#/$defs/termCounts",
+            "$comment": "Per term, how many rows matched it."
+          },
+          "matched": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many rows matched any term."
+          },
+          "truncated": {
+            "type": "boolean",
+            "$comment": "Whether more rows matched than matches keeps."
+          },
+          "matches": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilityId",
+                "namespaceId",
+                "definitionDigest",
+                "terms",
+                "fields"
+              ],
+              "properties": {
+                "capabilityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "namespaceId": {
+                  "$ref": "#/$defs/maybeId"
+                },
+                "definitionDigest": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/digest"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "terms": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "$ref": "#/$defs/termKey"
+                  }
+                },
+                "fields": {
+                  "type": "array",
+                  "maxItems": 4,
+                  "items": {
+                    "$ref": "#/$defs/field"
+                  }
+                }
+              }
+            },
+            "$comment": "Each matching row's published id, namespace and digest, with the terms and the members that matched: never the words."
+          },
+          "vocabulary": {
+            "$ref": "#/$defs/vocabularyMatches"
+          }
+        },
+        "$comment": "EV1, its cheap part: the whole catalog searched for assemblies, bindings, composition, validation of a candidate, projection or simulation, fixtures and change proposals."
+      },
+      "ev2": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reads",
+          "dispositions",
+          "statuses",
+          "members",
+          "setsPerAnswer",
+          "sets",
+          "roles",
+          "sameContractSeveralRoles",
+          "chains",
+          "perCapability"
+        ],
+        "properties": {
+          "reads": {
+            "$ref": "#/$defs/count"
+          },
+          "dispositions": {
+            "$ref": "#/$defs/readCounts"
+          },
+          "statuses": {
+            "$ref": "#/$defs/codeCounts",
+            "$comment": "The documents' status codes."
+          },
+          "members": {
+            "$ref": "#/$defs/counts",
+            "$comment": "The documents' top-level member names."
+          },
+          "setsPerAnswer": {
+            "$ref": "#/$defs/maybeRange",
+            "$comment": "How many named sets a document with sets carries."
+          },
+          "sets": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "capabilities",
+                "rows",
+                "columns",
+                "contractColumns",
+                "portColumns",
+                "contractValued",
+                "codes"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/name"
+                },
+                "capabilities": {
+                  "$ref": "#/$defs/count",
+                  "$comment": "How many documents carry a row in it (an EMPTY row is no row)."
+                },
+                "rows": {
+                  "$ref": "#/$defs/count"
+                },
+                "columns": {
+                  "$ref": "#/$defs/names"
+                },
+                "contractColumns": {
+                  "$ref": "#/$defs/names",
+                  "$comment": "Columns whose name names a contract (contract or contracts as a word)."
+                },
+                "portColumns": {
+                  "$ref": "#/$defs/names",
+                  "$comment": "Columns whose name names a port (port or ports as a word)."
+                },
+                "contractValued": {
+                  "$ref": "#/$defs/names",
+                  "$comment": "Columns with a value that is one of the document's contract ids or a versioned id (<id>.v<n>)."
+                },
+                "codes": {
+                  "$ref": "#/$defs/codesByName"
+                }
+              }
+            },
+            "$comment": "Every set the documents carry: its column names and counts, never a value but a code."
+          },
+          "roles": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role",
+                "rows",
+                "capabilities",
+                "maxPerCapability",
+                "rootScenario",
+                "otherScenario",
+                "noScenario"
+              ],
+              "properties": {
+                "role": {
+                  "$ref": "#/$defs/maybeVocab"
+                },
+                "rows": {
+                  "$ref": "#/$defs/count"
+                },
+                "capabilities": {
+                  "$ref": "#/$defs/count"
+                },
+                "maxPerCapability": {
+                  "$ref": "#/$defs/count"
+                },
+                "rootScenario": {
+                  "$ref": "#/$defs/count",
+                  "$comment": "Rows whose scenario_id is the catalog's declaredRootScenarioId."
+                },
+                "otherScenario": {
+                  "$ref": "#/$defs/count"
+                },
+                "noScenario": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            },
+            "$comment": "sets.contracts[].contract_role as answered: each role with its rows and capabilities."
+          },
+          "sameContractSeveralRoles": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capabilities",
+              "pairs",
+              "examples"
+            ],
+            "properties": {
+              "capabilities": {
+                "$ref": "#/$defs/count"
+              },
+              "pairs": {
+                "type": "object",
+                "maxProperties": 30,
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/count"
+                }
+              },
+              "examples": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            },
+            "$comment": "Whether a capability lists one contract id under two roles or more: how many capabilities do, the role pairs, and up to 10 of them."
+          },
+          "chains": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to",
+                "contractId",
+                "fromRole"
+              ],
+              "properties": {
+                "from": {
+                  "$ref": "#/$defs/id"
+                },
+                "to": {
+                  "$ref": "#/$defs/id"
+                },
+                "contractId": {
+                  "$ref": "#/$defs/id"
+                },
+                "fromRole": {
+                  "$ref": "#/$defs/maybeVocab"
+                }
+              }
+            },
+            "$comment": "Among the capabilities read: a contract one lists under a role other than INPUT that another lists as INPUT (a binding the declarations would type)."
+          },
+          "perCapability": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilityId",
+                "disposition",
+                "status",
+                "contracts"
+              ],
+              "properties": {
+                "capabilityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "disposition": {
+                  "$ref": "#/$defs/read"
+                },
+                "status": {
+                  "$ref": "#/$defs/maybeCode"
+                },
+                "contracts": {
+                  "type": "array",
+                  "maxItems": 60,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "role",
+                      "contractId",
+                      "scenario"
+                    ],
+                    "properties": {
+                      "role": {
+                        "$ref": "#/$defs/maybeVocab"
+                      },
+                      "contractId": {
+                        "$ref": "#/$defs/maybeId"
+                      },
+                      "scenario": {
+                        "enum": [
+                          "root",
+                          "other",
+                          "none"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "$comment": "Each capability read: its document's status and its contracts rows (role, published contract id, and whether the row is the root scenario's)."
+          }
+        },
+        "$comment": "EV2: what the details read says a capability takes and produces."
+      },
+      "ev3": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reads",
+          "dispositions",
+          "statuses",
+          "members",
+          "navigation",
+          "nodes",
+          "edges",
+          "perCapability",
+          "contractDetails"
+        ],
+        "properties": {
+          "reads": {
+            "$ref": "#/$defs/count"
+          },
+          "dispositions": {
+            "$ref": "#/$defs/readCounts"
+          },
+          "statuses": {
+            "$ref": "#/$defs/codeCounts"
+          },
+          "members": {
+            "$ref": "#/$defs/counts",
+            "$comment": "The documents' top-level member names."
+          },
+          "navigation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "members",
+              "items",
+              "kinds",
+              "links"
+            ],
+            "properties": {
+              "members": {
+                "$ref": "#/$defs/counts"
+              },
+              "items": {
+                "$ref": "#/$defs/count"
+              },
+              "kinds": {
+                "$ref": "#/$defs/kinds"
+              },
+              "links": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "count",
+                  "kinds"
+                ],
+                "properties": {
+                  "count": {
+                    "$ref": "#/$defs/count"
+                  },
+                  "kinds": {
+                    "$ref": "#/$defs/kinds"
+                  }
+                }
+              }
+            }
+          },
+          "nodes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "count",
+              "kinds"
+            ],
+            "properties": {
+              "count": {
+                "$ref": "#/$defs/count"
+              },
+              "kinds": {
+                "$ref": "#/$defs/kinds"
+              }
+            }
+          },
+          "edges": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "count",
+              "kinds"
+            ],
+            "properties": {
+              "count": {
+                "$ref": "#/$defs/count"
+              },
+              "kinds": {
+                "$ref": "#/$defs/kinds"
+              }
+            }
+          },
+          "perCapability": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilityId",
+                "disposition",
+                "status",
+                "scenarioStatus",
+                "items",
+                "kinds"
+              ],
+              "properties": {
+                "capabilityId": {
+                  "$ref": "#/$defs/id"
+                },
+                "disposition": {
+                  "$ref": "#/$defs/read"
+                },
+                "status": {
+                  "$ref": "#/$defs/status"
+                },
+                "scenarioStatus": {
+                  "$ref": "#/$defs/maybeCode"
+                },
+                "items": {
+                  "$ref": "#/$defs/count"
+                },
+                "kinds": {
+                  "type": "object",
+                  "maxProperties": 100,
+                  "propertyNames": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/count"
+                  }
+                }
+              }
+            }
+          },
+          "contractDetails": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/$defs/contractDetail"
+            }
+          }
+        },
+        "$comment": "EV3: what the scenario read's navigation carries per kind (and its links, nodes and edges), and what a contract's ?detailId= answer holds."
+      },
+      "ev4": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "disposition",
+          "rows",
+          "sortedByCapabilityId",
+          "idsInSeveralNamespaces",
+          "idsOutsidePolicy",
+          "namespaces",
+          "members",
+          "documented",
+          "notCarried",
+          "undocumented"
+        ],
+        "properties": {
+          "disposition": {
+            "$ref": "#/$defs/read"
+          },
+          "rows": {
+            "$ref": "#/$defs/count"
+          },
+          "sortedByCapabilityId": {
+            "type": "boolean"
+          },
+          "idsInSeveralNamespaces": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many capability ids more than one namespace lists."
+          },
+          "idsOutsidePolicy": {
+            "$ref": "#/$defs/count",
+            "$comment": "How many capability ids the website's capabilityId path pattern (policy/sfx-api) refuses, so no details or scenario read can name them."
+          },
+          "namespaces": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "namespaceId",
+                "rows"
+              ],
+              "properties": {
+                "namespaceId": {
+                  "$ref": "#/$defs/id"
+                },
+                "rows": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            }
+          },
+          "members": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/$defs/memberSummary"
+            }
+          },
+          "documented": {
+            "$ref": "#/$defs/names",
+            "$comment": "The members circuits v1 documents (its example rows')."
+          },
+          "notCarried": {
+            "$ref": "#/$defs/names",
+            "$comment": "Documented members no row carries."
+          },
+          "undocumented": {
+            "$ref": "#/$defs/names",
+            "$comment": "Members rows carry that circuits v1 does not document."
+          }
+        },
+        "$comment": "EV4: what a catalog row carries on the live API, over every row."
+      },
+      "ev5": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "terms",
+          "statedBy",
+          "cli"
+        ],
+        "properties": {
+          "terms": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/term"
+            }
+          },
+          "statedBy": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "term",
+                "catalog",
+                "vocabulary",
+                "cli"
+              ],
+              "properties": {
+                "term": {
+                  "$ref": "#/$defs/termKey"
+                },
+                "catalog": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "rows",
+                    "fields",
+                    "capabilities"
+                  ],
+                  "properties": {
+                    "rows": {
+                      "$ref": "#/$defs/count"
+                    },
+                    "fields": {
+                      "$ref": "#/$defs/fieldCounts"
+                    },
+                    "capabilities": {
+                      "type": "array",
+                      "maxItems": 20,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  }
+                },
+                "vocabulary": {
+                  "type": "array",
+                  "maxItems": 50,
+                  "items": {
+                    "$ref": "#/$defs/place"
+                  }
+                },
+                "cli": {
+                  "$ref": "#/$defs/count",
+                  "$comment": "How many times the CLI's help output states it."
+                }
+              }
+            }
+          },
+          "cli": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "build",
+              "invocations"
+            ],
+            "properties": {
+              "build": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{16,64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "$comment": "The installed CLI's build directory (%LOCALAPPDATA%\\sfx\\api-client\\<hex>) its command launches."
+              },
+              "invocations": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "args",
+                    "exitCode",
+                    "lines",
+                    "usage",
+                    "terms"
+                  ],
+                  "properties": {
+                    "args": {
+                      "type": "array",
+                      "maxItems": 4,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z-]{1,40}$"
+                      }
+                    },
+                    "exitCode": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lines": {
+                      "$ref": "#/$defs/count"
+                    },
+                    "usage": {
+                      "type": "array",
+                      "maxItems": 20,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "pattern": "^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"
+                      },
+                      "$comment": "The commands its usage lines name."
+                    },
+                    "terms": {
+                      "$ref": "#/$defs/termCounts",
+                      "$comment": "EV5's and EV1's terms, each with how many times the output states it."
+                    }
+                  }
+                },
+                "$comment": "Each help invocation of the installed sfx-api command: never its text."
+              }
+            }
+          }
+        },
+        "$comment": "EV5: whether a published read or the installed CLI states the altitude names or assembly."
+      },
+      "ev6": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capabilityId",
+          "listed",
+          "details",
+          "contracts",
+          "inputs"
+        ],
+        "properties": {
+          "capabilityId": {
+            "$ref": "#/$defs/id"
+          },
+          "listed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/read"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contracts": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role",
+                "contractId"
+              ],
+              "properties": {
+                "role": {
+                  "$ref": "#/$defs/maybeVocab"
+                },
+                "contractId": {
+                  "$ref": "#/$defs/maybeId"
+                }
+              }
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contractId",
+                "itemId",
+                "disposition",
+                "schema"
+              ],
+              "properties": {
+                "contractId": {
+                  "$ref": "#/$defs/id"
+                },
+                "itemId": {
+                  "$ref": "#/$defs/maybeId"
+                },
+                "disposition": {
+                  "enum": [
+                    "answer",
+                    "not-found",
+                    "ended",
+                    "unavailable",
+                    "no-item",
+                    "not-read"
+                  ]
+                },
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/schemaSummary"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "$comment": "Each INPUT contract: its navigation item, and its JSON Schema's structure as the detail answered it (no-item when the scenario lists none for it)."
+          }
+        },
+        "$comment": "EV6: what OV3's input accepts beyond an objective."
       }
     }
   },
@@ -8881,4 +21810,4 @@ export const schemas = {
 };
 
 /** Compiled validators by name. */
-export const validators = { "cli-session": validate_cli_session, "p0-2-evidence-config": validate_p0_2_evidence_config, "p0-2-evidence": validate_p0_2_evidence };
+export const validators = { "cli-session": validate_cli_session, "compose-evidence": validate_compose_evidence, "p0-2-evidence-config": validate_p0_2_evidence_config, "p0-2-evidence": validate_p0_2_evidence };

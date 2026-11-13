@@ -84,3 +84,61 @@ every later one.
 
 Each fact the record confirms or corrects goes into the plan's section 3 in place, with the date (plan section 12),
 and the contracts whose answers failed are corrected from it.
+
+## Composer evidence: `compose-evidence-<date>[-n].json`
+
+The Capability Composer's first evidence ([capability-composer-plan.md](../capability-composer-plan.md), section 9.2,
+EV1 to EV6, EV1's cheap part), written by `scripts/records/compose-evidence.mjs`, run from a terminal:
+
+```
+node scripts/records/compose-evidence.mjs --cli-session
+```
+
+It has one mode: the user session the installed SideFX CLI holds, opened exactly as P0.2's `--cli-session` opens it
+(`scripts/records/cli-session.mjs`, above), against that session's endpoint. Sign-in and sign-out are never called, so
+the CLI stays signed in; when the CLI holds no session (`sfx-api login` has not been run, or the session expired) the
+script says so and reads nothing. It reads only: every request is a GET through the website's own client
+(`src/sfx-api/client.js` and `estate.js`, with the website's policy and contracts), its fetch refuses any other method
+before it is sent, and it never imports the run admission. What it reads is bounded by constants in the script: the
+catalog (`GET /circuits`, every row); the details and scenario reads of the capabilities it names (the financial chain
+the composer's source names, `render-markdown-html-page` and OV3) when the catalog lists them, and of 25 more across
+the namespaces (at least one per namespace, the rest by size, evenly spaced by id); at most three
+`?detailId=contract:<pk>` reads (OV3's input contracts, then one other capability's contract); and the installed CLI's
+own help (`sfx-api --help`, `sfx-api help`, `sfx-api capability --help`). A second run on the same day writes `-2`,
+and so on.
+
+| Member | What it holds |
+|---|---|
+| `record`, `format` | `compose-evidence`, and the format's version (1) |
+| `recordedAt`, `api`, `website` | When the run started (UTC), the API's host, the website's commit the script ran from |
+| `signIn`, `signOut` | `cli-session` and `not-exercised`: the CLI's session, never signed in or out by the script |
+| `bounds` | The constants: the sample across namespaces, the contract details, the EV1 matches and the EV5 ids kept |
+| `sample` | The named capabilities and whether the catalog lists them; every capability read, its namespace and why it was chosen |
+| `items.ev1` | The catalog searched (ids, names, promises and user stories) for assembly, binding, composition, validation, candidate, projection, simulation, fixture, proposal, wiring and topology: the patterns, per term the rows, the matching rows' ids, namespaces and definition digests with the terms and members that matched, and the API vocabulary (member, set, column and kind names) each term matches |
+| `items.ev2` | The details reads: dispositions and statuses, top-level members, sets per document, and per set its rows, columns, the columns that name a contract or a port and those holding contract ids, and its code columns; `contract_role` per role (rows, capabilities, root or other scenario); whether a capability lists one contract under two roles; the chains among the capabilities read (one's non-INPUT contract another's INPUT); each capability's contracts rows |
+| `items.ev3` | The scenario reads: dispositions, statuses, members, and per navigation, link, node and edge kind its count, members, id forms, how many ids `?detailId=` can open, code members, label lengths and digest kinds; per capability its status and kinds; and each contract detail read: what the answer and its `detail` hold, whether the body is a JSON Schema, and that schema's structure |
+| `items.ev4` | The catalog: rows, namespaces with their counts, whether it is sorted, ids in several namespaces or outside the website's capabilityId pattern, and per member its presence, JSON types, string kinds and lengths, ranges, booleans, distinct values, equality with the capabilityId, its vocabulary (at most 8 codes or identifiers) and a JSON string's member names; the members `circuits` v1 documents, those no row carries and those it does not document |
+| `items.ev5` | Per altitude term (circuit domain, circuit assembly, capability circuit, detailed circuits, assembly, altitude): the catalog rows and members stating it, the vocabulary naming it and the CLI's help; the CLI's build and each help invocation's exit code, line count, usage commands and term counts |
+| `items.ev6` | OV3: whether it is listed, its details' disposition, its contracts (role, id), and per INPUT contract its navigation item and its JSON Schema's structure (`no-item` when the scenario lists none for it) |
+| `answers` | Every answer the client read, in order: operation (query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke; no answer's shape or content |
+| `contracts` | Per contract: answers, passed, failed, and the distinct rules broken |
+| `seconds` | How long the whole run took |
+
+A declaration's words (a name, a promise, a user story, an intent, a label, a description) are matched and measured in
+the script and never kept: the record holds their presence, kinds and lengths. The values it keeps are the API's
+vocabulary (codes, namespaces, a member's values when all are codes or identifiers and there are at most 8),
+published capability, contract and navigation ids, and definition digests. A declared contract's schema is kept as
+structure (property names, types, bounds, required names, whether it is closed), never its descriptions or examples.
+
+**Its contract.** The table above is the record's contract, `records/compose-evidence` v1
+([contracts/records/compose-evidence.schema.json](../../contracts/records/compose-evidence.schema.json)), which the
+script validates the record against before it writes it (with `scripts/records/generated/records.js`, never shipped);
+a record that violates it is not written, and the script prints the rules it broke and the record. Registering the
+first record works as P0.2's does: the commit that adds the first `compose-evidence-<date>.json` also adds its source,
+`{"schema": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json", "dir": "docs/records", "match":
+"^compose-evidence-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\\.json$"}`, and adds `manifest-source` to the contract's
+enforcement on the `compose-evidence` boundary in `contracts/boundaries.json`.
+
+What the record confirms or corrects goes into the composer plan in place, with the date (its section 12): EV4 into
+`circuits` v2's examples, EV2 into section 3.2 and `compose.roles`, EV3 into screen 11, EV5 into sections 3.5 and 6.6,
+EV6 into CD9.

@@ -1383,7 +1383,7 @@
         "suffix": ".schema.json"
       },
       "out": "scripts/records/generated/records.js",
-      "description": "The records' contracts with compiled validators, generated beside scripts/records/ (never shipped): p0-2-evidence.mjs validates its record before it writes it."
+      "description": "The records' contracts with compiled validators, generated beside scripts/records/ (never shipped): p0-2-evidence.mjs and compose-evidence.mjs validate their records before they write them."
     }
   ],
   "tokens": [
