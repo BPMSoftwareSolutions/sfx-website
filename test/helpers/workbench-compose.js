@@ -19,6 +19,8 @@
  *   ./workbench-compose-canvas.js     the canvas, its states, viewpoints and altitudes, the status strip (4, 6 to 8, 11 to 14, 32)
  *   ./workbench-compose-simulate.js   the simulate, review and assembly pages (16 to 20, 27 to 31)
  *   ./workbench-compose-ask.js        the OV3 panel and asking OV3 (21, 25, 26)
+ *   ./workbench-compose-proposals.js  OV3's proposals: the tray, the meaning part inspected, each part applied, stale,
+ *                                     dismissed, and an answer that violates the proposal contract (22 to 24, 26)
  *
  * The catalog the fake answers is derived from the contracts' own examples (the circuits example, and the capabilities
  * the stored composition's example pins), so no capability is typed here. The crawls assert X2 (nothing on these pages
@@ -42,6 +44,7 @@ import { driveEdits } from './workbench-compose-edits.js';
 import { driveCanvas } from './workbench-compose-canvas.js';
 import { driveSimulate } from './workbench-compose-simulate.js';
 import { driveAsk } from './workbench-compose-ask.js';
+import { driveProposals } from './workbench-compose-proposals.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -312,6 +315,7 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await driveCanvas(drive);
   await driveSimulate(drive);
   await driveAsk(drive);
+  await driveProposals(drive);
 
   assert.equal(owner.fake.admissions.length, approvals, 'nothing in the Capability Composer admits a run but an approval, one run each (X2, W1, W2, CC1)');
   return { apps: [owner.app, offApp] };
@@ -375,4 +379,8 @@ export async function observeWorkbenchCompose({ t, add }) {
   const keys = new Set(seen.map((s) => s.key));
   for (const key of ['workbench-compose-list', 'workbench-compose', 'workbench-compose-simulate', 'workbench-compose-review', 'workbench-compose-assembly']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench compose: ctx for view "${key}" at ${ctx.path}`, ctx);
+  // Every OV3 answer the composer recognized as a proposal, as answered (workbench/composition-proposal: CC9).
+  const proposals = new Map();
+  for (const { ctx } of seen) for (const item of ctx.data?.proposal?.items ?? []) if (item.record) proposals.set(JSON.stringify(item.record), item.record);
+  [...proposals.values()].forEach((record, i) => add('workbench/composition-proposal.schema.json', `workbench compose: proposal ${i + 1}, as recognized`, record));
 }

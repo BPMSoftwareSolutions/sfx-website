@@ -13,6 +13,7 @@
  *   ./compose-canvas.js      the canvas and the status strip as the one SVG renderer receives them (4, 6-8, 11-14)
  *   ./compose-simulate.js    the simulate, review and assembly pages (16-20, 27-31)
  *   ./compose-ask.js         the OV3 panel and asking OV3 (21, 25, 26)
+ *   ./compose-proposals.js   OV3's proposals: recognized, drawn, applied in two parts and dismissed (22-24, 26)
  *
  * A composition is its owner's: the principal comes from the session, and an unknown composition and another person's
  * both answer 404 (CC12). Nothing here admits a run (CC1, CC7): an ask proposes a turn, and only the conversation's
@@ -26,6 +27,7 @@ import { createComposeEdits } from './compose-edits.js';
 import { createComposeCanvas } from './compose-canvas.js';
 import { createComposeSimulate } from './compose-simulate.js';
 import { createComposeAsk } from './compose-ask.js';
+import { createComposeProposals } from './compose-proposals.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -66,6 +68,7 @@ export const COMPOSE_INTENTS = Object.freeze({
     'compose-place', 'compose-move', 'compose-arrange', 'compose-expand', 'compose-bind', 'compose-unbind', 'compose-remove', 'compose-repin',
     'compose-undo', 'compose-redo', 'compose-restore',
     'compose-ask',
+    'compose-apply', 'compose-dismiss',
   ],
 });
 
@@ -75,15 +78,17 @@ const OWNER = Object.freeze({
   'compose-place': 'edits', 'compose-move': 'edits', 'compose-arrange': 'edits', 'compose-expand': 'edits', 'compose-bind': 'edits',
   'compose-unbind': 'edits', 'compose-remove': 'edits', 'compose-repin': 'edits', 'compose-undo': 'edits', 'compose-redo': 'edits', 'compose-restore': 'edits',
   'compose-ask': 'ask',
+  'compose-apply': 'proposals', 'compose-dismiss': 'proposals',
 });
 
 /**
  * The view state a post on a composition comes back to (query/workbench v4): what the person was looking at when they
  * posted, so an edit made in the Contracts viewpoint, an altitude in, the outline or a panel returns there. Read from the
  * page the post came from (the Referer: same-origin, which the pipeline has already checked, and sent whole under the
- * site's strict-origin-when-cross-origin policy), each value through the query contract; anything else is dropped.
+ * site's strict-origin-when-cross-origin policy), each value through the query contract; anything else is dropped. turn:
+ * the proposal the inspector or the canvas shows (query/workbench v5).
  */
-const KEPT_VIEW = Object.freeze(['viewpoint', 'altitude', 'outline', 'panel', 'inspect', 'card', 'binding', 'q', 'section']);
+const KEPT_VIEW = Object.freeze(['viewpoint', 'altitude', 'outline', 'panel', 'inspect', 'card', 'binding', 'q', 'section', 'turn']);
 
 /** @param {{kind: string}} route @returns {route is ComposeRoute} */
 export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composition', 'compose-simulate', 'compose-review', 'compose-assembly'].includes(route.kind);
@@ -143,10 +148,18 @@ export function createComposeAdmin(deps) {
     if (!row) return renderer.notFound(req, res, url);
     const doc = row.doc;
     const drift = await edits.driftOf(ctx, doc);
+    // The composition's own conversation, read once: the OV3 panel draws it, and OV3's proposals are recognized in it.
+    const read = await ask.threadOf(ctx, doc);
+    const proposal = await proposals.proposalsOf(ctx, doc, read, query.turn);
+    // A proposal's meaning part is inspected by its turn, while that turn carries one (?inspect=proposal&turn=).
+    const inspected = query.inspect === 'proposal'
+      ? (proposal.items ?? []).some((/** @type {any} */ i) => i.turn === query.turn) ? { inspect: 'proposal', turn: query.turn } : {}
+      : query.inspect ? { inspect: query.inspect } : {};
+    /** @type {{card?: string, binding?: string, inspect?: any, turn?: string}} */
     const selection = {
       ...(query.card && doc.candidate.cards.some((/** @type {any} */ c) => c.id === query.card) ? { card: query.card } : {}),
       ...(query.binding && doc.candidate.bindings.some((/** @type {any} */ b) => b.id === query.binding) ? { binding: query.binding } : {}),
-      ...(query.inspect ? { inspect: /** @type {'findings'|'trail'} */ (query.inspect) } : {}),
+      ...inspected,
     };
     const view = { selection, viewpoint: query.viewpoint ?? 'capabilities', altitude: query.altitude ?? 'assembly' };
     return render(
@@ -169,8 +182,8 @@ export function createComposeAdmin(deps) {
         status: canvas.statusOf(ctx, doc),
         inspector: await edits.inspectorOf(ctx, doc, { drift, ...view }),
         outlineForm: await edits.outlineOf(ctx, doc, { drift, ...view }),
-        ov3: await ask.panelOf(ctx, doc, state.ask),
-        proposal: { state: 'none' },
+        ov3: await ask.panelOf(ctx, doc, state.ask, read),
+        proposal,
       },
       { status: state.status, title: doc.title }
     );
@@ -211,7 +224,8 @@ export function createComposeAdmin(deps) {
   // The simulate, review and assembly pages draw the canvas too (with a simulation's overlay), from the same builders.
   const simulate = createComposeSimulate({ ...shared, canvasOf: canvas.canvasOf, statusOf: canvas.statusOf, driftOf: edits.driftOf, outlineOf: edits.outlineOf });
   const ask = createComposeAsk(shared);
-  const handlers = { documents, edits, ask };
+  const proposals = createComposeProposals(shared);
+  const handlers = { documents, edits, ask, proposals };
 
   /**
    * One composer request: the pipeline has run; route and post are the composer's.

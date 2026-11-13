@@ -16,7 +16,10 @@
  *                Ask OV3 why (inference, apart from the finding: CC9); Remove
  *   findings     everything the last kept check said, per binding and about the whole; admissible as answered; when,
  *                whose read, and stale; today, that no check is published (U31)
- *   the trail    the kept revisions, newest first, with what made each, Restore, Undo and Redo; the layout apart (CC2)
+ *   the trail    the kept revisions, newest first, with what made each (a proposal's part in the proposal's own words),
+ *                Restore, Undo and Redo; the layout apart (CC2)
+ *
+ * A proposal's meaning part (?inspect=proposal&turn=, screen 23) is drawn by ./proposal.js in this panel's frame.
  *
  * The frame draws two of its facts here (3.4): a binding checked and holding, and a card's declaration current, each
  * from a member of its own, never from a code a view could restyle, in the words the frame gives them once for every
@@ -354,8 +357,9 @@ function trailPanel(d, t) {
   /** @param {any} r */
   const row = (r) => {
     const now = r.revision === t.current.revision;
-    const sub = [T.by[r.by], refOf(r)].filter(Boolean).join(' · ');
-    return html`<li class="${cx('wb-apl-r', now && 'is-now')}">
+    // A proposal's part names the proposal and the part, in the proposal's own words (CC6, CC9; screen 24).
+    const sub = r.by === 'proposal' && r.ref?.part ? fill(cc.proposal.trail, { part: r.ref.part }) : [T.by[r.by], refOf(r)].filter(Boolean).join(' · ');
+    return html`<li class="${cx('wb-apl-r', now && 'is-now', r.by === 'proposal' && 'is-proposal')}">
         <span class="wb-apl-rev">${rev(r.revision)}</span>
         <span class="wb-apl-by">${icon(r.by === 'remedy' ? 'remedy' : r.by === 'proposal' ? 'proposal' : 'pencil', 'wb-i-xs')}<span><span class="wb-apl-what">${T.intents[r.intent]}${r.subject ? html` <code>${r.subject}</code>` : ''}</span><small>${sub} · ${time(r.at)} · ${counts(r.cards, r.bindings)} · ${digestCode(r.digest)}</small></span></span>
         ${now
@@ -391,10 +395,11 @@ function nonePanel(d) {
 
 /**
  * The panel itself (design CC.inspector): its head with a close link (back to the composition, nothing selected), its
- * body and its foot. With something selected, a phone shows it as a sheet.
+ * body and its foot. With something selected, a phone shows it as a sheet. Also the frame of a proposal's meaning part
+ * inspected (./proposal.js).
  * @param {any} d @param {{ic: string, title: unknown, kicker?: unknown, body: unknown, foot?: unknown, close?: boolean}} p
  */
-function panel(d, p) {
+export function panel(d, p) {
   const I = E.inspector;
   const open = p.close !== false;
   // The page may name the phone's sheet itself (?panel=): then this panel is the sheet only when it is the one named.

@@ -838,6 +838,7 @@
     "format": "{\"contractId\":\"{contract}\",\"candidateDigest\":\"<the digest below>\",\"summary\":\"<what it does, in a sentence or two>\",\"layout\":[{\"op\":\"move\",\"card\":\"c1\",\"x\":1,\"y\":1}],\"meaning\":[{\"op\":\"place\",\"card\":\"c9\",\"capabilityId\":\"<a capability the catalog declares>\",\"namespaceId\":\"<its namespace>\"},{\"op\":\"bind\",\"binding\":\"b9\",\"from\":{\"card\":\"c9\",\"role\":\"{product}\",\"contractId\":\"<a contract it declares>\"},\"to\":{\"card\":\"c1\",\"role\":\"{input}\",\"contractId\":\"<a contract it declares>\"}},{\"op\":\"unbind\",\"binding\":\"b1\"}]}"
   },
   "proposal": {
+    "title": "Proposal",
     "note": "Not yet yours: nothing changes until you apply a part.",
     "noteStale": "OV3’s suggestion for an earlier revision. Shown as what it was; it cannot be applied.",
     "noteApplied": "Applied by you: the trail names it.",

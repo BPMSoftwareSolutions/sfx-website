@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * The OV3 panel (docs/capability-composer-plan.md CB1, CB3, CD8, CD9; screens 21, 25, 26; designs/capability-composer
- * core.js CC.ov3Panel, CC.inference): the composition's own conversation, each turn as the conversation's page draws it
- * (src/views/workbench/turns.js: the approval card showing exactly the composed objective, the running card with Check
- * now, the finished answer through its view in OV3's own frame, refused, uncertain, cancelled), a link to the full
- * conversation, what an ask carries against the objective's bound and, when it does not fit, by how much (CD9), and the
- * instruction box labeled Ask OV3, which posts compose-ask. Nothing here runs anything: an ask proposes a turn, and only
- * its approval, posted to the conversation, admits (W1).
+ * The OV3 panel (docs/capability-composer-plan.md CB1, CB2, CB3, CD8, CD9; screens 21, 22, 25, 26; designs/capability-
+ * composer core.js CC.ov3Panel, CC.inference): the composition's own conversation, each turn as the conversation's page
+ * draws it (src/views/workbench/turns.js: the approval card showing exactly the composed objective, the running card with
+ * Check now, the finished answer through its view in OV3's own frame, or as OV3's proposal with its tray (./proposal.js),
+ * refused, uncertain, cancelled), a link to the full conversation, what an ask carries against the objective's bound
+ * and, when it does not fit, by how much (CD9), and the instruction box labeled Ask OV3, which posts compose-ask. Nothing
+ * here runs anything: an ask proposes a turn, and only its approval, posted to the conversation, admits (W1).
  *
  * While a turn is admitting or running the thread carries the conversation page's poll hook (data-wb-poll,
  * data-wb-poll-seconds) and its polite status line, so public/js/workbench.js keeps the run current here as it does
@@ -25,6 +25,7 @@ import { miniEmblem } from '../art.js';
 import { fill } from '../copy.js';
 import { turnView } from '../turns.js';
 import { absence, cc, paths } from './frame.js';
+import { proposalAnswer } from './proposal.js';
 
 /** The instruction box's id: a composed turn's Edit goes to it (turns.js). */
 const ASK_BOX = 'wb-cc-ask-in';
@@ -46,6 +47,7 @@ function selectionOf(d) {
     ...(s.card ? { card: s.card } : {}),
     ...(s.binding ? { binding: s.binding } : {}),
     ...(s.inspect ? { inspect: s.inspect } : {}),
+    ...(s.turn ? { turn: s.turn } : {}),
     viewpoint: d.viewpoint,
     altitude: d.altitude,
     ...(d.outline ? { outline: '1' } : {}),
@@ -115,9 +117,16 @@ export function ov3Panel(d, ctx, o = {}) {
   const t = p.thread;
   const conversation = t.state === 'ok' ? t.conversation : null;
   const busy = Boolean(conversation && t.polling);
-  // Each turn as the conversation's page draws it: the same data (workbench/view conversation) and the same renderer.
+  // Each turn as the conversation's page draws it: the same data (workbench/view conversation) and the same renderer;
+  // a turn that answered with OV3's proposal contract draws its proposal there (CC9: ./proposal.js).
   const page = { token: d.token, run: d.run, network: d.network, conversation };
-  const where = { inComposition: { max: p.size.max, checkAt: { action: paths.composition(d.composition.id), fields: selectionOf(d) } } };
+  const proposals = new Map((d.proposal?.items ?? []).map((/** @type {any} */ i) => [i.turn, i]));
+  /** @param {any} turn @param {unknown} answer */
+  const answerOf = (turn, answer) => {
+    const item = proposals.get(turn.turnId);
+    return item ? proposalAnswer(d, item, turn, answer) : undefined;
+  };
+  const where = { inComposition: { max: p.size.max, checkAt: { action: paths.composition(d.composition.id), fields: selectionOf(d) }, answerOf } };
   const turns = conversation
     ? conversation.turns.map((/** @type {any} */ turn) => turnView(ctx ?? /** @type {any} */ ({}), page, turn, paths.conversation(conversation.id), where))
     : absence({ icon: 'chat', title: A.none, text: A.noneText });

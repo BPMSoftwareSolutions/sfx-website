@@ -7,6 +7,8 @@
  * post does (W1), and the approval card shows exactly that text. An answer is shown as an answer; a proposal can change
  * the canvas only as a proposal the person applies (CC9: ./compose-proposals.js).
  *
+ *   threadOf  the composition's own conversation, read once for a page: the panel's thread, and the stored turns with
+ *             each finished turn's answer as drawn, which ./compose-proposals.js recognizes OV3's proposals from
  *   panelOf   the panel's data (contracts/workbench/compose/ask.schema.json panel): the conversation, each turn as the
  *             conversation's page draws it (./view.js), what an ask carries against the bound, the instruction box
  *   post      compose-ask: refused with what was typed kept (blank, too long, too large, busy, a limit), or a form from
@@ -25,6 +27,12 @@ import { conversationOf, pollingOf } from './view.js';
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
 /** @typedef {NonNullable<import('./compose-admin.js').ComposerState['ask']>} Typed */
 /** @typedef {{card: string} | {binding: string}} Subject */
+/**
+ * The composition's own conversation as one page reads it (threadOf): the panel's thread (ask.schema.json thread); the
+ * conversation as stored, or null while the composition has none; and each finished turn's answer as drawn
+ * (./outcomes.js), by turn.
+ * @typedef {{thread: Record<string, any>, conversation: any | null, outcomes: Map<string, import('../../lib/outcome-view.js').OutcomeModel>}} Thread
+ */
 
 /** Write attempts before recording the composition's conversation is given up as a conflict. */
 const ATTEMPTS = 5;
@@ -117,27 +125,35 @@ export function createComposeAsk(deps) {
   }
 
   /**
-   * The panel's thread: the composition's own conversation, each turn as its page draws it, its running turns read
-   * (W4) but not followed here: the panel's page polls the conversation's state, which follows with the viewer's
-   * session (X11). Reads only; admits nothing (W1).
+   * The composition's own conversation, read once for a page (Thread): the panel's thread, each turn as its page draws
+   * it, its running turns read (W4) but not followed here: the panel's page polls the conversation's state, which
+   * follows with the viewer's session (X11); and the stored turns with their answers, for the proposals (CC9). Reads
+   * only; admits nothing (W1).
    * @param {ComposeCtx} ctx @param {any} doc
+   * @returns {Promise<Thread>}
    */
   async function threadOf(ctx, doc) {
     const { principal, token } = ctx;
-    if (!principal || !(await ownConversation(principal, doc))) return { state: 'none' };
+    /** @type {Thread} */
+    const none = { thread: { state: 'none' }, conversation: null, outcomes: new Map() };
+    if (!principal || !(await ownConversation(principal, doc))) return none;
     const labels = declarations.labels(principal);
     const shown = await service.refresh(principal, doc.conversationId, token, null, { labels, follow: false });
-    if (!shown) return { state: 'none' };
+    if (!shown) return none;
     const { doc: conversation, live } = shown;
     /** @type {Map<string, Record<string, any>>} */
     const scopes = new Map();
     for (const turn of conversation.turns) if (turn.service && turn.phase === 'ready') scopes.set(turn.turnId, await declarations.scope(turn.service, principal, token));
     const outcomes = await service.answers(principal, conversation.turns);
     return {
-      state: 'ok',
-      conversation: conversationOf(conversation, live, scopes, labels, outcomes, { id: doc.compositionId, title: doc.title }),
-      polling: pollingOf(conversation),
-      pollSeconds: policy.pollSeconds,
+      thread: {
+        state: 'ok',
+        conversation: conversationOf(conversation, live, scopes, labels, outcomes, { id: doc.compositionId, title: doc.title }),
+        polling: pollingOf(conversation),
+        pollSeconds: policy.pollSeconds,
+      },
+      conversation,
+      outcomes,
     };
   }
 
@@ -154,18 +170,21 @@ export function createComposeAsk(deps) {
   }
 
   return {
+    threadOf,
+
     /**
      * The OV3 panel (contracts/workbench/compose/ask.schema.json panel).
      * @param {ComposeCtx} ctx @param {any} doc @param {Typed} [typed] what a refused ask typed, kept
+     * @param {Thread} [read] the conversation as this page already read it (threadOf); read here when absent
      * @returns {Promise<Record<string, any>>}
      */
-    async panelOf(ctx, doc, typed = {}) {
+    async panelOf(ctx, doc, typed = {}, read) {
       const { run, token } = ctx;
       const state = run.canRun && token ? 'ok' : run.reason === 'disabled' ? 'disabled' : 'needs-identity';
       const subject = subjectIn(doc.candidate, typed);
       return {
         state,
-        thread: await threadOf(ctx, doc),
+        thread: (read ?? (await threadOf(ctx, doc))).thread,
         size: sizeOf(doc, subject),
         ...(state === 'ok'
           ? {

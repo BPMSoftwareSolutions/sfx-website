@@ -25,6 +25,7 @@ import { canvasSvg, canvasToolbar, statusStrip } from '../workbench/compose/canv
 import { inspectorPanel } from '../workbench/compose/inspector.js';
 import { outlineForm } from '../workbench/compose/outline.js';
 import { ov3Panel } from '../workbench/compose/ov3.js';
+import { proposalInspector } from '../workbench/compose/proposal.js';
 import { icon } from '../workbench/icons.js';
 
 /** @typedef {'catalog'|'inspector'|'ov3'} Panel */
@@ -63,7 +64,7 @@ export default function render(ctx) {
           <div class="wb-cc-canvas">${canvasSvg(d.canvas)}</div>
           ${outlineForm(d)}
         </section>
-        ${inspector ? inspectorPanel(d, { sheet: sheet === 'inspector' }) : ''}
+        ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
       </div>
       ${ov3Panel(d, ctx, { sheet: sheet === 'ov3', close: at })}
     </div>

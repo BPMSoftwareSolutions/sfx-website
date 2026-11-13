@@ -23,8 +23,9 @@
  * person's side is their instruction, with the candidate revision it carried and what it was about; the approval card
  * shows the composed objective exactly (W1), and once approved the objective stays one step away. In the composition's
  * OV3 panel (TurnOptions inComposition) it is drawn as the design draws it there: how the objective was composed and its
- * size against the bound, "Check now" reloading the composer, and the answer in OV3's own frame (CC9): an answer, not a
- * proposal, or for "why" an explanation, never the estate's finding's frame. On a composition's own conversation, a
+ * size against the bound, "Check now" reloading the composer, and the answer in OV3's own frame (CC9): its proposal tray
+ * when it answered with the proposal contract (./compose/proposal.js, through TurnOptions), an answer, not a proposal,
+ * or for "why" an explanation, never the estate's finding's frame. On a composition's own conversation, a
  * finished turn that kept evidence links to its evidence replay over the composition (6.8), on both.
  */
 import { html, cx } from '../../lib/html.js';
@@ -46,9 +47,11 @@ import { cc } from './compose/frame.js';
 /** @typedef {import('../layout.js').PageContext} PageContext */
 /**
  * Where a turn is drawn.
- * @typedef {{inComposition?: {max: number, checkAt: {action: string, fields: Record<string, string>}}}} TurnOptions
+ * @typedef {{inComposition?: {max: number, checkAt: {action: string, fields: Record<string, string>}, answerOf?: (turn: any, answer: unknown) => unknown}}} TurnOptions
  *   inComposition: in its composition's OV3 panel (src/views/workbench/compose/ov3.js): max, the objective's bound;
- *   checkAt, the GET "Check now" makes there (the composer, with its selection), so it never leaves the composer.
+ *   checkAt, the GET "Check now" makes there (the composer, with its selection), so it never leaves the composer;
+ *   answerOf, the answer area of a turn that answered with OV3's proposal contract (the proposal tray, or what the answer
+ *   violates: src/views/workbench/compose/proposal.js), undefined for any other answer.
  */
 
 /** The instruction box an Edit of a composed turn goes to (src/views/workbench/compose/ov3.js). */
@@ -248,12 +251,15 @@ function followed(p) {
 }
 
 /**
- * A composed turn's answer in its composition's OV3 panel, in OV3's own frame (CC9; the design's screens 25 and 26):
- * for "why" (a card or a binding) an explanation, marked as inference and as not the estate's finding; otherwise an
- * answer, not a proposal: none is declared (U34), so nothing in it can change the canvas.
- * @param {any} turn @param {unknown} answer the answer as drawn
+ * A composed turn's answer in its composition's OV3 panel, in OV3's own frame (CC9; the design's screens 22, 25 and
+ * 26): one that answered with the proposal contract as its proposal (TurnOptions answerOf); for "why" (a card or a
+ * binding) an explanation, marked as inference and as not the estate's finding; otherwise an answer, not a proposal:
+ * nothing in it can change the canvas.
+ * @param {any} turn @param {unknown} answer the answer as drawn @param {TurnOptions} o
  */
-function inferenceFrame(turn, answer) {
+function inferenceFrame(turn, answer, o) {
+  const proposal = o.inComposition?.answerOf?.(turn, answer);
+  if (proposal) return proposal;
   const T = cc.ask.turn;
   const c = turn.compose;
   if (c.card || c.binding) {
@@ -313,7 +319,7 @@ function runResult(ctx, d, turn, o) {
       ${counts.length ? html`<div class="wb-run-foot">${counts.map(([label, n]) => html`<span>${label} <b>${n}</b></span>`)}</div>` : ''}
     </section>
     ${failed ? failure(r.failure) : ''}
-    ${model ? (turn.compose && o.inComposition ? inferenceFrame(turn, outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref })) : outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref })) : ''}
+    ${model ? (turn.compose && o.inComposition ? inferenceFrame(turn, outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref }), o) : outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref })) : ''}
     <div class="wb-receipts" aria-label="${ui.turn.receipts}">
       ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
       ${r.digest ? html`<span class="wb-rc" title="${r.digest}">${icon('shield', 'wb-i-xs')}${ui.turn.digest} <code>${shortDigest(r.digest)}</code>${copyButton(r.digest, ui.turn.digest)}</span>` : ''}
