@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!--
+  Incident operations in the workbench: the interactive design prototype (docs/incident-operations-plan.md section 6).
+  Sample data, no network calls, dark only. Open this file directly in a browser; the review page, index.html, frames
+  every screen side by side. Screens are hash names (#incident); "+still" stops motion, "+embed" hides the prototype's
+  own controls and "+palette" opens the command palette over the screen.
+  Files: css/site.css, css/workbench.css, css/workbench-machinery.css, css/workbench-views.css (snapshots of the live
+  stylesheets at 82bb358), css/operations.css (the new components, one section per screen file);
+  js/art.js (the live icon sprite and emblems, plus the new icons), js/records.js (every sample record and view
+  declaration), js/core.js (helpers, the resolver, the chrome, the router) and js/screens/*.js (the screens, each
+  registering itself with IO.screen). core.js renders on DOMContentLoaded, after every screen file has run; a missing
+  screen file leaves the others working.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workbench prototype · Incident operations</title>
+<meta name="description" content="Cloud reliability and incident operations in the OV3 workbench: service health, one incident from its signals to its verified restoration, the affected person's notice, learning, rehearsals and inspectable runs. A design prototype with sample data.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3Ccircle cx='12' cy='3' r='1.6' fill='%23e2b53e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/workbench.css">
+<link rel="stylesheet" href="css/workbench-machinery.css">
+<link rel="stylesheet" href="css/workbench-views.css">
+<link rel="stylesheet" href="css/operations.css">
+</head>
+<body class="wb-body">
+<main id="main" tabindex="-1"></main>
+<script src="js/art.js"></script>
+<script src="js/records.js"></script>
+<script src="js/core.js"></script>
+<script src="js/screens/health.js"></script>
+<script src="js/screens/incident.js"></script>
+<script src="js/screens/response.js"></script>
+<script src="js/screens/person.js"></script>
+<script src="js/screens/runs.js"></script>
+</body>
+</html>

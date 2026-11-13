@@ -541,6 +541,11 @@ designs/gcp-integration/          the GCP integration program's plan (docs/gcp-i
                                   docs/gcp-integration-plan.md, which builds it): index.html (the review page) and
                                   workbench.html (the clickable prototype with sample data; never served or deployed);
                                   css/site.css and css/workbench.css are snapshots of the live stylesheets
+designs/incident-operations/      cloud reliability, incident operations and run inspection in the workbench (draft 1,
+                                  2026-11-12, by docs/incident-operations-plan.md section 6): index.html (the review
+                                  page) and workbench.html (the prototype: records drawn through view declarations in
+                                  js/records.js, two of the owner's real runs among them; never served or deployed);
+                                  css/ holds snapshots of the live stylesheets and operations.css, the new components
 docs/gcp-integration/             the GCP integration program's plan set, maintained here: the implementation plan
                                   (fifth revision), its realization and provider verticals, the superseded first plan,
                                   the owner's directions, the source material and the catalogue baseline; records/

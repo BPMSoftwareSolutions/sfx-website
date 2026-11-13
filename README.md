@@ -144,6 +144,9 @@ designs/agentic-workbench/  the agentic workbench design (approved 2026-11-11): 
 designs/gcp-integration/  the GCP integration program's plan (docs/gcp-integration/) in the workbench (draft 1,
                           2026-11-11): open index.html; workbench.html is the clickable prototype (sample data,
                           never served or deployed)
+designs/incident-operations/  cloud reliability, incident operations and run inspection in the workbench
+                          (docs/incident-operations-plan.md; draft 1, 2026-11-12): open index.html; workbench.html is
+                          the clickable prototype (sample data and two real runs; never served or deployed)
 public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
                           is checked against one crawl of the running site (test/helpers/observe.js)
