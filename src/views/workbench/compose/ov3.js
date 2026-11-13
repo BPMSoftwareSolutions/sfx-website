@@ -71,14 +71,16 @@ function sizeBlock(d) {
 
 /**
  * The instruction box (6.7): what a refused ask typed, kept, with why; the card or binding a "why" was about, kept; the
- * note that nothing runs until approved. Send is off only when the candidate leaves no room for any words (CD9).
+ * note that nothing runs until approved. It takes no more words than fit beside the candidate, and Send is off only when
+ * the candidate leaves no room for any (CD9).
  * @param {any} d ctx.data
  */
 function askBox(d) {
   const A = cc.ask;
   const a = d.ov3.ask;
   const s = d.ov3.size;
-  const full = s.chars >= s.max;
+  const room = s.max - s.chars;
+  const full = room < 1;
   const tooLarge = fill(A.tooLarge, { over: num(s.over), chars: num(s.chars), max: num(s.max) });
   const error = a.error
     ? a.error === 'too-large' && full ? tooLarge : fill(A.errors[a.error] ?? a.error, { max: num(a.error === 'too-long' ? a.maxChars : s.max), chars: num(s.chars) })
@@ -91,7 +93,7 @@ function askBox(d) {
     token: d.token,
     fields: { at: String(d.composition.candidate.revision), ...(a.card ? { card: a.card } : {}), ...(a.binding ? { binding: a.binding } : {}) },
     body: html`<label class="wb-cc-ask-l" for="${ASK_BOX}">${miniEmblem(false)}<span>${A.label}</span></label>
-      <textarea class="wb-cc-ask-in" id="${ASK_BOX}" name="instruction" rows="2" maxlength="${a.maxChars}" required placeholder="${A.placeholder}" aria-describedby="${error ? 'wb-cc-ask-err ' : ''}wb-cc-ask-note"${a.error ? html` aria-invalid="true"` : ''}>${a.instruction ?? ''}</textarea>
+      <textarea class="wb-cc-ask-in" id="${ASK_BOX}" name="instruction" rows="2" maxlength="${full ? a.maxChars : Math.min(a.maxChars, room)}" required placeholder="${A.placeholder}" aria-describedby="${error ? 'wb-cc-ask-err ' : ''}wb-cc-ask-note"${a.error ? html` aria-invalid="true"` : ''}>${a.instruction ?? ''}</textarea>
       ${error ? html`<p class="wb-cc-ask-over" id="wb-cc-ask-err" role="alert">${icon('alert', 'wb-i-xs')}<span>${error}</span></p>` : ''}
       <div class="wb-cc-ask-bar">${subject ? html`<span class="wb-mchip">${icon(a.card ? 'card' : 'binding', 'wb-i-xs')}${fill(A.turn.about, { subject })}</span>` : ''}<span class="wb-cc-ask-note" id="wb-cc-ask-note">${icon('shield', 'wb-i-xs')}${A.note}</span><button class="wb-send" type="submit" aria-label="${A.send}" title="${A.send}"${full ? html` disabled` : ''}>${icon('arrow-up', 'wb-i-sm')}</button></div>`,
   });

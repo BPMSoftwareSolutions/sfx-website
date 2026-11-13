@@ -24,7 +24,8 @@
       "else": { "type": "object", "properties": { "ask": false } },
       "examples": [
         { "state": "needs-identity", "thread": { "state": "none" }, "size": { "chars": 1650, "max": 4000, "over": 0 } },
-        { "state": "disabled", "thread": { "state": "none" }, "size": { "chars": 5210, "max": 4000, "over": 1210 } }
+        { "state": "disabled", "thread": { "state": "none" }, "size": { "chars": 5210, "max": 4000, "over": 1210 } },
+        { "state": "ok", "thread": { "state": "none" }, "size": { "chars": 1702, "max": 4000, "over": 0 }, "ask": { "maxChars": 2000, "instruction": "Why can’t these two connect?", "error": "limit-conversations", "binding": "b1" } }
       ]
     },
     "thread": {

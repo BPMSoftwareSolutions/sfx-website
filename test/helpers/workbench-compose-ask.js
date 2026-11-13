@@ -10,8 +10,8 @@
  * (303 to the composition, 4.5), another ask while its run is in flight (busy), the run followed by the conversation's
  * state as the panel's page polls it, and its answer, an answer and not a proposal (U34); "why" about a binding, refused
  * and asked again from the panel with the binding kept, approved, and answered as OV3's explanation (CC9); a candidate
- * too large to send (CD9: nothing proposed); a viewer without a SideFX session (404) and the panel when nothing can be
- * asked (the contract's own examples).
+ * too large to send (CD9: nothing proposed); a viewer without a SideFX session (404); and, from the panel contract's own
+ * examples, the panel when nothing can be asked and an ask refused at the person's limit.
  */
 import assert from 'node:assert/strict';
 import { endpoints } from '../../src/policy/endpoints.js';
@@ -130,11 +130,12 @@ export async function driveAsk(c) {
   onPost?.('compose-ask', "break-glass: ask OV3 about the owner's composition", body);
   const refused = await glass.post("break-glass: ask OV3 about the owner's composition", story.path, new URLSearchParams(body));
   assert.equal(refused.status, 404, 'a viewer without a SideFX session asks nothing (CC12)');
-  // The panel when nothing can be asked (no SideFX session; sign-in off): the composer itself needs a principal, so
-  // these are the panel contract's own examples, drawn through the real view.
+  // States no post here reaches, as the panel contract's own examples drawn through the real view: nothing can be asked
+  // (no SideFX session; sign-in off: the composer itself needs a principal), and an ask refused at the person's limit.
   for (const ov3 of schemaOf('workbench/compose/ask.schema.json').$defs.panel.examples) {
-    views.set({ label: `the OV3 panel (${ov3.state})`, key: 'workbench-compose', data: { ov3 } });
-    await expect(b, `ask: the OV3 panel when nothing can be asked (${ov3.state})`, story.path, 200);
+    const state = ov3.ask?.error ?? ov3.state;
+    views.set({ label: `the OV3 panel (${state})`, key: 'workbench-compose', data: { ov3 } });
+    await expect(b, `ask: the OV3 panel (${state})`, story.path, 200);
   }
   views.set(null);
 
