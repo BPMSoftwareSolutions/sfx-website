@@ -34,13 +34,14 @@ const ATTENTION = { ready: ui.side.needsApproval, admitting: ui.side.starting, r
 const TONE = {
   expired: 'warn', busy: 'warn', conflict: 'warn', 'limit-conversations': 'warn', 'limit-turns': 'warn', 'limit-admissions': 'warn',
   'needs-identity': 'warn', disabled: 'warn', ended: 'warn', refused: 'error', uncertain: 'warn', unavailable: 'error', 'not-found': 'error',
+  'proposal-stale': 'warn', 'proposal-not-applicable': 'warn',
 };
 const TONE_ICON = { ok: 'check-circle', warn: 'info', error: 'alert' };
 /**
  * The Capability Composer's notices of a change of meaning that Undo takes back (docs/capability-composer-plan.md 6.8:
  * "Delete removes with Undo"): its own page posts compose-undo at the candidate revision it shows (CD18).
  */
-const COMPOSE_UNDO = new Set(['card-removed', 'unbound', 'card-placed', 'bound', 'card-repinned', 'card-repinned-unbound', 'revision-restored']);
+const COMPOSE_UNDO = new Set(['card-removed', 'unbound', 'card-placed', 'bound', 'card-repinned', 'card-repinned-unbound', 'revision-restored', 'proposal-meaning-applied']);
 /** The composer's own words for the palette (content/workbench-compose frame). @type {any} */
 const CF = composeCopy.frame;
 

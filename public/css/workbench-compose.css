@@ -1947,3 +1947,10 @@ a.wb-pm-side:hover {color:var(--text);background:var(--panel-2)}
 @media (max-width:767px) {
   .wb-cc-work {display:contents}
 }
+/* === CB2: the proposal tray and its meaning part (server track) */
+/* The tray's and the meaning part's rules came with the design's collaborate section above (wb-inf, wb-pp-, wb-nap,
+ * wb-apl-). These are what the live tray draws beyond the design's samples: a part applied says when, in its group's
+ * head where its Apply was; and why a proposed meaning part cannot be applied sits under its operations. */
+.wb-pp-gh>.wb-pp-applied {margin-left:auto}
+.wb-pp-applied .wb-i {color:var(--accent-3)}
+.wb-pp-g>.wb-pp-why {margin-top:8px}
