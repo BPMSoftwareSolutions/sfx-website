@@ -33,6 +33,10 @@
  * `updatedAt` records a conversation's last activity (an objective, an approval and its outcome, a run's end, a
  * cancel or restore), which orders and groups the sidebar; renaming, moving, pinning or archiving it doesn't
  * move it.
+ *
+ * A composition's own conversation (docs/capability-composer-plan.md CD8) is an ordinary one that records the
+ * composition (compositionId); each turn an ask composed keeps its provenance (compose: the candidate revision and
+ * digest, the instruction). Its objective is the composed text, admitted verbatim like any other (W1).
  */
 import crypto from 'node:crypto';
 import { ContentConflictError, ContentContractError } from '../../store/content/documents.js';
@@ -58,6 +62,11 @@ import { createObserver } from './observe.js';
 /**
  * The declared meaning of an outcome variant of a turn's service, when its declaration is readable (declarations.js).
  * @typedef {(service: Record<string, any>, status: string, principalId: string, token: string) => Promise<string | undefined>} MeaningOf
+ */
+/**
+ * Each finished turn's answer as drawn (./outcomes.js): its published view, the generic view or Markdown. Reads the
+ * views store only; never the API.
+ * @typedef {(turns: any[], principalId: string) => Promise<Map<string, import('../../lib/outcome-view.js').OutcomeModel>>} AnswersOf
  */
 
 /** Phases that change without a post: the page polls while its latest turn is in one. */
@@ -125,6 +134,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   review?: import('./review.js').Review,
  *   actions?: import('./actions.js').Actions,
  *   meaningOf?: MeaningOf,
+ *   answersOf?: AnswersOf,
  *   policy: WorkbenchPolicy,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
@@ -132,9 +142,10 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   (docs/gcp-integration-plan.md 6.2): the stream reader the follower of a running turn reads (./observe.js, built
  *   here because this service writes the progress it reduces), the evidence read once at a run's end (./review.js),
  *   and the declared actions (none is declared yet: an action turn is never proposed). meaningOf: an outcome
- *   variant's declared meaning, from the turn's service declaration.
+ *   variant's declared meaning, from the turn's service declaration. answersOf: each finished turn's answer as drawn,
+ *   so a conversation's page and a composition's OV3 panel draw the same answer one way (answers below).
  */
-export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, policy, logger, now }) {
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, answersOf, policy, logger, now }) {
   void actions;
   const store = createWorkbenchStore({ store: content });
   // The follower of running turns (6.5): it writes the progress it reduces through this service only.
@@ -151,8 +162,9 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
   /**
    * A new turn, proposed for approval. Its idempotency key is minted now and sent with its one admission.
    * @param {string} objective @param {string} at @param {Record<string, any>} [service] the declared service it was composed from (journey serviceRef)
+   * @param {Record<string, any>} [compose] the composition it was composed from (compose-defs askRef; docs/capability-composer-plan.md CD8)
    */
-  const newTurn = (objective, at, service) => ({ turnId: randomId('t', 10), objective, phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID(), ...(service ? { service } : {}) });
+  const newTurn = (objective, at, service, compose) => ({ turnId: randomId('t', 10), objective, phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID(), ...(service ? { service } : {}), ...(compose ? { compose } : {}) });
 
   /**
    * A conversation's title from its first objective: one line, at most titleMaxChars (cut at a word when it can
@@ -524,12 +536,15 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
 
     /**
      * Start a conversation with its first objective, proposed for approval (nothing runs).
-     * @param {string} principalId @param {{objective: string, projectId: string | null, service?: Record<string, any>, unit?: Record<string, any>}} input
+     * @param {string} principalId
+     * @param {{objective: string, projectId: string | null, service?: Record<string, any>, unit?: Record<string, any>, compositionId?: string, compose?: Record<string, any>, title?: string}} input
      *   service: the declared service the objective was composed from (journey serviceRef). unit: the program unit
-     *   it was started for (journey unitRef).
+     *   it was started for (journey unitRef). compositionId, compose: the composition whose own conversation this is,
+     *   and what its first turn was composed from (docs/capability-composer-plan.md CD8). title: the conversation's
+     *   title when its first objective would make a poor one (a composition's: the composition's title).
      * @returns {Promise<{disposition: 'created', conversationId: string} | {disposition: 'empty'|'too-long'|'limit-conversations'}>}
      */
-    async start(principalId, { objective: raw, projectId, service, unit }) {
+    async start(principalId, { objective: raw, projectId, service, unit, compositionId, compose, title }) {
       const checked = objectiveFrom(raw);
       if ('error' in checked) return { disposition: checked.error };
       if ((await store.list(principalId)).length >= policy.limits.conversationsPerPrincipal) return { disposition: 'limit-conversations' };
@@ -540,14 +555,15 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
           id: documentId(principalId, conversationId),
           principalId: principalOf(principalId),
           conversationId,
-          title: titleFrom(checked.objective),
+          title: titleFrom(title ?? checked.objective),
           projectId,
           pinned: false,
           archived: false,
           createdAt: at,
           updatedAt: at,
-          turns: [newTurn(checked.objective, at, service)],
+          turns: [newTurn(checked.objective, at, service, compose)],
           ...(unit ? { unit } : {}),
+          ...(compositionId ? { compositionId } : {}),
         };
         try {
           await store.create(doc);
@@ -564,9 +580,10 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * A follow-up objective: it supersedes a latest turn still waiting for approval, and is proposed itself.
      * @param {string} principalId @param {string} conversationId @param {string} raw
      * @param {Record<string, any>} [service] the declared service it was composed from (journey serviceRef)
+     * @param {Record<string, any>} [compose] the composition it was composed from (compose-defs askRef; CD8)
      * @returns {Promise<'added'|'empty'|'too-long'|'limit-turns'|'busy'|'conflict'|'not-found'>}
      */
-    async followUp(principalId, conversationId, raw, service) {
+    async followUp(principalId, conversationId, raw, service, compose) {
       const checked = objectiveFrom(raw);
       /** @type {'added'|'empty'|'too-long'|'limit-turns'|'busy'} */
       let verdict = 'error' in checked ? checked.error : 'added';
@@ -580,7 +597,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
         verdict = 'added';
         const at = iso();
         if (latest.phase === 'ready') doc.turns[doc.turns.length - 1] = { ...latest, phase: 'superseded' };
-        const turn = newTurn(checked.objective, at, service);
+        const turn = newTurn(checked.objective, at, service, compose);
         turnId = turn.turnId;
         doc.turns.push(turn);
         doc.updatedAt = at;
@@ -748,7 +765,10 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * turn left admitting too long recorded uncertain. Reads, never admits (W1, X2).
      * @param {string} principalId @param {string} conversationId @param {string | null} token
      * @param {number | null} [sessionExpiresAt] when the viewer's session ends: a follower started for them stops by then (X11)
-     * @param {{labels?: Readonly<Record<string, string>>}} [opts] labels: declared names by capability id, for the steps (6.5 rule 2)
+     * @param {{labels?: Readonly<Record<string, string>>, follow?: boolean}} [opts] labels: declared names by capability
+     *   id, for the steps (6.5 rule 2). follow: false reads the runs and how each is followed without starting or
+     *   renewing a follower: for a caller that cannot say when the viewer's session ends (a composition's OV3 panel,
+     *   whose page polls this conversation's state, which follows; X11).
      * @returns {Promise<{doc: any, live: Map<string, Live>} | null>} null when there is no such conversation
      */
     async refresh(principalId, conversationId, token, sessionExpiresAt = null, opts = {}) {
@@ -773,7 +793,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
           }
         }
         // Still running: followed (a follower started, or told someone still looks), and how, as the state repeats it.
-        if (token) observer.follow({ principalId, conversationId, turnId: turn.turnId, runId: turn.runId, token, sessionExpiresAt, ...(turn.progress ? { progress: turn.progress } : {}), ...(opts.labels ? { labels: opts.labels } : {}) });
+        if (token && opts.follow !== false) observer.follow({ principalId, conversationId, turnId: turn.turnId, runId: turn.runId, token, sessionExpiresAt, ...(turn.progress ? { progress: turn.progress } : {}), ...(opts.labels ? { labels: opts.labels } : {}) });
         const observation = observer.observation(turn.runId);
         if (step.kind === 'live') live.set(turn.turnId, { ...(step.runState ? { runState: step.runState } : {}), elapsedSeconds, observation });
         else live.set(turn.turnId, { elapsedSeconds, unavailable: true, observation });
@@ -781,6 +801,16 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       // The follower may have written a newer snapshot meanwhile: the page shows what the store holds now.
       if (live.size) doc = (await store.get(principalId, conversationId))?.doc ?? doc;
       return { doc, live };
+    },
+
+    /**
+     * Each finished turn's answer as drawn (docs/outcome-views-plan.md 4.4): what a conversation's page and a
+     * composition's OV3 panel both draw. Reads the views store only: it calls no API and admits nothing.
+     * @param {string} principalId @param {any[]} turns
+     * @returns {Promise<Map<string, import('../../lib/outcome-view.js').OutcomeModel>>}
+     */
+    async answers(principalId, turns) {
+      return answersOf ? answersOf(turns, principalId) : new Map();
     },
 
     /**

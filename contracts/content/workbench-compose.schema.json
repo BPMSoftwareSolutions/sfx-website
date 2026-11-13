@@ -231,8 +231,112 @@
     "ask": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "The OV3 panel and the template that composes an ask (the template names each placeholder exactly once, by pattern): the ask track's.",
-      "properties": {}
+      "required": ["title", "sub", "full", "label", "placeholder", "send", "note", "none", "noneText", "needsIdentity", "needsIdentityText", "disabled", "disabledText", "errors", "tooLarge", "size", "notSent", "notSentText", "byReference", "turn", "subject", "template"],
+      "$comment": "The OV3 panel (screens 21, 25, 26; designs/capability-composer core.js CC.ov3Panel, CC.inference, collaborate.js): its head, the instruction box labeled Ask OV3 and its note, why nothing can be asked, each reason an ask is refused (one per contracts/workbench/compose/ask.schema.json ask.error), what an ask carries against the objective's bound (CD9), a composed turn's parts and its answer in OV3's own frame (CC9), and the template that composes an ask: the frame's words only (CC14).",
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "sub": { "$ref": "#/$defs/text" },
+        "full": { "$ref": "#/$defs/text", "$comment": "The link to the composition's full conversation (6.8)." },
+        "label": { "$ref": "#/$defs/text", "$comment": "The instruction box's label: Ask OV3 (6.7)." },
+        "placeholder": { "$ref": "#/$defs/text" },
+        "send": { "$ref": "#/$defs/text" },
+        "note": { "$ref": "#/$defs/text" },
+        "none": { "$ref": "#/$defs/text" },
+        "noneText": { "$ref": "#/$defs/text" },
+        "needsIdentity": { "$ref": "#/$defs/text" },
+        "needsIdentityText": { "$ref": "#/$defs/text" },
+        "disabled": { "$ref": "#/$defs/text" },
+        "disabledText": { "$ref": "#/$defs/text" },
+        "errors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["empty", "too-long", "too-large", "busy", "limit-turns", "limit-conversations"],
+          "$comment": "One message per reason the instruction box shows an ask refused, with what was typed kept ({max}: the bound it broke; {chars}: what the candidate takes).",
+          "properties": {
+            "empty": { "$ref": "#/$defs/text" },
+            "too-long": { "$ref": "#/$defs/text" },
+            "too-large": { "$ref": "#/$defs/text" },
+            "busy": { "$ref": "#/$defs/text" },
+            "limit-turns": { "$ref": "#/$defs/text" },
+            "limit-conversations": { "$ref": "#/$defs/text" }
+          }
+        },
+        "tooLarge": { "$ref": "#/$defs/text", "$comment": "CD9: a candidate past the objective's bound is not sent, and the panel says by how much." },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "candidate", "cards", "cardsOne", "bindings", "bindingsOne", "composed", "chars", "room", "roomChars", "over", "overChars"],
+          "$comment": "What an ask carries (CD9): the candidate whole, its size composed against the objective's bound, the room left for the instruction or how far it is over. Counts only: no estimate (WD3).",
+          "properties": {
+            "label": { "$ref": "#/$defs/text" },
+            "candidate": { "$ref": "#/$defs/text" },
+            "cards": { "$ref": "#/$defs/text" },
+            "cardsOne": { "$ref": "#/$defs/text" },
+            "bindings": { "$ref": "#/$defs/text" },
+            "bindingsOne": { "$ref": "#/$defs/text" },
+            "composed": { "$ref": "#/$defs/text" },
+            "chars": { "$ref": "#/$defs/text" },
+            "room": { "$ref": "#/$defs/text" },
+            "roomChars": { "$ref": "#/$defs/text" },
+            "over": { "$ref": "#/$defs/text" },
+            "overChars": { "$ref": "#/$defs/text" }
+          }
+        },
+        "notSent": { "$ref": "#/$defs/text" },
+        "notSentText": { "$ref": "#/$defs/text" },
+        "byReference": { "$ref": "#/$defs/text", "$comment": "A candidate sent by reference waits on EV6 and U34 (CD9, LC3)." },
+        "turn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "candidate", "about", "composed", "chars", "template", "instruction", "whole", "wholeText", "approvedAt", "approved", "asComposed", "answer", "answerText", "explanation", "by", "notFinding"],
+          "$comment": "A turn composed from a composition, wherever it is drawn (the OV3 panel, its conversation's page): the instruction and the candidate it carried, how the objective was composed and the objective as approved (W1), and its answer in OV3's own frame, never the finding's (CC9). Today an answer is never a proposal: none is declared (U34).",
+          "properties": {
+            "from": { "$ref": "#/$defs/text" },
+            "candidate": { "$ref": "#/$defs/text" },
+            "about": { "$ref": "#/$defs/text" },
+            "composed": { "$ref": "#/$defs/text" },
+            "chars": { "$ref": "#/$defs/text" },
+            "template": { "$ref": "#/$defs/text" },
+            "instruction": { "$ref": "#/$defs/text" },
+            "whole": { "$ref": "#/$defs/text" },
+            "wholeText": { "$ref": "#/$defs/text" },
+            "approvedAt": { "$ref": "#/$defs/text" },
+            "approved": { "$ref": "#/$defs/text" },
+            "asComposed": { "$ref": "#/$defs/text" },
+            "answer": { "$ref": "#/$defs/text" },
+            "answerText": { "$ref": "#/$defs/text" },
+            "explanation": { "$ref": "#/$defs/text" },
+            "by": { "$ref": "#/$defs/text" },
+            "notFinding": { "$ref": "#/$defs/text" }
+          }
+        },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["whole", "card", "binding"],
+          "$comment": "What an ask is about, as the composed objective says it to OV3, in the candidate's own identifiers (the server fills {id}, {capability}, {from} and {to} from the candidate, each exactly once).",
+          "properties": {
+            "whole": { "$ref": "#/$defs/text" },
+            "card": {
+              "type": "string",
+              "allOf": [{ "$ref": "#/$defs/text" }],
+              "pattern": "^(?=(?:(?!\\{id\\})[\\s\\S])*\\{id\\}(?:(?!\\{id\\})[\\s\\S])*$)(?=(?:(?!\\{capability\\})[\\s\\S])*\\{capability\\}(?:(?!\\{capability\\})[\\s\\S])*$)(?![\\s\\S]*\\{(?!(?:id|capability)\\}))"
+            },
+            "binding": {
+              "type": "string",
+              "allOf": [{ "$ref": "#/$defs/text" }],
+              "pattern": "^(?=(?:(?!\\{id\\})[\\s\\S])*\\{id\\}(?:(?!\\{id\\})[\\s\\S])*$)(?=(?:(?!\\{from\\})[\\s\\S])*\\{from\\}(?:(?!\\{from\\})[\\s\\S])*$)(?=(?:(?!\\{to\\})[\\s\\S])*\\{to\\}(?:(?!\\{to\\})[\\s\\S])*$)(?![\\s\\S]*\\{(?!(?:id|from|to)\\}))"
+            }
+          }
+        },
+        "template": {
+          "type": "string",
+          "allOf": [{ "$ref": "#/$defs/passage" }],
+          "pattern": "^(?=(?:(?!\\{title\\})[\\s\\S])*\\{title\\}(?:(?!\\{title\\})[\\s\\S])*$)(?=(?:(?!\\{revision\\})[\\s\\S])*\\{revision\\}(?:(?!\\{revision\\})[\\s\\S])*$)(?=(?:(?!\\{digest\\})[\\s\\S])*\\{digest\\}(?:(?!\\{digest\\})[\\s\\S])*$)(?=(?:(?!\\{candidate\\})[\\s\\S])*\\{candidate\\}(?:(?!\\{candidate\\})[\\s\\S])*$)(?=(?:(?!\\{subject\\})[\\s\\S])*\\{subject\\}(?:(?!\\{subject\\})[\\s\\S])*$)(?=(?:(?!\\{instruction\\})[\\s\\S])*\\{instruction\\}(?:(?!\\{instruction\\})[\\s\\S])*$)(?![\\s\\S]*\\{(?!(?:title|revision|digest|candidate|subject|instruction)\\}))",
+          "not": { "type": "string", "pattern": "[a-z0-9]\\.v[1-9]", "$comment": "U34: no proposal contract is declared, so the template names no contract; it asks for prose." },
+          "$comment": "The template that composes an ask's objective on the server (4.5, CD9): each placeholder exactly once and no other ({title}: the composition's; {revision} and {digest}: the candidate's; {candidate}: its canonical form, whole, whose SHA-256 is that digest, never the layout (CC2); {subject}: what it is about; {instruction}: the person's words). It names no contract while none is declared (U34): when policy/workbench compose.proposal is, this contract's next version adds {contract}."
+        }
+      }
     }
   },
   "$defs": {
@@ -323,7 +427,72 @@
       "canvas": {},
       "edits": {},
       "simulate": {},
-      "ask": {}
+      "ask": {
+        "title": "OV3",
+        "sub": "This composition’s conversation",
+        "full": "Open the full conversation",
+        "label": "Ask OV3",
+        "placeholder": "Ask OV3 about this composition…",
+        "send": "Compose the objective",
+        "note": "Your instruction becomes an objective with the candidate inside. Nothing runs until you approve it.",
+        "none": "No turns yet",
+        "noneText": "Your first ask starts this composition’s own conversation. Every ask about it is a turn there.",
+        "needsIdentity": "Asking OV3 needs a SideFX session",
+        "needsIdentityText": "Sign in with SideFX to ask OV3 about this composition and to approve what it runs.",
+        "disabled": "SideFX sign-in is off",
+        "disabledText": "OV3 can’t be asked anything while SideFX sign-in is off.",
+        "errors": {
+          "empty": "Write an instruction first.",
+          "too-long": "That instruction is longer than {max} characters.",
+          "too-large": "Your instruction doesn’t fit beside the candidate: an objective carries at most {max} characters, and the candidate takes {chars} of them.",
+          "busy": "OV3 is still working in this composition’s conversation. Ask again when the run finishes.",
+          "limit-turns": "This composition’s conversation holds as many turns as it can. Delete it from its page, and your next ask starts a new one.",
+          "limit-conversations": "You’ve reached the number of conversations you can keep, archived ones included. Delete one to ask OV3 here."
+        },
+        "tooLarge": "The candidate is {over} characters over what an objective may carry ({chars} of {max}), so it isn’t sent.",
+        "size": {
+          "label": "What an ask carries",
+          "candidate": "Candidate r{revision}, whole",
+          "cards": "{count} cards",
+          "cardsOne": "1 card",
+          "bindings": "{count} bindings",
+          "bindingsOne": "1 binding",
+          "composed": "Composed, without your words",
+          "chars": "{chars} of {max} characters",
+          "room": "Room for your words",
+          "roomChars": "{room} characters",
+          "over": "Over the bound by",
+          "overChars": "{over} characters"
+        },
+        "notSent": "The candidate does not fit an objective",
+        "notSentText": "An objective carries the candidate whole, or not at all, so nothing can be asked about it as it stands. Remove cards to bring it within the bound.",
+        "byReference": "OV3 takes no candidate by reference yet, so a composition this large cannot be sent in part.",
+        "turn": {
+          "from": "From the composition",
+          "candidate": "Candidate r{revision}",
+          "about": "About {subject}",
+          "composed": "The objective, as composed",
+          "chars": "{chars} of {max} characters",
+          "template": "Template",
+          "instruction": "Your instruction",
+          "whole": "Candidate r{revision}, whole",
+          "wholeText": "The candidate travels whole, or not at all: nothing is shortened, and its layout is not sent.",
+          "approvedAt": "Approved {time}",
+          "approved": "the objective, exactly as approved",
+          "asComposed": "the objective, as composed",
+          "answer": "An answer, not a proposal",
+          "answerText": "No proposal contract is declared yet, so OV3 answers and explains but cannot change the canvas. Nothing here is applied.",
+          "explanation": "Explanation",
+          "by": "By OV3 · inference",
+          "notFinding": "OV3’s account, not the estate’s finding: a finding comes only from the estate’s check."
+        },
+        "subject": {
+          "whole": "the whole candidate",
+          "card": "card {id} ({capability})",
+          "binding": "binding {id}: {from} offered to {to}"
+        },
+        "template": "You are helping a person with a composition in the SideFX Capability Composer.\nAnswer in prose. You cannot change the composition: the person makes every change. When you suggest one, name each card and binding by its id.\n\nInstruction: {instruction}\nAbout: {subject}\n\nComposition: {title}\nCandidate revision {revision}, digest {digest} (the SHA-256 of the JSON below):\n{candidate}"
+      }
     }
   ]
 }

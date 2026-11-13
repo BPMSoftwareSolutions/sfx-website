@@ -3459,15 +3459,19 @@
               "required": [
                 "compositionId",
                 "candidateRevision",
+                "candidateDigest",
                 "instruction"
               ],
-              "$comment": "v4: the instruction as the person gave it and the candidate revision the composed objective carried.",
+              "$comment": "v4: the instruction as the person gave it and the candidate revision and digest the composed objective carried (the stored turn's compose, compose-defs askRef).",
               "properties": {
                 "compositionId": {
                   "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/compositionId"
                 },
                 "candidateRevision": {
                   "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/revision"
+                },
+                "candidateDigest": {
+                  "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/digest"
                 },
                 "instruction": {
                   "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/objective"
@@ -3478,6 +3482,13 @@
                 "binding": {
                   "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/bindingId"
                 }
+              },
+              "not": {
+                "required": [
+                  "card",
+                  "binding"
+                ],
+                "type": "object"
               }
             }
           }

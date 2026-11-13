@@ -1,9 +1,10 @@
 // @ts-check
 /**
  * A conversation's pieces, shared by its page and by the review's page, which shows the same conversation with the
- * review panel beside it (pages never import pages): the top bar (project, title, the conversation's menu), the
- * thread (as delivered, archived, every turn by phase, and while a turn is in flight the poll hook and the status
- * line a swapped-in running card announces itself through), the follow-up composer, and the delete confirmation.
+ * review panel beside it (pages never import pages): the top bar (project, the composition it belongs to, title, the
+ * conversation's menu), the thread (as delivered, archived, every turn by phase, and while a turn is in flight the
+ * poll hook and the status line a swapped-in running card announces itself through), the follow-up composer, and the
+ * delete confirmation.
  * ctx.data: contracts/workbench/view.schema.json#/$defs/conversation, or #/$defs/reviewView.
  */
 import { html } from '../../lib/html.js';
@@ -17,11 +18,15 @@ import { ui, fill } from './copy.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
 
-/** The top bar: the project as a breadcrumb, the title, the conversation's menu. @param {any} d */
+/**
+ * The top bar: the project as a breadcrumb, then the composition whose own conversation this is (back to it:
+ * docs/capability-composer-plan.md 6.8), the title, the conversation's menu.
+ * @param {any} d
+ */
 export function conversationTop(d) {
   const c = d.conversation;
   const project = c.projectId ? d.nav.projects.find((/** @type {any} */ p) => p.id === c.projectId) : null;
-  return html`${project ? crumb(paths.project(project.id), 'folder', project.name, `wb-pc-${project.color}`) : ''}<h1 class="wb-tb-title"><span class="wb-t">${c.title}</span></h1>${conversationMenu(d, c, 'top', {
+  return html`${project ? crumb(paths.project(project.id), 'folder', project.name, `wb-pc-${project.color}`) : ''}${c.composition ? crumb(paths.composition(c.composition.id), 'canvas', c.composition.title) : ''}<h1 class="wb-tb-title"><span class="wb-t">${c.title}</span></h1>${conversationMenu(d, c, 'top', {
     cls: 'wb-title-menu',
     place: 'below-start',
     summaryCls: 'wb-icon-btn wb-sm wb-title-more',

@@ -30,7 +30,9 @@
  * history (./views-admin.js) sit behind the admin gate with role `views`, granted only with `workbench` (VD3).
  *
  * The Capability Composer (docs/capability-composer-plan.md 7.2): its routes (/compose...) go to ./compose-admin.js after
- * the same gate and post pipeline; a composition is its owner's, and another person's answers 404 (CC12).
+ * the same gate and post pipeline; a composition is its owner's, and another person's answers 404 (CC12). A
+ * composition's own conversation (CD8) is approved here like any other, and the approval answers 303 to the
+ * composition (4.5); its page links back to the composition.
  */
 import { firstHeader, readBody } from '../../lib/http.js';
 import { isSameOrigin } from '../../lib/security.js';
@@ -144,9 +146,12 @@ export function createWorkbenchAdmin(deps) {
   const declarations = createDeclarations({ store, reads: api.declarations, policy, services, providers, logger, now });
   const review = createReview({ reads: api.review, policy, logger, now });
   const actions = createActions({ admitAction: api.admitAction, policy, logger });
-  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, policy, logger, now });
-  // Outcome views (docs/outcome-views-plan.md): the views lifecycle and its editor, under role `views`.
+  // Outcome views (docs/outcome-views-plan.md): the views lifecycle and its editor, under role `views`. A finished
+  // turn's answer is drawn through it, on a conversation's page and in a composition's OV3 panel alike.
   const lifecycle = createOutcomeViews({ store, policy: policy.outcomes, now, logger });
+  /** @type {import('./service.js').AnswersOf} */
+  const answersOf = (turns, principalId) => outcomesOf(turns, principalId, policy, lifecycle.published);
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, policy, logger, now });
   const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
@@ -316,14 +321,16 @@ export function createWorkbenchAdmin(deps) {
     const scopes = new Map();
     for (const turn of doc.turns) if (turn.service && turn.phase === 'ready') scopes.set(turn.turnId, await declarations.scope(turn.service, principal, token));
     // Each finished turn's answer as drawn: its published view, the generic view or Markdown (docs/outcome-views-plan.md 4.4).
-    const [docs, outcomes] = await Promise.all([service.list(principal), outcomesOf(doc.turns, principal, policy, lifecycle.published)]);
+    const [docs, outcomes] = await Promise.all([service.list(principal), service.answers(principal, doc.turns)]);
+    // A composition's own conversation links back to it while the person still has it (docs/capability-composer-plan.md 6.8).
+    const composition = doc.compositionId ? (await compositions.get(principal, doc.compositionId))?.doc : undefined;
     return {
       doc,
       data: {
         ...baseOf(viewer, docs, state.notice ?? noticeOf(state.query ?? {}, viewer, doc)),
         run: runOf(viewer),
         composer: await composerOf(req, viewer, state.composer),
-        conversation: conversationOf(doc, live, scopes, declarations.labels(principal), outcomes),
+        conversation: conversationOf(doc, live, scopes, declarations.labels(principal), outcomes, composition ? { id: composition.compositionId, title: composition.title } : undefined),
         pollSeconds: policy.pollSeconds,
         polling: pollingOf(doc),
         confirmDelete: state.query?.confirm === 'delete',
@@ -527,8 +534,10 @@ export function createWorkbenchAdmin(deps) {
     // The service's own rule is a branch of the generated dispatch: its `if` reports the branch failed, at the root.
     if (intent === 'service') return typeof input.input === 'string' && errors.every((e) => e.instancePath === '/input' || /** @type {any} */ (e).keyword === 'if') ? 'input' : undefined;
     // An instruction to OV3 about a composition is refused like an objective: blank, or longer than its contract allows.
+    // A control character in it is a bad request, like anything else its contract refuses.
     if (intent === 'compose-ask') {
-      if (typeof input.instruction !== 'string' || !errors.every((e) => e.instancePath === '/instruction')) return undefined;
+      const typed = (/** @type {any} */ e) => e.instancePath === '/instruction' && ['minLength', 'maxLength', 'not'].includes(e.keyword);
+      if (typeof input.instruction !== 'string' || !errors.every(typed)) return undefined;
       const instruction = normalizeObjective(input.instruction);
       return !instruction ? 'empty' : 'too-long';
     }
@@ -626,6 +635,16 @@ export function createWorkbenchAdmin(deps) {
   }
 
   /**
+   * Where an approval answers (docs/capability-composer-plan.md 4.5): the composition whose own conversation this is,
+   * while the person still has it; otherwise the conversation. Read from the stored conversation, never the request.
+   * @param {string} principal @param {string} id
+   */
+  async function approvedTo(principal, id) {
+    const compositionId = (await service.get(principal, id))?.compositionId;
+    return compositionId && (await compositions.get(principal, compositionId)) ? paths.composition(compositionId) : paths.conversation(id);
+  }
+
+  /**
    * Every post on a conversation.
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id @param {Post} post
    */
@@ -664,8 +683,13 @@ export function createWorkbenchAdmin(deps) {
         if (verdict === 'conflict') return show({ notice: { code: 'conflict' }, composer: typed, status: 409 });
         return show({ composer: { ...typed, error: verdict }, status: verdict === 'busy' ? 409 : 422 });
       }
-      case 'approve':
-        return answer(await service.approve(principal, id, input.turn, bearer(req), 'objective'));
+      case 'approve': {
+        // An approval returns to the composition when the conversation is one's own (docs/capability-composer-plan.md
+        // 4.5, CD8): the target comes from the stored conversation, never from the request.
+        const verdict = await service.approve(principal, id, input.turn, bearer(req), 'objective');
+        if (verdict === 'not-found') return renderer.notFound(req, res, url);
+        return done(res, await approvedTo(principal, id), verdict);
+      }
       case 'action':
         return answer(await service.approve(principal, id, input.turn, bearer(req), 'action'));
       case 'cancel':

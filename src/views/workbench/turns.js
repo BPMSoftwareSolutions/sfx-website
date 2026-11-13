@@ -18,6 +18,13 @@
  *                         digest, read)
  *   uncertain, refused,   honest notes; an uncertain run may exist (W2)
  *   cancelled, superseded
+ *
+ * A turn an ask composed from a composition (turn.compose; docs/capability-composer-plan.md CD8, CD9) says so: the
+ * person's side is their instruction, with the candidate revision it carried and what it was about; the approval card
+ * shows the composed objective exactly (W1), and once approved the objective stays one step away. In the composition's
+ * OV3 panel (TurnOptions inComposition) it is drawn as the design draws it there: how the objective was composed and its
+ * size against the bound, "Check now" reloading the composer, and the answer in OV3's own frame (CC9): an answer, not a
+ * proposal, or for "why" an explanation, never the estate's finding's frame.
  */
 import { html, cx } from '../../lib/html.js';
 import { ui, fill, fillHtml } from './copy.js';
@@ -33,8 +40,21 @@ import { outcomeBlock, resultTile, copyButton } from './outcome.js';
 import { actionApproval } from './actions.js';
 import { outcomeCard } from './outcome/index.js';
 import { isViewContractId } from '../../lib/outcome.js';
+import { cc } from './compose/frame.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
+/**
+ * Where a turn is drawn.
+ * @typedef {{inComposition?: {max: number, checkAt: {action: string, fields: Record<string, string>}}}} TurnOptions
+ *   inComposition: in its composition's OV3 panel (src/views/workbench/compose/ov3.js): max, the objective's bound;
+ *   checkAt, the GET "Check now" makes there (the composer, with its selection), so it never leaves the composer.
+ */
+
+/** The instruction box an Edit of a composed turn goes to (src/views/workbench/compose/ov3.js). */
+const ASK_BOX = 'wb-cc-ask-in';
+
+/** A count as the frame writes it. @param {number} n */
+const num = (n) => n.toLocaleString('en-US');
 
 /** @param {string} phase */
 const pillClass = (phase) =>
@@ -47,31 +67,76 @@ export function phasePill(phase) {
   return html`<span class="${cx('wb-pill', pillClass(phase))}">${busy ? html`<span class="wb-pulse wb-busy" aria-hidden="true"></span>` : ic ? icon(ic, 'wb-i-xs') : ''}${ui.turn.pill[phase] ?? phase}</span>`;
 }
 
-/** @param {any} turn */
-function userMessage(turn) {
+/**
+ * The person's side: their objective, or for a turn composed from a composition their instruction, with the candidate
+ * revision it carried and the card or binding it was about (and, outside the composition, a way back to it).
+ * @param {any} d @param {any} turn @param {TurnOptions} o
+ */
+function userMessage(d, turn, o) {
+  const c = turn.compose;
+  const T = cc.ask.turn;
+  const back = !c || o.inComposition ? '' : d.conversation.composition?.id === c.compositionId
+    ? html`<a class="wb-mchip" href="${paths.composition(c.compositionId)}">${icon('canvas', 'wb-i-xs')}${T.from}</a>`
+    : html`<span class="wb-mchip">${icon('canvas', 'wb-i-xs')}${T.from}</span>`;
+  const about = c && (c.card ?? c.binding) ? html`<span class="wb-mchip">${icon(c.card ? 'card' : 'binding', 'wb-i-xs')}${fill(T.about, { subject: c.card ?? c.binding })}</span>` : '';
   return html`<div class="wb-msg-user">
-    <div class="wb-bubble" data-wb-objective-text>${turn.objective}</div>
-    <div class="wb-meta-chips">${turn.service ? fromChip(turn.service) : ''}<span class="wb-mchip">${icon('clock', 'wb-i-xs')}${time(turn.createdAt)}</span></div>
+    <div class="wb-bubble" data-wb-objective-text>${c ? c.instruction : turn.objective}</div>
+    <div class="wb-meta-chips">${turn.service ? fromChip(turn.service) : ''}${back}${c ? html`<span class="wb-mchip" title="${c.candidateDigest}">${icon('meaning', 'wb-i-xs')}${fill(T.candidate, { revision: c.candidateRevision })}</span>` : ''}${about}<span class="wb-mchip">${icon('clock', 'wb-i-xs')}${time(turn.createdAt)}</span></div>
   </div>`;
 }
 
 /**
- * @param {PageContext} ctx @param {any} d @param {any} turn @param {string} action
+ * How a composed objective was made (CD9; the design's composedParts): the frame's template, the person's instruction
+ * and the candidate whole, and its size against the objective's bound. In the composition's OV3 panel only.
+ * @param {any} turn @param {number} max
  */
-function approval(ctx, d, turn, action) {
+function composedParts(turn, max) {
+  const c = turn.compose;
+  const T = cc.ask.turn;
+  return html`<div class="wb-ask-made">
+    <p class="wb-ask-made-h">${icon('route', 'wb-i-xs')}<b>${T.composed}</b><span>${fill(T.chars, { chars: num(Array.from(turn.objective).length), max: num(max) })}</span></p>
+    <p class="wb-ask-eq"><span class="wb-ask-term">${icon('file', 'wb-i-xs')}${T.template}</span><span class="wb-ask-plus" aria-hidden="true">+</span><span class="wb-ask-term">${icon('pencil', 'wb-i-xs')}${T.instruction}</span><span class="wb-ask-plus" aria-hidden="true">+</span><span class="wb-ask-term is-cand" title="${c.candidateDigest}">${icon('meaning', 'wb-i-xs')}${fill(T.whole, { revision: c.candidateRevision })}<code>${shortDigest(c.candidateDigest)}</code></span></p>
+    <p class="wb-ask-whole">${icon('shield', 'wb-i-xs')}<span>${T.wholeText}</span></p>
+  </div>`;
+}
+
+/**
+ * A composed objective one step away once its card is gone (W1): exactly the text approved, or composed and never
+ * approved (cancelled, superseded).
+ * @param {any} turn @param {TurnOptions} o
+ */
+function objectiveWas(turn, o) {
+  const T = cc.ask.turn;
+  const head = turn.approvedAt ? fillHtml(T.approvedAt, { time: time(turn.approvedAt) }) : T.composed;
+  if (o.inComposition) {
+    const size = fill(T.chars, { chars: num(Array.from(turn.objective).length), max: num(o.inComposition.max) });
+    return html`<details class="wb-ask-was"><summary>${icon('check-circle', 'wb-i-xs')}<span>${head}</span><small>${turn.approvedAt ? html`${T.approved} · ` : ''}${size}</small>${icon('chev-down', 'wb-i-xs wb-ask-chev')}</summary><p class="wb-ask-text">${turn.objective}</p></details>`;
+  }
+  return html`<details class="wb-run-more"><summary class="wb-run-sum">${icon('check-circle', 'wb-i-xs')}<span>${head}${turn.approvedAt ? html` · ${T.approved}` : ''}</span>${icon('chev-down', 'wb-i-xs wb-run-chev')}</summary><div class="wb-plan-block"><p class="wb-plan-objective">${turn.objective}</p></div></details>`;
+}
+
+/**
+ * @param {PageContext} ctx @param {any} d @param {any} turn @param {string} action @param {TurnOptions} o
+ */
+function approval(ctx, d, turn, action, o) {
   const id = `ap-${turn.turnId}`;
   const viewer = ctx.viewer;
+  const c = turn.compose;
+  // A composed objective is edited where it was composed: its composition's instruction box.
+  const edit = c && (o.inComposition || d.conversation.composition?.id === c.compositionId)
+    ? html`<a class="wb-btn wb-btn-ghost" href="${o.inComposition ? '' : paths.composition(c.compositionId)}#${ASK_BOX}">${icon('pencil', 'wb-i-sm')}${ui.turn.edit}</a>`
+    : html`<a class="wb-btn wb-btn-ghost" href="#wb-objective" data-wb-edit>${icon('pencil', 'wb-i-sm')}${ui.turn.edit}</a>`;
   const actions = turn.latest
     ? html`<div class="wb-approve-actions">
         ${d.run.canRun
           ? post({ cls: 'wb-inline-form', action, intent: 'approve', token: d.token, turn: turn.turnId, body: html`<button class="wb-btn wb-btn-accent" type="submit">${icon('play', 'wb-i-sm')}${ui.turn.approve}</button>` })
           : html`<p class="wb-approve-blocked">${icon('lock', 'wb-i-xs')}<span>${ui.composer.blocked[d.run.reason ?? 'needs-identity'] ?? d.run.reason}</span></p>`}
-        <a class="wb-btn wb-btn-ghost" href="#wb-objective" data-wb-edit>${icon('pencil', 'wb-i-sm')}${ui.turn.edit}</a>
+        ${edit}
         ${post({ cls: 'wb-inline-form', action, intent: 'cancel', token: d.token, turn: turn.turnId, body: html`<button class="wb-btn wb-btn-quiet" type="submit">${ui.turn.cancel}</button>` })}
         <span class="wb-approve-note">${icon('shield', 'wb-i-xs')}${ui.turn.approveNote}</span>
       </div>`
     : html`<p class="wb-approve-waiting">${icon('clock', 'wb-i-xs')}${ui.turn.waiting}</p>`;
-  return html`<section class="wb-approve" aria-labelledby="${id}">
+  return html`${c && o.inComposition ? composedParts(turn, o.inComposition.max) : ''}<section class="wb-approve" aria-labelledby="${id}">
     <div class="wb-approve-head"><span class="wb-ah-ico">${icon('route', 'wb-i-sm')}</span><div class="wb-ah-txt"><b id="${id}">${ui.turn.proposed}</b><span>${ui.turn.proposedSub}</span></div>${phasePill('ready')}</div>
     <div class="wb-plan-grid">
       <div class="wb-plan-block wb-span2"><p class="wb-plan-h">${ui.turn.objective}</p><p class="wb-plan-objective">${turn.objective}</p></div>
@@ -100,20 +165,21 @@ const runIcon = (turn) => icon(turn.service ? 'route' : 'network', 'wb-i-sm');
 
 /**
  * "Check now" (J2): a read of this page, which reads the run's state again; it runs nothing. A GET form, so it loads
- * the page afresh without a script (the review page keeps its tab and turn); public/js/workbench.js checks the state
- * answer at once instead.
- * @param {any} d @param {string} action the conversation's path
+ * the page afresh without a script (the review page keeps its tab and turn; the composer its selection);
+ * public/js/workbench.js checks the state answer at once instead.
+ * @param {any} d @param {string} action the conversation's path @param {TurnOptions} o
  */
-function checkNow(d, action) {
+function checkNow(d, action, o) {
   const r = d.review;
-  return html`<form class="wb-form wb-run-check" method="get" action="${r ? paths.review(d.conversation.id) : action}" data-wb-check>${r ? html`${hidden('tab', r.tab)}${hidden('turn', r.turnId)}` : ''}<button class="wb-btn wb-btn-ghost wb-btn-sm" type="submit">${icon('refresh', 'wb-i-sm')}${ui.progress.check}</button><span class="wb-muted">${ui.progress.checkNote}</span></form>`;
+  const at = o.inComposition?.checkAt ?? (r ? { action: paths.review(d.conversation.id), fields: { tab: r.tab, turn: r.turnId } } : { action, fields: {} });
+  return html`<form class="wb-form wb-run-check" method="get" action="${at.action}" data-wb-check>${Object.entries(at.fields).map(([k, v]) => hidden(k, v))}<button class="wb-btn wb-btn-ghost wb-btn-sm" type="submit">${icon('refresh', 'wb-i-sm')}${ui.progress.check}</button><span class="wb-muted">${ui.progress.checkNote}</span></form>`;
 }
 
 /**
  * The run card of a turn in flight: one renderer for the page and for the card the script swaps in (GD9).
- * @param {any} d @param {any} turn @param {string} action the conversation's path
+ * @param {any} d @param {any} turn @param {string} action the conversation's path @param {TurnOptions} o
  */
-function runLive(d, turn, action) {
+function runLive(d, turn, action, o) {
   const live = turn.live ?? {};
   const seconds = live.elapsedSeconds;
   const p = turn.progress;
@@ -136,7 +202,7 @@ function runLive(d, turn, action) {
     ${turn.phase === 'running' ? html`<p class="wb-leave">${icon('check-circle', 'wb-i-xs')}<span>${ui.progress.leave}</span></p>` : ''}
     <div class="wb-run-foot">
       ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
-      ${checkNow(d, action)}
+      ${checkNow(d, action, o)}
     </div>
     ${p ? html`<p class="visually-hidden" data-wb-announce>${announcement(p)}</p>` : ''}
   </section>`;
@@ -181,13 +247,32 @@ function followed(p) {
 }
 
 /**
+ * A composed turn's answer in its composition's OV3 panel, in OV3's own frame (CC9; the design's screens 25 and 26):
+ * for "why" (a card or a binding) an explanation, marked as inference and as not the estate's finding; otherwise an
+ * answer, not a proposal: none is declared (U34), so nothing in it can change the canvas.
+ * @param {any} turn @param {unknown} answer the answer as drawn
+ */
+function inferenceFrame(turn, answer) {
+  const T = cc.ask.turn;
+  const c = turn.compose;
+  if (c.card || c.binding) {
+    return html`<section class="wb-inf" aria-label="${T.explanation}">
+      <header class="wb-inf-h"><span class="wb-inf-ava" aria-hidden="true">${miniEmblem(false)}</span><div><b>${icon('explanation', 'wb-i-xs')}${T.explanation}</b><span>${T.by} · ${time(turn.result.readAt)}</span></div></header>
+      <p class="wb-inf-note">${T.notFinding}</p>
+      <div class="wb-inf-b">${answer}</div>
+    </section>`;
+  }
+  return html`<div class="wb-nap">${icon('info', 'wb-i-sm')}<div><b>${T.answer}</b><p>${T.answerText}</p></div></div>${answer}`;
+}
+
+/**
  * The finished run: its card (the run's declared outcome and the review it opens, then OV3's own answer), the
  * failure, the answer as drawn (view turn.outcome: its view, the generic view or Markdown, with "Edit view" or
  * "Design a view" for a viewer holding the views role) and the receipts (W5). Renders from the store: viewing it
  * calls nothing (X6).
- * @param {PageContext} ctx @param {any} d @param {any} turn
+ * @param {PageContext} ctx @param {any} d @param {any} turn @param {TurnOptions} o
  */
-function runResult(ctx, d, turn) {
+function runResult(ctx, d, turn, o) {
   const r = turn.result;
   const out = r.output;
   const failed = r.runState === 'failed';
@@ -227,7 +312,7 @@ function runResult(ctx, d, turn) {
       ${counts.length ? html`<div class="wb-run-foot">${counts.map(([label, n]) => html`<span>${label} <b>${n}</b></span>`)}</div>` : ''}
     </section>
     ${failed ? failure(r.failure) : ''}
-    ${model ? outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref }) : ''}
+    ${model ? (turn.compose && o.inComposition ? inferenceFrame(turn, outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref })) : outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref })) : ''}
     <div class="wb-receipts" aria-label="${ui.turn.receipts}">
       ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
       ${r.digest ? html`<span class="wb-rc" title="${r.digest}">${icon('shield', 'wb-i-xs')}${ui.turn.digest} <code>${shortDigest(r.digest)}</code>${copyButton(r.digest, ui.turn.digest)}</span>` : ''}
@@ -242,18 +327,26 @@ function runResult(ctx, d, turn) {
 const note = (tone, ic, body, action) => html`<div class="${cx('wb-note', `wb-note-${tone}`)}">${icon(ic, 'wb-i-sm')}<div class="wb-note-body">${body}</div>${action ?? ''}</div>`;
 
 /**
- * @param {PageContext} ctx @param {any} d @param {any} turn @param {string} action the conversation's path
+ * OV3's side of a turn: a composed objective one step away once its card is gone, then the turn by phase.
+ * @param {PageContext} ctx @param {any} d @param {any} turn @param {string} action the conversation's path @param {TurnOptions} o
  */
-function ov3Side(ctx, d, turn, action) {
+function ov3Side(ctx, d, turn, action, o) {
+  return html`${turn.compose && turn.phase !== 'ready' ? objectiveWas(turn, o) : ''}${byPhase(ctx, d, turn, action, o)}`;
+}
+
+/**
+ * @param {PageContext} ctx @param {any} d @param {any} turn @param {string} action the conversation's path @param {TurnOptions} o
+ */
+function byPhase(ctx, d, turn, action, o) {
   switch (turn.phase) {
     case 'ready':
-      return turn.kind === 'action' && turn.action ? actionApproval(ctx, d, turn, action, phasePill) : approval(ctx, d, turn, action);
+      return turn.kind === 'action' && turn.action ? actionApproval(ctx, d, turn, action, phasePill) : approval(ctx, d, turn, action, o);
     case 'admitting':
     case 'running':
-      return runLive(d, turn, action);
+      return runLive(d, turn, action, o);
     case 'completed':
     case 'failed':
-      return turn.result ? runResult(ctx, d, turn) : html`${phasePill(turn.phase)}<p class="wb-steps-none">${ui.turn.noOutput}</p>`;
+      return turn.result ? runResult(ctx, d, turn, o) : html`${phasePill(turn.phase)}<p class="wb-steps-none">${ui.turn.noOutput}</p>`;
     case 'uncertain':
       return note('warn', 'alert', html`<p>${ui.turn.uncertain}</p>${turn.uncertain ? html`<p class="wb-note-sub">${fill(ui.turn.uncertainWhy, { reason: ui.turn.uncertainReasons[turn.uncertain.reason] ?? turn.uncertain.reason })}</p>` : ''}<p class="wb-note-sub">${ui.turn.uncertainNext}</p>`);
     case 'refused':
@@ -269,18 +362,19 @@ function ov3Side(ctx, d, turn, action) {
 
 /**
  * @param {PageContext} ctx @param {any} d @param {any} turn @param {string} action the conversation's path
+ * @param {TurnOptions} [o] where it is drawn: the conversation's page by default
  */
-export function turnView(ctx, d, turn, action) {
+export function turnView(ctx, d, turn, action, o = {}) {
   const busy = turn.phase === 'admitting' || turn.phase === 'running';
   const at = turn.phase === 'ready' ? turn.createdAt : (turn.admittedAt ?? turn.approvedAt ?? turn.createdAt);
   const isAction = turn.kind === 'action';
   return html`<article class="wb-turn" id="turn-${turn.turnId}" data-wb-turn="${turn.turnId}" data-wb-phase="${turn.phase}">
-    ${turn.objective !== undefined ? userMessage(turn) : ''}
+    ${turn.objective !== undefined ? userMessage(d, turn, o) : ''}
     <div class="wb-msg-net">
       <div class="wb-net-ava" aria-hidden="true">${miniEmblem(busy)}</div>
       <div class="wb-net-body">
         <div class="wb-msg-head"><b>${isAction ? ui.action.head : ui.turn.ov3}</b><span>${time(at)}</span></div>
-        ${ov3Side(ctx, d, turn, action)}
+        ${ov3Side(ctx, d, turn, action, o)}
       </div>
     </div>
   </article>`;

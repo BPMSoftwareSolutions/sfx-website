@@ -47,5 +47,70 @@
   "canvas": {},
   "edits": {},
   "simulate": {},
-  "ask": {}
+  "ask": {
+    "title": "OV3",
+    "sub": "This composition’s conversation",
+    "full": "Open the full conversation",
+    "label": "Ask OV3",
+    "placeholder": "Ask OV3 about this composition…",
+    "send": "Compose the objective",
+    "note": "Your instruction becomes an objective with the candidate inside. Nothing runs until you approve it.",
+    "none": "No turns yet",
+    "noneText": "Your first ask starts this composition’s own conversation. Every ask about it is a turn there.",
+    "needsIdentity": "Asking OV3 needs a SideFX session",
+    "needsIdentityText": "Sign in with SideFX to ask OV3 about this composition and to approve what it runs.",
+    "disabled": "SideFX sign-in is off",
+    "disabledText": "OV3 can’t be asked anything while SideFX sign-in is off.",
+    "errors": {
+      "empty": "Write an instruction first.",
+      "too-long": "That instruction is longer than {max} characters.",
+      "too-large": "Your instruction doesn’t fit beside the candidate: an objective carries at most {max} characters, and the candidate takes {chars} of them.",
+      "busy": "OV3 is still working in this composition’s conversation. Ask again when the run finishes.",
+      "limit-turns": "This composition’s conversation holds as many turns as it can. Delete it from its page, and your next ask starts a new one.",
+      "limit-conversations": "You’ve reached the number of conversations you can keep, archived ones included. Delete one to ask OV3 here."
+    },
+    "tooLarge": "The candidate is {over} characters over what an objective may carry ({chars} of {max}), so it isn’t sent.",
+    "size": {
+      "label": "What an ask carries",
+      "candidate": "Candidate r{revision}, whole",
+      "cards": "{count} cards",
+      "cardsOne": "1 card",
+      "bindings": "{count} bindings",
+      "bindingsOne": "1 binding",
+      "composed": "Composed, without your words",
+      "chars": "{chars} of {max} characters",
+      "room": "Room for your words",
+      "roomChars": "{room} characters",
+      "over": "Over the bound by",
+      "overChars": "{over} characters"
+    },
+    "notSent": "The candidate does not fit an objective",
+    "notSentText": "An objective carries the candidate whole, or not at all, so nothing can be asked about it as it stands. Remove cards to bring it within the bound.",
+    "byReference": "OV3 takes no candidate by reference yet, so a composition this large cannot be sent in part.",
+    "turn": {
+      "from": "From the composition",
+      "candidate": "Candidate r{revision}",
+      "about": "About {subject}",
+      "composed": "The objective, as composed",
+      "chars": "{chars} of {max} characters",
+      "template": "Template",
+      "instruction": "Your instruction",
+      "whole": "Candidate r{revision}, whole",
+      "wholeText": "The candidate travels whole, or not at all: nothing is shortened, and its layout is not sent.",
+      "approvedAt": "Approved {time}",
+      "approved": "the objective, exactly as approved",
+      "asComposed": "the objective, as composed",
+      "answer": "An answer, not a proposal",
+      "answerText": "No proposal contract is declared yet, so OV3 answers and explains but cannot change the canvas. Nothing here is applied.",
+      "explanation": "Explanation",
+      "by": "By OV3 · inference",
+      "notFinding": "OV3’s account, not the estate’s finding: a finding comes only from the estate’s check."
+    },
+    "subject": {
+      "whole": "the whole candidate",
+      "card": "card {id} ({capability})",
+      "binding": "binding {id}: {from} offered to {to}"
+    },
+    "template": "You are helping a person with a composition in the SideFX Capability Composer.\nAnswer in prose. You cannot change the composition: the person makes every change. When you suggest one, name each card and binding by its id.\n\nInstruction: {instruction}\nAbout: {subject}\n\nComposition: {title}\nCandidate revision {revision}, digest {digest} (the SHA-256 of the JSON below):\n{candidate}"
+  }
 }
