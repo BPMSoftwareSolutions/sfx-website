@@ -23,7 +23,7 @@ import { loadData } from '../lib/data.js';
  *   roles: {inputs: string[], products: string[]},
  *   compositionsPerPrincipal: number, cardsMax: number, bindingsMax: number, revisionsKept: number, historyMax: number,
  *   titleMaxChars: number, searchMaxChars: number, catalogRowsShown: number, instructionMaxChars: number, walkthroughStepsMax: number,
- *   grid: {columns: number, rows: number}, card: {columns: number, rows: number}, gridPixels: number,
+ *   grid: {columns: number, rows: number}, card: {columns: number, rows: number}, gridPixels: number, circuitItemsShown: number,
  * }} ComposePolicy
  *   The Capability Composer's bounds and the contract roles that are a card's inputs and products
  *   (docs/capability-composer-plan.md 7.3, CC14, CC15).

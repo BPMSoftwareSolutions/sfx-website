@@ -496,7 +496,8 @@
         "walkthroughStepsMax",
         "grid",
         "card",
-        "gridPixels"
+        "gridPixels",
+        "circuitItemsShown"
       ],
       "$comment": "v4 (docs/capability-composer-plan.md 7.3, CC15): every bound of the Capability Composer, each within the stored contracts' own (workbench/composition, workbench/compose-defs), so a value here can only tighten them. A check's timeout and how long its answer is reused join with the check (U31); the proposal contract OV3's answer must name to change a canvas joins as compose.proposal, const, when the estate declares it (CC9).",
       "properties": {
@@ -638,6 +639,12 @@
           "minimum": 8,
           "maximum": 64,
           "$comment": "The size of one grid unit when the canvas is drawn, in CSS pixels."
+        },
+        "circuitItemsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "The deeper items an expanded card draws from its circuit read (the navigation's items, by kind; docs/capability-composer-plan.md 3.5). The read may answer thousands; the rest are counted, never dropped silently (V5)."
         }
       }
     }

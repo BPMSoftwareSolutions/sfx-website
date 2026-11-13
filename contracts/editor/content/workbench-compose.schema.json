@@ -212,8 +212,630 @@
     "canvas": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "The canvas, its cards, connectors, toolbar, viewpoints, altitudes and status strip: the canvas track's.",
-      "properties": {}
+      "required": [
+        "label",
+        "describe",
+        "drop",
+        "emptyTitle",
+        "emptyText",
+        "place",
+        "ask",
+        "card",
+        "binding",
+        "declaration",
+        "simulation",
+        "tools",
+        "viewpoints",
+        "altitudes",
+        "viewpointBar",
+        "altitudeBar",
+        "status"
+      ],
+      "$comment": "The canvas track's words (docs/capability-composer-plan.md 6.3 screens 2, 4, 6 to 8, 11 to 14; 6.6; 6.7): the canvas, its cards, connectors and their facts, its toolbar, the viewpoint and altitude bars, and the status strip. The words about a capability, a contract or a finding are data, never here (CC14).",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "describe": {
+          "$ref": "#/$defs/text"
+        },
+        "drop": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyText": {
+          "$ref": "#/$defs/text"
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "ask": {
+          "$ref": "#/$defs/text"
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "inputs",
+            "products",
+            "scenarios",
+            "scenario",
+            "moreContracts",
+            "pins",
+            "resolving",
+            "circuit",
+            "circuitIn",
+            "circuitEvent",
+            "circuitOut",
+            "circuitRead",
+            "circuitNone",
+            "circuitOther",
+            "circuitMore"
+          ],
+          "$comment": "A card (screen 4): its parts, the card being read, and an expanded card's capability circuit (screen 11).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "inputs": {
+              "$ref": "#/$defs/text"
+            },
+            "products": {
+              "$ref": "#/$defs/text"
+            },
+            "scenarios": {
+              "$ref": "#/$defs/text"
+            },
+            "scenario": {
+              "$ref": "#/$defs/text"
+            },
+            "moreContracts": {
+              "$ref": "#/$defs/text"
+            },
+            "pins": {
+              "$ref": "#/$defs/text"
+            },
+            "resolving": {
+              "$ref": "#/$defs/text"
+            },
+            "circuit": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitIn": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitEvent": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitOut": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitRead": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitNone": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitOther": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitMore": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "between",
+            "unchecked",
+            "holds",
+            "fails",
+            "stale",
+            "staleHeld",
+            "staleFailed",
+            "unavailable",
+            "notPublished",
+            "text",
+            "drawing"
+          ],
+          "$comment": "A connector's fact (3.4, frame fact 1): each state's word and what it says, never a lighter kind of valid for unchecked (CC4).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "between": {
+              "$ref": "#/$defs/text"
+            },
+            "unchecked": {
+              "$ref": "#/$defs/text"
+            },
+            "holds": {
+              "$ref": "#/$defs/text"
+            },
+            "fails": {
+              "$ref": "#/$defs/text"
+            },
+            "stale": {
+              "$ref": "#/$defs/text"
+            },
+            "staleHeld": {
+              "$ref": "#/$defs/text"
+            },
+            "staleFailed": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unchecked",
+                "holds",
+                "fails",
+                "stale",
+                "unavailable",
+                "notPublished"
+              ],
+              "properties": {
+                "unchecked": {
+                  "$ref": "#/$defs/text"
+                },
+                "holds": {
+                  "$ref": "#/$defs/text"
+                },
+                "fails": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "drawing": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "declaration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "current",
+            "newer",
+            "gone",
+            "unreadable",
+            "text"
+          ],
+          "$comment": "A card's declaration (3.4, frame fact 2): each state's word and what it says.",
+          "properties": {
+            "current": {
+              "$ref": "#/$defs/text"
+            },
+            "newer": {
+              "$ref": "#/$defs/text"
+            },
+            "gone": {
+              "$ref": "#/$defs/text"
+            },
+            "unreadable": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "current",
+                "newer",
+                "gone",
+                "unreadable"
+              ],
+              "properties": {
+                "current": {
+                  "$ref": "#/$defs/text"
+                },
+                "newer": {
+                  "$ref": "#/$defs/text"
+                },
+                "gone": {
+                  "$ref": "#/$defs/text"
+                },
+                "unreadable": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "simulation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "walkthrough",
+            "fixtures",
+            "replay"
+          ],
+          "$comment": "A simulation's kind, on the canvas it draws over (3.4, frame fact 3; CC7). The banner is the simulate track's.",
+          "properties": {
+            "walkthrough": {
+              "$ref": "#/$defs/text"
+            },
+            "fixtures": {
+              "$ref": "#/$defs/text"
+            },
+            "replay": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "zoomIn",
+            "zoomOut",
+            "fit",
+            "zoomNote",
+            "arrange",
+            "undo",
+            "redo",
+            "outline",
+            "viewpoint",
+            "altitude",
+            "notPublished",
+            "here"
+          ],
+          "$comment": "The canvas toolbar (6.7, 6.9).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomIn": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomOut": {
+              "$ref": "#/$defs/text"
+            },
+            "fit": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomNote": {
+              "$ref": "#/$defs/text"
+            },
+            "arrange": {
+              "$ref": "#/$defs/text"
+            },
+            "undo": {
+              "$ref": "#/$defs/text"
+            },
+            "redo": {
+              "$ref": "#/$defs/text"
+            },
+            "outline": {
+              "$ref": "#/$defs/text"
+            },
+            "viewpoint": {
+              "$ref": "#/$defs/text"
+            },
+            "altitude": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "here": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "viewpoints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilities",
+            "contracts",
+            "providers",
+            "workflow",
+            "orchestration"
+          ],
+          "$comment": "Exactly one entry per value of the referenced enum (CD17).",
+          "properties": {
+            "capabilities": {
+              "$ref": "#/$defs/text"
+            },
+            "contracts": {
+              "$ref": "#/$defs/text"
+            },
+            "providers": {
+              "$ref": "#/$defs/text"
+            },
+            "workflow": {
+              "$ref": "#/$defs/text"
+            },
+            "orchestration": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/viewpoint"
+          }
+        },
+        "altitudes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "domain",
+            "assembly",
+            "capability",
+            "detail"
+          ],
+          "$comment": "Exactly one entry per value of the referenced enum (3.5: the names are the plan's, EV5 pending).",
+          "properties": {
+            "domain": {
+              "$ref": "#/$defs/text"
+            },
+            "assembly": {
+              "$ref": "#/$defs/text"
+            },
+            "capability": {
+              "$ref": "#/$defs/text"
+            },
+            "detail": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/altitude"
+          }
+        },
+        "viewpointBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "note",
+            "same",
+            "none",
+            "what"
+          ],
+          "$comment": "Screen 13: what a viewpoint draws, and that the candidate is the same in each.",
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "same": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "what": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilities",
+                "contracts",
+                "providers",
+                "workflow",
+                "orchestration"
+              ],
+              "properties": {
+                "capabilities": {
+                  "$ref": "#/$defs/text"
+                },
+                "contracts": {
+                  "$ref": "#/$defs/text"
+                },
+                "providers": {
+                  "$ref": "#/$defs/text"
+                },
+                "workflow": {
+                  "$ref": "#/$defs/text"
+                },
+                "orchestration": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/viewpoint"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            }
+          }
+        },
+        "altitudeBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note",
+            "sub",
+            "from",
+            "inCard",
+            "back",
+            "domainNone",
+            "domainPlate",
+            "dimmed"
+          ],
+          "$comment": "Screen 12: where you are, what each altitude is read from, and the way back.",
+          "properties": {
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "sub": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "domain",
+                "assembly",
+                "capability",
+                "detail"
+              ],
+              "properties": {
+                "domain": {
+                  "$ref": "#/$defs/text"
+                },
+                "assembly": {
+                  "$ref": "#/$defs/text"
+                },
+                "capability": {
+                  "$ref": "#/$defs/text"
+                },
+                "detail": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/altitude"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            },
+            "from": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "domain",
+                "assembly",
+                "capability",
+                "detail"
+              ],
+              "properties": {
+                "domain": {
+                  "$ref": "#/$defs/text"
+                },
+                "assembly": {
+                  "$ref": "#/$defs/text"
+                },
+                "capability": {
+                  "$ref": "#/$defs/text"
+                },
+                "detail": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/altitude"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            },
+            "inCard": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            },
+            "domainNone": {
+              "$ref": "#/$defs/text"
+            },
+            "domainPlate": {
+              "$ref": "#/$defs/text"
+            },
+            "dimmed": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "draft",
+            "derived",
+            "candidate",
+            "digest",
+            "layout",
+            "checked",
+            "yourRead",
+            "readBy",
+            "otherRead",
+            "current",
+            "stale",
+            "unchecked",
+            "notPublished",
+            "unavailable",
+            "admissible",
+            "notAdmissible",
+            "checkNow",
+            "checkNote"
+          ],
+          "$comment": "The status strip (6.7): draft or derived, the candidate and layout revisions, the last check as kept, and Check now, not available until a check is published (U31).",
+          "properties": {
+            "draft": {
+              "$ref": "#/$defs/text"
+            },
+            "derived": {
+              "$ref": "#/$defs/text"
+            },
+            "candidate": {
+              "$ref": "#/$defs/text"
+            },
+            "digest": {
+              "$ref": "#/$defs/text"
+            },
+            "layout": {
+              "$ref": "#/$defs/text"
+            },
+            "checked": {
+              "$ref": "#/$defs/text"
+            },
+            "yourRead": {
+              "$ref": "#/$defs/text"
+            },
+            "readBy": {
+              "$ref": "#/$defs/text"
+            },
+            "otherRead": {
+              "$ref": "#/$defs/text"
+            },
+            "current": {
+              "$ref": "#/$defs/text"
+            },
+            "stale": {
+              "$ref": "#/$defs/text"
+            },
+            "unchecked": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "admissible": {
+              "$ref": "#/$defs/text"
+            },
+            "notAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "checkNow": {
+              "$ref": "#/$defs/text"
+            },
+            "checkNote": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
     },
     "edits": {
       "type": "object",
@@ -270,6 +892,951 @@
         ]
       },
       "$comment": "A longer passage with line breaks (the ask's template)."
+    },
+    "bundled:workbench.compose-defs.v1": {
+      "title": "Capability Composer shared definitions",
+      "description": "Definitions shared by the stored composition and its revisions, the composer's posts, its query, its view data and its copy (docs/capability-composer-plan.md sections 3, 4.2 and 8). One definition per concept: a list two contracts share (the simulation kinds, the viewpoints, the altitudes, the states of 3.4 and 6.4) is declared here once.",
+      "$comment": "A new file rather than the next version of workbench/journey: journey v1 is referenced by twelve contracts, each of which a new $id would have forced to a version of its own, while nothing here changes a definition journey already holds (plan 4.5, corrected 2026-11-13).",
+      "$defs": {
+        "compositionId": {
+          "type": "string",
+          "pattern": "^m[0-9a-z]{12}$",
+          "$comment": "m and 12 random base-36 characters; part of the composition's URL (/admin/workbench/compose/{compositionId}).",
+          "examples": [
+            "m0a1b2c3d4e5f"
+          ]
+        },
+        "documentId": {
+          "type": "string",
+          "pattern": "^p[0-9a-f]{32}\\.m[0-9a-z]{12}$",
+          "$comment": "A composition's storage key: p and the principal id without dashes, then the composition id. The prefix comes from the session, never the request (CC12, W6)."
+        },
+        "revisionDocumentId": {
+          "type": "string",
+          "pattern": "^p[0-9a-f]{32}\\.m[0-9a-z]{12}\\.(?:0|[1-9][0-9]{0,5})$",
+          "$comment": "A candidate revision's storage key: the composition's key and the revision number (plan 7.3)."
+        },
+        "cardId": {
+          "type": "string",
+          "pattern": "^c[0-9]{1,4}$",
+          "$comment": "c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."
+        },
+        "bindingId": {
+          "type": "string",
+          "pattern": "^b[0-9]{1,4}$",
+          "$comment": "b and a number the composition mints once (its counters), never reused."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999,
+          "$comment": "A candidate's or a layout's revision: 0 when made, one more for each change."
+        },
+        "gridCoord": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999,
+          "$comment": "A position on the canvas's grid, in grid units. policy/workbench compose.grid bounds it further (the canvas's extent)."
+        },
+        "gridField": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,2})$",
+          "$comment": "A grid coordinate as a form posts it (a decimal string, 0 to 999)."
+        },
+        "revisionField": {
+          "type": "string",
+          "pattern": "^(?:0|[1-9][0-9]{0,5})$",
+          "$comment": "A revision number as a form posts it."
+        },
+        "capabilityId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]{0,199}$",
+          "$comment": "A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."
+        },
+        "namespaceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$",
+          "$comment": "An estate namespace as the API names it (workbench/journey namespaceId's rule)."
+        },
+        "definitionDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "$comment": "The capability's definition digest as the catalog answered it: what a card pins (CC3, X6). A card is current while the catalog answers the same digest."
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "$comment": "A SHA-256 digest: of a candidate's canonical form (src/lib/composition.js), or of an answer's bytes as received."
+        },
+        "contractRole": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,39}$",
+          "$comment": "A contract's role as the details read answers it (contract_role: INPUT, OUTCOME). Which roles are inputs and which are products is policy/workbench compose.roles, never a literal in code (CC14)."
+        },
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$",
+          "$comment": "A contract id exactly as the estate answers it (financial-statements.v1). Its format is the estate's, so only its characters and length are bounded."
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$",
+          "$comment": "An estate code shown as answered (an outcome variant, a status)."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+          "$comment": "A word or phrase read from a declaration, shown as read (X1): a capability's declared name."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+          "not": {
+            "pattern": "^\\s*$"
+          },
+          "$comment": "A composition's title, the person's own words. policy/workbench compose.titleMaxChars bounds it further."
+        },
+        "end": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "card",
+            "role",
+            "contractId"
+          ],
+          "$comment": "One end of a candidate binding: a card's input or product, named by the role and contract id its declaration answered (CC4). Nothing about whether the binding holds.",
+          "properties": {
+            "card": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/cardId"
+            },
+            "role": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/contractRole"
+            },
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/contractId"
+            }
+          }
+        },
+        "endField": {
+          "type": "string",
+          "maxLength": 220,
+          "pattern": "^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$",
+          "$comment": "A binding end as a form posts it: card|role|contractId, so a list of targets is one select."
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "contractId"
+          ],
+          "$comment": "One row of a declaration's contracts, as answered (details sets.contracts: contract_role, contract_id).",
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/contractRole"
+            },
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/contractId"
+            }
+          }
+        },
+        "capability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilityId",
+            "namespaceId",
+            "definitionDigest",
+            "readAt",
+            "readBy"
+          ],
+          "$comment": "A capability as one person's reads answered it when a card was placed or re-pinned (CC3): resolved by the server from the validated catalog row and details read, never from the request. The digest is the catalog's (the details carry none); revision is the details' capabilityVersionPk.",
+          "properties": {
+            "capabilityId": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/capabilityId"
+            },
+            "namespaceId": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/namespaceId"
+            },
+            "definitionDigest": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/definitionDigest"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$",
+              "$comment": "The declaration's revision as the details read answered it (capabilityVersionPk)."
+            },
+            "name": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/label"
+            },
+            "readAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "readBy": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/principalId"
+            },
+            "answerDigest": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/digest",
+              "$comment": "The SHA-256 of the details answer's bytes."
+            },
+            "scenarioCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "variants": {
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/code"
+              },
+              "$comment": "The root scenario's outcome variants, as declared."
+            }
+          }
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "capability",
+            "contracts"
+          ],
+          "$comment": "One placement of a declared capability (3.2). A card is always a capability: kind is const, so a new kind of thing on the canvas is a version and a review (4.3, CD3).",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/cardId"
+            },
+            "kind": {
+              "const": "capability"
+            },
+            "capability": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/capability"
+            },
+            "contracts": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/contract"
+              },
+              "$comment": "Its contracts by role, as answered; 0..n (4.3). Which are inputs and products is policy."
+            }
+          }
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "from",
+            "to"
+          ],
+          "$comment": "A candidate binding: one product of one card offered to one input of another (CC4). It has no member for validity: whether it holds is only ever the estate's answer. Its ends name cards of the same candidate (src/lib/composition.js keeps that; x-refersTo does not compile into a runtime validator).",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/bindingId"
+            },
+            "from": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/end"
+            },
+            "to": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/end"
+            }
+          }
+        },
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assemblyId",
+            "revision",
+            "digest",
+            "readBy",
+            "readAt"
+          ],
+          "$comment": "The admitted assembly revision a composition was derived from, as read (CC11), with whose read and when. Written only once an assembly read is published (U30).",
+          "properties": {
+            "assemblyId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+            },
+            "name": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/label"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "digest": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/digest"
+            },
+            "readBy": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/principalId"
+            },
+            "readAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            }
+          }
+        },
+        "candidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "digest",
+            "cards",
+            "bindings"
+          ],
+          "$comment": "The meaning of a composition (3.1, CC2): its cards and bindings, with a revision and the digest of its canonical form (src/lib/composition.js: cards and bindings sorted by id, basis, nothing of the layout). Cards and bindings are 0..n: an empty candidate is a candidate (4.3).",
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/revision"
+            },
+            "digest": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/digest"
+            },
+            "basis": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/basis"
+            },
+            "cards": {
+              "type": "array",
+              "maxItems": 200,
+              "x-uniqueBy": "id",
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/card"
+              }
+            },
+            "bindings": {
+              "type": "array",
+              "maxItems": 400,
+              "x-uniqueBy": "id",
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/binding"
+              }
+            }
+          }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "positions",
+            "expanded"
+          ],
+          "$comment": "Where the cards sit and which are expanded: presentation, with a revision of its own, never part of the candidate or its digest (CC2).",
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/revision"
+            },
+            "positions": {
+              "type": "array",
+              "maxItems": 200,
+              "x-uniqueBy": "card",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "card",
+                  "x",
+                  "y"
+                ],
+                "properties": {
+                  "card": {
+                    "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/cardId"
+                  },
+                  "x": {
+                    "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/gridCoord"
+                  },
+                  "y": {
+                    "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/gridCoord"
+                  }
+                }
+              }
+            },
+            "expanded": {
+              "type": "array",
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/cardId"
+              }
+            }
+          }
+        },
+        "record": {
+          "type": "object",
+          "required": [
+            "contractId"
+          ],
+          "maxProperties": 60,
+          "$comment": "A record inside an estate answer or OV3's answer (a finding, a remedy, an explanation): an object that names its contract, handed to its outcome view as answered and never validated against the record's own contract here (invariant G, CC12 of 4.2's opening).",
+          "properties": {
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/contractId"
+            }
+          }
+        },
+        "check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidateDigest",
+            "candidateRevision",
+            "readBy",
+            "readAt",
+            "answerDigest",
+            "answer"
+          ],
+          "$comment": "The last check kept about the candidate (CC5): whose read, when, the answer's digest and the candidate digest it judged. Strict on what the frame reads (each binding's holds, admissible, the digest judged), tolerant of each record. Written only once a check is published (U31, VL1); a check for another digest is drawn as stale.",
+          "properties": {
+            "candidateDigest": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/digest"
+            },
+            "candidateRevision": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/revision"
+            },
+            "readBy": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/principalId"
+            },
+            "readByName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+            },
+            "readAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "answerDigest": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/digest"
+            },
+            "answer": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "candidateDigest",
+                "admissible",
+                "bindings"
+              ],
+              "properties": {
+                "candidateDigest": {
+                  "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/digest"
+                },
+                "admissible": {
+                  "type": "boolean"
+                },
+                "bindings": {
+                  "type": "array",
+                  "maxItems": 400,
+                  "x-uniqueBy": "id",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "required": [
+                      "id",
+                      "holds"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/bindingId"
+                      },
+                      "holds": {
+                        "type": "boolean",
+                        "$comment": "The estate's own answer, a member of its own: never derived from a code (CC4, 3.4)."
+                      },
+                      "findings": {
+                        "type": "array",
+                        "maxItems": 20,
+                        "items": {
+                          "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/record"
+                        }
+                      }
+                    }
+                  }
+                },
+                "findings": {
+                  "type": "array",
+                  "maxItems": 40,
+                  "items": {
+                    "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/record"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "history": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "undo",
+            "redo"
+          ],
+          "$comment": "The candidate revisions undo and redo return to (CD18): each a kept revision. Undo, redo and restore write a new revision from a kept one; a finished revision is never rewritten.",
+          "properties": {
+            "undo": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/revision"
+              }
+            },
+            "redo": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/revision"
+              }
+            }
+          }
+        },
+        "meaningIntent": {
+          "enum": [
+            "new",
+            "duplicate",
+            "derive",
+            "place",
+            "bind",
+            "unbind",
+            "remove",
+            "repin",
+            "apply",
+            "undo",
+            "redo",
+            "restore"
+          ],
+          "$comment": "What made a candidate revision (7.5): the person's edit, a remedy or a proposal's meaning part applied (apply), or starting the document."
+        },
+        "simulationKind": {
+          "enum": [
+            "walkthrough",
+            "fixtures",
+            "replay"
+          ],
+          "$comment": "The three simulations (3.6, CC7): a walkthrough of the estate's projection (nothing runs), a fixture test (a run, by approval), an evidence replay (what a finished run kept). Meaning, so a closed list: a fourth is a version and a review."
+        },
+        "viewpoint": {
+          "enum": [
+            "capabilities",
+            "contracts",
+            "providers",
+            "workflow",
+            "orchestration"
+          ],
+          "$comment": "What is drawn of one candidate (CD17): never the candidate itself."
+        },
+        "altitude": {
+          "enum": [
+            "domain",
+            "assembly",
+            "capability",
+            "detail"
+          ],
+          "$comment": "How far in (3.5): the circuit domain, the circuit assembly (the canvas), one capability circuit, its detailed circuits."
+        },
+        "bindingState": {
+          "enum": [
+            "unchecked",
+            "checked",
+            "stale",
+            "unavailable",
+            "not-published"
+          ],
+          "$comment": "A binding as the frame draws it (3.4, CC4): only checked carries holds."
+        },
+        "declarationState": {
+          "enum": [
+            "current",
+            "newer",
+            "gone",
+            "unreadable"
+          ],
+          "$comment": "A card's declaration (3.4, CC13): the digest pinned on the card against the digest the catalog answers now. gone: the catalog no longer lists it."
+        },
+        "absence": {
+          "enum": [
+            "ok",
+            "none",
+            "not-published",
+            "not-declared",
+            "unavailable",
+            "needs-identity",
+            "disabled"
+          ],
+          "$comment": "Every optional block's state (6.4, CC13): content members are allowed only when ok. needs-identity: no SideFX session to read or run as; disabled: SideFX sign-in is off."
+        },
+        "askRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compositionId",
+            "candidateRevision",
+            "candidateDigest",
+            "instruction"
+          ],
+          "$comment": "A turn composed from a composition (CD8, CD9): the composition, the candidate revision and digest the objective carried, the person's instruction as given (never logged, CC15), and for \"why\", the card or binding it is about. Provenance only: OV3 is still what is admitted, with the composed objective verbatim (W1).",
+          "properties": {
+            "compositionId": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/compositionId"
+            },
+            "candidateRevision": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/revision"
+            },
+            "candidateDigest": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/digest"
+            },
+            "instruction": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/objective"
+            },
+            "card": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/cardId"
+            },
+            "binding": {
+              "$ref": "#/$defs/bundled:workbench.compose-defs.v1/$defs/bindingId"
+            }
+          },
+          "not": {
+            "required": [
+              "card",
+              "binding"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    },
+    "bundled:workbench.defs.v2": {
+      "title": "Workbench shared definitions",
+      "description": "Definitions shared by the stored conversation, the workbench's posts, its query, its view data and its state answer (docs/workbench-plan.md). One definition per concept.",
+      "$defs": {
+        "timestamp": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+          "$comment": "UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.",
+          "examples": [
+            "2026-11-11T18:08:47.848Z"
+          ]
+        },
+        "principalId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "$comment": "The viewer's SideFX principal, lower case: whose conversation this is (W6)."
+        },
+        "conversationId": {
+          "type": "string",
+          "pattern": "^c[0-9a-z]{12}$",
+          "$comment": "c and 12 random base-36 characters; part of the conversation's URL."
+        },
+        "documentId": {
+          "type": "string",
+          "pattern": "^p[0-9a-f]{32}\\.c[0-9a-z]{12}$",
+          "$comment": "The storage key: p and the principal id without dashes, then the conversation id. A person's conversations share the prefix, and the key comes from the session, never the request (W6)."
+        },
+        "turnId": {
+          "type": "string",
+          "pattern": "^t[0-9a-z]{10}$",
+          "$comment": "t and 10 random base-36 characters."
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "$comment": "An API run id (sfx-api mints them; observed as UUID-shaped)."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "$comment": "Minted with the turn and sent with its one admission (the API doesn't honor it yet; W2)."
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+          "not": {
+            "pattern": "^\\s*$"
+          },
+          "$comment": "What the person asked, verbatim: tabs and line breaks allowed, other control characters not, never blank. Two linear patterns rather than one with a required non-space, so a long blank post can't backtrack. The policy's objectiveMaxChars bounds it further."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+          "not": {
+            "pattern": "^\\s*$"
+          }
+        },
+        "projectId": {
+          "$ref": "#/$defs/bundled:generated.workbench-project-ids"
+        },
+        "phase": {
+          "enum": [
+            "ready",
+            "admitting",
+            "running",
+            "completed",
+            "failed",
+            "uncertain",
+            "refused",
+            "cancelled",
+            "superseded"
+          ],
+          "$comment": "A turn's life (docs/workbench-plan.md section 6). ready: proposed, waiting for approval. admitting: approved, the admission is in flight. running: admitted, with a run id. completed and failed: the run ended, with its result. uncertain: the admission's answer never arrived. refused: the API refused the admission. cancelled: the person cancelled it before approving. superseded: a newer objective replaced it before approval."
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$",
+          "$comment": "An API or OV3 code, shown as answered (OI-11)."
+        },
+        "capabilityId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "$comment": "The SHA-256 of an API answer's bytes exactly as received."
+        },
+        "formToken": {
+          "$ref": "#/$defs/bundled:identity.defs.v1/$defs/formToken"
+        },
+        "step": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn"
+          ],
+          "$comment": "One of OV3's turns, as its output answered it (objective-pursuit.v1 turns[]), bounded.",
+          "properties": {
+            "turn": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "action": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "capability": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/capabilityId"
+            },
+            "disposition": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "status": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "readAt",
+            "runState"
+          ],
+          "$comment": "What a finished turn retains (W5): the run's end state and a bounded snapshot of OV3's output, with the digest of the answer it came from and when it was read. Past turns render from this, never from a new API call.",
+          "properties": {
+            "readAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "runState": {
+              "enum": [
+                "completed",
+                "failed"
+              ]
+            },
+            "digest": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest"
+            },
+            "startedAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "endedAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "exitCode": {
+              "type": "integer"
+            },
+            "failure": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            },
+            "output": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "steps"
+              ],
+              "dependentRequired": {
+                "replyOmitted": [
+                  "reply"
+                ]
+              },
+              "properties": {
+                "contractId": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                },
+                "conversationId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+                  "$comment": "OV3's own conversation id (OI-01), shown as provenance."
+                },
+                "disposition": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                },
+                "pursuitDisposition": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                },
+                "objectiveFulfillment": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                },
+                "reply": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64000,
+                  "examples": [
+                    "{\"summary\":\"Several records were returned.\",\"rows\":[{\"name\":\"Primary\",\"count\":2,\"ok\":true},{\"name\":\"Secondary\",\"count\":1,\"ok\":false}],\"tags\":[\"Current\",\"Retained\"],\"selected\":null}",
+                    "## Observations\n\nA **retained answer** with two points.\n\n- First point\n- Second point"
+                  ]
+                },
+                "replyOmitted": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "$comment": "Code points removed when retaining a reply. Absent on complete replies and on earlier conversations."
+                },
+                "summary": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64000
+                },
+                "turnCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "callsFailed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "callsDeviated": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "steps": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/step"
+                  }
+                },
+                "stepsOmitted": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "$comment": "How many turns beyond the policy's stepsMax weren't retained."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "bundled:generated.workbench-project-ids": {
+      "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",
+      "description": "Workbench project ids declared in src/content/workbench-projects.json; the move post, the workbench query and stored conversations may only name these",
+      "type": "string",
+      "enum": [
+        "ov3-foundry",
+        "observatory",
+        "reporting-flights",
+        "sidefx-website",
+        "gcp-integration"
+      ]
+    },
+    "bundled:identity.defs.v1": {
+      "title": "Admin identity shared definitions",
+      "description": "Definitions shared by the sealed session, the sign-in and sign-out posts, their query, their view data and their copy (docs/sfx-api-integration-plan.md, Phase 1). One definition per concept.",
+      "$defs": {
+        "timestamp": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+          "$comment": "UTC, as Date.prototype.toISOString writes it. The website normalizes the API's instants to this form before sealing them.",
+          "examples": [
+            "2026-11-12T06:00:00.000Z"
+          ]
+        },
+        "formToken": {
+          "type": "string",
+          "maxLength": 200,
+          "$comment": "A signed form token (src/lib/form-token.js). Sign-in carries one bound to the sign-in form, because nobody is signed in yet to bind it to, with no minimum fill time (a password manager submits within a second; the shared lockout damps guessing); sign-out carries one bound to the signed-in viewer, as editor posts do."
+        },
+        "returnPath": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^/admin(?:/[A-Za-z0-9._~-]+)*(?:\\?[A-Za-z0-9._~=&%+-]*)?$",
+          "$comment": "Where to go after signing in: a path in the admin URL space (policy/endpoints keeps admin const at /admin), never another origin, never // or a backslash (G6: no redirect leaves the site).",
+          "examples": [
+            "/admin/content"
+          ]
+        },
+        "role": {
+          "enum": [
+            "content",
+            "leads"
+          ],
+          "$comment": "The admin surfaces a viewer may use (contracts/policy/access.schema.json)."
+        },
+        "basicName": {
+          "type": "string",
+          "pattern": "^[^:\\s]{1,64}$",
+          "$comment": "The break-glass Basic user name (env ADMIN_USER)."
+        },
+        "editorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+          "$comment": "An editor's name as the access policy records it."
+        },
+        "disposition": {
+          "enum": [
+            "input-invalid",
+            "rejected",
+            "throttled",
+            "unavailable",
+            "not-admitted",
+            "ended",
+            "expired-form",
+            "signed-out",
+            "revocation-unconfirmed"
+          ],
+          "$comment": "Every outcome the sign-in page can explain (plan section 4.5). The copy must cover each one (contracts/content/identity.schema.json)."
+        }
+      }
     }
   },
   "examples": [
@@ -319,7 +1886,152 @@
       },
       "list": {},
       "catalog": {},
-      "canvas": {},
+      "canvas": {
+        "label": "Canvas: {title}. {cards} cards, {bindings} bindings.",
+        "describe": "The outline lists the same composition, with a form for every edit.",
+        "drop": "Drop a capability here",
+        "emptyTitle": "Nothing on the canvas yet",
+        "emptyText": "Place a capability from the catalog, or ask OV3 to propose one.",
+        "place": "Place a capability",
+        "ask": "Ask OV3",
+        "card": {
+          "label": "{name}, {id}, {state}",
+          "inputs": "Inputs",
+          "products": "Products",
+          "scenarios": "{count} scenarios",
+          "scenario": "1 scenario",
+          "moreContracts": "+{count} declared",
+          "pins": "Pins {digest}",
+          "resolving": "Reading its declaration…",
+          "circuit": "Capability circuit",
+          "circuitIn": "Input",
+          "circuitEvent": "Event",
+          "circuitOut": "Outcome",
+          "circuitRead": "Its circuit, as read {time}",
+          "circuitNone": "Its deeper circuits aren’t available to read.",
+          "circuitOther": "Read now: the card pins another revision.",
+          "circuitMore": "+{count} more, as its circuit answers"
+        },
+        "binding": {
+          "label": "{state}: {from} to {to}",
+          "between": "{from} to {to}",
+          "unchecked": "Unchecked",
+          "holds": "Holds",
+          "fails": "Does not hold",
+          "stale": "Stale",
+          "staleHeld": "Stale · held at r{revision}",
+          "staleFailed": "Stale · did not hold at r{revision}",
+          "unavailable": "Unavailable",
+          "notPublished": "Not published",
+          "text": {
+            "unchecked": "A claim the estate has not judged as the candidate stands.",
+            "holds": "The estate answered that this binding holds.",
+            "fails": "The estate answered that this binding does not hold.",
+            "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+            "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
+            "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+          },
+          "drawing": "Drop on an input"
+        },
+        "declaration": {
+          "current": "Current",
+          "newer": "Newer revision",
+          "gone": "No longer declared",
+          "unreadable": "Unreadable",
+          "text": {
+            "current": "The revision this card pins is the one the catalog declares now.",
+            "newer": "The estate declares a later revision than this card pins.",
+            "gone": "The catalog does not list this capability any more. Only you remove the card.",
+            "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+          }
+        },
+        "simulation": {
+          "walkthrough": "Projected · nothing ran",
+          "fixtures": "On fixtures",
+          "replay": "Replayed"
+        },
+        "tools": {
+          "label": "Canvas tools",
+          "zoomIn": "Zoom in",
+          "zoomOut": "Zoom out",
+          "fit": "Fit",
+          "zoomNote": "Zoom is only size",
+          "arrange": "Arrange",
+          "undo": "Undo",
+          "redo": "Redo",
+          "outline": "Outline",
+          "viewpoint": "Viewpoint",
+          "altitude": "Altitude",
+          "notPublished": "Not published",
+          "here": "Here"
+        },
+        "viewpoints": {
+          "capabilities": "Capabilities",
+          "contracts": "Contracts",
+          "providers": "Providers",
+          "workflow": "Workflow",
+          "orchestration": "Orchestration"
+        },
+        "altitudes": {
+          "domain": "Circuit domain",
+          "assembly": "Circuit assembly",
+          "capability": "Capability circuit",
+          "detail": "Detailed circuits"
+        },
+        "viewpointBar": {
+          "title": "Viewpoint: {viewpoint}",
+          "note": "A viewpoint changes what is drawn, never the candidate.",
+          "same": "The same in every viewpoint",
+          "none": "Not published: the estate publishes no {viewpoint} view of an assembly to this consumer yet.",
+          "what": {
+            "capabilities": "Each card’s capability: its declared name, id and revision.",
+            "contracts": "The contracts each card takes and produces, and the claim each binding makes.",
+            "providers": "The provider behind each capability, as the estate declares it.",
+            "workflow": "The order the estate declares for the assembly.",
+            "orchestration": "How the estate declares the assembly is run."
+          }
+        },
+        "altitudeBar": {
+          "note": "How far in. The canvas never invents a level; zoom is only size.",
+          "sub": {
+            "domain": "The domains an assembly takes part in",
+            "assembly": "Capabilities connected by bindings: this canvas",
+            "capability": "One capability: Input → Event → Outcome",
+            "detail": "Its scenario network, as its circuit answers"
+          },
+          "from": {
+            "domain": "Not published",
+            "assembly": "This composition",
+            "capability": "From its details read",
+            "detail": "From its circuit read"
+          },
+          "inCard": "In {card}",
+          "back": "Back to the circuit assembly",
+          "domainNone": "Not published: the estate publishes no read of circuit domains to this consumer yet. The canvas draws no level of its own.",
+          "domainPlate": "Not published: no read of circuit domains is published to this consumer yet.",
+          "dimmed": "The rest of the assembly stays in place, dimmed."
+        },
+        "status": {
+          "draft": "Draft",
+          "derived": "Derived from {name} r{revision}",
+          "candidate": "Candidate r{revision}",
+          "digest": "the candidate’s digest",
+          "layout": "Layout r{revision}",
+          "checked": "Checked {time}",
+          "yourRead": "your read",
+          "readBy": "{name}’s read",
+          "otherRead": "another person’s read",
+          "current": "for r{revision}, as it stands",
+          "stale": "for r{revision}: stale, the candidate is at r{now}",
+          "unchecked": "Not checked yet",
+          "notPublished": "No check is published to this consumer yet",
+          "unavailable": "The check couldn’t be read just now",
+          "admissible": "Admissible, as answered",
+          "notAdmissible": "Not admissible, as answered",
+          "checkNow": "Check now",
+          "checkNote": "Asks the estate and runs nothing. No check is published to this consumer yet."
+        }
+      },
       "edits": {},
       "simulate": {},
       "ask": {}
