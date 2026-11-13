@@ -1141,8 +1141,971 @@
     "edits": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "The inspector, the outline form and the trail: the edits track's.",
-      "properties": {}
+      "$comment": "The inspector, the outline form and the trail: the edits track's. facts: the words of the frame's first two facts (3.4), whose state and holds are members of their own; whyInstruction: the instruction Ask OV3 why sends about a binding (the ask track composes it into the objective, CD8).",
+      "required": [
+        "revision",
+        "facts",
+        "inspector",
+        "card",
+        "binding",
+        "whyInstruction",
+        "findings",
+        "trail",
+        "outline"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/text"
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "declaration"
+          ],
+          "properties": {
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unchecked",
+                "holds",
+                "fails",
+                "stale",
+                "unavailable",
+                "notPublished",
+                "was",
+                "wasHolds",
+                "wasFails",
+                "text"
+              ],
+              "properties": {
+                "unchecked": {
+                  "$ref": "#/$defs/text"
+                },
+                "holds": {
+                  "$ref": "#/$defs/text"
+                },
+                "fails": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "was": {
+                  "$ref": "#/$defs/text"
+                },
+                "wasHolds": {
+                  "$ref": "#/$defs/text"
+                },
+                "wasFails": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "unchecked",
+                    "holds",
+                    "fails",
+                    "stale",
+                    "unavailable",
+                    "notPublished"
+                  ],
+                  "properties": {
+                    "unchecked": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "holds": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "fails": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "stale": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "notPublished": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            },
+            "declaration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "current",
+                "newer",
+                "gone",
+                "unreadable",
+                "text"
+              ],
+              "properties": {
+                "current": {
+                  "$ref": "#/$defs/text"
+                },
+                "newer": {
+                  "$ref": "#/$defs/text"
+                },
+                "gone": {
+                  "$ref": "#/$defs/text"
+                },
+                "unreadable": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "current",
+                    "newer",
+                    "gone",
+                    "unreadable"
+                  ],
+                  "properties": {
+                    "current": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "newer": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "gone": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "unreadable": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inspector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "close",
+            "noneTitle",
+            "noneText",
+            "findings",
+            "trail"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "close": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            },
+            "findings": {
+              "$ref": "#/$defs/text"
+            },
+            "trail": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "pins",
+            "read",
+            "you",
+            "answer",
+            "keptTitle",
+            "keptGone",
+            "keptUnreadable",
+            "keptUndeclared",
+            "declared",
+            "declaredNow",
+            "newerWords",
+            "promise",
+            "story",
+            "promiseNone",
+            "storyNone",
+            "more",
+            "less",
+            "newer",
+            "newerText",
+            "diff",
+            "changed",
+            "same",
+            "members",
+            "drops",
+            "dropsOne",
+            "dropsNone",
+            "takeUnavailable",
+            "take",
+            "takeNote",
+            "contracts",
+            "inputs",
+            "products",
+            "others",
+            "othersNote",
+            "contractsNote",
+            "none",
+            "from",
+            "to",
+            "scenarios",
+            "scenariosNow",
+            "scenariosKept",
+            "variants",
+            "meaningNone",
+            "meaningKept",
+            "revision",
+            "expand",
+            "collapse",
+            "remove",
+            "undoNote"
+          ],
+          "properties": {
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "pins": {
+              "$ref": "#/$defs/text"
+            },
+            "read": {
+              "$ref": "#/$defs/text"
+            },
+            "you": {
+              "$ref": "#/$defs/text"
+            },
+            "answer": {
+              "$ref": "#/$defs/text"
+            },
+            "keptTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "keptGone": {
+              "$ref": "#/$defs/text"
+            },
+            "keptUnreadable": {
+              "$ref": "#/$defs/text"
+            },
+            "keptUndeclared": {
+              "$ref": "#/$defs/text"
+            },
+            "declared": {
+              "$ref": "#/$defs/text"
+            },
+            "declaredNow": {
+              "$ref": "#/$defs/text"
+            },
+            "newerWords": {
+              "$ref": "#/$defs/text"
+            },
+            "promise": {
+              "$ref": "#/$defs/text"
+            },
+            "story": {
+              "$ref": "#/$defs/text"
+            },
+            "promiseNone": {
+              "$ref": "#/$defs/text"
+            },
+            "storyNone": {
+              "$ref": "#/$defs/text"
+            },
+            "more": {
+              "$ref": "#/$defs/text"
+            },
+            "less": {
+              "$ref": "#/$defs/text"
+            },
+            "newer": {
+              "$ref": "#/$defs/text"
+            },
+            "newerText": {
+              "$ref": "#/$defs/text"
+            },
+            "diff": {
+              "$ref": "#/$defs/text"
+            },
+            "changed": {
+              "$ref": "#/$defs/text"
+            },
+            "same": {
+              "$ref": "#/$defs/text"
+            },
+            "members": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "contracts",
+                "scenarios",
+                "variants"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/text"
+                },
+                "contracts": {
+                  "$ref": "#/$defs/text"
+                },
+                "scenarios": {
+                  "$ref": "#/$defs/text"
+                },
+                "variants": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "drops": {
+              "$ref": "#/$defs/text"
+            },
+            "dropsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "dropsNone": {
+              "$ref": "#/$defs/text"
+            },
+            "takeUnavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "take": {
+              "$ref": "#/$defs/text"
+            },
+            "takeNote": {
+              "$ref": "#/$defs/text"
+            },
+            "contracts": {
+              "$ref": "#/$defs/text"
+            },
+            "inputs": {
+              "$ref": "#/$defs/text"
+            },
+            "products": {
+              "$ref": "#/$defs/text"
+            },
+            "others": {
+              "$ref": "#/$defs/text"
+            },
+            "othersNote": {
+              "$ref": "#/$defs/text"
+            },
+            "contractsNote": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "from": {
+              "$ref": "#/$defs/text"
+            },
+            "to": {
+              "$ref": "#/$defs/text"
+            },
+            "scenarios": {
+              "$ref": "#/$defs/text"
+            },
+            "scenariosNow": {
+              "$ref": "#/$defs/text"
+            },
+            "scenariosKept": {
+              "$ref": "#/$defs/text"
+            },
+            "variants": {
+              "$ref": "#/$defs/text"
+            },
+            "meaningNone": {
+              "$ref": "#/$defs/text"
+            },
+            "meaningKept": {
+              "$ref": "#/$defs/text"
+            },
+            "revision": {
+              "$ref": "#/$defs/text"
+            },
+            "expand": {
+              "$ref": "#/$defs/text"
+            },
+            "collapse": {
+              "$ref": "#/$defs/text"
+            },
+            "remove": {
+              "$ref": "#/$defs/text"
+            },
+            "undoNote": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "ends",
+            "from",
+            "to",
+            "endsNote",
+            "drawn",
+            "by",
+            "finding",
+            "read",
+            "forRev",
+            "asItStands",
+            "answer",
+            "notJudged",
+            "notPublishedText",
+            "noneTitle",
+            "noneText",
+            "ask",
+            "askNote",
+            "remove",
+            "findings"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "ends": {
+              "$ref": "#/$defs/text"
+            },
+            "from": {
+              "$ref": "#/$defs/text"
+            },
+            "to": {
+              "$ref": "#/$defs/text"
+            },
+            "endsNote": {
+              "$ref": "#/$defs/text"
+            },
+            "drawn": {
+              "$ref": "#/$defs/text"
+            },
+            "by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "edit",
+                "remedy",
+                "proposal"
+              ],
+              "properties": {
+                "edit": {
+                  "$ref": "#/$defs/text"
+                },
+                "remedy": {
+                  "$ref": "#/$defs/text"
+                },
+                "proposal": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "finding": {
+              "$ref": "#/$defs/text"
+            },
+            "read": {
+              "$ref": "#/$defs/text"
+            },
+            "forRev": {
+              "$ref": "#/$defs/text"
+            },
+            "asItStands": {
+              "$ref": "#/$defs/text"
+            },
+            "answer": {
+              "$ref": "#/$defs/text"
+            },
+            "notJudged": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublishedText": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            },
+            "ask": {
+              "$ref": "#/$defs/text"
+            },
+            "askNote": {
+              "$ref": "#/$defs/text"
+            },
+            "remove": {
+              "$ref": "#/$defs/text"
+            },
+            "findings": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "whyInstruction": {
+          "$ref": "#/$defs/text"
+        },
+        "findings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "kicker",
+            "kickerStale",
+            "kickerNone",
+            "notPublished",
+            "notPublishedText",
+            "checked",
+            "judged",
+            "answer",
+            "asItStands",
+            "staleFor",
+            "staleNote",
+            "admissible",
+            "notAdmissible",
+            "wasAdmissible",
+            "wasNotAdmissible",
+            "summary",
+            "summaryOne",
+            "each",
+            "noBindings",
+            "departed",
+            "inspect",
+            "whole",
+            "wholeNone",
+            "notAnswered"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "kickerStale": {
+              "$ref": "#/$defs/text"
+            },
+            "kickerNone": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublishedText": {
+              "$ref": "#/$defs/text"
+            },
+            "checked": {
+              "$ref": "#/$defs/text"
+            },
+            "judged": {
+              "$ref": "#/$defs/text"
+            },
+            "answer": {
+              "$ref": "#/$defs/text"
+            },
+            "asItStands": {
+              "$ref": "#/$defs/text"
+            },
+            "staleFor": {
+              "$ref": "#/$defs/text"
+            },
+            "staleNote": {
+              "$ref": "#/$defs/text"
+            },
+            "admissible": {
+              "$ref": "#/$defs/text"
+            },
+            "notAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "wasAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "wasNotAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "summary": {
+              "$ref": "#/$defs/text"
+            },
+            "summaryOne": {
+              "$ref": "#/$defs/text"
+            },
+            "each": {
+              "$ref": "#/$defs/text"
+            },
+            "noBindings": {
+              "$ref": "#/$defs/text"
+            },
+            "departed": {
+              "$ref": "#/$defs/text"
+            },
+            "inspect": {
+              "$ref": "#/$defs/text"
+            },
+            "whole": {
+              "$ref": "#/$defs/text"
+            },
+            "wholeNone": {
+              "$ref": "#/$defs/text"
+            },
+            "notAnswered": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "trail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "kicker",
+            "kickerOne",
+            "now",
+            "current",
+            "meaning",
+            "layout",
+            "layoutText",
+            "restore",
+            "restoreLabel",
+            "undo",
+            "redo",
+            "intents",
+            "by",
+            "ref",
+            "older",
+            "none"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "kickerOne": {
+              "$ref": "#/$defs/text"
+            },
+            "now": {
+              "$ref": "#/$defs/text"
+            },
+            "current": {
+              "$ref": "#/$defs/text"
+            },
+            "meaning": {
+              "$ref": "#/$defs/text"
+            },
+            "layout": {
+              "$ref": "#/$defs/text"
+            },
+            "layoutText": {
+              "$ref": "#/$defs/text"
+            },
+            "restore": {
+              "$ref": "#/$defs/text"
+            },
+            "restoreLabel": {
+              "$ref": "#/$defs/text"
+            },
+            "undo": {
+              "$ref": "#/$defs/text"
+            },
+            "redo": {
+              "$ref": "#/$defs/text"
+            },
+            "intents": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "new",
+                "duplicate",
+                "derive",
+                "place",
+                "bind",
+                "unbind",
+                "remove",
+                "repin",
+                "apply",
+                "undo",
+                "redo",
+                "restore"
+              ],
+              "properties": {
+                "new": {
+                  "$ref": "#/$defs/text"
+                },
+                "duplicate": {
+                  "$ref": "#/$defs/text"
+                },
+                "derive": {
+                  "$ref": "#/$defs/text"
+                },
+                "place": {
+                  "$ref": "#/$defs/text"
+                },
+                "bind": {
+                  "$ref": "#/$defs/text"
+                },
+                "unbind": {
+                  "$ref": "#/$defs/text"
+                },
+                "remove": {
+                  "$ref": "#/$defs/text"
+                },
+                "repin": {
+                  "$ref": "#/$defs/text"
+                },
+                "apply": {
+                  "$ref": "#/$defs/text"
+                },
+                "undo": {
+                  "$ref": "#/$defs/text"
+                },
+                "redo": {
+                  "$ref": "#/$defs/text"
+                },
+                "restore": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "edit",
+                "remedy",
+                "proposal"
+              ],
+              "properties": {
+                "edit": {
+                  "$ref": "#/$defs/text"
+                },
+                "remedy": {
+                  "$ref": "#/$defs/text"
+                },
+                "proposal": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "ref": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "revision",
+                "composition",
+                "remedy",
+                "part"
+              ],
+              "properties": {
+                "revision": {
+                  "$ref": "#/$defs/text"
+                },
+                "composition": {
+                  "$ref": "#/$defs/text"
+                },
+                "remedy": {
+                  "$ref": "#/$defs/text"
+                },
+                "part": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "older": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "outline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "note",
+            "back",
+            "tools",
+            "cards",
+            "cardsOne",
+            "bindings",
+            "bindingsOne",
+            "inputs",
+            "products",
+            "none",
+            "from",
+            "to",
+            "offer",
+            "offerNote",
+            "choose",
+            "bind",
+            "noTargets",
+            "unbind",
+            "remove",
+            "inspect",
+            "move",
+            "position",
+            "column",
+            "row",
+            "expand",
+            "collapse",
+            "repin",
+            "menu",
+            "place",
+            "placeNote",
+            "empty",
+            "others",
+            "scenarios",
+            "scenario",
+            "arrange",
+            "undo",
+            "redo",
+            "trail",
+            "findings"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            },
+            "tools": {
+              "$ref": "#/$defs/text"
+            },
+            "cards": {
+              "$ref": "#/$defs/text"
+            },
+            "cardsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "bindings": {
+              "$ref": "#/$defs/text"
+            },
+            "bindingsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "inputs": {
+              "$ref": "#/$defs/text"
+            },
+            "products": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "from": {
+              "$ref": "#/$defs/text"
+            },
+            "to": {
+              "$ref": "#/$defs/text"
+            },
+            "offer": {
+              "$ref": "#/$defs/text"
+            },
+            "offerNote": {
+              "$ref": "#/$defs/text"
+            },
+            "choose": {
+              "$ref": "#/$defs/text"
+            },
+            "bind": {
+              "$ref": "#/$defs/text"
+            },
+            "noTargets": {
+              "$ref": "#/$defs/text"
+            },
+            "unbind": {
+              "$ref": "#/$defs/text"
+            },
+            "remove": {
+              "$ref": "#/$defs/text"
+            },
+            "inspect": {
+              "$ref": "#/$defs/text"
+            },
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "position": {
+              "$ref": "#/$defs/text"
+            },
+            "column": {
+              "$ref": "#/$defs/text"
+            },
+            "row": {
+              "$ref": "#/$defs/text"
+            },
+            "expand": {
+              "$ref": "#/$defs/text"
+            },
+            "collapse": {
+              "$ref": "#/$defs/text"
+            },
+            "repin": {
+              "$ref": "#/$defs/text"
+            },
+            "menu": {
+              "$ref": "#/$defs/text"
+            },
+            "place": {
+              "$ref": "#/$defs/text"
+            },
+            "placeNote": {
+              "$ref": "#/$defs/text"
+            },
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "others": {
+              "$ref": "#/$defs/text"
+            },
+            "scenarios": {
+              "$ref": "#/$defs/text"
+            },
+            "scenario": {
+              "$ref": "#/$defs/text"
+            },
+            "arrange": {
+              "$ref": "#/$defs/text"
+            },
+            "undo": {
+              "$ref": "#/$defs/text"
+            },
+            "redo": {
+              "$ref": "#/$defs/text"
+            },
+            "trail": {
+              "$ref": "#/$defs/text"
+            },
+            "findings": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
     },
     "simulate": {
       "type": "object",
@@ -1458,7 +2421,244 @@
           "checkNote": "Asks the estate and runs nothing. No check is published to this consumer yet."
         }
       },
-      "edits": {},
+      "edits": {
+        "revision": "r{revision}",
+        "facts": {
+          "binding": {
+            "unchecked": "Unchecked",
+            "holds": "Holds",
+            "fails": "Does not hold",
+            "stale": "Stale",
+            "unavailable": "Unavailable",
+            "notPublished": "Not published",
+            "was": "was: {state} at r{revision}",
+            "wasHolds": "holds",
+            "wasFails": "does not hold",
+            "text": {
+              "unchecked": "A claim the estate has not judged as the candidate stands.",
+              "holds": "The estate answered that this binding holds.",
+              "fails": "The estate answered that this binding does not hold.",
+              "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+              "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
+              "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+            }
+          },
+          "declaration": {
+            "current": "Current",
+            "newer": "Newer revision",
+            "gone": "No longer declared",
+            "unreadable": "Unreadable",
+            "text": {
+              "current": "The revision this card pins is the one the catalog declares now.",
+              "newer": "The estate declares a later revision than this card pins.",
+              "gone": "The catalog does not list this capability any more. Only you remove the card.",
+              "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+            }
+          }
+        },
+        "inspector": {
+          "title": "Inspector",
+          "close": "Close the inspector",
+          "noneTitle": "Nothing selected",
+          "noneText": "Select a card or a binding on the canvas or in the outline, and it opens here.",
+          "findings": "The candidate’s findings",
+          "trail": "The trail"
+        },
+        "card": {
+          "kicker": "Card {card}",
+          "pins": "pins",
+          "read": "Read {time} · {who}",
+          "you": "your read",
+          "answer": "answer",
+          "keptTitle": "Shown as the card kept it",
+          "keptGone": "Its identity, the revision it pins, its contracts as answered and its outcome codes, as kept when it was placed. The catalog no longer lists it, so its promise, user story and outcome meanings aren’t read.",
+          "keptUnreadable": "Its identity, the revision it pins, its contracts as answered and its outcome codes, as kept when it was placed. Its promise, user story and outcome meanings couldn’t be read just now.",
+          "keptUndeclared": "The estate answered that it declares no such capability now. The card shows what it kept when it was placed.",
+          "declared": "Intent, as declared",
+          "declaredNow": "As the estate declares it now · read {time}",
+          "newerWords": "These are the newer revision’s words: the card still pins the earlier one.",
+          "promise": "Promise",
+          "story": "User story",
+          "promiseNone": "No promise is declared.",
+          "storyNone": "No user story is declared.",
+          "more": "Show all",
+          "less": "Show less",
+          "newer": "A newer revision is declared",
+          "newerText": "The catalog declares {digest}. This card keeps the revision it pins until you take the newer one.",
+          "diff": "What differs, member by member",
+          "changed": "Changed",
+          "same": "The same",
+          "members": {
+            "name": "Declared name",
+            "contracts": "Contracts by role",
+            "scenarios": "Scenarios",
+            "variants": "Outcome variants"
+          },
+          "drops": "Taking it removes {count} bindings whose ends its new declaration no longer declares:",
+          "dropsOne": "Taking it removes 1 binding whose end its new declaration no longer declares:",
+          "dropsNone": "Every binding stays: its new declaration declares each of their ends.",
+          "takeUnavailable": "The newer revision couldn’t be read just now. Taking it reads it again.",
+          "take": "Take the newer revision",
+          "takeNote": "A change of meaning: the candidate takes a new revision, and its findings go stale until the estate checks it again.",
+          "contracts": "Contracts by role",
+          "inputs": "Inputs",
+          "products": "Products",
+          "others": "In another role",
+          "othersNote": "Declared by the capability; drawn as neither an input nor a product.",
+          "contractsNote": "As your read answered them when the card was placed. Which roles are inputs and which are products is policy.",
+          "none": "Bound to nothing",
+          "from": "from",
+          "to": "to",
+          "scenarios": "Scenarios",
+          "scenariosNow": "{count} declared now.",
+          "scenariosKept": "{count} declared when it was placed.",
+          "variants": "Outcome variants",
+          "meaningNone": "No meaning is declared for it.",
+          "meaningKept": "Its declared meaning isn’t read now.",
+          "revision": "Declared revision {revision}",
+          "expand": "Expand its circuit in place",
+          "collapse": "Collapse its circuit",
+          "remove": "Remove the card",
+          "undoNote": "An edit like any other: Undo brings it back, and the trail keeps it."
+        },
+        "binding": {
+          "title": "Binding {id}",
+          "ends": "Its two ends, as declared",
+          "from": "From a product",
+          "to": "To an input",
+          "endsNote": "Side by side, as declared. The page compares nothing: whether it holds is the estate’s answer.",
+          "drawn": "Drawn at r{revision}, {time} · {by}",
+          "by": {
+            "edit": "your edit",
+            "remedy": "a remedy the estate named, applied by you",
+            "proposal": "OV3’s proposal, applied by you"
+          },
+          "finding": "The estate’s finding",
+          "read": "Checked {time} · {who}",
+          "forRev": "for r{revision}",
+          "asItStands": "for r{revision}, as it stands",
+          "answer": "answer",
+          "notJudged": "Not judged",
+          "notPublishedText": "No check is published to this consumer yet, so every binding stays a claim. Your edits are kept all the same.",
+          "noneTitle": "Not judged by the last check",
+          "noneText": "The last check kept did not judge this binding: it was drawn after.",
+          "ask": "Ask OV3 why",
+          "askNote": "Your question becomes an objective with the candidate inside. Nothing runs until you approve it.",
+          "remove": "Remove the binding",
+          "findings": "The candidate’s findings"
+        },
+        "whyInstruction": "Why can’t these two connect?",
+        "findings": {
+          "title": "The candidate’s findings",
+          "kicker": "The last check, as kept",
+          "kickerStale": "The last check: stale",
+          "kickerNone": "No check is published yet",
+          "notPublished": "No check is published to this consumer yet",
+          "notPublishedText": "Whether a binding holds is the estate’s answer, and it publishes no check to the workbench yet. Until it does, every binding stays a claim, unchecked. The page judges none.",
+          "checked": "Checked",
+          "judged": "Judged",
+          "answer": "Answer",
+          "asItStands": "as it stands",
+          "staleFor": "stale: the candidate is at r{now}",
+          "staleNote": "This check was made for r{revision}. The candidate is at r{now}, so each finding below is shown as what it was, never as current.",
+          "admissible": "Admissible, as answered",
+          "notAdmissible": "Not admissible, as answered",
+          "wasAdmissible": "Was admissible at r{revision}",
+          "wasNotAdmissible": "Was not admissible at r{revision}",
+          "summary": "{held} of {all} bindings hold",
+          "summaryOne": "{held} of 1 binding holds",
+          "each": "Each binding",
+          "noBindings": "No bindings yet.",
+          "departed": "Judged by this check, no longer on the candidate",
+          "inspect": "Inspect the binding",
+          "whole": "About the whole candidate",
+          "wholeNone": "The estate named nothing about the whole candidate.",
+          "notAnswered": "Admissibility: not answered"
+        },
+        "trail": {
+          "title": "The trail",
+          "kicker": "{count} revisions kept",
+          "kickerOne": "1 revision kept",
+          "now": "Now",
+          "current": "Candidate r{revision}",
+          "meaning": "Meaning: the candidate’s revisions",
+          "layout": "Layout: its own revision",
+          "layoutText": "Layout r{revision}: where the cards sit and which are expanded. Moving, arranging and expanding change no revision of the candidate, so none is listed here.",
+          "restore": "Restore",
+          "restoreLabel": "Restore r{revision}",
+          "undo": "Undo",
+          "redo": "Redo",
+          "intents": {
+            "new": "Started",
+            "duplicate": "Duplicated",
+            "derive": "Derived from an assembly",
+            "place": "A card placed",
+            "bind": "A binding drawn",
+            "unbind": "A binding removed",
+            "remove": "A card removed",
+            "repin": "A newer revision taken",
+            "apply": "Applied",
+            "undo": "Undo",
+            "redo": "Redo",
+            "restore": "Restored"
+          },
+          "by": {
+            "edit": "your edit",
+            "remedy": "a remedy the estate named, applied by you",
+            "proposal": "OV3’s proposal, applied by you"
+          },
+          "ref": {
+            "revision": "copies r{revision}",
+            "composition": "from another composition’s r{revision}",
+            "remedy": "for {binding}",
+            "part": "its {part} part"
+          },
+          "older": "Older revisions are no longer kept.",
+          "none": "No revision of this composition is kept."
+        },
+        "outline": {
+          "title": "Outline",
+          "note": "The same composition as a list, with the forms that move, bind and remove. It works without a script, and a screen reader reads it as the canvas’s accessible form.",
+          "back": "Back to the canvas",
+          "tools": "Outline tools",
+          "cards": "{count} cards",
+          "cardsOne": "1 card",
+          "bindings": "{count} bindings",
+          "bindingsOne": "1 binding",
+          "inputs": "Inputs",
+          "products": "Products",
+          "none": "Bound to nothing",
+          "from": "from",
+          "to": "to",
+          "offer": "Offer to an input",
+          "offerNote": "Every input is listed. None is pre-judged.",
+          "choose": "Choose an input",
+          "bind": "Bind",
+          "noTargets": "No other card has an input to offer it to yet.",
+          "unbind": "Remove the binding",
+          "remove": "Remove the card",
+          "inspect": "Inspect",
+          "move": "Move",
+          "position": "Position",
+          "column": "Column",
+          "row": "Row",
+          "expand": "Expand",
+          "collapse": "Collapse",
+          "repin": "Take the newer revision",
+          "menu": "Card options: {name}",
+          "place": "Place a capability",
+          "placeNote": "From the catalog panel: search it, then Add.",
+          "empty": "No cards yet. Place a capability to begin.",
+          "others": "+{count} declared",
+          "scenarios": "{count} scenarios",
+          "scenario": "1 scenario",
+          "arrange": "Arrange",
+          "undo": "Undo",
+          "redo": "Redo",
+          "trail": "The trail",
+          "findings": "The candidate’s findings"
+        }
+      },
       "simulate": {},
       "ask": {}
     }

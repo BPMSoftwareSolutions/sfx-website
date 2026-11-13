@@ -3,7 +3,9 @@
  * A composition's candidate and layout, pure (docs/capability-composer-plan.md 4.1 and 7.1; Ring 0). Everything a
  * check, a proposal and a promotion are held to starts here: the candidate's canonical form and its digest, one edit
  * applied, and the referential integrity the stored contract cannot state (contracts/workbench/compose-defs.schema.json
- * binding: its ends name cards of the same candidate). No policy is imported: every bound is injected (G1).
+ * binding: its ends name cards of the same candidate). Also the undo history's steps (CD18), and two of the frame's
+ * facts (3.4) as derived from what was answered: a binding as the kept check answered it, and a card's declaration as
+ * the catalog answers it now. No policy is imported: every bound is injected (G1).
  *
  * What it never does (4.2): judge whether a binding holds (CC4; nothing here compares two contracts to reach a
  * verdict), order execution (CC8), invent a conversion (CC6), or read the layout for meaning (CC2): the digest covers
@@ -33,7 +35,17 @@ import crypto from 'node:crypto';
  * @typedef {{columns: number, rows: number}} Extent
  * @typedef {{grid: Extent, card: Extent}} LayoutBounds
  *   grid: the canvas's extent in grid units; card: a card's footprint in grid units (policy/workbench compose).
- * @typedef {{error: 'not-found'|'limit-cards'|'limit-bindings'|'no-port'|'same-card'|'duplicate'|'out-of-bounds'|'unchanged'}} Refusal
+ * @typedef {{error: 'not-found'|'limit-cards'|'limit-bindings'|'no-port'|'same-card'|'duplicate'|'out-of-bounds'|'unchanged'|'empty'}} Refusal
+ *   empty: undo or redo with nothing kept to return to.
+ * @typedef {{undo: number[], redo: number[]}} History
+ *   The candidate revisions undo and redo return to (CD18), newest last.
+ * @typedef {{candidateDigest: string, candidateRevision: number, answer: {bindings: {id: string, holds: boolean}[]}}} KeptCheck
+ *   The members of a kept check (compose-defs check) the frame reads: the digest it judged and each binding's holds.
+ * @typedef {{state: 'checked', holds: boolean} | {state: 'stale', was: {holds: boolean, revision: number}} | {state: 'unchecked'}} BindingFact
+ *   The frame's first fact (3.4): checked for the candidate as it stands, with the estate's own holds; stale, with what
+ *   it was and for which revision; or unchecked.
+ * @typedef {{state: 'current'} | {state: 'newer', digest: string} | {state: 'gone'} | {state: 'unreadable'}} DeclarationFact
+ *   The frame's second fact (3.4): the digest a card pins against the digest the catalog answers now.
  */
 
 /** @param {{id: string}} a @param {{id: string}} b */
@@ -222,6 +234,72 @@ export function repin(candidate, card, roles) {
  * @param {Pick<Candidate, 'cards'|'bindings'|'basis'>} kept @param {number} revision
  */
 export const restored = (kept, revision) => revised({ basis: kept.basis, cards: kept.cards, bindings: kept.bindings }, revision);
+
+// ------------------------------------------------------------------ the undo history (CD18)
+
+/**
+ * One step of undo or redo: the kept revision the newest entry of its stack names, and the history after the step.
+ * Undo pops the undo stack and pushes the current revision onto redo; redo the reverse. An entry whose revision is no
+ * longer kept (pruned past the revisions kept) is dropped, from both stacks. Refused (empty) when nothing kept is left
+ * to return to.
+ * @param {History} history @param {'undo'|'redo'} step @param {number} current the candidate's revision now
+ * @param {(revision: number) => boolean} kept whether a revision is still kept @param {number} max the steps kept (policy)
+ * @returns {{to: number, history: History} | Refusal}
+ */
+export function historyStep(history, step, current, kept, max) {
+  const from = (step === 'undo' ? history.undo : history.redo).filter(kept);
+  const to = from.pop();
+  if (to === undefined) return { error: 'empty' };
+  const other = [...(step === 'undo' ? history.redo : history.undo).filter(kept), current].slice(-max);
+  return { to, history: step === 'undo' ? { undo: from, redo: other } : { undo: other, redo: from } };
+}
+
+/**
+ * The history after restoring a kept revision from the trail: the current revision onto the undo stack, redo cleared,
+ * as after any edit.
+ * @param {History} history @param {number} current @param {(revision: number) => boolean} kept @param {number} max
+ * @returns {History}
+ */
+export const historyRestored = (history, current, kept, max) => ({ undo: [...history.undo.filter(kept), current].slice(-max), redo: [] });
+
+// ------------------------------------------------------------------ the frame's facts (3.4), from what was answered
+
+/**
+ * Each binding as the last kept check answered it (CC4, CC5): checked, with the estate's own holds, when the check
+ * judged the candidate as it stands; stale, with what it was, when it judged another digest; unchecked when no check is
+ * kept or it did not judge this binding. It reads the estate's answer only: nothing here compares two contracts.
+ * @param {Pick<Candidate, 'digest'|'bindings'>} candidate @param {KeptCheck | undefined} check
+ * @returns {Map<string, BindingFact>}
+ */
+export function bindingFacts(candidate, check) {
+  const judged = new Map((check?.answer.bindings ?? []).map((b) => [b.id, b.holds === true]));
+  return new Map(
+    candidate.bindings.map((b) => {
+      const holds = judged.get(b.id);
+      /** @type {BindingFact} */
+      const fact = !check || holds === undefined ? { state: 'unchecked' } : check.candidateDigest === candidate.digest ? { state: 'checked', holds } : { state: 'stale', was: { holds, revision: check.candidateRevision } };
+      return [b.id, fact];
+    })
+  );
+}
+
+/** A definition digest as a card pins it (compose-defs definitionDigest). */
+const DEFINITION_DIGEST = /^sha256:[0-9a-f]{64}$/;
+
+/**
+ * A card's declaration as the catalog answers it now (X6: one capability against itself over time): current when the
+ * catalog's row carries the digest the card pins, newer (with the digest) when it carries another, gone when the catalog
+ * lists no row for it, unreadable when its row carries no digest to compare. The caller says unreadable when the catalog
+ * itself could not be read. No answer removes a card (CC13).
+ * @param {string} pinned the card's definition digest @param {Record<string, unknown> | undefined} row the catalog's row, if listed
+ * @returns {DeclarationFact}
+ */
+export function declarationFact(pinned, row) {
+  if (!row) return { state: 'gone' };
+  const digest = row.definitionDigest;
+  if (typeof digest !== 'string' || !DEFINITION_DIGEST.test(digest)) return { state: 'unreadable' };
+  return digest === pinned ? { state: 'current' } : { state: 'newer', digest };
+}
 
 // ------------------------------------------------------------------ layout (the layout's own revision, CC2)
 

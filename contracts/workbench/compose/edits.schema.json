@@ -2,7 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/workbench/compose/edits/v1.json",
   "title": "Capability Composer: inspector and outline",
-  "description": "The inspector (screens 5, 9, 10) and the outline form (screen 15), with the trail (docs/capability-composer-plan.md 6.3).",
+  "description": "The inspector (screens 5, 9 and 10, and the trail) and the outline form (screen 15) as their views receive them (docs/capability-composer-plan.md 6.3, 6.8, CP4, CP7, CD18): a card as kept and as declared now, a binding with its two ends and its finding, the candidate's findings, the kept revisions, and the same composition as a list with the forms that edit it.",
+  "$comment": "CC4: a binding is a claim; its fact (bindingFact) is the frame's own, from the kept check alone, with holds only when checked; nothing here compares two contracts. CC5: a kept check carries whose read, when, the answer's digest and the digest it judged; one for another digest is stale. CC13: every optional block has its state, and content members only when ok; a card the catalog no longer lists stays, shown as kept. CC14: every word about a capability, a contract, a finding or a step is data (a declaration as read, a kept answer drawn through its outcome view); the frame's words are content/workbench-compose edits. CC2: the trail keeps meaning and layout apart. X6: a card's declaration is the same capability against itself over time.",
   "$defs": {
     "inspector": {
       "type": "object",
@@ -10,12 +11,212 @@
       "required": [
         "state"
       ],
-      "$comment": "Scaffold of the foundation: the edits track replaces it with the inspector's data (docs/capability-composer-plan.md 6.3).",
+      "$comment": "What the inspector shows (6.7), as the URL selects it (query/workbench card, binding, inspect): a card (screen 5), a binding (screen 9), the candidate's findings (screen 10) or the trail (CD18). none: nothing is selected, and the panel says how to select and links to the findings and the trail. Exactly the member its kind names.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+          "enum": [
+            "ok",
+            "none"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "card",
+            "binding",
+            "findings",
+            "trail"
+          ]
+        },
+        "card": {
+          "$ref": "#/$defs/card"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "findings": {
+          "$ref": "#/$defs/findings"
+        },
+        "trail": {
+          "$ref": "#/$defs/trail"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "ok"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "kind"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "maxProperties": 1
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "card"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "card"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "binding"
+                  ]
+                },
+                {
+                  "required": [
+                    "findings"
+                  ]
+                },
+                {
+                  "required": [
+                    "trail"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "binding"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "binding"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "card"
+                  ]
+                },
+                {
+                  "required": [
+                    "findings"
+                  ]
+                },
+                {
+                  "required": [
+                    "trail"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "findings"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "findings"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "card"
+                  ]
+                },
+                {
+                  "required": [
+                    "binding"
+                  ]
+                },
+                {
+                  "required": [
+                    "trail"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "trail"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "trail"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "card"
+                  ]
+                },
+                {
+                  "required": [
+                    "binding"
+                  ]
+                },
+                {
+                  "required": [
+                    "findings"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "outline": {
       "type": "object",
@@ -23,10 +224,1205 @@
       "required": [
         "state"
       ],
-      "$comment": "Scaffold of the foundation: the edits track replaces it with the outline form's data (docs/capability-composer-plan.md 6.3).",
+      "$comment": "The outline form (screen 15, 6.8): the canvas's accessible form, for phones, no script and screen readers, always rendered. Each card with its declaration's fact, its position (the move form's values), whether it is expanded, its inputs and products with what each is bound to; and every input of every card as a bind target (CC4: listed, never pre-judged; the view leaves out the card's own). grid: the largest column and row a card may be moved to (policy compose.grid less a card's footprint). none: nothing is placed yet.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+          "enum": [
+            "ok",
+            "none"
+          ]
+        },
+        "cards": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/outlineCard"
+          }
+        },
+        "targets": {
+          "type": "array",
+          "maxItems": 8000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "card",
+              "role",
+              "contractId"
+            ],
+            "$comment": "An input a product may be offered to, as its card's declaration answered it; name: the card's declared name when it carries one.",
+            "properties": {
+              "card": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+              },
+              "role": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractRole"
+              },
+              "contractId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractId"
+              },
+              "name": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+              }
+            }
+          }
+        },
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+            },
+            "y": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "ok"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "cards",
+              "targets",
+              "grid"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "maxProperties": 1
+          }
+        }
+      ]
+    },
+    "outlineCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "capabilityId",
+        "definitionDigest",
+        "declaration",
+        "expanded",
+        "inputs",
+        "products",
+        "others"
+      ],
+      "$comment": "One card of the outline: the capability as kept (CC3), never re-read here.",
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "definitionDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+        },
+        "scenarioCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "declaration": {
+          "$ref": "#/$defs/declarationFact"
+        },
+        "position": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "$comment": "Where the card sits (the layout); absent until it has a position.",
+          "properties": {
+            "x": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+            },
+            "y": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+            }
+          }
+        },
+        "expanded": {
+          "type": "boolean"
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "products": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "others": {
+          "type": "array",
+          "maxItems": 40,
+          "$comment": "Contracts in a role that is neither an input nor a product: declared, not ports (V5).",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contract"
+          }
+        }
+      }
+    },
+    "bindingFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "The frame's first fact (3.4, CC4): whether the binding is checked for the candidate as it stands and, only then, whether it holds, as the estate's own boolean: never a code a view could restyle. Stale carries what it was and for which revision. src/lib/composition.js bindingFacts derives it from the kept check alone. With no check published (U31, today) every binding is unchecked, and its finding says why.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingState"
+        },
+        "holds": {
+          "type": "boolean"
+        },
+        "was": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "holds",
+            "revision"
+          ],
+          "properties": {
+            "holds": {
+              "type": "boolean"
+            },
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "checked"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "holds"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "holds"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "stale"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "was"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "was"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "declarationFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "The frame's second fact (3.4, CC13, X6): the digest the card pins against the digest the person's catalog answers now (src/lib/composition.js declarationFact). newer carries the digest declared now, and only newer does. unreadable: the catalog could not be read, or its row carries no digest. A card no longer declared stays: only the person removes it.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/declarationState"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "newer"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "digest"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "digest"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "role",
+        "contractId"
+      ],
+      "$comment": "A binding's end as shown: the card, the port its declaration answered (CC4), and the card's capability as kept with its declared name when it carries one (CC14).",
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "role": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractRole"
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractId"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        }
+      }
+    },
+    "boundTo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "card",
+        "role",
+        "contractId",
+        "fact"
+      ],
+      "$comment": "A binding at one port: its id, the other end, and its fact.",
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+        },
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "role": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractRole"
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractId"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "fact": {
+          "$ref": "#/$defs/bindingFact"
+        }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "contractId",
+        "bindings"
+      ],
+      "$comment": "One input or product of a card, as its declaration answered it (policy compose.roles, CC14), with what it is bound to.",
+      "properties": {
+        "role": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractRole"
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractId"
+        },
+        "bindings": {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "$ref": "#/$defs/boundTo"
+          }
+        }
+      }
+    },
+    "ports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "products",
+        "others"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "products": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "others": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contract"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readAt",
+        "readBy",
+        "readByYou",
+        "answerDigest",
+        "candidateRevision",
+        "candidateDigest",
+        "current"
+      ],
+      "$comment": "A kept check as kept (CC5): whose read, when, the answer's digest and the candidate revision and digest it judged.",
+      "properties": {
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "readBy": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+        },
+        "readByYou": {
+          "type": "boolean"
+        },
+        "readByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "answerDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "candidateRevision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+        },
+        "candidateDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "current": {
+          "type": "boolean",
+          "$comment": "The check judged the candidate as it stands (its digest is the candidate's); else every finding of it is stale (CC5)."
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "expanded",
+        "capability",
+        "readByYou",
+        "declaration",
+        "declared",
+        "ports"
+      ],
+      "$comment": "Screen 5: a card as kept (its capability as read, its ports, what each is bound to) and as declared now, with its declaration's fact.",
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "expanded": {
+          "type": "boolean"
+        },
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capability",
+          "$comment": "The capability as the person's reads answered it when the card was placed or re-pinned (CC3): the digest it pins, whose read, when, the answer's digest, the scenario count and the outcome codes it kept."
+        },
+        "readByYou": {
+          "type": "boolean"
+        },
+        "declaration": {
+          "$ref": "#/$defs/declarationFact"
+        },
+        "declared": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "What the estate declares now (the details read, cached per person): its promise and user story, its scenarios and its outcome variants with their declared meanings (X1: words as read). Read only while the catalog lists the revision the card pins or a newer one; not-declared when the catalog or the details no longer declare it, unavailable when it could not be read just now (the card then shows what it kept, CC13).",
+          "properties": {
+            "state": {
+              "enum": [
+                "ok",
+                "not-declared",
+                "unavailable"
+              ]
+            },
+            "readAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "answerDigest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+            },
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/revision"
+            },
+            "name": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
+            },
+            "promise": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/text"
+            },
+            "userStory": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/text"
+            },
+            "scenarios": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "variants": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/code"
+                  },
+                  "meaning": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/text"
+                  }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": [
+                  "readAt",
+                  "scenarios",
+                  "variants"
+                ]
+              },
+              "else": {
+                "type": "object",
+                "maxProperties": 1
+              }
+            }
+          ]
+        },
+        "take": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "digest"
+          ],
+          "$comment": "Take the newer revision (X6, CP7), only while the catalog declares one: the digest it declares, which of the card's members differ (the same capability against itself, member by member, with no verdict) and the bindings its new declaration no longer declares, which taking it removes. unavailable: the newer revision could not be read just now.",
+          "properties": {
+            "state": {
+              "enum": [
+                "ok",
+                "unavailable"
+              ]
+            },
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+            },
+            "differs": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "member",
+                  "changed"
+                ],
+                "properties": {
+                  "member": {
+                    "enum": [
+                      "name",
+                      "contracts",
+                      "scenarios",
+                      "variants"
+                    ]
+                  },
+                  "changed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "drops": {
+              "type": "array",
+              "maxItems": 400,
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": [
+                  "differs",
+                  "drops"
+                ]
+              },
+              "else": {
+                "type": "object",
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "differs"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "drops"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "ports": {
+          "$ref": "#/$defs/ports"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "declaration"
+            ],
+            "properties": {
+              "declaration": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "newer"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "take"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "take"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from",
+        "to",
+        "fact",
+        "finding",
+        "ask"
+      ],
+      "$comment": "Screen 9: a binding's two ends side by side, as declared and unjudged (CC4: nothing compares them), its fact, what drew it and its finding.",
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+        },
+        "from": {
+          "$ref": "#/$defs/end"
+        },
+        "to": {
+          "$ref": "#/$defs/end"
+        },
+        "fact": {
+          "$ref": "#/$defs/bindingFact"
+        },
+        "drawn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "at",
+            "by",
+            "intent"
+          ],
+          "$comment": "The kept revision that drew it (CC6); absent when it was drawn before the oldest revision kept.",
+          "properties": {
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            },
+            "at": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "by": {
+              "enum": [
+                "edit",
+                "remedy",
+                "proposal"
+              ]
+            },
+            "intent": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/meaningIntent"
+            }
+          }
+        },
+        "finding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "The kept check's finding about this binding: its records, each drawn through its outcome view with its Data tab (CD12; invariant G: never validated against the record's own contract here). not-published: no check is kept, since none is published to this consumer yet (U31). none: the kept check did not judge it.",
+          "properties": {
+            "state": {
+              "enum": [
+                "ok",
+                "none",
+                "not-published"
+              ]
+            },
+            "check": {
+              "$ref": "#/$defs/provenance"
+            },
+            "records": {
+              "type": "array",
+              "maxItems": 20,
+              "$comment": "The finding's records, as answered.",
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": [
+                  "check",
+                  "records"
+                ]
+              },
+              "else": {
+                "type": "object",
+                "maxProperties": 1
+              }
+            }
+          ]
+        },
+        "ask": {
+          "type": "boolean",
+          "$comment": "Ask OV3 why is offered: the viewer can ask, and the estate has not answered that the binding holds. Its answer is inference, shown apart from the finding (CC9)."
+        }
+      }
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check",
+        "bindings",
+        "whole"
+      ],
+      "$comment": "Screen 10: everything the last kept check said, per binding and about the whole.",
+      "properties": {
+        "check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "The last check kept (CC5), and admissible as answered with how many bindings it judged and how many hold, each the estate's own answer. not-published: none is kept, since no check is published to this consumer yet (U31).",
+          "properties": {
+            "state": {
+              "enum": [
+                "ok",
+                "not-published"
+              ]
+            },
+            "readAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "readBy": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+            },
+            "readByYou": {
+              "type": "boolean"
+            },
+            "readByName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+            },
+            "answerDigest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+            },
+            "candidateRevision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            },
+            "candidateDigest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+            },
+            "current": {
+              "type": "boolean"
+            },
+            "admissible": {
+              "type": "boolean"
+            },
+            "judged": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            },
+            "held": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": [
+                  "readAt",
+                  "readBy",
+                  "readByYou",
+                  "answerDigest",
+                  "candidateRevision",
+                  "candidateDigest",
+                  "current",
+                  "admissible",
+                  "judged",
+                  "held"
+                ]
+              },
+              "else": {
+                "type": "object",
+                "maxProperties": 1
+              }
+            }
+          ]
+        },
+        "bindings": {
+          "type": "array",
+          "maxItems": 400,
+          "$comment": "Each binding of the candidate as it stands, with its fact.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "from",
+              "to",
+              "fact"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+              },
+              "from": {
+                "$ref": "#/$defs/end"
+              },
+              "to": {
+                "$ref": "#/$defs/end"
+              },
+              "fact": {
+                "$ref": "#/$defs/bindingFact"
+              },
+              "records": {
+                "type": "array",
+                "maxItems": 20,
+                "$comment": "What the kept check said about it, when it judged it.",
+                "items": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json"
+                }
+              }
+            }
+          }
+        },
+        "departed": {
+          "type": "array",
+          "maxItems": 400,
+          "$comment": "Judged by the kept check, no longer on the candidate.",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+          }
+        },
+        "whole": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "What the kept check said about the whole candidate. none: it named nothing; not-published: no check is kept.",
+          "properties": {
+            "state": {
+              "enum": [
+                "ok",
+                "none",
+                "not-published"
+              ]
+            },
+            "records": {
+              "type": "array",
+              "maxItems": 40,
+              "$comment": "The findings about the whole, as answered.",
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                }
+              },
+              "then": {
+                "type": "object",
+                "required": [
+                  "records"
+                ]
+              },
+              "else": {
+                "type": "object",
+                "maxProperties": 1
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "check"
+            ],
+            "properties": {
+              "check": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "not-published"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "departed"
+                  ]
+                }
+              ]
+            },
+            "properties": {
+              "whole": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "const": "not-published"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "trail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "revisions",
+        "layout",
+        "canUndo",
+        "canRedo",
+        "older"
+      ],
+      "$comment": "The trail (CD18): the candidate's kept revisions with Restore, and undo and redo over its history; meaning and layout never mixed (CC2).",
+      "properties": {
+        "current": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "digest"
+          ],
+          "$comment": "The candidate as it stands.",
+          "properties": {
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            },
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+            }
+          }
+        },
+        "revisions": {
+          "type": "array",
+          "maxItems": 1000,
+          "$comment": "The kept revisions, newest first (policy compose.revisionsKept).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "revision",
+              "at",
+              "by",
+              "intent",
+              "digest",
+              "cards",
+              "bindings"
+            ],
+            "$comment": "One kept revision (workbench/composition-revision): what made it (CC6), when, its digest and its size. Restore offers it, unless it is the candidate as it stands.",
+            "properties": {
+              "revision": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+              },
+              "at": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+              },
+              "by": {
+                "enum": [
+                  "edit",
+                  "remedy",
+                  "proposal"
+                ]
+              },
+              "intent": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/meaningIntent"
+              },
+              "subject": {
+                "anyOf": [
+                  {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+                  },
+                  {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+                  }
+                ]
+              },
+              "ref": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/composition-revision/v1.json#/properties/ref"
+              },
+              "digest": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+              },
+              "cards": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "bindings": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 400
+              }
+            }
+          }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision"
+          ],
+          "$comment": "The layout's own revision, apart (CC2): a layout edit is no revision of the candidate.",
+          "properties": {
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            }
+          }
+        },
+        "canUndo": {
+          "type": "boolean"
+        },
+        "canRedo": {
+          "type": "boolean"
+        },
+        "older": {
+          "type": "boolean",
+          "$comment": "Earlier revisions are no longer kept (revision 0 is not among them)."
         }
       }
     }

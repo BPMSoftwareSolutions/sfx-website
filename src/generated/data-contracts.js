@@ -53862,7 +53862,7 @@ validate763.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract19 = validate770;
-const schema253 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench-compose/v1.json","title":"Capability Composer copy","description":"src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's.","$comment":"CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16).","type":"object","additionalProperties":false,"required":["$schema","frame","list","catalog","canvas","edits","simulate","ask"],"properties":{"$schema":{"type":"string"},"frame":{"type":"object","additionalProperties":false,"required":["surface","rail","modes","menu","confirm","newComposition","defaultTitle","regions","session","compose","copyTitle"],"$comment":"The page's frame (6.7): its name, the modes, the composition's menu and delete confirmation, the regions' names, and what a viewer with no SideFX session is told.","properties":{"surface":{"$ref":"#/$defs/text"},"rail":{"$ref":"#/$defs/text"},"compose":{"$ref":"#/$defs/text","$comment":"The breadcrumb's first step."},"modes":{"type":"object","additionalProperties":false,"required":["label","compose","simulate","review"],"properties":{"label":{"$ref":"#/$defs/text"},"compose":{"$ref":"#/$defs/text"},"simulate":{"$ref":"#/$defs/text"},"review":{"$ref":"#/$defs/text"}}},"menu":{"type":"object","additionalProperties":false,"required":["label","rename","duplicate","delete","title","save"],"properties":{"label":{"$ref":"#/$defs/text"},"rename":{"$ref":"#/$defs/text"},"duplicate":{"$ref":"#/$defs/text"},"delete":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"save":{"$ref":"#/$defs/text"}}},"confirm":{"type":"object","additionalProperties":false,"required":["title","text","delete","cancel"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"},"delete":{"$ref":"#/$defs/text"},"cancel":{"$ref":"#/$defs/text"}}},"newComposition":{"$ref":"#/$defs/text"},"defaultTitle":{"$ref":"#/$defs/text","$comment":"The title a composition started without one takes."},"regions":{"type":"object","additionalProperties":false,"required":["catalog","canvas","inspector","outline","ov3","status"],"$comment":"Each region's accessible name.","properties":{"catalog":{"$ref":"#/$defs/text"},"canvas":{"$ref":"#/$defs/text"},"inspector":{"$ref":"#/$defs/text"},"outline":{"$ref":"#/$defs/text"},"ov3":{"$ref":"#/$defs/text"},"status":{"$ref":"#/$defs/text"}}},"session":{"type":"object","additionalProperties":false,"required":["needsIdentity","needsIdentityText","disabled","disabledText"],"properties":{"needsIdentity":{"$ref":"#/$defs/text"},"needsIdentityText":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"},"disabledText":{"$ref":"#/$defs/text"}}},"copyTitle":{"$ref":"#/$defs/text","$comment":"A duplicate's title: {title} is the original's."}}},"list":{"type":"object","additionalProperties":false,"required":["title","lede","titleLabel","yours","count","empty","emptyText","needsIdentity","needsIdentityText","limit","limitText","draft","derived","cardOne","cards","bindingOne","bindings","revision","edited","options","checkNotPublished","holds","fails","stale","wasHolds","wasFails","held","heldOne","admissible","notAdmissible","checked","yourRead","readBy","assemblies","assembliesSub"],"$comment":"The compositions page (screen 1): its heading and lede, the New composition form, the list's size, its empty states and its limit, each row's facts and its last check as read (3.4: the frame's words for holds, stale and not published).","properties":{"title":{"$ref":"#/$defs/text"},"lede":{"$ref":"#/$defs/text"},"titleLabel":{"$ref":"#/$defs/text"},"yours":{"$ref":"#/$defs/text"},"count":{"$ref":"#/$defs/text","$comment":"How many the person keeps, of the most one person may: {count} and {limit}."},"empty":{"$ref":"#/$defs/text"},"emptyText":{"$ref":"#/$defs/text"},"needsIdentity":{"$ref":"#/$defs/text"},"needsIdentityText":{"$ref":"#/$defs/text"},"limit":{"$ref":"#/$defs/text","$comment":"At the limit: {limit} is policy compose.compositionsPerPrincipal."},"limitText":{"$ref":"#/$defs/text"},"draft":{"$ref":"#/$defs/text"},"derived":{"$ref":"#/$defs/text","$comment":"A composition derived from an admitted assembly: {name} is the assembly as answered, {revision} its revision."},"cardOne":{"$ref":"#/$defs/text"},"cards":{"$ref":"#/$defs/text"},"bindingOne":{"$ref":"#/$defs/text"},"bindings":{"$ref":"#/$defs/text"},"revision":{"$ref":"#/$defs/text"},"edited":{"$ref":"#/$defs/text","$comment":"{time} is when the composition was last changed."},"options":{"$ref":"#/$defs/text","$comment":"The row menu's accessible name: {title} is the composition's."},"checkNotPublished":{"$ref":"#/$defs/text"},"holds":{"$ref":"#/$defs/text"},"fails":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"wasHolds":{"$ref":"#/$defs/text","$comment":"A stale check, shown as what it was: {revision} is the candidate revision it judged."},"wasFails":{"$ref":"#/$defs/text","$comment":"A stale check, shown as what it was: {revision} is the candidate revision it judged."},"held":{"$ref":"#/$defs/text","$comment":"{held} of {count} judged bindings hold, each by the estate's own answer."},"heldOne":{"$ref":"#/$defs/text"},"admissible":{"$ref":"#/$defs/text"},"notAdmissible":{"$ref":"#/$defs/text"},"checked":{"$ref":"#/$defs/text"},"yourRead":{"$ref":"#/$defs/text"},"readBy":{"$ref":"#/$defs/text","$comment":"Someone else's read: {name} is their name, or their principal shortened."},"assemblies":{"$ref":"#/$defs/text","$comment":"The heading of the admitted assemblies the simulate track lists below the compositions."},"assembliesSub":{"$ref":"#/$defs/text"}}},"catalog":{"type":"object","additionalProperties":false,"required":["search","placeholder","submit","sections","all","total","count","more","read","idle","idleText","add","addTo","noName","noRevision","scenarioOne","scenarios","circuit","circuitNo","onCanvas","none","noneSection","noneText","unavailable","unavailableHead","unavailableText","retry","signin","signinText","disabled","disabledText","close","open"],"$comment":"The catalog panel (screens 2 and 3): the search, the sections as the estate answers them, a row's facts and Add, and its states: idle, none found, unavailable, a SideFX sign-in needed, sign-in off (6.4).","properties":{"search":{"$ref":"#/$defs/text"},"placeholder":{"$ref":"#/$defs/text"},"submit":{"$ref":"#/$defs/text"},"sections":{"$ref":"#/$defs/text"},"all":{"$ref":"#/$defs/text"},"total":{"$ref":"#/$defs/text","$comment":"{total} is how many capabilities the person's catalog lists."},"count":{"$ref":"#/$defs/text","$comment":"While a search is shown: {count} matched, of {total}."},"more":{"$ref":"#/$defs/text","$comment":"More matched than the panel shows (policy compose.catalogRowsShown)."},"read":{"$ref":"#/$defs/text","$comment":"{time} is when the person's catalog read was made."},"idle":{"$ref":"#/$defs/text"},"idleText":{"$ref":"#/$defs/text","$comment":"CD14: the search is a plain filter; finding by meaning is OV3's work."},"add":{"$ref":"#/$defs/text"},"addTo":{"$ref":"#/$defs/text","$comment":"The Add button's accessible name: {name} is the declared name, or the id."},"noName":{"$ref":"#/$defs/text","$comment":"X8: a row the catalog names no declared name for shows its id."},"noRevision":{"$ref":"#/$defs/text","$comment":"A row with no definition digest: listed, and a card cannot pin it."},"scenarioOne":{"$ref":"#/$defs/text"},"scenarios":{"$ref":"#/$defs/text"},"circuit":{"$ref":"#/$defs/text"},"circuitNo":{"$ref":"#/$defs/text"},"onCanvas":{"$ref":"#/$defs/text","$comment":"{cards} are the cards of this composition that place the capability."},"none":{"$ref":"#/$defs/text","$comment":"{query} is the search text as asked."},"noneSection":{"$ref":"#/$defs/text","$comment":"{section} is the namespace asked."},"noneText":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"unavailableHead":{"$ref":"#/$defs/text"},"unavailableText":{"$ref":"#/$defs/text","$comment":"The catalog is never stored and a failed read is not kept, so no earlier read is shown."},"retry":{"$ref":"#/$defs/text"},"signin":{"$ref":"#/$defs/text"},"signinText":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"},"disabledText":{"$ref":"#/$defs/text"},"close":{"$ref":"#/$defs/text"},"open":{"$ref":"#/$defs/text"}}},"canvas":{"type":"object","additionalProperties":false,"required":["label","describe","drop","emptyTitle","emptyText","place","ask","card","binding","declaration","simulation","tools","viewpoints","altitudes","viewpointBar","altitudeBar","status"],"$comment":"The canvas track's words (docs/capability-composer-plan.md 6.3 screens 2, 4, 6 to 8, 11 to 14; 6.6; 6.7): the canvas, its cards, connectors and their facts, its toolbar, the viewpoint and altitude bars, and the status strip. The words about a capability, a contract or a finding are data, never here (CC14).","properties":{"label":{"$ref":"#/$defs/text"},"describe":{"$ref":"#/$defs/text"},"drop":{"$ref":"#/$defs/text"},"emptyTitle":{"$ref":"#/$defs/text"},"emptyText":{"$ref":"#/$defs/text"},"place":{"$ref":"#/$defs/text"},"ask":{"$ref":"#/$defs/text"},"card":{"type":"object","additionalProperties":false,"required":["label","inputs","products","scenarios","scenario","moreContracts","pins","resolving","circuit","circuitIn","circuitEvent","circuitOut","circuitRead","circuitNone","circuitOther","circuitMore"],"$comment":"A card (screen 4): its parts, the card being read, and an expanded card's capability circuit (screen 11).","properties":{"label":{"$ref":"#/$defs/text"},"inputs":{"$ref":"#/$defs/text"},"products":{"$ref":"#/$defs/text"},"scenarios":{"$ref":"#/$defs/text"},"scenario":{"$ref":"#/$defs/text"},"moreContracts":{"$ref":"#/$defs/text"},"pins":{"$ref":"#/$defs/text"},"resolving":{"$ref":"#/$defs/text"},"circuit":{"$ref":"#/$defs/text"},"circuitIn":{"$ref":"#/$defs/text"},"circuitEvent":{"$ref":"#/$defs/text"},"circuitOut":{"$ref":"#/$defs/text"},"circuitRead":{"$ref":"#/$defs/text"},"circuitNone":{"$ref":"#/$defs/text"},"circuitOther":{"$ref":"#/$defs/text"},"circuitMore":{"$ref":"#/$defs/text"}}},"binding":{"type":"object","additionalProperties":false,"required":["label","between","unchecked","holds","fails","stale","staleHeld","staleFailed","unavailable","notPublished","text","drawing"],"$comment":"A connector's fact (3.4, frame fact 1): each state's word and what it says, never a lighter kind of valid for unchecked (CC4).","properties":{"label":{"$ref":"#/$defs/text"},"between":{"$ref":"#/$defs/text"},"unchecked":{"$ref":"#/$defs/text"},"holds":{"$ref":"#/$defs/text"},"fails":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"staleHeld":{"$ref":"#/$defs/text"},"staleFailed":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"},"text":{"type":"object","additionalProperties":false,"required":["unchecked","holds","fails","stale","unavailable","notPublished"],"properties":{"unchecked":{"$ref":"#/$defs/text"},"holds":{"$ref":"#/$defs/text"},"fails":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"}}},"drawing":{"$ref":"#/$defs/text"}}},"declaration":{"type":"object","additionalProperties":false,"required":["current","newer","gone","unreadable","text"],"$comment":"A card's declaration (3.4, frame fact 2): each state's word and what it says.","properties":{"current":{"$ref":"#/$defs/text"},"newer":{"$ref":"#/$defs/text"},"gone":{"$ref":"#/$defs/text"},"unreadable":{"$ref":"#/$defs/text"},"text":{"type":"object","additionalProperties":false,"required":["current","newer","gone","unreadable"],"properties":{"current":{"$ref":"#/$defs/text"},"newer":{"$ref":"#/$defs/text"},"gone":{"$ref":"#/$defs/text"},"unreadable":{"$ref":"#/$defs/text"}}}}},"simulation":{"type":"object","additionalProperties":false,"required":["walkthrough","fixtures","replay"],"$comment":"A simulation's kind, on the canvas it draws over (3.4, frame fact 3; CC7). The banner is the simulate track's.","properties":{"walkthrough":{"$ref":"#/$defs/text"},"fixtures":{"$ref":"#/$defs/text"},"replay":{"$ref":"#/$defs/text"}}},"tools":{"type":"object","additionalProperties":false,"required":["label","zoomIn","zoomOut","fit","zoomNote","arrange","undo","redo","outline","viewpoint","altitude","notPublished","here"],"$comment":"The canvas toolbar (6.7, 6.9).","properties":{"label":{"$ref":"#/$defs/text"},"zoomIn":{"$ref":"#/$defs/text"},"zoomOut":{"$ref":"#/$defs/text"},"fit":{"$ref":"#/$defs/text"},"zoomNote":{"$ref":"#/$defs/text"},"arrange":{"$ref":"#/$defs/text"},"undo":{"$ref":"#/$defs/text"},"redo":{"$ref":"#/$defs/text"},"outline":{"$ref":"#/$defs/text"},"viewpoint":{"$ref":"#/$defs/text"},"altitude":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"},"here":{"$ref":"#/$defs/text"}}},"viewpoints":{"type":"object","additionalProperties":false,"required":["capabilities","contracts","providers","workflow","orchestration"],"$comment":"Exactly one entry per value of the referenced enum (CD17).","properties":{"capabilities":{"$ref":"#/$defs/text"},"contracts":{"$ref":"#/$defs/text"},"providers":{"$ref":"#/$defs/text"},"workflow":{"$ref":"#/$defs/text"},"orchestration":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"}},"altitudes":{"type":"object","additionalProperties":false,"required":["domain","assembly","capability","detail"],"$comment":"Exactly one entry per value of the referenced enum (3.5: the names are the plan's, EV5 pending).","properties":{"domain":{"$ref":"#/$defs/text"},"assembly":{"$ref":"#/$defs/text"},"capability":{"$ref":"#/$defs/text"},"detail":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"}},"viewpointBar":{"type":"object","additionalProperties":false,"required":["title","note","same","none","what"],"$comment":"Screen 13: what a viewpoint draws, and that the candidate is the same in each.","properties":{"title":{"$ref":"#/$defs/text"},"note":{"$ref":"#/$defs/text"},"same":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"},"what":{"type":"object","additionalProperties":false,"required":["capabilities","contracts","providers","workflow","orchestration"],"properties":{"capabilities":{"$ref":"#/$defs/text"},"contracts":{"$ref":"#/$defs/text"},"providers":{"$ref":"#/$defs/text"},"workflow":{"$ref":"#/$defs/text"},"orchestration":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"},"$comment":"Exactly one entry per value of the referenced enum."}}},"altitudeBar":{"type":"object","additionalProperties":false,"required":["note","sub","from","inCard","back","domainNone","domainPlate","dimmed"],"$comment":"Screen 12: where you are, what each altitude is read from, and the way back.","properties":{"note":{"$ref":"#/$defs/text"},"sub":{"type":"object","additionalProperties":false,"required":["domain","assembly","capability","detail"],"properties":{"domain":{"$ref":"#/$defs/text"},"assembly":{"$ref":"#/$defs/text"},"capability":{"$ref":"#/$defs/text"},"detail":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"},"$comment":"Exactly one entry per value of the referenced enum."},"from":{"type":"object","additionalProperties":false,"required":["domain","assembly","capability","detail"],"properties":{"domain":{"$ref":"#/$defs/text"},"assembly":{"$ref":"#/$defs/text"},"capability":{"$ref":"#/$defs/text"},"detail":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"},"$comment":"Exactly one entry per value of the referenced enum."},"inCard":{"$ref":"#/$defs/text"},"back":{"$ref":"#/$defs/text"},"domainNone":{"$ref":"#/$defs/text"},"domainPlate":{"$ref":"#/$defs/text"},"dimmed":{"$ref":"#/$defs/text"}}},"status":{"type":"object","additionalProperties":false,"required":["draft","derived","candidate","digest","layout","checked","yourRead","readBy","otherRead","current","stale","unchecked","notPublished","unavailable","admissible","notAdmissible","checkNow","checkNote"],"$comment":"The status strip (6.7): draft or derived, the candidate and layout revisions, the last check as kept, and Check now, not available until a check is published (U31).","properties":{"draft":{"$ref":"#/$defs/text"},"derived":{"$ref":"#/$defs/text"},"candidate":{"$ref":"#/$defs/text"},"digest":{"$ref":"#/$defs/text"},"layout":{"$ref":"#/$defs/text"},"checked":{"$ref":"#/$defs/text"},"yourRead":{"$ref":"#/$defs/text"},"readBy":{"$ref":"#/$defs/text"},"otherRead":{"$ref":"#/$defs/text"},"current":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"unchecked":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"admissible":{"$ref":"#/$defs/text"},"notAdmissible":{"$ref":"#/$defs/text"},"checkNow":{"$ref":"#/$defs/text"},"checkNote":{"$ref":"#/$defs/text"}}}}},"edits":{"type":"object","additionalProperties":false,"$comment":"The inspector, the outline form and the trail: the edits track's.","properties":{}},"simulate":{"type":"object","additionalProperties":false,"$comment":"The simulate, review and assembly pages: the simulate track's.","properties":{}},"ask":{"type":"object","additionalProperties":false,"$comment":"The OV3 panel and the template that composes an ask (the template names each placeholder exactly once, by pattern): the ask track's.","properties":{}}},"$defs":{"text":{"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","not":{"anyOf":[{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1: shaped like a capability id."},{"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$","$comment":"V1: shaped like a contract id."}]},"$comment":"One line of the frame's words. {name} placeholders are filled by the views (src/views/workbench/copy.js fill)."},"passage":{"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"anyOf":[{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$"},{"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"}]},"$comment":"A longer passage with line breaks (the ask's template)."}},"examples":[{"$schema":"../../contracts/editor/content/workbench-compose.schema.json","frame":{"surface":"Capability Composer","rail":"Compose","compose":"Compose","modes":{"label":"Mode","compose":"Compose","simulate":"Simulate","review":"Review"},"menu":{"label":"Composition options","rename":"Rename","duplicate":"Duplicate","delete":"Delete","title":"Title","save":"Save the title"},"confirm":{"title":"Delete this composition?","text":"Its candidate, its layout and its kept revisions are deleted. Its conversation stays.","delete":"Delete the composition","cancel":"Keep it"},"newComposition":"New composition","defaultTitle":"Untitled composition","regions":{"catalog":"Catalog","canvas":"Canvas","inspector":"Inspector","outline":"Outline","ov3":"OV3","status":"The composition, as kept"},"session":{"needsIdentity":"No SideFX session","needsIdentityText":"Compositions open from the store; nothing can be read from the estate or asked of OV3 without a SideFX sign-in.","disabled":"SideFX sign-in is off","disabledText":"Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."},"copyTitle":"{title} (copy)"},"list":{"title":"Compositions","lede":"Place declared capabilities on a canvas, connect what each produces to what another takes, and see what the estate answers about it. A composition is yours to change; only the estate admits an assembly.","titleLabel":"Title","yours":"Your compositions","count":"{count} of {limit}","empty":"No compositions yet","emptyText":"Start one, then place a capability from the catalog, or ask OV3 to propose one.","needsIdentity":"No compositions without a SideFX session","needsIdentityText":"Compositions are kept for a SideFX account. Sign in with SideFX to start one and to open yours.","limit":"You keep {limit} compositions, the most one person may","limitText":"Delete one to start another.","draft":"Draft","derived":"Derived from {name} r{revision}","cardOne":"1 card","cards":"{count} cards","bindingOne":"1 binding","bindings":"{count} bindings","revision":"r{revision}","edited":"Edited {time}","options":"Options for {title}","checkNotPublished":"No check is published to this consumer yet","holds":"Holds","fails":"Does not hold","stale":"Stale","wasHolds":"was: holds at r{revision}","wasFails":"was: does not hold at r{revision}","held":"{held} of {count} bindings hold","heldOne":"{held} of 1 binding holds","admissible":"Admissible, as answered","notAdmissible":"Not admissible, as answered","checked":"Checked {time}","yourRead":"your read","readBy":"{name}’s read","assemblies":"Admitted assemblies","assembliesSub":"As the estate declares them"},"catalog":{"search":"Search the catalog","placeholder":"Search capabilities","submit":"Search","sections":"Sections","all":"All sections","total":"{total} capabilities","count":"{count} of {total} capabilities","more":"Showing the first {shown} of {count}. Narrow the search to see the rest.","read":"Read {time} · your read","idle":"Search across {total} capabilities","idleText":"By declared name, id or promise. Sections are the estate’s namespaces, as it answers them. Finding by meaning is OV3’s work: ask it.","add":"Add","addTo":"Add {name} to the canvas","noName":"No declared name","noRevision":"No revision named","scenarioOne":"1 scenario","scenarios":"{count} scenarios","circuit":"Circuit","circuitNo":"No circuit","onCanvas":"On the canvas as {cards}","none":"No capability matches “{query}”","noneSection":"Nothing is listed in {section}","noneText":"The search is a plain filter over what the catalog answered. Finding by meaning is OV3’s work: ask it.","unavailable":"The catalog couldn’t be read just now","unavailableHead":"Not read just now","unavailableText":"Nothing from an earlier read is kept, so nothing is listed. Read it again, or try shortly.","retry":"Read it again","signin":"A SideFX sign-in is needed","signinText":"The catalog is read with your own SideFX session. Sign in with SideFX to search and place capabilities.","disabled":"SideFX sign-in is off","disabledText":"The catalog is read with your own SideFX session, so it can’t be read while SideFX sign-in is off.","close":"Close the catalog","open":"Open the catalog"},"canvas":{"label":"Canvas: {title}. {cards} cards, {bindings} bindings.","describe":"The outline lists the same composition, with a form for every edit.","drop":"Drop a capability here","emptyTitle":"Nothing on the canvas yet","emptyText":"Place a capability from the catalog, or ask OV3 to propose one.","place":"Place a capability","ask":"Ask OV3","card":{"label":"{name}, {id}, {state}","inputs":"Inputs","products":"Products","scenarios":"{count} scenarios","scenario":"1 scenario","moreContracts":"+{count} declared","pins":"Pins {digest}","resolving":"Reading its declaration…","circuit":"Capability circuit","circuitIn":"Input","circuitEvent":"Event","circuitOut":"Outcome","circuitRead":"Its circuit, as read {time}","circuitNone":"Its deeper circuits aren’t available to read.","circuitOther":"Read now: the card pins another revision.","circuitMore":"+{count} more, as its circuit answers"},"binding":{"label":"{state}: {from} to {to}","between":"{from} to {to}","unchecked":"Unchecked","holds":"Holds","fails":"Does not hold","stale":"Stale","staleHeld":"Stale · held at r{revision}","staleFailed":"Stale · did not hold at r{revision}","unavailable":"Unavailable","notPublished":"Not published","text":{"unchecked":"A claim the estate has not judged as the candidate stands.","holds":"The estate answered that this binding holds.","fails":"The estate answered that this binding does not hold.","stale":"The finding was made for an earlier revision. Shown as what it was, never as current.","unavailable":"The check couldn’t be read just now. What was last read is shown as last read.","notPublished":"No check is published to this consumer yet, so the estate has not judged it."},"drawing":"Drop on an input"},"declaration":{"current":"Current","newer":"Newer revision","gone":"No longer declared","unreadable":"Unreadable","text":{"current":"The revision this card pins is the one the catalog declares now.","newer":"The estate declares a later revision than this card pins.","gone":"The catalog does not list this capability any more. Only you remove the card.","unreadable":"Its declaration couldn’t be read just now. What was last read is shown as last read."}},"simulation":{"walkthrough":"Projected · nothing ran","fixtures":"On fixtures","replay":"Replayed"},"tools":{"label":"Canvas tools","zoomIn":"Zoom in","zoomOut":"Zoom out","fit":"Fit","zoomNote":"Zoom is only size","arrange":"Arrange","undo":"Undo","redo":"Redo","outline":"Outline","viewpoint":"Viewpoint","altitude":"Altitude","notPublished":"Not published","here":"Here"},"viewpoints":{"capabilities":"Capabilities","contracts":"Contracts","providers":"Providers","workflow":"Workflow","orchestration":"Orchestration"},"altitudes":{"domain":"Circuit domain","assembly":"Circuit assembly","capability":"Capability circuit","detail":"Detailed circuits"},"viewpointBar":{"title":"Viewpoint: {viewpoint}","note":"A viewpoint changes what is drawn, never the candidate.","same":"The same in every viewpoint","none":"Not published: the estate publishes no {viewpoint} view of an assembly to this consumer yet.","what":{"capabilities":"Each card’s capability: its declared name, id and revision.","contracts":"The contracts each card takes and produces, and the claim each binding makes.","providers":"The provider behind each capability, as the estate declares it.","workflow":"The order the estate declares for the assembly.","orchestration":"How the estate declares the assembly is run."}},"altitudeBar":{"note":"How far in. The canvas never invents a level; zoom is only size.","sub":{"domain":"The domains an assembly takes part in","assembly":"Capabilities connected by bindings: this canvas","capability":"One capability: Input → Event → Outcome","detail":"Its scenario network, as its circuit answers"},"from":{"domain":"Not published","assembly":"This composition","capability":"From its details read","detail":"From its circuit read"},"inCard":"In {card}","back":"Back to the circuit assembly","domainNone":"Not published: the estate publishes no read of circuit domains to this consumer yet. The canvas draws no level of its own.","domainPlate":"Not published: no read of circuit domains is published to this consumer yet.","dimmed":"The rest of the assembly stays in place, dimmed."},"status":{"draft":"Draft","derived":"Derived from {name} r{revision}","candidate":"Candidate r{revision}","digest":"the candidate’s digest","layout":"Layout r{revision}","checked":"Checked {time}","yourRead":"your read","readBy":"{name}’s read","otherRead":"another person’s read","current":"for r{revision}, as it stands","stale":"for r{revision}: stale, the candidate is at r{now}","unchecked":"Not checked yet","notPublished":"No check is published to this consumer yet","unavailable":"The check couldn’t be read just now","admissible":"Admissible, as answered","notAdmissible":"Not admissible, as answered","checkNow":"Check now","checkNote":"Asks the estate and runs nothing. No check is published to this consumer yet."}},"edits":{},"simulate":{},"ask":{}}]};
+const schema253 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench-compose/v1.json","title":"Capability Composer copy","description":"src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's.","$comment":"CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16).","type":"object","additionalProperties":false,"required":["$schema","frame","list","catalog","canvas","edits","simulate","ask"],"properties":{"$schema":{"type":"string"},"frame":{"type":"object","additionalProperties":false,"required":["surface","rail","modes","menu","confirm","newComposition","defaultTitle","regions","session","compose","copyTitle"],"$comment":"The page's frame (6.7): its name, the modes, the composition's menu and delete confirmation, the regions' names, and what a viewer with no SideFX session is told.","properties":{"surface":{"$ref":"#/$defs/text"},"rail":{"$ref":"#/$defs/text"},"compose":{"$ref":"#/$defs/text","$comment":"The breadcrumb's first step."},"modes":{"type":"object","additionalProperties":false,"required":["label","compose","simulate","review"],"properties":{"label":{"$ref":"#/$defs/text"},"compose":{"$ref":"#/$defs/text"},"simulate":{"$ref":"#/$defs/text"},"review":{"$ref":"#/$defs/text"}}},"menu":{"type":"object","additionalProperties":false,"required":["label","rename","duplicate","delete","title","save"],"properties":{"label":{"$ref":"#/$defs/text"},"rename":{"$ref":"#/$defs/text"},"duplicate":{"$ref":"#/$defs/text"},"delete":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"save":{"$ref":"#/$defs/text"}}},"confirm":{"type":"object","additionalProperties":false,"required":["title","text","delete","cancel"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"},"delete":{"$ref":"#/$defs/text"},"cancel":{"$ref":"#/$defs/text"}}},"newComposition":{"$ref":"#/$defs/text"},"defaultTitle":{"$ref":"#/$defs/text","$comment":"The title a composition started without one takes."},"regions":{"type":"object","additionalProperties":false,"required":["catalog","canvas","inspector","outline","ov3","status"],"$comment":"Each region's accessible name.","properties":{"catalog":{"$ref":"#/$defs/text"},"canvas":{"$ref":"#/$defs/text"},"inspector":{"$ref":"#/$defs/text"},"outline":{"$ref":"#/$defs/text"},"ov3":{"$ref":"#/$defs/text"},"status":{"$ref":"#/$defs/text"}}},"session":{"type":"object","additionalProperties":false,"required":["needsIdentity","needsIdentityText","disabled","disabledText"],"properties":{"needsIdentity":{"$ref":"#/$defs/text"},"needsIdentityText":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"},"disabledText":{"$ref":"#/$defs/text"}}},"copyTitle":{"$ref":"#/$defs/text","$comment":"A duplicate's title: {title} is the original's."}}},"list":{"type":"object","additionalProperties":false,"required":["title","lede","titleLabel","yours","count","empty","emptyText","needsIdentity","needsIdentityText","limit","limitText","draft","derived","cardOne","cards","bindingOne","bindings","revision","edited","options","checkNotPublished","holds","fails","stale","wasHolds","wasFails","held","heldOne","admissible","notAdmissible","checked","yourRead","readBy","assemblies","assembliesSub"],"$comment":"The compositions page (screen 1): its heading and lede, the New composition form, the list's size, its empty states and its limit, each row's facts and its last check as read (3.4: the frame's words for holds, stale and not published).","properties":{"title":{"$ref":"#/$defs/text"},"lede":{"$ref":"#/$defs/text"},"titleLabel":{"$ref":"#/$defs/text"},"yours":{"$ref":"#/$defs/text"},"count":{"$ref":"#/$defs/text","$comment":"How many the person keeps, of the most one person may: {count} and {limit}."},"empty":{"$ref":"#/$defs/text"},"emptyText":{"$ref":"#/$defs/text"},"needsIdentity":{"$ref":"#/$defs/text"},"needsIdentityText":{"$ref":"#/$defs/text"},"limit":{"$ref":"#/$defs/text","$comment":"At the limit: {limit} is policy compose.compositionsPerPrincipal."},"limitText":{"$ref":"#/$defs/text"},"draft":{"$ref":"#/$defs/text"},"derived":{"$ref":"#/$defs/text","$comment":"A composition derived from an admitted assembly: {name} is the assembly as answered, {revision} its revision."},"cardOne":{"$ref":"#/$defs/text"},"cards":{"$ref":"#/$defs/text"},"bindingOne":{"$ref":"#/$defs/text"},"bindings":{"$ref":"#/$defs/text"},"revision":{"$ref":"#/$defs/text"},"edited":{"$ref":"#/$defs/text","$comment":"{time} is when the composition was last changed."},"options":{"$ref":"#/$defs/text","$comment":"The row menu's accessible name: {title} is the composition's."},"checkNotPublished":{"$ref":"#/$defs/text"},"holds":{"$ref":"#/$defs/text"},"fails":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"wasHolds":{"$ref":"#/$defs/text","$comment":"A stale check, shown as what it was: {revision} is the candidate revision it judged."},"wasFails":{"$ref":"#/$defs/text","$comment":"A stale check, shown as what it was: {revision} is the candidate revision it judged."},"held":{"$ref":"#/$defs/text","$comment":"{held} of {count} judged bindings hold, each by the estate's own answer."},"heldOne":{"$ref":"#/$defs/text"},"admissible":{"$ref":"#/$defs/text"},"notAdmissible":{"$ref":"#/$defs/text"},"checked":{"$ref":"#/$defs/text"},"yourRead":{"$ref":"#/$defs/text"},"readBy":{"$ref":"#/$defs/text","$comment":"Someone else's read: {name} is their name, or their principal shortened."},"assemblies":{"$ref":"#/$defs/text","$comment":"The heading of the admitted assemblies the simulate track lists below the compositions."},"assembliesSub":{"$ref":"#/$defs/text"}}},"catalog":{"type":"object","additionalProperties":false,"required":["search","placeholder","submit","sections","all","total","count","more","read","idle","idleText","add","addTo","noName","noRevision","scenarioOne","scenarios","circuit","circuitNo","onCanvas","none","noneSection","noneText","unavailable","unavailableHead","unavailableText","retry","signin","signinText","disabled","disabledText","close","open"],"$comment":"The catalog panel (screens 2 and 3): the search, the sections as the estate answers them, a row's facts and Add, and its states: idle, none found, unavailable, a SideFX sign-in needed, sign-in off (6.4).","properties":{"search":{"$ref":"#/$defs/text"},"placeholder":{"$ref":"#/$defs/text"},"submit":{"$ref":"#/$defs/text"},"sections":{"$ref":"#/$defs/text"},"all":{"$ref":"#/$defs/text"},"total":{"$ref":"#/$defs/text","$comment":"{total} is how many capabilities the person's catalog lists."},"count":{"$ref":"#/$defs/text","$comment":"While a search is shown: {count} matched, of {total}."},"more":{"$ref":"#/$defs/text","$comment":"More matched than the panel shows (policy compose.catalogRowsShown)."},"read":{"$ref":"#/$defs/text","$comment":"{time} is when the person's catalog read was made."},"idle":{"$ref":"#/$defs/text"},"idleText":{"$ref":"#/$defs/text","$comment":"CD14: the search is a plain filter; finding by meaning is OV3's work."},"add":{"$ref":"#/$defs/text"},"addTo":{"$ref":"#/$defs/text","$comment":"The Add button's accessible name: {name} is the declared name, or the id."},"noName":{"$ref":"#/$defs/text","$comment":"X8: a row the catalog names no declared name for shows its id."},"noRevision":{"$ref":"#/$defs/text","$comment":"A row with no definition digest: listed, and a card cannot pin it."},"scenarioOne":{"$ref":"#/$defs/text"},"scenarios":{"$ref":"#/$defs/text"},"circuit":{"$ref":"#/$defs/text"},"circuitNo":{"$ref":"#/$defs/text"},"onCanvas":{"$ref":"#/$defs/text","$comment":"{cards} are the cards of this composition that place the capability."},"none":{"$ref":"#/$defs/text","$comment":"{query} is the search text as asked."},"noneSection":{"$ref":"#/$defs/text","$comment":"{section} is the namespace asked."},"noneText":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"unavailableHead":{"$ref":"#/$defs/text"},"unavailableText":{"$ref":"#/$defs/text","$comment":"The catalog is never stored and a failed read is not kept, so no earlier read is shown."},"retry":{"$ref":"#/$defs/text"},"signin":{"$ref":"#/$defs/text"},"signinText":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"},"disabledText":{"$ref":"#/$defs/text"},"close":{"$ref":"#/$defs/text"},"open":{"$ref":"#/$defs/text"}}},"canvas":{"type":"object","additionalProperties":false,"required":["label","describe","drop","emptyTitle","emptyText","place","ask","card","binding","declaration","simulation","tools","viewpoints","altitudes","viewpointBar","altitudeBar","status"],"$comment":"The canvas track's words (docs/capability-composer-plan.md 6.3 screens 2, 4, 6 to 8, 11 to 14; 6.6; 6.7): the canvas, its cards, connectors and their facts, its toolbar, the viewpoint and altitude bars, and the status strip. The words about a capability, a contract or a finding are data, never here (CC14).","properties":{"label":{"$ref":"#/$defs/text"},"describe":{"$ref":"#/$defs/text"},"drop":{"$ref":"#/$defs/text"},"emptyTitle":{"$ref":"#/$defs/text"},"emptyText":{"$ref":"#/$defs/text"},"place":{"$ref":"#/$defs/text"},"ask":{"$ref":"#/$defs/text"},"card":{"type":"object","additionalProperties":false,"required":["label","inputs","products","scenarios","scenario","moreContracts","pins","resolving","circuit","circuitIn","circuitEvent","circuitOut","circuitRead","circuitNone","circuitOther","circuitMore"],"$comment":"A card (screen 4): its parts, the card being read, and an expanded card's capability circuit (screen 11).","properties":{"label":{"$ref":"#/$defs/text"},"inputs":{"$ref":"#/$defs/text"},"products":{"$ref":"#/$defs/text"},"scenarios":{"$ref":"#/$defs/text"},"scenario":{"$ref":"#/$defs/text"},"moreContracts":{"$ref":"#/$defs/text"},"pins":{"$ref":"#/$defs/text"},"resolving":{"$ref":"#/$defs/text"},"circuit":{"$ref":"#/$defs/text"},"circuitIn":{"$ref":"#/$defs/text"},"circuitEvent":{"$ref":"#/$defs/text"},"circuitOut":{"$ref":"#/$defs/text"},"circuitRead":{"$ref":"#/$defs/text"},"circuitNone":{"$ref":"#/$defs/text"},"circuitOther":{"$ref":"#/$defs/text"},"circuitMore":{"$ref":"#/$defs/text"}}},"binding":{"type":"object","additionalProperties":false,"required":["label","between","unchecked","holds","fails","stale","staleHeld","staleFailed","unavailable","notPublished","text","drawing"],"$comment":"A connector's fact (3.4, frame fact 1): each state's word and what it says, never a lighter kind of valid for unchecked (CC4).","properties":{"label":{"$ref":"#/$defs/text"},"between":{"$ref":"#/$defs/text"},"unchecked":{"$ref":"#/$defs/text"},"holds":{"$ref":"#/$defs/text"},"fails":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"staleHeld":{"$ref":"#/$defs/text"},"staleFailed":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"},"text":{"type":"object","additionalProperties":false,"required":["unchecked","holds","fails","stale","unavailable","notPublished"],"properties":{"unchecked":{"$ref":"#/$defs/text"},"holds":{"$ref":"#/$defs/text"},"fails":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"}}},"drawing":{"$ref":"#/$defs/text"}}},"declaration":{"type":"object","additionalProperties":false,"required":["current","newer","gone","unreadable","text"],"$comment":"A card's declaration (3.4, frame fact 2): each state's word and what it says.","properties":{"current":{"$ref":"#/$defs/text"},"newer":{"$ref":"#/$defs/text"},"gone":{"$ref":"#/$defs/text"},"unreadable":{"$ref":"#/$defs/text"},"text":{"type":"object","additionalProperties":false,"required":["current","newer","gone","unreadable"],"properties":{"current":{"$ref":"#/$defs/text"},"newer":{"$ref":"#/$defs/text"},"gone":{"$ref":"#/$defs/text"},"unreadable":{"$ref":"#/$defs/text"}}}}},"simulation":{"type":"object","additionalProperties":false,"required":["walkthrough","fixtures","replay"],"$comment":"A simulation's kind, on the canvas it draws over (3.4, frame fact 3; CC7). The banner is the simulate track's.","properties":{"walkthrough":{"$ref":"#/$defs/text"},"fixtures":{"$ref":"#/$defs/text"},"replay":{"$ref":"#/$defs/text"}}},"tools":{"type":"object","additionalProperties":false,"required":["label","zoomIn","zoomOut","fit","zoomNote","arrange","undo","redo","outline","viewpoint","altitude","notPublished","here"],"$comment":"The canvas toolbar (6.7, 6.9).","properties":{"label":{"$ref":"#/$defs/text"},"zoomIn":{"$ref":"#/$defs/text"},"zoomOut":{"$ref":"#/$defs/text"},"fit":{"$ref":"#/$defs/text"},"zoomNote":{"$ref":"#/$defs/text"},"arrange":{"$ref":"#/$defs/text"},"undo":{"$ref":"#/$defs/text"},"redo":{"$ref":"#/$defs/text"},"outline":{"$ref":"#/$defs/text"},"viewpoint":{"$ref":"#/$defs/text"},"altitude":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"},"here":{"$ref":"#/$defs/text"}}},"viewpoints":{"type":"object","additionalProperties":false,"required":["capabilities","contracts","providers","workflow","orchestration"],"$comment":"Exactly one entry per value of the referenced enum (CD17).","properties":{"capabilities":{"$ref":"#/$defs/text"},"contracts":{"$ref":"#/$defs/text"},"providers":{"$ref":"#/$defs/text"},"workflow":{"$ref":"#/$defs/text"},"orchestration":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"}},"altitudes":{"type":"object","additionalProperties":false,"required":["domain","assembly","capability","detail"],"$comment":"Exactly one entry per value of the referenced enum (3.5: the names are the plan's, EV5 pending).","properties":{"domain":{"$ref":"#/$defs/text"},"assembly":{"$ref":"#/$defs/text"},"capability":{"$ref":"#/$defs/text"},"detail":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"}},"viewpointBar":{"type":"object","additionalProperties":false,"required":["title","note","same","none","what"],"$comment":"Screen 13: what a viewpoint draws, and that the candidate is the same in each.","properties":{"title":{"$ref":"#/$defs/text"},"note":{"$ref":"#/$defs/text"},"same":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"},"what":{"type":"object","additionalProperties":false,"required":["capabilities","contracts","providers","workflow","orchestration"],"properties":{"capabilities":{"$ref":"#/$defs/text"},"contracts":{"$ref":"#/$defs/text"},"providers":{"$ref":"#/$defs/text"},"workflow":{"$ref":"#/$defs/text"},"orchestration":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"},"$comment":"Exactly one entry per value of the referenced enum."}}},"altitudeBar":{"type":"object","additionalProperties":false,"required":["note","sub","from","inCard","back","domainNone","domainPlate","dimmed"],"$comment":"Screen 12: where you are, what each altitude is read from, and the way back.","properties":{"note":{"$ref":"#/$defs/text"},"sub":{"type":"object","additionalProperties":false,"required":["domain","assembly","capability","detail"],"properties":{"domain":{"$ref":"#/$defs/text"},"assembly":{"$ref":"#/$defs/text"},"capability":{"$ref":"#/$defs/text"},"detail":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"},"$comment":"Exactly one entry per value of the referenced enum."},"from":{"type":"object","additionalProperties":false,"required":["domain","assembly","capability","detail"],"properties":{"domain":{"$ref":"#/$defs/text"},"assembly":{"$ref":"#/$defs/text"},"capability":{"$ref":"#/$defs/text"},"detail":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"},"$comment":"Exactly one entry per value of the referenced enum."},"inCard":{"$ref":"#/$defs/text"},"back":{"$ref":"#/$defs/text"},"domainNone":{"$ref":"#/$defs/text"},"domainPlate":{"$ref":"#/$defs/text"},"dimmed":{"$ref":"#/$defs/text"}}},"status":{"type":"object","additionalProperties":false,"required":["draft","derived","candidate","digest","layout","checked","yourRead","readBy","otherRead","current","stale","unchecked","notPublished","unavailable","admissible","notAdmissible","checkNow","checkNote"],"$comment":"The status strip (6.7): draft or derived, the candidate and layout revisions, the last check as kept, and Check now, not available until a check is published (U31).","properties":{"draft":{"$ref":"#/$defs/text"},"derived":{"$ref":"#/$defs/text"},"candidate":{"$ref":"#/$defs/text"},"digest":{"$ref":"#/$defs/text"},"layout":{"$ref":"#/$defs/text"},"checked":{"$ref":"#/$defs/text"},"yourRead":{"$ref":"#/$defs/text"},"readBy":{"$ref":"#/$defs/text"},"otherRead":{"$ref":"#/$defs/text"},"current":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"unchecked":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"admissible":{"$ref":"#/$defs/text"},"notAdmissible":{"$ref":"#/$defs/text"},"checkNow":{"$ref":"#/$defs/text"},"checkNote":{"$ref":"#/$defs/text"}}}}},"edits":{"type":"object","additionalProperties":false,"$comment":"The inspector, the outline form and the trail: the edits track's. facts: the words of the frame's first two facts (3.4), whose state and holds are members of their own; whyInstruction: the instruction Ask OV3 why sends about a binding (the ask track composes it into the objective, CD8).","required":["revision","facts","inspector","card","binding","whyInstruction","findings","trail","outline"],"properties":{"revision":{"$ref":"#/$defs/text"},"facts":{"type":"object","additionalProperties":false,"required":["binding","declaration"],"properties":{"binding":{"type":"object","additionalProperties":false,"required":["unchecked","holds","fails","stale","unavailable","notPublished","was","wasHolds","wasFails","text"],"properties":{"unchecked":{"$ref":"#/$defs/text"},"holds":{"$ref":"#/$defs/text"},"fails":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"},"was":{"$ref":"#/$defs/text"},"wasHolds":{"$ref":"#/$defs/text"},"wasFails":{"$ref":"#/$defs/text"},"text":{"type":"object","additionalProperties":false,"required":["unchecked","holds","fails","stale","unavailable","notPublished"],"properties":{"unchecked":{"$ref":"#/$defs/text"},"holds":{"$ref":"#/$defs/text"},"fails":{"$ref":"#/$defs/text"},"stale":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"}}}}},"declaration":{"type":"object","additionalProperties":false,"required":["current","newer","gone","unreadable","text"],"properties":{"current":{"$ref":"#/$defs/text"},"newer":{"$ref":"#/$defs/text"},"gone":{"$ref":"#/$defs/text"},"unreadable":{"$ref":"#/$defs/text"},"text":{"type":"object","additionalProperties":false,"required":["current","newer","gone","unreadable"],"properties":{"current":{"$ref":"#/$defs/text"},"newer":{"$ref":"#/$defs/text"},"gone":{"$ref":"#/$defs/text"},"unreadable":{"$ref":"#/$defs/text"}}}}}}},"inspector":{"type":"object","additionalProperties":false,"required":["title","close","noneTitle","noneText","findings","trail"],"properties":{"title":{"$ref":"#/$defs/text"},"close":{"$ref":"#/$defs/text"},"noneTitle":{"$ref":"#/$defs/text"},"noneText":{"$ref":"#/$defs/text"},"findings":{"$ref":"#/$defs/text"},"trail":{"$ref":"#/$defs/text"}}},"card":{"type":"object","additionalProperties":false,"required":["kicker","pins","read","you","answer","keptTitle","keptGone","keptUnreadable","keptUndeclared","declared","declaredNow","newerWords","promise","story","promiseNone","storyNone","more","less","newer","newerText","diff","changed","same","members","drops","dropsOne","dropsNone","takeUnavailable","take","takeNote","contracts","inputs","products","others","othersNote","contractsNote","none","from","to","scenarios","scenariosNow","scenariosKept","variants","meaningNone","meaningKept","revision","expand","collapse","remove","undoNote"],"properties":{"kicker":{"$ref":"#/$defs/text"},"pins":{"$ref":"#/$defs/text"},"read":{"$ref":"#/$defs/text"},"you":{"$ref":"#/$defs/text"},"answer":{"$ref":"#/$defs/text"},"keptTitle":{"$ref":"#/$defs/text"},"keptGone":{"$ref":"#/$defs/text"},"keptUnreadable":{"$ref":"#/$defs/text"},"keptUndeclared":{"$ref":"#/$defs/text"},"declared":{"$ref":"#/$defs/text"},"declaredNow":{"$ref":"#/$defs/text"},"newerWords":{"$ref":"#/$defs/text"},"promise":{"$ref":"#/$defs/text"},"story":{"$ref":"#/$defs/text"},"promiseNone":{"$ref":"#/$defs/text"},"storyNone":{"$ref":"#/$defs/text"},"more":{"$ref":"#/$defs/text"},"less":{"$ref":"#/$defs/text"},"newer":{"$ref":"#/$defs/text"},"newerText":{"$ref":"#/$defs/text"},"diff":{"$ref":"#/$defs/text"},"changed":{"$ref":"#/$defs/text"},"same":{"$ref":"#/$defs/text"},"members":{"type":"object","additionalProperties":false,"required":["name","contracts","scenarios","variants"],"properties":{"name":{"$ref":"#/$defs/text"},"contracts":{"$ref":"#/$defs/text"},"scenarios":{"$ref":"#/$defs/text"},"variants":{"$ref":"#/$defs/text"}}},"drops":{"$ref":"#/$defs/text"},"dropsOne":{"$ref":"#/$defs/text"},"dropsNone":{"$ref":"#/$defs/text"},"takeUnavailable":{"$ref":"#/$defs/text"},"take":{"$ref":"#/$defs/text"},"takeNote":{"$ref":"#/$defs/text"},"contracts":{"$ref":"#/$defs/text"},"inputs":{"$ref":"#/$defs/text"},"products":{"$ref":"#/$defs/text"},"others":{"$ref":"#/$defs/text"},"othersNote":{"$ref":"#/$defs/text"},"contractsNote":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/text"},"to":{"$ref":"#/$defs/text"},"scenarios":{"$ref":"#/$defs/text"},"scenariosNow":{"$ref":"#/$defs/text"},"scenariosKept":{"$ref":"#/$defs/text"},"variants":{"$ref":"#/$defs/text"},"meaningNone":{"$ref":"#/$defs/text"},"meaningKept":{"$ref":"#/$defs/text"},"revision":{"$ref":"#/$defs/text"},"expand":{"$ref":"#/$defs/text"},"collapse":{"$ref":"#/$defs/text"},"remove":{"$ref":"#/$defs/text"},"undoNote":{"$ref":"#/$defs/text"}}},"binding":{"type":"object","additionalProperties":false,"required":["title","ends","from","to","endsNote","drawn","by","finding","read","forRev","asItStands","answer","notJudged","notPublishedText","noneTitle","noneText","ask","askNote","remove","findings"],"properties":{"title":{"$ref":"#/$defs/text"},"ends":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/text"},"to":{"$ref":"#/$defs/text"},"endsNote":{"$ref":"#/$defs/text"},"drawn":{"$ref":"#/$defs/text"},"by":{"type":"object","additionalProperties":false,"required":["edit","remedy","proposal"],"properties":{"edit":{"$ref":"#/$defs/text"},"remedy":{"$ref":"#/$defs/text"},"proposal":{"$ref":"#/$defs/text"}}},"finding":{"$ref":"#/$defs/text"},"read":{"$ref":"#/$defs/text"},"forRev":{"$ref":"#/$defs/text"},"asItStands":{"$ref":"#/$defs/text"},"answer":{"$ref":"#/$defs/text"},"notJudged":{"$ref":"#/$defs/text"},"notPublishedText":{"$ref":"#/$defs/text"},"noneTitle":{"$ref":"#/$defs/text"},"noneText":{"$ref":"#/$defs/text"},"ask":{"$ref":"#/$defs/text"},"askNote":{"$ref":"#/$defs/text"},"remove":{"$ref":"#/$defs/text"},"findings":{"$ref":"#/$defs/text"}}},"whyInstruction":{"$ref":"#/$defs/text"},"findings":{"type":"object","additionalProperties":false,"required":["title","kicker","kickerStale","kickerNone","notPublished","notPublishedText","checked","judged","answer","asItStands","staleFor","staleNote","admissible","notAdmissible","wasAdmissible","wasNotAdmissible","summary","summaryOne","each","noBindings","departed","inspect","whole","wholeNone","notAnswered"],"properties":{"title":{"$ref":"#/$defs/text"},"kicker":{"$ref":"#/$defs/text"},"kickerStale":{"$ref":"#/$defs/text"},"kickerNone":{"$ref":"#/$defs/text"},"notPublished":{"$ref":"#/$defs/text"},"notPublishedText":{"$ref":"#/$defs/text"},"checked":{"$ref":"#/$defs/text"},"judged":{"$ref":"#/$defs/text"},"answer":{"$ref":"#/$defs/text"},"asItStands":{"$ref":"#/$defs/text"},"staleFor":{"$ref":"#/$defs/text"},"staleNote":{"$ref":"#/$defs/text"},"admissible":{"$ref":"#/$defs/text"},"notAdmissible":{"$ref":"#/$defs/text"},"wasAdmissible":{"$ref":"#/$defs/text"},"wasNotAdmissible":{"$ref":"#/$defs/text"},"summary":{"$ref":"#/$defs/text"},"summaryOne":{"$ref":"#/$defs/text"},"each":{"$ref":"#/$defs/text"},"noBindings":{"$ref":"#/$defs/text"},"departed":{"$ref":"#/$defs/text"},"inspect":{"$ref":"#/$defs/text"},"whole":{"$ref":"#/$defs/text"},"wholeNone":{"$ref":"#/$defs/text"},"notAnswered":{"$ref":"#/$defs/text"}}},"trail":{"type":"object","additionalProperties":false,"required":["title","kicker","kickerOne","now","current","meaning","layout","layoutText","restore","restoreLabel","undo","redo","intents","by","ref","older","none"],"properties":{"title":{"$ref":"#/$defs/text"},"kicker":{"$ref":"#/$defs/text"},"kickerOne":{"$ref":"#/$defs/text"},"now":{"$ref":"#/$defs/text"},"current":{"$ref":"#/$defs/text"},"meaning":{"$ref":"#/$defs/text"},"layout":{"$ref":"#/$defs/text"},"layoutText":{"$ref":"#/$defs/text"},"restore":{"$ref":"#/$defs/text"},"restoreLabel":{"$ref":"#/$defs/text"},"undo":{"$ref":"#/$defs/text"},"redo":{"$ref":"#/$defs/text"},"intents":{"type":"object","additionalProperties":false,"required":["new","duplicate","derive","place","bind","unbind","remove","repin","apply","undo","redo","restore"],"properties":{"new":{"$ref":"#/$defs/text"},"duplicate":{"$ref":"#/$defs/text"},"derive":{"$ref":"#/$defs/text"},"place":{"$ref":"#/$defs/text"},"bind":{"$ref":"#/$defs/text"},"unbind":{"$ref":"#/$defs/text"},"remove":{"$ref":"#/$defs/text"},"repin":{"$ref":"#/$defs/text"},"apply":{"$ref":"#/$defs/text"},"undo":{"$ref":"#/$defs/text"},"redo":{"$ref":"#/$defs/text"},"restore":{"$ref":"#/$defs/text"}}},"by":{"type":"object","additionalProperties":false,"required":["edit","remedy","proposal"],"properties":{"edit":{"$ref":"#/$defs/text"},"remedy":{"$ref":"#/$defs/text"},"proposal":{"$ref":"#/$defs/text"}}},"ref":{"type":"object","additionalProperties":false,"required":["revision","composition","remedy","part"],"properties":{"revision":{"$ref":"#/$defs/text"},"composition":{"$ref":"#/$defs/text"},"remedy":{"$ref":"#/$defs/text"},"part":{"$ref":"#/$defs/text"}}},"older":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"}}},"outline":{"type":"object","additionalProperties":false,"required":["title","note","back","tools","cards","cardsOne","bindings","bindingsOne","inputs","products","none","from","to","offer","offerNote","choose","bind","noTargets","unbind","remove","inspect","move","position","column","row","expand","collapse","repin","menu","place","placeNote","empty","others","scenarios","scenario","arrange","undo","redo","trail","findings"],"properties":{"title":{"$ref":"#/$defs/text"},"note":{"$ref":"#/$defs/text"},"back":{"$ref":"#/$defs/text"},"tools":{"$ref":"#/$defs/text"},"cards":{"$ref":"#/$defs/text"},"cardsOne":{"$ref":"#/$defs/text"},"bindings":{"$ref":"#/$defs/text"},"bindingsOne":{"$ref":"#/$defs/text"},"inputs":{"$ref":"#/$defs/text"},"products":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/text"},"to":{"$ref":"#/$defs/text"},"offer":{"$ref":"#/$defs/text"},"offerNote":{"$ref":"#/$defs/text"},"choose":{"$ref":"#/$defs/text"},"bind":{"$ref":"#/$defs/text"},"noTargets":{"$ref":"#/$defs/text"},"unbind":{"$ref":"#/$defs/text"},"remove":{"$ref":"#/$defs/text"},"inspect":{"$ref":"#/$defs/text"},"move":{"$ref":"#/$defs/text"},"position":{"$ref":"#/$defs/text"},"column":{"$ref":"#/$defs/text"},"row":{"$ref":"#/$defs/text"},"expand":{"$ref":"#/$defs/text"},"collapse":{"$ref":"#/$defs/text"},"repin":{"$ref":"#/$defs/text"},"menu":{"$ref":"#/$defs/text"},"place":{"$ref":"#/$defs/text"},"placeNote":{"$ref":"#/$defs/text"},"empty":{"$ref":"#/$defs/text"},"others":{"$ref":"#/$defs/text"},"scenarios":{"$ref":"#/$defs/text"},"scenario":{"$ref":"#/$defs/text"},"arrange":{"$ref":"#/$defs/text"},"undo":{"$ref":"#/$defs/text"},"redo":{"$ref":"#/$defs/text"},"trail":{"$ref":"#/$defs/text"},"findings":{"$ref":"#/$defs/text"}}}}},"simulate":{"type":"object","additionalProperties":false,"$comment":"The simulate, review and assembly pages: the simulate track's.","properties":{}},"ask":{"type":"object","additionalProperties":false,"$comment":"The OV3 panel and the template that composes an ask (the template names each placeholder exactly once, by pattern): the ask track's.","properties":{}}},"$defs":{"text":{"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","not":{"anyOf":[{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1: shaped like a capability id."},{"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$","$comment":"V1: shaped like a contract id."}]},"$comment":"One line of the frame's words. {name} placeholders are filled by the views (src/views/workbench/copy.js fill)."},"passage":{"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"anyOf":[{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$"},{"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"}]},"$comment":"A longer passage with line breaks (the ask's template)."}},"examples":[{"$schema":"../../contracts/editor/content/workbench-compose.schema.json","frame":{"surface":"Capability Composer","rail":"Compose","compose":"Compose","modes":{"label":"Mode","compose":"Compose","simulate":"Simulate","review":"Review"},"menu":{"label":"Composition options","rename":"Rename","duplicate":"Duplicate","delete":"Delete","title":"Title","save":"Save the title"},"confirm":{"title":"Delete this composition?","text":"Its candidate, its layout and its kept revisions are deleted. Its conversation stays.","delete":"Delete the composition","cancel":"Keep it"},"newComposition":"New composition","defaultTitle":"Untitled composition","regions":{"catalog":"Catalog","canvas":"Canvas","inspector":"Inspector","outline":"Outline","ov3":"OV3","status":"The composition, as kept"},"session":{"needsIdentity":"No SideFX session","needsIdentityText":"Compositions open from the store; nothing can be read from the estate or asked of OV3 without a SideFX sign-in.","disabled":"SideFX sign-in is off","disabledText":"Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."},"copyTitle":"{title} (copy)"},"list":{"title":"Compositions","lede":"Place declared capabilities on a canvas, connect what each produces to what another takes, and see what the estate answers about it. A composition is yours to change; only the estate admits an assembly.","titleLabel":"Title","yours":"Your compositions","count":"{count} of {limit}","empty":"No compositions yet","emptyText":"Start one, then place a capability from the catalog, or ask OV3 to propose one.","needsIdentity":"No compositions without a SideFX session","needsIdentityText":"Compositions are kept for a SideFX account. Sign in with SideFX to start one and to open yours.","limit":"You keep {limit} compositions, the most one person may","limitText":"Delete one to start another.","draft":"Draft","derived":"Derived from {name} r{revision}","cardOne":"1 card","cards":"{count} cards","bindingOne":"1 binding","bindings":"{count} bindings","revision":"r{revision}","edited":"Edited {time}","options":"Options for {title}","checkNotPublished":"No check is published to this consumer yet","holds":"Holds","fails":"Does not hold","stale":"Stale","wasHolds":"was: holds at r{revision}","wasFails":"was: does not hold at r{revision}","held":"{held} of {count} bindings hold","heldOne":"{held} of 1 binding holds","admissible":"Admissible, as answered","notAdmissible":"Not admissible, as answered","checked":"Checked {time}","yourRead":"your read","readBy":"{name}’s read","assemblies":"Admitted assemblies","assembliesSub":"As the estate declares them"},"catalog":{"search":"Search the catalog","placeholder":"Search capabilities","submit":"Search","sections":"Sections","all":"All sections","total":"{total} capabilities","count":"{count} of {total} capabilities","more":"Showing the first {shown} of {count}. Narrow the search to see the rest.","read":"Read {time} · your read","idle":"Search across {total} capabilities","idleText":"By declared name, id or promise. Sections are the estate’s namespaces, as it answers them. Finding by meaning is OV3’s work: ask it.","add":"Add","addTo":"Add {name} to the canvas","noName":"No declared name","noRevision":"No revision named","scenarioOne":"1 scenario","scenarios":"{count} scenarios","circuit":"Circuit","circuitNo":"No circuit","onCanvas":"On the canvas as {cards}","none":"No capability matches “{query}”","noneSection":"Nothing is listed in {section}","noneText":"The search is a plain filter over what the catalog answered. Finding by meaning is OV3’s work: ask it.","unavailable":"The catalog couldn’t be read just now","unavailableHead":"Not read just now","unavailableText":"Nothing from an earlier read is kept, so nothing is listed. Read it again, or try shortly.","retry":"Read it again","signin":"A SideFX sign-in is needed","signinText":"The catalog is read with your own SideFX session. Sign in with SideFX to search and place capabilities.","disabled":"SideFX sign-in is off","disabledText":"The catalog is read with your own SideFX session, so it can’t be read while SideFX sign-in is off.","close":"Close the catalog","open":"Open the catalog"},"canvas":{"label":"Canvas: {title}. {cards} cards, {bindings} bindings.","describe":"The outline lists the same composition, with a form for every edit.","drop":"Drop a capability here","emptyTitle":"Nothing on the canvas yet","emptyText":"Place a capability from the catalog, or ask OV3 to propose one.","place":"Place a capability","ask":"Ask OV3","card":{"label":"{name}, {id}, {state}","inputs":"Inputs","products":"Products","scenarios":"{count} scenarios","scenario":"1 scenario","moreContracts":"+{count} declared","pins":"Pins {digest}","resolving":"Reading its declaration…","circuit":"Capability circuit","circuitIn":"Input","circuitEvent":"Event","circuitOut":"Outcome","circuitRead":"Its circuit, as read {time}","circuitNone":"Its deeper circuits aren’t available to read.","circuitOther":"Read now: the card pins another revision.","circuitMore":"+{count} more, as its circuit answers"},"binding":{"label":"{state}: {from} to {to}","between":"{from} to {to}","unchecked":"Unchecked","holds":"Holds","fails":"Does not hold","stale":"Stale","staleHeld":"Stale · held at r{revision}","staleFailed":"Stale · did not hold at r{revision}","unavailable":"Unavailable","notPublished":"Not published","text":{"unchecked":"A claim the estate has not judged as the candidate stands.","holds":"The estate answered that this binding holds.","fails":"The estate answered that this binding does not hold.","stale":"The finding was made for an earlier revision. Shown as what it was, never as current.","unavailable":"The check couldn’t be read just now. What was last read is shown as last read.","notPublished":"No check is published to this consumer yet, so the estate has not judged it."},"drawing":"Drop on an input"},"declaration":{"current":"Current","newer":"Newer revision","gone":"No longer declared","unreadable":"Unreadable","text":{"current":"The revision this card pins is the one the catalog declares now.","newer":"The estate declares a later revision than this card pins.","gone":"The catalog does not list this capability any more. Only you remove the card.","unreadable":"Its declaration couldn’t be read just now. What was last read is shown as last read."}},"simulation":{"walkthrough":"Projected · nothing ran","fixtures":"On fixtures","replay":"Replayed"},"tools":{"label":"Canvas tools","zoomIn":"Zoom in","zoomOut":"Zoom out","fit":"Fit","zoomNote":"Zoom is only size","arrange":"Arrange","undo":"Undo","redo":"Redo","outline":"Outline","viewpoint":"Viewpoint","altitude":"Altitude","notPublished":"Not published","here":"Here"},"viewpoints":{"capabilities":"Capabilities","contracts":"Contracts","providers":"Providers","workflow":"Workflow","orchestration":"Orchestration"},"altitudes":{"domain":"Circuit domain","assembly":"Circuit assembly","capability":"Capability circuit","detail":"Detailed circuits"},"viewpointBar":{"title":"Viewpoint: {viewpoint}","note":"A viewpoint changes what is drawn, never the candidate.","same":"The same in every viewpoint","none":"Not published: the estate publishes no {viewpoint} view of an assembly to this consumer yet.","what":{"capabilities":"Each card’s capability: its declared name, id and revision.","contracts":"The contracts each card takes and produces, and the claim each binding makes.","providers":"The provider behind each capability, as the estate declares it.","workflow":"The order the estate declares for the assembly.","orchestration":"How the estate declares the assembly is run."}},"altitudeBar":{"note":"How far in. The canvas never invents a level; zoom is only size.","sub":{"domain":"The domains an assembly takes part in","assembly":"Capabilities connected by bindings: this canvas","capability":"One capability: Input → Event → Outcome","detail":"Its scenario network, as its circuit answers"},"from":{"domain":"Not published","assembly":"This composition","capability":"From its details read","detail":"From its circuit read"},"inCard":"In {card}","back":"Back to the circuit assembly","domainNone":"Not published: the estate publishes no read of circuit domains to this consumer yet. The canvas draws no level of its own.","domainPlate":"Not published: no read of circuit domains is published to this consumer yet.","dimmed":"The rest of the assembly stays in place, dimmed."},"status":{"draft":"Draft","derived":"Derived from {name} r{revision}","candidate":"Candidate r{revision}","digest":"the candidate’s digest","layout":"Layout r{revision}","checked":"Checked {time}","yourRead":"your read","readBy":"{name}’s read","otherRead":"another person’s read","current":"for r{revision}, as it stands","stale":"for r{revision}: stale, the candidate is at r{now}","unchecked":"Not checked yet","notPublished":"No check is published to this consumer yet","unavailable":"The check couldn’t be read just now","admissible":"Admissible, as answered","notAdmissible":"Not admissible, as answered","checkNow":"Check now","checkNote":"Asks the estate and runs nothing. No check is published to this consumer yet."}},"edits":{"revision":"r{revision}","facts":{"binding":{"unchecked":"Unchecked","holds":"Holds","fails":"Does not hold","stale":"Stale","unavailable":"Unavailable","notPublished":"Not published","was":"was: {state} at r{revision}","wasHolds":"holds","wasFails":"does not hold","text":{"unchecked":"A claim the estate has not judged as the candidate stands.","holds":"The estate answered that this binding holds.","fails":"The estate answered that this binding does not hold.","stale":"The finding was made for an earlier revision. Shown as what it was, never as current.","unavailable":"The check couldn’t be read just now. What was last read is shown as last read.","notPublished":"No check is published to this consumer yet, so the estate has not judged it."}},"declaration":{"current":"Current","newer":"Newer revision","gone":"No longer declared","unreadable":"Unreadable","text":{"current":"The revision this card pins is the one the catalog declares now.","newer":"The estate declares a later revision than this card pins.","gone":"The catalog does not list this capability any more. Only you remove the card.","unreadable":"Its declaration couldn’t be read just now. What was last read is shown as last read."}}},"inspector":{"title":"Inspector","close":"Close the inspector","noneTitle":"Nothing selected","noneText":"Select a card or a binding on the canvas or in the outline, and it opens here.","findings":"The candidate’s findings","trail":"The trail"},"card":{"kicker":"Card {card}","pins":"pins","read":"Read {time} · {who}","you":"your read","answer":"answer","keptTitle":"Shown as the card kept it","keptGone":"Its identity, the revision it pins, its contracts as answered and its outcome codes, as kept when it was placed. The catalog no longer lists it, so its promise, user story and outcome meanings aren’t read.","keptUnreadable":"Its identity, the revision it pins, its contracts as answered and its outcome codes, as kept when it was placed. Its promise, user story and outcome meanings couldn’t be read just now.","keptUndeclared":"The estate answered that it declares no such capability now. The card shows what it kept when it was placed.","declared":"Intent, as declared","declaredNow":"As the estate declares it now · read {time}","newerWords":"These are the newer revision’s words: the card still pins the earlier one.","promise":"Promise","story":"User story","promiseNone":"No promise is declared.","storyNone":"No user story is declared.","more":"Show all","less":"Show less","newer":"A newer revision is declared","newerText":"The catalog declares {digest}. This card keeps the revision it pins until you take the newer one.","diff":"What differs, member by member","changed":"Changed","same":"The same","members":{"name":"Declared name","contracts":"Contracts by role","scenarios":"Scenarios","variants":"Outcome variants"},"drops":"Taking it removes {count} bindings whose ends its new declaration no longer declares:","dropsOne":"Taking it removes 1 binding whose end its new declaration no longer declares:","dropsNone":"Every binding stays: its new declaration declares each of their ends.","takeUnavailable":"The newer revision couldn’t be read just now. Taking it reads it again.","take":"Take the newer revision","takeNote":"A change of meaning: the candidate takes a new revision, and its findings go stale until the estate checks it again.","contracts":"Contracts by role","inputs":"Inputs","products":"Products","others":"In another role","othersNote":"Declared by the capability; drawn as neither an input nor a product.","contractsNote":"As your read answered them when the card was placed. Which roles are inputs and which are products is policy.","none":"Bound to nothing","from":"from","to":"to","scenarios":"Scenarios","scenariosNow":"{count} declared now.","scenariosKept":"{count} declared when it was placed.","variants":"Outcome variants","meaningNone":"No meaning is declared for it.","meaningKept":"Its declared meaning isn’t read now.","revision":"Declared revision {revision}","expand":"Expand its circuit in place","collapse":"Collapse its circuit","remove":"Remove the card","undoNote":"An edit like any other: Undo brings it back, and the trail keeps it."},"binding":{"title":"Binding {id}","ends":"Its two ends, as declared","from":"From a product","to":"To an input","endsNote":"Side by side, as declared. The page compares nothing: whether it holds is the estate’s answer.","drawn":"Drawn at r{revision}, {time} · {by}","by":{"edit":"your edit","remedy":"a remedy the estate named, applied by you","proposal":"OV3’s proposal, applied by you"},"finding":"The estate’s finding","read":"Checked {time} · {who}","forRev":"for r{revision}","asItStands":"for r{revision}, as it stands","answer":"answer","notJudged":"Not judged","notPublishedText":"No check is published to this consumer yet, so every binding stays a claim. Your edits are kept all the same.","noneTitle":"Not judged by the last check","noneText":"The last check kept did not judge this binding: it was drawn after.","ask":"Ask OV3 why","askNote":"Your question becomes an objective with the candidate inside. Nothing runs until you approve it.","remove":"Remove the binding","findings":"The candidate’s findings"},"whyInstruction":"Why can’t these two connect?","findings":{"title":"The candidate’s findings","kicker":"The last check, as kept","kickerStale":"The last check: stale","kickerNone":"No check is published yet","notPublished":"No check is published to this consumer yet","notPublishedText":"Whether a binding holds is the estate’s answer, and it publishes no check to the workbench yet. Until it does, every binding stays a claim, unchecked. The page judges none.","checked":"Checked","judged":"Judged","answer":"Answer","asItStands":"as it stands","staleFor":"stale: the candidate is at r{now}","staleNote":"This check was made for r{revision}. The candidate is at r{now}, so each finding below is shown as what it was, never as current.","admissible":"Admissible, as answered","notAdmissible":"Not admissible, as answered","wasAdmissible":"Was admissible at r{revision}","wasNotAdmissible":"Was not admissible at r{revision}","summary":"{held} of {all} bindings hold","summaryOne":"{held} of 1 binding holds","each":"Each binding","noBindings":"No bindings yet.","departed":"Judged by this check, no longer on the candidate","inspect":"Inspect the binding","whole":"About the whole candidate","wholeNone":"The estate named nothing about the whole candidate.","notAnswered":"Admissibility: not answered"},"trail":{"title":"The trail","kicker":"{count} revisions kept","kickerOne":"1 revision kept","now":"Now","current":"Candidate r{revision}","meaning":"Meaning: the candidate’s revisions","layout":"Layout: its own revision","layoutText":"Layout r{revision}: where the cards sit and which are expanded. Moving, arranging and expanding change no revision of the candidate, so none is listed here.","restore":"Restore","restoreLabel":"Restore r{revision}","undo":"Undo","redo":"Redo","intents":{"new":"Started","duplicate":"Duplicated","derive":"Derived from an assembly","place":"A card placed","bind":"A binding drawn","unbind":"A binding removed","remove":"A card removed","repin":"A newer revision taken","apply":"Applied","undo":"Undo","redo":"Redo","restore":"Restored"},"by":{"edit":"your edit","remedy":"a remedy the estate named, applied by you","proposal":"OV3’s proposal, applied by you"},"ref":{"revision":"copies r{revision}","composition":"from another composition’s r{revision}","remedy":"for {binding}","part":"its {part} part"},"older":"Older revisions are no longer kept.","none":"No revision of this composition is kept."},"outline":{"title":"Outline","note":"The same composition as a list, with the forms that move, bind and remove. It works without a script, and a screen reader reads it as the canvas’s accessible form.","back":"Back to the canvas","tools":"Outline tools","cards":"{count} cards","cardsOne":"1 card","bindings":"{count} bindings","bindingsOne":"1 binding","inputs":"Inputs","products":"Products","none":"Bound to nothing","from":"from","to":"to","offer":"Offer to an input","offerNote":"Every input is listed. None is pre-judged.","choose":"Choose an input","bind":"Bind","noTargets":"No other card has an input to offer it to yet.","unbind":"Remove the binding","remove":"Remove the card","inspect":"Inspect","move":"Move","position":"Position","column":"Column","row":"Row","expand":"Expand","collapse":"Collapse","repin":"Take the newer revision","menu":"Card options: {name}","place":"Place a capability","placeNote":"From the catalog panel: search it, then Add.","empty":"No cards yet. Place a capability to begin.","others":"+{count} declared","scenarios":"{count} scenarios","scenario":"1 scenario","arrange":"Arrange","undo":"Undo","redo":"Redo","trail":"The trail","findings":"The candidate’s findings"}},"simulate":{},"ask":{}}]};
 const schema254 = {"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","not":{"anyOf":[{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1: shaped like a capability id."},{"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$","$comment":"V1: shaped like a contract id."}]},"$comment":"One line of the frame's words. {name} placeholders are filled by the views (src/views/workbench/copy.js fill)."};
 const pattern130 = new RegExp("^[a-z0-9]+(-[a-z0-9]+){2,}$", "u");
 const pattern131 = new RegExp("^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$", "u");
@@ -58510,8 +58510,8 @@ errors++;
 if(data.edits !== undefined){
 let data237 = data.edits;
 if(data237 && typeof data237 == "object" && !Array.isArray(data237)){
-for(const key30 in data237){
-const err295 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key30},message:"must NOT have additional properties"};
+if(data237.revision === undefined){
+const err295 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "revision"},message:"must have required property '"+"revision"+"'"};
 if(vErrors === null){
 vErrors = [err295];
 }
@@ -58520,9 +58520,8 @@ vErrors.push(err295);
 }
 errors++;
 }
-}
-else {
-const err296 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data237.facts === undefined){
+const err296 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "facts"},message:"must have required property '"+"facts"+"'"};
 if(vErrors === null){
 vErrors = [err296];
 }
@@ -58531,12 +58530,8 @@ vErrors.push(err296);
 }
 errors++;
 }
-}
-if(data.simulate !== undefined){
-let data238 = data.simulate;
-if(data238 && typeof data238 == "object" && !Array.isArray(data238)){
-for(const key31 in data238){
-const err297 = {instancePath:instancePath+"/simulate",schemaPath:"#/properties/simulate/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key31},message:"must NOT have additional properties"};
+if(data237.inspector === undefined){
+const err297 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "inspector"},message:"must have required property '"+"inspector"+"'"};
 if(vErrors === null){
 vErrors = [err297];
 }
@@ -58545,9 +58540,8 @@ vErrors.push(err297);
 }
 errors++;
 }
-}
-else {
-const err298 = {instancePath:instancePath+"/simulate",schemaPath:"#/properties/simulate/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data237.card === undefined){
+const err298 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "card"},message:"must have required property '"+"card"+"'"};
 if(vErrors === null){
 vErrors = [err298];
 }
@@ -58556,12 +58550,8 @@ vErrors.push(err298);
 }
 errors++;
 }
-}
-if(data.ask !== undefined){
-let data239 = data.ask;
-if(data239 && typeof data239 == "object" && !Array.isArray(data239)){
-for(const key32 in data239){
-const err299 = {instancePath:instancePath+"/ask",schemaPath:"#/properties/ask/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key32},message:"must NOT have additional properties"};
+if(data237.binding === undefined){
+const err299 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "binding"},message:"must have required property '"+"binding"+"'"};
 if(vErrors === null){
 vErrors = [err299];
 }
@@ -58570,9 +58560,8 @@ vErrors.push(err299);
 }
 errors++;
 }
-}
-else {
-const err300 = {instancePath:instancePath+"/ask",schemaPath:"#/properties/ask/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data237.whyInstruction === undefined){
+const err300 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "whyInstruction"},message:"must have required property '"+"whyInstruction"+"'"};
 if(vErrors === null){
 vErrors = [err300];
 }
@@ -58581,15 +58570,3884 @@ vErrors.push(err300);
 }
 errors++;
 }
-}
-}
-else {
-const err301 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data237.findings === undefined){
+const err301 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "findings"},message:"must have required property '"+"findings"+"'"};
 if(vErrors === null){
 vErrors = [err301];
 }
 else {
 vErrors.push(err301);
+}
+errors++;
+}
+if(data237.trail === undefined){
+const err302 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "trail"},message:"must have required property '"+"trail"+"'"};
+if(vErrors === null){
+vErrors = [err302];
+}
+else {
+vErrors.push(err302);
+}
+errors++;
+}
+if(data237.outline === undefined){
+const err303 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/required",keyword:"required",params:{missingProperty: "outline"},message:"must have required property '"+"outline"+"'"};
+if(vErrors === null){
+vErrors = [err303];
+}
+else {
+vErrors.push(err303);
+}
+errors++;
+}
+for(const key30 in data237){
+if(!(func1.call(schema253.properties.edits.properties, key30))){
+const err304 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key30},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err304];
+}
+else {
+vErrors.push(err304);
+}
+errors++;
+}
+}
+if(data237.revision !== undefined){
+if(!(validate771(data237.revision, {instancePath:instancePath+"/edits/revision",parentData:data237,parentDataProperty:"revision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data237.facts !== undefined){
+let data239 = data237.facts;
+if(data239 && typeof data239 == "object" && !Array.isArray(data239)){
+if(data239.binding === undefined){
+const err305 = {instancePath:instancePath+"/edits/facts",schemaPath:"#/properties/edits/properties/facts/required",keyword:"required",params:{missingProperty: "binding"},message:"must have required property '"+"binding"+"'"};
+if(vErrors === null){
+vErrors = [err305];
+}
+else {
+vErrors.push(err305);
+}
+errors++;
+}
+if(data239.declaration === undefined){
+const err306 = {instancePath:instancePath+"/edits/facts",schemaPath:"#/properties/edits/properties/facts/required",keyword:"required",params:{missingProperty: "declaration"},message:"must have required property '"+"declaration"+"'"};
+if(vErrors === null){
+vErrors = [err306];
+}
+else {
+vErrors.push(err306);
+}
+errors++;
+}
+for(const key31 in data239){
+if(!((key31 === "binding") || (key31 === "declaration"))){
+const err307 = {instancePath:instancePath+"/edits/facts",schemaPath:"#/properties/edits/properties/facts/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key31},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err307];
+}
+else {
+vErrors.push(err307);
+}
+errors++;
+}
+}
+if(data239.binding !== undefined){
+let data240 = data239.binding;
+if(data240 && typeof data240 == "object" && !Array.isArray(data240)){
+if(data240.unchecked === undefined){
+const err308 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "unchecked"},message:"must have required property '"+"unchecked"+"'"};
+if(vErrors === null){
+vErrors = [err308];
+}
+else {
+vErrors.push(err308);
+}
+errors++;
+}
+if(data240.holds === undefined){
+const err309 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "holds"},message:"must have required property '"+"holds"+"'"};
+if(vErrors === null){
+vErrors = [err309];
+}
+else {
+vErrors.push(err309);
+}
+errors++;
+}
+if(data240.fails === undefined){
+const err310 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "fails"},message:"must have required property '"+"fails"+"'"};
+if(vErrors === null){
+vErrors = [err310];
+}
+else {
+vErrors.push(err310);
+}
+errors++;
+}
+if(data240.stale === undefined){
+const err311 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "stale"},message:"must have required property '"+"stale"+"'"};
+if(vErrors === null){
+vErrors = [err311];
+}
+else {
+vErrors.push(err311);
+}
+errors++;
+}
+if(data240.unavailable === undefined){
+const err312 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "unavailable"},message:"must have required property '"+"unavailable"+"'"};
+if(vErrors === null){
+vErrors = [err312];
+}
+else {
+vErrors.push(err312);
+}
+errors++;
+}
+if(data240.notPublished === undefined){
+const err313 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "notPublished"},message:"must have required property '"+"notPublished"+"'"};
+if(vErrors === null){
+vErrors = [err313];
+}
+else {
+vErrors.push(err313);
+}
+errors++;
+}
+if(data240.was === undefined){
+const err314 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "was"},message:"must have required property '"+"was"+"'"};
+if(vErrors === null){
+vErrors = [err314];
+}
+else {
+vErrors.push(err314);
+}
+errors++;
+}
+if(data240.wasHolds === undefined){
+const err315 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "wasHolds"},message:"must have required property '"+"wasHolds"+"'"};
+if(vErrors === null){
+vErrors = [err315];
+}
+else {
+vErrors.push(err315);
+}
+errors++;
+}
+if(data240.wasFails === undefined){
+const err316 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "wasFails"},message:"must have required property '"+"wasFails"+"'"};
+if(vErrors === null){
+vErrors = [err316];
+}
+else {
+vErrors.push(err316);
+}
+errors++;
+}
+if(data240.text === undefined){
+const err317 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/required",keyword:"required",params:{missingProperty: "text"},message:"must have required property '"+"text"+"'"};
+if(vErrors === null){
+vErrors = [err317];
+}
+else {
+vErrors.push(err317);
+}
+errors++;
+}
+for(const key32 in data240){
+if(!(func1.call(schema253.properties.edits.properties.facts.properties.binding.properties, key32))){
+const err318 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key32},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err318];
+}
+else {
+vErrors.push(err318);
+}
+errors++;
+}
+}
+if(data240.unchecked !== undefined){
+if(!(validate771(data240.unchecked, {instancePath:instancePath+"/edits/facts/binding/unchecked",parentData:data240,parentDataProperty:"unchecked",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.holds !== undefined){
+if(!(validate771(data240.holds, {instancePath:instancePath+"/edits/facts/binding/holds",parentData:data240,parentDataProperty:"holds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.fails !== undefined){
+if(!(validate771(data240.fails, {instancePath:instancePath+"/edits/facts/binding/fails",parentData:data240,parentDataProperty:"fails",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.stale !== undefined){
+if(!(validate771(data240.stale, {instancePath:instancePath+"/edits/facts/binding/stale",parentData:data240,parentDataProperty:"stale",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.unavailable !== undefined){
+if(!(validate771(data240.unavailable, {instancePath:instancePath+"/edits/facts/binding/unavailable",parentData:data240,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.notPublished !== undefined){
+if(!(validate771(data240.notPublished, {instancePath:instancePath+"/edits/facts/binding/notPublished",parentData:data240,parentDataProperty:"notPublished",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.was !== undefined){
+if(!(validate771(data240.was, {instancePath:instancePath+"/edits/facts/binding/was",parentData:data240,parentDataProperty:"was",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.wasHolds !== undefined){
+if(!(validate771(data240.wasHolds, {instancePath:instancePath+"/edits/facts/binding/wasHolds",parentData:data240,parentDataProperty:"wasHolds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.wasFails !== undefined){
+if(!(validate771(data240.wasFails, {instancePath:instancePath+"/edits/facts/binding/wasFails",parentData:data240,parentDataProperty:"wasFails",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data240.text !== undefined){
+let data250 = data240.text;
+if(data250 && typeof data250 == "object" && !Array.isArray(data250)){
+if(data250.unchecked === undefined){
+const err319 = {instancePath:instancePath+"/edits/facts/binding/text",schemaPath:"#/properties/edits/properties/facts/properties/binding/properties/text/required",keyword:"required",params:{missingProperty: "unchecked"},message:"must have required property '"+"unchecked"+"'"};
+if(vErrors === null){
+vErrors = [err319];
+}
+else {
+vErrors.push(err319);
+}
+errors++;
+}
+if(data250.holds === undefined){
+const err320 = {instancePath:instancePath+"/edits/facts/binding/text",schemaPath:"#/properties/edits/properties/facts/properties/binding/properties/text/required",keyword:"required",params:{missingProperty: "holds"},message:"must have required property '"+"holds"+"'"};
+if(vErrors === null){
+vErrors = [err320];
+}
+else {
+vErrors.push(err320);
+}
+errors++;
+}
+if(data250.fails === undefined){
+const err321 = {instancePath:instancePath+"/edits/facts/binding/text",schemaPath:"#/properties/edits/properties/facts/properties/binding/properties/text/required",keyword:"required",params:{missingProperty: "fails"},message:"must have required property '"+"fails"+"'"};
+if(vErrors === null){
+vErrors = [err321];
+}
+else {
+vErrors.push(err321);
+}
+errors++;
+}
+if(data250.stale === undefined){
+const err322 = {instancePath:instancePath+"/edits/facts/binding/text",schemaPath:"#/properties/edits/properties/facts/properties/binding/properties/text/required",keyword:"required",params:{missingProperty: "stale"},message:"must have required property '"+"stale"+"'"};
+if(vErrors === null){
+vErrors = [err322];
+}
+else {
+vErrors.push(err322);
+}
+errors++;
+}
+if(data250.unavailable === undefined){
+const err323 = {instancePath:instancePath+"/edits/facts/binding/text",schemaPath:"#/properties/edits/properties/facts/properties/binding/properties/text/required",keyword:"required",params:{missingProperty: "unavailable"},message:"must have required property '"+"unavailable"+"'"};
+if(vErrors === null){
+vErrors = [err323];
+}
+else {
+vErrors.push(err323);
+}
+errors++;
+}
+if(data250.notPublished === undefined){
+const err324 = {instancePath:instancePath+"/edits/facts/binding/text",schemaPath:"#/properties/edits/properties/facts/properties/binding/properties/text/required",keyword:"required",params:{missingProperty: "notPublished"},message:"must have required property '"+"notPublished"+"'"};
+if(vErrors === null){
+vErrors = [err324];
+}
+else {
+vErrors.push(err324);
+}
+errors++;
+}
+for(const key33 in data250){
+if(!((((((key33 === "unchecked") || (key33 === "holds")) || (key33 === "fails")) || (key33 === "stale")) || (key33 === "unavailable")) || (key33 === "notPublished"))){
+const err325 = {instancePath:instancePath+"/edits/facts/binding/text",schemaPath:"#/properties/edits/properties/facts/properties/binding/properties/text/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key33},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err325];
+}
+else {
+vErrors.push(err325);
+}
+errors++;
+}
+}
+if(data250.unchecked !== undefined){
+if(!(validate771(data250.unchecked, {instancePath:instancePath+"/edits/facts/binding/text/unchecked",parentData:data250,parentDataProperty:"unchecked",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data250.holds !== undefined){
+if(!(validate771(data250.holds, {instancePath:instancePath+"/edits/facts/binding/text/holds",parentData:data250,parentDataProperty:"holds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data250.fails !== undefined){
+if(!(validate771(data250.fails, {instancePath:instancePath+"/edits/facts/binding/text/fails",parentData:data250,parentDataProperty:"fails",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data250.stale !== undefined){
+if(!(validate771(data250.stale, {instancePath:instancePath+"/edits/facts/binding/text/stale",parentData:data250,parentDataProperty:"stale",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data250.unavailable !== undefined){
+if(!(validate771(data250.unavailable, {instancePath:instancePath+"/edits/facts/binding/text/unavailable",parentData:data250,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data250.notPublished !== undefined){
+if(!(validate771(data250.notPublished, {instancePath:instancePath+"/edits/facts/binding/text/notPublished",parentData:data250,parentDataProperty:"notPublished",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err326 = {instancePath:instancePath+"/edits/facts/binding/text",schemaPath:"#/properties/edits/properties/facts/properties/binding/properties/text/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err326];
+}
+else {
+vErrors.push(err326);
+}
+errors++;
+}
+}
+}
+else {
+const err327 = {instancePath:instancePath+"/edits/facts/binding",schemaPath:"#/properties/edits/properties/facts/properties/binding/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err327];
+}
+else {
+vErrors.push(err327);
+}
+errors++;
+}
+}
+if(data239.declaration !== undefined){
+let data257 = data239.declaration;
+if(data257 && typeof data257 == "object" && !Array.isArray(data257)){
+if(data257.current === undefined){
+const err328 = {instancePath:instancePath+"/edits/facts/declaration",schemaPath:"#/properties/edits/properties/facts/properties/declaration/required",keyword:"required",params:{missingProperty: "current"},message:"must have required property '"+"current"+"'"};
+if(vErrors === null){
+vErrors = [err328];
+}
+else {
+vErrors.push(err328);
+}
+errors++;
+}
+if(data257.newer === undefined){
+const err329 = {instancePath:instancePath+"/edits/facts/declaration",schemaPath:"#/properties/edits/properties/facts/properties/declaration/required",keyword:"required",params:{missingProperty: "newer"},message:"must have required property '"+"newer"+"'"};
+if(vErrors === null){
+vErrors = [err329];
+}
+else {
+vErrors.push(err329);
+}
+errors++;
+}
+if(data257.gone === undefined){
+const err330 = {instancePath:instancePath+"/edits/facts/declaration",schemaPath:"#/properties/edits/properties/facts/properties/declaration/required",keyword:"required",params:{missingProperty: "gone"},message:"must have required property '"+"gone"+"'"};
+if(vErrors === null){
+vErrors = [err330];
+}
+else {
+vErrors.push(err330);
+}
+errors++;
+}
+if(data257.unreadable === undefined){
+const err331 = {instancePath:instancePath+"/edits/facts/declaration",schemaPath:"#/properties/edits/properties/facts/properties/declaration/required",keyword:"required",params:{missingProperty: "unreadable"},message:"must have required property '"+"unreadable"+"'"};
+if(vErrors === null){
+vErrors = [err331];
+}
+else {
+vErrors.push(err331);
+}
+errors++;
+}
+if(data257.text === undefined){
+const err332 = {instancePath:instancePath+"/edits/facts/declaration",schemaPath:"#/properties/edits/properties/facts/properties/declaration/required",keyword:"required",params:{missingProperty: "text"},message:"must have required property '"+"text"+"'"};
+if(vErrors === null){
+vErrors = [err332];
+}
+else {
+vErrors.push(err332);
+}
+errors++;
+}
+for(const key34 in data257){
+if(!(((((key34 === "current") || (key34 === "newer")) || (key34 === "gone")) || (key34 === "unreadable")) || (key34 === "text"))){
+const err333 = {instancePath:instancePath+"/edits/facts/declaration",schemaPath:"#/properties/edits/properties/facts/properties/declaration/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key34},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err333];
+}
+else {
+vErrors.push(err333);
+}
+errors++;
+}
+}
+if(data257.current !== undefined){
+if(!(validate771(data257.current, {instancePath:instancePath+"/edits/facts/declaration/current",parentData:data257,parentDataProperty:"current",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data257.newer !== undefined){
+if(!(validate771(data257.newer, {instancePath:instancePath+"/edits/facts/declaration/newer",parentData:data257,parentDataProperty:"newer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data257.gone !== undefined){
+if(!(validate771(data257.gone, {instancePath:instancePath+"/edits/facts/declaration/gone",parentData:data257,parentDataProperty:"gone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data257.unreadable !== undefined){
+if(!(validate771(data257.unreadable, {instancePath:instancePath+"/edits/facts/declaration/unreadable",parentData:data257,parentDataProperty:"unreadable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data257.text !== undefined){
+let data262 = data257.text;
+if(data262 && typeof data262 == "object" && !Array.isArray(data262)){
+if(data262.current === undefined){
+const err334 = {instancePath:instancePath+"/edits/facts/declaration/text",schemaPath:"#/properties/edits/properties/facts/properties/declaration/properties/text/required",keyword:"required",params:{missingProperty: "current"},message:"must have required property '"+"current"+"'"};
+if(vErrors === null){
+vErrors = [err334];
+}
+else {
+vErrors.push(err334);
+}
+errors++;
+}
+if(data262.newer === undefined){
+const err335 = {instancePath:instancePath+"/edits/facts/declaration/text",schemaPath:"#/properties/edits/properties/facts/properties/declaration/properties/text/required",keyword:"required",params:{missingProperty: "newer"},message:"must have required property '"+"newer"+"'"};
+if(vErrors === null){
+vErrors = [err335];
+}
+else {
+vErrors.push(err335);
+}
+errors++;
+}
+if(data262.gone === undefined){
+const err336 = {instancePath:instancePath+"/edits/facts/declaration/text",schemaPath:"#/properties/edits/properties/facts/properties/declaration/properties/text/required",keyword:"required",params:{missingProperty: "gone"},message:"must have required property '"+"gone"+"'"};
+if(vErrors === null){
+vErrors = [err336];
+}
+else {
+vErrors.push(err336);
+}
+errors++;
+}
+if(data262.unreadable === undefined){
+const err337 = {instancePath:instancePath+"/edits/facts/declaration/text",schemaPath:"#/properties/edits/properties/facts/properties/declaration/properties/text/required",keyword:"required",params:{missingProperty: "unreadable"},message:"must have required property '"+"unreadable"+"'"};
+if(vErrors === null){
+vErrors = [err337];
+}
+else {
+vErrors.push(err337);
+}
+errors++;
+}
+for(const key35 in data262){
+if(!((((key35 === "current") || (key35 === "newer")) || (key35 === "gone")) || (key35 === "unreadable"))){
+const err338 = {instancePath:instancePath+"/edits/facts/declaration/text",schemaPath:"#/properties/edits/properties/facts/properties/declaration/properties/text/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key35},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err338];
+}
+else {
+vErrors.push(err338);
+}
+errors++;
+}
+}
+if(data262.current !== undefined){
+if(!(validate771(data262.current, {instancePath:instancePath+"/edits/facts/declaration/text/current",parentData:data262,parentDataProperty:"current",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data262.newer !== undefined){
+if(!(validate771(data262.newer, {instancePath:instancePath+"/edits/facts/declaration/text/newer",parentData:data262,parentDataProperty:"newer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data262.gone !== undefined){
+if(!(validate771(data262.gone, {instancePath:instancePath+"/edits/facts/declaration/text/gone",parentData:data262,parentDataProperty:"gone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data262.unreadable !== undefined){
+if(!(validate771(data262.unreadable, {instancePath:instancePath+"/edits/facts/declaration/text/unreadable",parentData:data262,parentDataProperty:"unreadable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err339 = {instancePath:instancePath+"/edits/facts/declaration/text",schemaPath:"#/properties/edits/properties/facts/properties/declaration/properties/text/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err339];
+}
+else {
+vErrors.push(err339);
+}
+errors++;
+}
+}
+}
+else {
+const err340 = {instancePath:instancePath+"/edits/facts/declaration",schemaPath:"#/properties/edits/properties/facts/properties/declaration/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err340];
+}
+else {
+vErrors.push(err340);
+}
+errors++;
+}
+}
+}
+else {
+const err341 = {instancePath:instancePath+"/edits/facts",schemaPath:"#/properties/edits/properties/facts/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err341];
+}
+else {
+vErrors.push(err341);
+}
+errors++;
+}
+}
+if(data237.inspector !== undefined){
+let data267 = data237.inspector;
+if(data267 && typeof data267 == "object" && !Array.isArray(data267)){
+if(data267.title === undefined){
+const err342 = {instancePath:instancePath+"/edits/inspector",schemaPath:"#/properties/edits/properties/inspector/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
+if(vErrors === null){
+vErrors = [err342];
+}
+else {
+vErrors.push(err342);
+}
+errors++;
+}
+if(data267.close === undefined){
+const err343 = {instancePath:instancePath+"/edits/inspector",schemaPath:"#/properties/edits/properties/inspector/required",keyword:"required",params:{missingProperty: "close"},message:"must have required property '"+"close"+"'"};
+if(vErrors === null){
+vErrors = [err343];
+}
+else {
+vErrors.push(err343);
+}
+errors++;
+}
+if(data267.noneTitle === undefined){
+const err344 = {instancePath:instancePath+"/edits/inspector",schemaPath:"#/properties/edits/properties/inspector/required",keyword:"required",params:{missingProperty: "noneTitle"},message:"must have required property '"+"noneTitle"+"'"};
+if(vErrors === null){
+vErrors = [err344];
+}
+else {
+vErrors.push(err344);
+}
+errors++;
+}
+if(data267.noneText === undefined){
+const err345 = {instancePath:instancePath+"/edits/inspector",schemaPath:"#/properties/edits/properties/inspector/required",keyword:"required",params:{missingProperty: "noneText"},message:"must have required property '"+"noneText"+"'"};
+if(vErrors === null){
+vErrors = [err345];
+}
+else {
+vErrors.push(err345);
+}
+errors++;
+}
+if(data267.findings === undefined){
+const err346 = {instancePath:instancePath+"/edits/inspector",schemaPath:"#/properties/edits/properties/inspector/required",keyword:"required",params:{missingProperty: "findings"},message:"must have required property '"+"findings"+"'"};
+if(vErrors === null){
+vErrors = [err346];
+}
+else {
+vErrors.push(err346);
+}
+errors++;
+}
+if(data267.trail === undefined){
+const err347 = {instancePath:instancePath+"/edits/inspector",schemaPath:"#/properties/edits/properties/inspector/required",keyword:"required",params:{missingProperty: "trail"},message:"must have required property '"+"trail"+"'"};
+if(vErrors === null){
+vErrors = [err347];
+}
+else {
+vErrors.push(err347);
+}
+errors++;
+}
+for(const key36 in data267){
+if(!((((((key36 === "title") || (key36 === "close")) || (key36 === "noneTitle")) || (key36 === "noneText")) || (key36 === "findings")) || (key36 === "trail"))){
+const err348 = {instancePath:instancePath+"/edits/inspector",schemaPath:"#/properties/edits/properties/inspector/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key36},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err348];
+}
+else {
+vErrors.push(err348);
+}
+errors++;
+}
+}
+if(data267.title !== undefined){
+if(!(validate771(data267.title, {instancePath:instancePath+"/edits/inspector/title",parentData:data267,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data267.close !== undefined){
+if(!(validate771(data267.close, {instancePath:instancePath+"/edits/inspector/close",parentData:data267,parentDataProperty:"close",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data267.noneTitle !== undefined){
+if(!(validate771(data267.noneTitle, {instancePath:instancePath+"/edits/inspector/noneTitle",parentData:data267,parentDataProperty:"noneTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data267.noneText !== undefined){
+if(!(validate771(data267.noneText, {instancePath:instancePath+"/edits/inspector/noneText",parentData:data267,parentDataProperty:"noneText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data267.findings !== undefined){
+if(!(validate771(data267.findings, {instancePath:instancePath+"/edits/inspector/findings",parentData:data267,parentDataProperty:"findings",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data267.trail !== undefined){
+if(!(validate771(data267.trail, {instancePath:instancePath+"/edits/inspector/trail",parentData:data267,parentDataProperty:"trail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err349 = {instancePath:instancePath+"/edits/inspector",schemaPath:"#/properties/edits/properties/inspector/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err349];
+}
+else {
+vErrors.push(err349);
+}
+errors++;
+}
+}
+if(data237.card !== undefined){
+let data274 = data237.card;
+if(data274 && typeof data274 == "object" && !Array.isArray(data274)){
+if(data274.kicker === undefined){
+const err350 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "kicker"},message:"must have required property '"+"kicker"+"'"};
+if(vErrors === null){
+vErrors = [err350];
+}
+else {
+vErrors.push(err350);
+}
+errors++;
+}
+if(data274.pins === undefined){
+const err351 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "pins"},message:"must have required property '"+"pins"+"'"};
+if(vErrors === null){
+vErrors = [err351];
+}
+else {
+vErrors.push(err351);
+}
+errors++;
+}
+if(data274.read === undefined){
+const err352 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "read"},message:"must have required property '"+"read"+"'"};
+if(vErrors === null){
+vErrors = [err352];
+}
+else {
+vErrors.push(err352);
+}
+errors++;
+}
+if(data274.you === undefined){
+const err353 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "you"},message:"must have required property '"+"you"+"'"};
+if(vErrors === null){
+vErrors = [err353];
+}
+else {
+vErrors.push(err353);
+}
+errors++;
+}
+if(data274.answer === undefined){
+const err354 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "answer"},message:"must have required property '"+"answer"+"'"};
+if(vErrors === null){
+vErrors = [err354];
+}
+else {
+vErrors.push(err354);
+}
+errors++;
+}
+if(data274.keptTitle === undefined){
+const err355 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "keptTitle"},message:"must have required property '"+"keptTitle"+"'"};
+if(vErrors === null){
+vErrors = [err355];
+}
+else {
+vErrors.push(err355);
+}
+errors++;
+}
+if(data274.keptGone === undefined){
+const err356 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "keptGone"},message:"must have required property '"+"keptGone"+"'"};
+if(vErrors === null){
+vErrors = [err356];
+}
+else {
+vErrors.push(err356);
+}
+errors++;
+}
+if(data274.keptUnreadable === undefined){
+const err357 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "keptUnreadable"},message:"must have required property '"+"keptUnreadable"+"'"};
+if(vErrors === null){
+vErrors = [err357];
+}
+else {
+vErrors.push(err357);
+}
+errors++;
+}
+if(data274.keptUndeclared === undefined){
+const err358 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "keptUndeclared"},message:"must have required property '"+"keptUndeclared"+"'"};
+if(vErrors === null){
+vErrors = [err358];
+}
+else {
+vErrors.push(err358);
+}
+errors++;
+}
+if(data274.declared === undefined){
+const err359 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "declared"},message:"must have required property '"+"declared"+"'"};
+if(vErrors === null){
+vErrors = [err359];
+}
+else {
+vErrors.push(err359);
+}
+errors++;
+}
+if(data274.declaredNow === undefined){
+const err360 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "declaredNow"},message:"must have required property '"+"declaredNow"+"'"};
+if(vErrors === null){
+vErrors = [err360];
+}
+else {
+vErrors.push(err360);
+}
+errors++;
+}
+if(data274.newerWords === undefined){
+const err361 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "newerWords"},message:"must have required property '"+"newerWords"+"'"};
+if(vErrors === null){
+vErrors = [err361];
+}
+else {
+vErrors.push(err361);
+}
+errors++;
+}
+if(data274.promise === undefined){
+const err362 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "promise"},message:"must have required property '"+"promise"+"'"};
+if(vErrors === null){
+vErrors = [err362];
+}
+else {
+vErrors.push(err362);
+}
+errors++;
+}
+if(data274.story === undefined){
+const err363 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "story"},message:"must have required property '"+"story"+"'"};
+if(vErrors === null){
+vErrors = [err363];
+}
+else {
+vErrors.push(err363);
+}
+errors++;
+}
+if(data274.promiseNone === undefined){
+const err364 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "promiseNone"},message:"must have required property '"+"promiseNone"+"'"};
+if(vErrors === null){
+vErrors = [err364];
+}
+else {
+vErrors.push(err364);
+}
+errors++;
+}
+if(data274.storyNone === undefined){
+const err365 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "storyNone"},message:"must have required property '"+"storyNone"+"'"};
+if(vErrors === null){
+vErrors = [err365];
+}
+else {
+vErrors.push(err365);
+}
+errors++;
+}
+if(data274.more === undefined){
+const err366 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "more"},message:"must have required property '"+"more"+"'"};
+if(vErrors === null){
+vErrors = [err366];
+}
+else {
+vErrors.push(err366);
+}
+errors++;
+}
+if(data274.less === undefined){
+const err367 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "less"},message:"must have required property '"+"less"+"'"};
+if(vErrors === null){
+vErrors = [err367];
+}
+else {
+vErrors.push(err367);
+}
+errors++;
+}
+if(data274.newer === undefined){
+const err368 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "newer"},message:"must have required property '"+"newer"+"'"};
+if(vErrors === null){
+vErrors = [err368];
+}
+else {
+vErrors.push(err368);
+}
+errors++;
+}
+if(data274.newerText === undefined){
+const err369 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "newerText"},message:"must have required property '"+"newerText"+"'"};
+if(vErrors === null){
+vErrors = [err369];
+}
+else {
+vErrors.push(err369);
+}
+errors++;
+}
+if(data274.diff === undefined){
+const err370 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "diff"},message:"must have required property '"+"diff"+"'"};
+if(vErrors === null){
+vErrors = [err370];
+}
+else {
+vErrors.push(err370);
+}
+errors++;
+}
+if(data274.changed === undefined){
+const err371 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "changed"},message:"must have required property '"+"changed"+"'"};
+if(vErrors === null){
+vErrors = [err371];
+}
+else {
+vErrors.push(err371);
+}
+errors++;
+}
+if(data274.same === undefined){
+const err372 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "same"},message:"must have required property '"+"same"+"'"};
+if(vErrors === null){
+vErrors = [err372];
+}
+else {
+vErrors.push(err372);
+}
+errors++;
+}
+if(data274.members === undefined){
+const err373 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "members"},message:"must have required property '"+"members"+"'"};
+if(vErrors === null){
+vErrors = [err373];
+}
+else {
+vErrors.push(err373);
+}
+errors++;
+}
+if(data274.drops === undefined){
+const err374 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "drops"},message:"must have required property '"+"drops"+"'"};
+if(vErrors === null){
+vErrors = [err374];
+}
+else {
+vErrors.push(err374);
+}
+errors++;
+}
+if(data274.dropsOne === undefined){
+const err375 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "dropsOne"},message:"must have required property '"+"dropsOne"+"'"};
+if(vErrors === null){
+vErrors = [err375];
+}
+else {
+vErrors.push(err375);
+}
+errors++;
+}
+if(data274.dropsNone === undefined){
+const err376 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "dropsNone"},message:"must have required property '"+"dropsNone"+"'"};
+if(vErrors === null){
+vErrors = [err376];
+}
+else {
+vErrors.push(err376);
+}
+errors++;
+}
+if(data274.takeUnavailable === undefined){
+const err377 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "takeUnavailable"},message:"must have required property '"+"takeUnavailable"+"'"};
+if(vErrors === null){
+vErrors = [err377];
+}
+else {
+vErrors.push(err377);
+}
+errors++;
+}
+if(data274.take === undefined){
+const err378 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "take"},message:"must have required property '"+"take"+"'"};
+if(vErrors === null){
+vErrors = [err378];
+}
+else {
+vErrors.push(err378);
+}
+errors++;
+}
+if(data274.takeNote === undefined){
+const err379 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "takeNote"},message:"must have required property '"+"takeNote"+"'"};
+if(vErrors === null){
+vErrors = [err379];
+}
+else {
+vErrors.push(err379);
+}
+errors++;
+}
+if(data274.contracts === undefined){
+const err380 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "contracts"},message:"must have required property '"+"contracts"+"'"};
+if(vErrors === null){
+vErrors = [err380];
+}
+else {
+vErrors.push(err380);
+}
+errors++;
+}
+if(data274.inputs === undefined){
+const err381 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "inputs"},message:"must have required property '"+"inputs"+"'"};
+if(vErrors === null){
+vErrors = [err381];
+}
+else {
+vErrors.push(err381);
+}
+errors++;
+}
+if(data274.products === undefined){
+const err382 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "products"},message:"must have required property '"+"products"+"'"};
+if(vErrors === null){
+vErrors = [err382];
+}
+else {
+vErrors.push(err382);
+}
+errors++;
+}
+if(data274.others === undefined){
+const err383 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "others"},message:"must have required property '"+"others"+"'"};
+if(vErrors === null){
+vErrors = [err383];
+}
+else {
+vErrors.push(err383);
+}
+errors++;
+}
+if(data274.othersNote === undefined){
+const err384 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "othersNote"},message:"must have required property '"+"othersNote"+"'"};
+if(vErrors === null){
+vErrors = [err384];
+}
+else {
+vErrors.push(err384);
+}
+errors++;
+}
+if(data274.contractsNote === undefined){
+const err385 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "contractsNote"},message:"must have required property '"+"contractsNote"+"'"};
+if(vErrors === null){
+vErrors = [err385];
+}
+else {
+vErrors.push(err385);
+}
+errors++;
+}
+if(data274.none === undefined){
+const err386 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "none"},message:"must have required property '"+"none"+"'"};
+if(vErrors === null){
+vErrors = [err386];
+}
+else {
+vErrors.push(err386);
+}
+errors++;
+}
+if(data274.from === undefined){
+const err387 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "from"},message:"must have required property '"+"from"+"'"};
+if(vErrors === null){
+vErrors = [err387];
+}
+else {
+vErrors.push(err387);
+}
+errors++;
+}
+if(data274.to === undefined){
+const err388 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "to"},message:"must have required property '"+"to"+"'"};
+if(vErrors === null){
+vErrors = [err388];
+}
+else {
+vErrors.push(err388);
+}
+errors++;
+}
+if(data274.scenarios === undefined){
+const err389 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "scenarios"},message:"must have required property '"+"scenarios"+"'"};
+if(vErrors === null){
+vErrors = [err389];
+}
+else {
+vErrors.push(err389);
+}
+errors++;
+}
+if(data274.scenariosNow === undefined){
+const err390 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "scenariosNow"},message:"must have required property '"+"scenariosNow"+"'"};
+if(vErrors === null){
+vErrors = [err390];
+}
+else {
+vErrors.push(err390);
+}
+errors++;
+}
+if(data274.scenariosKept === undefined){
+const err391 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "scenariosKept"},message:"must have required property '"+"scenariosKept"+"'"};
+if(vErrors === null){
+vErrors = [err391];
+}
+else {
+vErrors.push(err391);
+}
+errors++;
+}
+if(data274.variants === undefined){
+const err392 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "variants"},message:"must have required property '"+"variants"+"'"};
+if(vErrors === null){
+vErrors = [err392];
+}
+else {
+vErrors.push(err392);
+}
+errors++;
+}
+if(data274.meaningNone === undefined){
+const err393 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "meaningNone"},message:"must have required property '"+"meaningNone"+"'"};
+if(vErrors === null){
+vErrors = [err393];
+}
+else {
+vErrors.push(err393);
+}
+errors++;
+}
+if(data274.meaningKept === undefined){
+const err394 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "meaningKept"},message:"must have required property '"+"meaningKept"+"'"};
+if(vErrors === null){
+vErrors = [err394];
+}
+else {
+vErrors.push(err394);
+}
+errors++;
+}
+if(data274.revision === undefined){
+const err395 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "revision"},message:"must have required property '"+"revision"+"'"};
+if(vErrors === null){
+vErrors = [err395];
+}
+else {
+vErrors.push(err395);
+}
+errors++;
+}
+if(data274.expand === undefined){
+const err396 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "expand"},message:"must have required property '"+"expand"+"'"};
+if(vErrors === null){
+vErrors = [err396];
+}
+else {
+vErrors.push(err396);
+}
+errors++;
+}
+if(data274.collapse === undefined){
+const err397 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "collapse"},message:"must have required property '"+"collapse"+"'"};
+if(vErrors === null){
+vErrors = [err397];
+}
+else {
+vErrors.push(err397);
+}
+errors++;
+}
+if(data274.remove === undefined){
+const err398 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "remove"},message:"must have required property '"+"remove"+"'"};
+if(vErrors === null){
+vErrors = [err398];
+}
+else {
+vErrors.push(err398);
+}
+errors++;
+}
+if(data274.undoNote === undefined){
+const err399 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/required",keyword:"required",params:{missingProperty: "undoNote"},message:"must have required property '"+"undoNote"+"'"};
+if(vErrors === null){
+vErrors = [err399];
+}
+else {
+vErrors.push(err399);
+}
+errors++;
+}
+for(const key37 in data274){
+if(!(func1.call(schema253.properties.edits.properties.card.properties, key37))){
+const err400 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key37},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err400];
+}
+else {
+vErrors.push(err400);
+}
+errors++;
+}
+}
+if(data274.kicker !== undefined){
+if(!(validate771(data274.kicker, {instancePath:instancePath+"/edits/card/kicker",parentData:data274,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.pins !== undefined){
+if(!(validate771(data274.pins, {instancePath:instancePath+"/edits/card/pins",parentData:data274,parentDataProperty:"pins",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.read !== undefined){
+if(!(validate771(data274.read, {instancePath:instancePath+"/edits/card/read",parentData:data274,parentDataProperty:"read",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.you !== undefined){
+if(!(validate771(data274.you, {instancePath:instancePath+"/edits/card/you",parentData:data274,parentDataProperty:"you",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.answer !== undefined){
+if(!(validate771(data274.answer, {instancePath:instancePath+"/edits/card/answer",parentData:data274,parentDataProperty:"answer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.keptTitle !== undefined){
+if(!(validate771(data274.keptTitle, {instancePath:instancePath+"/edits/card/keptTitle",parentData:data274,parentDataProperty:"keptTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.keptGone !== undefined){
+if(!(validate771(data274.keptGone, {instancePath:instancePath+"/edits/card/keptGone",parentData:data274,parentDataProperty:"keptGone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.keptUnreadable !== undefined){
+if(!(validate771(data274.keptUnreadable, {instancePath:instancePath+"/edits/card/keptUnreadable",parentData:data274,parentDataProperty:"keptUnreadable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.keptUndeclared !== undefined){
+if(!(validate771(data274.keptUndeclared, {instancePath:instancePath+"/edits/card/keptUndeclared",parentData:data274,parentDataProperty:"keptUndeclared",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.declared !== undefined){
+if(!(validate771(data274.declared, {instancePath:instancePath+"/edits/card/declared",parentData:data274,parentDataProperty:"declared",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.declaredNow !== undefined){
+if(!(validate771(data274.declaredNow, {instancePath:instancePath+"/edits/card/declaredNow",parentData:data274,parentDataProperty:"declaredNow",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.newerWords !== undefined){
+if(!(validate771(data274.newerWords, {instancePath:instancePath+"/edits/card/newerWords",parentData:data274,parentDataProperty:"newerWords",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.promise !== undefined){
+if(!(validate771(data274.promise, {instancePath:instancePath+"/edits/card/promise",parentData:data274,parentDataProperty:"promise",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.story !== undefined){
+if(!(validate771(data274.story, {instancePath:instancePath+"/edits/card/story",parentData:data274,parentDataProperty:"story",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.promiseNone !== undefined){
+if(!(validate771(data274.promiseNone, {instancePath:instancePath+"/edits/card/promiseNone",parentData:data274,parentDataProperty:"promiseNone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.storyNone !== undefined){
+if(!(validate771(data274.storyNone, {instancePath:instancePath+"/edits/card/storyNone",parentData:data274,parentDataProperty:"storyNone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.more !== undefined){
+if(!(validate771(data274.more, {instancePath:instancePath+"/edits/card/more",parentData:data274,parentDataProperty:"more",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.less !== undefined){
+if(!(validate771(data274.less, {instancePath:instancePath+"/edits/card/less",parentData:data274,parentDataProperty:"less",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.newer !== undefined){
+if(!(validate771(data274.newer, {instancePath:instancePath+"/edits/card/newer",parentData:data274,parentDataProperty:"newer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.newerText !== undefined){
+if(!(validate771(data274.newerText, {instancePath:instancePath+"/edits/card/newerText",parentData:data274,parentDataProperty:"newerText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.diff !== undefined){
+if(!(validate771(data274.diff, {instancePath:instancePath+"/edits/card/diff",parentData:data274,parentDataProperty:"diff",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.changed !== undefined){
+if(!(validate771(data274.changed, {instancePath:instancePath+"/edits/card/changed",parentData:data274,parentDataProperty:"changed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.same !== undefined){
+if(!(validate771(data274.same, {instancePath:instancePath+"/edits/card/same",parentData:data274,parentDataProperty:"same",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.members !== undefined){
+let data298 = data274.members;
+if(data298 && typeof data298 == "object" && !Array.isArray(data298)){
+if(data298.name === undefined){
+const err401 = {instancePath:instancePath+"/edits/card/members",schemaPath:"#/properties/edits/properties/card/properties/members/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
+if(vErrors === null){
+vErrors = [err401];
+}
+else {
+vErrors.push(err401);
+}
+errors++;
+}
+if(data298.contracts === undefined){
+const err402 = {instancePath:instancePath+"/edits/card/members",schemaPath:"#/properties/edits/properties/card/properties/members/required",keyword:"required",params:{missingProperty: "contracts"},message:"must have required property '"+"contracts"+"'"};
+if(vErrors === null){
+vErrors = [err402];
+}
+else {
+vErrors.push(err402);
+}
+errors++;
+}
+if(data298.scenarios === undefined){
+const err403 = {instancePath:instancePath+"/edits/card/members",schemaPath:"#/properties/edits/properties/card/properties/members/required",keyword:"required",params:{missingProperty: "scenarios"},message:"must have required property '"+"scenarios"+"'"};
+if(vErrors === null){
+vErrors = [err403];
+}
+else {
+vErrors.push(err403);
+}
+errors++;
+}
+if(data298.variants === undefined){
+const err404 = {instancePath:instancePath+"/edits/card/members",schemaPath:"#/properties/edits/properties/card/properties/members/required",keyword:"required",params:{missingProperty: "variants"},message:"must have required property '"+"variants"+"'"};
+if(vErrors === null){
+vErrors = [err404];
+}
+else {
+vErrors.push(err404);
+}
+errors++;
+}
+for(const key38 in data298){
+if(!((((key38 === "name") || (key38 === "contracts")) || (key38 === "scenarios")) || (key38 === "variants"))){
+const err405 = {instancePath:instancePath+"/edits/card/members",schemaPath:"#/properties/edits/properties/card/properties/members/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key38},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err405];
+}
+else {
+vErrors.push(err405);
+}
+errors++;
+}
+}
+if(data298.name !== undefined){
+if(!(validate771(data298.name, {instancePath:instancePath+"/edits/card/members/name",parentData:data298,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data298.contracts !== undefined){
+if(!(validate771(data298.contracts, {instancePath:instancePath+"/edits/card/members/contracts",parentData:data298,parentDataProperty:"contracts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data298.scenarios !== undefined){
+if(!(validate771(data298.scenarios, {instancePath:instancePath+"/edits/card/members/scenarios",parentData:data298,parentDataProperty:"scenarios",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data298.variants !== undefined){
+if(!(validate771(data298.variants, {instancePath:instancePath+"/edits/card/members/variants",parentData:data298,parentDataProperty:"variants",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err406 = {instancePath:instancePath+"/edits/card/members",schemaPath:"#/properties/edits/properties/card/properties/members/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err406];
+}
+else {
+vErrors.push(err406);
+}
+errors++;
+}
+}
+if(data274.drops !== undefined){
+if(!(validate771(data274.drops, {instancePath:instancePath+"/edits/card/drops",parentData:data274,parentDataProperty:"drops",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.dropsOne !== undefined){
+if(!(validate771(data274.dropsOne, {instancePath:instancePath+"/edits/card/dropsOne",parentData:data274,parentDataProperty:"dropsOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.dropsNone !== undefined){
+if(!(validate771(data274.dropsNone, {instancePath:instancePath+"/edits/card/dropsNone",parentData:data274,parentDataProperty:"dropsNone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.takeUnavailable !== undefined){
+if(!(validate771(data274.takeUnavailable, {instancePath:instancePath+"/edits/card/takeUnavailable",parentData:data274,parentDataProperty:"takeUnavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.take !== undefined){
+if(!(validate771(data274.take, {instancePath:instancePath+"/edits/card/take",parentData:data274,parentDataProperty:"take",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.takeNote !== undefined){
+if(!(validate771(data274.takeNote, {instancePath:instancePath+"/edits/card/takeNote",parentData:data274,parentDataProperty:"takeNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.contracts !== undefined){
+if(!(validate771(data274.contracts, {instancePath:instancePath+"/edits/card/contracts",parentData:data274,parentDataProperty:"contracts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.inputs !== undefined){
+if(!(validate771(data274.inputs, {instancePath:instancePath+"/edits/card/inputs",parentData:data274,parentDataProperty:"inputs",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.products !== undefined){
+if(!(validate771(data274.products, {instancePath:instancePath+"/edits/card/products",parentData:data274,parentDataProperty:"products",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.others !== undefined){
+if(!(validate771(data274.others, {instancePath:instancePath+"/edits/card/others",parentData:data274,parentDataProperty:"others",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.othersNote !== undefined){
+if(!(validate771(data274.othersNote, {instancePath:instancePath+"/edits/card/othersNote",parentData:data274,parentDataProperty:"othersNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.contractsNote !== undefined){
+if(!(validate771(data274.contractsNote, {instancePath:instancePath+"/edits/card/contractsNote",parentData:data274,parentDataProperty:"contractsNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.none !== undefined){
+if(!(validate771(data274.none, {instancePath:instancePath+"/edits/card/none",parentData:data274,parentDataProperty:"none",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.from !== undefined){
+if(!(validate771(data274.from, {instancePath:instancePath+"/edits/card/from",parentData:data274,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.to !== undefined){
+if(!(validate771(data274.to, {instancePath:instancePath+"/edits/card/to",parentData:data274,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.scenarios !== undefined){
+if(!(validate771(data274.scenarios, {instancePath:instancePath+"/edits/card/scenarios",parentData:data274,parentDataProperty:"scenarios",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.scenariosNow !== undefined){
+if(!(validate771(data274.scenariosNow, {instancePath:instancePath+"/edits/card/scenariosNow",parentData:data274,parentDataProperty:"scenariosNow",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.scenariosKept !== undefined){
+if(!(validate771(data274.scenariosKept, {instancePath:instancePath+"/edits/card/scenariosKept",parentData:data274,parentDataProperty:"scenariosKept",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.variants !== undefined){
+if(!(validate771(data274.variants, {instancePath:instancePath+"/edits/card/variants",parentData:data274,parentDataProperty:"variants",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.meaningNone !== undefined){
+if(!(validate771(data274.meaningNone, {instancePath:instancePath+"/edits/card/meaningNone",parentData:data274,parentDataProperty:"meaningNone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.meaningKept !== undefined){
+if(!(validate771(data274.meaningKept, {instancePath:instancePath+"/edits/card/meaningKept",parentData:data274,parentDataProperty:"meaningKept",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.revision !== undefined){
+if(!(validate771(data274.revision, {instancePath:instancePath+"/edits/card/revision",parentData:data274,parentDataProperty:"revision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.expand !== undefined){
+if(!(validate771(data274.expand, {instancePath:instancePath+"/edits/card/expand",parentData:data274,parentDataProperty:"expand",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.collapse !== undefined){
+if(!(validate771(data274.collapse, {instancePath:instancePath+"/edits/card/collapse",parentData:data274,parentDataProperty:"collapse",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.remove !== undefined){
+if(!(validate771(data274.remove, {instancePath:instancePath+"/edits/card/remove",parentData:data274,parentDataProperty:"remove",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data274.undoNote !== undefined){
+if(!(validate771(data274.undoNote, {instancePath:instancePath+"/edits/card/undoNote",parentData:data274,parentDataProperty:"undoNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err407 = {instancePath:instancePath+"/edits/card",schemaPath:"#/properties/edits/properties/card/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err407];
+}
+else {
+vErrors.push(err407);
+}
+errors++;
+}
+}
+if(data237.binding !== undefined){
+let data329 = data237.binding;
+if(data329 && typeof data329 == "object" && !Array.isArray(data329)){
+if(data329.title === undefined){
+const err408 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
+if(vErrors === null){
+vErrors = [err408];
+}
+else {
+vErrors.push(err408);
+}
+errors++;
+}
+if(data329.ends === undefined){
+const err409 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "ends"},message:"must have required property '"+"ends"+"'"};
+if(vErrors === null){
+vErrors = [err409];
+}
+else {
+vErrors.push(err409);
+}
+errors++;
+}
+if(data329.from === undefined){
+const err410 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "from"},message:"must have required property '"+"from"+"'"};
+if(vErrors === null){
+vErrors = [err410];
+}
+else {
+vErrors.push(err410);
+}
+errors++;
+}
+if(data329.to === undefined){
+const err411 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "to"},message:"must have required property '"+"to"+"'"};
+if(vErrors === null){
+vErrors = [err411];
+}
+else {
+vErrors.push(err411);
+}
+errors++;
+}
+if(data329.endsNote === undefined){
+const err412 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "endsNote"},message:"must have required property '"+"endsNote"+"'"};
+if(vErrors === null){
+vErrors = [err412];
+}
+else {
+vErrors.push(err412);
+}
+errors++;
+}
+if(data329.drawn === undefined){
+const err413 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "drawn"},message:"must have required property '"+"drawn"+"'"};
+if(vErrors === null){
+vErrors = [err413];
+}
+else {
+vErrors.push(err413);
+}
+errors++;
+}
+if(data329.by === undefined){
+const err414 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "by"},message:"must have required property '"+"by"+"'"};
+if(vErrors === null){
+vErrors = [err414];
+}
+else {
+vErrors.push(err414);
+}
+errors++;
+}
+if(data329.finding === undefined){
+const err415 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "finding"},message:"must have required property '"+"finding"+"'"};
+if(vErrors === null){
+vErrors = [err415];
+}
+else {
+vErrors.push(err415);
+}
+errors++;
+}
+if(data329.read === undefined){
+const err416 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "read"},message:"must have required property '"+"read"+"'"};
+if(vErrors === null){
+vErrors = [err416];
+}
+else {
+vErrors.push(err416);
+}
+errors++;
+}
+if(data329.forRev === undefined){
+const err417 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "forRev"},message:"must have required property '"+"forRev"+"'"};
+if(vErrors === null){
+vErrors = [err417];
+}
+else {
+vErrors.push(err417);
+}
+errors++;
+}
+if(data329.asItStands === undefined){
+const err418 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "asItStands"},message:"must have required property '"+"asItStands"+"'"};
+if(vErrors === null){
+vErrors = [err418];
+}
+else {
+vErrors.push(err418);
+}
+errors++;
+}
+if(data329.answer === undefined){
+const err419 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "answer"},message:"must have required property '"+"answer"+"'"};
+if(vErrors === null){
+vErrors = [err419];
+}
+else {
+vErrors.push(err419);
+}
+errors++;
+}
+if(data329.notJudged === undefined){
+const err420 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "notJudged"},message:"must have required property '"+"notJudged"+"'"};
+if(vErrors === null){
+vErrors = [err420];
+}
+else {
+vErrors.push(err420);
+}
+errors++;
+}
+if(data329.notPublishedText === undefined){
+const err421 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "notPublishedText"},message:"must have required property '"+"notPublishedText"+"'"};
+if(vErrors === null){
+vErrors = [err421];
+}
+else {
+vErrors.push(err421);
+}
+errors++;
+}
+if(data329.noneTitle === undefined){
+const err422 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "noneTitle"},message:"must have required property '"+"noneTitle"+"'"};
+if(vErrors === null){
+vErrors = [err422];
+}
+else {
+vErrors.push(err422);
+}
+errors++;
+}
+if(data329.noneText === undefined){
+const err423 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "noneText"},message:"must have required property '"+"noneText"+"'"};
+if(vErrors === null){
+vErrors = [err423];
+}
+else {
+vErrors.push(err423);
+}
+errors++;
+}
+if(data329.ask === undefined){
+const err424 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "ask"},message:"must have required property '"+"ask"+"'"};
+if(vErrors === null){
+vErrors = [err424];
+}
+else {
+vErrors.push(err424);
+}
+errors++;
+}
+if(data329.askNote === undefined){
+const err425 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "askNote"},message:"must have required property '"+"askNote"+"'"};
+if(vErrors === null){
+vErrors = [err425];
+}
+else {
+vErrors.push(err425);
+}
+errors++;
+}
+if(data329.remove === undefined){
+const err426 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "remove"},message:"must have required property '"+"remove"+"'"};
+if(vErrors === null){
+vErrors = [err426];
+}
+else {
+vErrors.push(err426);
+}
+errors++;
+}
+if(data329.findings === undefined){
+const err427 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/required",keyword:"required",params:{missingProperty: "findings"},message:"must have required property '"+"findings"+"'"};
+if(vErrors === null){
+vErrors = [err427];
+}
+else {
+vErrors.push(err427);
+}
+errors++;
+}
+for(const key39 in data329){
+if(!(func1.call(schema253.properties.edits.properties.binding.properties, key39))){
+const err428 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key39},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err428];
+}
+else {
+vErrors.push(err428);
+}
+errors++;
+}
+}
+if(data329.title !== undefined){
+if(!(validate771(data329.title, {instancePath:instancePath+"/edits/binding/title",parentData:data329,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.ends !== undefined){
+if(!(validate771(data329.ends, {instancePath:instancePath+"/edits/binding/ends",parentData:data329,parentDataProperty:"ends",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.from !== undefined){
+if(!(validate771(data329.from, {instancePath:instancePath+"/edits/binding/from",parentData:data329,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.to !== undefined){
+if(!(validate771(data329.to, {instancePath:instancePath+"/edits/binding/to",parentData:data329,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.endsNote !== undefined){
+if(!(validate771(data329.endsNote, {instancePath:instancePath+"/edits/binding/endsNote",parentData:data329,parentDataProperty:"endsNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.drawn !== undefined){
+if(!(validate771(data329.drawn, {instancePath:instancePath+"/edits/binding/drawn",parentData:data329,parentDataProperty:"drawn",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.by !== undefined){
+let data336 = data329.by;
+if(data336 && typeof data336 == "object" && !Array.isArray(data336)){
+if(data336.edit === undefined){
+const err429 = {instancePath:instancePath+"/edits/binding/by",schemaPath:"#/properties/edits/properties/binding/properties/by/required",keyword:"required",params:{missingProperty: "edit"},message:"must have required property '"+"edit"+"'"};
+if(vErrors === null){
+vErrors = [err429];
+}
+else {
+vErrors.push(err429);
+}
+errors++;
+}
+if(data336.remedy === undefined){
+const err430 = {instancePath:instancePath+"/edits/binding/by",schemaPath:"#/properties/edits/properties/binding/properties/by/required",keyword:"required",params:{missingProperty: "remedy"},message:"must have required property '"+"remedy"+"'"};
+if(vErrors === null){
+vErrors = [err430];
+}
+else {
+vErrors.push(err430);
+}
+errors++;
+}
+if(data336.proposal === undefined){
+const err431 = {instancePath:instancePath+"/edits/binding/by",schemaPath:"#/properties/edits/properties/binding/properties/by/required",keyword:"required",params:{missingProperty: "proposal"},message:"must have required property '"+"proposal"+"'"};
+if(vErrors === null){
+vErrors = [err431];
+}
+else {
+vErrors.push(err431);
+}
+errors++;
+}
+for(const key40 in data336){
+if(!(((key40 === "edit") || (key40 === "remedy")) || (key40 === "proposal"))){
+const err432 = {instancePath:instancePath+"/edits/binding/by",schemaPath:"#/properties/edits/properties/binding/properties/by/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key40},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err432];
+}
+else {
+vErrors.push(err432);
+}
+errors++;
+}
+}
+if(data336.edit !== undefined){
+if(!(validate771(data336.edit, {instancePath:instancePath+"/edits/binding/by/edit",parentData:data336,parentDataProperty:"edit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data336.remedy !== undefined){
+if(!(validate771(data336.remedy, {instancePath:instancePath+"/edits/binding/by/remedy",parentData:data336,parentDataProperty:"remedy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data336.proposal !== undefined){
+if(!(validate771(data336.proposal, {instancePath:instancePath+"/edits/binding/by/proposal",parentData:data336,parentDataProperty:"proposal",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err433 = {instancePath:instancePath+"/edits/binding/by",schemaPath:"#/properties/edits/properties/binding/properties/by/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err433];
+}
+else {
+vErrors.push(err433);
+}
+errors++;
+}
+}
+if(data329.finding !== undefined){
+if(!(validate771(data329.finding, {instancePath:instancePath+"/edits/binding/finding",parentData:data329,parentDataProperty:"finding",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.read !== undefined){
+if(!(validate771(data329.read, {instancePath:instancePath+"/edits/binding/read",parentData:data329,parentDataProperty:"read",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.forRev !== undefined){
+if(!(validate771(data329.forRev, {instancePath:instancePath+"/edits/binding/forRev",parentData:data329,parentDataProperty:"forRev",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.asItStands !== undefined){
+if(!(validate771(data329.asItStands, {instancePath:instancePath+"/edits/binding/asItStands",parentData:data329,parentDataProperty:"asItStands",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.answer !== undefined){
+if(!(validate771(data329.answer, {instancePath:instancePath+"/edits/binding/answer",parentData:data329,parentDataProperty:"answer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.notJudged !== undefined){
+if(!(validate771(data329.notJudged, {instancePath:instancePath+"/edits/binding/notJudged",parentData:data329,parentDataProperty:"notJudged",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.notPublishedText !== undefined){
+if(!(validate771(data329.notPublishedText, {instancePath:instancePath+"/edits/binding/notPublishedText",parentData:data329,parentDataProperty:"notPublishedText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.noneTitle !== undefined){
+if(!(validate771(data329.noneTitle, {instancePath:instancePath+"/edits/binding/noneTitle",parentData:data329,parentDataProperty:"noneTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.noneText !== undefined){
+if(!(validate771(data329.noneText, {instancePath:instancePath+"/edits/binding/noneText",parentData:data329,parentDataProperty:"noneText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.ask !== undefined){
+if(!(validate771(data329.ask, {instancePath:instancePath+"/edits/binding/ask",parentData:data329,parentDataProperty:"ask",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.askNote !== undefined){
+if(!(validate771(data329.askNote, {instancePath:instancePath+"/edits/binding/askNote",parentData:data329,parentDataProperty:"askNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.remove !== undefined){
+if(!(validate771(data329.remove, {instancePath:instancePath+"/edits/binding/remove",parentData:data329,parentDataProperty:"remove",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data329.findings !== undefined){
+if(!(validate771(data329.findings, {instancePath:instancePath+"/edits/binding/findings",parentData:data329,parentDataProperty:"findings",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err434 = {instancePath:instancePath+"/edits/binding",schemaPath:"#/properties/edits/properties/binding/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err434];
+}
+else {
+vErrors.push(err434);
+}
+errors++;
+}
+}
+if(data237.whyInstruction !== undefined){
+if(!(validate771(data237.whyInstruction, {instancePath:instancePath+"/edits/whyInstruction",parentData:data237,parentDataProperty:"whyInstruction",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data237.findings !== undefined){
+let data354 = data237.findings;
+if(data354 && typeof data354 == "object" && !Array.isArray(data354)){
+if(data354.title === undefined){
+const err435 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
+if(vErrors === null){
+vErrors = [err435];
+}
+else {
+vErrors.push(err435);
+}
+errors++;
+}
+if(data354.kicker === undefined){
+const err436 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "kicker"},message:"must have required property '"+"kicker"+"'"};
+if(vErrors === null){
+vErrors = [err436];
+}
+else {
+vErrors.push(err436);
+}
+errors++;
+}
+if(data354.kickerStale === undefined){
+const err437 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "kickerStale"},message:"must have required property '"+"kickerStale"+"'"};
+if(vErrors === null){
+vErrors = [err437];
+}
+else {
+vErrors.push(err437);
+}
+errors++;
+}
+if(data354.kickerNone === undefined){
+const err438 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "kickerNone"},message:"must have required property '"+"kickerNone"+"'"};
+if(vErrors === null){
+vErrors = [err438];
+}
+else {
+vErrors.push(err438);
+}
+errors++;
+}
+if(data354.notPublished === undefined){
+const err439 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "notPublished"},message:"must have required property '"+"notPublished"+"'"};
+if(vErrors === null){
+vErrors = [err439];
+}
+else {
+vErrors.push(err439);
+}
+errors++;
+}
+if(data354.notPublishedText === undefined){
+const err440 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "notPublishedText"},message:"must have required property '"+"notPublishedText"+"'"};
+if(vErrors === null){
+vErrors = [err440];
+}
+else {
+vErrors.push(err440);
+}
+errors++;
+}
+if(data354.checked === undefined){
+const err441 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "checked"},message:"must have required property '"+"checked"+"'"};
+if(vErrors === null){
+vErrors = [err441];
+}
+else {
+vErrors.push(err441);
+}
+errors++;
+}
+if(data354.judged === undefined){
+const err442 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "judged"},message:"must have required property '"+"judged"+"'"};
+if(vErrors === null){
+vErrors = [err442];
+}
+else {
+vErrors.push(err442);
+}
+errors++;
+}
+if(data354.answer === undefined){
+const err443 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "answer"},message:"must have required property '"+"answer"+"'"};
+if(vErrors === null){
+vErrors = [err443];
+}
+else {
+vErrors.push(err443);
+}
+errors++;
+}
+if(data354.asItStands === undefined){
+const err444 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "asItStands"},message:"must have required property '"+"asItStands"+"'"};
+if(vErrors === null){
+vErrors = [err444];
+}
+else {
+vErrors.push(err444);
+}
+errors++;
+}
+if(data354.staleFor === undefined){
+const err445 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "staleFor"},message:"must have required property '"+"staleFor"+"'"};
+if(vErrors === null){
+vErrors = [err445];
+}
+else {
+vErrors.push(err445);
+}
+errors++;
+}
+if(data354.staleNote === undefined){
+const err446 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "staleNote"},message:"must have required property '"+"staleNote"+"'"};
+if(vErrors === null){
+vErrors = [err446];
+}
+else {
+vErrors.push(err446);
+}
+errors++;
+}
+if(data354.admissible === undefined){
+const err447 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "admissible"},message:"must have required property '"+"admissible"+"'"};
+if(vErrors === null){
+vErrors = [err447];
+}
+else {
+vErrors.push(err447);
+}
+errors++;
+}
+if(data354.notAdmissible === undefined){
+const err448 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "notAdmissible"},message:"must have required property '"+"notAdmissible"+"'"};
+if(vErrors === null){
+vErrors = [err448];
+}
+else {
+vErrors.push(err448);
+}
+errors++;
+}
+if(data354.wasAdmissible === undefined){
+const err449 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "wasAdmissible"},message:"must have required property '"+"wasAdmissible"+"'"};
+if(vErrors === null){
+vErrors = [err449];
+}
+else {
+vErrors.push(err449);
+}
+errors++;
+}
+if(data354.wasNotAdmissible === undefined){
+const err450 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "wasNotAdmissible"},message:"must have required property '"+"wasNotAdmissible"+"'"};
+if(vErrors === null){
+vErrors = [err450];
+}
+else {
+vErrors.push(err450);
+}
+errors++;
+}
+if(data354.summary === undefined){
+const err451 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "summary"},message:"must have required property '"+"summary"+"'"};
+if(vErrors === null){
+vErrors = [err451];
+}
+else {
+vErrors.push(err451);
+}
+errors++;
+}
+if(data354.summaryOne === undefined){
+const err452 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "summaryOne"},message:"must have required property '"+"summaryOne"+"'"};
+if(vErrors === null){
+vErrors = [err452];
+}
+else {
+vErrors.push(err452);
+}
+errors++;
+}
+if(data354.each === undefined){
+const err453 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "each"},message:"must have required property '"+"each"+"'"};
+if(vErrors === null){
+vErrors = [err453];
+}
+else {
+vErrors.push(err453);
+}
+errors++;
+}
+if(data354.noBindings === undefined){
+const err454 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "noBindings"},message:"must have required property '"+"noBindings"+"'"};
+if(vErrors === null){
+vErrors = [err454];
+}
+else {
+vErrors.push(err454);
+}
+errors++;
+}
+if(data354.departed === undefined){
+const err455 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "departed"},message:"must have required property '"+"departed"+"'"};
+if(vErrors === null){
+vErrors = [err455];
+}
+else {
+vErrors.push(err455);
+}
+errors++;
+}
+if(data354.inspect === undefined){
+const err456 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "inspect"},message:"must have required property '"+"inspect"+"'"};
+if(vErrors === null){
+vErrors = [err456];
+}
+else {
+vErrors.push(err456);
+}
+errors++;
+}
+if(data354.whole === undefined){
+const err457 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "whole"},message:"must have required property '"+"whole"+"'"};
+if(vErrors === null){
+vErrors = [err457];
+}
+else {
+vErrors.push(err457);
+}
+errors++;
+}
+if(data354.wholeNone === undefined){
+const err458 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "wholeNone"},message:"must have required property '"+"wholeNone"+"'"};
+if(vErrors === null){
+vErrors = [err458];
+}
+else {
+vErrors.push(err458);
+}
+errors++;
+}
+if(data354.notAnswered === undefined){
+const err459 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/required",keyword:"required",params:{missingProperty: "notAnswered"},message:"must have required property '"+"notAnswered"+"'"};
+if(vErrors === null){
+vErrors = [err459];
+}
+else {
+vErrors.push(err459);
+}
+errors++;
+}
+for(const key41 in data354){
+if(!(func1.call(schema253.properties.edits.properties.findings.properties, key41))){
+const err460 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key41},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err460];
+}
+else {
+vErrors.push(err460);
+}
+errors++;
+}
+}
+if(data354.title !== undefined){
+if(!(validate771(data354.title, {instancePath:instancePath+"/edits/findings/title",parentData:data354,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.kicker !== undefined){
+if(!(validate771(data354.kicker, {instancePath:instancePath+"/edits/findings/kicker",parentData:data354,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.kickerStale !== undefined){
+if(!(validate771(data354.kickerStale, {instancePath:instancePath+"/edits/findings/kickerStale",parentData:data354,parentDataProperty:"kickerStale",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.kickerNone !== undefined){
+if(!(validate771(data354.kickerNone, {instancePath:instancePath+"/edits/findings/kickerNone",parentData:data354,parentDataProperty:"kickerNone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.notPublished !== undefined){
+if(!(validate771(data354.notPublished, {instancePath:instancePath+"/edits/findings/notPublished",parentData:data354,parentDataProperty:"notPublished",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.notPublishedText !== undefined){
+if(!(validate771(data354.notPublishedText, {instancePath:instancePath+"/edits/findings/notPublishedText",parentData:data354,parentDataProperty:"notPublishedText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.checked !== undefined){
+if(!(validate771(data354.checked, {instancePath:instancePath+"/edits/findings/checked",parentData:data354,parentDataProperty:"checked",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.judged !== undefined){
+if(!(validate771(data354.judged, {instancePath:instancePath+"/edits/findings/judged",parentData:data354,parentDataProperty:"judged",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.answer !== undefined){
+if(!(validate771(data354.answer, {instancePath:instancePath+"/edits/findings/answer",parentData:data354,parentDataProperty:"answer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.asItStands !== undefined){
+if(!(validate771(data354.asItStands, {instancePath:instancePath+"/edits/findings/asItStands",parentData:data354,parentDataProperty:"asItStands",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.staleFor !== undefined){
+if(!(validate771(data354.staleFor, {instancePath:instancePath+"/edits/findings/staleFor",parentData:data354,parentDataProperty:"staleFor",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.staleNote !== undefined){
+if(!(validate771(data354.staleNote, {instancePath:instancePath+"/edits/findings/staleNote",parentData:data354,parentDataProperty:"staleNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.admissible !== undefined){
+if(!(validate771(data354.admissible, {instancePath:instancePath+"/edits/findings/admissible",parentData:data354,parentDataProperty:"admissible",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.notAdmissible !== undefined){
+if(!(validate771(data354.notAdmissible, {instancePath:instancePath+"/edits/findings/notAdmissible",parentData:data354,parentDataProperty:"notAdmissible",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.wasAdmissible !== undefined){
+if(!(validate771(data354.wasAdmissible, {instancePath:instancePath+"/edits/findings/wasAdmissible",parentData:data354,parentDataProperty:"wasAdmissible",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.wasNotAdmissible !== undefined){
+if(!(validate771(data354.wasNotAdmissible, {instancePath:instancePath+"/edits/findings/wasNotAdmissible",parentData:data354,parentDataProperty:"wasNotAdmissible",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.summary !== undefined){
+if(!(validate771(data354.summary, {instancePath:instancePath+"/edits/findings/summary",parentData:data354,parentDataProperty:"summary",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.summaryOne !== undefined){
+if(!(validate771(data354.summaryOne, {instancePath:instancePath+"/edits/findings/summaryOne",parentData:data354,parentDataProperty:"summaryOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.each !== undefined){
+if(!(validate771(data354.each, {instancePath:instancePath+"/edits/findings/each",parentData:data354,parentDataProperty:"each",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.noBindings !== undefined){
+if(!(validate771(data354.noBindings, {instancePath:instancePath+"/edits/findings/noBindings",parentData:data354,parentDataProperty:"noBindings",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.departed !== undefined){
+if(!(validate771(data354.departed, {instancePath:instancePath+"/edits/findings/departed",parentData:data354,parentDataProperty:"departed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.inspect !== undefined){
+if(!(validate771(data354.inspect, {instancePath:instancePath+"/edits/findings/inspect",parentData:data354,parentDataProperty:"inspect",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.whole !== undefined){
+if(!(validate771(data354.whole, {instancePath:instancePath+"/edits/findings/whole",parentData:data354,parentDataProperty:"whole",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.wholeNone !== undefined){
+if(!(validate771(data354.wholeNone, {instancePath:instancePath+"/edits/findings/wholeNone",parentData:data354,parentDataProperty:"wholeNone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data354.notAnswered !== undefined){
+if(!(validate771(data354.notAnswered, {instancePath:instancePath+"/edits/findings/notAnswered",parentData:data354,parentDataProperty:"notAnswered",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err461 = {instancePath:instancePath+"/edits/findings",schemaPath:"#/properties/edits/properties/findings/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err461];
+}
+else {
+vErrors.push(err461);
+}
+errors++;
+}
+}
+if(data237.trail !== undefined){
+let data380 = data237.trail;
+if(data380 && typeof data380 == "object" && !Array.isArray(data380)){
+if(data380.title === undefined){
+const err462 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
+if(vErrors === null){
+vErrors = [err462];
+}
+else {
+vErrors.push(err462);
+}
+errors++;
+}
+if(data380.kicker === undefined){
+const err463 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "kicker"},message:"must have required property '"+"kicker"+"'"};
+if(vErrors === null){
+vErrors = [err463];
+}
+else {
+vErrors.push(err463);
+}
+errors++;
+}
+if(data380.kickerOne === undefined){
+const err464 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "kickerOne"},message:"must have required property '"+"kickerOne"+"'"};
+if(vErrors === null){
+vErrors = [err464];
+}
+else {
+vErrors.push(err464);
+}
+errors++;
+}
+if(data380.now === undefined){
+const err465 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "now"},message:"must have required property '"+"now"+"'"};
+if(vErrors === null){
+vErrors = [err465];
+}
+else {
+vErrors.push(err465);
+}
+errors++;
+}
+if(data380.current === undefined){
+const err466 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "current"},message:"must have required property '"+"current"+"'"};
+if(vErrors === null){
+vErrors = [err466];
+}
+else {
+vErrors.push(err466);
+}
+errors++;
+}
+if(data380.meaning === undefined){
+const err467 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "meaning"},message:"must have required property '"+"meaning"+"'"};
+if(vErrors === null){
+vErrors = [err467];
+}
+else {
+vErrors.push(err467);
+}
+errors++;
+}
+if(data380.layout === undefined){
+const err468 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "layout"},message:"must have required property '"+"layout"+"'"};
+if(vErrors === null){
+vErrors = [err468];
+}
+else {
+vErrors.push(err468);
+}
+errors++;
+}
+if(data380.layoutText === undefined){
+const err469 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "layoutText"},message:"must have required property '"+"layoutText"+"'"};
+if(vErrors === null){
+vErrors = [err469];
+}
+else {
+vErrors.push(err469);
+}
+errors++;
+}
+if(data380.restore === undefined){
+const err470 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "restore"},message:"must have required property '"+"restore"+"'"};
+if(vErrors === null){
+vErrors = [err470];
+}
+else {
+vErrors.push(err470);
+}
+errors++;
+}
+if(data380.restoreLabel === undefined){
+const err471 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "restoreLabel"},message:"must have required property '"+"restoreLabel"+"'"};
+if(vErrors === null){
+vErrors = [err471];
+}
+else {
+vErrors.push(err471);
+}
+errors++;
+}
+if(data380.undo === undefined){
+const err472 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "undo"},message:"must have required property '"+"undo"+"'"};
+if(vErrors === null){
+vErrors = [err472];
+}
+else {
+vErrors.push(err472);
+}
+errors++;
+}
+if(data380.redo === undefined){
+const err473 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "redo"},message:"must have required property '"+"redo"+"'"};
+if(vErrors === null){
+vErrors = [err473];
+}
+else {
+vErrors.push(err473);
+}
+errors++;
+}
+if(data380.intents === undefined){
+const err474 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "intents"},message:"must have required property '"+"intents"+"'"};
+if(vErrors === null){
+vErrors = [err474];
+}
+else {
+vErrors.push(err474);
+}
+errors++;
+}
+if(data380.by === undefined){
+const err475 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "by"},message:"must have required property '"+"by"+"'"};
+if(vErrors === null){
+vErrors = [err475];
+}
+else {
+vErrors.push(err475);
+}
+errors++;
+}
+if(data380.ref === undefined){
+const err476 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "ref"},message:"must have required property '"+"ref"+"'"};
+if(vErrors === null){
+vErrors = [err476];
+}
+else {
+vErrors.push(err476);
+}
+errors++;
+}
+if(data380.older === undefined){
+const err477 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "older"},message:"must have required property '"+"older"+"'"};
+if(vErrors === null){
+vErrors = [err477];
+}
+else {
+vErrors.push(err477);
+}
+errors++;
+}
+if(data380.none === undefined){
+const err478 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/required",keyword:"required",params:{missingProperty: "none"},message:"must have required property '"+"none"+"'"};
+if(vErrors === null){
+vErrors = [err478];
+}
+else {
+vErrors.push(err478);
+}
+errors++;
+}
+for(const key42 in data380){
+if(!(func1.call(schema253.properties.edits.properties.trail.properties, key42))){
+const err479 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key42},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err479];
+}
+else {
+vErrors.push(err479);
+}
+errors++;
+}
+}
+if(data380.title !== undefined){
+if(!(validate771(data380.title, {instancePath:instancePath+"/edits/trail/title",parentData:data380,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.kicker !== undefined){
+if(!(validate771(data380.kicker, {instancePath:instancePath+"/edits/trail/kicker",parentData:data380,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.kickerOne !== undefined){
+if(!(validate771(data380.kickerOne, {instancePath:instancePath+"/edits/trail/kickerOne",parentData:data380,parentDataProperty:"kickerOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.now !== undefined){
+if(!(validate771(data380.now, {instancePath:instancePath+"/edits/trail/now",parentData:data380,parentDataProperty:"now",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.current !== undefined){
+if(!(validate771(data380.current, {instancePath:instancePath+"/edits/trail/current",parentData:data380,parentDataProperty:"current",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.meaning !== undefined){
+if(!(validate771(data380.meaning, {instancePath:instancePath+"/edits/trail/meaning",parentData:data380,parentDataProperty:"meaning",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.layout !== undefined){
+if(!(validate771(data380.layout, {instancePath:instancePath+"/edits/trail/layout",parentData:data380,parentDataProperty:"layout",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.layoutText !== undefined){
+if(!(validate771(data380.layoutText, {instancePath:instancePath+"/edits/trail/layoutText",parentData:data380,parentDataProperty:"layoutText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.restore !== undefined){
+if(!(validate771(data380.restore, {instancePath:instancePath+"/edits/trail/restore",parentData:data380,parentDataProperty:"restore",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.restoreLabel !== undefined){
+if(!(validate771(data380.restoreLabel, {instancePath:instancePath+"/edits/trail/restoreLabel",parentData:data380,parentDataProperty:"restoreLabel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.undo !== undefined){
+if(!(validate771(data380.undo, {instancePath:instancePath+"/edits/trail/undo",parentData:data380,parentDataProperty:"undo",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.redo !== undefined){
+if(!(validate771(data380.redo, {instancePath:instancePath+"/edits/trail/redo",parentData:data380,parentDataProperty:"redo",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.intents !== undefined){
+let data393 = data380.intents;
+if(data393 && typeof data393 == "object" && !Array.isArray(data393)){
+if(data393.new === undefined){
+const err480 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "new"},message:"must have required property '"+"new"+"'"};
+if(vErrors === null){
+vErrors = [err480];
+}
+else {
+vErrors.push(err480);
+}
+errors++;
+}
+if(data393.duplicate === undefined){
+const err481 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "duplicate"},message:"must have required property '"+"duplicate"+"'"};
+if(vErrors === null){
+vErrors = [err481];
+}
+else {
+vErrors.push(err481);
+}
+errors++;
+}
+if(data393.derive === undefined){
+const err482 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "derive"},message:"must have required property '"+"derive"+"'"};
+if(vErrors === null){
+vErrors = [err482];
+}
+else {
+vErrors.push(err482);
+}
+errors++;
+}
+if(data393.place === undefined){
+const err483 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "place"},message:"must have required property '"+"place"+"'"};
+if(vErrors === null){
+vErrors = [err483];
+}
+else {
+vErrors.push(err483);
+}
+errors++;
+}
+if(data393.bind === undefined){
+const err484 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "bind"},message:"must have required property '"+"bind"+"'"};
+if(vErrors === null){
+vErrors = [err484];
+}
+else {
+vErrors.push(err484);
+}
+errors++;
+}
+if(data393.unbind === undefined){
+const err485 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "unbind"},message:"must have required property '"+"unbind"+"'"};
+if(vErrors === null){
+vErrors = [err485];
+}
+else {
+vErrors.push(err485);
+}
+errors++;
+}
+if(data393.remove === undefined){
+const err486 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "remove"},message:"must have required property '"+"remove"+"'"};
+if(vErrors === null){
+vErrors = [err486];
+}
+else {
+vErrors.push(err486);
+}
+errors++;
+}
+if(data393.repin === undefined){
+const err487 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "repin"},message:"must have required property '"+"repin"+"'"};
+if(vErrors === null){
+vErrors = [err487];
+}
+else {
+vErrors.push(err487);
+}
+errors++;
+}
+if(data393.apply === undefined){
+const err488 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "apply"},message:"must have required property '"+"apply"+"'"};
+if(vErrors === null){
+vErrors = [err488];
+}
+else {
+vErrors.push(err488);
+}
+errors++;
+}
+if(data393.undo === undefined){
+const err489 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "undo"},message:"must have required property '"+"undo"+"'"};
+if(vErrors === null){
+vErrors = [err489];
+}
+else {
+vErrors.push(err489);
+}
+errors++;
+}
+if(data393.redo === undefined){
+const err490 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "redo"},message:"must have required property '"+"redo"+"'"};
+if(vErrors === null){
+vErrors = [err490];
+}
+else {
+vErrors.push(err490);
+}
+errors++;
+}
+if(data393.restore === undefined){
+const err491 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/required",keyword:"required",params:{missingProperty: "restore"},message:"must have required property '"+"restore"+"'"};
+if(vErrors === null){
+vErrors = [err491];
+}
+else {
+vErrors.push(err491);
+}
+errors++;
+}
+for(const key43 in data393){
+if(!(func1.call(schema253.properties.edits.properties.trail.properties.intents.properties, key43))){
+const err492 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key43},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err492];
+}
+else {
+vErrors.push(err492);
+}
+errors++;
+}
+}
+if(data393.new !== undefined){
+if(!(validate771(data393.new, {instancePath:instancePath+"/edits/trail/intents/new",parentData:data393,parentDataProperty:"new",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.duplicate !== undefined){
+if(!(validate771(data393.duplicate, {instancePath:instancePath+"/edits/trail/intents/duplicate",parentData:data393,parentDataProperty:"duplicate",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.derive !== undefined){
+if(!(validate771(data393.derive, {instancePath:instancePath+"/edits/trail/intents/derive",parentData:data393,parentDataProperty:"derive",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.place !== undefined){
+if(!(validate771(data393.place, {instancePath:instancePath+"/edits/trail/intents/place",parentData:data393,parentDataProperty:"place",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.bind !== undefined){
+if(!(validate771(data393.bind, {instancePath:instancePath+"/edits/trail/intents/bind",parentData:data393,parentDataProperty:"bind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.unbind !== undefined){
+if(!(validate771(data393.unbind, {instancePath:instancePath+"/edits/trail/intents/unbind",parentData:data393,parentDataProperty:"unbind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.remove !== undefined){
+if(!(validate771(data393.remove, {instancePath:instancePath+"/edits/trail/intents/remove",parentData:data393,parentDataProperty:"remove",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.repin !== undefined){
+if(!(validate771(data393.repin, {instancePath:instancePath+"/edits/trail/intents/repin",parentData:data393,parentDataProperty:"repin",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.apply !== undefined){
+if(!(validate771(data393.apply, {instancePath:instancePath+"/edits/trail/intents/apply",parentData:data393,parentDataProperty:"apply",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.undo !== undefined){
+if(!(validate771(data393.undo, {instancePath:instancePath+"/edits/trail/intents/undo",parentData:data393,parentDataProperty:"undo",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.redo !== undefined){
+if(!(validate771(data393.redo, {instancePath:instancePath+"/edits/trail/intents/redo",parentData:data393,parentDataProperty:"redo",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data393.restore !== undefined){
+if(!(validate771(data393.restore, {instancePath:instancePath+"/edits/trail/intents/restore",parentData:data393,parentDataProperty:"restore",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err493 = {instancePath:instancePath+"/edits/trail/intents",schemaPath:"#/properties/edits/properties/trail/properties/intents/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err493];
+}
+else {
+vErrors.push(err493);
+}
+errors++;
+}
+}
+if(data380.by !== undefined){
+let data406 = data380.by;
+if(data406 && typeof data406 == "object" && !Array.isArray(data406)){
+if(data406.edit === undefined){
+const err494 = {instancePath:instancePath+"/edits/trail/by",schemaPath:"#/properties/edits/properties/trail/properties/by/required",keyword:"required",params:{missingProperty: "edit"},message:"must have required property '"+"edit"+"'"};
+if(vErrors === null){
+vErrors = [err494];
+}
+else {
+vErrors.push(err494);
+}
+errors++;
+}
+if(data406.remedy === undefined){
+const err495 = {instancePath:instancePath+"/edits/trail/by",schemaPath:"#/properties/edits/properties/trail/properties/by/required",keyword:"required",params:{missingProperty: "remedy"},message:"must have required property '"+"remedy"+"'"};
+if(vErrors === null){
+vErrors = [err495];
+}
+else {
+vErrors.push(err495);
+}
+errors++;
+}
+if(data406.proposal === undefined){
+const err496 = {instancePath:instancePath+"/edits/trail/by",schemaPath:"#/properties/edits/properties/trail/properties/by/required",keyword:"required",params:{missingProperty: "proposal"},message:"must have required property '"+"proposal"+"'"};
+if(vErrors === null){
+vErrors = [err496];
+}
+else {
+vErrors.push(err496);
+}
+errors++;
+}
+for(const key44 in data406){
+if(!(((key44 === "edit") || (key44 === "remedy")) || (key44 === "proposal"))){
+const err497 = {instancePath:instancePath+"/edits/trail/by",schemaPath:"#/properties/edits/properties/trail/properties/by/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key44},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err497];
+}
+else {
+vErrors.push(err497);
+}
+errors++;
+}
+}
+if(data406.edit !== undefined){
+if(!(validate771(data406.edit, {instancePath:instancePath+"/edits/trail/by/edit",parentData:data406,parentDataProperty:"edit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data406.remedy !== undefined){
+if(!(validate771(data406.remedy, {instancePath:instancePath+"/edits/trail/by/remedy",parentData:data406,parentDataProperty:"remedy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data406.proposal !== undefined){
+if(!(validate771(data406.proposal, {instancePath:instancePath+"/edits/trail/by/proposal",parentData:data406,parentDataProperty:"proposal",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err498 = {instancePath:instancePath+"/edits/trail/by",schemaPath:"#/properties/edits/properties/trail/properties/by/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err498];
+}
+else {
+vErrors.push(err498);
+}
+errors++;
+}
+}
+if(data380.ref !== undefined){
+let data410 = data380.ref;
+if(data410 && typeof data410 == "object" && !Array.isArray(data410)){
+if(data410.revision === undefined){
+const err499 = {instancePath:instancePath+"/edits/trail/ref",schemaPath:"#/properties/edits/properties/trail/properties/ref/required",keyword:"required",params:{missingProperty: "revision"},message:"must have required property '"+"revision"+"'"};
+if(vErrors === null){
+vErrors = [err499];
+}
+else {
+vErrors.push(err499);
+}
+errors++;
+}
+if(data410.composition === undefined){
+const err500 = {instancePath:instancePath+"/edits/trail/ref",schemaPath:"#/properties/edits/properties/trail/properties/ref/required",keyword:"required",params:{missingProperty: "composition"},message:"must have required property '"+"composition"+"'"};
+if(vErrors === null){
+vErrors = [err500];
+}
+else {
+vErrors.push(err500);
+}
+errors++;
+}
+if(data410.remedy === undefined){
+const err501 = {instancePath:instancePath+"/edits/trail/ref",schemaPath:"#/properties/edits/properties/trail/properties/ref/required",keyword:"required",params:{missingProperty: "remedy"},message:"must have required property '"+"remedy"+"'"};
+if(vErrors === null){
+vErrors = [err501];
+}
+else {
+vErrors.push(err501);
+}
+errors++;
+}
+if(data410.part === undefined){
+const err502 = {instancePath:instancePath+"/edits/trail/ref",schemaPath:"#/properties/edits/properties/trail/properties/ref/required",keyword:"required",params:{missingProperty: "part"},message:"must have required property '"+"part"+"'"};
+if(vErrors === null){
+vErrors = [err502];
+}
+else {
+vErrors.push(err502);
+}
+errors++;
+}
+for(const key45 in data410){
+if(!((((key45 === "revision") || (key45 === "composition")) || (key45 === "remedy")) || (key45 === "part"))){
+const err503 = {instancePath:instancePath+"/edits/trail/ref",schemaPath:"#/properties/edits/properties/trail/properties/ref/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key45},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err503];
+}
+else {
+vErrors.push(err503);
+}
+errors++;
+}
+}
+if(data410.revision !== undefined){
+if(!(validate771(data410.revision, {instancePath:instancePath+"/edits/trail/ref/revision",parentData:data410,parentDataProperty:"revision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data410.composition !== undefined){
+if(!(validate771(data410.composition, {instancePath:instancePath+"/edits/trail/ref/composition",parentData:data410,parentDataProperty:"composition",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data410.remedy !== undefined){
+if(!(validate771(data410.remedy, {instancePath:instancePath+"/edits/trail/ref/remedy",parentData:data410,parentDataProperty:"remedy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data410.part !== undefined){
+if(!(validate771(data410.part, {instancePath:instancePath+"/edits/trail/ref/part",parentData:data410,parentDataProperty:"part",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err504 = {instancePath:instancePath+"/edits/trail/ref",schemaPath:"#/properties/edits/properties/trail/properties/ref/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err504];
+}
+else {
+vErrors.push(err504);
+}
+errors++;
+}
+}
+if(data380.older !== undefined){
+if(!(validate771(data380.older, {instancePath:instancePath+"/edits/trail/older",parentData:data380,parentDataProperty:"older",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data380.none !== undefined){
+if(!(validate771(data380.none, {instancePath:instancePath+"/edits/trail/none",parentData:data380,parentDataProperty:"none",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err505 = {instancePath:instancePath+"/edits/trail",schemaPath:"#/properties/edits/properties/trail/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err505];
+}
+else {
+vErrors.push(err505);
+}
+errors++;
+}
+}
+if(data237.outline !== undefined){
+let data417 = data237.outline;
+if(data417 && typeof data417 == "object" && !Array.isArray(data417)){
+if(data417.title === undefined){
+const err506 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "title"},message:"must have required property '"+"title"+"'"};
+if(vErrors === null){
+vErrors = [err506];
+}
+else {
+vErrors.push(err506);
+}
+errors++;
+}
+if(data417.note === undefined){
+const err507 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "note"},message:"must have required property '"+"note"+"'"};
+if(vErrors === null){
+vErrors = [err507];
+}
+else {
+vErrors.push(err507);
+}
+errors++;
+}
+if(data417.back === undefined){
+const err508 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "back"},message:"must have required property '"+"back"+"'"};
+if(vErrors === null){
+vErrors = [err508];
+}
+else {
+vErrors.push(err508);
+}
+errors++;
+}
+if(data417.tools === undefined){
+const err509 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "tools"},message:"must have required property '"+"tools"+"'"};
+if(vErrors === null){
+vErrors = [err509];
+}
+else {
+vErrors.push(err509);
+}
+errors++;
+}
+if(data417.cards === undefined){
+const err510 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "cards"},message:"must have required property '"+"cards"+"'"};
+if(vErrors === null){
+vErrors = [err510];
+}
+else {
+vErrors.push(err510);
+}
+errors++;
+}
+if(data417.cardsOne === undefined){
+const err511 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "cardsOne"},message:"must have required property '"+"cardsOne"+"'"};
+if(vErrors === null){
+vErrors = [err511];
+}
+else {
+vErrors.push(err511);
+}
+errors++;
+}
+if(data417.bindings === undefined){
+const err512 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "bindings"},message:"must have required property '"+"bindings"+"'"};
+if(vErrors === null){
+vErrors = [err512];
+}
+else {
+vErrors.push(err512);
+}
+errors++;
+}
+if(data417.bindingsOne === undefined){
+const err513 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "bindingsOne"},message:"must have required property '"+"bindingsOne"+"'"};
+if(vErrors === null){
+vErrors = [err513];
+}
+else {
+vErrors.push(err513);
+}
+errors++;
+}
+if(data417.inputs === undefined){
+const err514 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "inputs"},message:"must have required property '"+"inputs"+"'"};
+if(vErrors === null){
+vErrors = [err514];
+}
+else {
+vErrors.push(err514);
+}
+errors++;
+}
+if(data417.products === undefined){
+const err515 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "products"},message:"must have required property '"+"products"+"'"};
+if(vErrors === null){
+vErrors = [err515];
+}
+else {
+vErrors.push(err515);
+}
+errors++;
+}
+if(data417.none === undefined){
+const err516 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "none"},message:"must have required property '"+"none"+"'"};
+if(vErrors === null){
+vErrors = [err516];
+}
+else {
+vErrors.push(err516);
+}
+errors++;
+}
+if(data417.from === undefined){
+const err517 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "from"},message:"must have required property '"+"from"+"'"};
+if(vErrors === null){
+vErrors = [err517];
+}
+else {
+vErrors.push(err517);
+}
+errors++;
+}
+if(data417.to === undefined){
+const err518 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "to"},message:"must have required property '"+"to"+"'"};
+if(vErrors === null){
+vErrors = [err518];
+}
+else {
+vErrors.push(err518);
+}
+errors++;
+}
+if(data417.offer === undefined){
+const err519 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "offer"},message:"must have required property '"+"offer"+"'"};
+if(vErrors === null){
+vErrors = [err519];
+}
+else {
+vErrors.push(err519);
+}
+errors++;
+}
+if(data417.offerNote === undefined){
+const err520 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "offerNote"},message:"must have required property '"+"offerNote"+"'"};
+if(vErrors === null){
+vErrors = [err520];
+}
+else {
+vErrors.push(err520);
+}
+errors++;
+}
+if(data417.choose === undefined){
+const err521 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "choose"},message:"must have required property '"+"choose"+"'"};
+if(vErrors === null){
+vErrors = [err521];
+}
+else {
+vErrors.push(err521);
+}
+errors++;
+}
+if(data417.bind === undefined){
+const err522 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "bind"},message:"must have required property '"+"bind"+"'"};
+if(vErrors === null){
+vErrors = [err522];
+}
+else {
+vErrors.push(err522);
+}
+errors++;
+}
+if(data417.noTargets === undefined){
+const err523 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "noTargets"},message:"must have required property '"+"noTargets"+"'"};
+if(vErrors === null){
+vErrors = [err523];
+}
+else {
+vErrors.push(err523);
+}
+errors++;
+}
+if(data417.unbind === undefined){
+const err524 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "unbind"},message:"must have required property '"+"unbind"+"'"};
+if(vErrors === null){
+vErrors = [err524];
+}
+else {
+vErrors.push(err524);
+}
+errors++;
+}
+if(data417.remove === undefined){
+const err525 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "remove"},message:"must have required property '"+"remove"+"'"};
+if(vErrors === null){
+vErrors = [err525];
+}
+else {
+vErrors.push(err525);
+}
+errors++;
+}
+if(data417.inspect === undefined){
+const err526 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "inspect"},message:"must have required property '"+"inspect"+"'"};
+if(vErrors === null){
+vErrors = [err526];
+}
+else {
+vErrors.push(err526);
+}
+errors++;
+}
+if(data417.move === undefined){
+const err527 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "move"},message:"must have required property '"+"move"+"'"};
+if(vErrors === null){
+vErrors = [err527];
+}
+else {
+vErrors.push(err527);
+}
+errors++;
+}
+if(data417.position === undefined){
+const err528 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "position"},message:"must have required property '"+"position"+"'"};
+if(vErrors === null){
+vErrors = [err528];
+}
+else {
+vErrors.push(err528);
+}
+errors++;
+}
+if(data417.column === undefined){
+const err529 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "column"},message:"must have required property '"+"column"+"'"};
+if(vErrors === null){
+vErrors = [err529];
+}
+else {
+vErrors.push(err529);
+}
+errors++;
+}
+if(data417.row === undefined){
+const err530 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "row"},message:"must have required property '"+"row"+"'"};
+if(vErrors === null){
+vErrors = [err530];
+}
+else {
+vErrors.push(err530);
+}
+errors++;
+}
+if(data417.expand === undefined){
+const err531 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "expand"},message:"must have required property '"+"expand"+"'"};
+if(vErrors === null){
+vErrors = [err531];
+}
+else {
+vErrors.push(err531);
+}
+errors++;
+}
+if(data417.collapse === undefined){
+const err532 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "collapse"},message:"must have required property '"+"collapse"+"'"};
+if(vErrors === null){
+vErrors = [err532];
+}
+else {
+vErrors.push(err532);
+}
+errors++;
+}
+if(data417.repin === undefined){
+const err533 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "repin"},message:"must have required property '"+"repin"+"'"};
+if(vErrors === null){
+vErrors = [err533];
+}
+else {
+vErrors.push(err533);
+}
+errors++;
+}
+if(data417.menu === undefined){
+const err534 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "menu"},message:"must have required property '"+"menu"+"'"};
+if(vErrors === null){
+vErrors = [err534];
+}
+else {
+vErrors.push(err534);
+}
+errors++;
+}
+if(data417.place === undefined){
+const err535 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "place"},message:"must have required property '"+"place"+"'"};
+if(vErrors === null){
+vErrors = [err535];
+}
+else {
+vErrors.push(err535);
+}
+errors++;
+}
+if(data417.placeNote === undefined){
+const err536 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "placeNote"},message:"must have required property '"+"placeNote"+"'"};
+if(vErrors === null){
+vErrors = [err536];
+}
+else {
+vErrors.push(err536);
+}
+errors++;
+}
+if(data417.empty === undefined){
+const err537 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "empty"},message:"must have required property '"+"empty"+"'"};
+if(vErrors === null){
+vErrors = [err537];
+}
+else {
+vErrors.push(err537);
+}
+errors++;
+}
+if(data417.others === undefined){
+const err538 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "others"},message:"must have required property '"+"others"+"'"};
+if(vErrors === null){
+vErrors = [err538];
+}
+else {
+vErrors.push(err538);
+}
+errors++;
+}
+if(data417.scenarios === undefined){
+const err539 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "scenarios"},message:"must have required property '"+"scenarios"+"'"};
+if(vErrors === null){
+vErrors = [err539];
+}
+else {
+vErrors.push(err539);
+}
+errors++;
+}
+if(data417.scenario === undefined){
+const err540 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "scenario"},message:"must have required property '"+"scenario"+"'"};
+if(vErrors === null){
+vErrors = [err540];
+}
+else {
+vErrors.push(err540);
+}
+errors++;
+}
+if(data417.arrange === undefined){
+const err541 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "arrange"},message:"must have required property '"+"arrange"+"'"};
+if(vErrors === null){
+vErrors = [err541];
+}
+else {
+vErrors.push(err541);
+}
+errors++;
+}
+if(data417.undo === undefined){
+const err542 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "undo"},message:"must have required property '"+"undo"+"'"};
+if(vErrors === null){
+vErrors = [err542];
+}
+else {
+vErrors.push(err542);
+}
+errors++;
+}
+if(data417.redo === undefined){
+const err543 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "redo"},message:"must have required property '"+"redo"+"'"};
+if(vErrors === null){
+vErrors = [err543];
+}
+else {
+vErrors.push(err543);
+}
+errors++;
+}
+if(data417.trail === undefined){
+const err544 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "trail"},message:"must have required property '"+"trail"+"'"};
+if(vErrors === null){
+vErrors = [err544];
+}
+else {
+vErrors.push(err544);
+}
+errors++;
+}
+if(data417.findings === undefined){
+const err545 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/required",keyword:"required",params:{missingProperty: "findings"},message:"must have required property '"+"findings"+"'"};
+if(vErrors === null){
+vErrors = [err545];
+}
+else {
+vErrors.push(err545);
+}
+errors++;
+}
+for(const key46 in data417){
+if(!(func1.call(schema253.properties.edits.properties.outline.properties, key46))){
+const err546 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key46},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err546];
+}
+else {
+vErrors.push(err546);
+}
+errors++;
+}
+}
+if(data417.title !== undefined){
+if(!(validate771(data417.title, {instancePath:instancePath+"/edits/outline/title",parentData:data417,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.note !== undefined){
+if(!(validate771(data417.note, {instancePath:instancePath+"/edits/outline/note",parentData:data417,parentDataProperty:"note",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.back !== undefined){
+if(!(validate771(data417.back, {instancePath:instancePath+"/edits/outline/back",parentData:data417,parentDataProperty:"back",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.tools !== undefined){
+if(!(validate771(data417.tools, {instancePath:instancePath+"/edits/outline/tools",parentData:data417,parentDataProperty:"tools",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.cards !== undefined){
+if(!(validate771(data417.cards, {instancePath:instancePath+"/edits/outline/cards",parentData:data417,parentDataProperty:"cards",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.cardsOne !== undefined){
+if(!(validate771(data417.cardsOne, {instancePath:instancePath+"/edits/outline/cardsOne",parentData:data417,parentDataProperty:"cardsOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.bindings !== undefined){
+if(!(validate771(data417.bindings, {instancePath:instancePath+"/edits/outline/bindings",parentData:data417,parentDataProperty:"bindings",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.bindingsOne !== undefined){
+if(!(validate771(data417.bindingsOne, {instancePath:instancePath+"/edits/outline/bindingsOne",parentData:data417,parentDataProperty:"bindingsOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.inputs !== undefined){
+if(!(validate771(data417.inputs, {instancePath:instancePath+"/edits/outline/inputs",parentData:data417,parentDataProperty:"inputs",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.products !== undefined){
+if(!(validate771(data417.products, {instancePath:instancePath+"/edits/outline/products",parentData:data417,parentDataProperty:"products",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.none !== undefined){
+if(!(validate771(data417.none, {instancePath:instancePath+"/edits/outline/none",parentData:data417,parentDataProperty:"none",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.from !== undefined){
+if(!(validate771(data417.from, {instancePath:instancePath+"/edits/outline/from",parentData:data417,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.to !== undefined){
+if(!(validate771(data417.to, {instancePath:instancePath+"/edits/outline/to",parentData:data417,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.offer !== undefined){
+if(!(validate771(data417.offer, {instancePath:instancePath+"/edits/outline/offer",parentData:data417,parentDataProperty:"offer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.offerNote !== undefined){
+if(!(validate771(data417.offerNote, {instancePath:instancePath+"/edits/outline/offerNote",parentData:data417,parentDataProperty:"offerNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.choose !== undefined){
+if(!(validate771(data417.choose, {instancePath:instancePath+"/edits/outline/choose",parentData:data417,parentDataProperty:"choose",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.bind !== undefined){
+if(!(validate771(data417.bind, {instancePath:instancePath+"/edits/outline/bind",parentData:data417,parentDataProperty:"bind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.noTargets !== undefined){
+if(!(validate771(data417.noTargets, {instancePath:instancePath+"/edits/outline/noTargets",parentData:data417,parentDataProperty:"noTargets",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.unbind !== undefined){
+if(!(validate771(data417.unbind, {instancePath:instancePath+"/edits/outline/unbind",parentData:data417,parentDataProperty:"unbind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.remove !== undefined){
+if(!(validate771(data417.remove, {instancePath:instancePath+"/edits/outline/remove",parentData:data417,parentDataProperty:"remove",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.inspect !== undefined){
+if(!(validate771(data417.inspect, {instancePath:instancePath+"/edits/outline/inspect",parentData:data417,parentDataProperty:"inspect",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.move !== undefined){
+if(!(validate771(data417.move, {instancePath:instancePath+"/edits/outline/move",parentData:data417,parentDataProperty:"move",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.position !== undefined){
+if(!(validate771(data417.position, {instancePath:instancePath+"/edits/outline/position",parentData:data417,parentDataProperty:"position",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.column !== undefined){
+if(!(validate771(data417.column, {instancePath:instancePath+"/edits/outline/column",parentData:data417,parentDataProperty:"column",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.row !== undefined){
+if(!(validate771(data417.row, {instancePath:instancePath+"/edits/outline/row",parentData:data417,parentDataProperty:"row",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.expand !== undefined){
+if(!(validate771(data417.expand, {instancePath:instancePath+"/edits/outline/expand",parentData:data417,parentDataProperty:"expand",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.collapse !== undefined){
+if(!(validate771(data417.collapse, {instancePath:instancePath+"/edits/outline/collapse",parentData:data417,parentDataProperty:"collapse",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.repin !== undefined){
+if(!(validate771(data417.repin, {instancePath:instancePath+"/edits/outline/repin",parentData:data417,parentDataProperty:"repin",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.menu !== undefined){
+if(!(validate771(data417.menu, {instancePath:instancePath+"/edits/outline/menu",parentData:data417,parentDataProperty:"menu",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.place !== undefined){
+if(!(validate771(data417.place, {instancePath:instancePath+"/edits/outline/place",parentData:data417,parentDataProperty:"place",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.placeNote !== undefined){
+if(!(validate771(data417.placeNote, {instancePath:instancePath+"/edits/outline/placeNote",parentData:data417,parentDataProperty:"placeNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.empty !== undefined){
+if(!(validate771(data417.empty, {instancePath:instancePath+"/edits/outline/empty",parentData:data417,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.others !== undefined){
+if(!(validate771(data417.others, {instancePath:instancePath+"/edits/outline/others",parentData:data417,parentDataProperty:"others",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.scenarios !== undefined){
+if(!(validate771(data417.scenarios, {instancePath:instancePath+"/edits/outline/scenarios",parentData:data417,parentDataProperty:"scenarios",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.scenario !== undefined){
+if(!(validate771(data417.scenario, {instancePath:instancePath+"/edits/outline/scenario",parentData:data417,parentDataProperty:"scenario",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.arrange !== undefined){
+if(!(validate771(data417.arrange, {instancePath:instancePath+"/edits/outline/arrange",parentData:data417,parentDataProperty:"arrange",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.undo !== undefined){
+if(!(validate771(data417.undo, {instancePath:instancePath+"/edits/outline/undo",parentData:data417,parentDataProperty:"undo",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.redo !== undefined){
+if(!(validate771(data417.redo, {instancePath:instancePath+"/edits/outline/redo",parentData:data417,parentDataProperty:"redo",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.trail !== undefined){
+if(!(validate771(data417.trail, {instancePath:instancePath+"/edits/outline/trail",parentData:data417,parentDataProperty:"trail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+if(data417.findings !== undefined){
+if(!(validate771(data417.findings, {instancePath:instancePath+"/edits/outline/findings",parentData:data417,parentDataProperty:"findings",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate771.errors : vErrors.concat(validate771.errors);
+errors = vErrors.length;
+}
+}
+}
+else {
+const err547 = {instancePath:instancePath+"/edits/outline",schemaPath:"#/properties/edits/properties/outline/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err547];
+}
+else {
+vErrors.push(err547);
+}
+errors++;
+}
+}
+}
+else {
+const err548 = {instancePath:instancePath+"/edits",schemaPath:"#/properties/edits/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err548];
+}
+else {
+vErrors.push(err548);
+}
+errors++;
+}
+}
+if(data.simulate !== undefined){
+let data458 = data.simulate;
+if(data458 && typeof data458 == "object" && !Array.isArray(data458)){
+for(const key47 in data458){
+const err549 = {instancePath:instancePath+"/simulate",schemaPath:"#/properties/simulate/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key47},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err549];
+}
+else {
+vErrors.push(err549);
+}
+errors++;
+}
+}
+else {
+const err550 = {instancePath:instancePath+"/simulate",schemaPath:"#/properties/simulate/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err550];
+}
+else {
+vErrors.push(err550);
+}
+errors++;
+}
+}
+if(data.ask !== undefined){
+let data459 = data.ask;
+if(data459 && typeof data459 == "object" && !Array.isArray(data459)){
+for(const key48 in data459){
+const err551 = {instancePath:instancePath+"/ask",schemaPath:"#/properties/ask/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key48},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err551];
+}
+else {
+vErrors.push(err551);
+}
+errors++;
+}
+}
+else {
+const err552 = {instancePath:instancePath+"/ask",schemaPath:"#/properties/ask/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err552];
+}
+else {
+vErrors.push(err552);
+}
+errors++;
+}
+}
+}
+else {
+const err553 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err553];
+}
+else {
+vErrors.push(err553);
 }
 errors++;
 }
@@ -58599,15 +62457,15 @@ return errors === 0;
 validate770.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract20 = validate992;
+export const contract20 = validate1196;
 const schema258 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench-front-door/v1.json","title":"Workbench front door copy","description":"src/content/workbench-front-door.json: every string of the public workbench page, /workbench (docs/workbench-plan.md, WD1; src/views/pages/workbench.js). The page is the same for every visitor (plan H6, W8): it never says who is signed in, and it claims nothing a run hasn't answered (WD6), so there are no agent counts, latencies or estimates here.","type":"object","additionalProperties":false,"required":["$schema","hero","composer","starters","strip","note","how","cta"],"properties":{"$schema":{"const":"../../contracts/editor/content/workbench-front-door.schema.json"},"hero":{"type":"object","additionalProperties":false,"required":["title","sub"],"properties":{"title":{"$ref":"#/$defs/line"},"sub":{"$ref":"#/$defs/text"}}},"composer":{"type":"object","additionalProperties":false,"required":["label","placeholder","hint","send"],"properties":{"label":{"$ref":"#/$defs/label","$comment":"The objective field's label (visually hidden)."},"placeholder":{"$ref":"#/$defs/line"},"hint":{"$ref":"#/$defs/label","$comment":"Beside the send button: sending goes through sign-in first."},"send":{"$ref":"#/$defs/label","$comment":"The send button's accessible name (it shows an arrow)."}},"$comment":"The composer is a GET form to the signed-in workbench whose field has no name, so an objective never reaches a URL or a log; the door's script keeps a draft in the visitor's own sessionStorage (W8)."},"starters":{"type":"object","additionalProperties":false,"required":["label","items"],"properties":{"label":{"$ref":"#/$defs/label","$comment":"The accessible name of the group of starters."},"items":{"type":"array","minItems":4,"maxItems":4,"x-uniqueBy":"title","items":{"$ref":"#/$defs/starter"},"$comment":"The starter grid is laid out for four: four columns on a wide screen, two by two below (public/css/workbench-door.css)."}}},"strip":{"type":"object","additionalProperties":false,"required":["name","link"],"properties":{"name":{"$ref":"#/$defs/label","$comment":"The network's name. The entry beside it comes from policy/workbench (ov3.capability), never from copy."},"link":{"$ref":"#/$defs/label","$comment":"The link to the page's How it works section."}}},"note":{"type":"object","additionalProperties":false,"required":["text","terms","privacy"],"properties":{"text":{"allOf":[{"$ref":"#/$defs/text"},{"type":"string","pattern":"^[^{}]*\\{terms\\}[^{}]*\\{privacy\\}[^{}]*$"}],"$comment":"The note under the composer, with {terms} and {privacy} once each, in that order: where the two links go."},"terms":{"$ref":"#/$defs/link"},"privacy":{"$ref":"#/$defs/link"}}},"how":{"type":"object","additionalProperties":false,"required":["kicker","title","sub","steps"],"properties":{"kicker":{"$ref":"#/$defs/label"},"title":{"$ref":"#/$defs/line"},"sub":{"$ref":"#/$defs/text"},"steps":{"type":"array","minItems":4,"maxItems":4,"x-uniqueBy":"title","items":{"$ref":"#/$defs/step"},"$comment":"State an objective, approve the workplan, OV3 runs with the visitor's own SideFX session, see every turn and the outcome with receipts (WD2, W3, W5)."}}},"cta":{"type":"object","additionalProperties":false,"required":["title","sub","signIn","getStarted"],"properties":{"title":{"$ref":"#/$defs/line"},"sub":{"$ref":"#/$defs/text"},"signIn":{"$ref":"#/$defs/label","$comment":"The Sign in button's label. Where it goes is the header's sign-in link (page-context signIn), decided by configuration; without one the button is not shown."},"getStarted":{"$ref":"#/$defs/link"}}}},"$defs":{"text":{"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},"line":{"allOf":[{"$ref":"#/$defs/text"},{"type":"string","maxLength":120}]},"label":{"allOf":[{"$ref":"#/$defs/text"},{"type":"string","maxLength":40}]},"link":{"type":"object","additionalProperties":false,"required":["label","href"],"properties":{"label":{"$ref":"#/$defs/label"},"href":{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"}}},"starter":{"type":"object","additionalProperties":false,"required":["icon","title","text","objective"],"properties":{"icon":{"$ref":"https://www.sidefx.io/contracts/generated/icon-names.json"},"title":{"$ref":"#/$defs/label"},"text":{"$ref":"#/$defs/line"},"objective":{"$ref":"#/$defs/text","$comment":"What choosing the starter puts in the composer; the visitor edits it before sending."}}},"step":{"type":"object","additionalProperties":false,"required":["icon","title","text"],"properties":{"icon":{"$ref":"https://www.sidefx.io/contracts/generated/icon-names.json"},"title":{"$ref":"#/$defs/line"},"text":{"$ref":"#/$defs/text"}}}}};
 const schema259 = {"allOf":[{"$ref":"#/$defs/text"},{"type":"string","maxLength":120}]};
 const schema260 = {"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"};
 
-function validate994(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1198(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate994.evaluated;
+const evaluated0 = validate1198.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -58656,24 +62514,24 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate994.errors = vErrors;
+validate1198.errors = vErrors;
 return errors === 0;
 }
-validate994.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1198.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate993(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1197(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate993.evaluated;
+const evaluated0 = validate1197.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate994(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
+if(!(validate1198(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 if(typeof data === "string"){
@@ -58698,25 +62556,25 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate993.errors = vErrors;
+validate1197.errors = vErrors;
 return errors === 0;
 }
-validate993.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1197.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema261 = {"allOf":[{"$ref":"#/$defs/text"},{"type":"string","maxLength":40}]};
 
-function validate998(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1202(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate998.evaluated;
+const evaluated0 = validate1202.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate994(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
+if(!(validate1198(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 if(typeof data === "string"){
@@ -58741,17 +62599,17 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate998.errors = vErrors;
+validate1202.errors = vErrors;
 return errors === 0;
 }
-validate998.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1202.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema262 = {"type":"object","additionalProperties":false,"required":["icon","title","text","objective"],"properties":{"icon":{"$ref":"https://www.sidefx.io/contracts/generated/icon-names.json"},"title":{"$ref":"#/$defs/label"},"text":{"$ref":"#/$defs/line"},"objective":{"$ref":"#/$defs/text","$comment":"What choosing the starter puts in the composer; the visitor edits it before sending."}}};
 
-function validate1005(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1209(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1005.evaluated;
+const evaluated0 = validate1209.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -58818,20 +62676,20 @@ errors = vErrors.length;
 }
 }
 if(data.title !== undefined){
-if(!(validate998(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
 if(data.text !== undefined){
-if(!(validate993(data.text, {instancePath:instancePath+"/text",parentData:data,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate993.errors : vErrors.concat(validate993.errors);
+if(!(validate1197(data.text, {instancePath:instancePath+"/text",parentData:data,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1197.errors : vErrors.concat(validate1197.errors);
 errors = vErrors.length;
 }
 }
 if(data.objective !== undefined){
-if(!(validate994(data.objective, {instancePath:instancePath+"/objective",parentData:data,parentDataProperty:"objective",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
+if(!(validate1198(data.objective, {instancePath:instancePath+"/objective",parentData:data,parentDataProperty:"objective",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 }
@@ -58846,17 +62704,17 @@ vErrors.push(err5);
 }
 errors++;
 }
-validate1005.errors = vErrors;
+validate1209.errors = vErrors;
 return errors === 0;
 }
-validate1005.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1209.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema263 = {"type":"object","additionalProperties":false,"required":["label","href"],"properties":{"label":{"$ref":"#/$defs/label"},"href":{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"}}};
 
-function validate1014(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1218(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1014.evaluated;
+const evaluated0 = validate1218.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -58897,8 +62755,8 @@ errors++;
 }
 }
 if(data.label !== undefined){
-if(!(validate998(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
@@ -58919,17 +62777,17 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate1014.errors = vErrors;
+validate1218.errors = vErrors;
 return errors === 0;
 }
-validate1014.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1218.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema264 = {"type":"object","additionalProperties":false,"required":["icon","title","text"],"properties":{"icon":{"$ref":"https://www.sidefx.io/contracts/generated/icon-names.json"},"title":{"$ref":"#/$defs/line"},"text":{"$ref":"#/$defs/text"}}};
 
-function validate1022(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1226(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1022.evaluated;
+const evaluated0 = validate1226.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -58986,14 +62844,14 @@ errors = vErrors.length;
 }
 }
 if(data.title !== undefined){
-if(!(validate993(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate993.errors : vErrors.concat(validate993.errors);
+if(!(validate1197(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1197.errors : vErrors.concat(validate1197.errors);
 errors = vErrors.length;
 }
 }
 if(data.text !== undefined){
-if(!(validate994(data.text, {instancePath:instancePath+"/text",parentData:data,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
+if(!(validate1198(data.text, {instancePath:instancePath+"/text",parentData:data,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 }
@@ -59008,18 +62866,18 @@ vErrors.push(err4);
 }
 errors++;
 }
-validate1022.errors = vErrors;
+validate1226.errors = vErrors;
 return errors === 0;
 }
-validate1022.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1226.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const pattern134 = new RegExp("^[^{}]*\\{terms\\}[^{}]*\\{privacy\\}[^{}]*$", "u");
 
-function validate992(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1196(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/workbench-front-door/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate992.evaluated;
+const evaluated0 = validate1196.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -59167,14 +63025,14 @@ errors++;
 }
 }
 if(data1.title !== undefined){
-if(!(validate993(data1.title, {instancePath:instancePath+"/hero/title",parentData:data1,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate993.errors : vErrors.concat(validate993.errors);
+if(!(validate1197(data1.title, {instancePath:instancePath+"/hero/title",parentData:data1,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1197.errors : vErrors.concat(validate1197.errors);
 errors = vErrors.length;
 }
 }
 if(data1.sub !== undefined){
-if(!(validate994(data1.sub, {instancePath:instancePath+"/hero/sub",parentData:data1,parentDataProperty:"sub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
+if(!(validate1198(data1.sub, {instancePath:instancePath+"/hero/sub",parentData:data1,parentDataProperty:"sub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 }
@@ -59246,26 +63104,26 @@ errors++;
 }
 }
 if(data4.label !== undefined){
-if(!(validate998(data4.label, {instancePath:instancePath+"/composer/label",parentData:data4,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data4.label, {instancePath:instancePath+"/composer/label",parentData:data4,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
 if(data4.placeholder !== undefined){
-if(!(validate993(data4.placeholder, {instancePath:instancePath+"/composer/placeholder",parentData:data4,parentDataProperty:"placeholder",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate993.errors : vErrors.concat(validate993.errors);
+if(!(validate1197(data4.placeholder, {instancePath:instancePath+"/composer/placeholder",parentData:data4,parentDataProperty:"placeholder",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1197.errors : vErrors.concat(validate1197.errors);
 errors = vErrors.length;
 }
 }
 if(data4.hint !== undefined){
-if(!(validate998(data4.hint, {instancePath:instancePath+"/composer/hint",parentData:data4,parentDataProperty:"hint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data4.hint, {instancePath:instancePath+"/composer/hint",parentData:data4,parentDataProperty:"hint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
 if(data4.send !== undefined){
-if(!(validate998(data4.send, {instancePath:instancePath+"/composer/send",parentData:data4,parentDataProperty:"send",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data4.send, {instancePath:instancePath+"/composer/send",parentData:data4,parentDataProperty:"send",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
@@ -59317,8 +63175,8 @@ errors++;
 }
 }
 if(data9.label !== undefined){
-if(!(validate998(data9.label, {instancePath:instancePath+"/starters/label",parentData:data9,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data9.label, {instancePath:instancePath+"/starters/label",parentData:data9,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
@@ -59347,8 +63205,8 @@ errors++;
 }
 const len0 = data11.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate1005(data11[i0], {instancePath:instancePath+"/starters/items/" + i0,parentData:data11,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1005.errors : vErrors.concat(validate1005.errors);
+if(!(validate1209(data11[i0], {instancePath:instancePath+"/starters/items/" + i0,parentData:data11,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1209.errors : vErrors.concat(validate1209.errors);
 errors = vErrors.length;
 }
 }
@@ -59422,14 +63280,14 @@ errors++;
 }
 }
 if(data13.name !== undefined){
-if(!(validate998(data13.name, {instancePath:instancePath+"/strip/name",parentData:data13,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data13.name, {instancePath:instancePath+"/strip/name",parentData:data13,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
 if(data13.link !== undefined){
-if(!(validate998(data13.link, {instancePath:instancePath+"/strip/link",parentData:data13,parentDataProperty:"link",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data13.link, {instancePath:instancePath+"/strip/link",parentData:data13,parentDataProperty:"link",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
@@ -59492,8 +63350,8 @@ errors++;
 }
 if(data16.text !== undefined){
 let data17 = data16.text;
-if(!(validate994(data17, {instancePath:instancePath+"/note/text",parentData:data16,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
+if(!(validate1198(data17, {instancePath:instancePath+"/note/text",parentData:data16,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 if(typeof data17 === "string"){
@@ -59520,14 +63378,14 @@ errors++;
 }
 }
 if(data16.terms !== undefined){
-if(!(validate1014(data16.terms, {instancePath:instancePath+"/note/terms",parentData:data16,parentDataProperty:"terms",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1014.errors : vErrors.concat(validate1014.errors);
+if(!(validate1218(data16.terms, {instancePath:instancePath+"/note/terms",parentData:data16,parentDataProperty:"terms",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1218.errors : vErrors.concat(validate1218.errors);
 errors = vErrors.length;
 }
 }
 if(data16.privacy !== undefined){
-if(!(validate1014(data16.privacy, {instancePath:instancePath+"/note/privacy",parentData:data16,parentDataProperty:"privacy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1014.errors : vErrors.concat(validate1014.errors);
+if(!(validate1218(data16.privacy, {instancePath:instancePath+"/note/privacy",parentData:data16,parentDataProperty:"privacy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1218.errors : vErrors.concat(validate1218.errors);
 errors = vErrors.length;
 }
 }
@@ -59599,20 +63457,20 @@ errors++;
 }
 }
 if(data20.kicker !== undefined){
-if(!(validate998(data20.kicker, {instancePath:instancePath+"/how/kicker",parentData:data20,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data20.kicker, {instancePath:instancePath+"/how/kicker",parentData:data20,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
 if(data20.title !== undefined){
-if(!(validate993(data20.title, {instancePath:instancePath+"/how/title",parentData:data20,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate993.errors : vErrors.concat(validate993.errors);
+if(!(validate1197(data20.title, {instancePath:instancePath+"/how/title",parentData:data20,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1197.errors : vErrors.concat(validate1197.errors);
 errors = vErrors.length;
 }
 }
 if(data20.sub !== undefined){
-if(!(validate994(data20.sub, {instancePath:instancePath+"/how/sub",parentData:data20,parentDataProperty:"sub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
+if(!(validate1198(data20.sub, {instancePath:instancePath+"/how/sub",parentData:data20,parentDataProperty:"sub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 }
@@ -59641,8 +63499,8 @@ errors++;
 }
 const len1 = data24.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate1022(data24[i1], {instancePath:instancePath+"/how/steps/" + i1,parentData:data24,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1022.errors : vErrors.concat(validate1022.errors);
+if(!(validate1226(data24[i1], {instancePath:instancePath+"/how/steps/" + i1,parentData:data24,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1226.errors : vErrors.concat(validate1226.errors);
 errors = vErrors.length;
 }
 }
@@ -59736,26 +63594,26 @@ errors++;
 }
 }
 if(data26.title !== undefined){
-if(!(validate993(data26.title, {instancePath:instancePath+"/cta/title",parentData:data26,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate993.errors : vErrors.concat(validate993.errors);
+if(!(validate1197(data26.title, {instancePath:instancePath+"/cta/title",parentData:data26,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1197.errors : vErrors.concat(validate1197.errors);
 errors = vErrors.length;
 }
 }
 if(data26.sub !== undefined){
-if(!(validate994(data26.sub, {instancePath:instancePath+"/cta/sub",parentData:data26,parentDataProperty:"sub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate994.errors : vErrors.concat(validate994.errors);
+if(!(validate1198(data26.sub, {instancePath:instancePath+"/cta/sub",parentData:data26,parentDataProperty:"sub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
 errors = vErrors.length;
 }
 }
 if(data26.signIn !== undefined){
-if(!(validate998(data26.signIn, {instancePath:instancePath+"/cta/signIn",parentData:data26,parentDataProperty:"signIn",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate998.errors : vErrors.concat(validate998.errors);
+if(!(validate1202(data26.signIn, {instancePath:instancePath+"/cta/signIn",parentData:data26,parentDataProperty:"signIn",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1202.errors : vErrors.concat(validate1202.errors);
 errors = vErrors.length;
 }
 }
 if(data26.getStarted !== undefined){
-if(!(validate1014(data26.getStarted, {instancePath:instancePath+"/cta/getStarted",parentData:data26,parentDataProperty:"getStarted",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1014.errors : vErrors.concat(validate1014.errors);
+if(!(validate1218(data26.getStarted, {instancePath:instancePath+"/cta/getStarted",parentData:data26,parentDataProperty:"getStarted",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1218.errors : vErrors.concat(validate1218.errors);
 errors = vErrors.length;
 }
 }
@@ -59782,20 +63640,20 @@ vErrors.push(err55);
 }
 errors++;
 }
-validate992.errors = vErrors;
+validate1196.errors = vErrors;
 return errors === 0;
 }
-validate992.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1196.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract21 = validate1031;
+export const contract21 = validate1235;
 const schema265 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench-machinery/v1.json","title":"Workbench machinery and program copy","description":"src/content/workbench-machinery.json: the words of the workbench's machinery and program views (docs/gcp-integration-plan.md M1, M2, R1, R2): the network page's tabs, the Providers and Service levels tabs, a program's board and its After the MVP tab. Read by src/views/workbench/{network-tabs,providers,service-levels,program,after}.js through src/content/workbench.js. Placeholders are {name}: a value is filled in as text, or as markup the views built (a time).","$comment":"X1 (docs/gcp-integration-plan.md): the chrome's words only. Every provider fact, section name and row, every program's title, unit, question and stage is data (ctx.data, contracts/workbench/view.schema.json), never a string here; so no string may be shaped like a capability id ($defs/text). Every map of labels names exactly the states its view data can carry.","type":"object","additionalProperties":false,"required":["$schema","tabs","providers","serviceLevels","program","after"],"properties":{"$schema":{"const":"../../contracts/editor/content/workbench-machinery.schema.json"},"tabs":{"type":"object","additionalProperties":false,"required":["label","overview","providers","serviceLevels"],"$comment":"The network page's tabs (view networkTabs).","properties":{"label":{"$ref":"#/$defs/text"},"overview":{"$ref":"#/$defs/text"},"providers":{"$ref":"#/$defs/text"},"serviceLevels":{"$ref":"#/$defs/text"}}},"providers":{"type":"object","additionalProperties":false,"required":["lede","listLabel","state","readBy","readByYou","theirs","notRead","digest","copyDigest","read","readAgain","readHint","cannot","truncated","sectionTruncated","noRows","noSections","verifications","verificationsLede","scenarios","experiment","access","noVerification","emptyTitle","emptyText"],"$comment":"The Providers tab (view providers, M1). readBy and readByYou take {time}; readBy and theirs take {name}, the name of whoever made the read (GD10).","properties":{"lede":{"$ref":"#/$defs/text"},"listLabel":{"$ref":"#/$defs/text"},"state":{"type":"object","additionalProperties":false,"required":["read","not-read"],"$comment":"One label per provider state (view provider state).","properties":{"read":{"$ref":"#/$defs/text"},"not-read":{"$ref":"#/$defs/text"}}},"readBy":{"$ref":"#/$defs/text"},"readByYou":{"$ref":"#/$defs/text"},"theirs":{"$ref":"#/$defs/text"},"notRead":{"$ref":"#/$defs/text"},"digest":{"$ref":"#/$defs/text"},"copyDigest":{"$ref":"#/$defs/text"},"read":{"$ref":"#/$defs/text"},"readAgain":{"$ref":"#/$defs/text"},"readHint":{"$ref":"#/$defs/text"},"cannot":{"type":"object","additionalProperties":false,"required":["disabled","needs-identity"],"$comment":"Why a viewer can't read from the registry (view providers reason).","properties":{"disabled":{"$ref":"#/$defs/text"},"needs-identity":{"$ref":"#/$defs/text"}}},"truncated":{"$ref":"#/$defs/text"},"sectionTruncated":{"$ref":"#/$defs/text"},"noRows":{"$ref":"#/$defs/text"},"noSections":{"$ref":"#/$defs/text"},"verifications":{"$ref":"#/$defs/text"},"verificationsLede":{"$ref":"#/$defs/text"},"scenarios":{"$ref":"#/$defs/text"},"experiment":{"$ref":"#/$defs/text"},"access":{"$ref":"#/$defs/text"},"noVerification":{"$ref":"#/$defs/text"},"emptyTitle":{"$ref":"#/$defs/text"},"emptyText":{"$ref":"#/$defs/text"}}},"serviceLevels":{"type":"object","additionalProperties":false,"required":["noCapability","noCapabilityText","role"],"$comment":"The Service levels tab (view serviceLevels, M2): what it says while no evaluation capability is declared (X8).","properties":{"noCapability":{"$ref":"#/$defs/text"},"noCapabilityText":{"$ref":"#/$defs/text"},"role":{"$ref":"#/$defs/text"}}},"program":{"type":"object","additionalProperties":false,"required":["planLink","planLinkTitle","tabsLabel","tabs","doneWhen","questions","questionState","questionFrom","questionFromOnward","demonstrations","statesHint","demonstration","demonstrationState","depths","firstEvidence","firstEvidenceHint","unit","unitState","details","start","startLabel","open","openLabel","inputs","inputState","startNext","startChosen","startFor","composerLabel","send","startHint","attachSoon","noneLeft","noneLeftText","blocked","conversations","conversationsEmpty","conversationsEmptyText","evidence","evidenceHint","evidenceRun","evidenceRecord","evidenceResult"],"$comment":"A project's program board (view program, R1). questionFrom, questionFromOnward and demonstration take {number}; unit takes {number}; startLabel and openLabel take {number} and {title}; startFor takes {demonstration} and {unit}.","properties":{"planLink":{"$ref":"#/$defs/text"},"planLinkTitle":{"$ref":"#/$defs/text"},"tabsLabel":{"$ref":"#/$defs/text"},"tabs":{"type":"object","additionalProperties":false,"required":["demonstrations","after","conversations"],"properties":{"demonstrations":{"$ref":"#/$defs/text"},"after":{"$ref":"#/$defs/text"},"conversations":{"$ref":"#/$defs/text"}}},"doneWhen":{"$ref":"#/$defs/text"},"questions":{"$ref":"#/$defs/text"},"questionState":{"type":"object","additionalProperties":false,"required":["answered","open"],"$comment":"One label per question state (view program questions state).","properties":{"answered":{"$ref":"#/$defs/text"},"open":{"$ref":"#/$defs/text"}}},"questionFrom":{"$ref":"#/$defs/text"},"questionFromOnward":{"$ref":"#/$defs/text"},"demonstrations":{"$ref":"#/$defs/text"},"statesHint":{"$ref":"#/$defs/text"},"demonstration":{"$ref":"#/$defs/text"},"demonstrationState":{"type":"object","additionalProperties":false,"required":["not-started","in-progress","done"],"$comment":"One label per demonstration state (view program demonstrations state).","properties":{"not-started":{"$ref":"#/$defs/text"},"in-progress":{"$ref":"#/$defs/text"},"done":{"$ref":"#/$defs/text"}}},"depths":{"$ref":"#/$defs/text"},"firstEvidence":{"$ref":"#/$defs/text"},"firstEvidenceHint":{"$ref":"#/$defs/text"},"unit":{"$ref":"#/$defs/text"},"unitState":{"type":"object","additionalProperties":false,"required":["not-started","ready","admitting","running","completed","failed","uncertain","refused","cancelled","superseded","owner"],"$comment":"One label per unit state (view unitState): its conversation's latest turn phase, not started, or the owner's.","properties":{"not-started":{"$ref":"#/$defs/text"},"ready":{"$ref":"#/$defs/text"},"admitting":{"$ref":"#/$defs/text"},"running":{"$ref":"#/$defs/text"},"completed":{"$ref":"#/$defs/text"},"failed":{"$ref":"#/$defs/text"},"uncertain":{"$ref":"#/$defs/text"},"refused":{"$ref":"#/$defs/text"},"cancelled":{"$ref":"#/$defs/text"},"superseded":{"$ref":"#/$defs/text"},"owner":{"$ref":"#/$defs/text"}}},"details":{"$ref":"#/$defs/text"},"start":{"$ref":"#/$defs/text"},"startLabel":{"$ref":"#/$defs/text"},"open":{"$ref":"#/$defs/text"},"openLabel":{"$ref":"#/$defs/text"},"inputs":{"$ref":"#/$defs/text"},"inputState":{"type":"object","additionalProperties":false,"required":["needed","default","provided"],"$comment":"One label per owner input state (view program inputs state).","properties":{"needed":{"$ref":"#/$defs/text"},"default":{"$ref":"#/$defs/text"},"provided":{"$ref":"#/$defs/text"}}},"startNext":{"$ref":"#/$defs/text"},"startChosen":{"$ref":"#/$defs/text"},"startFor":{"$ref":"#/$defs/text"},"composerLabel":{"$ref":"#/$defs/text"},"send":{"$ref":"#/$defs/text"},"startHint":{"$ref":"#/$defs/text"},"attachSoon":{"$ref":"#/$defs/text"},"noneLeft":{"$ref":"#/$defs/text"},"noneLeftText":{"$ref":"#/$defs/text"},"blocked":{"type":"object","additionalProperties":false,"required":["disabled","needs-identity"],"$comment":"Why the viewer can't start a unit (view run reason).","properties":{"disabled":{"$ref":"#/$defs/text"},"needs-identity":{"$ref":"#/$defs/text"}}},"conversations":{"$ref":"#/$defs/text"},"conversationsEmpty":{"$ref":"#/$defs/text"},"conversationsEmptyText":{"$ref":"#/$defs/text"},"evidence":{"$ref":"#/$defs/text"},"evidenceHint":{"$ref":"#/$defs/text"},"evidenceRun":{"$ref":"#/$defs/text"},"evidenceRecord":{"$ref":"#/$defs/text"},"evidenceResult":{"type":"object","additionalProperties":false,"required":["passed","failed","blocked"],"properties":{"passed":{"$ref":"#/$defs/text"},"failed":{"$ref":"#/$defs/text"},"blocked":{"$ref":"#/$defs/text"}}}}},"after":{"type":"object","additionalProperties":false,"required":["from","progression","stage","candidates","startsWhen","tracks","trigger","verticals","inMvp","fixed"],"$comment":"A program's After the MVP tab (view after, R2). from takes {title} and {revision}; stage takes {number}.","properties":{"from":{"$ref":"#/$defs/text"},"progression":{"$ref":"#/$defs/text"},"stage":{"$ref":"#/$defs/text"},"candidates":{"$ref":"#/$defs/text"},"startsWhen":{"$ref":"#/$defs/text"},"tracks":{"$ref":"#/$defs/text"},"trigger":{"$ref":"#/$defs/text"},"verticals":{"$ref":"#/$defs/text"},"inMvp":{"$ref":"#/$defs/text"},"fixed":{"$ref":"#/$defs/text"}}}},"$defs":{"text":{"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."}}}};
 const schema266 = {"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."}};
 
-function validate1032(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1236(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1032.evaluated;
+const evaluated0 = validate1236.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -59882,17 +63740,17 @@ vErrors.push(err5);
 }
 errors++;
 }
-validate1032.errors = vErrors;
+validate1236.errors = vErrors;
 return errors === 0;
 }
-validate1032.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1236.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1031(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1235(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/workbench-machinery/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1031.evaluated;
+const evaluated0 = validate1235.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -60040,26 +63898,26 @@ errors++;
 }
 }
 if(data1.label !== undefined){
-if(!(validate1032(data1.label, {instancePath:instancePath+"/tabs/label",parentData:data1,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data1.label, {instancePath:instancePath+"/tabs/label",parentData:data1,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data1.overview !== undefined){
-if(!(validate1032(data1.overview, {instancePath:instancePath+"/tabs/overview",parentData:data1,parentDataProperty:"overview",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data1.overview, {instancePath:instancePath+"/tabs/overview",parentData:data1,parentDataProperty:"overview",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data1.providers !== undefined){
-if(!(validate1032(data1.providers, {instancePath:instancePath+"/tabs/providers",parentData:data1,parentDataProperty:"providers",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data1.providers, {instancePath:instancePath+"/tabs/providers",parentData:data1,parentDataProperty:"providers",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data1.serviceLevels !== undefined){
-if(!(validate1032(data1.serviceLevels, {instancePath:instancePath+"/tabs/serviceLevels",parentData:data1,parentDataProperty:"serviceLevels",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data1.serviceLevels, {instancePath:instancePath+"/tabs/serviceLevels",parentData:data1,parentDataProperty:"serviceLevels",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -60341,14 +64199,14 @@ errors++;
 }
 }
 if(data6.lede !== undefined){
-if(!(validate1032(data6.lede, {instancePath:instancePath+"/providers/lede",parentData:data6,parentDataProperty:"lede",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.lede, {instancePath:instancePath+"/providers/lede",parentData:data6,parentDataProperty:"lede",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.listLabel !== undefined){
-if(!(validate1032(data6.listLabel, {instancePath:instancePath+"/providers/listLabel",parentData:data6,parentDataProperty:"listLabel",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.listLabel, {instancePath:instancePath+"/providers/listLabel",parentData:data6,parentDataProperty:"listLabel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -60388,14 +64246,14 @@ errors++;
 }
 }
 if(data9.read !== undefined){
-if(!(validate1032(data9.read, {instancePath:instancePath+"/providers/state/read",parentData:data9,parentDataProperty:"read",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data9.read, {instancePath:instancePath+"/providers/state/read",parentData:data9,parentDataProperty:"read",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data9["not-read"] !== undefined){
-if(!(validate1032(data9["not-read"], {instancePath:instancePath+"/providers/state/not-read",parentData:data9,parentDataProperty:"not-read",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data9["not-read"], {instancePath:instancePath+"/providers/state/not-read",parentData:data9,parentDataProperty:"not-read",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -60412,56 +64270,56 @@ errors++;
 }
 }
 if(data6.readBy !== undefined){
-if(!(validate1032(data6.readBy, {instancePath:instancePath+"/providers/readBy",parentData:data6,parentDataProperty:"readBy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.readBy, {instancePath:instancePath+"/providers/readBy",parentData:data6,parentDataProperty:"readBy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.readByYou !== undefined){
-if(!(validate1032(data6.readByYou, {instancePath:instancePath+"/providers/readByYou",parentData:data6,parentDataProperty:"readByYou",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.readByYou, {instancePath:instancePath+"/providers/readByYou",parentData:data6,parentDataProperty:"readByYou",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.theirs !== undefined){
-if(!(validate1032(data6.theirs, {instancePath:instancePath+"/providers/theirs",parentData:data6,parentDataProperty:"theirs",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.theirs, {instancePath:instancePath+"/providers/theirs",parentData:data6,parentDataProperty:"theirs",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.notRead !== undefined){
-if(!(validate1032(data6.notRead, {instancePath:instancePath+"/providers/notRead",parentData:data6,parentDataProperty:"notRead",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.notRead, {instancePath:instancePath+"/providers/notRead",parentData:data6,parentDataProperty:"notRead",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.digest !== undefined){
-if(!(validate1032(data6.digest, {instancePath:instancePath+"/providers/digest",parentData:data6,parentDataProperty:"digest",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.digest, {instancePath:instancePath+"/providers/digest",parentData:data6,parentDataProperty:"digest",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.copyDigest !== undefined){
-if(!(validate1032(data6.copyDigest, {instancePath:instancePath+"/providers/copyDigest",parentData:data6,parentDataProperty:"copyDigest",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.copyDigest, {instancePath:instancePath+"/providers/copyDigest",parentData:data6,parentDataProperty:"copyDigest",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.read !== undefined){
-if(!(validate1032(data6.read, {instancePath:instancePath+"/providers/read",parentData:data6,parentDataProperty:"read",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.read, {instancePath:instancePath+"/providers/read",parentData:data6,parentDataProperty:"read",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.readAgain !== undefined){
-if(!(validate1032(data6.readAgain, {instancePath:instancePath+"/providers/readAgain",parentData:data6,parentDataProperty:"readAgain",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.readAgain, {instancePath:instancePath+"/providers/readAgain",parentData:data6,parentDataProperty:"readAgain",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.readHint !== undefined){
-if(!(validate1032(data6.readHint, {instancePath:instancePath+"/providers/readHint",parentData:data6,parentDataProperty:"readHint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.readHint, {instancePath:instancePath+"/providers/readHint",parentData:data6,parentDataProperty:"readHint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -60501,14 +64359,14 @@ errors++;
 }
 }
 if(data21.disabled !== undefined){
-if(!(validate1032(data21.disabled, {instancePath:instancePath+"/providers/cannot/disabled",parentData:data21,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data21.disabled, {instancePath:instancePath+"/providers/cannot/disabled",parentData:data21,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data21["needs-identity"] !== undefined){
-if(!(validate1032(data21["needs-identity"], {instancePath:instancePath+"/providers/cannot/needs-identity",parentData:data21,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data21["needs-identity"], {instancePath:instancePath+"/providers/cannot/needs-identity",parentData:data21,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -60525,74 +64383,74 @@ errors++;
 }
 }
 if(data6.truncated !== undefined){
-if(!(validate1032(data6.truncated, {instancePath:instancePath+"/providers/truncated",parentData:data6,parentDataProperty:"truncated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.truncated, {instancePath:instancePath+"/providers/truncated",parentData:data6,parentDataProperty:"truncated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.sectionTruncated !== undefined){
-if(!(validate1032(data6.sectionTruncated, {instancePath:instancePath+"/providers/sectionTruncated",parentData:data6,parentDataProperty:"sectionTruncated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.sectionTruncated, {instancePath:instancePath+"/providers/sectionTruncated",parentData:data6,parentDataProperty:"sectionTruncated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.noRows !== undefined){
-if(!(validate1032(data6.noRows, {instancePath:instancePath+"/providers/noRows",parentData:data6,parentDataProperty:"noRows",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.noRows, {instancePath:instancePath+"/providers/noRows",parentData:data6,parentDataProperty:"noRows",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.noSections !== undefined){
-if(!(validate1032(data6.noSections, {instancePath:instancePath+"/providers/noSections",parentData:data6,parentDataProperty:"noSections",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.noSections, {instancePath:instancePath+"/providers/noSections",parentData:data6,parentDataProperty:"noSections",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.verifications !== undefined){
-if(!(validate1032(data6.verifications, {instancePath:instancePath+"/providers/verifications",parentData:data6,parentDataProperty:"verifications",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.verifications, {instancePath:instancePath+"/providers/verifications",parentData:data6,parentDataProperty:"verifications",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.verificationsLede !== undefined){
-if(!(validate1032(data6.verificationsLede, {instancePath:instancePath+"/providers/verificationsLede",parentData:data6,parentDataProperty:"verificationsLede",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.verificationsLede, {instancePath:instancePath+"/providers/verificationsLede",parentData:data6,parentDataProperty:"verificationsLede",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.scenarios !== undefined){
-if(!(validate1032(data6.scenarios, {instancePath:instancePath+"/providers/scenarios",parentData:data6,parentDataProperty:"scenarios",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.scenarios, {instancePath:instancePath+"/providers/scenarios",parentData:data6,parentDataProperty:"scenarios",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.experiment !== undefined){
-if(!(validate1032(data6.experiment, {instancePath:instancePath+"/providers/experiment",parentData:data6,parentDataProperty:"experiment",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.experiment, {instancePath:instancePath+"/providers/experiment",parentData:data6,parentDataProperty:"experiment",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.access !== undefined){
-if(!(validate1032(data6.access, {instancePath:instancePath+"/providers/access",parentData:data6,parentDataProperty:"access",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.access, {instancePath:instancePath+"/providers/access",parentData:data6,parentDataProperty:"access",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.noVerification !== undefined){
-if(!(validate1032(data6.noVerification, {instancePath:instancePath+"/providers/noVerification",parentData:data6,parentDataProperty:"noVerification",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.noVerification, {instancePath:instancePath+"/providers/noVerification",parentData:data6,parentDataProperty:"noVerification",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.emptyTitle !== undefined){
-if(!(validate1032(data6.emptyTitle, {instancePath:instancePath+"/providers/emptyTitle",parentData:data6,parentDataProperty:"emptyTitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.emptyTitle, {instancePath:instancePath+"/providers/emptyTitle",parentData:data6,parentDataProperty:"emptyTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data6.emptyText !== undefined){
-if(!(validate1032(data6.emptyText, {instancePath:instancePath+"/providers/emptyText",parentData:data6,parentDataProperty:"emptyText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data6.emptyText, {instancePath:instancePath+"/providers/emptyText",parentData:data6,parentDataProperty:"emptyText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -60654,20 +64512,20 @@ errors++;
 }
 }
 if(data36.noCapability !== undefined){
-if(!(validate1032(data36.noCapability, {instancePath:instancePath+"/serviceLevels/noCapability",parentData:data36,parentDataProperty:"noCapability",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data36.noCapability, {instancePath:instancePath+"/serviceLevels/noCapability",parentData:data36,parentDataProperty:"noCapability",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data36.noCapabilityText !== undefined){
-if(!(validate1032(data36.noCapabilityText, {instancePath:instancePath+"/serviceLevels/noCapabilityText",parentData:data36,parentDataProperty:"noCapabilityText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data36.noCapabilityText, {instancePath:instancePath+"/serviceLevels/noCapabilityText",parentData:data36,parentDataProperty:"noCapabilityText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data36.role !== undefined){
-if(!(validate1032(data36.role, {instancePath:instancePath+"/serviceLevels/role",parentData:data36,parentDataProperty:"role",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data36.role, {instancePath:instancePath+"/serviceLevels/role",parentData:data36,parentDataProperty:"role",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61129,20 +64987,20 @@ errors++;
 }
 }
 if(data40.planLink !== undefined){
-if(!(validate1032(data40.planLink, {instancePath:instancePath+"/program/planLink",parentData:data40,parentDataProperty:"planLink",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.planLink, {instancePath:instancePath+"/program/planLink",parentData:data40,parentDataProperty:"planLink",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.planLinkTitle !== undefined){
-if(!(validate1032(data40.planLinkTitle, {instancePath:instancePath+"/program/planLinkTitle",parentData:data40,parentDataProperty:"planLinkTitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.planLinkTitle, {instancePath:instancePath+"/program/planLinkTitle",parentData:data40,parentDataProperty:"planLinkTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.tabsLabel !== undefined){
-if(!(validate1032(data40.tabsLabel, {instancePath:instancePath+"/program/tabsLabel",parentData:data40,parentDataProperty:"tabsLabel",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.tabsLabel, {instancePath:instancePath+"/program/tabsLabel",parentData:data40,parentDataProperty:"tabsLabel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61192,20 +65050,20 @@ errors++;
 }
 }
 if(data44.demonstrations !== undefined){
-if(!(validate1032(data44.demonstrations, {instancePath:instancePath+"/program/tabs/demonstrations",parentData:data44,parentDataProperty:"demonstrations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data44.demonstrations, {instancePath:instancePath+"/program/tabs/demonstrations",parentData:data44,parentDataProperty:"demonstrations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data44.after !== undefined){
-if(!(validate1032(data44.after, {instancePath:instancePath+"/program/tabs/after",parentData:data44,parentDataProperty:"after",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data44.after, {instancePath:instancePath+"/program/tabs/after",parentData:data44,parentDataProperty:"after",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data44.conversations !== undefined){
-if(!(validate1032(data44.conversations, {instancePath:instancePath+"/program/tabs/conversations",parentData:data44,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data44.conversations, {instancePath:instancePath+"/program/tabs/conversations",parentData:data44,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61222,14 +65080,14 @@ errors++;
 }
 }
 if(data40.doneWhen !== undefined){
-if(!(validate1032(data40.doneWhen, {instancePath:instancePath+"/program/doneWhen",parentData:data40,parentDataProperty:"doneWhen",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.doneWhen, {instancePath:instancePath+"/program/doneWhen",parentData:data40,parentDataProperty:"doneWhen",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.questions !== undefined){
-if(!(validate1032(data40.questions, {instancePath:instancePath+"/program/questions",parentData:data40,parentDataProperty:"questions",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.questions, {instancePath:instancePath+"/program/questions",parentData:data40,parentDataProperty:"questions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61269,14 +65127,14 @@ errors++;
 }
 }
 if(data50.answered !== undefined){
-if(!(validate1032(data50.answered, {instancePath:instancePath+"/program/questionState/answered",parentData:data50,parentDataProperty:"answered",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data50.answered, {instancePath:instancePath+"/program/questionState/answered",parentData:data50,parentDataProperty:"answered",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data50.open !== undefined){
-if(!(validate1032(data50.open, {instancePath:instancePath+"/program/questionState/open",parentData:data50,parentDataProperty:"open",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data50.open, {instancePath:instancePath+"/program/questionState/open",parentData:data50,parentDataProperty:"open",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61293,32 +65151,32 @@ errors++;
 }
 }
 if(data40.questionFrom !== undefined){
-if(!(validate1032(data40.questionFrom, {instancePath:instancePath+"/program/questionFrom",parentData:data40,parentDataProperty:"questionFrom",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.questionFrom, {instancePath:instancePath+"/program/questionFrom",parentData:data40,parentDataProperty:"questionFrom",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.questionFromOnward !== undefined){
-if(!(validate1032(data40.questionFromOnward, {instancePath:instancePath+"/program/questionFromOnward",parentData:data40,parentDataProperty:"questionFromOnward",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.questionFromOnward, {instancePath:instancePath+"/program/questionFromOnward",parentData:data40,parentDataProperty:"questionFromOnward",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.demonstrations !== undefined){
-if(!(validate1032(data40.demonstrations, {instancePath:instancePath+"/program/demonstrations",parentData:data40,parentDataProperty:"demonstrations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.demonstrations, {instancePath:instancePath+"/program/demonstrations",parentData:data40,parentDataProperty:"demonstrations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.statesHint !== undefined){
-if(!(validate1032(data40.statesHint, {instancePath:instancePath+"/program/statesHint",parentData:data40,parentDataProperty:"statesHint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.statesHint, {instancePath:instancePath+"/program/statesHint",parentData:data40,parentDataProperty:"statesHint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.demonstration !== undefined){
-if(!(validate1032(data40.demonstration, {instancePath:instancePath+"/program/demonstration",parentData:data40,parentDataProperty:"demonstration",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.demonstration, {instancePath:instancePath+"/program/demonstration",parentData:data40,parentDataProperty:"demonstration",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61368,20 +65226,20 @@ errors++;
 }
 }
 if(data58["not-started"] !== undefined){
-if(!(validate1032(data58["not-started"], {instancePath:instancePath+"/program/demonstrationState/not-started",parentData:data58,parentDataProperty:"not-started",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data58["not-started"], {instancePath:instancePath+"/program/demonstrationState/not-started",parentData:data58,parentDataProperty:"not-started",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data58["in-progress"] !== undefined){
-if(!(validate1032(data58["in-progress"], {instancePath:instancePath+"/program/demonstrationState/in-progress",parentData:data58,parentDataProperty:"in-progress",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data58["in-progress"], {instancePath:instancePath+"/program/demonstrationState/in-progress",parentData:data58,parentDataProperty:"in-progress",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data58.done !== undefined){
-if(!(validate1032(data58.done, {instancePath:instancePath+"/program/demonstrationState/done",parentData:data58,parentDataProperty:"done",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data58.done, {instancePath:instancePath+"/program/demonstrationState/done",parentData:data58,parentDataProperty:"done",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61398,26 +65256,26 @@ errors++;
 }
 }
 if(data40.depths !== undefined){
-if(!(validate1032(data40.depths, {instancePath:instancePath+"/program/depths",parentData:data40,parentDataProperty:"depths",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.depths, {instancePath:instancePath+"/program/depths",parentData:data40,parentDataProperty:"depths",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.firstEvidence !== undefined){
-if(!(validate1032(data40.firstEvidence, {instancePath:instancePath+"/program/firstEvidence",parentData:data40,parentDataProperty:"firstEvidence",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.firstEvidence, {instancePath:instancePath+"/program/firstEvidence",parentData:data40,parentDataProperty:"firstEvidence",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.firstEvidenceHint !== undefined){
-if(!(validate1032(data40.firstEvidenceHint, {instancePath:instancePath+"/program/firstEvidenceHint",parentData:data40,parentDataProperty:"firstEvidenceHint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.firstEvidenceHint, {instancePath:instancePath+"/program/firstEvidenceHint",parentData:data40,parentDataProperty:"firstEvidenceHint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.unit !== undefined){
-if(!(validate1032(data40.unit, {instancePath:instancePath+"/program/unit",parentData:data40,parentDataProperty:"unit",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.unit, {instancePath:instancePath+"/program/unit",parentData:data40,parentDataProperty:"unit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61547,68 +65405,68 @@ errors++;
 }
 }
 if(data66["not-started"] !== undefined){
-if(!(validate1032(data66["not-started"], {instancePath:instancePath+"/program/unitState/not-started",parentData:data66,parentDataProperty:"not-started",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66["not-started"], {instancePath:instancePath+"/program/unitState/not-started",parentData:data66,parentDataProperty:"not-started",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.ready !== undefined){
-if(!(validate1032(data66.ready, {instancePath:instancePath+"/program/unitState/ready",parentData:data66,parentDataProperty:"ready",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.ready, {instancePath:instancePath+"/program/unitState/ready",parentData:data66,parentDataProperty:"ready",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.admitting !== undefined){
-if(!(validate1032(data66.admitting, {instancePath:instancePath+"/program/unitState/admitting",parentData:data66,parentDataProperty:"admitting",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.admitting, {instancePath:instancePath+"/program/unitState/admitting",parentData:data66,parentDataProperty:"admitting",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.running !== undefined){
-if(!(validate1032(data66.running, {instancePath:instancePath+"/program/unitState/running",parentData:data66,parentDataProperty:"running",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.running, {instancePath:instancePath+"/program/unitState/running",parentData:data66,parentDataProperty:"running",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.completed !== undefined){
-if(!(validate1032(data66.completed, {instancePath:instancePath+"/program/unitState/completed",parentData:data66,parentDataProperty:"completed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.completed, {instancePath:instancePath+"/program/unitState/completed",parentData:data66,parentDataProperty:"completed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.failed !== undefined){
-if(!(validate1032(data66.failed, {instancePath:instancePath+"/program/unitState/failed",parentData:data66,parentDataProperty:"failed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.failed, {instancePath:instancePath+"/program/unitState/failed",parentData:data66,parentDataProperty:"failed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.uncertain !== undefined){
-if(!(validate1032(data66.uncertain, {instancePath:instancePath+"/program/unitState/uncertain",parentData:data66,parentDataProperty:"uncertain",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.uncertain, {instancePath:instancePath+"/program/unitState/uncertain",parentData:data66,parentDataProperty:"uncertain",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.refused !== undefined){
-if(!(validate1032(data66.refused, {instancePath:instancePath+"/program/unitState/refused",parentData:data66,parentDataProperty:"refused",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.refused, {instancePath:instancePath+"/program/unitState/refused",parentData:data66,parentDataProperty:"refused",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.cancelled !== undefined){
-if(!(validate1032(data66.cancelled, {instancePath:instancePath+"/program/unitState/cancelled",parentData:data66,parentDataProperty:"cancelled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.cancelled, {instancePath:instancePath+"/program/unitState/cancelled",parentData:data66,parentDataProperty:"cancelled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.superseded !== undefined){
-if(!(validate1032(data66.superseded, {instancePath:instancePath+"/program/unitState/superseded",parentData:data66,parentDataProperty:"superseded",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.superseded, {instancePath:instancePath+"/program/unitState/superseded",parentData:data66,parentDataProperty:"superseded",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data66.owner !== undefined){
-if(!(validate1032(data66.owner, {instancePath:instancePath+"/program/unitState/owner",parentData:data66,parentDataProperty:"owner",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data66.owner, {instancePath:instancePath+"/program/unitState/owner",parentData:data66,parentDataProperty:"owner",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61625,38 +65483,38 @@ errors++;
 }
 }
 if(data40.details !== undefined){
-if(!(validate1032(data40.details, {instancePath:instancePath+"/program/details",parentData:data40,parentDataProperty:"details",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.details, {instancePath:instancePath+"/program/details",parentData:data40,parentDataProperty:"details",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.start !== undefined){
-if(!(validate1032(data40.start, {instancePath:instancePath+"/program/start",parentData:data40,parentDataProperty:"start",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.start, {instancePath:instancePath+"/program/start",parentData:data40,parentDataProperty:"start",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.startLabel !== undefined){
-if(!(validate1032(data40.startLabel, {instancePath:instancePath+"/program/startLabel",parentData:data40,parentDataProperty:"startLabel",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.startLabel, {instancePath:instancePath+"/program/startLabel",parentData:data40,parentDataProperty:"startLabel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.open !== undefined){
-if(!(validate1032(data40.open, {instancePath:instancePath+"/program/open",parentData:data40,parentDataProperty:"open",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.open, {instancePath:instancePath+"/program/open",parentData:data40,parentDataProperty:"open",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.openLabel !== undefined){
-if(!(validate1032(data40.openLabel, {instancePath:instancePath+"/program/openLabel",parentData:data40,parentDataProperty:"openLabel",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.openLabel, {instancePath:instancePath+"/program/openLabel",parentData:data40,parentDataProperty:"openLabel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.inputs !== undefined){
-if(!(validate1032(data40.inputs, {instancePath:instancePath+"/program/inputs",parentData:data40,parentDataProperty:"inputs",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.inputs, {instancePath:instancePath+"/program/inputs",parentData:data40,parentDataProperty:"inputs",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61706,20 +65564,20 @@ errors++;
 }
 }
 if(data84.needed !== undefined){
-if(!(validate1032(data84.needed, {instancePath:instancePath+"/program/inputState/needed",parentData:data84,parentDataProperty:"needed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data84.needed, {instancePath:instancePath+"/program/inputState/needed",parentData:data84,parentDataProperty:"needed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data84.default !== undefined){
-if(!(validate1032(data84.default, {instancePath:instancePath+"/program/inputState/default",parentData:data84,parentDataProperty:"default",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data84.default, {instancePath:instancePath+"/program/inputState/default",parentData:data84,parentDataProperty:"default",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data84.provided !== undefined){
-if(!(validate1032(data84.provided, {instancePath:instancePath+"/program/inputState/provided",parentData:data84,parentDataProperty:"provided",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data84.provided, {instancePath:instancePath+"/program/inputState/provided",parentData:data84,parentDataProperty:"provided",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61736,56 +65594,56 @@ errors++;
 }
 }
 if(data40.startNext !== undefined){
-if(!(validate1032(data40.startNext, {instancePath:instancePath+"/program/startNext",parentData:data40,parentDataProperty:"startNext",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.startNext, {instancePath:instancePath+"/program/startNext",parentData:data40,parentDataProperty:"startNext",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.startChosen !== undefined){
-if(!(validate1032(data40.startChosen, {instancePath:instancePath+"/program/startChosen",parentData:data40,parentDataProperty:"startChosen",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.startChosen, {instancePath:instancePath+"/program/startChosen",parentData:data40,parentDataProperty:"startChosen",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.startFor !== undefined){
-if(!(validate1032(data40.startFor, {instancePath:instancePath+"/program/startFor",parentData:data40,parentDataProperty:"startFor",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.startFor, {instancePath:instancePath+"/program/startFor",parentData:data40,parentDataProperty:"startFor",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.composerLabel !== undefined){
-if(!(validate1032(data40.composerLabel, {instancePath:instancePath+"/program/composerLabel",parentData:data40,parentDataProperty:"composerLabel",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.composerLabel, {instancePath:instancePath+"/program/composerLabel",parentData:data40,parentDataProperty:"composerLabel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.send !== undefined){
-if(!(validate1032(data40.send, {instancePath:instancePath+"/program/send",parentData:data40,parentDataProperty:"send",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.send, {instancePath:instancePath+"/program/send",parentData:data40,parentDataProperty:"send",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.startHint !== undefined){
-if(!(validate1032(data40.startHint, {instancePath:instancePath+"/program/startHint",parentData:data40,parentDataProperty:"startHint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.startHint, {instancePath:instancePath+"/program/startHint",parentData:data40,parentDataProperty:"startHint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.attachSoon !== undefined){
-if(!(validate1032(data40.attachSoon, {instancePath:instancePath+"/program/attachSoon",parentData:data40,parentDataProperty:"attachSoon",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.attachSoon, {instancePath:instancePath+"/program/attachSoon",parentData:data40,parentDataProperty:"attachSoon",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.noneLeft !== undefined){
-if(!(validate1032(data40.noneLeft, {instancePath:instancePath+"/program/noneLeft",parentData:data40,parentDataProperty:"noneLeft",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.noneLeft, {instancePath:instancePath+"/program/noneLeft",parentData:data40,parentDataProperty:"noneLeft",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.noneLeftText !== undefined){
-if(!(validate1032(data40.noneLeftText, {instancePath:instancePath+"/program/noneLeftText",parentData:data40,parentDataProperty:"noneLeftText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.noneLeftText, {instancePath:instancePath+"/program/noneLeftText",parentData:data40,parentDataProperty:"noneLeftText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61825,14 +65683,14 @@ errors++;
 }
 }
 if(data97.disabled !== undefined){
-if(!(validate1032(data97.disabled, {instancePath:instancePath+"/program/blocked/disabled",parentData:data97,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data97.disabled, {instancePath:instancePath+"/program/blocked/disabled",parentData:data97,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data97["needs-identity"] !== undefined){
-if(!(validate1032(data97["needs-identity"], {instancePath:instancePath+"/program/blocked/needs-identity",parentData:data97,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data97["needs-identity"], {instancePath:instancePath+"/program/blocked/needs-identity",parentData:data97,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61849,44 +65707,44 @@ errors++;
 }
 }
 if(data40.conversations !== undefined){
-if(!(validate1032(data40.conversations, {instancePath:instancePath+"/program/conversations",parentData:data40,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.conversations, {instancePath:instancePath+"/program/conversations",parentData:data40,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.conversationsEmpty !== undefined){
-if(!(validate1032(data40.conversationsEmpty, {instancePath:instancePath+"/program/conversationsEmpty",parentData:data40,parentDataProperty:"conversationsEmpty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.conversationsEmpty, {instancePath:instancePath+"/program/conversationsEmpty",parentData:data40,parentDataProperty:"conversationsEmpty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.conversationsEmptyText !== undefined){
-if(!(validate1032(data40.conversationsEmptyText, {instancePath:instancePath+"/program/conversationsEmptyText",parentData:data40,parentDataProperty:"conversationsEmptyText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.conversationsEmptyText, {instancePath:instancePath+"/program/conversationsEmptyText",parentData:data40,parentDataProperty:"conversationsEmptyText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.evidence !== undefined){
-if(!(validate1032(data40.evidence, {instancePath:instancePath+"/program/evidence",parentData:data40,parentDataProperty:"evidence",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.evidence, {instancePath:instancePath+"/program/evidence",parentData:data40,parentDataProperty:"evidence",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.evidenceHint !== undefined){
-if(!(validate1032(data40.evidenceHint, {instancePath:instancePath+"/program/evidenceHint",parentData:data40,parentDataProperty:"evidenceHint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.evidenceHint, {instancePath:instancePath+"/program/evidenceHint",parentData:data40,parentDataProperty:"evidenceHint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.evidenceRun !== undefined){
-if(!(validate1032(data40.evidenceRun, {instancePath:instancePath+"/program/evidenceRun",parentData:data40,parentDataProperty:"evidenceRun",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.evidenceRun, {instancePath:instancePath+"/program/evidenceRun",parentData:data40,parentDataProperty:"evidenceRun",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data40.evidenceRecord !== undefined){
-if(!(validate1032(data40.evidenceRecord, {instancePath:instancePath+"/program/evidenceRecord",parentData:data40,parentDataProperty:"evidenceRecord",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data40.evidenceRecord, {instancePath:instancePath+"/program/evidenceRecord",parentData:data40,parentDataProperty:"evidenceRecord",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -61936,20 +65794,20 @@ errors++;
 }
 }
 if(data107.passed !== undefined){
-if(!(validate1032(data107.passed, {instancePath:instancePath+"/program/evidenceResult/passed",parentData:data107,parentDataProperty:"passed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data107.passed, {instancePath:instancePath+"/program/evidenceResult/passed",parentData:data107,parentDataProperty:"passed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data107.failed !== undefined){
-if(!(validate1032(data107.failed, {instancePath:instancePath+"/program/evidenceResult/failed",parentData:data107,parentDataProperty:"failed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data107.failed, {instancePath:instancePath+"/program/evidenceResult/failed",parentData:data107,parentDataProperty:"failed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data107.blocked !== undefined){
-if(!(validate1032(data107.blocked, {instancePath:instancePath+"/program/evidenceResult/blocked",parentData:data107,parentDataProperty:"blocked",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data107.blocked, {instancePath:instancePath+"/program/evidenceResult/blocked",parentData:data107,parentDataProperty:"blocked",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -62093,62 +65951,62 @@ errors++;
 }
 }
 if(data111.from !== undefined){
-if(!(validate1032(data111.from, {instancePath:instancePath+"/after/from",parentData:data111,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.from, {instancePath:instancePath+"/after/from",parentData:data111,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.progression !== undefined){
-if(!(validate1032(data111.progression, {instancePath:instancePath+"/after/progression",parentData:data111,parentDataProperty:"progression",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.progression, {instancePath:instancePath+"/after/progression",parentData:data111,parentDataProperty:"progression",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.stage !== undefined){
-if(!(validate1032(data111.stage, {instancePath:instancePath+"/after/stage",parentData:data111,parentDataProperty:"stage",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.stage, {instancePath:instancePath+"/after/stage",parentData:data111,parentDataProperty:"stage",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.candidates !== undefined){
-if(!(validate1032(data111.candidates, {instancePath:instancePath+"/after/candidates",parentData:data111,parentDataProperty:"candidates",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.candidates, {instancePath:instancePath+"/after/candidates",parentData:data111,parentDataProperty:"candidates",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.startsWhen !== undefined){
-if(!(validate1032(data111.startsWhen, {instancePath:instancePath+"/after/startsWhen",parentData:data111,parentDataProperty:"startsWhen",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.startsWhen, {instancePath:instancePath+"/after/startsWhen",parentData:data111,parentDataProperty:"startsWhen",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.tracks !== undefined){
-if(!(validate1032(data111.tracks, {instancePath:instancePath+"/after/tracks",parentData:data111,parentDataProperty:"tracks",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.tracks, {instancePath:instancePath+"/after/tracks",parentData:data111,parentDataProperty:"tracks",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.trigger !== undefined){
-if(!(validate1032(data111.trigger, {instancePath:instancePath+"/after/trigger",parentData:data111,parentDataProperty:"trigger",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.trigger, {instancePath:instancePath+"/after/trigger",parentData:data111,parentDataProperty:"trigger",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.verticals !== undefined){
-if(!(validate1032(data111.verticals, {instancePath:instancePath+"/after/verticals",parentData:data111,parentDataProperty:"verticals",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.verticals, {instancePath:instancePath+"/after/verticals",parentData:data111,parentDataProperty:"verticals",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.inMvp !== undefined){
-if(!(validate1032(data111.inMvp, {instancePath:instancePath+"/after/inMvp",parentData:data111,parentDataProperty:"inMvp",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.inMvp, {instancePath:instancePath+"/after/inMvp",parentData:data111,parentDataProperty:"inMvp",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
 if(data111.fixed !== undefined){
-if(!(validate1032(data111.fixed, {instancePath:instancePath+"/after/fixed",parentData:data111,parentDataProperty:"fixed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1032.errors : vErrors.concat(validate1032.errors);
+if(!(validate1236(data111.fixed, {instancePath:instancePath+"/after/fixed",parentData:data111,parentDataProperty:"fixed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1236.errors : vErrors.concat(validate1236.errors);
 errors = vErrors.length;
 }
 }
@@ -62175,22 +66033,22 @@ vErrors.push(err152);
 }
 errors++;
 }
-validate1031.errors = vErrors;
+validate1235.errors = vErrors;
 return errors === 0;
 }
-validate1031.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1235.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract22 = validate1140;
+export const contract22 = validate1344;
 const schema267 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench-programs/v1.json","title":"Workbench programs","description":"src/content/workbench-programs.json: a plan run from the workbench as a project (docs/gcp-integration-plan.md GD7, section 6.10): its source, what done means, the questions it must answer, its demonstrations with their units, the owner inputs, and what comes after the MVP. Declared data, written from the plan it names, in the plan's own words: nothing the plan does not say is added, except that a unit's request also says which unit it is and where the plan is kept (a request cannot attach the plan yet). The states on the board are never typed here: they are derived from the conversations started for each unit (src/server/workbench/programs.js).","$comment":"Which programs exist is a fact about the world, so the list is 0..n (architecture rule 9). Source of the generated enum workbench-program-ids.","type":"object","additionalProperties":false,"required":["$schema","programs"],"properties":{"$schema":{"const":"../../contracts/editor/content/workbench-programs.schema.json"},"programs":{"type":"array","maxItems":10,"x-uniqueBy":"id","items":{"type":"object","additionalProperties":false,"required":["id","project","title","source","doneWhen","questions","demonstrations","inputs","after"],"properties":{"id":{"type":"string","maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"project":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/projectId","$comment":"The declared project whose page shows this program's board."},"title":{"$ref":"#/$defs/line","$comment":"The program's name."},"source":{"$ref":"#/$defs/source","$comment":"The plan the program is written from."},"doneWhen":{"$ref":"#/$defs/passage","$comment":"What done means, in the plan's words."},"questions":{"type":"array","maxItems":12,"x-uniqueBy":"id","$comment":"The questions the plan needs retained answers to. Each names the demonstration the plan says answers it; the board shows it answered once that demonstration is done (every unit the workbench starts for it completed).","items":{"type":"object","additionalProperties":false,"required":["id","text","demonstration"],"properties":{"id":{"type":"string","maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"text":{"$ref":"#/$defs/line"},"detail":{"$ref":"#/$defs/passage","$comment":"What answers it, in the plan's words."},"demonstration":{"$ref":"#/$defs/demonstrationNumber","$comment":"The demonstration the plan names as the one that answers it."},"onward":{"const":true,"$comment":"The plan says the answer continues in the demonstrations after it."}}}},"demonstrations":{"type":"array","maxItems":20,"x-uniqueBy":"number","x-sortedBy":{"key":"number","order":"asc"},"items":{"type":"object","additionalProperties":false,"required":["number","title","depths","units"],"properties":{"number":{"$ref":"#/$defs/demonstrationNumber"},"title":{"$ref":"#/$defs/line"},"detail":{"$ref":"#/$defs/passage","$comment":"What the demonstration shows."},"depths":{"type":"array","maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/line"},"$comment":"The walkthrough's depths it examines."},"firstEvidence":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/passage"},"$comment":"The verification tasks the plan lists before the demonstration's units, when it lists any."},"units":{"type":"array","maxItems":50,"x-uniqueBy":"number","x-sortedBy":{"key":"number","order":"asc"},"items":{"type":"object","additionalProperties":false,"required":["number","title"],"properties":{"number":{"type":"integer","minimum":1,"maximum":50},"title":{"$ref":"#/$defs/line"},"detail":{"$ref":"#/$defs/passage"},"owner":{"const":true,"$comment":"The plan has the owner do this unit, outside the workbench: the board marks it, derives no state for it and offers no composer, so it carries no request."},"request":{"$ref":"#/$defs/request","$comment":"The objective a conversation for this unit starts with: which demonstration and unit it is, the plan's text for the unit, and where the plan is kept (the plan has OV3 receive one request per unit with the plan attached; attaching files is coming soon). The composer is pre-filled with it, and the person may edit it before sending. It is proposed for approval like any objective (W1)."},"evidence":{"type":"array","maxItems":30,"items":{"$ref":"#/$defs/evidence"},"$comment":"Owner units only: a workbench unit's evidence is its own conversation's runs."}},"if":{"required":["owner"]},"then":{"not":{"required":["request"]}},"else":{"required":["request"]},"allOf":[{"if":{"type":"object","required":["evidence"]},"then":{"type":"object","required":["owner"]}}]}}}}},"inputs":{"type":"array","maxItems":30,"$comment":"What the plan needs from its owner, each with its state as the plan states it.","items":{"type":"object","additionalProperties":false,"required":["title","state"],"properties":{"title":{"$ref":"#/$defs/passage"},"detail":{"$ref":"#/$defs/passage"},"state":{"enum":["needed","default","provided"],"$comment":"needed: the owner has not given it. default: the plan proceeds with its stated default unless the owner names another. provided: given."}}}},"inputsNote":{"$ref":"#/$defs/passage","$comment":"What the plan says about the inputs as a whole."},"after":{"type":"object","additionalProperties":false,"required":["stages","tracks","verticals","fixed"],"$comment":"After the MVP (R2): the progression's stages, the tracks beside them, the provider verticals and what stays fixed.","properties":{"intro":{"$ref":"#/$defs/passage"},"stages":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["title","understand","candidates","startsWhen"],"properties":{"title":{"$ref":"#/$defs/line"},"understand":{"$ref":"#/$defs/passage","$comment":"What we come to understand."},"candidates":{"$ref":"#/$defs/passage"},"startsWhen":{"$ref":"#/$defs/passage"}}}},"tracksIntro":{"$ref":"#/$defs/passage"},"tracks":{"type":"array","maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"title":{"$ref":"#/$defs/line"},"detail":{"$ref":"#/$defs/passage"},"trigger":{"$ref":"#/$defs/passage"}}}},"verticalsSource":{"$ref":"#/$defs/source","$comment":"The document the verticals and what stays fixed come from, when it is not the program's own source."},"verticalsIntro":{"$ref":"#/$defs/passage"},"verticals":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["title","question","candidates","inMvp"],"properties":{"title":{"$ref":"#/$defs/line"},"question":{"$ref":"#/$defs/passage","$comment":"The question that decides the vertical."},"candidates":{"type":"array","minItems":1,"maxItems":12,"items":{"$ref":"#/$defs/line"}},"inMvp":{"$ref":"#/$defs/passage","$comment":"What of it is in the MVP, in the document's words."}}}},"fixedIntro":{"$ref":"#/$defs/passage"},"fixed":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"title":{"$ref":"#/$defs/line"},"detail":{"$ref":"#/$defs/passage"}}}}}}}}}},"$defs":{"line":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"A title or a short phrase: one line, never blank."},"passage":{"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"A passage of the plan's text; line breaks allowed, never blank."},"request":{"type":"string","minLength":1,"maxLength":4000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"At most the policy's objectiveMaxChars today (4000), so a unit's request is an objective the composer accepts as it stands."},"demonstrationNumber":{"type":"integer","minimum":1,"maximum":20},"source":{"type":"object","additionalProperties":false,"required":["title","revision","status"],"properties":{"title":{"$ref":"#/$defs/line"},"href":{"type":"string","maxLength":300,"pattern":"^https://\\S+$","$comment":"Where the document can be read, at the revision written from."},"revision":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},"status":{"$ref":"#/$defs/line"}}},"evidence":{"type":"object","additionalProperties":false,"required":["label","result","at","ref"],"$comment":"One retained receipt of a unit the owner does outside the workbench: a run of the estate (its id, readable with `sfx-api run <id>`) or a dated record kept in a repository. Typed from what was retained, never from a command having been sent: the board shows it and derives no state from it.","properties":{"label":{"$ref":"#/$defs/line"},"outcome":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,63}$","$comment":"The outcome's own status as retained, e.g. READ, EXCHANGED, COMPLETED, PLAN_FAILED."},"result":{"enum":["passed","failed","blocked"],"$comment":"What the receipt shows for the unit: the check passed, failed, or found a blocker."},"at":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"},"ref":{"type":"object","additionalProperties":false,"required":["kind","id"],"properties":{"kind":{"enum":["run","record"]},"id":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$","$comment":"A run id, or a record path within its repository."},"repository":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"revision":{"type":"string","pattern":"^[0-9a-f]{7,40}$"}},"allOf":[{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"run"}}},"then":{"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}}}},{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"record"}}},"then":{"type":"object","required":["repository","revision"]}}]},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of the run's outcome as read, or of the record's file."}}}}};
 const pattern137 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
 const schema269 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-project-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Workbench project ids declared in src/content/workbench-projects.json; the move post, the workbench query and stored conversations may only name these","type":"string","enum":["ov3-foundry","observatory","reporting-flights","sidefx-website","gcp-integration"]};
 
-function validate1143(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1347(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/generated/workbench-project-ids.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1143.evaluated;
+const evaluated0 = validate1347.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -62217,17 +66075,17 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate1143.errors = vErrors;
+validate1347.errors = vErrors;
 return errors === 0;
 }
-validate1143.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1347.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema271 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"A title or a short phrase: one line, never blank."};
 
-function validate1145(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1349(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1145.evaluated;
+const evaluated0 = validate1349.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -62276,18 +66134,18 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate1145.errors = vErrors;
+validate1349.errors = vErrors;
 return errors === 0;
 }
-validate1145.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1349.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema272 = {"type":"object","additionalProperties":false,"required":["title","revision","status"],"properties":{"title":{"$ref":"#/$defs/line"},"href":{"type":"string","maxLength":300,"pattern":"^https://\\S+$","$comment":"Where the document can be read, at the revision written from."},"revision":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},"status":{"$ref":"#/$defs/line"}}};
 const pattern139 = new RegExp("^https://\\S+$", "u");
 
-function validate1147(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1351(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1147.evaluated;
+const evaluated0 = validate1351.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -62338,8 +66196,8 @@ errors++;
 }
 }
 if(data.title !== undefined){
-if(!(validate1145(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data.title, {instancePath:instancePath+"/title",parentData:data,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
@@ -62424,8 +66282,8 @@ errors++;
 }
 }
 if(data.status !== undefined){
-if(!(validate1145(data.status, {instancePath:instancePath+"/status",parentData:data,parentDataProperty:"status",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data.status, {instancePath:instancePath+"/status",parentData:data,parentDataProperty:"status",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
@@ -62440,18 +66298,18 @@ vErrors.push(err11);
 }
 errors++;
 }
-validate1147.errors = vErrors;
+validate1351.errors = vErrors;
 return errors === 0;
 }
-validate1147.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1351.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema273 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"A passage of the plan's text; line breaks allowed, never blank."};
 const pattern141 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
 
-function validate1151(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1355(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1151.evaluated;
+const evaluated0 = validate1355.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -62500,17 +66358,17 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate1151.errors = vErrors;
+validate1355.errors = vErrors;
 return errors === 0;
 }
-validate1151.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1355.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema274 = {"type":"integer","minimum":1,"maximum":20};
 
-function validate1155(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1359(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1155.evaluated;
+const evaluated0 = validate1359.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -62549,17 +66407,17 @@ vErrors.push(err2);
 errors++;
 }
 }
-validate1155.errors = vErrors;
+validate1359.errors = vErrors;
 return errors === 0;
 }
-validate1155.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1359.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema275 = {"type":"string","minLength":1,"maxLength":4000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"At most the policy's objectiveMaxChars today (4000), so a unit's request is an objective the composer accepts as it stands."};
 
-function validate1164(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1368(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1164.evaluated;
+const evaluated0 = validate1368.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -62608,10 +66466,10 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate1164.errors = vErrors;
+validate1368.errors = vErrors;
 return errors === 0;
 }
-validate1164.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1368.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema276 = {"type":"object","additionalProperties":false,"required":["label","result","at","ref"],"$comment":"One retained receipt of a unit the owner does outside the workbench: a run of the estate (its id, readable with `sfx-api run <id>`) or a dated record kept in a repository. Typed from what was retained, never from a command having been sent: the board shows it and derives no state from it.","properties":{"label":{"$ref":"#/$defs/line"},"outcome":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,63}$","$comment":"The outcome's own status as retained, e.g. READ, EXCHANGED, COMPLETED, PLAN_FAILED."},"result":{"enum":["passed","failed","blocked"],"$comment":"What the receipt shows for the unit: the check passed, failed, or found a blocker."},"at":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"},"ref":{"type":"object","additionalProperties":false,"required":["kind","id"],"properties":{"kind":{"enum":["run","record"]},"id":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$","$comment":"A run id, or a record path within its repository."},"repository":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"revision":{"type":"string","pattern":"^[0-9a-f]{7,40}$"}},"allOf":[{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"run"}}},"then":{"type":"object","properties":{"id":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"}}}},{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"record"}}},"then":{"type":"object","required":["repository","revision"]}}]},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of the run's outcome as read, or of the record's file."}}};
 const pattern144 = new RegExp("^[A-Z][A-Z0-9_]{0,63}$", "u");
@@ -62622,10 +66480,10 @@ const pattern148 = new RegExp("^[a-z0-9][a-z0-9-]{0,62}$", "u");
 const pattern149 = new RegExp("^[0-9a-f]{7,40}$", "u");
 const pattern150 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 
-function validate1166(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1370(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1166.evaluated;
+const evaluated0 = validate1370.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -62686,8 +66544,8 @@ errors++;
 }
 }
 if(data.label !== undefined){
-if(!(validate1145(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
@@ -63137,17 +66995,17 @@ vErrors.push(err37);
 }
 errors++;
 }
-validate1166.errors = vErrors;
+validate1370.errors = vErrors;
 return errors === 0;
 }
-validate1166.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1370.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1140(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1344(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/workbench-programs/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1140.evaluated;
+const evaluated0 = validate1344.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -63354,26 +67212,26 @@ errors++;
 }
 }
 if(data2.project !== undefined){
-if(!(validate1143(data2.project, {instancePath:instancePath+"/programs/" + i0+"/project",parentData:data2,parentDataProperty:"project",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1143.errors : vErrors.concat(validate1143.errors);
+if(!(validate1347(data2.project, {instancePath:instancePath+"/programs/" + i0+"/project",parentData:data2,parentDataProperty:"project",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1347.errors : vErrors.concat(validate1347.errors);
 errors = vErrors.length;
 }
 }
 if(data2.title !== undefined){
-if(!(validate1145(data2.title, {instancePath:instancePath+"/programs/" + i0+"/title",parentData:data2,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data2.title, {instancePath:instancePath+"/programs/" + i0+"/title",parentData:data2,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
 if(data2.source !== undefined){
-if(!(validate1147(data2.source, {instancePath:instancePath+"/programs/" + i0+"/source",parentData:data2,parentDataProperty:"source",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1147.errors : vErrors.concat(validate1147.errors);
+if(!(validate1351(data2.source, {instancePath:instancePath+"/programs/" + i0+"/source",parentData:data2,parentDataProperty:"source",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1351.errors : vErrors.concat(validate1351.errors);
 errors = vErrors.length;
 }
 }
 if(data2.doneWhen !== undefined){
-if(!(validate1151(data2.doneWhen, {instancePath:instancePath+"/programs/" + i0+"/doneWhen",parentData:data2,parentDataProperty:"doneWhen",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data2.doneWhen, {instancePath:instancePath+"/programs/" + i0+"/doneWhen",parentData:data2,parentDataProperty:"doneWhen",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -63472,20 +67330,20 @@ errors++;
 }
 }
 if(data9.text !== undefined){
-if(!(validate1145(data9.text, {instancePath:instancePath+"/programs/" + i0+"/questions/" + i1+"/text",parentData:data9,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data9.text, {instancePath:instancePath+"/programs/" + i0+"/questions/" + i1+"/text",parentData:data9,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
 if(data9.detail !== undefined){
-if(!(validate1151(data9.detail, {instancePath:instancePath+"/programs/" + i0+"/questions/" + i1+"/detail",parentData:data9,parentDataProperty:"detail",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data9.detail, {instancePath:instancePath+"/programs/" + i0+"/questions/" + i1+"/detail",parentData:data9,parentDataProperty:"detail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
 if(data9.demonstration !== undefined){
-if(!(validate1155(data9.demonstration, {instancePath:instancePath+"/programs/" + i0+"/questions/" + i1+"/demonstration",parentData:data9,parentDataProperty:"demonstration",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1155.errors : vErrors.concat(validate1155.errors);
+if(!(validate1359(data9.demonstration, {instancePath:instancePath+"/programs/" + i0+"/questions/" + i1+"/demonstration",parentData:data9,parentDataProperty:"demonstration",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1359.errors : vErrors.concat(validate1359.errors);
 errors = vErrors.length;
 }
 }
@@ -63605,20 +67463,20 @@ errors++;
 }
 }
 if(data16.number !== undefined){
-if(!(validate1155(data16.number, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/number",parentData:data16,parentDataProperty:"number",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1155.errors : vErrors.concat(validate1155.errors);
+if(!(validate1359(data16.number, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/number",parentData:data16,parentDataProperty:"number",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1359.errors : vErrors.concat(validate1359.errors);
 errors = vErrors.length;
 }
 }
 if(data16.title !== undefined){
-if(!(validate1145(data16.title, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/title",parentData:data16,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data16.title, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/title",parentData:data16,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
 if(data16.detail !== undefined){
-if(!(validate1151(data16.detail, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/detail",parentData:data16,parentDataProperty:"detail",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data16.detail, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/detail",parentData:data16,parentDataProperty:"detail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -63637,8 +67495,8 @@ errors++;
 }
 const len3 = data20.length;
 for(let i3=0; i3<len3; i3++){
-if(!(validate1145(data20[i3], {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/depths/" + i3,parentData:data20,parentDataProperty:i3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data20[i3], {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/depths/" + i3,parentData:data20,parentDataProperty:i3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
@@ -63699,8 +67557,8 @@ errors++;
 }
 const len4 = data22.length;
 for(let i5=0; i5<len4; i5++){
-if(!(validate1151(data22[i5], {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/firstEvidence/" + i5,parentData:data22,parentDataProperty:i5,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data22[i5], {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/firstEvidence/" + i5,parentData:data22,parentDataProperty:i5,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -63974,14 +67832,14 @@ errors++;
 }
 }
 if(data25.title !== undefined){
-if(!(validate1145(data25.title, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/units/" + i6+"/title",parentData:data25,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data25.title, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/units/" + i6+"/title",parentData:data25,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
 if(data25.detail !== undefined){
-if(!(validate1151(data25.detail, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/units/" + i6+"/detail",parentData:data25,parentDataProperty:"detail",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data25.detail, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/units/" + i6+"/detail",parentData:data25,parentDataProperty:"detail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -63998,8 +67856,8 @@ errors++;
 }
 }
 if(data25.request !== undefined){
-if(!(validate1164(data25.request, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/units/" + i6+"/request",parentData:data25,parentDataProperty:"request",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1164.errors : vErrors.concat(validate1164.errors);
+if(!(validate1368(data25.request, {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/units/" + i6+"/request",parentData:data25,parentDataProperty:"request",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1368.errors : vErrors.concat(validate1368.errors);
 errors = vErrors.length;
 }
 }
@@ -64018,8 +67876,8 @@ errors++;
 }
 const len6 = data31.length;
 for(let i7=0; i7<len6; i7++){
-if(!(validate1166(data31[i7], {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/units/" + i6+"/evidence/" + i7,parentData:data31,parentDataProperty:i7,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1166.errors : vErrors.concat(validate1166.errors);
+if(!(validate1370(data31[i7], {instancePath:instancePath+"/programs/" + i0+"/demonstrations/" + i2+"/units/" + i6+"/evidence/" + i7,parentData:data31,parentDataProperty:i7,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1370.errors : vErrors.concat(validate1370.errors);
 errors = vErrors.length;
 }
 }
@@ -64173,14 +68031,14 @@ errors++;
 }
 }
 if(data34.title !== undefined){
-if(!(validate1151(data34.title, {instancePath:instancePath+"/programs/" + i0+"/inputs/" + i8+"/title",parentData:data34,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data34.title, {instancePath:instancePath+"/programs/" + i0+"/inputs/" + i8+"/title",parentData:data34,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
 if(data34.detail !== undefined){
-if(!(validate1151(data34.detail, {instancePath:instancePath+"/programs/" + i0+"/inputs/" + i8+"/detail",parentData:data34,parentDataProperty:"detail",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data34.detail, {instancePath:instancePath+"/programs/" + i0+"/inputs/" + i8+"/detail",parentData:data34,parentDataProperty:"detail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64222,8 +68080,8 @@ errors++;
 }
 }
 if(data2.inputsNote !== undefined){
-if(!(validate1151(data2.inputsNote, {instancePath:instancePath+"/programs/" + i0+"/inputsNote",parentData:data2,parentDataProperty:"inputsNote",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data2.inputsNote, {instancePath:instancePath+"/programs/" + i0+"/inputsNote",parentData:data2,parentDataProperty:"inputsNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64283,8 +68141,8 @@ errors++;
 }
 }
 if(data39.intro !== undefined){
-if(!(validate1151(data39.intro, {instancePath:instancePath+"/programs/" + i0+"/after/intro",parentData:data39,parentDataProperty:"intro",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data39.intro, {instancePath:instancePath+"/programs/" + i0+"/after/intro",parentData:data39,parentDataProperty:"intro",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64358,26 +68216,26 @@ errors++;
 }
 }
 if(data42.title !== undefined){
-if(!(validate1145(data42.title, {instancePath:instancePath+"/programs/" + i0+"/after/stages/" + i9+"/title",parentData:data42,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data42.title, {instancePath:instancePath+"/programs/" + i0+"/after/stages/" + i9+"/title",parentData:data42,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
 if(data42.understand !== undefined){
-if(!(validate1151(data42.understand, {instancePath:instancePath+"/programs/" + i0+"/after/stages/" + i9+"/understand",parentData:data42,parentDataProperty:"understand",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data42.understand, {instancePath:instancePath+"/programs/" + i0+"/after/stages/" + i9+"/understand",parentData:data42,parentDataProperty:"understand",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
 if(data42.candidates !== undefined){
-if(!(validate1151(data42.candidates, {instancePath:instancePath+"/programs/" + i0+"/after/stages/" + i9+"/candidates",parentData:data42,parentDataProperty:"candidates",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data42.candidates, {instancePath:instancePath+"/programs/" + i0+"/after/stages/" + i9+"/candidates",parentData:data42,parentDataProperty:"candidates",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
 if(data42.startsWhen !== undefined){
-if(!(validate1151(data42.startsWhen, {instancePath:instancePath+"/programs/" + i0+"/after/stages/" + i9+"/startsWhen",parentData:data42,parentDataProperty:"startsWhen",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data42.startsWhen, {instancePath:instancePath+"/programs/" + i0+"/after/stages/" + i9+"/startsWhen",parentData:data42,parentDataProperty:"startsWhen",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64406,8 +68264,8 @@ errors++;
 }
 }
 if(data39.tracksIntro !== undefined){
-if(!(validate1151(data39.tracksIntro, {instancePath:instancePath+"/programs/" + i0+"/after/tracksIntro",parentData:data39,parentDataProperty:"tracksIntro",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data39.tracksIntro, {instancePath:instancePath+"/programs/" + i0+"/after/tracksIntro",parentData:data39,parentDataProperty:"tracksIntro",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64451,20 +68309,20 @@ errors++;
 }
 }
 if(data49.title !== undefined){
-if(!(validate1145(data49.title, {instancePath:instancePath+"/programs/" + i0+"/after/tracks/" + i10+"/title",parentData:data49,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data49.title, {instancePath:instancePath+"/programs/" + i0+"/after/tracks/" + i10+"/title",parentData:data49,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
 if(data49.detail !== undefined){
-if(!(validate1151(data49.detail, {instancePath:instancePath+"/programs/" + i0+"/after/tracks/" + i10+"/detail",parentData:data49,parentDataProperty:"detail",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data49.detail, {instancePath:instancePath+"/programs/" + i0+"/after/tracks/" + i10+"/detail",parentData:data49,parentDataProperty:"detail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
 if(data49.trigger !== undefined){
-if(!(validate1151(data49.trigger, {instancePath:instancePath+"/programs/" + i0+"/after/tracks/" + i10+"/trigger",parentData:data49,parentDataProperty:"trigger",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data49.trigger, {instancePath:instancePath+"/programs/" + i0+"/after/tracks/" + i10+"/trigger",parentData:data49,parentDataProperty:"trigger",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64493,14 +68351,14 @@ errors++;
 }
 }
 if(data39.verticalsSource !== undefined){
-if(!(validate1147(data39.verticalsSource, {instancePath:instancePath+"/programs/" + i0+"/after/verticalsSource",parentData:data39,parentDataProperty:"verticalsSource",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1147.errors : vErrors.concat(validate1147.errors);
+if(!(validate1351(data39.verticalsSource, {instancePath:instancePath+"/programs/" + i0+"/after/verticalsSource",parentData:data39,parentDataProperty:"verticalsSource",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1351.errors : vErrors.concat(validate1351.errors);
 errors = vErrors.length;
 }
 }
 if(data39.verticalsIntro !== undefined){
-if(!(validate1151(data39.verticalsIntro, {instancePath:instancePath+"/programs/" + i0+"/after/verticalsIntro",parentData:data39,parentDataProperty:"verticalsIntro",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data39.verticalsIntro, {instancePath:instancePath+"/programs/" + i0+"/after/verticalsIntro",parentData:data39,parentDataProperty:"verticalsIntro",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64574,14 +68432,14 @@ errors++;
 }
 }
 if(data56.title !== undefined){
-if(!(validate1145(data56.title, {instancePath:instancePath+"/programs/" + i0+"/after/verticals/" + i11+"/title",parentData:data56,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data56.title, {instancePath:instancePath+"/programs/" + i0+"/after/verticals/" + i11+"/title",parentData:data56,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
 if(data56.question !== undefined){
-if(!(validate1151(data56.question, {instancePath:instancePath+"/programs/" + i0+"/after/verticals/" + i11+"/question",parentData:data56,parentDataProperty:"question",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data56.question, {instancePath:instancePath+"/programs/" + i0+"/after/verticals/" + i11+"/question",parentData:data56,parentDataProperty:"question",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64610,8 +68468,8 @@ errors++;
 }
 const len11 = data59.length;
 for(let i12=0; i12<len11; i12++){
-if(!(validate1145(data59[i12], {instancePath:instancePath+"/programs/" + i0+"/after/verticals/" + i11+"/candidates/" + i12,parentData:data59,parentDataProperty:i12,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data59[i12], {instancePath:instancePath+"/programs/" + i0+"/after/verticals/" + i11+"/candidates/" + i12,parentData:data59,parentDataProperty:i12,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
@@ -64628,8 +68486,8 @@ errors++;
 }
 }
 if(data56.inMvp !== undefined){
-if(!(validate1151(data56.inMvp, {instancePath:instancePath+"/programs/" + i0+"/after/verticals/" + i11+"/inMvp",parentData:data56,parentDataProperty:"inMvp",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data56.inMvp, {instancePath:instancePath+"/programs/" + i0+"/after/verticals/" + i11+"/inMvp",parentData:data56,parentDataProperty:"inMvp",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64658,8 +68516,8 @@ errors++;
 }
 }
 if(data39.fixedIntro !== undefined){
-if(!(validate1151(data39.fixedIntro, {instancePath:instancePath+"/programs/" + i0+"/after/fixedIntro",parentData:data39,parentDataProperty:"fixedIntro",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data39.fixedIntro, {instancePath:instancePath+"/programs/" + i0+"/after/fixedIntro",parentData:data39,parentDataProperty:"fixedIntro",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64703,14 +68561,14 @@ errors++;
 }
 }
 if(data64.title !== undefined){
-if(!(validate1145(data64.title, {instancePath:instancePath+"/programs/" + i0+"/after/fixed/" + i13+"/title",parentData:data64,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1145.errors : vErrors.concat(validate1145.errors);
+if(!(validate1349(data64.title, {instancePath:instancePath+"/programs/" + i0+"/after/fixed/" + i13+"/title",parentData:data64,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1349.errors : vErrors.concat(validate1349.errors);
 errors = vErrors.length;
 }
 }
 if(data64.detail !== undefined){
-if(!(validate1151(data64.detail, {instancePath:instancePath+"/programs/" + i0+"/after/fixed/" + i13+"/detail",parentData:data64,parentDataProperty:"detail",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1151.errors : vErrors.concat(validate1151.errors);
+if(!(validate1355(data64.detail, {instancePath:instancePath+"/programs/" + i0+"/after/fixed/" + i13+"/detail",parentData:data64,parentDataProperty:"detail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1355.errors : vErrors.concat(validate1355.errors);
 errors = vErrors.length;
 }
 }
@@ -64795,21 +68653,21 @@ vErrors.push(err115);
 }
 errors++;
 }
-validate1140.errors = vErrors;
+validate1344.errors = vErrors;
 return errors === 0;
 }
-validate1140.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1344.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract23 = validate1190;
+export const contract23 = validate1394;
 const schema277 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench-projects/v2.json","title":"Workbench projects","description":"src/content/workbench-projects.json: the projects a workbench conversation can be moved into (docs/workbench-plan.md, WD1). They are declared data until managing projects in the workbench arrives (coming soon). A project's id is what a conversation records; the generated enum workbench-project-ids is the only set the move post, the query and the conversation contract accept. v2 (docs/gcp-integration-plan.md GD7, GD15): a project may name the program its page shows as a board, and the roles that see it.","$comment":"Which projects exist is a fact about the world, so the list is 0..n (architecture rule 9).","type":"object","additionalProperties":false,"required":["$schema","projects"],"properties":{"$schema":{"const":"../../contracts/editor/content/workbench-projects.schema.json"},"projects":{"type":"array","maxItems":50,"x-uniqueBy":"id","items":{"type":"object","additionalProperties":false,"required":["id","name","color"],"properties":{"id":{"type":"string","maxLength":40,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","not":{"const":"none"},"$comment":"Stable: a conversation records it. Never `none`, which the query uses for \"no project\"."},"name":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$"},"color":{"enum":["indigo","green","gold","orchid"],"$comment":"One of the workbench's project tints."},"description":{"type":"string","minLength":1,"maxLength":200},"program":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/programId","$comment":"v2: the program (content/workbench-programs) this project's page shows as its board."},"roles":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role"},"$comment":"v2 (GD15): only a viewer holding one of these roles sees the project: it is listed, reachable and a move's target for them alone; anyone else gets the answer an undeclared project gets (404). The names are the access contract's own, so a project can never name a role the gate does not know. Absent: every viewer with the workbench role."}}}}}};
 const schema279 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/workbench-program-ids.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Declared program ids (src/content/workbench-programs.json); a project and a conversation's unit may only name these","type":"string","enum":["gcp-integration"]};
 
-function validate1193(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1397(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/generated/workbench-program-ids.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1193.evaluated;
+const evaluated0 = validate1397.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -64836,17 +68694,17 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate1193.errors = vErrors;
+validate1397.errors = vErrors;
 return errors === 0;
 }
-validate1193.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1397.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema282 = {"enum":["content","leads","workbench","views","operations"],"$comment":"Every role the admin gate knows. Other contracts refer to this list (identity/view, content/workbench-projects), so no role can be named that the gate does not know. v4: views (main's v3) and operations (the GCP integration's v3) together."};
 
-function validate1198(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1402(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1198.evaluated;
+const evaluated0 = validate1402.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -64863,17 +68721,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1198.errors = vErrors;
+validate1402.errors = vErrors;
 return errors === 0;
 }
-validate1198.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1402.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1190(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1394(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/workbench-projects/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1190.evaluated;
+const evaluated0 = validate1394.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -65147,8 +69005,8 @@ errors++;
 }
 }
 if(data2.program !== undefined){
-if(!(validate1193(data2.program, {instancePath:instancePath+"/projects/" + i0+"/program",parentData:data2,parentDataProperty:"program",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1193.errors : vErrors.concat(validate1193.errors);
+if(!(validate1397(data2.program, {instancePath:instancePath+"/projects/" + i0+"/program",parentData:data2,parentDataProperty:"program",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1397.errors : vErrors.concat(validate1397.errors);
 errors = vErrors.length;
 }
 }
@@ -65167,8 +69025,8 @@ errors++;
 }
 const len1 = data8.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate1198(data8[i1], {instancePath:instancePath+"/projects/" + i0+"/roles/" + i1,parentData:data8,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1198.errors : vErrors.concat(validate1198.errors);
+if(!(validate1402(data8[i1], {instancePath:instancePath+"/projects/" + i0+"/roles/" + i1,parentData:data8,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1402.errors : vErrors.concat(validate1402.errors);
 errors = vErrors.length;
 }
 }
@@ -65249,22 +69107,22 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate1190.errors = vErrors;
+validate1394.errors = vErrors;
 return errors === 0;
 }
-validate1190.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1394.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract24 = validate1200;
+export const contract24 = validate1404;
 const schema284 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench-services/v1.json","title":"Workbench declared services and providers","description":"src/content/workbench-services.json: which declared services the workbench offers and which providers its network page shows (docs/gcp-integration-plan.md GD11, sections 6.6 and 6.9). Only ids, the capability or provider each names, the one input the composer collects and the objective template live here; every word shown about them is read from the estate's declarations at request time (X1). Replaced by a published offered-services read when one exists (upstream request U10).","$comment":"Which services and providers exist is a fact about the world, so both lists are 0..n (architecture rule 9). Source of the generated enums workbench-service-ids and workbench-provider-ids and of the generated dispatch workbench-service-inputs (each service's input rule as schema constraints).","type":"object","additionalProperties":false,"required":["$schema","services","providers"],"properties":{"$schema":{"const":"../../contracts/editor/content/workbench-services.schema.json"},"services":{"type":"array","maxItems":30,"x-uniqueBy":"id","items":{"type":"object","additionalProperties":false,"required":["id","capabilityId","namespaceId","input","objective"],"properties":{"id":{"type":"string","maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","$comment":"Stable: a turn records it as its service's provenance."},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId","$comment":"The route the service names; shown as not declared while the catalog does not list it."},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"},"input":{"type":"object","additionalProperties":false,"required":["name","maxLength"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/inputName"},"maxLength":{"type":"integer","minimum":1,"maximum":400,"$comment":"At most the journey contract's inputValue bound (400)."},"pattern":{"type":"string","minLength":1,"maxLength":200,"$comment":"A regular expression the input must match, applied as a schema pattern by the generated dispatch."}}},"objective":{"type":"string","minLength":1,"maxLength":2000,"pattern":"\\{input\\}","$comment":"The objective template in the service's words, with {input} where the declared input goes. The person may edit the composed text before approving it."}}}},"providers":{"type":"array","maxItems":30,"x-uniqueBy":"id","items":{"type":"object","additionalProperties":false,"required":["id","providerId"],"properties":{"id":{"type":"string","maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","$comment":"Stable: a stored inspection records it."},"providerId":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/providerId"}}}}}};
 const pattern159 = new RegExp("\\{input\\}", "u");
 const schema285 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"};
 const pattern156 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
 
-function validate1201(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1405(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1201.evaluated;
+const evaluated0 = validate1405.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -65293,18 +69151,18 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate1201.errors = vErrors;
+validate1405.errors = vErrors;
 return errors === 0;
 }
-validate1201.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1405.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema286 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it, e.g. sidefx:capabilities."};
 const pattern157 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 
-function validate1203(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1407(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1203.evaluated;
+const evaluated0 = validate1407.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -65333,18 +69191,18 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate1203.errors = vErrors;
+validate1407.errors = vErrors;
 return errors === 0;
 }
-validate1203.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1407.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema287 = {"type":"string","pattern":"^[a-z][A-Za-z0-9-]{0,39}$","$comment":"The name of a service's one declared input, e.g. company."};
 const pattern158 = new RegExp("^[a-z][A-Za-z0-9-]{0,39}$", "u");
 
-function validate1205(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1409(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1205.evaluated;
+const evaluated0 = validate1409.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -65373,18 +69231,18 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate1205.errors = vErrors;
+validate1409.errors = vErrors;
 return errors === 0;
 }
-validate1205.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1409.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema288 = {"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,99}$","$comment":"A provider as the registry names it (GET /sfx/v1/providers/{providerId}/inspection), e.g. sfx-vault-file-host."};
 const pattern161 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
 
-function validate1207(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1411(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1207.evaluated;
+const evaluated0 = validate1411.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -65413,17 +69271,17 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate1207.errors = vErrors;
+validate1411.errors = vErrors;
 return errors === 0;
 }
-validate1207.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1411.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1200(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1404(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/workbench-services/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1200.evaluated;
+const evaluated0 = validate1404.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -65600,14 +69458,14 @@ errors++;
 }
 }
 if(data2.capabilityId !== undefined){
-if(!(validate1201(data2.capabilityId, {instancePath:instancePath+"/services/" + i0+"/capabilityId",parentData:data2,parentDataProperty:"capabilityId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1201.errors : vErrors.concat(validate1201.errors);
+if(!(validate1405(data2.capabilityId, {instancePath:instancePath+"/services/" + i0+"/capabilityId",parentData:data2,parentDataProperty:"capabilityId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1405.errors : vErrors.concat(validate1405.errors);
 errors = vErrors.length;
 }
 }
 if(data2.namespaceId !== undefined){
-if(!(validate1203(data2.namespaceId, {instancePath:instancePath+"/services/" + i0+"/namespaceId",parentData:data2,parentDataProperty:"namespaceId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1203.errors : vErrors.concat(validate1203.errors);
+if(!(validate1407(data2.namespaceId, {instancePath:instancePath+"/services/" + i0+"/namespaceId",parentData:data2,parentDataProperty:"namespaceId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1407.errors : vErrors.concat(validate1407.errors);
 errors = vErrors.length;
 }
 }
@@ -65647,8 +69505,8 @@ errors++;
 }
 }
 if(data6.name !== undefined){
-if(!(validate1205(data6.name, {instancePath:instancePath+"/services/" + i0+"/input/name",parentData:data6,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1205.errors : vErrors.concat(validate1205.errors);
+if(!(validate1409(data6.name, {instancePath:instancePath+"/services/" + i0+"/input/name",parentData:data6,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1409.errors : vErrors.concat(validate1409.errors);
 errors = vErrors.length;
 }
 }
@@ -65898,8 +69756,8 @@ errors++;
 }
 }
 if(data12.providerId !== undefined){
-if(!(validate1207(data12.providerId, {instancePath:instancePath+"/providers/" + i1+"/providerId",parentData:data12,parentDataProperty:"providerId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1207.errors : vErrors.concat(validate1207.errors);
+if(!(validate1411(data12.providerId, {instancePath:instancePath+"/providers/" + i1+"/providerId",parentData:data12,parentDataProperty:"providerId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1411.errors : vErrors.concat(validate1411.errors);
 errors = vErrors.length;
 }
 }
@@ -65948,20 +69806,20 @@ vErrors.push(err42);
 }
 errors++;
 }
-validate1200.errors = vErrors;
+validate1404.errors = vErrors;
 return errors === 0;
 }
-validate1200.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1404.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract25 = validate1209;
+export const contract25 = validate1413;
 const schema289 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench-views/v1.json","title":"Outcome views editor copy","description":"Chrome and notices for managing outcome views from the OV3 network.","type":"object","additionalProperties":false,"required":["$schema","overview","views","navigation","heading","intro","publishedCount","draftCount","missingCount","contract","view","state","blocks","runs","actions","published","draft","archived","missing","design","edit","empty","noSample","invalidPreview","preview","history","newDraft","save","publish","archive","restore","name","json","sample","chooseSample","openRun","phone","desktop","selectBlock","addBlock","up","down","remove","addItem","condition","fields","inspector","maps","mapName","addMap","code","label","tone","addCode","checks","clear","unaccounted","checkIssue","root","refreshing","previewFailed","unsaved","revision","by","when","action","saveAction","publishAction","restoreAction","archiveAction","restoredFrom"],"properties":{"$schema":{"const":"../../contracts/editor/content/workbench-views.schema.json"},"overview":{"$ref":"#/$defs/copy"},"views":{"$ref":"#/$defs/copy"},"navigation":{"$ref":"#/$defs/copy"},"heading":{"$ref":"#/$defs/copy"},"intro":{"$ref":"#/$defs/copy"},"publishedCount":{"$ref":"#/$defs/copy"},"draftCount":{"$ref":"#/$defs/copy"},"missingCount":{"$ref":"#/$defs/copy"},"contract":{"$ref":"#/$defs/copy"},"view":{"$ref":"#/$defs/copy"},"state":{"$ref":"#/$defs/copy"},"blocks":{"$ref":"#/$defs/copy"},"runs":{"$ref":"#/$defs/copy"},"actions":{"$ref":"#/$defs/copy"},"published":{"$ref":"#/$defs/copy"},"draft":{"$ref":"#/$defs/copy"},"archived":{"$ref":"#/$defs/copy"},"missing":{"$ref":"#/$defs/copy"},"design":{"$ref":"#/$defs/copy"},"edit":{"$ref":"#/$defs/copy"},"empty":{"$ref":"#/$defs/copy"},"noSample":{"$ref":"#/$defs/copy"},"invalidPreview":{"$ref":"#/$defs/copy"},"preview":{"$ref":"#/$defs/copy"},"history":{"$ref":"#/$defs/copy"},"newDraft":{"$ref":"#/$defs/copy"},"save":{"$ref":"#/$defs/copy"},"publish":{"$ref":"#/$defs/copy"},"archive":{"$ref":"#/$defs/copy"},"restore":{"$ref":"#/$defs/copy"},"name":{"$ref":"#/$defs/copy"},"json":{"$ref":"#/$defs/copy"},"sample":{"$ref":"#/$defs/copy"},"chooseSample":{"$ref":"#/$defs/copy"},"openRun":{"$ref":"#/$defs/copy"},"phone":{"$ref":"#/$defs/copy"},"desktop":{"$ref":"#/$defs/copy"},"selectBlock":{"$ref":"#/$defs/copy"},"addBlock":{"$ref":"#/$defs/copy"},"up":{"$ref":"#/$defs/copy"},"down":{"$ref":"#/$defs/copy"},"remove":{"$ref":"#/$defs/copy"},"addItem":{"$ref":"#/$defs/copy"},"condition":{"$ref":"#/$defs/copy"},"fields":{"$ref":"#/$defs/copy"},"inspector":{"$ref":"#/$defs/copy"},"maps":{"$ref":"#/$defs/copy"},"mapName":{"$ref":"#/$defs/copy"},"addMap":{"$ref":"#/$defs/copy"},"code":{"$ref":"#/$defs/copy"},"label":{"$ref":"#/$defs/copy"},"tone":{"$ref":"#/$defs/copy"},"addCode":{"$ref":"#/$defs/copy"},"checks":{"$ref":"#/$defs/copy"},"clear":{"$ref":"#/$defs/copy"},"unaccounted":{"$ref":"#/$defs/copy"},"checkIssue":{"$ref":"#/$defs/copy"},"root":{"$ref":"#/$defs/copy"},"refreshing":{"$ref":"#/$defs/copy"},"previewFailed":{"$ref":"#/$defs/copy"},"unsaved":{"$ref":"#/$defs/copy"},"revision":{"$ref":"#/$defs/copy"},"by":{"$ref":"#/$defs/copy"},"when":{"$ref":"#/$defs/copy"},"action":{"$ref":"#/$defs/copy"},"saveAction":{"$ref":"#/$defs/copy"},"publishAction":{"$ref":"#/$defs/copy"},"restoreAction":{"$ref":"#/$defs/copy"},"archiveAction":{"$ref":"#/$defs/copy"},"restoredFrom":{"$ref":"#/$defs/copy"}},"$defs":{"copy":{"type":"string","minLength":1,"maxLength":240}}};
 const schema290 = {"type":"string","minLength":1,"maxLength":240};
 
-function validate1210(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1414(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1210.evaluated;
+const evaluated0 = validate1414.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -66000,17 +69858,17 @@ vErrors.push(err2);
 }
 errors++;
 }
-validate1210.errors = vErrors;
+validate1414.errors = vErrors;
 return errors === 0;
 }
-validate1210.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1414.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1209(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1413(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/workbench-views/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1209.evaluated;
+const evaluated0 = validate1413.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -66753,422 +70611,422 @@ errors++;
 }
 }
 if(data.overview !== undefined){
-if(!(validate1210(data.overview, {instancePath:instancePath+"/overview",parentData:data,parentDataProperty:"overview",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.overview, {instancePath:instancePath+"/overview",parentData:data,parentDataProperty:"overview",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.views !== undefined){
-if(!(validate1210(data.views, {instancePath:instancePath+"/views",parentData:data,parentDataProperty:"views",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.views, {instancePath:instancePath+"/views",parentData:data,parentDataProperty:"views",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.navigation !== undefined){
-if(!(validate1210(data.navigation, {instancePath:instancePath+"/navigation",parentData:data,parentDataProperty:"navigation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.navigation, {instancePath:instancePath+"/navigation",parentData:data,parentDataProperty:"navigation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.heading !== undefined){
-if(!(validate1210(data.heading, {instancePath:instancePath+"/heading",parentData:data,parentDataProperty:"heading",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.heading, {instancePath:instancePath+"/heading",parentData:data,parentDataProperty:"heading",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.intro !== undefined){
-if(!(validate1210(data.intro, {instancePath:instancePath+"/intro",parentData:data,parentDataProperty:"intro",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.intro, {instancePath:instancePath+"/intro",parentData:data,parentDataProperty:"intro",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.publishedCount !== undefined){
-if(!(validate1210(data.publishedCount, {instancePath:instancePath+"/publishedCount",parentData:data,parentDataProperty:"publishedCount",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.publishedCount, {instancePath:instancePath+"/publishedCount",parentData:data,parentDataProperty:"publishedCount",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.draftCount !== undefined){
-if(!(validate1210(data.draftCount, {instancePath:instancePath+"/draftCount",parentData:data,parentDataProperty:"draftCount",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.draftCount, {instancePath:instancePath+"/draftCount",parentData:data,parentDataProperty:"draftCount",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.missingCount !== undefined){
-if(!(validate1210(data.missingCount, {instancePath:instancePath+"/missingCount",parentData:data,parentDataProperty:"missingCount",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.missingCount, {instancePath:instancePath+"/missingCount",parentData:data,parentDataProperty:"missingCount",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.contract !== undefined){
-if(!(validate1210(data.contract, {instancePath:instancePath+"/contract",parentData:data,parentDataProperty:"contract",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.contract, {instancePath:instancePath+"/contract",parentData:data,parentDataProperty:"contract",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.view !== undefined){
-if(!(validate1210(data.view, {instancePath:instancePath+"/view",parentData:data,parentDataProperty:"view",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.view, {instancePath:instancePath+"/view",parentData:data,parentDataProperty:"view",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.state !== undefined){
-if(!(validate1210(data.state, {instancePath:instancePath+"/state",parentData:data,parentDataProperty:"state",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.state, {instancePath:instancePath+"/state",parentData:data,parentDataProperty:"state",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.blocks !== undefined){
-if(!(validate1210(data.blocks, {instancePath:instancePath+"/blocks",parentData:data,parentDataProperty:"blocks",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.blocks, {instancePath:instancePath+"/blocks",parentData:data,parentDataProperty:"blocks",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.runs !== undefined){
-if(!(validate1210(data.runs, {instancePath:instancePath+"/runs",parentData:data,parentDataProperty:"runs",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.runs, {instancePath:instancePath+"/runs",parentData:data,parentDataProperty:"runs",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.actions !== undefined){
-if(!(validate1210(data.actions, {instancePath:instancePath+"/actions",parentData:data,parentDataProperty:"actions",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.actions, {instancePath:instancePath+"/actions",parentData:data,parentDataProperty:"actions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.published !== undefined){
-if(!(validate1210(data.published, {instancePath:instancePath+"/published",parentData:data,parentDataProperty:"published",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.published, {instancePath:instancePath+"/published",parentData:data,parentDataProperty:"published",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.draft !== undefined){
-if(!(validate1210(data.draft, {instancePath:instancePath+"/draft",parentData:data,parentDataProperty:"draft",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.draft, {instancePath:instancePath+"/draft",parentData:data,parentDataProperty:"draft",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.archived !== undefined){
-if(!(validate1210(data.archived, {instancePath:instancePath+"/archived",parentData:data,parentDataProperty:"archived",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.archived, {instancePath:instancePath+"/archived",parentData:data,parentDataProperty:"archived",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.missing !== undefined){
-if(!(validate1210(data.missing, {instancePath:instancePath+"/missing",parentData:data,parentDataProperty:"missing",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.missing, {instancePath:instancePath+"/missing",parentData:data,parentDataProperty:"missing",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.design !== undefined){
-if(!(validate1210(data.design, {instancePath:instancePath+"/design",parentData:data,parentDataProperty:"design",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.design, {instancePath:instancePath+"/design",parentData:data,parentDataProperty:"design",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.edit !== undefined){
-if(!(validate1210(data.edit, {instancePath:instancePath+"/edit",parentData:data,parentDataProperty:"edit",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.edit, {instancePath:instancePath+"/edit",parentData:data,parentDataProperty:"edit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.empty !== undefined){
-if(!(validate1210(data.empty, {instancePath:instancePath+"/empty",parentData:data,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.empty, {instancePath:instancePath+"/empty",parentData:data,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.noSample !== undefined){
-if(!(validate1210(data.noSample, {instancePath:instancePath+"/noSample",parentData:data,parentDataProperty:"noSample",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.noSample, {instancePath:instancePath+"/noSample",parentData:data,parentDataProperty:"noSample",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.invalidPreview !== undefined){
-if(!(validate1210(data.invalidPreview, {instancePath:instancePath+"/invalidPreview",parentData:data,parentDataProperty:"invalidPreview",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.invalidPreview, {instancePath:instancePath+"/invalidPreview",parentData:data,parentDataProperty:"invalidPreview",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.preview !== undefined){
-if(!(validate1210(data.preview, {instancePath:instancePath+"/preview",parentData:data,parentDataProperty:"preview",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.preview, {instancePath:instancePath+"/preview",parentData:data,parentDataProperty:"preview",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.history !== undefined){
-if(!(validate1210(data.history, {instancePath:instancePath+"/history",parentData:data,parentDataProperty:"history",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.history, {instancePath:instancePath+"/history",parentData:data,parentDataProperty:"history",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.newDraft !== undefined){
-if(!(validate1210(data.newDraft, {instancePath:instancePath+"/newDraft",parentData:data,parentDataProperty:"newDraft",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.newDraft, {instancePath:instancePath+"/newDraft",parentData:data,parentDataProperty:"newDraft",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.save !== undefined){
-if(!(validate1210(data.save, {instancePath:instancePath+"/save",parentData:data,parentDataProperty:"save",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.save, {instancePath:instancePath+"/save",parentData:data,parentDataProperty:"save",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.publish !== undefined){
-if(!(validate1210(data.publish, {instancePath:instancePath+"/publish",parentData:data,parentDataProperty:"publish",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.publish, {instancePath:instancePath+"/publish",parentData:data,parentDataProperty:"publish",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.archive !== undefined){
-if(!(validate1210(data.archive, {instancePath:instancePath+"/archive",parentData:data,parentDataProperty:"archive",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.archive, {instancePath:instancePath+"/archive",parentData:data,parentDataProperty:"archive",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.restore !== undefined){
-if(!(validate1210(data.restore, {instancePath:instancePath+"/restore",parentData:data,parentDataProperty:"restore",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.restore, {instancePath:instancePath+"/restore",parentData:data,parentDataProperty:"restore",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.name !== undefined){
-if(!(validate1210(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.name, {instancePath:instancePath+"/name",parentData:data,parentDataProperty:"name",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.json !== undefined){
-if(!(validate1210(data.json, {instancePath:instancePath+"/json",parentData:data,parentDataProperty:"json",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.json, {instancePath:instancePath+"/json",parentData:data,parentDataProperty:"json",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.sample !== undefined){
-if(!(validate1210(data.sample, {instancePath:instancePath+"/sample",parentData:data,parentDataProperty:"sample",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.sample, {instancePath:instancePath+"/sample",parentData:data,parentDataProperty:"sample",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.chooseSample !== undefined){
-if(!(validate1210(data.chooseSample, {instancePath:instancePath+"/chooseSample",parentData:data,parentDataProperty:"chooseSample",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.chooseSample, {instancePath:instancePath+"/chooseSample",parentData:data,parentDataProperty:"chooseSample",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.openRun !== undefined){
-if(!(validate1210(data.openRun, {instancePath:instancePath+"/openRun",parentData:data,parentDataProperty:"openRun",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.openRun, {instancePath:instancePath+"/openRun",parentData:data,parentDataProperty:"openRun",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.phone !== undefined){
-if(!(validate1210(data.phone, {instancePath:instancePath+"/phone",parentData:data,parentDataProperty:"phone",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.phone, {instancePath:instancePath+"/phone",parentData:data,parentDataProperty:"phone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.desktop !== undefined){
-if(!(validate1210(data.desktop, {instancePath:instancePath+"/desktop",parentData:data,parentDataProperty:"desktop",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.desktop, {instancePath:instancePath+"/desktop",parentData:data,parentDataProperty:"desktop",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.selectBlock !== undefined){
-if(!(validate1210(data.selectBlock, {instancePath:instancePath+"/selectBlock",parentData:data,parentDataProperty:"selectBlock",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.selectBlock, {instancePath:instancePath+"/selectBlock",parentData:data,parentDataProperty:"selectBlock",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.addBlock !== undefined){
-if(!(validate1210(data.addBlock, {instancePath:instancePath+"/addBlock",parentData:data,parentDataProperty:"addBlock",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.addBlock, {instancePath:instancePath+"/addBlock",parentData:data,parentDataProperty:"addBlock",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.up !== undefined){
-if(!(validate1210(data.up, {instancePath:instancePath+"/up",parentData:data,parentDataProperty:"up",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.up, {instancePath:instancePath+"/up",parentData:data,parentDataProperty:"up",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.down !== undefined){
-if(!(validate1210(data.down, {instancePath:instancePath+"/down",parentData:data,parentDataProperty:"down",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.down, {instancePath:instancePath+"/down",parentData:data,parentDataProperty:"down",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.remove !== undefined){
-if(!(validate1210(data.remove, {instancePath:instancePath+"/remove",parentData:data,parentDataProperty:"remove",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.remove, {instancePath:instancePath+"/remove",parentData:data,parentDataProperty:"remove",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.addItem !== undefined){
-if(!(validate1210(data.addItem, {instancePath:instancePath+"/addItem",parentData:data,parentDataProperty:"addItem",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.addItem, {instancePath:instancePath+"/addItem",parentData:data,parentDataProperty:"addItem",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.condition !== undefined){
-if(!(validate1210(data.condition, {instancePath:instancePath+"/condition",parentData:data,parentDataProperty:"condition",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.condition, {instancePath:instancePath+"/condition",parentData:data,parentDataProperty:"condition",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.fields !== undefined){
-if(!(validate1210(data.fields, {instancePath:instancePath+"/fields",parentData:data,parentDataProperty:"fields",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.fields, {instancePath:instancePath+"/fields",parentData:data,parentDataProperty:"fields",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.inspector !== undefined){
-if(!(validate1210(data.inspector, {instancePath:instancePath+"/inspector",parentData:data,parentDataProperty:"inspector",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.inspector, {instancePath:instancePath+"/inspector",parentData:data,parentDataProperty:"inspector",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.maps !== undefined){
-if(!(validate1210(data.maps, {instancePath:instancePath+"/maps",parentData:data,parentDataProperty:"maps",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.maps, {instancePath:instancePath+"/maps",parentData:data,parentDataProperty:"maps",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.mapName !== undefined){
-if(!(validate1210(data.mapName, {instancePath:instancePath+"/mapName",parentData:data,parentDataProperty:"mapName",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.mapName, {instancePath:instancePath+"/mapName",parentData:data,parentDataProperty:"mapName",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.addMap !== undefined){
-if(!(validate1210(data.addMap, {instancePath:instancePath+"/addMap",parentData:data,parentDataProperty:"addMap",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.addMap, {instancePath:instancePath+"/addMap",parentData:data,parentDataProperty:"addMap",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.code !== undefined){
-if(!(validate1210(data.code, {instancePath:instancePath+"/code",parentData:data,parentDataProperty:"code",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.code, {instancePath:instancePath+"/code",parentData:data,parentDataProperty:"code",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.label !== undefined){
-if(!(validate1210(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.label, {instancePath:instancePath+"/label",parentData:data,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.tone !== undefined){
-if(!(validate1210(data.tone, {instancePath:instancePath+"/tone",parentData:data,parentDataProperty:"tone",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.tone, {instancePath:instancePath+"/tone",parentData:data,parentDataProperty:"tone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.addCode !== undefined){
-if(!(validate1210(data.addCode, {instancePath:instancePath+"/addCode",parentData:data,parentDataProperty:"addCode",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.addCode, {instancePath:instancePath+"/addCode",parentData:data,parentDataProperty:"addCode",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.checks !== undefined){
-if(!(validate1210(data.checks, {instancePath:instancePath+"/checks",parentData:data,parentDataProperty:"checks",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.checks, {instancePath:instancePath+"/checks",parentData:data,parentDataProperty:"checks",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.clear !== undefined){
-if(!(validate1210(data.clear, {instancePath:instancePath+"/clear",parentData:data,parentDataProperty:"clear",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.clear, {instancePath:instancePath+"/clear",parentData:data,parentDataProperty:"clear",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.unaccounted !== undefined){
-if(!(validate1210(data.unaccounted, {instancePath:instancePath+"/unaccounted",parentData:data,parentDataProperty:"unaccounted",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.unaccounted, {instancePath:instancePath+"/unaccounted",parentData:data,parentDataProperty:"unaccounted",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.checkIssue !== undefined){
-if(!(validate1210(data.checkIssue, {instancePath:instancePath+"/checkIssue",parentData:data,parentDataProperty:"checkIssue",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.checkIssue, {instancePath:instancePath+"/checkIssue",parentData:data,parentDataProperty:"checkIssue",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.root !== undefined){
-if(!(validate1210(data.root, {instancePath:instancePath+"/root",parentData:data,parentDataProperty:"root",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.root, {instancePath:instancePath+"/root",parentData:data,parentDataProperty:"root",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.refreshing !== undefined){
-if(!(validate1210(data.refreshing, {instancePath:instancePath+"/refreshing",parentData:data,parentDataProperty:"refreshing",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.refreshing, {instancePath:instancePath+"/refreshing",parentData:data,parentDataProperty:"refreshing",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.previewFailed !== undefined){
-if(!(validate1210(data.previewFailed, {instancePath:instancePath+"/previewFailed",parentData:data,parentDataProperty:"previewFailed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.previewFailed, {instancePath:instancePath+"/previewFailed",parentData:data,parentDataProperty:"previewFailed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.unsaved !== undefined){
-if(!(validate1210(data.unsaved, {instancePath:instancePath+"/unsaved",parentData:data,parentDataProperty:"unsaved",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.unsaved, {instancePath:instancePath+"/unsaved",parentData:data,parentDataProperty:"unsaved",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.revision !== undefined){
-if(!(validate1210(data.revision, {instancePath:instancePath+"/revision",parentData:data,parentDataProperty:"revision",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.revision, {instancePath:instancePath+"/revision",parentData:data,parentDataProperty:"revision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.by !== undefined){
-if(!(validate1210(data.by, {instancePath:instancePath+"/by",parentData:data,parentDataProperty:"by",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.by, {instancePath:instancePath+"/by",parentData:data,parentDataProperty:"by",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.when !== undefined){
-if(!(validate1210(data.when, {instancePath:instancePath+"/when",parentData:data,parentDataProperty:"when",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.when, {instancePath:instancePath+"/when",parentData:data,parentDataProperty:"when",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.action !== undefined){
-if(!(validate1210(data.action, {instancePath:instancePath+"/action",parentData:data,parentDataProperty:"action",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.action, {instancePath:instancePath+"/action",parentData:data,parentDataProperty:"action",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.saveAction !== undefined){
-if(!(validate1210(data.saveAction, {instancePath:instancePath+"/saveAction",parentData:data,parentDataProperty:"saveAction",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.saveAction, {instancePath:instancePath+"/saveAction",parentData:data,parentDataProperty:"saveAction",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.publishAction !== undefined){
-if(!(validate1210(data.publishAction, {instancePath:instancePath+"/publishAction",parentData:data,parentDataProperty:"publishAction",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.publishAction, {instancePath:instancePath+"/publishAction",parentData:data,parentDataProperty:"publishAction",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.restoreAction !== undefined){
-if(!(validate1210(data.restoreAction, {instancePath:instancePath+"/restoreAction",parentData:data,parentDataProperty:"restoreAction",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.restoreAction, {instancePath:instancePath+"/restoreAction",parentData:data,parentDataProperty:"restoreAction",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.archiveAction !== undefined){
-if(!(validate1210(data.archiveAction, {instancePath:instancePath+"/archiveAction",parentData:data,parentDataProperty:"archiveAction",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.archiveAction, {instancePath:instancePath+"/archiveAction",parentData:data,parentDataProperty:"archiveAction",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
 if(data.restoredFrom !== undefined){
-if(!(validate1210(data.restoredFrom, {instancePath:instancePath+"/restoredFrom",parentData:data,parentDataProperty:"restoredFrom",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1210.errors : vErrors.concat(validate1210.errors);
+if(!(validate1414(data.restoredFrom, {instancePath:instancePath+"/restoredFrom",parentData:data,parentDataProperty:"restoredFrom",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1414.errors : vErrors.concat(validate1414.errors);
 errors = vErrors.length;
 }
 }
@@ -67183,20 +71041,20 @@ vErrors.push(err73);
 }
 errors++;
 }
-validate1209.errors = vErrors;
+validate1413.errors = vErrors;
 return errors === 0;
 }
-validate1209.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1413.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract26 = validate1281;
+export const contract26 = validate1485;
 const schema291 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/content/workbench/v4.json","title":"Workbench copy","description":"src/content/workbench.json: every string of the signed-in workbench (docs/workbench-plan.md). The page titles and descriptions per view, one message per notice code the workbench's query can carry (contracts/query/workbench.schema.json), and the views' own strings under `ui`. v2 (docs/outcome-views-plan.md): the answer's View and Data tabs, the generic view, a mismatch, a clipped reply, the Views tab, the view editor and its history, and the views notices. v3 (docs/gcp-integration-plan.md): the pages of the review panel, the network's Providers and Service levels tabs and a program's After the MVP tab, the new notices and composer errors, and the journey's chrome words under `ui` (the declared services and the composer started from one, the scope, a running turn's progress, outcomes, the review panel with its Basis and Timing tabs, and declared actions). X1: the chrome's words only. Every word about a service, a step, an outcome, a basis row or a provider fact is read from a declaration or a retained answer and reaches the views as data, never from this file.","type":"object","additionalProperties":false,"required":["$schema","pages","notices","ui"],"properties":{"$schema":{"const":"../../contracts/editor/content/workbench.schema.json"},"pages":{"type":"object","additionalProperties":false,"required":["home","conversation","project","projects","capabilities","network","archived","views","view-editor","view-history","review","network-providers","network-service-levels","project-after","compose-list","compose","compose-simulate","compose-review","compose-assembly"],"$comment":"One per workbench view (src/views/pages/workbench-<key>.js). A conversation's and a project's own name replaces its title on its page.","properties":{"home":{"$ref":"#/$defs/page"},"conversation":{"$ref":"#/$defs/page"},"project":{"$ref":"#/$defs/page"},"projects":{"$ref":"#/$defs/page"},"capabilities":{"$ref":"#/$defs/page"},"network":{"$ref":"#/$defs/page"},"archived":{"$ref":"#/$defs/page"},"views":{"$ref":"#/$defs/page"},"view-editor":{"$ref":"#/$defs/page"},"view-history":{"$ref":"#/$defs/page"},"review":{"$ref":"#/$defs/page"},"network-providers":{"$ref":"#/$defs/page"},"network-service-levels":{"$ref":"#/$defs/page"},"project-after":{"$ref":"#/$defs/page"},"compose-list":{"$ref":"#/$defs/page"},"compose":{"$ref":"#/$defs/page"},"compose-simulate":{"$ref":"#/$defs/page"},"compose-review":{"$ref":"#/$defs/page"},"compose-assembly":{"$ref":"#/$defs/page"}}},"notices":{"type":"object","$comment":"Exactly one message per notice code of contracts/query/workbench.schema.json, so a code can't reach a page without its words. {project} is the project's name where a move or removal names one.","required":["created","added","admitted","cancelled","restored","renamed","moved","removed","pinned","unpinned","archived","unarchived","deleted","expired","busy","conflict","limit-conversations","limit-turns","limit-admissions","needs-identity","disabled","ended","unavailable","refused","uncertain","not-found","view-saved","view-published","view-restored","view-archived","view-conflict","not-declared","provider-read","composition-created","composition-renamed","composition-duplicated","composition-deleted","card-placed","card-moved","cards-arranged","card-expanded","card-collapsed","card-removed","card-repinned","card-repinned-unbound","bound","unbound","already-bound","undone","redone","revision-restored","nothing-to-undo","nothing-to-redo","asked","too-large","not-pinnable","limit-compositions","limit-cards","limit-bindings","off-canvas","canvas-full","unchanged","not-in-catalog"],"propertyNames":{"$ref":"https://www.sidefx.io/contracts/query/workbench/v4.json#/properties/notice"},"additionalProperties":{"$ref":"#/$defs/text"}},"ui":{"type":"object","additionalProperties":false,"required":["brand","tag","skip","soon","comingSoon","utc","rail","side","account","top","menu","keys","palette","composer","home","turn","toast","confirm","list","projectsPage","projectPage","capabilitiesPage","networkPage","archivedPage","services","scope","progress","outcome","review","basis","timing","action"],"properties":{"brand":{"$ref":"#/$defs/text","$comment":"The workbench's name in its sidebar and page titles."},"tag":{"$ref":"#/$defs/text"},"skip":{"$ref":"#/$defs/text"},"soon":{"$ref":"#/$defs/text"},"comingSoon":{"$ref":"#/$defs/text"},"utc":{"$ref":"#/$defs/text"},"rail":{"type":"object","additionalProperties":false,"required":["label","brand","home","projects","capabilities","network","archived","keys","openSidebar","closeSidebar","account","compose"],"properties":{"label":{"$ref":"#/$defs/text"},"brand":{"$ref":"#/$defs/text"},"home":{"$ref":"#/$defs/text"},"projects":{"$ref":"#/$defs/text"},"capabilities":{"$ref":"#/$defs/text"},"network":{"$ref":"#/$defs/text"},"archived":{"$ref":"#/$defs/text"},"keys":{"$ref":"#/$defs/text"},"openSidebar":{"$ref":"#/$defs/text"},"closeSidebar":{"$ref":"#/$defs/text"},"account":{"$ref":"#/$defs/text"},"compose":{"$ref":"#/$defs/text"}},"$comment":"The icon rail (desktop): labels and tooltips."},"side":{"type":"object","additionalProperties":false,"required":["label","nav","destinations","newObjective","search","home","projects","capabilities","network","archived","pinned","projectsSection","conversations","groups","empty","emptyProject","newProject","showProject","closeNavigation","countOne","countMany","needsApproval","starting","running","moveHere","moveOut","compose"],"properties":{"label":{"$ref":"#/$defs/text"},"nav":{"$ref":"#/$defs/text"},"destinations":{"$ref":"#/$defs/text"},"newObjective":{"$ref":"#/$defs/text"},"search":{"$ref":"#/$defs/text"},"home":{"$ref":"#/$defs/text"},"projects":{"$ref":"#/$defs/text"},"capabilities":{"$ref":"#/$defs/text"},"network":{"$ref":"#/$defs/text"},"archived":{"$ref":"#/$defs/text"},"pinned":{"$ref":"#/$defs/text"},"projectsSection":{"$ref":"#/$defs/text"},"conversations":{"$ref":"#/$defs/text"},"groups":{"type":"object","additionalProperties":false,"required":["today","yesterday","week","older"],"properties":{"today":{"$ref":"#/$defs/text"},"yesterday":{"$ref":"#/$defs/text"},"week":{"$ref":"#/$defs/text"},"older":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav/properties/groups/items/properties/key"},"$comment":"Exactly one entry per value of the referenced enum."},"empty":{"$ref":"#/$defs/text"},"emptyProject":{"$ref":"#/$defs/text"},"newProject":{"$ref":"#/$defs/text"},"showProject":{"$ref":"#/$defs/text"},"closeNavigation":{"$ref":"#/$defs/text"},"countOne":{"$ref":"#/$defs/text"},"countMany":{"$ref":"#/$defs/text"},"needsApproval":{"$ref":"#/$defs/text"},"starting":{"$ref":"#/$defs/text"},"running":{"$ref":"#/$defs/text"},"moveHere":{"$ref":"#/$defs/text"},"moveOut":{"$ref":"#/$defs/text"},"compose":{"$ref":"#/$defs/text"}},"$comment":"The sidebar: actions, destinations, sections and conversation rows."},"account":{"type":"object","additionalProperties":false,"required":["menu","identity","basic","settings","shortcuts","site","signOut"],"properties":{"menu":{"$ref":"#/$defs/text"},"identity":{"$ref":"#/$defs/text"},"basic":{"$ref":"#/$defs/text"},"settings":{"$ref":"#/$defs/text"},"shortcuts":{"$ref":"#/$defs/text"},"site":{"$ref":"#/$defs/text"},"signOut":{"$ref":"#/$defs/text"}},"$comment":"The account menu (rail and sidebar foot)."},"top":{"type":"object","additionalProperties":false,"required":["openNavigation","newObjective","options","netTitle","net"],"properties":{"openNavigation":{"$ref":"#/$defs/text"},"newObjective":{"$ref":"#/$defs/text"},"options":{"$ref":"#/$defs/text"},"netTitle":{"$ref":"#/$defs/text"},"net":{"type":"object","additionalProperties":false,"required":["ok","unavailable","unknown","disabled","running"],"properties":{"ok":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"unknown":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"},"running":{"$ref":"#/$defs/text"}}}},"$comment":"The top bar: navigation, the conversation's options and the OV3 pill (one label per API state, and running)."},"menu":{"type":"object","additionalProperties":false,"required":["options","rename","title","save","move","current","remove","newProject","pin","unpin","archive","unarchive","delete"],"properties":{"options":{"$ref":"#/$defs/text"},"rename":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"save":{"$ref":"#/$defs/text"},"move":{"$ref":"#/$defs/text"},"current":{"$ref":"#/$defs/text"},"remove":{"$ref":"#/$defs/text"},"newProject":{"$ref":"#/$defs/text"},"pin":{"$ref":"#/$defs/text"},"unpin":{"$ref":"#/$defs/text"},"archive":{"$ref":"#/$defs/text"},"unarchive":{"$ref":"#/$defs/text"},"delete":{"$ref":"#/$defs/text"}},"$comment":"A conversation's menu: rename, move, pin, archive and delete."},"keys":{"type":"object","additionalProperties":false,"required":["title","close","search","newObjective","sidebar","focus","send","newline","escape","help","ctrl","shift","enter","esc"],"properties":{"title":{"$ref":"#/$defs/text"},"close":{"$ref":"#/$defs/text"},"search":{"$ref":"#/$defs/text"},"newObjective":{"$ref":"#/$defs/text"},"sidebar":{"$ref":"#/$defs/text"},"focus":{"$ref":"#/$defs/text"},"send":{"$ref":"#/$defs/text"},"newline":{"$ref":"#/$defs/text"},"escape":{"$ref":"#/$defs/text"},"help":{"$ref":"#/$defs/text"},"ctrl":{"$ref":"#/$defs/text"},"shift":{"$ref":"#/$defs/text"},"enter":{"$ref":"#/$defs/text"},"esc":{"$ref":"#/$defs/text"}},"$comment":"The keyboard shortcuts dialog, with key names."},"palette":{"type":"object","additionalProperties":false,"required":["label","placeholder","actions","goTo","projects","conversations","empty","move","open","close","review"],"properties":{"label":{"$ref":"#/$defs/text"},"placeholder":{"$ref":"#/$defs/text"},"actions":{"$ref":"#/$defs/text"},"goTo":{"$ref":"#/$defs/text"},"projects":{"$ref":"#/$defs/text"},"conversations":{"$ref":"#/$defs/text"},"empty":{"$ref":"#/$defs/text"},"move":{"$ref":"#/$defs/text"},"open":{"$ref":"#/$defs/text"},"close":{"$ref":"#/$defs/text"},"review":{"$ref":"#/$defs/text"}},"$comment":"The command palette (Ctrl/⌘K)."},"composer":{"type":"object","additionalProperties":false,"required":["label","placeholder","placeholderFollow","placeholderAdjust","placeholderRunning","placeholderProject","add","group","groupSub","files","filesSub","mic","send","netTitle","note","errors","blocked"],"properties":{"label":{"$ref":"#/$defs/text"},"placeholder":{"$ref":"#/$defs/text"},"placeholderFollow":{"$ref":"#/$defs/text"},"placeholderAdjust":{"$ref":"#/$defs/text"},"placeholderRunning":{"$ref":"#/$defs/text"},"placeholderProject":{"$ref":"#/$defs/text"},"add":{"$ref":"#/$defs/text"},"group":{"$ref":"#/$defs/text"},"groupSub":{"$ref":"#/$defs/text"},"files":{"$ref":"#/$defs/text"},"filesSub":{"$ref":"#/$defs/text"},"mic":{"$ref":"#/$defs/text"},"send":{"$ref":"#/$defs/text"},"netTitle":{"$ref":"#/$defs/text"},"note":{"$ref":"#/$defs/text"},"errors":{"type":"object","additionalProperties":false,"required":["empty","too-long","limit-conversations","limit-turns","busy","input","not-declared"],"properties":{"empty":{"$ref":"#/$defs/text"},"too-long":{"$ref":"#/$defs/text"},"limit-conversations":{"$ref":"#/$defs/text"},"limit-turns":{"$ref":"#/$defs/text"},"busy":{"$ref":"#/$defs/text"},"input":{"$ref":"#/$defs/text"},"not-declared":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/composer/properties/error"},"$comment":"Exactly one entry per value of the referenced enum."},"blocked":{"type":"object","additionalProperties":false,"required":["needs-identity","disabled"],"properties":{"needs-identity":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run/properties/reason"},"$comment":"Exactly one entry per value of the referenced enum."}},"$comment":"The objective composer: one error message per composer error and one note per reason a viewer cannot run."},"home":{"type":"object","additionalProperties":false,"required":["title","lede","view","footnote"],"properties":{"title":{"$ref":"#/$defs/text"},"lede":{"$ref":"#/$defs/text"},"view":{"$ref":"#/$defs/text"},"footnote":{"$ref":"#/$defs/text"}},"$comment":"The new-objective page."},"turn":{"type":"object","additionalProperties":false,"required":["you","ov3","proposed","proposedSub","objective","entry","session","sessionText","approve","edit","cancel","approveNote","waiting","admitting","admittingSub","running","completed","failed","runState","unavailable","elapsed","approvedAt","admittedAt","fulfillment","disposition","pursuit","steps","stepTurn","stepsOmitted","noSteps","callsFailed","callsDeviated","duration","exitCode","failure","failureNone","noOutput","receipts","runId","digest","readAt","conversation","contract","copy","details","uncertain","uncertainWhy","uncertainNext","uncertainReasons","refused","refusedStatus","refusedCode","cancelled","restore","superseded","archived","archivedRestore","pill"],"properties":{"you":{"$ref":"#/$defs/text"},"ov3":{"$ref":"#/$defs/text"},"proposed":{"$ref":"#/$defs/text"},"proposedSub":{"$ref":"#/$defs/text"},"objective":{"$ref":"#/$defs/text"},"entry":{"$ref":"#/$defs/text"},"session":{"$ref":"#/$defs/text"},"sessionText":{"$ref":"#/$defs/text"},"approve":{"$ref":"#/$defs/text"},"edit":{"$ref":"#/$defs/text"},"cancel":{"$ref":"#/$defs/text"},"approveNote":{"$ref":"#/$defs/text"},"waiting":{"$ref":"#/$defs/text"},"admitting":{"$ref":"#/$defs/text"},"admittingSub":{"$ref":"#/$defs/text"},"running":{"$ref":"#/$defs/text"},"completed":{"$ref":"#/$defs/text"},"failed":{"$ref":"#/$defs/text"},"runState":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"elapsed":{"$ref":"#/$defs/text"},"approvedAt":{"$ref":"#/$defs/text"},"admittedAt":{"$ref":"#/$defs/text"},"fulfillment":{"$ref":"#/$defs/text"},"disposition":{"$ref":"#/$defs/text"},"pursuit":{"$ref":"#/$defs/text"},"steps":{"$ref":"#/$defs/text"},"stepTurn":{"$ref":"#/$defs/text"},"stepsOmitted":{"$ref":"#/$defs/text"},"noSteps":{"$ref":"#/$defs/text"},"callsFailed":{"$ref":"#/$defs/text"},"callsDeviated":{"$ref":"#/$defs/text"},"duration":{"$ref":"#/$defs/text"},"exitCode":{"$ref":"#/$defs/text"},"failure":{"$ref":"#/$defs/text"},"failureNone":{"$ref":"#/$defs/text"},"noOutput":{"$ref":"#/$defs/text"},"receipts":{"$ref":"#/$defs/text"},"runId":{"$ref":"#/$defs/text"},"digest":{"$ref":"#/$defs/text"},"readAt":{"$ref":"#/$defs/text"},"conversation":{"$ref":"#/$defs/text"},"contract":{"$ref":"#/$defs/text"},"copy":{"$ref":"#/$defs/text"},"details":{"$ref":"#/$defs/text"},"uncertain":{"$ref":"#/$defs/text"},"uncertainWhy":{"$ref":"#/$defs/text"},"uncertainNext":{"$ref":"#/$defs/text"},"uncertainReasons":{"type":"object","additionalProperties":false,"required":["timeout","network","status","not-json","too-large","contract"],"properties":{"timeout":{"$ref":"#/$defs/text"},"network":{"$ref":"#/$defs/text"},"status":{"$ref":"#/$defs/text"},"not-json":{"$ref":"#/$defs/text"},"too-large":{"$ref":"#/$defs/text"},"contract":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/conversation/v4.json#/$defs/turn/properties/uncertain/properties/reason"},"$comment":"Exactly one entry per value of the referenced enum."},"refused":{"$ref":"#/$defs/text"},"refusedStatus":{"$ref":"#/$defs/text"},"refusedCode":{"$ref":"#/$defs/text"},"cancelled":{"$ref":"#/$defs/text"},"restore":{"$ref":"#/$defs/text"},"superseded":{"$ref":"#/$defs/text"},"archived":{"$ref":"#/$defs/text"},"archivedRestore":{"$ref":"#/$defs/text"},"pill":{"type":"object","additionalProperties":false,"required":["ready","admitting","running","completed","failed","uncertain","refused","cancelled","superseded"],"properties":{"ready":{"$ref":"#/$defs/text"},"admitting":{"$ref":"#/$defs/text"},"running":{"$ref":"#/$defs/text"},"completed":{"$ref":"#/$defs/text"},"failed":{"$ref":"#/$defs/text"},"uncertain":{"$ref":"#/$defs/text"},"refused":{"$ref":"#/$defs/text"},"cancelled":{"$ref":"#/$defs/text"},"superseded":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"},"$comment":"Exactly one entry per value of the referenced enum."}},"$comment":"A turn in a conversation: the approval card, the run card, OV3's result as answered, and the honest notes of the other phases (one pill per phase)."},"toast":{"type":"object","additionalProperties":false,"required":["dismiss","undo"],"properties":{"dismiss":{"$ref":"#/$defs/text"},"undo":{"$ref":"#/$defs/text"}},"$comment":"Notices shown as toasts."},"confirm":{"type":"object","additionalProperties":false,"required":["title","text","cancel","delete"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"},"cancel":{"$ref":"#/$defs/text"},"delete":{"$ref":"#/$defs/text"}},"$comment":"The delete confirmation (?confirm=delete)."},"list":{"type":"object","additionalProperties":false,"required":["noProject","updated"],"properties":{"noProject":{"$ref":"#/$defs/text"},"updated":{"$ref":"#/$defs/text"}},"$comment":"Conversation lists on the project, network and archived pages."},"projectsPage":{"type":"object","additionalProperties":false,"required":["kicker","title","lede","heroTitle","heroText","newObjective","newProject","yours","next","features"],"properties":{"kicker":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"lede":{"$ref":"#/$defs/text"},"heroTitle":{"$ref":"#/$defs/text"},"heroText":{"$ref":"#/$defs/text"},"newObjective":{"$ref":"#/$defs/text"},"newProject":{"$ref":"#/$defs/text"},"yours":{"$ref":"#/$defs/text"},"next":{"$ref":"#/$defs/text"},"features":{"type":"object","additionalProperties":false,"required":["organize","instructions","context","members","groups","receipts"],"properties":{"organize":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}},"instructions":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}},"context":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}},"members":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}},"groups":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}},"receipts":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}}}}},"$comment":"The projects page (managing projects is coming soon)."},"projectPage":{"type":"object","additionalProperties":false,"required":["manage","soon","conversations","dragHint","empty","emptyText","workspace"],"properties":{"manage":{"$ref":"#/$defs/text"},"soon":{"$ref":"#/$defs/text"},"conversations":{"$ref":"#/$defs/text"},"dragHint":{"$ref":"#/$defs/text"},"empty":{"$ref":"#/$defs/text"},"emptyText":{"$ref":"#/$defs/text"},"workspace":{"$ref":"#/$defs/text"}},"$comment":"A project's page."},"capabilitiesPage":{"type":"object","additionalProperties":false,"required":["kicker","title","lede","heroTitle","heroText","today","viewNetwork","how","newGroup","steps"],"properties":{"kicker":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"lede":{"$ref":"#/$defs/text"},"heroTitle":{"$ref":"#/$defs/text"},"heroText":{"$ref":"#/$defs/text"},"today":{"$ref":"#/$defs/text"},"viewNetwork":{"$ref":"#/$defs/text"},"how":{"$ref":"#/$defs/text"},"newGroup":{"$ref":"#/$defs/text"},"steps":{"type":"object","additionalProperties":false,"required":["pick","scope","attach"],"properties":{"pick":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}},"scope":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}},"attach":{"type":"object","additionalProperties":false,"required":["title","text"],"properties":{"title":{"$ref":"#/$defs/text"},"text":{"$ref":"#/$defs/text"}}}}}},"$comment":"The capability groups page (coming soon)."},"networkPage":{"type":"object","additionalProperties":false,"required":["kicker","title","lede","entry","namespace","input","catalog","capabilities","namespaces","readAt","api","byNamespace","more","graph","recent","recentEmpty","newObjective","catalogState","catalogText","apiState"],"properties":{"kicker":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"lede":{"$ref":"#/$defs/text"},"entry":{"$ref":"#/$defs/text"},"namespace":{"$ref":"#/$defs/text"},"input":{"$ref":"#/$defs/text"},"catalog":{"$ref":"#/$defs/text"},"capabilities":{"$ref":"#/$defs/text"},"namespaces":{"$ref":"#/$defs/text"},"readAt":{"$ref":"#/$defs/text"},"api":{"$ref":"#/$defs/text"},"byNamespace":{"$ref":"#/$defs/text"},"more":{"$ref":"#/$defs/text"},"graph":{"$ref":"#/$defs/text"},"recent":{"$ref":"#/$defs/text"},"recentEmpty":{"$ref":"#/$defs/text"},"newObjective":{"$ref":"#/$defs/text"},"catalogState":{"type":"object","additionalProperties":false,"required":["ok","unavailable","disabled","needs-identity"],"properties":{"ok":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"},"needs-identity":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/network/properties/catalog/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"catalogText":{"type":"object","additionalProperties":false,"required":["ok","unavailable","disabled","needs-identity"],"properties":{"ok":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"},"needs-identity":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/network/properties/catalog/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"apiState":{"type":"object","additionalProperties":false,"required":["ok","unavailable","unknown","disabled"],"properties":{"ok":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"unknown":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."}},"$comment":"The OV3 network page: the entry, the catalog (one label per catalog state) and the API state."},"archivedPage":{"type":"object","additionalProperties":false,"required":["kicker","title","lede","restore","empty","emptyText"],"properties":{"kicker":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"lede":{"$ref":"#/$defs/text"},"restore":{"$ref":"#/$defs/text"},"empty":{"$ref":"#/$defs/text"},"emptyText":{"$ref":"#/$defs/text"}},"$comment":"The archived page."},"services":{"type":"object","additionalProperties":false,"required":["title","source","countOne","countMany","empty","state","stateText","scenarioOne","scenarioMany","revision","input","use","picked","menu","menuSub","remove","inputHint","from","again"],"properties":{"title":{"$ref":"#/$defs/text"},"source":{"type":"object","additionalProperties":false,"required":["ok","unavailable","needs-identity","disabled"],"properties":{"ok":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"needs-identity":{"$ref":"#/$defs/text"},"disabled":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/services/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"countOne":{"$ref":"#/$defs/text"},"countMany":{"$ref":"#/$defs/text"},"empty":{"$ref":"#/$defs/text"},"state":{"type":"object","additionalProperties":false,"required":["declared","not-declared","unavailable"],"properties":{"declared":{"$ref":"#/$defs/text"},"not-declared":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/service/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"stateText":{"type":"object","additionalProperties":false,"required":["declared","not-declared","unavailable"],"properties":{"declared":{"$ref":"#/$defs/text"},"not-declared":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/service/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"scenarioOne":{"$ref":"#/$defs/text"},"scenarioMany":{"$ref":"#/$defs/text"},"revision":{"$ref":"#/$defs/text"},"input":{"$ref":"#/$defs/text"},"use":{"$ref":"#/$defs/text"},"picked":{"$ref":"#/$defs/text"},"menu":{"$ref":"#/$defs/text"},"menuSub":{"$ref":"#/$defs/text"},"remove":{"$ref":"#/$defs/text"},"inputHint":{"$ref":"#/$defs/text"},"from":{"$ref":"#/$defs/text"},"again":{"$ref":"#/$defs/text"}},"$comment":"The declared services on the home and the composer started from one (docs/gcp-integration-plan.md 6.6, J1): the list's chrome, one label and one fallback line per service state, the chip and its one declared input. Every service name, promise and label is the declaration's, from the view data (X1)."},"scope":{"type":"object","additionalProperties":false,"required":["service","title","outcomes","deadline","notNamed","notGiven","state","readAt","entry","revision"],"properties":{"service":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"outcomes":{"$ref":"#/$defs/text"},"deadline":{"$ref":"#/$defs/text"},"notNamed":{"$ref":"#/$defs/text"},"notGiven":{"$ref":"#/$defs/text"},"state":{"type":"object","additionalProperties":false,"required":["ok","not-declared","unavailable"],"properties":{"ok":{"$ref":"#/$defs/text"},"not-declared":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/scope/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"readAt":{"$ref":"#/$defs/text"},"entry":{"$ref":"#/$defs/text"},"revision":{"$ref":"#/$defs/text"}},"$comment":"The scope block of a workplan started from a service (6.6, screen 2): its row names and one line per scope state (X8). The rows themselves are the declaration's."},"progress":{"type":"object","additionalProperties":false,"required":["observation","observationText","lastEvent","steps","stepState","eventsOne","eventsMany","lastKind","noEvents","kept","keptDone","truncated","leave","check","checkNote","announce","route"],"properties":{"observation":{"type":"object","additionalProperties":false,"required":["following","reconnecting","unavailable","ended"],"properties":{"following":{"$ref":"#/$defs/text"},"reconnecting":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"ended":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/observation"},"$comment":"Exactly one entry per value of the referenced enum."},"observationText":{"type":"object","additionalProperties":false,"required":["following","reconnecting","unavailable","ended"],"properties":{"following":{"$ref":"#/$defs/text"},"reconnecting":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"ended":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/observation"},"$comment":"Exactly one entry per value of the referenced enum."},"lastEvent":{"$ref":"#/$defs/text"},"steps":{"$ref":"#/$defs/text"},"stepState":{"type":"object","additionalProperties":false,"required":["pending","running","done","failed","unknown"],"properties":{"pending":{"$ref":"#/$defs/text"},"running":{"$ref":"#/$defs/text"},"done":{"$ref":"#/$defs/text"},"failed":{"$ref":"#/$defs/text"},"unknown":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/stepState"},"$comment":"Exactly one entry per value of the referenced enum."},"eventsOne":{"$ref":"#/$defs/text"},"eventsMany":{"$ref":"#/$defs/text"},"lastKind":{"$ref":"#/$defs/text"},"noEvents":{"$ref":"#/$defs/text"},"kept":{"$ref":"#/$defs/text"},"keptDone":{"$ref":"#/$defs/text"},"truncated":{"$ref":"#/$defs/text"},"leave":{"$ref":"#/$defs/text"},"check":{"$ref":"#/$defs/text"},"checkNote":{"$ref":"#/$defs/text"},"announce":{"$ref":"#/$defs/text"},"route":{"$ref":"#/$defs/text"}},"$comment":"A running turn's card (6.5, screens 3, 4 and 10): one line per observation state, one label per step state, the kept rows and the leave-anytime line. Step labels and messages are the run's, from the view data. No percentage and no estimate (WD3)."},"outcome":{"type":"object","additionalProperties":false,"required":["label","noMeaning","fields","review","evidence","basisOne","basisMany","timing","attemptsOne","attemptsMany","open","basis","timingLink","asDelivered","asDeliveredText","title","status","view","data","noContract","generic","viewRevision","shownWith","mismatchTitle","mismatchDetail","also","design","edit","noView","truncated","dataCaption","copyData","moreRows","deeper","empty","documentUnavailable","documentId","digest","mediaType","bytes","draftRevision"],"properties":{"label":{"$ref":"#/$defs/text"},"noMeaning":{"$ref":"#/$defs/text"},"fields":{"$ref":"#/$defs/text"},"review":{"$ref":"#/$defs/text"},"evidence":{"type":"object","additionalProperties":false,"required":["ok","partial","unavailable"],"properties":{"ok":{"$ref":"#/$defs/text"},"partial":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/turnEvidence/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"basisOne":{"$ref":"#/$defs/text"},"basisMany":{"$ref":"#/$defs/text"},"timing":{"$ref":"#/$defs/text"},"attemptsOne":{"$ref":"#/$defs/text"},"attemptsMany":{"$ref":"#/$defs/text"},"open":{"$ref":"#/$defs/text"},"basis":{"$ref":"#/$defs/text"},"timingLink":{"$ref":"#/$defs/text"},"asDelivered":{"$ref":"#/$defs/text"},"asDeliveredText":{"$ref":"#/$defs/text"},"title":{"$ref":"#/$defs/text"},"status":{"$ref":"#/$defs/text"},"view":{"$ref":"#/$defs/text"},"data":{"$ref":"#/$defs/text"},"noContract":{"$ref":"#/$defs/text"},"generic":{"$ref":"#/$defs/text"},"viewRevision":{"$ref":"#/$defs/text"},"shownWith":{"$ref":"#/$defs/text"},"mismatchTitle":{"$ref":"#/$defs/text"},"mismatchDetail":{"$ref":"#/$defs/text"},"also":{"$ref":"#/$defs/text"},"design":{"$ref":"#/$defs/text"},"edit":{"$ref":"#/$defs/text"},"noView":{"$ref":"#/$defs/text"},"truncated":{"$ref":"#/$defs/text"},"dataCaption":{"$ref":"#/$defs/text"},"copyData":{"$ref":"#/$defs/text"},"moreRows":{"$ref":"#/$defs/text"},"deeper":{"$ref":"#/$defs/text"},"empty":{"$ref":"#/$defs/text"},"documentUnavailable":{"$ref":"#/$defs/text"},"documentId":{"$ref":"#/$defs/text"},"digest":{"$ref":"#/$defs/text"},"mediaType":{"$ref":"#/$defs/text"},"bytes":{"$ref":"#/$defs/text"},"draftRevision":{"$ref":"#/$defs/text"}},"$comment":"A finished turn's outcome beside OV3's output and the review it links (J3, screens 5, 9, 11 and 13): one line per evidence state. Outcome variants, meanings and fields are the run's and the declaration's, from the view data (GD4)."},"review":{"type":"object","additionalProperties":false,"required":["label","close","closeHint","download","tabs","delivered","turn","turnItem","turns","ranNothing","frame","digest","size","page","pageText","expected","read","units"],"properties":{"label":{"$ref":"#/$defs/text"},"close":{"$ref":"#/$defs/text"},"closeHint":{"$ref":"#/$defs/text"},"download":{"$ref":"#/$defs/text"},"tabs":{"type":"object","additionalProperties":false,"required":["page","basis","timing"],"properties":{"page":{"$ref":"#/$defs/text"},"basis":{"$ref":"#/$defs/text"},"timing":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/review/properties/tab"},"$comment":"Exactly one entry per value of the referenced enum."},"delivered":{"$ref":"#/$defs/text"},"turn":{"$ref":"#/$defs/text"},"turnItem":{"$ref":"#/$defs/text"},"turns":{"$ref":"#/$defs/text"},"ranNothing":{"$ref":"#/$defs/text"},"frame":{"$ref":"#/$defs/text"},"digest":{"$ref":"#/$defs/text"},"size":{"$ref":"#/$defs/text"},"page":{"type":"object","additionalProperties":false,"required":["verified","not-published","unverified","unavailable","none"],"properties":{"verified":{"$ref":"#/$defs/text"},"not-published":{"$ref":"#/$defs/text"},"unverified":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/reviewPage/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"pageText":{"type":"object","additionalProperties":false,"required":["verified","not-published","unverified","unavailable","none"],"properties":{"verified":{"$ref":"#/$defs/text"},"not-published":{"$ref":"#/$defs/text"},"unverified":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/reviewPage/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"expected":{"$ref":"#/$defs/text"},"read":{"$ref":"#/$defs/text"},"units":{"type":"object","additionalProperties":false,"required":["bytes","kilobytes","megabytes"],"properties":{"bytes":{"$ref":"#/$defs/text"},"kilobytes":{"$ref":"#/$defs/text"},"megabytes":{"$ref":"#/$defs/text"}}}},"$comment":"The review panel (6.7, screens 6 to 8): its tabs, one label and one line per Page state (GD3, X3), and the units a size is shown in."},"basis":{"type":"object","additionalProperties":false,"required":["title","sub","lede","keys","questions","state","empty","truncated","note","readAt"],"properties":{"title":{"$ref":"#/$defs/text"},"sub":{"$ref":"#/$defs/text"},"lede":{"$ref":"#/$defs/text"},"keys":{"type":"object","additionalProperties":false,"required":["request","route","source","review","renderer","profile","delivery","other"],"properties":{"request":{"$ref":"#/$defs/text"},"route":{"$ref":"#/$defs/text"},"source":{"$ref":"#/$defs/text"},"review":{"$ref":"#/$defs/text"},"renderer":{"$ref":"#/$defs/text"},"profile":{"$ref":"#/$defs/text"},"delivery":{"$ref":"#/$defs/text"},"other":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/basisRow/properties/key"},"$comment":"Exactly one entry per value of the referenced enum."},"questions":{"type":"object","additionalProperties":false,"required":["route","renderer"],"properties":{"route":{"$ref":"#/$defs/text"},"renderer":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/basisRow/properties/key"},"$comment":"Only values of the referenced enum: the parts that carry a mark."},"state":{"type":"object","additionalProperties":false,"required":["ok","partial","unavailable","none"],"properties":{"ok":{"$ref":"#/$defs/text"},"partial":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/review/properties/basis/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"empty":{"$ref":"#/$defs/text"},"truncated":{"$ref":"#/$defs/text"},"note":{"$ref":"#/$defs/text"},"readAt":{"$ref":"#/$defs/text"}},"$comment":"The Basis tab (6.7, screen 7): one heading per lineage part of a basis row, the five questions' marks on the parts that answer them, and one line per basis state."},"timing":{"type":"object","additionalProperties":false,"required":["title","sub","total","situations","steps","stepsSub","startsAt","attempts","attempt","answered","fields","linksNothing","state","noSteps","noAttempts"],"properties":{"title":{"$ref":"#/$defs/text"},"sub":{"$ref":"#/$defs/text"},"total":{"$ref":"#/$defs/text"},"situations":{"type":"object","additionalProperties":false,"required":["before","inside","after"],"properties":{"before":{"$ref":"#/$defs/text"},"inside":{"$ref":"#/$defs/text"},"after":{"$ref":"#/$defs/text"}}},"steps":{"$ref":"#/$defs/text"},"stepsSub":{"$ref":"#/$defs/text"},"startsAt":{"$ref":"#/$defs/text"},"attempts":{"$ref":"#/$defs/text"},"attempt":{"$ref":"#/$defs/text"},"answered":{"$ref":"#/$defs/text"},"fields":{"type":"object","additionalProperties":false,"required":["release","workload","request","answer","seconds","trace","span"],"properties":{"release":{"$ref":"#/$defs/text"},"workload":{"$ref":"#/$defs/text"},"request":{"$ref":"#/$defs/text"},"answer":{"$ref":"#/$defs/text"},"seconds":{"$ref":"#/$defs/text"},"trace":{"$ref":"#/$defs/text"},"span":{"$ref":"#/$defs/text"}}},"linksNothing":{"$ref":"#/$defs/text"},"state":{"type":"object","additionalProperties":false,"required":["ok","unavailable","none"],"properties":{"ok":{"$ref":"#/$defs/text"},"unavailable":{"$ref":"#/$defs/text"},"none":{"$ref":"#/$defs/text"}},"propertyNames":{"$ref":"https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/review/properties/timing/properties/state"},"$comment":"Exactly one entry per value of the referenced enum."},"noSteps":{"$ref":"#/$defs/text"},"noAttempts":{"$ref":"#/$defs/text"}},"$comment":"The Timing tab (6.7, screen 8): the three situations, the waterfall and the provider attempts' field names, and one line per timing state."},"action":{"type":"object","additionalProperties":false,"required":["head","proposed","proposedSub","runs","payload","noPayload","about","aboutLink","approve","note","running","completed","failed"],"properties":{"head":{"$ref":"#/$defs/text"},"proposed":{"$ref":"#/$defs/text"},"proposedSub":{"$ref":"#/$defs/text"},"runs":{"$ref":"#/$defs/text"},"payload":{"$ref":"#/$defs/text"},"noPayload":{"$ref":"#/$defs/text"},"about":{"$ref":"#/$defs/text"},"aboutLink":{"$ref":"#/$defs/text"},"approve":{"$ref":"#/$defs/text"},"note":{"$ref":"#/$defs/text"},"running":{"$ref":"#/$defs/text"},"completed":{"$ref":"#/$defs/text"},"failed":{"$ref":"#/$defs/text"}},"$comment":"A declared action's approval card and run (6.8): the action's name, capability and payload are the policy's and the declaration's, from the view data."}},"$comment":"The workbench views' own strings (owned by the views; docs/workbench-plan.md section 9). {name}-style placeholders are filled by the views."}},"$defs":{"text":{"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."}},"page":{"type":"object","additionalProperties":false,"required":["title","description"],"properties":{"title":{"type":"string","minLength":1,"maxLength":70,"not":{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."}},"description":{"type":"string","minLength":1,"maxLength":160,"not":{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."}}}}}};
 const schema292 = {"type":"object","additionalProperties":false,"required":["title","description"],"properties":{"title":{"type":"string","minLength":1,"maxLength":70,"not":{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."}},"description":{"type":"string","minLength":1,"maxLength":160,"not":{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."}}}};
 
-function validate1282(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1486(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1282.evaluated;
+const evaluated0 = validate1486.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67393,17 +71251,17 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate1282.errors = vErrors;
+validate1486.errors = vErrors;
 return errors === 0;
 }
-validate1282.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1486.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema306 = {"enum":["created","added","admitted","cancelled","restored","renamed","moved","removed","pinned","unpinned","archived","unarchived","deleted","expired","busy","conflict","limit-conversations","limit-turns","limit-admissions","needs-identity","disabled","ended","unavailable","refused","uncertain","not-found","view-saved","view-published","view-restored","view-archived","view-conflict","not-declared","provider-read","composition-created","composition-renamed","composition-duplicated","composition-deleted","card-placed","card-moved","cards-arranged","card-expanded","card-collapsed","card-removed","card-repinned","card-repinned-unbound","bound","unbound","already-bound","undone","redone","revision-restored","nothing-to-undo","nothing-to-redo","asked","too-large","not-pinnable","limit-compositions","limit-cards","limit-bindings","off-canvas","canvas-full","unchanged","not-in-catalog"],"$comment":"Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5)."};
 
-function validate1327(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1531(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1327.evaluated;
+const evaluated0 = validate1531.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67420,17 +71278,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1327.errors = vErrors;
+validate1531.errors = vErrors;
 return errors === 0;
 }
-validate1327.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1531.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema307 = {"type":"string","minLength":1,"maxLength":400,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","not":{"pattern":"^[a-z0-9]+(-[a-z0-9]+){2,}$","$comment":"X1 (docs/gcp-integration-plan.md): a string shaped like a capability id is a declaration's name typed into the copy. The workbench names no capability in its chrome (GD4); declared names reach the views as data."}};
 
-function validate1329(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1533(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1329.evaluated;
+const evaluated0 = validate1533.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67517,17 +71375,17 @@ vErrors.push(err5);
 }
 errors++;
 }
-validate1329.errors = vErrors;
+validate1533.errors = vErrors;
 return errors === 0;
 }
-validate1329.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1533.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema309 = {"enum":["today","yesterday","week","older"]};
 
-function validate1363(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1567(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1363.evaluated;
+const evaluated0 = validate1567.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67544,17 +71402,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1363.errors = vErrors;
+validate1567.errors = vErrors;
 return errors === 0;
 }
-validate1363.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1567.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema310 = {"enum":["empty","too-long","limit-conversations","limit-turns","busy","input","not-declared"],"$comment":"v2: input (the service input breaks its rule) and not-declared (the service cannot be started)."};
 
-function validate1451(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1655(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1451.evaluated;
+const evaluated0 = validate1655.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67571,17 +71429,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1451.errors = vErrors;
+validate1655.errors = vErrors;
 return errors === 0;
 }
-validate1451.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1655.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema311 = {"enum":["disabled","needs-identity"],"$comment":"Why not, when canRun is false."};
 
-function validate1460(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1664(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1460.evaluated;
+const evaluated0 = validate1664.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67598,17 +71456,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1460.errors = vErrors;
+validate1664.errors = vErrors;
 return errors === 0;
 }
-validate1460.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1664.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema370 = {"enum":["timeout","network","status","not-json","too-large","contract"]};
 
-function validate1670(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1874(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1670.evaluated;
+const evaluated0 = validate1874.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67625,17 +71483,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1670.errors = vErrors;
+validate1874.errors = vErrors;
 return errors === 0;
 }
-validate1670.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1874.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema322 = {"enum":["ready","admitting","running","completed","failed","uncertain","refused","cancelled","superseded"],"$comment":"A turn's life (docs/workbench-plan.md section 6). ready: proposed, waiting for approval. admitting: approved, the admission is in flight. running: admitted, with a run id. completed and failed: the run ended, with its result. uncertain: the admission's answer never arrived. refused: the API refused the admission. cancelled: the person cancelled it before approving. superseded: a newer objective replaced it before approval."};
 
-function validate1686(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1890(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1686.evaluated;
+const evaluated0 = validate1890.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67652,17 +71510,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1686.errors = vErrors;
+validate1890.errors = vErrors;
 return errors === 0;
 }
-validate1686.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1890.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema372 = {"enum":["ok","unavailable","disabled","needs-identity"]};
 
-function validate1765(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1969(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1765.evaluated;
+const evaluated0 = validate1969.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67679,17 +71537,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1765.errors = vErrors;
+validate1969.errors = vErrors;
 return errors === 0;
 }
-validate1765.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1969.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema373 = {"enum":["ok","unavailable","unknown","disabled"]};
 
-function validate1776(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1980(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1776.evaluated;
+const evaluated0 = validate1980.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67706,17 +71564,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1776.errors = vErrors;
+validate1980.errors = vErrors;
 return errors === 0;
 }
-validate1776.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1980.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema374 = {"enum":["ok","unavailable","needs-identity","disabled"]};
 
-function validate1789(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1993(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1789.evaluated;
+const evaluated0 = validate1993.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67733,17 +71591,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1789.errors = vErrors;
+validate1993.errors = vErrors;
 return errors === 0;
 }
-validate1789.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1993.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema375 = {"enum":["declared","not-declared","unavailable"]};
 
-function validate1798(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2002(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1798.evaluated;
+const evaluated0 = validate2002.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67760,17 +71618,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1798.errors = vErrors;
+validate2002.errors = vErrors;
 return errors === 0;
 }
-validate1798.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2002.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema376 = {"enum":["ok","not-declared","unavailable"]};
 
-function validate1825(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2029(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1825.evaluated;
+const evaluated0 = validate2029.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67787,17 +71645,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1825.errors = vErrors;
+validate2029.errors = vErrors;
 return errors === 0;
 }
-validate1825.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2029.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema377 = {"enum":["following","reconnecting","unavailable","ended"],"$comment":"How the website is following a running turn's events (GD9, 6.5). following: the stream is open. reconnecting: it dropped and is being reopened after the last cursor. unavailable: no stream for observe.retrySeconds; the run-state read continues as before. ended: the stream said end, or the person's session ended."};
 
-function validate1833(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2037(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1833.evaluated;
+const evaluated0 = validate2037.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67814,17 +71672,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1833.errors = vErrors;
+validate2037.errors = vErrors;
 return errors === 0;
 }
-validate1833.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2037.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema350 = {"enum":["pending","running","done","failed","unknown"],"$comment":"A route step's state as the run's events showed it. pending: declared, not started. unknown: the events stopped saying (the run ended without the step's end event). Nothing is inferred from time (WD3)."};
 
-function validate1846(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2050(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1846.evaluated;
+const evaluated0 = validate2050.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67841,17 +71699,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1846.errors = vErrors;
+validate2050.errors = vErrors;
 return errors === 0;
 }
-validate1846.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2050.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema379 = {"enum":["ok","partial","unavailable"]};
 
-function validate1869(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2073(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1869.evaluated;
+const evaluated0 = validate2073.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67868,17 +71726,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1869.errors = vErrors;
+validate2073.errors = vErrors;
 return errors === 0;
 }
-validate1869.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2073.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema380 = {"enum":["page","basis","timing"]};
 
-function validate1914(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2118(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1914.evaluated;
+const evaluated0 = validate2118.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67895,17 +71753,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1914.errors = vErrors;
+validate2118.errors = vErrors;
 return errors === 0;
 }
-validate1914.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2118.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema381 = {"enum":["verified","not-published","unverified","unavailable","none"]};
 
-function validate1927(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2131(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1927.evaluated;
+const evaluated0 = validate2131.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67922,17 +71780,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1927.errors = vErrors;
+validate2131.errors = vErrors;
 return errors === 0;
 }
-validate1927.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2131.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema382 = {"enum":["request","route","source","review","renderer","profile","delivery","other"],"$comment":"Which part of the lineage the row is: lets the view group rows and attach the five questions' marks."};
 
-function validate1948(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2152(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1948.evaluated;
+const evaluated0 = validate2152.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67949,17 +71807,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1948.errors = vErrors;
+validate2152.errors = vErrors;
 return errors === 0;
 }
-validate1948.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2152.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema383 = {"enum":["ok","partial","unavailable","none"]};
 
-function validate1961(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2165(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1961.evaluated;
+const evaluated0 = validate2165.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67976,17 +71834,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1961.errors = vErrors;
+validate2165.errors = vErrors;
 return errors === 0;
 }
-validate1961.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2165.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema384 = {"enum":["ok","unavailable","none"]};
 
-function validate1991(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2195(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1991.evaluated;
+const evaluated0 = validate2195.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -68003,17 +71861,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1991.errors = vErrors;
+validate2195.errors = vErrors;
 return errors === 0;
 }
-validate1991.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2195.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1281(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1485(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/content/workbench/v4.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1281.evaluated;
+const evaluated0 = validate1485.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -68291,116 +72149,116 @@ errors++;
 }
 }
 if(data1.home !== undefined){
-if(!(validate1282(data1.home, {instancePath:instancePath+"/pages/home",parentData:data1,parentDataProperty:"home",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.home, {instancePath:instancePath+"/pages/home",parentData:data1,parentDataProperty:"home",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.conversation !== undefined){
-if(!(validate1282(data1.conversation, {instancePath:instancePath+"/pages/conversation",parentData:data1,parentDataProperty:"conversation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.conversation, {instancePath:instancePath+"/pages/conversation",parentData:data1,parentDataProperty:"conversation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.project !== undefined){
-if(!(validate1282(data1.project, {instancePath:instancePath+"/pages/project",parentData:data1,parentDataProperty:"project",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.project, {instancePath:instancePath+"/pages/project",parentData:data1,parentDataProperty:"project",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.projects !== undefined){
-if(!(validate1282(data1.projects, {instancePath:instancePath+"/pages/projects",parentData:data1,parentDataProperty:"projects",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.projects, {instancePath:instancePath+"/pages/projects",parentData:data1,parentDataProperty:"projects",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.capabilities !== undefined){
-if(!(validate1282(data1.capabilities, {instancePath:instancePath+"/pages/capabilities",parentData:data1,parentDataProperty:"capabilities",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.capabilities, {instancePath:instancePath+"/pages/capabilities",parentData:data1,parentDataProperty:"capabilities",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.network !== undefined){
-if(!(validate1282(data1.network, {instancePath:instancePath+"/pages/network",parentData:data1,parentDataProperty:"network",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.network, {instancePath:instancePath+"/pages/network",parentData:data1,parentDataProperty:"network",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.archived !== undefined){
-if(!(validate1282(data1.archived, {instancePath:instancePath+"/pages/archived",parentData:data1,parentDataProperty:"archived",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.archived, {instancePath:instancePath+"/pages/archived",parentData:data1,parentDataProperty:"archived",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.views !== undefined){
-if(!(validate1282(data1.views, {instancePath:instancePath+"/pages/views",parentData:data1,parentDataProperty:"views",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.views, {instancePath:instancePath+"/pages/views",parentData:data1,parentDataProperty:"views",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["view-editor"] !== undefined){
-if(!(validate1282(data1["view-editor"], {instancePath:instancePath+"/pages/view-editor",parentData:data1,parentDataProperty:"view-editor",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["view-editor"], {instancePath:instancePath+"/pages/view-editor",parentData:data1,parentDataProperty:"view-editor",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["view-history"] !== undefined){
-if(!(validate1282(data1["view-history"], {instancePath:instancePath+"/pages/view-history",parentData:data1,parentDataProperty:"view-history",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["view-history"], {instancePath:instancePath+"/pages/view-history",parentData:data1,parentDataProperty:"view-history",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.review !== undefined){
-if(!(validate1282(data1.review, {instancePath:instancePath+"/pages/review",parentData:data1,parentDataProperty:"review",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.review, {instancePath:instancePath+"/pages/review",parentData:data1,parentDataProperty:"review",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["network-providers"] !== undefined){
-if(!(validate1282(data1["network-providers"], {instancePath:instancePath+"/pages/network-providers",parentData:data1,parentDataProperty:"network-providers",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["network-providers"], {instancePath:instancePath+"/pages/network-providers",parentData:data1,parentDataProperty:"network-providers",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["network-service-levels"] !== undefined){
-if(!(validate1282(data1["network-service-levels"], {instancePath:instancePath+"/pages/network-service-levels",parentData:data1,parentDataProperty:"network-service-levels",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["network-service-levels"], {instancePath:instancePath+"/pages/network-service-levels",parentData:data1,parentDataProperty:"network-service-levels",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["project-after"] !== undefined){
-if(!(validate1282(data1["project-after"], {instancePath:instancePath+"/pages/project-after",parentData:data1,parentDataProperty:"project-after",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["project-after"], {instancePath:instancePath+"/pages/project-after",parentData:data1,parentDataProperty:"project-after",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["compose-list"] !== undefined){
-if(!(validate1282(data1["compose-list"], {instancePath:instancePath+"/pages/compose-list",parentData:data1,parentDataProperty:"compose-list",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["compose-list"], {instancePath:instancePath+"/pages/compose-list",parentData:data1,parentDataProperty:"compose-list",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1.compose !== undefined){
-if(!(validate1282(data1.compose, {instancePath:instancePath+"/pages/compose",parentData:data1,parentDataProperty:"compose",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1.compose, {instancePath:instancePath+"/pages/compose",parentData:data1,parentDataProperty:"compose",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["compose-simulate"] !== undefined){
-if(!(validate1282(data1["compose-simulate"], {instancePath:instancePath+"/pages/compose-simulate",parentData:data1,parentDataProperty:"compose-simulate",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["compose-simulate"], {instancePath:instancePath+"/pages/compose-simulate",parentData:data1,parentDataProperty:"compose-simulate",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["compose-review"] !== undefined){
-if(!(validate1282(data1["compose-review"], {instancePath:instancePath+"/pages/compose-review",parentData:data1,parentDataProperty:"compose-review",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["compose-review"], {instancePath:instancePath+"/pages/compose-review",parentData:data1,parentDataProperty:"compose-review",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
 if(data1["compose-assembly"] !== undefined){
-if(!(validate1282(data1["compose-assembly"], {instancePath:instancePath+"/pages/compose-assembly",parentData:data1,parentDataProperty:"compose-assembly",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1282.errors : vErrors.concat(validate1282.errors);
+if(!(validate1486(data1["compose-assembly"], {instancePath:instancePath+"/pages/compose-assembly",parentData:data1,parentDataProperty:"compose-assembly",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1486.errors : vErrors.concat(validate1486.errors);
 errors = vErrors.length;
 }
 }
@@ -69051,8 +72909,8 @@ errors++;
 }
 for(const key2 in data21){
 const _errs29 = errors;
-if(!(validate1327(key2, {instancePath:instancePath+"/notices",parentData:data21,parentDataProperty:"notices",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1327.errors : vErrors.concat(validate1327.errors);
+if(!(validate1531(key2, {instancePath:instancePath+"/notices",parentData:data21,parentDataProperty:"notices",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1531.errors : vErrors.concat(validate1531.errors);
 errors = vErrors.length;
 }
 var valid2 = _errs29 === errors;
@@ -69068,8 +72926,8 @@ errors++;
 }
 }
 for(const key3 in data21){
-if(!(validate1329(data21[key3], {instancePath:instancePath+"/notices/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data21,parentDataProperty:key3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data21[key3], {instancePath:instancePath+"/notices/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data21,parentDataProperty:key3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -69421,38 +73279,38 @@ errors++;
 }
 }
 if(data23.brand !== undefined){
-if(!(validate1329(data23.brand, {instancePath:instancePath+"/ui/brand",parentData:data23,parentDataProperty:"brand",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data23.brand, {instancePath:instancePath+"/ui/brand",parentData:data23,parentDataProperty:"brand",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data23.tag !== undefined){
-if(!(validate1329(data23.tag, {instancePath:instancePath+"/ui/tag",parentData:data23,parentDataProperty:"tag",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data23.tag, {instancePath:instancePath+"/ui/tag",parentData:data23,parentDataProperty:"tag",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data23.skip !== undefined){
-if(!(validate1329(data23.skip, {instancePath:instancePath+"/ui/skip",parentData:data23,parentDataProperty:"skip",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data23.skip, {instancePath:instancePath+"/ui/skip",parentData:data23,parentDataProperty:"skip",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data23.soon !== undefined){
-if(!(validate1329(data23.soon, {instancePath:instancePath+"/ui/soon",parentData:data23,parentDataProperty:"soon",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data23.soon, {instancePath:instancePath+"/ui/soon",parentData:data23,parentDataProperty:"soon",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data23.comingSoon !== undefined){
-if(!(validate1329(data23.comingSoon, {instancePath:instancePath+"/ui/comingSoon",parentData:data23,parentDataProperty:"comingSoon",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data23.comingSoon, {instancePath:instancePath+"/ui/comingSoon",parentData:data23,parentDataProperty:"comingSoon",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data23.utc !== undefined){
-if(!(validate1329(data23.utc, {instancePath:instancePath+"/ui/utc",parentData:data23,parentDataProperty:"utc",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data23.utc, {instancePath:instancePath+"/ui/utc",parentData:data23,parentDataProperty:"utc",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -69592,74 +73450,74 @@ errors++;
 }
 }
 if(data30.label !== undefined){
-if(!(validate1329(data30.label, {instancePath:instancePath+"/ui/rail/label",parentData:data30,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.label, {instancePath:instancePath+"/ui/rail/label",parentData:data30,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.brand !== undefined){
-if(!(validate1329(data30.brand, {instancePath:instancePath+"/ui/rail/brand",parentData:data30,parentDataProperty:"brand",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.brand, {instancePath:instancePath+"/ui/rail/brand",parentData:data30,parentDataProperty:"brand",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.home !== undefined){
-if(!(validate1329(data30.home, {instancePath:instancePath+"/ui/rail/home",parentData:data30,parentDataProperty:"home",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.home, {instancePath:instancePath+"/ui/rail/home",parentData:data30,parentDataProperty:"home",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.projects !== undefined){
-if(!(validate1329(data30.projects, {instancePath:instancePath+"/ui/rail/projects",parentData:data30,parentDataProperty:"projects",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.projects, {instancePath:instancePath+"/ui/rail/projects",parentData:data30,parentDataProperty:"projects",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.capabilities !== undefined){
-if(!(validate1329(data30.capabilities, {instancePath:instancePath+"/ui/rail/capabilities",parentData:data30,parentDataProperty:"capabilities",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.capabilities, {instancePath:instancePath+"/ui/rail/capabilities",parentData:data30,parentDataProperty:"capabilities",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.network !== undefined){
-if(!(validate1329(data30.network, {instancePath:instancePath+"/ui/rail/network",parentData:data30,parentDataProperty:"network",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.network, {instancePath:instancePath+"/ui/rail/network",parentData:data30,parentDataProperty:"network",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.archived !== undefined){
-if(!(validate1329(data30.archived, {instancePath:instancePath+"/ui/rail/archived",parentData:data30,parentDataProperty:"archived",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.archived, {instancePath:instancePath+"/ui/rail/archived",parentData:data30,parentDataProperty:"archived",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.keys !== undefined){
-if(!(validate1329(data30.keys, {instancePath:instancePath+"/ui/rail/keys",parentData:data30,parentDataProperty:"keys",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.keys, {instancePath:instancePath+"/ui/rail/keys",parentData:data30,parentDataProperty:"keys",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.openSidebar !== undefined){
-if(!(validate1329(data30.openSidebar, {instancePath:instancePath+"/ui/rail/openSidebar",parentData:data30,parentDataProperty:"openSidebar",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.openSidebar, {instancePath:instancePath+"/ui/rail/openSidebar",parentData:data30,parentDataProperty:"openSidebar",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.closeSidebar !== undefined){
-if(!(validate1329(data30.closeSidebar, {instancePath:instancePath+"/ui/rail/closeSidebar",parentData:data30,parentDataProperty:"closeSidebar",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.closeSidebar, {instancePath:instancePath+"/ui/rail/closeSidebar",parentData:data30,parentDataProperty:"closeSidebar",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.account !== undefined){
-if(!(validate1329(data30.account, {instancePath:instancePath+"/ui/rail/account",parentData:data30,parentDataProperty:"account",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.account, {instancePath:instancePath+"/ui/rail/account",parentData:data30,parentDataProperty:"account",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data30.compose !== undefined){
-if(!(validate1329(data30.compose, {instancePath:instancePath+"/ui/rail/compose",parentData:data30,parentDataProperty:"compose",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data30.compose, {instancePath:instancePath+"/ui/rail/compose",parentData:data30,parentDataProperty:"compose",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -69961,80 +73819,80 @@ errors++;
 }
 }
 if(data43.label !== undefined){
-if(!(validate1329(data43.label, {instancePath:instancePath+"/ui/side/label",parentData:data43,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.label, {instancePath:instancePath+"/ui/side/label",parentData:data43,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.nav !== undefined){
-if(!(validate1329(data43.nav, {instancePath:instancePath+"/ui/side/nav",parentData:data43,parentDataProperty:"nav",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.nav, {instancePath:instancePath+"/ui/side/nav",parentData:data43,parentDataProperty:"nav",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.destinations !== undefined){
-if(!(validate1329(data43.destinations, {instancePath:instancePath+"/ui/side/destinations",parentData:data43,parentDataProperty:"destinations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.destinations, {instancePath:instancePath+"/ui/side/destinations",parentData:data43,parentDataProperty:"destinations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.newObjective !== undefined){
-if(!(validate1329(data43.newObjective, {instancePath:instancePath+"/ui/side/newObjective",parentData:data43,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.newObjective, {instancePath:instancePath+"/ui/side/newObjective",parentData:data43,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.search !== undefined){
-if(!(validate1329(data43.search, {instancePath:instancePath+"/ui/side/search",parentData:data43,parentDataProperty:"search",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.search, {instancePath:instancePath+"/ui/side/search",parentData:data43,parentDataProperty:"search",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.home !== undefined){
-if(!(validate1329(data43.home, {instancePath:instancePath+"/ui/side/home",parentData:data43,parentDataProperty:"home",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.home, {instancePath:instancePath+"/ui/side/home",parentData:data43,parentDataProperty:"home",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.projects !== undefined){
-if(!(validate1329(data43.projects, {instancePath:instancePath+"/ui/side/projects",parentData:data43,parentDataProperty:"projects",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.projects, {instancePath:instancePath+"/ui/side/projects",parentData:data43,parentDataProperty:"projects",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.capabilities !== undefined){
-if(!(validate1329(data43.capabilities, {instancePath:instancePath+"/ui/side/capabilities",parentData:data43,parentDataProperty:"capabilities",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.capabilities, {instancePath:instancePath+"/ui/side/capabilities",parentData:data43,parentDataProperty:"capabilities",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.network !== undefined){
-if(!(validate1329(data43.network, {instancePath:instancePath+"/ui/side/network",parentData:data43,parentDataProperty:"network",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.network, {instancePath:instancePath+"/ui/side/network",parentData:data43,parentDataProperty:"network",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.archived !== undefined){
-if(!(validate1329(data43.archived, {instancePath:instancePath+"/ui/side/archived",parentData:data43,parentDataProperty:"archived",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.archived, {instancePath:instancePath+"/ui/side/archived",parentData:data43,parentDataProperty:"archived",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.pinned !== undefined){
-if(!(validate1329(data43.pinned, {instancePath:instancePath+"/ui/side/pinned",parentData:data43,parentDataProperty:"pinned",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.pinned, {instancePath:instancePath+"/ui/side/pinned",parentData:data43,parentDataProperty:"pinned",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.projectsSection !== undefined){
-if(!(validate1329(data43.projectsSection, {instancePath:instancePath+"/ui/side/projectsSection",parentData:data43,parentDataProperty:"projectsSection",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.projectsSection, {instancePath:instancePath+"/ui/side/projectsSection",parentData:data43,parentDataProperty:"projectsSection",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.conversations !== undefined){
-if(!(validate1329(data43.conversations, {instancePath:instancePath+"/ui/side/conversations",parentData:data43,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.conversations, {instancePath:instancePath+"/ui/side/conversations",parentData:data43,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -70083,8 +73941,8 @@ errors++;
 }
 for(const key7 in data57){
 const _errs79 = errors;
-if(!(validate1363(key7, {instancePath:instancePath+"/ui/side/groups",parentData:data57,parentDataProperty:"groups",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1363.errors : vErrors.concat(validate1363.errors);
+if(!(validate1567(key7, {instancePath:instancePath+"/ui/side/groups",parentData:data57,parentDataProperty:"groups",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1567.errors : vErrors.concat(validate1567.errors);
 errors = vErrors.length;
 }
 var valid7 = _errs79 === errors;
@@ -70112,26 +73970,26 @@ errors++;
 }
 }
 if(data57.today !== undefined){
-if(!(validate1329(data57.today, {instancePath:instancePath+"/ui/side/groups/today",parentData:data57,parentDataProperty:"today",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data57.today, {instancePath:instancePath+"/ui/side/groups/today",parentData:data57,parentDataProperty:"today",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data57.yesterday !== undefined){
-if(!(validate1329(data57.yesterday, {instancePath:instancePath+"/ui/side/groups/yesterday",parentData:data57,parentDataProperty:"yesterday",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data57.yesterday, {instancePath:instancePath+"/ui/side/groups/yesterday",parentData:data57,parentDataProperty:"yesterday",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data57.week !== undefined){
-if(!(validate1329(data57.week, {instancePath:instancePath+"/ui/side/groups/week",parentData:data57,parentDataProperty:"week",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data57.week, {instancePath:instancePath+"/ui/side/groups/week",parentData:data57,parentDataProperty:"week",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data57.older !== undefined){
-if(!(validate1329(data57.older, {instancePath:instancePath+"/ui/side/groups/older",parentData:data57,parentDataProperty:"older",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data57.older, {instancePath:instancePath+"/ui/side/groups/older",parentData:data57,parentDataProperty:"older",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -70148,80 +74006,80 @@ errors++;
 }
 }
 if(data43.empty !== undefined){
-if(!(validate1329(data43.empty, {instancePath:instancePath+"/ui/side/empty",parentData:data43,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.empty, {instancePath:instancePath+"/ui/side/empty",parentData:data43,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.emptyProject !== undefined){
-if(!(validate1329(data43.emptyProject, {instancePath:instancePath+"/ui/side/emptyProject",parentData:data43,parentDataProperty:"emptyProject",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.emptyProject, {instancePath:instancePath+"/ui/side/emptyProject",parentData:data43,parentDataProperty:"emptyProject",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.newProject !== undefined){
-if(!(validate1329(data43.newProject, {instancePath:instancePath+"/ui/side/newProject",parentData:data43,parentDataProperty:"newProject",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.newProject, {instancePath:instancePath+"/ui/side/newProject",parentData:data43,parentDataProperty:"newProject",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.showProject !== undefined){
-if(!(validate1329(data43.showProject, {instancePath:instancePath+"/ui/side/showProject",parentData:data43,parentDataProperty:"showProject",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.showProject, {instancePath:instancePath+"/ui/side/showProject",parentData:data43,parentDataProperty:"showProject",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.closeNavigation !== undefined){
-if(!(validate1329(data43.closeNavigation, {instancePath:instancePath+"/ui/side/closeNavigation",parentData:data43,parentDataProperty:"closeNavigation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.closeNavigation, {instancePath:instancePath+"/ui/side/closeNavigation",parentData:data43,parentDataProperty:"closeNavigation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.countOne !== undefined){
-if(!(validate1329(data43.countOne, {instancePath:instancePath+"/ui/side/countOne",parentData:data43,parentDataProperty:"countOne",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.countOne, {instancePath:instancePath+"/ui/side/countOne",parentData:data43,parentDataProperty:"countOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.countMany !== undefined){
-if(!(validate1329(data43.countMany, {instancePath:instancePath+"/ui/side/countMany",parentData:data43,parentDataProperty:"countMany",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.countMany, {instancePath:instancePath+"/ui/side/countMany",parentData:data43,parentDataProperty:"countMany",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.needsApproval !== undefined){
-if(!(validate1329(data43.needsApproval, {instancePath:instancePath+"/ui/side/needsApproval",parentData:data43,parentDataProperty:"needsApproval",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.needsApproval, {instancePath:instancePath+"/ui/side/needsApproval",parentData:data43,parentDataProperty:"needsApproval",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.starting !== undefined){
-if(!(validate1329(data43.starting, {instancePath:instancePath+"/ui/side/starting",parentData:data43,parentDataProperty:"starting",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.starting, {instancePath:instancePath+"/ui/side/starting",parentData:data43,parentDataProperty:"starting",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.running !== undefined){
-if(!(validate1329(data43.running, {instancePath:instancePath+"/ui/side/running",parentData:data43,parentDataProperty:"running",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.running, {instancePath:instancePath+"/ui/side/running",parentData:data43,parentDataProperty:"running",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.moveHere !== undefined){
-if(!(validate1329(data43.moveHere, {instancePath:instancePath+"/ui/side/moveHere",parentData:data43,parentDataProperty:"moveHere",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.moveHere, {instancePath:instancePath+"/ui/side/moveHere",parentData:data43,parentDataProperty:"moveHere",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.moveOut !== undefined){
-if(!(validate1329(data43.moveOut, {instancePath:instancePath+"/ui/side/moveOut",parentData:data43,parentDataProperty:"moveOut",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.moveOut, {instancePath:instancePath+"/ui/side/moveOut",parentData:data43,parentDataProperty:"moveOut",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data43.compose !== undefined){
-if(!(validate1329(data43.compose, {instancePath:instancePath+"/ui/side/compose",parentData:data43,parentDataProperty:"compose",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data43.compose, {instancePath:instancePath+"/ui/side/compose",parentData:data43,parentDataProperty:"compose",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -70323,44 +74181,44 @@ errors++;
 }
 }
 if(data75.menu !== undefined){
-if(!(validate1329(data75.menu, {instancePath:instancePath+"/ui/account/menu",parentData:data75,parentDataProperty:"menu",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data75.menu, {instancePath:instancePath+"/ui/account/menu",parentData:data75,parentDataProperty:"menu",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data75.identity !== undefined){
-if(!(validate1329(data75.identity, {instancePath:instancePath+"/ui/account/identity",parentData:data75,parentDataProperty:"identity",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data75.identity, {instancePath:instancePath+"/ui/account/identity",parentData:data75,parentDataProperty:"identity",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data75.basic !== undefined){
-if(!(validate1329(data75.basic, {instancePath:instancePath+"/ui/account/basic",parentData:data75,parentDataProperty:"basic",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data75.basic, {instancePath:instancePath+"/ui/account/basic",parentData:data75,parentDataProperty:"basic",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data75.settings !== undefined){
-if(!(validate1329(data75.settings, {instancePath:instancePath+"/ui/account/settings",parentData:data75,parentDataProperty:"settings",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data75.settings, {instancePath:instancePath+"/ui/account/settings",parentData:data75,parentDataProperty:"settings",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data75.shortcuts !== undefined){
-if(!(validate1329(data75.shortcuts, {instancePath:instancePath+"/ui/account/shortcuts",parentData:data75,parentDataProperty:"shortcuts",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data75.shortcuts, {instancePath:instancePath+"/ui/account/shortcuts",parentData:data75,parentDataProperty:"shortcuts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data75.site !== undefined){
-if(!(validate1329(data75.site, {instancePath:instancePath+"/ui/account/site",parentData:data75,parentDataProperty:"site",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data75.site, {instancePath:instancePath+"/ui/account/site",parentData:data75,parentDataProperty:"site",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data75.signOut !== undefined){
-if(!(validate1329(data75.signOut, {instancePath:instancePath+"/ui/account/signOut",parentData:data75,parentDataProperty:"signOut",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data75.signOut, {instancePath:instancePath+"/ui/account/signOut",parentData:data75,parentDataProperty:"signOut",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -70442,26 +74300,26 @@ errors++;
 }
 }
 if(data83.openNavigation !== undefined){
-if(!(validate1329(data83.openNavigation, {instancePath:instancePath+"/ui/top/openNavigation",parentData:data83,parentDataProperty:"openNavigation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data83.openNavigation, {instancePath:instancePath+"/ui/top/openNavigation",parentData:data83,parentDataProperty:"openNavigation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data83.newObjective !== undefined){
-if(!(validate1329(data83.newObjective, {instancePath:instancePath+"/ui/top/newObjective",parentData:data83,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data83.newObjective, {instancePath:instancePath+"/ui/top/newObjective",parentData:data83,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data83.options !== undefined){
-if(!(validate1329(data83.options, {instancePath:instancePath+"/ui/top/options",parentData:data83,parentDataProperty:"options",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data83.options, {instancePath:instancePath+"/ui/top/options",parentData:data83,parentDataProperty:"options",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data83.netTitle !== undefined){
-if(!(validate1329(data83.netTitle, {instancePath:instancePath+"/ui/top/netTitle",parentData:data83,parentDataProperty:"netTitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data83.netTitle, {instancePath:instancePath+"/ui/top/netTitle",parentData:data83,parentDataProperty:"netTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -70531,32 +74389,32 @@ errors++;
 }
 }
 if(data88.ok !== undefined){
-if(!(validate1329(data88.ok, {instancePath:instancePath+"/ui/top/net/ok",parentData:data88,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data88.ok, {instancePath:instancePath+"/ui/top/net/ok",parentData:data88,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data88.unavailable !== undefined){
-if(!(validate1329(data88.unavailable, {instancePath:instancePath+"/ui/top/net/unavailable",parentData:data88,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data88.unavailable, {instancePath:instancePath+"/ui/top/net/unavailable",parentData:data88,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data88.unknown !== undefined){
-if(!(validate1329(data88.unknown, {instancePath:instancePath+"/ui/top/net/unknown",parentData:data88,parentDataProperty:"unknown",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data88.unknown, {instancePath:instancePath+"/ui/top/net/unknown",parentData:data88,parentDataProperty:"unknown",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data88.disabled !== undefined){
-if(!(validate1329(data88.disabled, {instancePath:instancePath+"/ui/top/net/disabled",parentData:data88,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data88.disabled, {instancePath:instancePath+"/ui/top/net/disabled",parentData:data88,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data88.running !== undefined){
-if(!(validate1329(data88.running, {instancePath:instancePath+"/ui/top/net/running",parentData:data88,parentDataProperty:"running",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data88.running, {instancePath:instancePath+"/ui/top/net/running",parentData:data88,parentDataProperty:"running",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -70730,80 +74588,80 @@ errors++;
 }
 }
 if(data94.options !== undefined){
-if(!(validate1329(data94.options, {instancePath:instancePath+"/ui/menu/options",parentData:data94,parentDataProperty:"options",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.options, {instancePath:instancePath+"/ui/menu/options",parentData:data94,parentDataProperty:"options",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.rename !== undefined){
-if(!(validate1329(data94.rename, {instancePath:instancePath+"/ui/menu/rename",parentData:data94,parentDataProperty:"rename",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.rename, {instancePath:instancePath+"/ui/menu/rename",parentData:data94,parentDataProperty:"rename",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.title !== undefined){
-if(!(validate1329(data94.title, {instancePath:instancePath+"/ui/menu/title",parentData:data94,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.title, {instancePath:instancePath+"/ui/menu/title",parentData:data94,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.save !== undefined){
-if(!(validate1329(data94.save, {instancePath:instancePath+"/ui/menu/save",parentData:data94,parentDataProperty:"save",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.save, {instancePath:instancePath+"/ui/menu/save",parentData:data94,parentDataProperty:"save",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.move !== undefined){
-if(!(validate1329(data94.move, {instancePath:instancePath+"/ui/menu/move",parentData:data94,parentDataProperty:"move",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.move, {instancePath:instancePath+"/ui/menu/move",parentData:data94,parentDataProperty:"move",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.current !== undefined){
-if(!(validate1329(data94.current, {instancePath:instancePath+"/ui/menu/current",parentData:data94,parentDataProperty:"current",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.current, {instancePath:instancePath+"/ui/menu/current",parentData:data94,parentDataProperty:"current",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.remove !== undefined){
-if(!(validate1329(data94.remove, {instancePath:instancePath+"/ui/menu/remove",parentData:data94,parentDataProperty:"remove",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.remove, {instancePath:instancePath+"/ui/menu/remove",parentData:data94,parentDataProperty:"remove",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.newProject !== undefined){
-if(!(validate1329(data94.newProject, {instancePath:instancePath+"/ui/menu/newProject",parentData:data94,parentDataProperty:"newProject",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.newProject, {instancePath:instancePath+"/ui/menu/newProject",parentData:data94,parentDataProperty:"newProject",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.pin !== undefined){
-if(!(validate1329(data94.pin, {instancePath:instancePath+"/ui/menu/pin",parentData:data94,parentDataProperty:"pin",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.pin, {instancePath:instancePath+"/ui/menu/pin",parentData:data94,parentDataProperty:"pin",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.unpin !== undefined){
-if(!(validate1329(data94.unpin, {instancePath:instancePath+"/ui/menu/unpin",parentData:data94,parentDataProperty:"unpin",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.unpin, {instancePath:instancePath+"/ui/menu/unpin",parentData:data94,parentDataProperty:"unpin",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.archive !== undefined){
-if(!(validate1329(data94.archive, {instancePath:instancePath+"/ui/menu/archive",parentData:data94,parentDataProperty:"archive",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.archive, {instancePath:instancePath+"/ui/menu/archive",parentData:data94,parentDataProperty:"archive",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.unarchive !== undefined){
-if(!(validate1329(data94.unarchive, {instancePath:instancePath+"/ui/menu/unarchive",parentData:data94,parentDataProperty:"unarchive",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.unarchive, {instancePath:instancePath+"/ui/menu/unarchive",parentData:data94,parentDataProperty:"unarchive",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data94.delete !== undefined){
-if(!(validate1329(data94.delete, {instancePath:instancePath+"/ui/menu/delete",parentData:data94,parentDataProperty:"delete",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data94.delete, {instancePath:instancePath+"/ui/menu/delete",parentData:data94,parentDataProperty:"delete",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -70975,86 +74833,86 @@ errors++;
 }
 }
 if(data108.title !== undefined){
-if(!(validate1329(data108.title, {instancePath:instancePath+"/ui/keys/title",parentData:data108,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.title, {instancePath:instancePath+"/ui/keys/title",parentData:data108,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.close !== undefined){
-if(!(validate1329(data108.close, {instancePath:instancePath+"/ui/keys/close",parentData:data108,parentDataProperty:"close",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.close, {instancePath:instancePath+"/ui/keys/close",parentData:data108,parentDataProperty:"close",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.search !== undefined){
-if(!(validate1329(data108.search, {instancePath:instancePath+"/ui/keys/search",parentData:data108,parentDataProperty:"search",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.search, {instancePath:instancePath+"/ui/keys/search",parentData:data108,parentDataProperty:"search",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.newObjective !== undefined){
-if(!(validate1329(data108.newObjective, {instancePath:instancePath+"/ui/keys/newObjective",parentData:data108,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.newObjective, {instancePath:instancePath+"/ui/keys/newObjective",parentData:data108,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.sidebar !== undefined){
-if(!(validate1329(data108.sidebar, {instancePath:instancePath+"/ui/keys/sidebar",parentData:data108,parentDataProperty:"sidebar",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.sidebar, {instancePath:instancePath+"/ui/keys/sidebar",parentData:data108,parentDataProperty:"sidebar",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.focus !== undefined){
-if(!(validate1329(data108.focus, {instancePath:instancePath+"/ui/keys/focus",parentData:data108,parentDataProperty:"focus",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.focus, {instancePath:instancePath+"/ui/keys/focus",parentData:data108,parentDataProperty:"focus",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.send !== undefined){
-if(!(validate1329(data108.send, {instancePath:instancePath+"/ui/keys/send",parentData:data108,parentDataProperty:"send",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.send, {instancePath:instancePath+"/ui/keys/send",parentData:data108,parentDataProperty:"send",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.newline !== undefined){
-if(!(validate1329(data108.newline, {instancePath:instancePath+"/ui/keys/newline",parentData:data108,parentDataProperty:"newline",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.newline, {instancePath:instancePath+"/ui/keys/newline",parentData:data108,parentDataProperty:"newline",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.escape !== undefined){
-if(!(validate1329(data108.escape, {instancePath:instancePath+"/ui/keys/escape",parentData:data108,parentDataProperty:"escape",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.escape, {instancePath:instancePath+"/ui/keys/escape",parentData:data108,parentDataProperty:"escape",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.help !== undefined){
-if(!(validate1329(data108.help, {instancePath:instancePath+"/ui/keys/help",parentData:data108,parentDataProperty:"help",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.help, {instancePath:instancePath+"/ui/keys/help",parentData:data108,parentDataProperty:"help",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.ctrl !== undefined){
-if(!(validate1329(data108.ctrl, {instancePath:instancePath+"/ui/keys/ctrl",parentData:data108,parentDataProperty:"ctrl",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.ctrl, {instancePath:instancePath+"/ui/keys/ctrl",parentData:data108,parentDataProperty:"ctrl",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.shift !== undefined){
-if(!(validate1329(data108.shift, {instancePath:instancePath+"/ui/keys/shift",parentData:data108,parentDataProperty:"shift",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.shift, {instancePath:instancePath+"/ui/keys/shift",parentData:data108,parentDataProperty:"shift",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.enter !== undefined){
-if(!(validate1329(data108.enter, {instancePath:instancePath+"/ui/keys/enter",parentData:data108,parentDataProperty:"enter",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.enter, {instancePath:instancePath+"/ui/keys/enter",parentData:data108,parentDataProperty:"enter",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data108.esc !== undefined){
-if(!(validate1329(data108.esc, {instancePath:instancePath+"/ui/keys/esc",parentData:data108,parentDataProperty:"esc",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data108.esc, {instancePath:instancePath+"/ui/keys/esc",parentData:data108,parentDataProperty:"esc",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -71196,68 +75054,68 @@ errors++;
 }
 }
 if(data123.label !== undefined){
-if(!(validate1329(data123.label, {instancePath:instancePath+"/ui/palette/label",parentData:data123,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.label, {instancePath:instancePath+"/ui/palette/label",parentData:data123,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.placeholder !== undefined){
-if(!(validate1329(data123.placeholder, {instancePath:instancePath+"/ui/palette/placeholder",parentData:data123,parentDataProperty:"placeholder",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.placeholder, {instancePath:instancePath+"/ui/palette/placeholder",parentData:data123,parentDataProperty:"placeholder",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.actions !== undefined){
-if(!(validate1329(data123.actions, {instancePath:instancePath+"/ui/palette/actions",parentData:data123,parentDataProperty:"actions",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.actions, {instancePath:instancePath+"/ui/palette/actions",parentData:data123,parentDataProperty:"actions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.goTo !== undefined){
-if(!(validate1329(data123.goTo, {instancePath:instancePath+"/ui/palette/goTo",parentData:data123,parentDataProperty:"goTo",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.goTo, {instancePath:instancePath+"/ui/palette/goTo",parentData:data123,parentDataProperty:"goTo",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.projects !== undefined){
-if(!(validate1329(data123.projects, {instancePath:instancePath+"/ui/palette/projects",parentData:data123,parentDataProperty:"projects",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.projects, {instancePath:instancePath+"/ui/palette/projects",parentData:data123,parentDataProperty:"projects",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.conversations !== undefined){
-if(!(validate1329(data123.conversations, {instancePath:instancePath+"/ui/palette/conversations",parentData:data123,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.conversations, {instancePath:instancePath+"/ui/palette/conversations",parentData:data123,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.empty !== undefined){
-if(!(validate1329(data123.empty, {instancePath:instancePath+"/ui/palette/empty",parentData:data123,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.empty, {instancePath:instancePath+"/ui/palette/empty",parentData:data123,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.move !== undefined){
-if(!(validate1329(data123.move, {instancePath:instancePath+"/ui/palette/move",parentData:data123,parentDataProperty:"move",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.move, {instancePath:instancePath+"/ui/palette/move",parentData:data123,parentDataProperty:"move",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.open !== undefined){
-if(!(validate1329(data123.open, {instancePath:instancePath+"/ui/palette/open",parentData:data123,parentDataProperty:"open",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.open, {instancePath:instancePath+"/ui/palette/open",parentData:data123,parentDataProperty:"open",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.close !== undefined){
-if(!(validate1329(data123.close, {instancePath:instancePath+"/ui/palette/close",parentData:data123,parentDataProperty:"close",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.close, {instancePath:instancePath+"/ui/palette/close",parentData:data123,parentDataProperty:"close",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data123.review !== undefined){
-if(!(validate1329(data123.review, {instancePath:instancePath+"/ui/palette/review",parentData:data123,parentDataProperty:"review",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data123.review, {instancePath:instancePath+"/ui/palette/review",parentData:data123,parentDataProperty:"review",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -71459,92 +75317,92 @@ errors++;
 }
 }
 if(data135.label !== undefined){
-if(!(validate1329(data135.label, {instancePath:instancePath+"/ui/composer/label",parentData:data135,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.label, {instancePath:instancePath+"/ui/composer/label",parentData:data135,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.placeholder !== undefined){
-if(!(validate1329(data135.placeholder, {instancePath:instancePath+"/ui/composer/placeholder",parentData:data135,parentDataProperty:"placeholder",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.placeholder, {instancePath:instancePath+"/ui/composer/placeholder",parentData:data135,parentDataProperty:"placeholder",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.placeholderFollow !== undefined){
-if(!(validate1329(data135.placeholderFollow, {instancePath:instancePath+"/ui/composer/placeholderFollow",parentData:data135,parentDataProperty:"placeholderFollow",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.placeholderFollow, {instancePath:instancePath+"/ui/composer/placeholderFollow",parentData:data135,parentDataProperty:"placeholderFollow",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.placeholderAdjust !== undefined){
-if(!(validate1329(data135.placeholderAdjust, {instancePath:instancePath+"/ui/composer/placeholderAdjust",parentData:data135,parentDataProperty:"placeholderAdjust",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.placeholderAdjust, {instancePath:instancePath+"/ui/composer/placeholderAdjust",parentData:data135,parentDataProperty:"placeholderAdjust",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.placeholderRunning !== undefined){
-if(!(validate1329(data135.placeholderRunning, {instancePath:instancePath+"/ui/composer/placeholderRunning",parentData:data135,parentDataProperty:"placeholderRunning",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.placeholderRunning, {instancePath:instancePath+"/ui/composer/placeholderRunning",parentData:data135,parentDataProperty:"placeholderRunning",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.placeholderProject !== undefined){
-if(!(validate1329(data135.placeholderProject, {instancePath:instancePath+"/ui/composer/placeholderProject",parentData:data135,parentDataProperty:"placeholderProject",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.placeholderProject, {instancePath:instancePath+"/ui/composer/placeholderProject",parentData:data135,parentDataProperty:"placeholderProject",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.add !== undefined){
-if(!(validate1329(data135.add, {instancePath:instancePath+"/ui/composer/add",parentData:data135,parentDataProperty:"add",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.add, {instancePath:instancePath+"/ui/composer/add",parentData:data135,parentDataProperty:"add",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.group !== undefined){
-if(!(validate1329(data135.group, {instancePath:instancePath+"/ui/composer/group",parentData:data135,parentDataProperty:"group",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.group, {instancePath:instancePath+"/ui/composer/group",parentData:data135,parentDataProperty:"group",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.groupSub !== undefined){
-if(!(validate1329(data135.groupSub, {instancePath:instancePath+"/ui/composer/groupSub",parentData:data135,parentDataProperty:"groupSub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.groupSub, {instancePath:instancePath+"/ui/composer/groupSub",parentData:data135,parentDataProperty:"groupSub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.files !== undefined){
-if(!(validate1329(data135.files, {instancePath:instancePath+"/ui/composer/files",parentData:data135,parentDataProperty:"files",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.files, {instancePath:instancePath+"/ui/composer/files",parentData:data135,parentDataProperty:"files",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.filesSub !== undefined){
-if(!(validate1329(data135.filesSub, {instancePath:instancePath+"/ui/composer/filesSub",parentData:data135,parentDataProperty:"filesSub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.filesSub, {instancePath:instancePath+"/ui/composer/filesSub",parentData:data135,parentDataProperty:"filesSub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.mic !== undefined){
-if(!(validate1329(data135.mic, {instancePath:instancePath+"/ui/composer/mic",parentData:data135,parentDataProperty:"mic",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.mic, {instancePath:instancePath+"/ui/composer/mic",parentData:data135,parentDataProperty:"mic",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.send !== undefined){
-if(!(validate1329(data135.send, {instancePath:instancePath+"/ui/composer/send",parentData:data135,parentDataProperty:"send",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.send, {instancePath:instancePath+"/ui/composer/send",parentData:data135,parentDataProperty:"send",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.netTitle !== undefined){
-if(!(validate1329(data135.netTitle, {instancePath:instancePath+"/ui/composer/netTitle",parentData:data135,parentDataProperty:"netTitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.netTitle, {instancePath:instancePath+"/ui/composer/netTitle",parentData:data135,parentDataProperty:"netTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data135.note !== undefined){
-if(!(validate1329(data135.note, {instancePath:instancePath+"/ui/composer/note",parentData:data135,parentDataProperty:"note",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data135.note, {instancePath:instancePath+"/ui/composer/note",parentData:data135,parentDataProperty:"note",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -71623,8 +75481,8 @@ errors++;
 }
 for(const key16 in data151){
 const _errs197 = errors;
-if(!(validate1451(key16, {instancePath:instancePath+"/ui/composer/errors",parentData:data151,parentDataProperty:"errors",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1451.errors : vErrors.concat(validate1451.errors);
+if(!(validate1655(key16, {instancePath:instancePath+"/ui/composer/errors",parentData:data151,parentDataProperty:"errors",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1655.errors : vErrors.concat(validate1655.errors);
 errors = vErrors.length;
 }
 var valid16 = _errs197 === errors;
@@ -71652,44 +75510,44 @@ errors++;
 }
 }
 if(data151.empty !== undefined){
-if(!(validate1329(data151.empty, {instancePath:instancePath+"/ui/composer/errors/empty",parentData:data151,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data151.empty, {instancePath:instancePath+"/ui/composer/errors/empty",parentData:data151,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data151["too-long"] !== undefined){
-if(!(validate1329(data151["too-long"], {instancePath:instancePath+"/ui/composer/errors/too-long",parentData:data151,parentDataProperty:"too-long",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data151["too-long"], {instancePath:instancePath+"/ui/composer/errors/too-long",parentData:data151,parentDataProperty:"too-long",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data151["limit-conversations"] !== undefined){
-if(!(validate1329(data151["limit-conversations"], {instancePath:instancePath+"/ui/composer/errors/limit-conversations",parentData:data151,parentDataProperty:"limit-conversations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data151["limit-conversations"], {instancePath:instancePath+"/ui/composer/errors/limit-conversations",parentData:data151,parentDataProperty:"limit-conversations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data151["limit-turns"] !== undefined){
-if(!(validate1329(data151["limit-turns"], {instancePath:instancePath+"/ui/composer/errors/limit-turns",parentData:data151,parentDataProperty:"limit-turns",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data151["limit-turns"], {instancePath:instancePath+"/ui/composer/errors/limit-turns",parentData:data151,parentDataProperty:"limit-turns",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data151.busy !== undefined){
-if(!(validate1329(data151.busy, {instancePath:instancePath+"/ui/composer/errors/busy",parentData:data151,parentDataProperty:"busy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data151.busy, {instancePath:instancePath+"/ui/composer/errors/busy",parentData:data151,parentDataProperty:"busy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data151.input !== undefined){
-if(!(validate1329(data151.input, {instancePath:instancePath+"/ui/composer/errors/input",parentData:data151,parentDataProperty:"input",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data151.input, {instancePath:instancePath+"/ui/composer/errors/input",parentData:data151,parentDataProperty:"input",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data151["not-declared"] !== undefined){
-if(!(validate1329(data151["not-declared"], {instancePath:instancePath+"/ui/composer/errors/not-declared",parentData:data151,parentDataProperty:"not-declared",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data151["not-declared"], {instancePath:instancePath+"/ui/composer/errors/not-declared",parentData:data151,parentDataProperty:"not-declared",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -71730,8 +75588,8 @@ errors++;
 }
 for(const key18 in data159){
 const _errs209 = errors;
-if(!(validate1460(key18, {instancePath:instancePath+"/ui/composer/blocked",parentData:data159,parentDataProperty:"blocked",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1460.errors : vErrors.concat(validate1460.errors);
+if(!(validate1664(key18, {instancePath:instancePath+"/ui/composer/blocked",parentData:data159,parentDataProperty:"blocked",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1664.errors : vErrors.concat(validate1664.errors);
 errors = vErrors.length;
 }
 var valid18 = _errs209 === errors;
@@ -71759,14 +75617,14 @@ errors++;
 }
 }
 if(data159["needs-identity"] !== undefined){
-if(!(validate1329(data159["needs-identity"], {instancePath:instancePath+"/ui/composer/blocked/needs-identity",parentData:data159,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data159["needs-identity"], {instancePath:instancePath+"/ui/composer/blocked/needs-identity",parentData:data159,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data159.disabled !== undefined){
-if(!(validate1329(data159.disabled, {instancePath:instancePath+"/ui/composer/blocked/disabled",parentData:data159,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data159.disabled, {instancePath:instancePath+"/ui/composer/blocked/disabled",parentData:data159,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -71850,26 +75708,26 @@ errors++;
 }
 }
 if(data162.title !== undefined){
-if(!(validate1329(data162.title, {instancePath:instancePath+"/ui/home/title",parentData:data162,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data162.title, {instancePath:instancePath+"/ui/home/title",parentData:data162,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data162.lede !== undefined){
-if(!(validate1329(data162.lede, {instancePath:instancePath+"/ui/home/lede",parentData:data162,parentDataProperty:"lede",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data162.lede, {instancePath:instancePath+"/ui/home/lede",parentData:data162,parentDataProperty:"lede",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data162.view !== undefined){
-if(!(validate1329(data162.view, {instancePath:instancePath+"/ui/home/view",parentData:data162,parentDataProperty:"view",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data162.view, {instancePath:instancePath+"/ui/home/view",parentData:data162,parentDataProperty:"view",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data162.footnote !== undefined){
-if(!(validate1329(data162.footnote, {instancePath:instancePath+"/ui/home/footnote",parentData:data162,parentDataProperty:"footnote",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data162.footnote, {instancePath:instancePath+"/ui/home/footnote",parentData:data162,parentDataProperty:"footnote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -72481,290 +76339,290 @@ errors++;
 }
 }
 if(data167.you !== undefined){
-if(!(validate1329(data167.you, {instancePath:instancePath+"/ui/turn/you",parentData:data167,parentDataProperty:"you",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.you, {instancePath:instancePath+"/ui/turn/you",parentData:data167,parentDataProperty:"you",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.ov3 !== undefined){
-if(!(validate1329(data167.ov3, {instancePath:instancePath+"/ui/turn/ov3",parentData:data167,parentDataProperty:"ov3",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.ov3, {instancePath:instancePath+"/ui/turn/ov3",parentData:data167,parentDataProperty:"ov3",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.proposed !== undefined){
-if(!(validate1329(data167.proposed, {instancePath:instancePath+"/ui/turn/proposed",parentData:data167,parentDataProperty:"proposed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.proposed, {instancePath:instancePath+"/ui/turn/proposed",parentData:data167,parentDataProperty:"proposed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.proposedSub !== undefined){
-if(!(validate1329(data167.proposedSub, {instancePath:instancePath+"/ui/turn/proposedSub",parentData:data167,parentDataProperty:"proposedSub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.proposedSub, {instancePath:instancePath+"/ui/turn/proposedSub",parentData:data167,parentDataProperty:"proposedSub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.objective !== undefined){
-if(!(validate1329(data167.objective, {instancePath:instancePath+"/ui/turn/objective",parentData:data167,parentDataProperty:"objective",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.objective, {instancePath:instancePath+"/ui/turn/objective",parentData:data167,parentDataProperty:"objective",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.entry !== undefined){
-if(!(validate1329(data167.entry, {instancePath:instancePath+"/ui/turn/entry",parentData:data167,parentDataProperty:"entry",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.entry, {instancePath:instancePath+"/ui/turn/entry",parentData:data167,parentDataProperty:"entry",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.session !== undefined){
-if(!(validate1329(data167.session, {instancePath:instancePath+"/ui/turn/session",parentData:data167,parentDataProperty:"session",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.session, {instancePath:instancePath+"/ui/turn/session",parentData:data167,parentDataProperty:"session",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.sessionText !== undefined){
-if(!(validate1329(data167.sessionText, {instancePath:instancePath+"/ui/turn/sessionText",parentData:data167,parentDataProperty:"sessionText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.sessionText, {instancePath:instancePath+"/ui/turn/sessionText",parentData:data167,parentDataProperty:"sessionText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.approve !== undefined){
-if(!(validate1329(data167.approve, {instancePath:instancePath+"/ui/turn/approve",parentData:data167,parentDataProperty:"approve",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.approve, {instancePath:instancePath+"/ui/turn/approve",parentData:data167,parentDataProperty:"approve",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.edit !== undefined){
-if(!(validate1329(data167.edit, {instancePath:instancePath+"/ui/turn/edit",parentData:data167,parentDataProperty:"edit",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.edit, {instancePath:instancePath+"/ui/turn/edit",parentData:data167,parentDataProperty:"edit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.cancel !== undefined){
-if(!(validate1329(data167.cancel, {instancePath:instancePath+"/ui/turn/cancel",parentData:data167,parentDataProperty:"cancel",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.cancel, {instancePath:instancePath+"/ui/turn/cancel",parentData:data167,parentDataProperty:"cancel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.approveNote !== undefined){
-if(!(validate1329(data167.approveNote, {instancePath:instancePath+"/ui/turn/approveNote",parentData:data167,parentDataProperty:"approveNote",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.approveNote, {instancePath:instancePath+"/ui/turn/approveNote",parentData:data167,parentDataProperty:"approveNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.waiting !== undefined){
-if(!(validate1329(data167.waiting, {instancePath:instancePath+"/ui/turn/waiting",parentData:data167,parentDataProperty:"waiting",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.waiting, {instancePath:instancePath+"/ui/turn/waiting",parentData:data167,parentDataProperty:"waiting",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.admitting !== undefined){
-if(!(validate1329(data167.admitting, {instancePath:instancePath+"/ui/turn/admitting",parentData:data167,parentDataProperty:"admitting",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.admitting, {instancePath:instancePath+"/ui/turn/admitting",parentData:data167,parentDataProperty:"admitting",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.admittingSub !== undefined){
-if(!(validate1329(data167.admittingSub, {instancePath:instancePath+"/ui/turn/admittingSub",parentData:data167,parentDataProperty:"admittingSub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.admittingSub, {instancePath:instancePath+"/ui/turn/admittingSub",parentData:data167,parentDataProperty:"admittingSub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.running !== undefined){
-if(!(validate1329(data167.running, {instancePath:instancePath+"/ui/turn/running",parentData:data167,parentDataProperty:"running",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.running, {instancePath:instancePath+"/ui/turn/running",parentData:data167,parentDataProperty:"running",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.completed !== undefined){
-if(!(validate1329(data167.completed, {instancePath:instancePath+"/ui/turn/completed",parentData:data167,parentDataProperty:"completed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.completed, {instancePath:instancePath+"/ui/turn/completed",parentData:data167,parentDataProperty:"completed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.failed !== undefined){
-if(!(validate1329(data167.failed, {instancePath:instancePath+"/ui/turn/failed",parentData:data167,parentDataProperty:"failed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.failed, {instancePath:instancePath+"/ui/turn/failed",parentData:data167,parentDataProperty:"failed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.runState !== undefined){
-if(!(validate1329(data167.runState, {instancePath:instancePath+"/ui/turn/runState",parentData:data167,parentDataProperty:"runState",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.runState, {instancePath:instancePath+"/ui/turn/runState",parentData:data167,parentDataProperty:"runState",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.unavailable !== undefined){
-if(!(validate1329(data167.unavailable, {instancePath:instancePath+"/ui/turn/unavailable",parentData:data167,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.unavailable, {instancePath:instancePath+"/ui/turn/unavailable",parentData:data167,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.elapsed !== undefined){
-if(!(validate1329(data167.elapsed, {instancePath:instancePath+"/ui/turn/elapsed",parentData:data167,parentDataProperty:"elapsed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.elapsed, {instancePath:instancePath+"/ui/turn/elapsed",parentData:data167,parentDataProperty:"elapsed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.approvedAt !== undefined){
-if(!(validate1329(data167.approvedAt, {instancePath:instancePath+"/ui/turn/approvedAt",parentData:data167,parentDataProperty:"approvedAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.approvedAt, {instancePath:instancePath+"/ui/turn/approvedAt",parentData:data167,parentDataProperty:"approvedAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.admittedAt !== undefined){
-if(!(validate1329(data167.admittedAt, {instancePath:instancePath+"/ui/turn/admittedAt",parentData:data167,parentDataProperty:"admittedAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.admittedAt, {instancePath:instancePath+"/ui/turn/admittedAt",parentData:data167,parentDataProperty:"admittedAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.fulfillment !== undefined){
-if(!(validate1329(data167.fulfillment, {instancePath:instancePath+"/ui/turn/fulfillment",parentData:data167,parentDataProperty:"fulfillment",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.fulfillment, {instancePath:instancePath+"/ui/turn/fulfillment",parentData:data167,parentDataProperty:"fulfillment",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.disposition !== undefined){
-if(!(validate1329(data167.disposition, {instancePath:instancePath+"/ui/turn/disposition",parentData:data167,parentDataProperty:"disposition",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.disposition, {instancePath:instancePath+"/ui/turn/disposition",parentData:data167,parentDataProperty:"disposition",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.pursuit !== undefined){
-if(!(validate1329(data167.pursuit, {instancePath:instancePath+"/ui/turn/pursuit",parentData:data167,parentDataProperty:"pursuit",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.pursuit, {instancePath:instancePath+"/ui/turn/pursuit",parentData:data167,parentDataProperty:"pursuit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.steps !== undefined){
-if(!(validate1329(data167.steps, {instancePath:instancePath+"/ui/turn/steps",parentData:data167,parentDataProperty:"steps",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.steps, {instancePath:instancePath+"/ui/turn/steps",parentData:data167,parentDataProperty:"steps",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.stepTurn !== undefined){
-if(!(validate1329(data167.stepTurn, {instancePath:instancePath+"/ui/turn/stepTurn",parentData:data167,parentDataProperty:"stepTurn",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.stepTurn, {instancePath:instancePath+"/ui/turn/stepTurn",parentData:data167,parentDataProperty:"stepTurn",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.stepsOmitted !== undefined){
-if(!(validate1329(data167.stepsOmitted, {instancePath:instancePath+"/ui/turn/stepsOmitted",parentData:data167,parentDataProperty:"stepsOmitted",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.stepsOmitted, {instancePath:instancePath+"/ui/turn/stepsOmitted",parentData:data167,parentDataProperty:"stepsOmitted",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.noSteps !== undefined){
-if(!(validate1329(data167.noSteps, {instancePath:instancePath+"/ui/turn/noSteps",parentData:data167,parentDataProperty:"noSteps",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.noSteps, {instancePath:instancePath+"/ui/turn/noSteps",parentData:data167,parentDataProperty:"noSteps",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.callsFailed !== undefined){
-if(!(validate1329(data167.callsFailed, {instancePath:instancePath+"/ui/turn/callsFailed",parentData:data167,parentDataProperty:"callsFailed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.callsFailed, {instancePath:instancePath+"/ui/turn/callsFailed",parentData:data167,parentDataProperty:"callsFailed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.callsDeviated !== undefined){
-if(!(validate1329(data167.callsDeviated, {instancePath:instancePath+"/ui/turn/callsDeviated",parentData:data167,parentDataProperty:"callsDeviated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.callsDeviated, {instancePath:instancePath+"/ui/turn/callsDeviated",parentData:data167,parentDataProperty:"callsDeviated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.duration !== undefined){
-if(!(validate1329(data167.duration, {instancePath:instancePath+"/ui/turn/duration",parentData:data167,parentDataProperty:"duration",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.duration, {instancePath:instancePath+"/ui/turn/duration",parentData:data167,parentDataProperty:"duration",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.exitCode !== undefined){
-if(!(validate1329(data167.exitCode, {instancePath:instancePath+"/ui/turn/exitCode",parentData:data167,parentDataProperty:"exitCode",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.exitCode, {instancePath:instancePath+"/ui/turn/exitCode",parentData:data167,parentDataProperty:"exitCode",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.failure !== undefined){
-if(!(validate1329(data167.failure, {instancePath:instancePath+"/ui/turn/failure",parentData:data167,parentDataProperty:"failure",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.failure, {instancePath:instancePath+"/ui/turn/failure",parentData:data167,parentDataProperty:"failure",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.failureNone !== undefined){
-if(!(validate1329(data167.failureNone, {instancePath:instancePath+"/ui/turn/failureNone",parentData:data167,parentDataProperty:"failureNone",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.failureNone, {instancePath:instancePath+"/ui/turn/failureNone",parentData:data167,parentDataProperty:"failureNone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.noOutput !== undefined){
-if(!(validate1329(data167.noOutput, {instancePath:instancePath+"/ui/turn/noOutput",parentData:data167,parentDataProperty:"noOutput",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.noOutput, {instancePath:instancePath+"/ui/turn/noOutput",parentData:data167,parentDataProperty:"noOutput",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.receipts !== undefined){
-if(!(validate1329(data167.receipts, {instancePath:instancePath+"/ui/turn/receipts",parentData:data167,parentDataProperty:"receipts",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.receipts, {instancePath:instancePath+"/ui/turn/receipts",parentData:data167,parentDataProperty:"receipts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.runId !== undefined){
-if(!(validate1329(data167.runId, {instancePath:instancePath+"/ui/turn/runId",parentData:data167,parentDataProperty:"runId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.runId, {instancePath:instancePath+"/ui/turn/runId",parentData:data167,parentDataProperty:"runId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.digest !== undefined){
-if(!(validate1329(data167.digest, {instancePath:instancePath+"/ui/turn/digest",parentData:data167,parentDataProperty:"digest",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.digest, {instancePath:instancePath+"/ui/turn/digest",parentData:data167,parentDataProperty:"digest",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.readAt !== undefined){
-if(!(validate1329(data167.readAt, {instancePath:instancePath+"/ui/turn/readAt",parentData:data167,parentDataProperty:"readAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.readAt, {instancePath:instancePath+"/ui/turn/readAt",parentData:data167,parentDataProperty:"readAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.conversation !== undefined){
-if(!(validate1329(data167.conversation, {instancePath:instancePath+"/ui/turn/conversation",parentData:data167,parentDataProperty:"conversation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.conversation, {instancePath:instancePath+"/ui/turn/conversation",parentData:data167,parentDataProperty:"conversation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.contract !== undefined){
-if(!(validate1329(data167.contract, {instancePath:instancePath+"/ui/turn/contract",parentData:data167,parentDataProperty:"contract",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.contract, {instancePath:instancePath+"/ui/turn/contract",parentData:data167,parentDataProperty:"contract",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.copy !== undefined){
-if(!(validate1329(data167.copy, {instancePath:instancePath+"/ui/turn/copy",parentData:data167,parentDataProperty:"copy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.copy, {instancePath:instancePath+"/ui/turn/copy",parentData:data167,parentDataProperty:"copy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.details !== undefined){
-if(!(validate1329(data167.details, {instancePath:instancePath+"/ui/turn/details",parentData:data167,parentDataProperty:"details",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.details, {instancePath:instancePath+"/ui/turn/details",parentData:data167,parentDataProperty:"details",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.uncertain !== undefined){
-if(!(validate1329(data167.uncertain, {instancePath:instancePath+"/ui/turn/uncertain",parentData:data167,parentDataProperty:"uncertain",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.uncertain, {instancePath:instancePath+"/ui/turn/uncertain",parentData:data167,parentDataProperty:"uncertain",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.uncertainWhy !== undefined){
-if(!(validate1329(data167.uncertainWhy, {instancePath:instancePath+"/ui/turn/uncertainWhy",parentData:data167,parentDataProperty:"uncertainWhy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.uncertainWhy, {instancePath:instancePath+"/ui/turn/uncertainWhy",parentData:data167,parentDataProperty:"uncertainWhy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.uncertainNext !== undefined){
-if(!(validate1329(data167.uncertainNext, {instancePath:instancePath+"/ui/turn/uncertainNext",parentData:data167,parentDataProperty:"uncertainNext",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.uncertainNext, {instancePath:instancePath+"/ui/turn/uncertainNext",parentData:data167,parentDataProperty:"uncertainNext",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -72833,8 +76691,8 @@ errors++;
 }
 for(const key22 in data216){
 const _errs276 = errors;
-if(!(validate1670(key22, {instancePath:instancePath+"/ui/turn/uncertainReasons",parentData:data216,parentDataProperty:"uncertainReasons",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1670.errors : vErrors.concat(validate1670.errors);
+if(!(validate1874(key22, {instancePath:instancePath+"/ui/turn/uncertainReasons",parentData:data216,parentDataProperty:"uncertainReasons",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1874.errors : vErrors.concat(validate1874.errors);
 errors = vErrors.length;
 }
 var valid22 = _errs276 === errors;
@@ -72862,38 +76720,38 @@ errors++;
 }
 }
 if(data216.timeout !== undefined){
-if(!(validate1329(data216.timeout, {instancePath:instancePath+"/ui/turn/uncertainReasons/timeout",parentData:data216,parentDataProperty:"timeout",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data216.timeout, {instancePath:instancePath+"/ui/turn/uncertainReasons/timeout",parentData:data216,parentDataProperty:"timeout",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data216.network !== undefined){
-if(!(validate1329(data216.network, {instancePath:instancePath+"/ui/turn/uncertainReasons/network",parentData:data216,parentDataProperty:"network",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data216.network, {instancePath:instancePath+"/ui/turn/uncertainReasons/network",parentData:data216,parentDataProperty:"network",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data216.status !== undefined){
-if(!(validate1329(data216.status, {instancePath:instancePath+"/ui/turn/uncertainReasons/status",parentData:data216,parentDataProperty:"status",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data216.status, {instancePath:instancePath+"/ui/turn/uncertainReasons/status",parentData:data216,parentDataProperty:"status",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data216["not-json"] !== undefined){
-if(!(validate1329(data216["not-json"], {instancePath:instancePath+"/ui/turn/uncertainReasons/not-json",parentData:data216,parentDataProperty:"not-json",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data216["not-json"], {instancePath:instancePath+"/ui/turn/uncertainReasons/not-json",parentData:data216,parentDataProperty:"not-json",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data216["too-large"] !== undefined){
-if(!(validate1329(data216["too-large"], {instancePath:instancePath+"/ui/turn/uncertainReasons/too-large",parentData:data216,parentDataProperty:"too-large",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data216["too-large"], {instancePath:instancePath+"/ui/turn/uncertainReasons/too-large",parentData:data216,parentDataProperty:"too-large",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data216.contract !== undefined){
-if(!(validate1329(data216.contract, {instancePath:instancePath+"/ui/turn/uncertainReasons/contract",parentData:data216,parentDataProperty:"contract",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data216.contract, {instancePath:instancePath+"/ui/turn/uncertainReasons/contract",parentData:data216,parentDataProperty:"contract",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -72910,50 +76768,50 @@ errors++;
 }
 }
 if(data167.refused !== undefined){
-if(!(validate1329(data167.refused, {instancePath:instancePath+"/ui/turn/refused",parentData:data167,parentDataProperty:"refused",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.refused, {instancePath:instancePath+"/ui/turn/refused",parentData:data167,parentDataProperty:"refused",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.refusedStatus !== undefined){
-if(!(validate1329(data167.refusedStatus, {instancePath:instancePath+"/ui/turn/refusedStatus",parentData:data167,parentDataProperty:"refusedStatus",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.refusedStatus, {instancePath:instancePath+"/ui/turn/refusedStatus",parentData:data167,parentDataProperty:"refusedStatus",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.refusedCode !== undefined){
-if(!(validate1329(data167.refusedCode, {instancePath:instancePath+"/ui/turn/refusedCode",parentData:data167,parentDataProperty:"refusedCode",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.refusedCode, {instancePath:instancePath+"/ui/turn/refusedCode",parentData:data167,parentDataProperty:"refusedCode",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.cancelled !== undefined){
-if(!(validate1329(data167.cancelled, {instancePath:instancePath+"/ui/turn/cancelled",parentData:data167,parentDataProperty:"cancelled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.cancelled, {instancePath:instancePath+"/ui/turn/cancelled",parentData:data167,parentDataProperty:"cancelled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.restore !== undefined){
-if(!(validate1329(data167.restore, {instancePath:instancePath+"/ui/turn/restore",parentData:data167,parentDataProperty:"restore",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.restore, {instancePath:instancePath+"/ui/turn/restore",parentData:data167,parentDataProperty:"restore",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.superseded !== undefined){
-if(!(validate1329(data167.superseded, {instancePath:instancePath+"/ui/turn/superseded",parentData:data167,parentDataProperty:"superseded",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.superseded, {instancePath:instancePath+"/ui/turn/superseded",parentData:data167,parentDataProperty:"superseded",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.archived !== undefined){
-if(!(validate1329(data167.archived, {instancePath:instancePath+"/ui/turn/archived",parentData:data167,parentDataProperty:"archived",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.archived, {instancePath:instancePath+"/ui/turn/archived",parentData:data167,parentDataProperty:"archived",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data167.archivedRestore !== undefined){
-if(!(validate1329(data167.archivedRestore, {instancePath:instancePath+"/ui/turn/archivedRestore",parentData:data167,parentDataProperty:"archivedRestore",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data167.archivedRestore, {instancePath:instancePath+"/ui/turn/archivedRestore",parentData:data167,parentDataProperty:"archivedRestore",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73052,8 +76910,8 @@ errors++;
 }
 for(const key24 in data231){
 const _errs295 = errors;
-if(!(validate1686(key24, {instancePath:instancePath+"/ui/turn/pill",parentData:data231,parentDataProperty:"pill",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1686.errors : vErrors.concat(validate1686.errors);
+if(!(validate1890(key24, {instancePath:instancePath+"/ui/turn/pill",parentData:data231,parentDataProperty:"pill",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1890.errors : vErrors.concat(validate1890.errors);
 errors = vErrors.length;
 }
 var valid24 = _errs295 === errors;
@@ -73081,56 +76939,56 @@ errors++;
 }
 }
 if(data231.ready !== undefined){
-if(!(validate1329(data231.ready, {instancePath:instancePath+"/ui/turn/pill/ready",parentData:data231,parentDataProperty:"ready",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.ready, {instancePath:instancePath+"/ui/turn/pill/ready",parentData:data231,parentDataProperty:"ready",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data231.admitting !== undefined){
-if(!(validate1329(data231.admitting, {instancePath:instancePath+"/ui/turn/pill/admitting",parentData:data231,parentDataProperty:"admitting",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.admitting, {instancePath:instancePath+"/ui/turn/pill/admitting",parentData:data231,parentDataProperty:"admitting",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data231.running !== undefined){
-if(!(validate1329(data231.running, {instancePath:instancePath+"/ui/turn/pill/running",parentData:data231,parentDataProperty:"running",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.running, {instancePath:instancePath+"/ui/turn/pill/running",parentData:data231,parentDataProperty:"running",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data231.completed !== undefined){
-if(!(validate1329(data231.completed, {instancePath:instancePath+"/ui/turn/pill/completed",parentData:data231,parentDataProperty:"completed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.completed, {instancePath:instancePath+"/ui/turn/pill/completed",parentData:data231,parentDataProperty:"completed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data231.failed !== undefined){
-if(!(validate1329(data231.failed, {instancePath:instancePath+"/ui/turn/pill/failed",parentData:data231,parentDataProperty:"failed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.failed, {instancePath:instancePath+"/ui/turn/pill/failed",parentData:data231,parentDataProperty:"failed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data231.uncertain !== undefined){
-if(!(validate1329(data231.uncertain, {instancePath:instancePath+"/ui/turn/pill/uncertain",parentData:data231,parentDataProperty:"uncertain",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.uncertain, {instancePath:instancePath+"/ui/turn/pill/uncertain",parentData:data231,parentDataProperty:"uncertain",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data231.refused !== undefined){
-if(!(validate1329(data231.refused, {instancePath:instancePath+"/ui/turn/pill/refused",parentData:data231,parentDataProperty:"refused",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.refused, {instancePath:instancePath+"/ui/turn/pill/refused",parentData:data231,parentDataProperty:"refused",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data231.cancelled !== undefined){
-if(!(validate1329(data231.cancelled, {instancePath:instancePath+"/ui/turn/pill/cancelled",parentData:data231,parentDataProperty:"cancelled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.cancelled, {instancePath:instancePath+"/ui/turn/pill/cancelled",parentData:data231,parentDataProperty:"cancelled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data231.superseded !== undefined){
-if(!(validate1329(data231.superseded, {instancePath:instancePath+"/ui/turn/pill/superseded",parentData:data231,parentDataProperty:"superseded",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data231.superseded, {instancePath:instancePath+"/ui/turn/pill/superseded",parentData:data231,parentDataProperty:"superseded",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73194,14 +77052,14 @@ errors++;
 }
 }
 if(data241.dismiss !== undefined){
-if(!(validate1329(data241.dismiss, {instancePath:instancePath+"/ui/toast/dismiss",parentData:data241,parentDataProperty:"dismiss",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data241.dismiss, {instancePath:instancePath+"/ui/toast/dismiss",parentData:data241,parentDataProperty:"dismiss",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data241.undo !== undefined){
-if(!(validate1329(data241.undo, {instancePath:instancePath+"/ui/toast/undo",parentData:data241,parentDataProperty:"undo",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data241.undo, {instancePath:instancePath+"/ui/toast/undo",parentData:data241,parentDataProperty:"undo",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73273,26 +77131,26 @@ errors++;
 }
 }
 if(data244.title !== undefined){
-if(!(validate1329(data244.title, {instancePath:instancePath+"/ui/confirm/title",parentData:data244,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data244.title, {instancePath:instancePath+"/ui/confirm/title",parentData:data244,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data244.text !== undefined){
-if(!(validate1329(data244.text, {instancePath:instancePath+"/ui/confirm/text",parentData:data244,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data244.text, {instancePath:instancePath+"/ui/confirm/text",parentData:data244,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data244.cancel !== undefined){
-if(!(validate1329(data244.cancel, {instancePath:instancePath+"/ui/confirm/cancel",parentData:data244,parentDataProperty:"cancel",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data244.cancel, {instancePath:instancePath+"/ui/confirm/cancel",parentData:data244,parentDataProperty:"cancel",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data244.delete !== undefined){
-if(!(validate1329(data244.delete, {instancePath:instancePath+"/ui/confirm/delete",parentData:data244,parentDataProperty:"delete",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data244.delete, {instancePath:instancePath+"/ui/confirm/delete",parentData:data244,parentDataProperty:"delete",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73344,14 +77202,14 @@ errors++;
 }
 }
 if(data249.noProject !== undefined){
-if(!(validate1329(data249.noProject, {instancePath:instancePath+"/ui/list/noProject",parentData:data249,parentDataProperty:"noProject",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data249.noProject, {instancePath:instancePath+"/ui/list/noProject",parentData:data249,parentDataProperty:"noProject",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data249.updated !== undefined){
-if(!(validate1329(data249.updated, {instancePath:instancePath+"/ui/list/updated",parentData:data249,parentDataProperty:"updated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data249.updated, {instancePath:instancePath+"/ui/list/updated",parentData:data249,parentDataProperty:"updated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73483,56 +77341,56 @@ errors++;
 }
 }
 if(data252.kicker !== undefined){
-if(!(validate1329(data252.kicker, {instancePath:instancePath+"/ui/projectsPage/kicker",parentData:data252,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.kicker, {instancePath:instancePath+"/ui/projectsPage/kicker",parentData:data252,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data252.title !== undefined){
-if(!(validate1329(data252.title, {instancePath:instancePath+"/ui/projectsPage/title",parentData:data252,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.title, {instancePath:instancePath+"/ui/projectsPage/title",parentData:data252,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data252.lede !== undefined){
-if(!(validate1329(data252.lede, {instancePath:instancePath+"/ui/projectsPage/lede",parentData:data252,parentDataProperty:"lede",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.lede, {instancePath:instancePath+"/ui/projectsPage/lede",parentData:data252,parentDataProperty:"lede",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data252.heroTitle !== undefined){
-if(!(validate1329(data252.heroTitle, {instancePath:instancePath+"/ui/projectsPage/heroTitle",parentData:data252,parentDataProperty:"heroTitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.heroTitle, {instancePath:instancePath+"/ui/projectsPage/heroTitle",parentData:data252,parentDataProperty:"heroTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data252.heroText !== undefined){
-if(!(validate1329(data252.heroText, {instancePath:instancePath+"/ui/projectsPage/heroText",parentData:data252,parentDataProperty:"heroText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.heroText, {instancePath:instancePath+"/ui/projectsPage/heroText",parentData:data252,parentDataProperty:"heroText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data252.newObjective !== undefined){
-if(!(validate1329(data252.newObjective, {instancePath:instancePath+"/ui/projectsPage/newObjective",parentData:data252,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.newObjective, {instancePath:instancePath+"/ui/projectsPage/newObjective",parentData:data252,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data252.newProject !== undefined){
-if(!(validate1329(data252.newProject, {instancePath:instancePath+"/ui/projectsPage/newProject",parentData:data252,parentDataProperty:"newProject",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.newProject, {instancePath:instancePath+"/ui/projectsPage/newProject",parentData:data252,parentDataProperty:"newProject",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data252.yours !== undefined){
-if(!(validate1329(data252.yours, {instancePath:instancePath+"/ui/projectsPage/yours",parentData:data252,parentDataProperty:"yours",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.yours, {instancePath:instancePath+"/ui/projectsPage/yours",parentData:data252,parentDataProperty:"yours",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data252.next !== undefined){
-if(!(validate1329(data252.next, {instancePath:instancePath+"/ui/projectsPage/next",parentData:data252,parentDataProperty:"next",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data252.next, {instancePath:instancePath+"/ui/projectsPage/next",parentData:data252,parentDataProperty:"next",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73647,14 +77505,14 @@ errors++;
 }
 }
 if(data263.title !== undefined){
-if(!(validate1329(data263.title, {instancePath:instancePath+"/ui/projectsPage/features/organize/title",parentData:data263,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data263.title, {instancePath:instancePath+"/ui/projectsPage/features/organize/title",parentData:data263,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data263.text !== undefined){
-if(!(validate1329(data263.text, {instancePath:instancePath+"/ui/projectsPage/features/organize/text",parentData:data263,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data263.text, {instancePath:instancePath+"/ui/projectsPage/features/organize/text",parentData:data263,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73706,14 +77564,14 @@ errors++;
 }
 }
 if(data266.title !== undefined){
-if(!(validate1329(data266.title, {instancePath:instancePath+"/ui/projectsPage/features/instructions/title",parentData:data266,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data266.title, {instancePath:instancePath+"/ui/projectsPage/features/instructions/title",parentData:data266,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data266.text !== undefined){
-if(!(validate1329(data266.text, {instancePath:instancePath+"/ui/projectsPage/features/instructions/text",parentData:data266,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data266.text, {instancePath:instancePath+"/ui/projectsPage/features/instructions/text",parentData:data266,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73765,14 +77623,14 @@ errors++;
 }
 }
 if(data269.title !== undefined){
-if(!(validate1329(data269.title, {instancePath:instancePath+"/ui/projectsPage/features/context/title",parentData:data269,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data269.title, {instancePath:instancePath+"/ui/projectsPage/features/context/title",parentData:data269,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data269.text !== undefined){
-if(!(validate1329(data269.text, {instancePath:instancePath+"/ui/projectsPage/features/context/text",parentData:data269,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data269.text, {instancePath:instancePath+"/ui/projectsPage/features/context/text",parentData:data269,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73824,14 +77682,14 @@ errors++;
 }
 }
 if(data272.title !== undefined){
-if(!(validate1329(data272.title, {instancePath:instancePath+"/ui/projectsPage/features/members/title",parentData:data272,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data272.title, {instancePath:instancePath+"/ui/projectsPage/features/members/title",parentData:data272,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data272.text !== undefined){
-if(!(validate1329(data272.text, {instancePath:instancePath+"/ui/projectsPage/features/members/text",parentData:data272,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data272.text, {instancePath:instancePath+"/ui/projectsPage/features/members/text",parentData:data272,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73883,14 +77741,14 @@ errors++;
 }
 }
 if(data275.title !== undefined){
-if(!(validate1329(data275.title, {instancePath:instancePath+"/ui/projectsPage/features/groups/title",parentData:data275,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data275.title, {instancePath:instancePath+"/ui/projectsPage/features/groups/title",parentData:data275,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data275.text !== undefined){
-if(!(validate1329(data275.text, {instancePath:instancePath+"/ui/projectsPage/features/groups/text",parentData:data275,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data275.text, {instancePath:instancePath+"/ui/projectsPage/features/groups/text",parentData:data275,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -73942,14 +77800,14 @@ errors++;
 }
 }
 if(data278.title !== undefined){
-if(!(validate1329(data278.title, {instancePath:instancePath+"/ui/projectsPage/features/receipts/title",parentData:data278,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data278.title, {instancePath:instancePath+"/ui/projectsPage/features/receipts/title",parentData:data278,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data278.text !== undefined){
-if(!(validate1329(data278.text, {instancePath:instancePath+"/ui/projectsPage/features/receipts/text",parentData:data278,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data278.text, {instancePath:instancePath+"/ui/projectsPage/features/receipts/text",parentData:data278,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -74075,44 +77933,44 @@ errors++;
 }
 }
 if(data281.manage !== undefined){
-if(!(validate1329(data281.manage, {instancePath:instancePath+"/ui/projectPage/manage",parentData:data281,parentDataProperty:"manage",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data281.manage, {instancePath:instancePath+"/ui/projectPage/manage",parentData:data281,parentDataProperty:"manage",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data281.soon !== undefined){
-if(!(validate1329(data281.soon, {instancePath:instancePath+"/ui/projectPage/soon",parentData:data281,parentDataProperty:"soon",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data281.soon, {instancePath:instancePath+"/ui/projectPage/soon",parentData:data281,parentDataProperty:"soon",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data281.conversations !== undefined){
-if(!(validate1329(data281.conversations, {instancePath:instancePath+"/ui/projectPage/conversations",parentData:data281,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data281.conversations, {instancePath:instancePath+"/ui/projectPage/conversations",parentData:data281,parentDataProperty:"conversations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data281.dragHint !== undefined){
-if(!(validate1329(data281.dragHint, {instancePath:instancePath+"/ui/projectPage/dragHint",parentData:data281,parentDataProperty:"dragHint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data281.dragHint, {instancePath:instancePath+"/ui/projectPage/dragHint",parentData:data281,parentDataProperty:"dragHint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data281.empty !== undefined){
-if(!(validate1329(data281.empty, {instancePath:instancePath+"/ui/projectPage/empty",parentData:data281,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data281.empty, {instancePath:instancePath+"/ui/projectPage/empty",parentData:data281,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data281.emptyText !== undefined){
-if(!(validate1329(data281.emptyText, {instancePath:instancePath+"/ui/projectPage/emptyText",parentData:data281,parentDataProperty:"emptyText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data281.emptyText, {instancePath:instancePath+"/ui/projectPage/emptyText",parentData:data281,parentDataProperty:"emptyText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data281.workspace !== undefined){
-if(!(validate1329(data281.workspace, {instancePath:instancePath+"/ui/projectPage/workspace",parentData:data281,parentDataProperty:"workspace",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data281.workspace, {instancePath:instancePath+"/ui/projectPage/workspace",parentData:data281,parentDataProperty:"workspace",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -74244,56 +78102,56 @@ errors++;
 }
 }
 if(data289.kicker !== undefined){
-if(!(validate1329(data289.kicker, {instancePath:instancePath+"/ui/capabilitiesPage/kicker",parentData:data289,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.kicker, {instancePath:instancePath+"/ui/capabilitiesPage/kicker",parentData:data289,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data289.title !== undefined){
-if(!(validate1329(data289.title, {instancePath:instancePath+"/ui/capabilitiesPage/title",parentData:data289,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.title, {instancePath:instancePath+"/ui/capabilitiesPage/title",parentData:data289,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data289.lede !== undefined){
-if(!(validate1329(data289.lede, {instancePath:instancePath+"/ui/capabilitiesPage/lede",parentData:data289,parentDataProperty:"lede",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.lede, {instancePath:instancePath+"/ui/capabilitiesPage/lede",parentData:data289,parentDataProperty:"lede",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data289.heroTitle !== undefined){
-if(!(validate1329(data289.heroTitle, {instancePath:instancePath+"/ui/capabilitiesPage/heroTitle",parentData:data289,parentDataProperty:"heroTitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.heroTitle, {instancePath:instancePath+"/ui/capabilitiesPage/heroTitle",parentData:data289,parentDataProperty:"heroTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data289.heroText !== undefined){
-if(!(validate1329(data289.heroText, {instancePath:instancePath+"/ui/capabilitiesPage/heroText",parentData:data289,parentDataProperty:"heroText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.heroText, {instancePath:instancePath+"/ui/capabilitiesPage/heroText",parentData:data289,parentDataProperty:"heroText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data289.today !== undefined){
-if(!(validate1329(data289.today, {instancePath:instancePath+"/ui/capabilitiesPage/today",parentData:data289,parentDataProperty:"today",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.today, {instancePath:instancePath+"/ui/capabilitiesPage/today",parentData:data289,parentDataProperty:"today",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data289.viewNetwork !== undefined){
-if(!(validate1329(data289.viewNetwork, {instancePath:instancePath+"/ui/capabilitiesPage/viewNetwork",parentData:data289,parentDataProperty:"viewNetwork",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.viewNetwork, {instancePath:instancePath+"/ui/capabilitiesPage/viewNetwork",parentData:data289,parentDataProperty:"viewNetwork",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data289.how !== undefined){
-if(!(validate1329(data289.how, {instancePath:instancePath+"/ui/capabilitiesPage/how",parentData:data289,parentDataProperty:"how",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.how, {instancePath:instancePath+"/ui/capabilitiesPage/how",parentData:data289,parentDataProperty:"how",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data289.newGroup !== undefined){
-if(!(validate1329(data289.newGroup, {instancePath:instancePath+"/ui/capabilitiesPage/newGroup",parentData:data289,parentDataProperty:"newGroup",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data289.newGroup, {instancePath:instancePath+"/ui/capabilitiesPage/newGroup",parentData:data289,parentDataProperty:"newGroup",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -74378,14 +78236,14 @@ errors++;
 }
 }
 if(data300.title !== undefined){
-if(!(validate1329(data300.title, {instancePath:instancePath+"/ui/capabilitiesPage/steps/pick/title",parentData:data300,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data300.title, {instancePath:instancePath+"/ui/capabilitiesPage/steps/pick/title",parentData:data300,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data300.text !== undefined){
-if(!(validate1329(data300.text, {instancePath:instancePath+"/ui/capabilitiesPage/steps/pick/text",parentData:data300,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data300.text, {instancePath:instancePath+"/ui/capabilitiesPage/steps/pick/text",parentData:data300,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -74437,14 +78295,14 @@ errors++;
 }
 }
 if(data303.title !== undefined){
-if(!(validate1329(data303.title, {instancePath:instancePath+"/ui/capabilitiesPage/steps/scope/title",parentData:data303,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data303.title, {instancePath:instancePath+"/ui/capabilitiesPage/steps/scope/title",parentData:data303,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data303.text !== undefined){
-if(!(validate1329(data303.text, {instancePath:instancePath+"/ui/capabilitiesPage/steps/scope/text",parentData:data303,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data303.text, {instancePath:instancePath+"/ui/capabilitiesPage/steps/scope/text",parentData:data303,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -74496,14 +78354,14 @@ errors++;
 }
 }
 if(data306.title !== undefined){
-if(!(validate1329(data306.title, {instancePath:instancePath+"/ui/capabilitiesPage/steps/attach/title",parentData:data306,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data306.title, {instancePath:instancePath+"/ui/capabilitiesPage/steps/attach/title",parentData:data306,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data306.text !== undefined){
-if(!(validate1329(data306.text, {instancePath:instancePath+"/ui/capabilitiesPage/steps/attach/text",parentData:data306,parentDataProperty:"text",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data306.text, {instancePath:instancePath+"/ui/capabilitiesPage/steps/attach/text",parentData:data306,parentDataProperty:"text",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -74759,104 +78617,104 @@ errors++;
 }
 }
 if(data309.kicker !== undefined){
-if(!(validate1329(data309.kicker, {instancePath:instancePath+"/ui/networkPage/kicker",parentData:data309,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.kicker, {instancePath:instancePath+"/ui/networkPage/kicker",parentData:data309,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.title !== undefined){
-if(!(validate1329(data309.title, {instancePath:instancePath+"/ui/networkPage/title",parentData:data309,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.title, {instancePath:instancePath+"/ui/networkPage/title",parentData:data309,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.lede !== undefined){
-if(!(validate1329(data309.lede, {instancePath:instancePath+"/ui/networkPage/lede",parentData:data309,parentDataProperty:"lede",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.lede, {instancePath:instancePath+"/ui/networkPage/lede",parentData:data309,parentDataProperty:"lede",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.entry !== undefined){
-if(!(validate1329(data309.entry, {instancePath:instancePath+"/ui/networkPage/entry",parentData:data309,parentDataProperty:"entry",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.entry, {instancePath:instancePath+"/ui/networkPage/entry",parentData:data309,parentDataProperty:"entry",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.namespace !== undefined){
-if(!(validate1329(data309.namespace, {instancePath:instancePath+"/ui/networkPage/namespace",parentData:data309,parentDataProperty:"namespace",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.namespace, {instancePath:instancePath+"/ui/networkPage/namespace",parentData:data309,parentDataProperty:"namespace",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.input !== undefined){
-if(!(validate1329(data309.input, {instancePath:instancePath+"/ui/networkPage/input",parentData:data309,parentDataProperty:"input",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.input, {instancePath:instancePath+"/ui/networkPage/input",parentData:data309,parentDataProperty:"input",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.catalog !== undefined){
-if(!(validate1329(data309.catalog, {instancePath:instancePath+"/ui/networkPage/catalog",parentData:data309,parentDataProperty:"catalog",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.catalog, {instancePath:instancePath+"/ui/networkPage/catalog",parentData:data309,parentDataProperty:"catalog",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.capabilities !== undefined){
-if(!(validate1329(data309.capabilities, {instancePath:instancePath+"/ui/networkPage/capabilities",parentData:data309,parentDataProperty:"capabilities",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.capabilities, {instancePath:instancePath+"/ui/networkPage/capabilities",parentData:data309,parentDataProperty:"capabilities",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.namespaces !== undefined){
-if(!(validate1329(data309.namespaces, {instancePath:instancePath+"/ui/networkPage/namespaces",parentData:data309,parentDataProperty:"namespaces",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.namespaces, {instancePath:instancePath+"/ui/networkPage/namespaces",parentData:data309,parentDataProperty:"namespaces",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.readAt !== undefined){
-if(!(validate1329(data309.readAt, {instancePath:instancePath+"/ui/networkPage/readAt",parentData:data309,parentDataProperty:"readAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.readAt, {instancePath:instancePath+"/ui/networkPage/readAt",parentData:data309,parentDataProperty:"readAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.api !== undefined){
-if(!(validate1329(data309.api, {instancePath:instancePath+"/ui/networkPage/api",parentData:data309,parentDataProperty:"api",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.api, {instancePath:instancePath+"/ui/networkPage/api",parentData:data309,parentDataProperty:"api",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.byNamespace !== undefined){
-if(!(validate1329(data309.byNamespace, {instancePath:instancePath+"/ui/networkPage/byNamespace",parentData:data309,parentDataProperty:"byNamespace",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.byNamespace, {instancePath:instancePath+"/ui/networkPage/byNamespace",parentData:data309,parentDataProperty:"byNamespace",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.more !== undefined){
-if(!(validate1329(data309.more, {instancePath:instancePath+"/ui/networkPage/more",parentData:data309,parentDataProperty:"more",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.more, {instancePath:instancePath+"/ui/networkPage/more",parentData:data309,parentDataProperty:"more",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.graph !== undefined){
-if(!(validate1329(data309.graph, {instancePath:instancePath+"/ui/networkPage/graph",parentData:data309,parentDataProperty:"graph",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.graph, {instancePath:instancePath+"/ui/networkPage/graph",parentData:data309,parentDataProperty:"graph",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.recent !== undefined){
-if(!(validate1329(data309.recent, {instancePath:instancePath+"/ui/networkPage/recent",parentData:data309,parentDataProperty:"recent",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.recent, {instancePath:instancePath+"/ui/networkPage/recent",parentData:data309,parentDataProperty:"recent",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.recentEmpty !== undefined){
-if(!(validate1329(data309.recentEmpty, {instancePath:instancePath+"/ui/networkPage/recentEmpty",parentData:data309,parentDataProperty:"recentEmpty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.recentEmpty, {instancePath:instancePath+"/ui/networkPage/recentEmpty",parentData:data309,parentDataProperty:"recentEmpty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data309.newObjective !== undefined){
-if(!(validate1329(data309.newObjective, {instancePath:instancePath+"/ui/networkPage/newObjective",parentData:data309,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data309.newObjective, {instancePath:instancePath+"/ui/networkPage/newObjective",parentData:data309,parentDataProperty:"newObjective",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -74905,8 +78763,8 @@ errors++;
 }
 for(const key44 in data327){
 const _errs438 = errors;
-if(!(validate1765(key44, {instancePath:instancePath+"/ui/networkPage/catalogState",parentData:data327,parentDataProperty:"catalogState",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1765.errors : vErrors.concat(validate1765.errors);
+if(!(validate1969(key44, {instancePath:instancePath+"/ui/networkPage/catalogState",parentData:data327,parentDataProperty:"catalogState",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1969.errors : vErrors.concat(validate1969.errors);
 errors = vErrors.length;
 }
 var valid44 = _errs438 === errors;
@@ -74934,26 +78792,26 @@ errors++;
 }
 }
 if(data327.ok !== undefined){
-if(!(validate1329(data327.ok, {instancePath:instancePath+"/ui/networkPage/catalogState/ok",parentData:data327,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data327.ok, {instancePath:instancePath+"/ui/networkPage/catalogState/ok",parentData:data327,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data327.unavailable !== undefined){
-if(!(validate1329(data327.unavailable, {instancePath:instancePath+"/ui/networkPage/catalogState/unavailable",parentData:data327,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data327.unavailable, {instancePath:instancePath+"/ui/networkPage/catalogState/unavailable",parentData:data327,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data327.disabled !== undefined){
-if(!(validate1329(data327.disabled, {instancePath:instancePath+"/ui/networkPage/catalogState/disabled",parentData:data327,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data327.disabled, {instancePath:instancePath+"/ui/networkPage/catalogState/disabled",parentData:data327,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data327["needs-identity"] !== undefined){
-if(!(validate1329(data327["needs-identity"], {instancePath:instancePath+"/ui/networkPage/catalogState/needs-identity",parentData:data327,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data327["needs-identity"], {instancePath:instancePath+"/ui/networkPage/catalogState/needs-identity",parentData:data327,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75014,8 +78872,8 @@ errors++;
 }
 for(const key46 in data332){
 const _errs447 = errors;
-if(!(validate1765(key46, {instancePath:instancePath+"/ui/networkPage/catalogText",parentData:data332,parentDataProperty:"catalogText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1765.errors : vErrors.concat(validate1765.errors);
+if(!(validate1969(key46, {instancePath:instancePath+"/ui/networkPage/catalogText",parentData:data332,parentDataProperty:"catalogText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1969.errors : vErrors.concat(validate1969.errors);
 errors = vErrors.length;
 }
 var valid46 = _errs447 === errors;
@@ -75043,26 +78901,26 @@ errors++;
 }
 }
 if(data332.ok !== undefined){
-if(!(validate1329(data332.ok, {instancePath:instancePath+"/ui/networkPage/catalogText/ok",parentData:data332,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data332.ok, {instancePath:instancePath+"/ui/networkPage/catalogText/ok",parentData:data332,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data332.unavailable !== undefined){
-if(!(validate1329(data332.unavailable, {instancePath:instancePath+"/ui/networkPage/catalogText/unavailable",parentData:data332,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data332.unavailable, {instancePath:instancePath+"/ui/networkPage/catalogText/unavailable",parentData:data332,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data332.disabled !== undefined){
-if(!(validate1329(data332.disabled, {instancePath:instancePath+"/ui/networkPage/catalogText/disabled",parentData:data332,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data332.disabled, {instancePath:instancePath+"/ui/networkPage/catalogText/disabled",parentData:data332,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data332["needs-identity"] !== undefined){
-if(!(validate1329(data332["needs-identity"], {instancePath:instancePath+"/ui/networkPage/catalogText/needs-identity",parentData:data332,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data332["needs-identity"], {instancePath:instancePath+"/ui/networkPage/catalogText/needs-identity",parentData:data332,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75123,8 +78981,8 @@ errors++;
 }
 for(const key48 in data337){
 const _errs456 = errors;
-if(!(validate1776(key48, {instancePath:instancePath+"/ui/networkPage/apiState",parentData:data337,parentDataProperty:"apiState",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1776.errors : vErrors.concat(validate1776.errors);
+if(!(validate1980(key48, {instancePath:instancePath+"/ui/networkPage/apiState",parentData:data337,parentDataProperty:"apiState",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1980.errors : vErrors.concat(validate1980.errors);
 errors = vErrors.length;
 }
 var valid48 = _errs456 === errors;
@@ -75152,26 +79010,26 @@ errors++;
 }
 }
 if(data337.ok !== undefined){
-if(!(validate1329(data337.ok, {instancePath:instancePath+"/ui/networkPage/apiState/ok",parentData:data337,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data337.ok, {instancePath:instancePath+"/ui/networkPage/apiState/ok",parentData:data337,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data337.unavailable !== undefined){
-if(!(validate1329(data337.unavailable, {instancePath:instancePath+"/ui/networkPage/apiState/unavailable",parentData:data337,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data337.unavailable, {instancePath:instancePath+"/ui/networkPage/apiState/unavailable",parentData:data337,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data337.unknown !== undefined){
-if(!(validate1329(data337.unknown, {instancePath:instancePath+"/ui/networkPage/apiState/unknown",parentData:data337,parentDataProperty:"unknown",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data337.unknown, {instancePath:instancePath+"/ui/networkPage/apiState/unknown",parentData:data337,parentDataProperty:"unknown",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data337.disabled !== undefined){
-if(!(validate1329(data337.disabled, {instancePath:instancePath+"/ui/networkPage/apiState/disabled",parentData:data337,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data337.disabled, {instancePath:instancePath+"/ui/networkPage/apiState/disabled",parentData:data337,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75275,38 +79133,38 @@ errors++;
 }
 }
 if(data342.kicker !== undefined){
-if(!(validate1329(data342.kicker, {instancePath:instancePath+"/ui/archivedPage/kicker",parentData:data342,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data342.kicker, {instancePath:instancePath+"/ui/archivedPage/kicker",parentData:data342,parentDataProperty:"kicker",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data342.title !== undefined){
-if(!(validate1329(data342.title, {instancePath:instancePath+"/ui/archivedPage/title",parentData:data342,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data342.title, {instancePath:instancePath+"/ui/archivedPage/title",parentData:data342,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data342.lede !== undefined){
-if(!(validate1329(data342.lede, {instancePath:instancePath+"/ui/archivedPage/lede",parentData:data342,parentDataProperty:"lede",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data342.lede, {instancePath:instancePath+"/ui/archivedPage/lede",parentData:data342,parentDataProperty:"lede",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data342.restore !== undefined){
-if(!(validate1329(data342.restore, {instancePath:instancePath+"/ui/archivedPage/restore",parentData:data342,parentDataProperty:"restore",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data342.restore, {instancePath:instancePath+"/ui/archivedPage/restore",parentData:data342,parentDataProperty:"restore",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data342.empty !== undefined){
-if(!(validate1329(data342.empty, {instancePath:instancePath+"/ui/archivedPage/empty",parentData:data342,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data342.empty, {instancePath:instancePath+"/ui/archivedPage/empty",parentData:data342,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data342.emptyText !== undefined){
-if(!(validate1329(data342.emptyText, {instancePath:instancePath+"/ui/archivedPage/emptyText",parentData:data342,parentDataProperty:"emptyText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data342.emptyText, {instancePath:instancePath+"/ui/archivedPage/emptyText",parentData:data342,parentDataProperty:"emptyText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75528,8 +79386,8 @@ errors++;
 }
 }
 if(data349.title !== undefined){
-if(!(validate1329(data349.title, {instancePath:instancePath+"/ui/services/title",parentData:data349,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.title, {instancePath:instancePath+"/ui/services/title",parentData:data349,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75578,8 +79436,8 @@ errors++;
 }
 for(const key52 in data351){
 const _errs480 = errors;
-if(!(validate1789(key52, {instancePath:instancePath+"/ui/services/source",parentData:data351,parentDataProperty:"source",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1789.errors : vErrors.concat(validate1789.errors);
+if(!(validate1993(key52, {instancePath:instancePath+"/ui/services/source",parentData:data351,parentDataProperty:"source",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1993.errors : vErrors.concat(validate1993.errors);
 errors = vErrors.length;
 }
 var valid52 = _errs480 === errors;
@@ -75607,26 +79465,26 @@ errors++;
 }
 }
 if(data351.ok !== undefined){
-if(!(validate1329(data351.ok, {instancePath:instancePath+"/ui/services/source/ok",parentData:data351,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data351.ok, {instancePath:instancePath+"/ui/services/source/ok",parentData:data351,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data351.unavailable !== undefined){
-if(!(validate1329(data351.unavailable, {instancePath:instancePath+"/ui/services/source/unavailable",parentData:data351,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data351.unavailable, {instancePath:instancePath+"/ui/services/source/unavailable",parentData:data351,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data351["needs-identity"] !== undefined){
-if(!(validate1329(data351["needs-identity"], {instancePath:instancePath+"/ui/services/source/needs-identity",parentData:data351,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data351["needs-identity"], {instancePath:instancePath+"/ui/services/source/needs-identity",parentData:data351,parentDataProperty:"needs-identity",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data351.disabled !== undefined){
-if(!(validate1329(data351.disabled, {instancePath:instancePath+"/ui/services/source/disabled",parentData:data351,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data351.disabled, {instancePath:instancePath+"/ui/services/source/disabled",parentData:data351,parentDataProperty:"disabled",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75643,20 +79501,20 @@ errors++;
 }
 }
 if(data349.countOne !== undefined){
-if(!(validate1329(data349.countOne, {instancePath:instancePath+"/ui/services/countOne",parentData:data349,parentDataProperty:"countOne",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.countOne, {instancePath:instancePath+"/ui/services/countOne",parentData:data349,parentDataProperty:"countOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.countMany !== undefined){
-if(!(validate1329(data349.countMany, {instancePath:instancePath+"/ui/services/countMany",parentData:data349,parentDataProperty:"countMany",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.countMany, {instancePath:instancePath+"/ui/services/countMany",parentData:data349,parentDataProperty:"countMany",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.empty !== undefined){
-if(!(validate1329(data349.empty, {instancePath:instancePath+"/ui/services/empty",parentData:data349,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.empty, {instancePath:instancePath+"/ui/services/empty",parentData:data349,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75695,8 +79553,8 @@ errors++;
 }
 for(const key54 in data359){
 const _errs492 = errors;
-if(!(validate1798(key54, {instancePath:instancePath+"/ui/services/state",parentData:data359,parentDataProperty:"state",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1798.errors : vErrors.concat(validate1798.errors);
+if(!(validate2002(key54, {instancePath:instancePath+"/ui/services/state",parentData:data359,parentDataProperty:"state",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2002.errors : vErrors.concat(validate2002.errors);
 errors = vErrors.length;
 }
 var valid54 = _errs492 === errors;
@@ -75724,20 +79582,20 @@ errors++;
 }
 }
 if(data359.declared !== undefined){
-if(!(validate1329(data359.declared, {instancePath:instancePath+"/ui/services/state/declared",parentData:data359,parentDataProperty:"declared",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data359.declared, {instancePath:instancePath+"/ui/services/state/declared",parentData:data359,parentDataProperty:"declared",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data359["not-declared"] !== undefined){
-if(!(validate1329(data359["not-declared"], {instancePath:instancePath+"/ui/services/state/not-declared",parentData:data359,parentDataProperty:"not-declared",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data359["not-declared"], {instancePath:instancePath+"/ui/services/state/not-declared",parentData:data359,parentDataProperty:"not-declared",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data359.unavailable !== undefined){
-if(!(validate1329(data359.unavailable, {instancePath:instancePath+"/ui/services/state/unavailable",parentData:data359,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data359.unavailable, {instancePath:instancePath+"/ui/services/state/unavailable",parentData:data359,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75788,8 +79646,8 @@ errors++;
 }
 for(const key56 in data363){
 const _errs500 = errors;
-if(!(validate1798(key56, {instancePath:instancePath+"/ui/services/stateText",parentData:data363,parentDataProperty:"stateText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1798.errors : vErrors.concat(validate1798.errors);
+if(!(validate2002(key56, {instancePath:instancePath+"/ui/services/stateText",parentData:data363,parentDataProperty:"stateText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2002.errors : vErrors.concat(validate2002.errors);
 errors = vErrors.length;
 }
 var valid56 = _errs500 === errors;
@@ -75817,20 +79675,20 @@ errors++;
 }
 }
 if(data363.declared !== undefined){
-if(!(validate1329(data363.declared, {instancePath:instancePath+"/ui/services/stateText/declared",parentData:data363,parentDataProperty:"declared",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data363.declared, {instancePath:instancePath+"/ui/services/stateText/declared",parentData:data363,parentDataProperty:"declared",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data363["not-declared"] !== undefined){
-if(!(validate1329(data363["not-declared"], {instancePath:instancePath+"/ui/services/stateText/not-declared",parentData:data363,parentDataProperty:"not-declared",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data363["not-declared"], {instancePath:instancePath+"/ui/services/stateText/not-declared",parentData:data363,parentDataProperty:"not-declared",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data363.unavailable !== undefined){
-if(!(validate1329(data363.unavailable, {instancePath:instancePath+"/ui/services/stateText/unavailable",parentData:data363,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data363.unavailable, {instancePath:instancePath+"/ui/services/stateText/unavailable",parentData:data363,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -75847,74 +79705,74 @@ errors++;
 }
 }
 if(data349.scenarioOne !== undefined){
-if(!(validate1329(data349.scenarioOne, {instancePath:instancePath+"/ui/services/scenarioOne",parentData:data349,parentDataProperty:"scenarioOne",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.scenarioOne, {instancePath:instancePath+"/ui/services/scenarioOne",parentData:data349,parentDataProperty:"scenarioOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.scenarioMany !== undefined){
-if(!(validate1329(data349.scenarioMany, {instancePath:instancePath+"/ui/services/scenarioMany",parentData:data349,parentDataProperty:"scenarioMany",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.scenarioMany, {instancePath:instancePath+"/ui/services/scenarioMany",parentData:data349,parentDataProperty:"scenarioMany",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.revision !== undefined){
-if(!(validate1329(data349.revision, {instancePath:instancePath+"/ui/services/revision",parentData:data349,parentDataProperty:"revision",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.revision, {instancePath:instancePath+"/ui/services/revision",parentData:data349,parentDataProperty:"revision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.input !== undefined){
-if(!(validate1329(data349.input, {instancePath:instancePath+"/ui/services/input",parentData:data349,parentDataProperty:"input",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.input, {instancePath:instancePath+"/ui/services/input",parentData:data349,parentDataProperty:"input",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.use !== undefined){
-if(!(validate1329(data349.use, {instancePath:instancePath+"/ui/services/use",parentData:data349,parentDataProperty:"use",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.use, {instancePath:instancePath+"/ui/services/use",parentData:data349,parentDataProperty:"use",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.picked !== undefined){
-if(!(validate1329(data349.picked, {instancePath:instancePath+"/ui/services/picked",parentData:data349,parentDataProperty:"picked",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.picked, {instancePath:instancePath+"/ui/services/picked",parentData:data349,parentDataProperty:"picked",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.menu !== undefined){
-if(!(validate1329(data349.menu, {instancePath:instancePath+"/ui/services/menu",parentData:data349,parentDataProperty:"menu",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.menu, {instancePath:instancePath+"/ui/services/menu",parentData:data349,parentDataProperty:"menu",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.menuSub !== undefined){
-if(!(validate1329(data349.menuSub, {instancePath:instancePath+"/ui/services/menuSub",parentData:data349,parentDataProperty:"menuSub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.menuSub, {instancePath:instancePath+"/ui/services/menuSub",parentData:data349,parentDataProperty:"menuSub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.remove !== undefined){
-if(!(validate1329(data349.remove, {instancePath:instancePath+"/ui/services/remove",parentData:data349,parentDataProperty:"remove",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.remove, {instancePath:instancePath+"/ui/services/remove",parentData:data349,parentDataProperty:"remove",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.inputHint !== undefined){
-if(!(validate1329(data349.inputHint, {instancePath:instancePath+"/ui/services/inputHint",parentData:data349,parentDataProperty:"inputHint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.inputHint, {instancePath:instancePath+"/ui/services/inputHint",parentData:data349,parentDataProperty:"inputHint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.from !== undefined){
-if(!(validate1329(data349.from, {instancePath:instancePath+"/ui/services/from",parentData:data349,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.from, {instancePath:instancePath+"/ui/services/from",parentData:data349,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data349.again !== undefined){
-if(!(validate1329(data349.again, {instancePath:instancePath+"/ui/services/again",parentData:data349,parentDataProperty:"again",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data349.again, {instancePath:instancePath+"/ui/services/again",parentData:data349,parentDataProperty:"again",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -76046,38 +79904,38 @@ errors++;
 }
 }
 if(data379.service !== undefined){
-if(!(validate1329(data379.service, {instancePath:instancePath+"/ui/scope/service",parentData:data379,parentDataProperty:"service",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.service, {instancePath:instancePath+"/ui/scope/service",parentData:data379,parentDataProperty:"service",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data379.title !== undefined){
-if(!(validate1329(data379.title, {instancePath:instancePath+"/ui/scope/title",parentData:data379,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.title, {instancePath:instancePath+"/ui/scope/title",parentData:data379,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data379.outcomes !== undefined){
-if(!(validate1329(data379.outcomes, {instancePath:instancePath+"/ui/scope/outcomes",parentData:data379,parentDataProperty:"outcomes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.outcomes, {instancePath:instancePath+"/ui/scope/outcomes",parentData:data379,parentDataProperty:"outcomes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data379.deadline !== undefined){
-if(!(validate1329(data379.deadline, {instancePath:instancePath+"/ui/scope/deadline",parentData:data379,parentDataProperty:"deadline",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.deadline, {instancePath:instancePath+"/ui/scope/deadline",parentData:data379,parentDataProperty:"deadline",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data379.notNamed !== undefined){
-if(!(validate1329(data379.notNamed, {instancePath:instancePath+"/ui/scope/notNamed",parentData:data379,parentDataProperty:"notNamed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.notNamed, {instancePath:instancePath+"/ui/scope/notNamed",parentData:data379,parentDataProperty:"notNamed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data379.notGiven !== undefined){
-if(!(validate1329(data379.notGiven, {instancePath:instancePath+"/ui/scope/notGiven",parentData:data379,parentDataProperty:"notGiven",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.notGiven, {instancePath:instancePath+"/ui/scope/notGiven",parentData:data379,parentDataProperty:"notGiven",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -76116,8 +79974,8 @@ errors++;
 }
 for(const key59 in data386){
 const _errs530 = errors;
-if(!(validate1825(key59, {instancePath:instancePath+"/ui/scope/state",parentData:data386,parentDataProperty:"state",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1825.errors : vErrors.concat(validate1825.errors);
+if(!(validate2029(key59, {instancePath:instancePath+"/ui/scope/state",parentData:data386,parentDataProperty:"state",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2029.errors : vErrors.concat(validate2029.errors);
 errors = vErrors.length;
 }
 var valid59 = _errs530 === errors;
@@ -76145,20 +80003,20 @@ errors++;
 }
 }
 if(data386.ok !== undefined){
-if(!(validate1329(data386.ok, {instancePath:instancePath+"/ui/scope/state/ok",parentData:data386,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data386.ok, {instancePath:instancePath+"/ui/scope/state/ok",parentData:data386,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data386["not-declared"] !== undefined){
-if(!(validate1329(data386["not-declared"], {instancePath:instancePath+"/ui/scope/state/not-declared",parentData:data386,parentDataProperty:"not-declared",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data386["not-declared"], {instancePath:instancePath+"/ui/scope/state/not-declared",parentData:data386,parentDataProperty:"not-declared",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data386.unavailable !== undefined){
-if(!(validate1329(data386.unavailable, {instancePath:instancePath+"/ui/scope/state/unavailable",parentData:data386,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data386.unavailable, {instancePath:instancePath+"/ui/scope/state/unavailable",parentData:data386,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -76175,20 +80033,20 @@ errors++;
 }
 }
 if(data379.readAt !== undefined){
-if(!(validate1329(data379.readAt, {instancePath:instancePath+"/ui/scope/readAt",parentData:data379,parentDataProperty:"readAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.readAt, {instancePath:instancePath+"/ui/scope/readAt",parentData:data379,parentDataProperty:"readAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data379.entry !== undefined){
-if(!(validate1329(data379.entry, {instancePath:instancePath+"/ui/scope/entry",parentData:data379,parentDataProperty:"entry",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.entry, {instancePath:instancePath+"/ui/scope/entry",parentData:data379,parentDataProperty:"entry",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data379.revision !== undefined){
-if(!(validate1329(data379.revision, {instancePath:instancePath+"/ui/scope/revision",parentData:data379,parentDataProperty:"revision",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data379.revision, {instancePath:instancePath+"/ui/scope/revision",parentData:data379,parentDataProperty:"revision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -76434,8 +80292,8 @@ errors++;
 }
 for(const key62 in data394){
 const _errs545 = errors;
-if(!(validate1833(key62, {instancePath:instancePath+"/ui/progress/observation",parentData:data394,parentDataProperty:"observation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1833.errors : vErrors.concat(validate1833.errors);
+if(!(validate2037(key62, {instancePath:instancePath+"/ui/progress/observation",parentData:data394,parentDataProperty:"observation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
 errors = vErrors.length;
 }
 var valid62 = _errs545 === errors;
@@ -76463,26 +80321,26 @@ errors++;
 }
 }
 if(data394.following !== undefined){
-if(!(validate1329(data394.following, {instancePath:instancePath+"/ui/progress/observation/following",parentData:data394,parentDataProperty:"following",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data394.following, {instancePath:instancePath+"/ui/progress/observation/following",parentData:data394,parentDataProperty:"following",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data394.reconnecting !== undefined){
-if(!(validate1329(data394.reconnecting, {instancePath:instancePath+"/ui/progress/observation/reconnecting",parentData:data394,parentDataProperty:"reconnecting",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data394.reconnecting, {instancePath:instancePath+"/ui/progress/observation/reconnecting",parentData:data394,parentDataProperty:"reconnecting",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data394.unavailable !== undefined){
-if(!(validate1329(data394.unavailable, {instancePath:instancePath+"/ui/progress/observation/unavailable",parentData:data394,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data394.unavailable, {instancePath:instancePath+"/ui/progress/observation/unavailable",parentData:data394,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data394.ended !== undefined){
-if(!(validate1329(data394.ended, {instancePath:instancePath+"/ui/progress/observation/ended",parentData:data394,parentDataProperty:"ended",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data394.ended, {instancePath:instancePath+"/ui/progress/observation/ended",parentData:data394,parentDataProperty:"ended",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -76543,8 +80401,8 @@ errors++;
 }
 for(const key64 in data399){
 const _errs554 = errors;
-if(!(validate1833(key64, {instancePath:instancePath+"/ui/progress/observationText",parentData:data399,parentDataProperty:"observationText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1833.errors : vErrors.concat(validate1833.errors);
+if(!(validate2037(key64, {instancePath:instancePath+"/ui/progress/observationText",parentData:data399,parentDataProperty:"observationText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
 errors = vErrors.length;
 }
 var valid64 = _errs554 === errors;
@@ -76572,26 +80430,26 @@ errors++;
 }
 }
 if(data399.following !== undefined){
-if(!(validate1329(data399.following, {instancePath:instancePath+"/ui/progress/observationText/following",parentData:data399,parentDataProperty:"following",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data399.following, {instancePath:instancePath+"/ui/progress/observationText/following",parentData:data399,parentDataProperty:"following",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data399.reconnecting !== undefined){
-if(!(validate1329(data399.reconnecting, {instancePath:instancePath+"/ui/progress/observationText/reconnecting",parentData:data399,parentDataProperty:"reconnecting",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data399.reconnecting, {instancePath:instancePath+"/ui/progress/observationText/reconnecting",parentData:data399,parentDataProperty:"reconnecting",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data399.unavailable !== undefined){
-if(!(validate1329(data399.unavailable, {instancePath:instancePath+"/ui/progress/observationText/unavailable",parentData:data399,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data399.unavailable, {instancePath:instancePath+"/ui/progress/observationText/unavailable",parentData:data399,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data399.ended !== undefined){
-if(!(validate1329(data399.ended, {instancePath:instancePath+"/ui/progress/observationText/ended",parentData:data399,parentDataProperty:"ended",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data399.ended, {instancePath:instancePath+"/ui/progress/observationText/ended",parentData:data399,parentDataProperty:"ended",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -76608,14 +80466,14 @@ errors++;
 }
 }
 if(data393.lastEvent !== undefined){
-if(!(validate1329(data393.lastEvent, {instancePath:instancePath+"/ui/progress/lastEvent",parentData:data393,parentDataProperty:"lastEvent",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.lastEvent, {instancePath:instancePath+"/ui/progress/lastEvent",parentData:data393,parentDataProperty:"lastEvent",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.steps !== undefined){
-if(!(validate1329(data393.steps, {instancePath:instancePath+"/ui/progress/steps",parentData:data393,parentDataProperty:"steps",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.steps, {instancePath:instancePath+"/ui/progress/steps",parentData:data393,parentDataProperty:"steps",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -76674,8 +80532,8 @@ errors++;
 }
 for(const key66 in data406){
 const _errs565 = errors;
-if(!(validate1846(key66, {instancePath:instancePath+"/ui/progress/stepState",parentData:data406,parentDataProperty:"stepState",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1846.errors : vErrors.concat(validate1846.errors);
+if(!(validate2050(key66, {instancePath:instancePath+"/ui/progress/stepState",parentData:data406,parentDataProperty:"stepState",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2050.errors : vErrors.concat(validate2050.errors);
 errors = vErrors.length;
 }
 var valid66 = _errs565 === errors;
@@ -76703,32 +80561,32 @@ errors++;
 }
 }
 if(data406.pending !== undefined){
-if(!(validate1329(data406.pending, {instancePath:instancePath+"/ui/progress/stepState/pending",parentData:data406,parentDataProperty:"pending",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data406.pending, {instancePath:instancePath+"/ui/progress/stepState/pending",parentData:data406,parentDataProperty:"pending",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data406.running !== undefined){
-if(!(validate1329(data406.running, {instancePath:instancePath+"/ui/progress/stepState/running",parentData:data406,parentDataProperty:"running",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data406.running, {instancePath:instancePath+"/ui/progress/stepState/running",parentData:data406,parentDataProperty:"running",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data406.done !== undefined){
-if(!(validate1329(data406.done, {instancePath:instancePath+"/ui/progress/stepState/done",parentData:data406,parentDataProperty:"done",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data406.done, {instancePath:instancePath+"/ui/progress/stepState/done",parentData:data406,parentDataProperty:"done",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data406.failed !== undefined){
-if(!(validate1329(data406.failed, {instancePath:instancePath+"/ui/progress/stepState/failed",parentData:data406,parentDataProperty:"failed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data406.failed, {instancePath:instancePath+"/ui/progress/stepState/failed",parentData:data406,parentDataProperty:"failed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data406.unknown !== undefined){
-if(!(validate1329(data406.unknown, {instancePath:instancePath+"/ui/progress/stepState/unknown",parentData:data406,parentDataProperty:"unknown",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data406.unknown, {instancePath:instancePath+"/ui/progress/stepState/unknown",parentData:data406,parentDataProperty:"unknown",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -76745,74 +80603,74 @@ errors++;
 }
 }
 if(data393.eventsOne !== undefined){
-if(!(validate1329(data393.eventsOne, {instancePath:instancePath+"/ui/progress/eventsOne",parentData:data393,parentDataProperty:"eventsOne",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.eventsOne, {instancePath:instancePath+"/ui/progress/eventsOne",parentData:data393,parentDataProperty:"eventsOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.eventsMany !== undefined){
-if(!(validate1329(data393.eventsMany, {instancePath:instancePath+"/ui/progress/eventsMany",parentData:data393,parentDataProperty:"eventsMany",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.eventsMany, {instancePath:instancePath+"/ui/progress/eventsMany",parentData:data393,parentDataProperty:"eventsMany",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.lastKind !== undefined){
-if(!(validate1329(data393.lastKind, {instancePath:instancePath+"/ui/progress/lastKind",parentData:data393,parentDataProperty:"lastKind",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.lastKind, {instancePath:instancePath+"/ui/progress/lastKind",parentData:data393,parentDataProperty:"lastKind",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.noEvents !== undefined){
-if(!(validate1329(data393.noEvents, {instancePath:instancePath+"/ui/progress/noEvents",parentData:data393,parentDataProperty:"noEvents",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.noEvents, {instancePath:instancePath+"/ui/progress/noEvents",parentData:data393,parentDataProperty:"noEvents",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.kept !== undefined){
-if(!(validate1329(data393.kept, {instancePath:instancePath+"/ui/progress/kept",parentData:data393,parentDataProperty:"kept",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.kept, {instancePath:instancePath+"/ui/progress/kept",parentData:data393,parentDataProperty:"kept",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.keptDone !== undefined){
-if(!(validate1329(data393.keptDone, {instancePath:instancePath+"/ui/progress/keptDone",parentData:data393,parentDataProperty:"keptDone",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.keptDone, {instancePath:instancePath+"/ui/progress/keptDone",parentData:data393,parentDataProperty:"keptDone",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.truncated !== undefined){
-if(!(validate1329(data393.truncated, {instancePath:instancePath+"/ui/progress/truncated",parentData:data393,parentDataProperty:"truncated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.truncated, {instancePath:instancePath+"/ui/progress/truncated",parentData:data393,parentDataProperty:"truncated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.leave !== undefined){
-if(!(validate1329(data393.leave, {instancePath:instancePath+"/ui/progress/leave",parentData:data393,parentDataProperty:"leave",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.leave, {instancePath:instancePath+"/ui/progress/leave",parentData:data393,parentDataProperty:"leave",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.check !== undefined){
-if(!(validate1329(data393.check, {instancePath:instancePath+"/ui/progress/check",parentData:data393,parentDataProperty:"check",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.check, {instancePath:instancePath+"/ui/progress/check",parentData:data393,parentDataProperty:"check",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.checkNote !== undefined){
-if(!(validate1329(data393.checkNote, {instancePath:instancePath+"/ui/progress/checkNote",parentData:data393,parentDataProperty:"checkNote",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.checkNote, {instancePath:instancePath+"/ui/progress/checkNote",parentData:data393,parentDataProperty:"checkNote",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.announce !== undefined){
-if(!(validate1329(data393.announce, {instancePath:instancePath+"/ui/progress/announce",parentData:data393,parentDataProperty:"announce",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.announce, {instancePath:instancePath+"/ui/progress/announce",parentData:data393,parentDataProperty:"announce",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data393.route !== undefined){
-if(!(validate1329(data393.route, {instancePath:instancePath+"/ui/progress/route",parentData:data393,parentDataProperty:"route",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data393.route, {instancePath:instancePath+"/ui/progress/route",parentData:data393,parentDataProperty:"route",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -77254,26 +81112,26 @@ errors++;
 }
 }
 if(data424.label !== undefined){
-if(!(validate1329(data424.label, {instancePath:instancePath+"/ui/outcome/label",parentData:data424,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.label, {instancePath:instancePath+"/ui/outcome/label",parentData:data424,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.noMeaning !== undefined){
-if(!(validate1329(data424.noMeaning, {instancePath:instancePath+"/ui/outcome/noMeaning",parentData:data424,parentDataProperty:"noMeaning",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.noMeaning, {instancePath:instancePath+"/ui/outcome/noMeaning",parentData:data424,parentDataProperty:"noMeaning",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.fields !== undefined){
-if(!(validate1329(data424.fields, {instancePath:instancePath+"/ui/outcome/fields",parentData:data424,parentDataProperty:"fields",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.fields, {instancePath:instancePath+"/ui/outcome/fields",parentData:data424,parentDataProperty:"fields",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.review !== undefined){
-if(!(validate1329(data424.review, {instancePath:instancePath+"/ui/outcome/review",parentData:data424,parentDataProperty:"review",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.review, {instancePath:instancePath+"/ui/outcome/review",parentData:data424,parentDataProperty:"review",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -77312,8 +81170,8 @@ errors++;
 }
 for(const key69 in data429){
 const _errs595 = errors;
-if(!(validate1869(key69, {instancePath:instancePath+"/ui/outcome/evidence",parentData:data429,parentDataProperty:"evidence",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1869.errors : vErrors.concat(validate1869.errors);
+if(!(validate2073(key69, {instancePath:instancePath+"/ui/outcome/evidence",parentData:data429,parentDataProperty:"evidence",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2073.errors : vErrors.concat(validate2073.errors);
 errors = vErrors.length;
 }
 var valid69 = _errs595 === errors;
@@ -77341,20 +81199,20 @@ errors++;
 }
 }
 if(data429.ok !== undefined){
-if(!(validate1329(data429.ok, {instancePath:instancePath+"/ui/outcome/evidence/ok",parentData:data429,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data429.ok, {instancePath:instancePath+"/ui/outcome/evidence/ok",parentData:data429,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data429.partial !== undefined){
-if(!(validate1329(data429.partial, {instancePath:instancePath+"/ui/outcome/evidence/partial",parentData:data429,parentDataProperty:"partial",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data429.partial, {instancePath:instancePath+"/ui/outcome/evidence/partial",parentData:data429,parentDataProperty:"partial",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data429.unavailable !== undefined){
-if(!(validate1329(data429.unavailable, {instancePath:instancePath+"/ui/outcome/evidence/unavailable",parentData:data429,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data429.unavailable, {instancePath:instancePath+"/ui/outcome/evidence/unavailable",parentData:data429,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -77371,218 +81229,218 @@ errors++;
 }
 }
 if(data424.basisOne !== undefined){
-if(!(validate1329(data424.basisOne, {instancePath:instancePath+"/ui/outcome/basisOne",parentData:data424,parentDataProperty:"basisOne",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.basisOne, {instancePath:instancePath+"/ui/outcome/basisOne",parentData:data424,parentDataProperty:"basisOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.basisMany !== undefined){
-if(!(validate1329(data424.basisMany, {instancePath:instancePath+"/ui/outcome/basisMany",parentData:data424,parentDataProperty:"basisMany",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.basisMany, {instancePath:instancePath+"/ui/outcome/basisMany",parentData:data424,parentDataProperty:"basisMany",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.timing !== undefined){
-if(!(validate1329(data424.timing, {instancePath:instancePath+"/ui/outcome/timing",parentData:data424,parentDataProperty:"timing",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.timing, {instancePath:instancePath+"/ui/outcome/timing",parentData:data424,parentDataProperty:"timing",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.attemptsOne !== undefined){
-if(!(validate1329(data424.attemptsOne, {instancePath:instancePath+"/ui/outcome/attemptsOne",parentData:data424,parentDataProperty:"attemptsOne",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.attemptsOne, {instancePath:instancePath+"/ui/outcome/attemptsOne",parentData:data424,parentDataProperty:"attemptsOne",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.attemptsMany !== undefined){
-if(!(validate1329(data424.attemptsMany, {instancePath:instancePath+"/ui/outcome/attemptsMany",parentData:data424,parentDataProperty:"attemptsMany",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.attemptsMany, {instancePath:instancePath+"/ui/outcome/attemptsMany",parentData:data424,parentDataProperty:"attemptsMany",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.open !== undefined){
-if(!(validate1329(data424.open, {instancePath:instancePath+"/ui/outcome/open",parentData:data424,parentDataProperty:"open",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.open, {instancePath:instancePath+"/ui/outcome/open",parentData:data424,parentDataProperty:"open",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.basis !== undefined){
-if(!(validate1329(data424.basis, {instancePath:instancePath+"/ui/outcome/basis",parentData:data424,parentDataProperty:"basis",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.basis, {instancePath:instancePath+"/ui/outcome/basis",parentData:data424,parentDataProperty:"basis",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.timingLink !== undefined){
-if(!(validate1329(data424.timingLink, {instancePath:instancePath+"/ui/outcome/timingLink",parentData:data424,parentDataProperty:"timingLink",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.timingLink, {instancePath:instancePath+"/ui/outcome/timingLink",parentData:data424,parentDataProperty:"timingLink",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.asDelivered !== undefined){
-if(!(validate1329(data424.asDelivered, {instancePath:instancePath+"/ui/outcome/asDelivered",parentData:data424,parentDataProperty:"asDelivered",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.asDelivered, {instancePath:instancePath+"/ui/outcome/asDelivered",parentData:data424,parentDataProperty:"asDelivered",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.asDeliveredText !== undefined){
-if(!(validate1329(data424.asDeliveredText, {instancePath:instancePath+"/ui/outcome/asDeliveredText",parentData:data424,parentDataProperty:"asDeliveredText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.asDeliveredText, {instancePath:instancePath+"/ui/outcome/asDeliveredText",parentData:data424,parentDataProperty:"asDeliveredText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.title !== undefined){
-if(!(validate1329(data424.title, {instancePath:instancePath+"/ui/outcome/title",parentData:data424,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.title, {instancePath:instancePath+"/ui/outcome/title",parentData:data424,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.status !== undefined){
-if(!(validate1329(data424.status, {instancePath:instancePath+"/ui/outcome/status",parentData:data424,parentDataProperty:"status",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.status, {instancePath:instancePath+"/ui/outcome/status",parentData:data424,parentDataProperty:"status",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.view !== undefined){
-if(!(validate1329(data424.view, {instancePath:instancePath+"/ui/outcome/view",parentData:data424,parentDataProperty:"view",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.view, {instancePath:instancePath+"/ui/outcome/view",parentData:data424,parentDataProperty:"view",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.data !== undefined){
-if(!(validate1329(data424.data, {instancePath:instancePath+"/ui/outcome/data",parentData:data424,parentDataProperty:"data",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.data, {instancePath:instancePath+"/ui/outcome/data",parentData:data424,parentDataProperty:"data",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.noContract !== undefined){
-if(!(validate1329(data424.noContract, {instancePath:instancePath+"/ui/outcome/noContract",parentData:data424,parentDataProperty:"noContract",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.noContract, {instancePath:instancePath+"/ui/outcome/noContract",parentData:data424,parentDataProperty:"noContract",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.generic !== undefined){
-if(!(validate1329(data424.generic, {instancePath:instancePath+"/ui/outcome/generic",parentData:data424,parentDataProperty:"generic",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.generic, {instancePath:instancePath+"/ui/outcome/generic",parentData:data424,parentDataProperty:"generic",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.viewRevision !== undefined){
-if(!(validate1329(data424.viewRevision, {instancePath:instancePath+"/ui/outcome/viewRevision",parentData:data424,parentDataProperty:"viewRevision",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.viewRevision, {instancePath:instancePath+"/ui/outcome/viewRevision",parentData:data424,parentDataProperty:"viewRevision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.shownWith !== undefined){
-if(!(validate1329(data424.shownWith, {instancePath:instancePath+"/ui/outcome/shownWith",parentData:data424,parentDataProperty:"shownWith",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.shownWith, {instancePath:instancePath+"/ui/outcome/shownWith",parentData:data424,parentDataProperty:"shownWith",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.mismatchTitle !== undefined){
-if(!(validate1329(data424.mismatchTitle, {instancePath:instancePath+"/ui/outcome/mismatchTitle",parentData:data424,parentDataProperty:"mismatchTitle",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.mismatchTitle, {instancePath:instancePath+"/ui/outcome/mismatchTitle",parentData:data424,parentDataProperty:"mismatchTitle",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.mismatchDetail !== undefined){
-if(!(validate1329(data424.mismatchDetail, {instancePath:instancePath+"/ui/outcome/mismatchDetail",parentData:data424,parentDataProperty:"mismatchDetail",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.mismatchDetail, {instancePath:instancePath+"/ui/outcome/mismatchDetail",parentData:data424,parentDataProperty:"mismatchDetail",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.also !== undefined){
-if(!(validate1329(data424.also, {instancePath:instancePath+"/ui/outcome/also",parentData:data424,parentDataProperty:"also",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.also, {instancePath:instancePath+"/ui/outcome/also",parentData:data424,parentDataProperty:"also",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.design !== undefined){
-if(!(validate1329(data424.design, {instancePath:instancePath+"/ui/outcome/design",parentData:data424,parentDataProperty:"design",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.design, {instancePath:instancePath+"/ui/outcome/design",parentData:data424,parentDataProperty:"design",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.edit !== undefined){
-if(!(validate1329(data424.edit, {instancePath:instancePath+"/ui/outcome/edit",parentData:data424,parentDataProperty:"edit",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.edit, {instancePath:instancePath+"/ui/outcome/edit",parentData:data424,parentDataProperty:"edit",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.noView !== undefined){
-if(!(validate1329(data424.noView, {instancePath:instancePath+"/ui/outcome/noView",parentData:data424,parentDataProperty:"noView",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.noView, {instancePath:instancePath+"/ui/outcome/noView",parentData:data424,parentDataProperty:"noView",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.truncated !== undefined){
-if(!(validate1329(data424.truncated, {instancePath:instancePath+"/ui/outcome/truncated",parentData:data424,parentDataProperty:"truncated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.truncated, {instancePath:instancePath+"/ui/outcome/truncated",parentData:data424,parentDataProperty:"truncated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.dataCaption !== undefined){
-if(!(validate1329(data424.dataCaption, {instancePath:instancePath+"/ui/outcome/dataCaption",parentData:data424,parentDataProperty:"dataCaption",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.dataCaption, {instancePath:instancePath+"/ui/outcome/dataCaption",parentData:data424,parentDataProperty:"dataCaption",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.copyData !== undefined){
-if(!(validate1329(data424.copyData, {instancePath:instancePath+"/ui/outcome/copyData",parentData:data424,parentDataProperty:"copyData",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.copyData, {instancePath:instancePath+"/ui/outcome/copyData",parentData:data424,parentDataProperty:"copyData",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.moreRows !== undefined){
-if(!(validate1329(data424.moreRows, {instancePath:instancePath+"/ui/outcome/moreRows",parentData:data424,parentDataProperty:"moreRows",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.moreRows, {instancePath:instancePath+"/ui/outcome/moreRows",parentData:data424,parentDataProperty:"moreRows",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.deeper !== undefined){
-if(!(validate1329(data424.deeper, {instancePath:instancePath+"/ui/outcome/deeper",parentData:data424,parentDataProperty:"deeper",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.deeper, {instancePath:instancePath+"/ui/outcome/deeper",parentData:data424,parentDataProperty:"deeper",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.empty !== undefined){
-if(!(validate1329(data424.empty, {instancePath:instancePath+"/ui/outcome/empty",parentData:data424,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.empty, {instancePath:instancePath+"/ui/outcome/empty",parentData:data424,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.documentUnavailable !== undefined){
-if(!(validate1329(data424.documentUnavailable, {instancePath:instancePath+"/ui/outcome/documentUnavailable",parentData:data424,parentDataProperty:"documentUnavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.documentUnavailable, {instancePath:instancePath+"/ui/outcome/documentUnavailable",parentData:data424,parentDataProperty:"documentUnavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.documentId !== undefined){
-if(!(validate1329(data424.documentId, {instancePath:instancePath+"/ui/outcome/documentId",parentData:data424,parentDataProperty:"documentId",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.documentId, {instancePath:instancePath+"/ui/outcome/documentId",parentData:data424,parentDataProperty:"documentId",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.digest !== undefined){
-if(!(validate1329(data424.digest, {instancePath:instancePath+"/ui/outcome/digest",parentData:data424,parentDataProperty:"digest",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.digest, {instancePath:instancePath+"/ui/outcome/digest",parentData:data424,parentDataProperty:"digest",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.mediaType !== undefined){
-if(!(validate1329(data424.mediaType, {instancePath:instancePath+"/ui/outcome/mediaType",parentData:data424,parentDataProperty:"mediaType",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.mediaType, {instancePath:instancePath+"/ui/outcome/mediaType",parentData:data424,parentDataProperty:"mediaType",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.bytes !== undefined){
-if(!(validate1329(data424.bytes, {instancePath:instancePath+"/ui/outcome/bytes",parentData:data424,parentDataProperty:"bytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.bytes, {instancePath:instancePath+"/ui/outcome/bytes",parentData:data424,parentDataProperty:"bytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data424.draftRevision !== undefined){
-if(!(validate1329(data424.draftRevision, {instancePath:instancePath+"/ui/outcome/draftRevision",parentData:data424,parentDataProperty:"draftRevision",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data424.draftRevision, {instancePath:instancePath+"/ui/outcome/draftRevision",parentData:data424,parentDataProperty:"draftRevision",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -77794,26 +81652,26 @@ errors++;
 }
 }
 if(data469.label !== undefined){
-if(!(validate1329(data469.label, {instancePath:instancePath+"/ui/review/label",parentData:data469,parentDataProperty:"label",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.label, {instancePath:instancePath+"/ui/review/label",parentData:data469,parentDataProperty:"label",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.close !== undefined){
-if(!(validate1329(data469.close, {instancePath:instancePath+"/ui/review/close",parentData:data469,parentDataProperty:"close",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.close, {instancePath:instancePath+"/ui/review/close",parentData:data469,parentDataProperty:"close",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.closeHint !== undefined){
-if(!(validate1329(data469.closeHint, {instancePath:instancePath+"/ui/review/closeHint",parentData:data469,parentDataProperty:"closeHint",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.closeHint, {instancePath:instancePath+"/ui/review/closeHint",parentData:data469,parentDataProperty:"closeHint",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.download !== undefined){
-if(!(validate1329(data469.download, {instancePath:instancePath+"/ui/review/download",parentData:data469,parentDataProperty:"download",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.download, {instancePath:instancePath+"/ui/review/download",parentData:data469,parentDataProperty:"download",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -77852,8 +81710,8 @@ errors++;
 }
 for(const key72 in data474){
 const _errs647 = errors;
-if(!(validate1914(key72, {instancePath:instancePath+"/ui/review/tabs",parentData:data474,parentDataProperty:"tabs",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1914.errors : vErrors.concat(validate1914.errors);
+if(!(validate2118(key72, {instancePath:instancePath+"/ui/review/tabs",parentData:data474,parentDataProperty:"tabs",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2118.errors : vErrors.concat(validate2118.errors);
 errors = vErrors.length;
 }
 var valid72 = _errs647 === errors;
@@ -77881,20 +81739,20 @@ errors++;
 }
 }
 if(data474.page !== undefined){
-if(!(validate1329(data474.page, {instancePath:instancePath+"/ui/review/tabs/page",parentData:data474,parentDataProperty:"page",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data474.page, {instancePath:instancePath+"/ui/review/tabs/page",parentData:data474,parentDataProperty:"page",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data474.basis !== undefined){
-if(!(validate1329(data474.basis, {instancePath:instancePath+"/ui/review/tabs/basis",parentData:data474,parentDataProperty:"basis",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data474.basis, {instancePath:instancePath+"/ui/review/tabs/basis",parentData:data474,parentDataProperty:"basis",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data474.timing !== undefined){
-if(!(validate1329(data474.timing, {instancePath:instancePath+"/ui/review/tabs/timing",parentData:data474,parentDataProperty:"timing",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data474.timing, {instancePath:instancePath+"/ui/review/tabs/timing",parentData:data474,parentDataProperty:"timing",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -77911,50 +81769,50 @@ errors++;
 }
 }
 if(data469.delivered !== undefined){
-if(!(validate1329(data469.delivered, {instancePath:instancePath+"/ui/review/delivered",parentData:data469,parentDataProperty:"delivered",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.delivered, {instancePath:instancePath+"/ui/review/delivered",parentData:data469,parentDataProperty:"delivered",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.turn !== undefined){
-if(!(validate1329(data469.turn, {instancePath:instancePath+"/ui/review/turn",parentData:data469,parentDataProperty:"turn",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.turn, {instancePath:instancePath+"/ui/review/turn",parentData:data469,parentDataProperty:"turn",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.turnItem !== undefined){
-if(!(validate1329(data469.turnItem, {instancePath:instancePath+"/ui/review/turnItem",parentData:data469,parentDataProperty:"turnItem",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.turnItem, {instancePath:instancePath+"/ui/review/turnItem",parentData:data469,parentDataProperty:"turnItem",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.turns !== undefined){
-if(!(validate1329(data469.turns, {instancePath:instancePath+"/ui/review/turns",parentData:data469,parentDataProperty:"turns",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.turns, {instancePath:instancePath+"/ui/review/turns",parentData:data469,parentDataProperty:"turns",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.ranNothing !== undefined){
-if(!(validate1329(data469.ranNothing, {instancePath:instancePath+"/ui/review/ranNothing",parentData:data469,parentDataProperty:"ranNothing",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.ranNothing, {instancePath:instancePath+"/ui/review/ranNothing",parentData:data469,parentDataProperty:"ranNothing",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.frame !== undefined){
-if(!(validate1329(data469.frame, {instancePath:instancePath+"/ui/review/frame",parentData:data469,parentDataProperty:"frame",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.frame, {instancePath:instancePath+"/ui/review/frame",parentData:data469,parentDataProperty:"frame",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.digest !== undefined){
-if(!(validate1329(data469.digest, {instancePath:instancePath+"/ui/review/digest",parentData:data469,parentDataProperty:"digest",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.digest, {instancePath:instancePath+"/ui/review/digest",parentData:data469,parentDataProperty:"digest",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.size !== undefined){
-if(!(validate1329(data469.size, {instancePath:instancePath+"/ui/review/size",parentData:data469,parentDataProperty:"size",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.size, {instancePath:instancePath+"/ui/review/size",parentData:data469,parentDataProperty:"size",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78013,8 +81871,8 @@ errors++;
 }
 for(const key74 in data486){
 const _errs663 = errors;
-if(!(validate1927(key74, {instancePath:instancePath+"/ui/review/page",parentData:data486,parentDataProperty:"page",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1927.errors : vErrors.concat(validate1927.errors);
+if(!(validate2131(key74, {instancePath:instancePath+"/ui/review/page",parentData:data486,parentDataProperty:"page",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2131.errors : vErrors.concat(validate2131.errors);
 errors = vErrors.length;
 }
 var valid74 = _errs663 === errors;
@@ -78042,32 +81900,32 @@ errors++;
 }
 }
 if(data486.verified !== undefined){
-if(!(validate1329(data486.verified, {instancePath:instancePath+"/ui/review/page/verified",parentData:data486,parentDataProperty:"verified",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data486.verified, {instancePath:instancePath+"/ui/review/page/verified",parentData:data486,parentDataProperty:"verified",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data486["not-published"] !== undefined){
-if(!(validate1329(data486["not-published"], {instancePath:instancePath+"/ui/review/page/not-published",parentData:data486,parentDataProperty:"not-published",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data486["not-published"], {instancePath:instancePath+"/ui/review/page/not-published",parentData:data486,parentDataProperty:"not-published",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data486.unverified !== undefined){
-if(!(validate1329(data486.unverified, {instancePath:instancePath+"/ui/review/page/unverified",parentData:data486,parentDataProperty:"unverified",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data486.unverified, {instancePath:instancePath+"/ui/review/page/unverified",parentData:data486,parentDataProperty:"unverified",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data486.unavailable !== undefined){
-if(!(validate1329(data486.unavailable, {instancePath:instancePath+"/ui/review/page/unavailable",parentData:data486,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data486.unavailable, {instancePath:instancePath+"/ui/review/page/unavailable",parentData:data486,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data486.none !== undefined){
-if(!(validate1329(data486.none, {instancePath:instancePath+"/ui/review/page/none",parentData:data486,parentDataProperty:"none",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data486.none, {instancePath:instancePath+"/ui/review/page/none",parentData:data486,parentDataProperty:"none",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78138,8 +81996,8 @@ errors++;
 }
 for(const key76 in data492){
 const _errs673 = errors;
-if(!(validate1927(key76, {instancePath:instancePath+"/ui/review/pageText",parentData:data492,parentDataProperty:"pageText",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1927.errors : vErrors.concat(validate1927.errors);
+if(!(validate2131(key76, {instancePath:instancePath+"/ui/review/pageText",parentData:data492,parentDataProperty:"pageText",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2131.errors : vErrors.concat(validate2131.errors);
 errors = vErrors.length;
 }
 var valid76 = _errs673 === errors;
@@ -78167,32 +82025,32 @@ errors++;
 }
 }
 if(data492.verified !== undefined){
-if(!(validate1329(data492.verified, {instancePath:instancePath+"/ui/review/pageText/verified",parentData:data492,parentDataProperty:"verified",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data492.verified, {instancePath:instancePath+"/ui/review/pageText/verified",parentData:data492,parentDataProperty:"verified",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data492["not-published"] !== undefined){
-if(!(validate1329(data492["not-published"], {instancePath:instancePath+"/ui/review/pageText/not-published",parentData:data492,parentDataProperty:"not-published",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data492["not-published"], {instancePath:instancePath+"/ui/review/pageText/not-published",parentData:data492,parentDataProperty:"not-published",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data492.unverified !== undefined){
-if(!(validate1329(data492.unverified, {instancePath:instancePath+"/ui/review/pageText/unverified",parentData:data492,parentDataProperty:"unverified",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data492.unverified, {instancePath:instancePath+"/ui/review/pageText/unverified",parentData:data492,parentDataProperty:"unverified",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data492.unavailable !== undefined){
-if(!(validate1329(data492.unavailable, {instancePath:instancePath+"/ui/review/pageText/unavailable",parentData:data492,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data492.unavailable, {instancePath:instancePath+"/ui/review/pageText/unavailable",parentData:data492,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data492.none !== undefined){
-if(!(validate1329(data492.none, {instancePath:instancePath+"/ui/review/pageText/none",parentData:data492,parentDataProperty:"none",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data492.none, {instancePath:instancePath+"/ui/review/pageText/none",parentData:data492,parentDataProperty:"none",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78209,14 +82067,14 @@ errors++;
 }
 }
 if(data469.expected !== undefined){
-if(!(validate1329(data469.expected, {instancePath:instancePath+"/ui/review/expected",parentData:data469,parentDataProperty:"expected",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.expected, {instancePath:instancePath+"/ui/review/expected",parentData:data469,parentDataProperty:"expected",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data469.read !== undefined){
-if(!(validate1329(data469.read, {instancePath:instancePath+"/ui/review/read",parentData:data469,parentDataProperty:"read",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data469.read, {instancePath:instancePath+"/ui/review/read",parentData:data469,parentDataProperty:"read",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78266,20 +82124,20 @@ errors++;
 }
 }
 if(data500.bytes !== undefined){
-if(!(validate1329(data500.bytes, {instancePath:instancePath+"/ui/review/units/bytes",parentData:data500,parentDataProperty:"bytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data500.bytes, {instancePath:instancePath+"/ui/review/units/bytes",parentData:data500,parentDataProperty:"bytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data500.kilobytes !== undefined){
-if(!(validate1329(data500.kilobytes, {instancePath:instancePath+"/ui/review/units/kilobytes",parentData:data500,parentDataProperty:"kilobytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data500.kilobytes, {instancePath:instancePath+"/ui/review/units/kilobytes",parentData:data500,parentDataProperty:"kilobytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data500.megabytes !== undefined){
-if(!(validate1329(data500.megabytes, {instancePath:instancePath+"/ui/review/units/megabytes",parentData:data500,parentDataProperty:"megabytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data500.megabytes, {instancePath:instancePath+"/ui/review/units/megabytes",parentData:data500,parentDataProperty:"megabytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78423,20 +82281,20 @@ errors++;
 }
 }
 if(data504.title !== undefined){
-if(!(validate1329(data504.title, {instancePath:instancePath+"/ui/basis/title",parentData:data504,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data504.title, {instancePath:instancePath+"/ui/basis/title",parentData:data504,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data504.sub !== undefined){
-if(!(validate1329(data504.sub, {instancePath:instancePath+"/ui/basis/sub",parentData:data504,parentDataProperty:"sub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data504.sub, {instancePath:instancePath+"/ui/basis/sub",parentData:data504,parentDataProperty:"sub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data504.lede !== undefined){
-if(!(validate1329(data504.lede, {instancePath:instancePath+"/ui/basis/lede",parentData:data504,parentDataProperty:"lede",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data504.lede, {instancePath:instancePath+"/ui/basis/lede",parentData:data504,parentDataProperty:"lede",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78525,8 +82383,8 @@ errors++;
 }
 for(const key80 in data508){
 const _errs698 = errors;
-if(!(validate1948(key80, {instancePath:instancePath+"/ui/basis/keys",parentData:data508,parentDataProperty:"keys",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1948.errors : vErrors.concat(validate1948.errors);
+if(!(validate2152(key80, {instancePath:instancePath+"/ui/basis/keys",parentData:data508,parentDataProperty:"keys",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2152.errors : vErrors.concat(validate2152.errors);
 errors = vErrors.length;
 }
 var valid80 = _errs698 === errors;
@@ -78554,50 +82412,50 @@ errors++;
 }
 }
 if(data508.request !== undefined){
-if(!(validate1329(data508.request, {instancePath:instancePath+"/ui/basis/keys/request",parentData:data508,parentDataProperty:"request",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data508.request, {instancePath:instancePath+"/ui/basis/keys/request",parentData:data508,parentDataProperty:"request",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data508.route !== undefined){
-if(!(validate1329(data508.route, {instancePath:instancePath+"/ui/basis/keys/route",parentData:data508,parentDataProperty:"route",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data508.route, {instancePath:instancePath+"/ui/basis/keys/route",parentData:data508,parentDataProperty:"route",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data508.source !== undefined){
-if(!(validate1329(data508.source, {instancePath:instancePath+"/ui/basis/keys/source",parentData:data508,parentDataProperty:"source",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data508.source, {instancePath:instancePath+"/ui/basis/keys/source",parentData:data508,parentDataProperty:"source",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data508.review !== undefined){
-if(!(validate1329(data508.review, {instancePath:instancePath+"/ui/basis/keys/review",parentData:data508,parentDataProperty:"review",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data508.review, {instancePath:instancePath+"/ui/basis/keys/review",parentData:data508,parentDataProperty:"review",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data508.renderer !== undefined){
-if(!(validate1329(data508.renderer, {instancePath:instancePath+"/ui/basis/keys/renderer",parentData:data508,parentDataProperty:"renderer",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data508.renderer, {instancePath:instancePath+"/ui/basis/keys/renderer",parentData:data508,parentDataProperty:"renderer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data508.profile !== undefined){
-if(!(validate1329(data508.profile, {instancePath:instancePath+"/ui/basis/keys/profile",parentData:data508,parentDataProperty:"profile",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data508.profile, {instancePath:instancePath+"/ui/basis/keys/profile",parentData:data508,parentDataProperty:"profile",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data508.delivery !== undefined){
-if(!(validate1329(data508.delivery, {instancePath:instancePath+"/ui/basis/keys/delivery",parentData:data508,parentDataProperty:"delivery",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data508.delivery, {instancePath:instancePath+"/ui/basis/keys/delivery",parentData:data508,parentDataProperty:"delivery",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data508.other !== undefined){
-if(!(validate1329(data508.other, {instancePath:instancePath+"/ui/basis/keys/other",parentData:data508,parentDataProperty:"other",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data508.other, {instancePath:instancePath+"/ui/basis/keys/other",parentData:data508,parentDataProperty:"other",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78638,8 +82496,8 @@ errors++;
 }
 for(const key82 in data517){
 const _errs711 = errors;
-if(!(validate1948(key82, {instancePath:instancePath+"/ui/basis/questions",parentData:data517,parentDataProperty:"questions",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1948.errors : vErrors.concat(validate1948.errors);
+if(!(validate2152(key82, {instancePath:instancePath+"/ui/basis/questions",parentData:data517,parentDataProperty:"questions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2152.errors : vErrors.concat(validate2152.errors);
 errors = vErrors.length;
 }
 var valid82 = _errs711 === errors;
@@ -78667,14 +82525,14 @@ errors++;
 }
 }
 if(data517.route !== undefined){
-if(!(validate1329(data517.route, {instancePath:instancePath+"/ui/basis/questions/route",parentData:data517,parentDataProperty:"route",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data517.route, {instancePath:instancePath+"/ui/basis/questions/route",parentData:data517,parentDataProperty:"route",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data517.renderer !== undefined){
-if(!(validate1329(data517.renderer, {instancePath:instancePath+"/ui/basis/questions/renderer",parentData:data517,parentDataProperty:"renderer",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data517.renderer, {instancePath:instancePath+"/ui/basis/questions/renderer",parentData:data517,parentDataProperty:"renderer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78735,8 +82593,8 @@ errors++;
 }
 for(const key84 in data520){
 const _errs718 = errors;
-if(!(validate1961(key84, {instancePath:instancePath+"/ui/basis/state",parentData:data520,parentDataProperty:"state",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1961.errors : vErrors.concat(validate1961.errors);
+if(!(validate2165(key84, {instancePath:instancePath+"/ui/basis/state",parentData:data520,parentDataProperty:"state",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2165.errors : vErrors.concat(validate2165.errors);
 errors = vErrors.length;
 }
 var valid84 = _errs718 === errors;
@@ -78764,26 +82622,26 @@ errors++;
 }
 }
 if(data520.ok !== undefined){
-if(!(validate1329(data520.ok, {instancePath:instancePath+"/ui/basis/state/ok",parentData:data520,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data520.ok, {instancePath:instancePath+"/ui/basis/state/ok",parentData:data520,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data520.partial !== undefined){
-if(!(validate1329(data520.partial, {instancePath:instancePath+"/ui/basis/state/partial",parentData:data520,parentDataProperty:"partial",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data520.partial, {instancePath:instancePath+"/ui/basis/state/partial",parentData:data520,parentDataProperty:"partial",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data520.unavailable !== undefined){
-if(!(validate1329(data520.unavailable, {instancePath:instancePath+"/ui/basis/state/unavailable",parentData:data520,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data520.unavailable, {instancePath:instancePath+"/ui/basis/state/unavailable",parentData:data520,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data520.none !== undefined){
-if(!(validate1329(data520.none, {instancePath:instancePath+"/ui/basis/state/none",parentData:data520,parentDataProperty:"none",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data520.none, {instancePath:instancePath+"/ui/basis/state/none",parentData:data520,parentDataProperty:"none",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -78800,26 +82658,26 @@ errors++;
 }
 }
 if(data504.empty !== undefined){
-if(!(validate1329(data504.empty, {instancePath:instancePath+"/ui/basis/empty",parentData:data504,parentDataProperty:"empty",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data504.empty, {instancePath:instancePath+"/ui/basis/empty",parentData:data504,parentDataProperty:"empty",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data504.truncated !== undefined){
-if(!(validate1329(data504.truncated, {instancePath:instancePath+"/ui/basis/truncated",parentData:data504,parentDataProperty:"truncated",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data504.truncated, {instancePath:instancePath+"/ui/basis/truncated",parentData:data504,parentDataProperty:"truncated",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data504.note !== undefined){
-if(!(validate1329(data504.note, {instancePath:instancePath+"/ui/basis/note",parentData:data504,parentDataProperty:"note",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data504.note, {instancePath:instancePath+"/ui/basis/note",parentData:data504,parentDataProperty:"note",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data504.readAt !== undefined){
-if(!(validate1329(data504.readAt, {instancePath:instancePath+"/ui/basis/readAt",parentData:data504,parentDataProperty:"readAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data504.readAt, {instancePath:instancePath+"/ui/basis/readAt",parentData:data504,parentDataProperty:"readAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79001,20 +82859,20 @@ errors++;
 }
 }
 if(data529.title !== undefined){
-if(!(validate1329(data529.title, {instancePath:instancePath+"/ui/timing/title",parentData:data529,parentDataProperty:"title",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.title, {instancePath:instancePath+"/ui/timing/title",parentData:data529,parentDataProperty:"title",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data529.sub !== undefined){
-if(!(validate1329(data529.sub, {instancePath:instancePath+"/ui/timing/sub",parentData:data529,parentDataProperty:"sub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.sub, {instancePath:instancePath+"/ui/timing/sub",parentData:data529,parentDataProperty:"sub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data529.total !== undefined){
-if(!(validate1329(data529.total, {instancePath:instancePath+"/ui/timing/total",parentData:data529,parentDataProperty:"total",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.total, {instancePath:instancePath+"/ui/timing/total",parentData:data529,parentDataProperty:"total",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79064,20 +82922,20 @@ errors++;
 }
 }
 if(data533.before !== undefined){
-if(!(validate1329(data533.before, {instancePath:instancePath+"/ui/timing/situations/before",parentData:data533,parentDataProperty:"before",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data533.before, {instancePath:instancePath+"/ui/timing/situations/before",parentData:data533,parentDataProperty:"before",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data533.inside !== undefined){
-if(!(validate1329(data533.inside, {instancePath:instancePath+"/ui/timing/situations/inside",parentData:data533,parentDataProperty:"inside",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data533.inside, {instancePath:instancePath+"/ui/timing/situations/inside",parentData:data533,parentDataProperty:"inside",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data533.after !== undefined){
-if(!(validate1329(data533.after, {instancePath:instancePath+"/ui/timing/situations/after",parentData:data533,parentDataProperty:"after",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data533.after, {instancePath:instancePath+"/ui/timing/situations/after",parentData:data533,parentDataProperty:"after",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79094,38 +82952,38 @@ errors++;
 }
 }
 if(data529.steps !== undefined){
-if(!(validate1329(data529.steps, {instancePath:instancePath+"/ui/timing/steps",parentData:data529,parentDataProperty:"steps",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.steps, {instancePath:instancePath+"/ui/timing/steps",parentData:data529,parentDataProperty:"steps",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data529.stepsSub !== undefined){
-if(!(validate1329(data529.stepsSub, {instancePath:instancePath+"/ui/timing/stepsSub",parentData:data529,parentDataProperty:"stepsSub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.stepsSub, {instancePath:instancePath+"/ui/timing/stepsSub",parentData:data529,parentDataProperty:"stepsSub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data529.startsAt !== undefined){
-if(!(validate1329(data529.startsAt, {instancePath:instancePath+"/ui/timing/startsAt",parentData:data529,parentDataProperty:"startsAt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.startsAt, {instancePath:instancePath+"/ui/timing/startsAt",parentData:data529,parentDataProperty:"startsAt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data529.attempts !== undefined){
-if(!(validate1329(data529.attempts, {instancePath:instancePath+"/ui/timing/attempts",parentData:data529,parentDataProperty:"attempts",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.attempts, {instancePath:instancePath+"/ui/timing/attempts",parentData:data529,parentDataProperty:"attempts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data529.attempt !== undefined){
-if(!(validate1329(data529.attempt, {instancePath:instancePath+"/ui/timing/attempt",parentData:data529,parentDataProperty:"attempt",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.attempt, {instancePath:instancePath+"/ui/timing/attempt",parentData:data529,parentDataProperty:"attempt",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data529.answered !== undefined){
-if(!(validate1329(data529.answered, {instancePath:instancePath+"/ui/timing/answered",parentData:data529,parentDataProperty:"answered",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.answered, {instancePath:instancePath+"/ui/timing/answered",parentData:data529,parentDataProperty:"answered",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79215,44 +83073,44 @@ errors++;
 }
 }
 if(data543.release !== undefined){
-if(!(validate1329(data543.release, {instancePath:instancePath+"/ui/timing/fields/release",parentData:data543,parentDataProperty:"release",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data543.release, {instancePath:instancePath+"/ui/timing/fields/release",parentData:data543,parentDataProperty:"release",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data543.workload !== undefined){
-if(!(validate1329(data543.workload, {instancePath:instancePath+"/ui/timing/fields/workload",parentData:data543,parentDataProperty:"workload",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data543.workload, {instancePath:instancePath+"/ui/timing/fields/workload",parentData:data543,parentDataProperty:"workload",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data543.request !== undefined){
-if(!(validate1329(data543.request, {instancePath:instancePath+"/ui/timing/fields/request",parentData:data543,parentDataProperty:"request",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data543.request, {instancePath:instancePath+"/ui/timing/fields/request",parentData:data543,parentDataProperty:"request",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data543.answer !== undefined){
-if(!(validate1329(data543.answer, {instancePath:instancePath+"/ui/timing/fields/answer",parentData:data543,parentDataProperty:"answer",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data543.answer, {instancePath:instancePath+"/ui/timing/fields/answer",parentData:data543,parentDataProperty:"answer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data543.seconds !== undefined){
-if(!(validate1329(data543.seconds, {instancePath:instancePath+"/ui/timing/fields/seconds",parentData:data543,parentDataProperty:"seconds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data543.seconds, {instancePath:instancePath+"/ui/timing/fields/seconds",parentData:data543,parentDataProperty:"seconds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data543.trace !== undefined){
-if(!(validate1329(data543.trace, {instancePath:instancePath+"/ui/timing/fields/trace",parentData:data543,parentDataProperty:"trace",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data543.trace, {instancePath:instancePath+"/ui/timing/fields/trace",parentData:data543,parentDataProperty:"trace",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data543.span !== undefined){
-if(!(validate1329(data543.span, {instancePath:instancePath+"/ui/timing/fields/span",parentData:data543,parentDataProperty:"span",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data543.span, {instancePath:instancePath+"/ui/timing/fields/span",parentData:data543,parentDataProperty:"span",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79269,8 +83127,8 @@ errors++;
 }
 }
 if(data529.linksNothing !== undefined){
-if(!(validate1329(data529.linksNothing, {instancePath:instancePath+"/ui/timing/linksNothing",parentData:data529,parentDataProperty:"linksNothing",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.linksNothing, {instancePath:instancePath+"/ui/timing/linksNothing",parentData:data529,parentDataProperty:"linksNothing",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79309,8 +83167,8 @@ errors++;
 }
 for(const key89 in data552){
 const _errs761 = errors;
-if(!(validate1991(key89, {instancePath:instancePath+"/ui/timing/state",parentData:data552,parentDataProperty:"state",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1991.errors : vErrors.concat(validate1991.errors);
+if(!(validate2195(key89, {instancePath:instancePath+"/ui/timing/state",parentData:data552,parentDataProperty:"state",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2195.errors : vErrors.concat(validate2195.errors);
 errors = vErrors.length;
 }
 var valid89 = _errs761 === errors;
@@ -79338,20 +83196,20 @@ errors++;
 }
 }
 if(data552.ok !== undefined){
-if(!(validate1329(data552.ok, {instancePath:instancePath+"/ui/timing/state/ok",parentData:data552,parentDataProperty:"ok",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data552.ok, {instancePath:instancePath+"/ui/timing/state/ok",parentData:data552,parentDataProperty:"ok",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data552.unavailable !== undefined){
-if(!(validate1329(data552.unavailable, {instancePath:instancePath+"/ui/timing/state/unavailable",parentData:data552,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data552.unavailable, {instancePath:instancePath+"/ui/timing/state/unavailable",parentData:data552,parentDataProperty:"unavailable",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data552.none !== undefined){
-if(!(validate1329(data552.none, {instancePath:instancePath+"/ui/timing/state/none",parentData:data552,parentDataProperty:"none",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data552.none, {instancePath:instancePath+"/ui/timing/state/none",parentData:data552,parentDataProperty:"none",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79368,14 +83226,14 @@ errors++;
 }
 }
 if(data529.noSteps !== undefined){
-if(!(validate1329(data529.noSteps, {instancePath:instancePath+"/ui/timing/noSteps",parentData:data529,parentDataProperty:"noSteps",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.noSteps, {instancePath:instancePath+"/ui/timing/noSteps",parentData:data529,parentDataProperty:"noSteps",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data529.noAttempts !== undefined){
-if(!(validate1329(data529.noAttempts, {instancePath:instancePath+"/ui/timing/noAttempts",parentData:data529,parentDataProperty:"noAttempts",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data529.noAttempts, {instancePath:instancePath+"/ui/timing/noAttempts",parentData:data529,parentDataProperty:"noAttempts",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79537,80 +83395,80 @@ errors++;
 }
 }
 if(data558.head !== undefined){
-if(!(validate1329(data558.head, {instancePath:instancePath+"/ui/action/head",parentData:data558,parentDataProperty:"head",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.head, {instancePath:instancePath+"/ui/action/head",parentData:data558,parentDataProperty:"head",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.proposed !== undefined){
-if(!(validate1329(data558.proposed, {instancePath:instancePath+"/ui/action/proposed",parentData:data558,parentDataProperty:"proposed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.proposed, {instancePath:instancePath+"/ui/action/proposed",parentData:data558,parentDataProperty:"proposed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.proposedSub !== undefined){
-if(!(validate1329(data558.proposedSub, {instancePath:instancePath+"/ui/action/proposedSub",parentData:data558,parentDataProperty:"proposedSub",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.proposedSub, {instancePath:instancePath+"/ui/action/proposedSub",parentData:data558,parentDataProperty:"proposedSub",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.runs !== undefined){
-if(!(validate1329(data558.runs, {instancePath:instancePath+"/ui/action/runs",parentData:data558,parentDataProperty:"runs",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.runs, {instancePath:instancePath+"/ui/action/runs",parentData:data558,parentDataProperty:"runs",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.payload !== undefined){
-if(!(validate1329(data558.payload, {instancePath:instancePath+"/ui/action/payload",parentData:data558,parentDataProperty:"payload",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.payload, {instancePath:instancePath+"/ui/action/payload",parentData:data558,parentDataProperty:"payload",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.noPayload !== undefined){
-if(!(validate1329(data558.noPayload, {instancePath:instancePath+"/ui/action/noPayload",parentData:data558,parentDataProperty:"noPayload",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.noPayload, {instancePath:instancePath+"/ui/action/noPayload",parentData:data558,parentDataProperty:"noPayload",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.about !== undefined){
-if(!(validate1329(data558.about, {instancePath:instancePath+"/ui/action/about",parentData:data558,parentDataProperty:"about",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.about, {instancePath:instancePath+"/ui/action/about",parentData:data558,parentDataProperty:"about",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.aboutLink !== undefined){
-if(!(validate1329(data558.aboutLink, {instancePath:instancePath+"/ui/action/aboutLink",parentData:data558,parentDataProperty:"aboutLink",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.aboutLink, {instancePath:instancePath+"/ui/action/aboutLink",parentData:data558,parentDataProperty:"aboutLink",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.approve !== undefined){
-if(!(validate1329(data558.approve, {instancePath:instancePath+"/ui/action/approve",parentData:data558,parentDataProperty:"approve",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.approve, {instancePath:instancePath+"/ui/action/approve",parentData:data558,parentDataProperty:"approve",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.note !== undefined){
-if(!(validate1329(data558.note, {instancePath:instancePath+"/ui/action/note",parentData:data558,parentDataProperty:"note",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.note, {instancePath:instancePath+"/ui/action/note",parentData:data558,parentDataProperty:"note",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.running !== undefined){
-if(!(validate1329(data558.running, {instancePath:instancePath+"/ui/action/running",parentData:data558,parentDataProperty:"running",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.running, {instancePath:instancePath+"/ui/action/running",parentData:data558,parentDataProperty:"running",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.completed !== undefined){
-if(!(validate1329(data558.completed, {instancePath:instancePath+"/ui/action/completed",parentData:data558,parentDataProperty:"completed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.completed, {instancePath:instancePath+"/ui/action/completed",parentData:data558,parentDataProperty:"completed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
 if(data558.failed !== undefined){
-if(!(validate1329(data558.failed, {instancePath:instancePath+"/ui/action/failed",parentData:data558,parentDataProperty:"failed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1329.errors : vErrors.concat(validate1329.errors);
+if(!(validate1533(data558.failed, {instancePath:instancePath+"/ui/action/failed",parentData:data558,parentDataProperty:"failed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1533.errors : vErrors.concat(validate1533.errors);
 errors = vErrors.length;
 }
 }
@@ -79649,22 +83507,22 @@ vErrors.push(err793);
 }
 errors++;
 }
-validate1281.errors = vErrors;
+validate1485.errors = vErrors;
 return errors === 0;
 }
-validate1281.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1485.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract27 = validate2011;
+export const contract27 = validate2215;
 const schema385 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/migrations/lead/v1.json","title":"Lead record migrations","description":"src/store/migrations/lead.json: declared upgrades for leads stored under earlier lead-form contract versions. Every store applies them on read, in order, then validates the result against the lead contract (contracts/lead.schema.json); records still invalid are excluded from listings and counted.","type":"object","additionalProperties":false,"required":["$schema","migrations"],"properties":{"$schema":{"const":"../../../contracts/editor/migrations/lead.schema.json"},"migrations":{"type":"array","x-uniqueBy":"id","items":{"$ref":"#/$defs/migration"}}},"$defs":{"fieldName":{"type":"string","pattern":"^[a-z][A-Za-z0-9]{0,39}$"},"migration":{"type":"object","additionalProperties":false,"required":["id","type","reason"],"anyOf":[{"required":["rename"]},{"required":["drop"]}],"properties":{"id":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":80},"type":{"$ref":"https://www.sidefx.io/contracts/generated/form-ids.json","$comment":"Applies to leads of this lead type only."},"reason":{"type":"string","minLength":1,"maxLength":300},"rename":{"description":"old field name -> current field name. Applied only when the old field is present and the current one is absent.","type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/fieldName"},"additionalProperties":{"$ref":"#/$defs/fieldName"}},"drop":{"description":"Fields removed from the lead form; dropped from stored records on read.","type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/fieldName"}}}}}};
 const schema386 = {"type":"object","additionalProperties":false,"required":["id","type","reason"],"anyOf":[{"required":["rename"]},{"required":["drop"]}],"properties":{"id":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":80},"type":{"$ref":"https://www.sidefx.io/contracts/generated/form-ids.json","$comment":"Applies to leads of this lead type only."},"reason":{"type":"string","minLength":1,"maxLength":300},"rename":{"description":"old field name -> current field name. Applied only when the old field is present and the current one is absent.","type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/fieldName"},"additionalProperties":{"$ref":"#/$defs/fieldName"}},"drop":{"description":"Fields removed from the lead form; dropped from stored records on read.","type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/fieldName"}}}};
 const schema387 = {"type":"string","pattern":"^[a-z][A-Za-z0-9]{0,39}$"};
 const pattern198 = new RegExp("^[a-z][A-Za-z0-9]{0,39}$", "u");
 
-function validate2014(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2218(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2014.evaluated;
+const evaluated0 = validate2218.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -79693,16 +83551,16 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate2014.errors = vErrors;
+validate2218.errors = vErrors;
 return errors === 0;
 }
-validate2014.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2218.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2012(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2216(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2012.evaluated;
+const evaluated0 = validate2216.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -79896,8 +83754,8 @@ errors++;
 }
 for(const key1 in data3){
 const _errs13 = errors;
-if(!(validate2014(key1, {instancePath:instancePath+"/rename",parentData:data3,parentDataProperty:"rename",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2014.errors : vErrors.concat(validate2014.errors);
+if(!(validate2218(key1, {instancePath:instancePath+"/rename",parentData:data3,parentDataProperty:"rename",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2218.errors : vErrors.concat(validate2218.errors);
 errors = vErrors.length;
 }
 var valid2 = _errs13 === errors;
@@ -79913,8 +83771,8 @@ errors++;
 }
 }
 for(const key2 in data3){
-if(!(validate2014(data3[key2], {instancePath:instancePath+"/rename/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data3,parentDataProperty:key2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2014.errors : vErrors.concat(validate2014.errors);
+if(!(validate2218(data3[key2], {instancePath:instancePath+"/rename/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data3,parentDataProperty:key2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2218.errors : vErrors.concat(validate2218.errors);
 errors = vErrors.length;
 }
 }
@@ -79945,8 +83803,8 @@ errors++;
 }
 const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate2014(data5[i0], {instancePath:instancePath+"/drop/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2014.errors : vErrors.concat(validate2014.errors);
+if(!(validate2218(data5[i0], {instancePath:instancePath+"/drop/" + i0,parentData:data5,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2218.errors : vErrors.concat(validate2218.errors);
 errors = vErrors.length;
 }
 }
@@ -79993,17 +83851,17 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate2012.errors = vErrors;
+validate2216.errors = vErrors;
 return errors === 0;
 }
-validate2012.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2216.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2011(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2215(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/migrations/lead/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2011.evaluated;
+const evaluated0 = validate2215.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -80060,8 +83918,8 @@ let data1 = data.migrations;
 if(Array.isArray(data1)){
 const len0 = data1.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate2012(data1[i0], {instancePath:instancePath+"/migrations/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2012.errors : vErrors.concat(validate2012.errors);
+if(!(validate2216(data1[i0], {instancePath:instancePath+"/migrations/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2216.errors : vErrors.concat(validate2216.errors);
 errors = vErrors.length;
 }
 }
@@ -80098,19 +83956,19 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate2011.errors = vErrors;
+validate2215.errors = vErrors;
 return errors === 0;
 }
-validate2011.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2215.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract28 = validate1195;
+export const contract28 = validate1399;
 const schema281 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/access/v4.json","title":"Admin access policy","description":"src/policy/access.json: which SideFX identities may use the website's admin surfaces, and which ones. The identity database decides who someone is (through the SideFX API); this list decides what the website lets them do (plan H8, decision HD5). A principal with no entry is refused, and an empty list admits nobody.","$comment":"Interim, until the API projects grants for a website scope (upstream request U3). Who the editors are is a fact about the world, so the list is 0..n (architecture rule 9).","type":"object","additionalProperties":false,"required":["$schema","principals"],"properties":{"$schema":{"const":"../../contracts/editor/policy/access.schema.json"},"principals":{"type":"array","x-uniqueBy":"principalId","items":{"type":"object","additionalProperties":false,"required":["principalId","name","roles"],"if":{"properties":{"roles":{"type":"array","contains":{"const":"views"}}}},"then":{"properties":{"roles":{"type":"array","contains":{"const":"workbench"}}}},"properties":{"principalId":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The principal's id as the API answers it, lower case (the session module compares case-insensitively)."},"name":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$","$comment":"How the website shows and records this editor (revisions carry it with the principal id)."},"roles":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/role"},"$comment":"content: the content-management interface (adminContent). leads: the lead inbox and its CSV export (admin, adminCsv). workbench: the agentic workbench (adminWorkbench; v2, docs/workbench-plan.md). views: manage outcome views inside the workbench, granted only with workbench (v3, docs/outcome-views-plan.md VD3). operations: the workbench's service levels and the programs that declare it (v4, docs/gcp-integration-plan.md GD6, GD15)."}}}}},"$defs":{"role":{"enum":["content","leads","workbench","views","operations"],"$comment":"Every role the admin gate knows. Other contracts refer to this list (identity/view, content/workbench-projects), so no role can be named that the gate does not know. v4: views (main's v3) and operations (the GCP integration's v3) together."}}};
 
-function validate1196(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1400(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1196.evaluated;
+const evaluated0 = validate1400.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -80127,17 +83985,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1196.errors = vErrors;
+validate1400.errors = vErrors;
 return errors === 0;
 }
-validate1196.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate1400.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1195(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1399(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/access/v4.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1195.evaluated;
+const evaluated0 = validate1399.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -80472,8 +84330,8 @@ errors++;
 }
 const len3 = data9.length;
 for(let i3=0; i3<len3; i3++){
-if(!(validate1196(data9[i3], {instancePath:instancePath+"/principals/" + i0+"/roles/" + i3,parentData:data9,parentDataProperty:i3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1196.errors : vErrors.concat(validate1196.errors);
+if(!(validate1400(data9[i3], {instancePath:instancePath+"/principals/" + i0+"/roles/" + i3,parentData:data9,parentDataProperty:i3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1400.errors : vErrors.concat(validate1400.errors);
 errors = vErrors.length;
 }
 }
@@ -80554,20 +84412,20 @@ vErrors.push(err27);
 }
 errors++;
 }
-validate1195.errors = vErrors;
+validate1399.errors = vErrors;
 return errors === 0;
 }
-validate1195.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1399.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract29 = validate2019;
+export const contract29 = validate2223;
 const schema388 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/cms/v2.json","title":"Publishing policy","description":"src/policy/cms.json: the limits and protocol facts of the content system: listing and feed sizes, how long a public read may be cached, media size and extensions, admin request-body bounds, and the YouTube origins embeds and thumbnails load from (which the CSP in src/policy/http.json must allow).","type":"object","additionalProperties":false,"required":["$schema","listing","cache","media","admin","youtube"],"properties":{"$schema":{"const":"../../contracts/editor/policy/cms.schema.json"},"listing":{"type":"object","additionalProperties":false,"required":["pageSize","relatedCount","feedSize","searchMaxTerms"],"properties":{"pageSize":{"type":"integer","minimum":1,"maximum":50,"$comment":"Articles per listing page."},"relatedCount":{"type":"integer","minimum":0,"maximum":12,"$comment":"Related articles shown under an article."},"feedSize":{"type":"integer","minimum":1,"maximum":100,"$comment":"Newest articles in the Atom feed."},"searchMaxTerms":{"type":"integer","minimum":1,"maximum":16,"$comment":"Search words considered; the rest are ignored, which bounds the cost of a query."}}},"cache":{"type":"object","additionalProperties":false,"required":["publicTtlSeconds"],"properties":{"publicTtlSeconds":{"type":"integer","minimum":0,"maximum":300,"$comment":"How long an instance may serve its in-memory copy of the published content. Edits made on the same instance apply at once; on other instances within this bound. Above five minutes an editor could not trust that an unpublish took effect."}}},"media":{"type":"object","additionalProperties":false,"required":["maxBytes","extensions"],"properties":{"maxBytes":{"type":"integer","minimum":1024,"maximum":10485760,"$comment":"Largest accepted upload; the media contract's ceiling bounds it."},"extensions":{"type":"object","required":["image/png","image/jpeg","image/webp","image/gif","image/svg+xml"],"propertyNames":{"$ref":"https://www.sidefx.io/contracts/cms/media/v2.json#/properties/contentType"},"additionalProperties":{"type":"string","pattern":"^\\.[a-z0-9]{2,5}$"},"$comment":"URL extension for each accepted content type: exactly the media contract's types, so a type can never be stored without a way to serve it."}}},"admin":{"type":"object","additionalProperties":false,"required":["formBodyBytes","uploadBodyBytes","revisionsLimit"],"properties":{"formBodyBytes":{"type":"integer","minimum":4096,"maximum":1048576,"$comment":"Largest editor form post (an article body is at most 200,000 characters, up to 3 bytes each once encoded)."},"uploadBodyBytes":{"type":"integer","minimum":4096,"maximum":11534336,"$comment":"Largest multipart upload: the media limit plus room for the form fields and boundaries."},"revisionsLimit":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Newest revisions listed for one article."}}},"youtube":{"type":"object","additionalProperties":false,"required":["embedOrigin","watchUrl","thumbnailOrigin"],"properties":{"embedOrigin":{"const":"https://www.youtube-nocookie.com","$comment":"Privacy-enhanced embeds: no YouTube cookies until the reader plays the video. The CSP frame-src must list exactly this origin."},"watchUrl":{"const":"https://www.youtube.com/watch?v=","$comment":"Link to the original video; the id is appended."},"thumbnailOrigin":{"const":"https://i.ytimg.com","$comment":"YouTube thumbnails; the CSP img-src must list this origin."}}}},"$comment":"v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6)."};
 const schema393 = {"enum":["image/png","image/jpeg","image/webp","image/gif","image/svg+xml"],"$comment":"Decided from the file's own bytes, never from the uploader's claim. SVG is accepted for diagrams only because the media endpoint serves every file with `Content-Security-Policy: sandbox` and nosniff, so an SVG opened directly runs no script; in pages it is only ever an <img>."};
 
-function validate2028(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2232(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2028.evaluated;
+const evaluated0 = validate2232.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -80584,18 +84442,18 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate2028.errors = vErrors;
+validate2232.errors = vErrors;
 return errors === 0;
 }
-validate2028.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2232.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const pattern221 = new RegExp("^\\.[a-z0-9]{2,5}$", "u");
 
-function validate2019(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2223(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/cms/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2019.evaluated;
+const evaluated0 = validate2223.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -81091,8 +84949,8 @@ errors++;
 }
 for(const key4 in data10){
 const _errs34 = errors;
-if(!(validate2028(key4, {instancePath:instancePath+"/media/extensions",parentData:data10,parentDataProperty:"extensions",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2028.errors : vErrors.concat(validate2028.errors);
+if(!(validate2232(key4, {instancePath:instancePath+"/media/extensions",parentData:data10,parentDataProperty:"extensions",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2232.errors : vErrors.concat(validate2232.errors);
 errors = vErrors.length;
 }
 var valid4 = _errs34 === errors;
@@ -81422,23 +85280,23 @@ vErrors.push(err70);
 }
 errors++;
 }
-validate2019.errors = vErrors;
+validate2223.errors = vErrors;
 return errors === 0;
 }
-validate2019.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2223.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract30 = validate2030;
+export const contract30 = validate2234;
 const schema394 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/crawlers/v1.json","title":"Crawler policy","description":"src/policy/crawlers.json: the robots.txt rules (which user agents may crawl which paths). The advertised sitemap path comes from the system endpoints (contracts/policy/endpoints.schema.json). Served as the serialization of contracts/observed/robots.schema.json.","type":"object","additionalProperties":false,"required":["$schema","rules"],"properties":{"$schema":{"const":"../../contracts/editor/policy/crawlers.schema.json"},"rules":{"type":"array","minItems":1,"x-uniqueBy":"userAgent","items":{"$ref":"#/$defs/rule"},"contains":{"type":"object","required":["userAgent","disallow"],"properties":{"userAgent":{"const":"*"},"disallow":{"type":"array","contains":{"const":"/admin"}}}},"$comment":"Invariant: the catch-all rule must keep /admin (the admin endpoint, pinned in contracts/policy/endpoints.schema.json) out of every crawler. Removing that takes a schema change (version bump + review), not a data edit."}},"$defs":{"path":{"type":"string","pattern":"^/[A-Za-z0-9/_.*$-]*$","maxLength":200,"$comment":"A URL path; no spaces or line breaks, so a rule can never inject another robots.txt line."},"rule":{"type":"object","additionalProperties":false,"required":["userAgent","allow","disallow"],"properties":{"userAgent":{"type":"string","pattern":"^[A-Za-z0-9*_.-]+$","maxLength":60},"allow":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/path"}},"disallow":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/path"}}}}}};
 const schema395 = {"type":"object","additionalProperties":false,"required":["userAgent","allow","disallow"],"properties":{"userAgent":{"type":"string","pattern":"^[A-Za-z0-9*_.-]+$","maxLength":60},"allow":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/path"}},"disallow":{"type":"array","uniqueItems":true,"items":{"$ref":"#/$defs/path"}}}};
 const pattern222 = new RegExp("^[A-Za-z0-9*_.-]+$", "u");
 const schema396 = {"type":"string","pattern":"^/[A-Za-z0-9/_.*$-]*$","maxLength":200,"$comment":"A URL path; no spaces or line breaks, so a rule can never inject another robots.txt line."};
 const pattern223 = new RegExp("^/[A-Za-z0-9/_.*$-]*$", "u");
 
-function validate2032(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2236(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2032.evaluated;
+const evaluated0 = validate2236.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -81477,16 +85335,16 @@ vErrors.push(err2);
 }
 errors++;
 }
-validate2032.errors = vErrors;
+validate2236.errors = vErrors;
 return errors === 0;
 }
-validate2032.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2236.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2031(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2235(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2031.evaluated;
+const evaluated0 = validate2235.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -81576,8 +85434,8 @@ let data1 = data.allow;
 if(Array.isArray(data1)){
 const len0 = data1.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate2032(data1[i0], {instancePath:instancePath+"/allow/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2032.errors : vErrors.concat(validate2032.errors);
+if(!(validate2236(data1[i0], {instancePath:instancePath+"/allow/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2236.errors : vErrors.concat(validate2236.errors);
 errors = vErrors.length;
 }
 }
@@ -81618,8 +85476,8 @@ let data3 = data.disallow;
 if(Array.isArray(data3)){
 const len1 = data3.length;
 for(let i2=0; i2<len1; i2++){
-if(!(validate2032(data3[i2], {instancePath:instancePath+"/disallow/" + i2,parentData:data3,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2032.errors : vErrors.concat(validate2032.errors);
+if(!(validate2236(data3[i2], {instancePath:instancePath+"/disallow/" + i2,parentData:data3,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2236.errors : vErrors.concat(validate2236.errors);
 errors = vErrors.length;
 }
 }
@@ -81666,17 +85524,17 @@ vErrors.push(err11);
 }
 errors++;
 }
-validate2031.errors = vErrors;
+validate2235.errors = vErrors;
 return errors === 0;
 }
-validate2031.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2235.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2030(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2234(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/crawlers/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2030.evaluated;
+const evaluated0 = validate2234.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -81743,8 +85601,8 @@ errors++;
 }
 const len0 = data1.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate2031(data1[i0], {instancePath:instancePath+"/rules/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2031.errors : vErrors.concat(validate2031.errors);
+if(!(validate2235(data1[i0], {instancePath:instancePath+"/rules/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2235.errors : vErrors.concat(validate2235.errors);
 errors = vErrors.length;
 }
 }
@@ -81911,21 +85769,21 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate2030.errors = vErrors;
+validate2234.errors = vErrors;
 return errors === 0;
 }
-validate2030.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2234.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract31 = validate2036;
+export const contract31 = validate2240;
 const schema397 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/endpoints/v4.json","title":"System endpoints","description":"src/policy/endpoints.json: the paths of every non-page endpoint the server answers (health, feeds, admin) and the alias redirects. The router, health checks, admin, feeds, robots.txt and the page layout all read these; nothing hard-codes them. v3: the admin sign-in, sign-out and break-glass endpoints (docs/sfx-api-integration-plan.md). v4: the agentic workbench (docs/workbench-plan.md).","type":"object","additionalProperties":false,"required":["$schema","health","ready","robots","sitemap","feed","admin","adminCsv","adminContent","articlesFeed","media","stylesheet","aliases","adminSignIn","adminSignOut","adminBreakGlass","adminWorkbench"],"properties":{"$schema":{"const":"../../contracts/editor/policy/endpoints.schema.json"},"health":{"const":"/healthz","$comment":"Deployment contract: App Service healthCheckPath (infra/resources.bicep), scripts/deploy-container.ps1 and CI poll this path. Moving it is a schema change."},"ready":{"const":"/healthz/ready","$comment":"Deployment contract: the deploy script and CI require store=azure-table here."},"robots":{"const":"/robots.txt","$comment":"Fixed by the robots exclusion standard."},"sitemap":{"$ref":"#/$defs/endpoint","$comment":"Advertised in robots.txt."},"feed":{"$ref":"#/$defs/endpoint","$comment":"Atom changelog feed, linked from every page head."},"admin":{"const":"/admin","$comment":"Invariant shared with contracts/policy/crawlers.schema.json, which requires robots.txt to disallow this path."},"adminCsv":{"$ref":"#/$defs/endpoint","type":"string","pattern":"^/admin/","$comment":"Must stay under /admin so the crawler rule and the admin auth cover it."},"adminContent":{"$ref":"#/$defs/endpoint","type":"string","pattern":"^/admin/[a-z0-9-]+$","$comment":"v2: the content-management interface and everything below it. Under /admin so the crawler rule and the admin authentication cover it."},"adminWorkbench":{"$ref":"#/$defs/endpoint","type":"string","pattern":"^/admin/[a-z0-9-]+$","$comment":"v4: the agentic workbench and everything below it (docs/workbench-plan.md, WD1). Under /admin, so the crawler rule and the admin gate cover it and no public route ever needs a session (plan H11)."},"adminSignIn":{"$ref":"#/$defs/endpoint","type":"string","pattern":"^/admin/[a-z0-9-]+$","$comment":"v3: the sign-in page and its post (SideFX identity). Under /admin, so the crawler rule covers it and no public route ever needs a session (plan H11)."},"adminSignOut":{"$ref":"#/$defs/endpoint","type":"string","pattern":"^/admin/[a-z0-9-]+$","$comment":"v3: the sign-out post. Under /admin, so the crawler rule covers it and no public route ever needs a session (plan H11)."},"adminBreakGlass":{"$ref":"#/$defs/endpoint","type":"string","pattern":"^/admin/[a-z0-9-]+$","$comment":"v3: the break-glass Basic challenge (decision HD6), answered only while ADMIN_PASSWORD is set. Under /admin, so the crawler rule covers it and no public route ever needs a session (plan H11)."},"articlesFeed":{"$ref":"#/$defs/endpoint","$comment":"v2: Atom feed of published articles, linked from every page head and the articles listing."},"media":{"$ref":"#/$defs/endpoint","type":"string","pattern":"^/[a-z0-9-]+$","$comment":"v2: uploaded media, served at <media>/<id><extension> with immutable caching (the id is the content hash)."},"stylesheet":{"type":"string","pattern":"^/css/[a-z0-9-]+\\.css$","$comment":"The base stylesheet every page and the protocol fallback page link (fingerprinted). Must be a file under public/css/."},"aliases":{"type":"object","propertyNames":{"$ref":"#/$defs/endpoint"},"additionalProperties":{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"},"$comment":"Old or conventional paths that 301-redirect to a registered page (e.g. /index.html -> /)."}},"$defs":{"endpoint":{"allOf":[{"type":"string","pattern":"^/[a-z0-9._/-]+$","maxLength":100},{"not":{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"},"$comment":"An endpoint may never shadow a registered page."}]}}};
 const schema398 = {"allOf":[{"type":"string","pattern":"^/[a-z0-9._/-]+$","maxLength":100},{"not":{"$ref":"https://www.sidefx.io/contracts/generated/route-paths.json"},"$comment":"An endpoint may never shadow a registered page."}]};
 const pattern224 = new RegExp("^/[a-z0-9._/-]+$", "u");
 
-function validate2037(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2241(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2037.evaluated;
+const evaluated0 = validate2241.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -81992,20 +85850,20 @@ vErrors = null;
 }
 }
 }
-validate2037.errors = vErrors;
+validate2241.errors = vErrors;
 return errors === 0;
 }
-validate2037.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2241.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const pattern225 = new RegExp("^/admin/", "u");
 const pattern226 = new RegExp("^/admin/[a-z0-9-]+$", "u");
 const pattern231 = new RegExp("^/[a-z0-9-]+$", "u");
 
-function validate2036(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2240(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/endpoints/v4.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2036.evaluated;
+const evaluated0 = validate2240.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -82244,14 +86102,14 @@ errors++;
 }
 }
 if(data.sitemap !== undefined){
-if(!(validate2037(data.sitemap, {instancePath:instancePath+"/sitemap",parentData:data,parentDataProperty:"sitemap",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data.sitemap, {instancePath:instancePath+"/sitemap",parentData:data,parentDataProperty:"sitemap",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 }
 if(data.feed !== undefined){
-if(!(validate2037(data.feed, {instancePath:instancePath+"/feed",parentData:data,parentDataProperty:"feed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data.feed, {instancePath:instancePath+"/feed",parentData:data,parentDataProperty:"feed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 }
@@ -82269,8 +86127,8 @@ errors++;
 }
 if(data.adminCsv !== undefined){
 let data7 = data.adminCsv;
-if(!(validate2037(data7, {instancePath:instancePath+"/adminCsv",parentData:data,parentDataProperty:"adminCsv",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data7, {instancePath:instancePath+"/adminCsv",parentData:data,parentDataProperty:"adminCsv",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 if(typeof data7 === "string"){
@@ -82298,8 +86156,8 @@ errors++;
 }
 if(data.adminContent !== undefined){
 let data8 = data.adminContent;
-if(!(validate2037(data8, {instancePath:instancePath+"/adminContent",parentData:data,parentDataProperty:"adminContent",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data8, {instancePath:instancePath+"/adminContent",parentData:data,parentDataProperty:"adminContent",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 if(typeof data8 === "string"){
@@ -82327,8 +86185,8 @@ errors++;
 }
 if(data.adminWorkbench !== undefined){
 let data9 = data.adminWorkbench;
-if(!(validate2037(data9, {instancePath:instancePath+"/adminWorkbench",parentData:data,parentDataProperty:"adminWorkbench",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data9, {instancePath:instancePath+"/adminWorkbench",parentData:data,parentDataProperty:"adminWorkbench",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 if(typeof data9 === "string"){
@@ -82356,8 +86214,8 @@ errors++;
 }
 if(data.adminSignIn !== undefined){
 let data10 = data.adminSignIn;
-if(!(validate2037(data10, {instancePath:instancePath+"/adminSignIn",parentData:data,parentDataProperty:"adminSignIn",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data10, {instancePath:instancePath+"/adminSignIn",parentData:data,parentDataProperty:"adminSignIn",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 if(typeof data10 === "string"){
@@ -82385,8 +86243,8 @@ errors++;
 }
 if(data.adminSignOut !== undefined){
 let data11 = data.adminSignOut;
-if(!(validate2037(data11, {instancePath:instancePath+"/adminSignOut",parentData:data,parentDataProperty:"adminSignOut",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data11, {instancePath:instancePath+"/adminSignOut",parentData:data,parentDataProperty:"adminSignOut",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 if(typeof data11 === "string"){
@@ -82414,8 +86272,8 @@ errors++;
 }
 if(data.adminBreakGlass !== undefined){
 let data12 = data.adminBreakGlass;
-if(!(validate2037(data12, {instancePath:instancePath+"/adminBreakGlass",parentData:data,parentDataProperty:"adminBreakGlass",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data12, {instancePath:instancePath+"/adminBreakGlass",parentData:data,parentDataProperty:"adminBreakGlass",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 if(typeof data12 === "string"){
@@ -82442,15 +86300,15 @@ errors++;
 }
 }
 if(data.articlesFeed !== undefined){
-if(!(validate2037(data.articlesFeed, {instancePath:instancePath+"/articlesFeed",parentData:data,parentDataProperty:"articlesFeed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data.articlesFeed, {instancePath:instancePath+"/articlesFeed",parentData:data,parentDataProperty:"articlesFeed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 }
 if(data.media !== undefined){
 let data14 = data.media;
-if(!(validate2037(data14, {instancePath:instancePath+"/media",parentData:data,parentDataProperty:"media",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(data14, {instancePath:instancePath+"/media",parentData:data,parentDataProperty:"media",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 if(typeof data14 === "string"){
@@ -82506,8 +86364,8 @@ let data16 = data.aliases;
 if(data16 && typeof data16 == "object" && !Array.isArray(data16)){
 for(const key1 in data16){
 const _errs44 = errors;
-if(!(validate2037(key1, {instancePath:instancePath+"/aliases",parentData:data16,parentDataProperty:"aliases",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2037.errors : vErrors.concat(validate2037.errors);
+if(!(validate2241(key1, {instancePath:instancePath+"/aliases",parentData:data16,parentDataProperty:"aliases",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2241.errors : vErrors.concat(validate2241.errors);
 errors = vErrors.length;
 }
 var valid1 = _errs44 === errors;
@@ -82551,20 +86409,20 @@ vErrors.push(err41);
 }
 errors++;
 }
-validate2036.errors = vErrors;
+validate2240.errors = vErrors;
 return errors === 0;
 }
-validate2036.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2240.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract32 = validate2051;
+export const contract32 = validate2255;
 const schema399 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/estate-readings/v1.json","title":"Estate reading kinds","description":"src/policy/estate-readings.json: the facts the website can read from the SideFX estate, each through a named SideFX API read and a projection that turns one answer into one value (docs/sfx-api-integration-plan.md, section 4.6, H12). An editor captures a reading of a kind in /admin/content with their own session; public pages cite a kind and render its latest stored reading, never the API (H6).","$comment":"A new kind is a data edit here. A new operation or a new projection is a schema change: each operation has its own answer contract (contracts/external/sfx-api/) and its own entry in policy/sfx-api, and a projection is code (src/lib/projection.js).","type":"object","additionalProperties":false,"required":["$schema","readings"],"properties":{"$schema":{"const":"../../contracts/editor/policy/estate-readings.schema.json"},"readings":{"type":"object","maxProperties":20,"propertyNames":{"$ref":"#/$defs/kind"},"additionalProperties":{"$ref":"#/$defs/reading"},"$comment":"0..n kinds (architecture rule 9): an empty object is a valid state. Removing a kind stops new captures and public citations of it; its stored readings stay in the content store."}},"$defs":{"kind":{"type":"string","maxLength":40,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","$comment":"A reading kind's id: lower-case words joined by hyphens. It names the kind in the editor's URLs and posts, in page content that cites it, and as the prefix of every stored reading's id.","examples":["declared-capabilities"]},"operation":{"enum":["readCircuits"],"$comment":"The estate reads src/policy/sfx-api.json declares (contracts/policy/sfx-api.schema.json), each with its answer contract. The set is closed here as it is there (plan H3): naming another read is a schema change in both."},"reading":{"type":"object","additionalProperties":false,"required":["title","operation","projection"],"properties":{"title":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\x00-\\x1F\\x7F<>{}]+$","$comment":"What the editor sees the kind called in /admin/content. Public pages label a reading with their own copy."},"operation":{"$ref":"#/$defs/operation"},"projection":{"$ref":"#/$defs/projection"}}},"projection":{"oneOf":[{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"count"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The number of items in the array at `pointer`."},{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"value"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The string, number or boolean at `pointer`."}],"$comment":"The closed set of projections src/lib/projection.js computes. A projection that can't be computed from its operation's example answer stops the server at startup (src/server/cms/readings.js)."},"pointer":{"type":"string","maxLength":200,"pattern":"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$","$comment":"An RFC 6901 JSON pointer into the operation's answer; the empty string is the whole answer.","examples":["","/summary/capabilityTotal"]}}};
 const schema400 = {"type":"string","maxLength":40,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$","$comment":"A reading kind's id: lower-case words joined by hyphens. It names the kind in the editor's URLs and posts, in page content that cites it, and as the prefix of every stored reading's id.","examples":["declared-capabilities"]};
 
-function validate2052(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2256(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2052.evaluated;
+const evaluated0 = validate2256.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -82603,19 +86461,19 @@ vErrors.push(err2);
 }
 errors++;
 }
-validate2052.errors = vErrors;
+validate2256.errors = vErrors;
 return errors === 0;
 }
-validate2052.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2256.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema401 = {"type":"object","additionalProperties":false,"required":["title","operation","projection"],"properties":{"title":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[^\\x00-\\x1F\\x7F<>{}]+$","$comment":"What the editor sees the kind called in /admin/content. Public pages label a reading with their own copy."},"operation":{"$ref":"#/$defs/operation"},"projection":{"$ref":"#/$defs/projection"}}};
 const pattern234 = new RegExp("^[^\\x00-\\x1F\\x7F<>{}]+$", "u");
 const schema402 = {"enum":["readCircuits"],"$comment":"The estate reads src/policy/sfx-api.json declares (contracts/policy/sfx-api.schema.json), each with its answer contract. The set is closed here as it is there (plan H3): naming another read is a schema change in both."};
 
-function validate2055(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2259(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2055.evaluated;
+const evaluated0 = validate2259.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -82632,19 +86490,19 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate2055.errors = vErrors;
+validate2259.errors = vErrors;
 return errors === 0;
 }
-validate2055.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2259.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema403 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"count"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The number of items in the array at `pointer`."},{"type":"object","additionalProperties":false,"required":["kind","pointer"],"properties":{"kind":{"const":"value"},"pointer":{"$ref":"#/$defs/pointer"}},"$comment":"The string, number or boolean at `pointer`."}],"$comment":"The closed set of projections src/lib/projection.js computes. A projection that can't be computed from its operation's example answer stops the server at startup (src/server/cms/readings.js)."};
 const schema404 = {"type":"string","maxLength":200,"pattern":"^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$","$comment":"An RFC 6901 JSON pointer into the operation's answer; the empty string is the whole answer.","examples":["","/summary/capabilityTotal"]};
 const pattern235 = new RegExp("^(?:/(?:[^~/\\x00-\\x1F]|~[01])*)*$", "u");
 
-function validate2058(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2262(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2058.evaluated;
+const evaluated0 = validate2262.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -82683,16 +86541,16 @@ vErrors.push(err2);
 }
 errors++;
 }
-validate2058.errors = vErrors;
+validate2262.errors = vErrors;
 return errors === 0;
 }
-validate2058.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2262.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2057(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2261(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2057.evaluated;
+const evaluated0 = validate2261.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -82749,8 +86607,8 @@ errors++;
 }
 }
 if(data.pointer !== undefined){
-if(!(validate2058(data.pointer, {instancePath:instancePath+"/pointer",parentData:data,parentDataProperty:"pointer",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2058.errors : vErrors.concat(validate2058.errors);
+if(!(validate2262(data.pointer, {instancePath:instancePath+"/pointer",parentData:data,parentDataProperty:"pointer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2262.errors : vErrors.concat(validate2262.errors);
 errors = vErrors.length;
 }
 }
@@ -82818,8 +86676,8 @@ errors++;
 }
 }
 if(data.pointer !== undefined){
-if(!(validate2058(data.pointer, {instancePath:instancePath+"/pointer",parentData:data,parentDataProperty:"pointer",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2058.errors : vErrors.concat(validate2058.errors);
+if(!(validate2262(data.pointer, {instancePath:instancePath+"/pointer",parentData:data,parentDataProperty:"pointer",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2262.errors : vErrors.concat(validate2262.errors);
 errors = vErrors.length;
 }
 }
@@ -82869,17 +86727,17 @@ vErrors = null;
 }
 }
 }
-validate2057.errors = vErrors;
+validate2261.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate2057.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate2261.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate2054(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2258(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2054.evaluated;
+const evaluated0 = validate2258.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -82975,14 +86833,14 @@ errors++;
 }
 }
 if(data.operation !== undefined){
-if(!(validate2055(data.operation, {instancePath:instancePath+"/operation",parentData:data,parentDataProperty:"operation",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2055.errors : vErrors.concat(validate2055.errors);
+if(!(validate2259(data.operation, {instancePath:instancePath+"/operation",parentData:data,parentDataProperty:"operation",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2259.errors : vErrors.concat(validate2259.errors);
 errors = vErrors.length;
 }
 }
 if(data.projection !== undefined){
-if(!(validate2057(data.projection, {instancePath:instancePath+"/projection",parentData:data,parentDataProperty:"projection",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2057.errors : vErrors.concat(validate2057.errors);
+if(!(validate2261(data.projection, {instancePath:instancePath+"/projection",parentData:data,parentDataProperty:"projection",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2261.errors : vErrors.concat(validate2261.errors);
 errors = vErrors.length;
 }
 }
@@ -82997,17 +86855,17 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate2054.errors = vErrors;
+validate2258.errors = vErrors;
 return errors === 0;
 }
-validate2054.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2258.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2051(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2255(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/estate-readings/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2051.evaluated;
+const evaluated0 = validate2255.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -83074,8 +86932,8 @@ errors++;
 }
 for(const key1 in data1){
 const _errs7 = errors;
-if(!(validate2052(key1, {instancePath:instancePath+"/readings",parentData:data1,parentDataProperty:"readings",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2052.errors : vErrors.concat(validate2052.errors);
+if(!(validate2256(key1, {instancePath:instancePath+"/readings",parentData:data1,parentDataProperty:"readings",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2256.errors : vErrors.concat(validate2256.errors);
 errors = vErrors.length;
 }
 var valid1 = _errs7 === errors;
@@ -83091,8 +86949,8 @@ errors++;
 }
 }
 for(const key2 in data1){
-if(!(validate2054(data1[key2], {instancePath:instancePath+"/readings/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data1,parentDataProperty:key2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2054.errors : vErrors.concat(validate2054.errors);
+if(!(validate2258(data1[key2], {instancePath:instancePath+"/readings/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data1,parentDataProperty:key2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2258.errors : vErrors.concat(validate2258.errors);
 errors = vErrors.length;
 }
 }
@@ -83119,13 +86977,13 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate2051.errors = vErrors;
+validate2255.errors = vErrors;
 return errors === 0;
 }
-validate2051.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2255.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract33 = validate2063;
+export const contract33 = validate2267;
 const schema405 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/http/v2.json","title":"HTTP policy","description":"src/policy/http.json: every HTTP policy value the server applies — Content-Security-Policy, security headers, HSTS, cache policy per response class, compression, static content types, request/limiter bounds, form-token lifetime and admin brute-force limits. The server reads ONLY this file for these values (no literals in code), validates it at startup with a validator generated from this contract, and refuses to start on any violation.","$comment":"The security invariants are constraints HERE, not values in the data: weakening any of them (e.g. allowing 'unsafe-inline', framing, a shorter HSTS, public caching of HTML) is a change to this contract, which the schema version gate forces to be a new, reviewed version. Data edits within the allowed space need no code or test change. Only standard JSON Schema keywords are used so the runtime validator compiles dependency-free. v2 (docs/gcp-integration-plan.md GD12, section 5.1; reviewed and approved by the owner on 2026-11-12): two response classes beside the site-wide set, every value const. The delivered document (the review's verified page bytes) allows inline styles inside a scriptless sandbox, frame-ancestors 'self' and SAMEORIGIN; the review page alone may frame this origin. The site-wide directive set, and with it policy/youtube-csp and every public response, is unchanged.","type":"object","additionalProperties":false,"required":["$schema","csp","headers","responseClasses","cache","compression","static","limits","formTokens","admin","health"],"properties":{"$schema":{"const":"../../contracts/editor/policy/http.schema.json"},"csp":{"type":"object","additionalProperties":false,"required":["directives","productionDirectives"],"properties":{"directives":{"description":"Content-Security-Policy directives, serialized in this order as `<name> <sources joined by space>`, joined by `; `.","type":"object","required":["default-src","script-src","style-src","img-src","font-src","connect-src","form-action","frame-ancestors","base-uri","object-src"],"propertyNames":{"pattern":"^[a-z]+(?:-[a-z]+)*$","not":{"enum":["report-uri","report-to","sandbox","require-trusted-types-for","trusted-types","upgrade-insecure-requests","block-all-mixed-content"]}},"properties":{"default-src":{"const":["'self'"],"$comment":"Everything not listed is same-origin only."},"script-src":{"const":["'self'"],"$comment":"Scripts only from this origin: no inline, no eval, no CDNs. The views are built for this (test/invariants/csp.test.js)."},"style-src":{"const":["'self'"],"$comment":"Styles only from this origin: no inline style attributes or <style> blocks."},"img-src":{"$ref":"#/$defs/imageSources"},"font-src":{"$ref":"#/$defs/sources"},"connect-src":{"$ref":"#/$defs/sources"},"form-action":{"const":["'self'"],"$comment":"Lead forms can only submit to this origin (phishing / exfiltration guard)."},"frame-ancestors":{"const":["'none'"],"$comment":"Never framed: clickjacking protection (with X-Frame-Options: DENY for old browsers)."},"base-uri":{"const":["'self'"],"$comment":"A <base> tag cannot re-point relative URLs off-site."},"object-src":{"const":["'none'"],"$comment":"No plugins/objects at all."}},"additionalProperties":{"$ref":"#/$defs/sources"}},"productionDirectives":{"description":"Value-less directives appended only in production, after the directives above.","type":"array","uniqueItems":true,"items":{"enum":["upgrade-insecure-requests"]},"contains":{"const":"upgrade-insecure-requests"},"$comment":"Production must upgrade any accidental http:// subresource to https://."}}},"headers":{"type":"object","additionalProperties":false,"required":["contentTypeOptions","referrerPolicy","frameOptions","permissionsPolicy","crossOriginOpenerPolicy","crossOriginResourcePolicy","hsts","privateRobots"],"properties":{"contentTypeOptions":{"const":"nosniff","$comment":"X-Content-Type-Options: browsers never MIME-sniff (pairs with the exact static content types below)."},"referrerPolicy":{"$ref":"#/$defs/referrerPolicy"},"frameOptions":{"const":"DENY","$comment":"X-Frame-Options for browsers without frame-ancestors support."},"permissionsPolicy":{"description":"Permissions-Policy, serialized in this order as `<feature>=(<allowlist>)`, joined by `, `.","type":"object","required":["camera","microphone","geolocation","payment","usb","browsing-topics"],"propertyNames":{"pattern":"^[a-z]+(?:-[a-z]+)*$"},"properties":{"camera":{"const":[],"$comment":"The site uses no device or payment APIs: disabled for the page and any embedded content."},"microphone":{"const":[]},"geolocation":{"const":[]},"payment":{"const":[]},"usb":{"const":[]},"browsing-topics":{"const":[],"$comment":"No interest-based ad tracking (the privacy policy promises no trackers)."}},"additionalProperties":{"type":"array","maxItems":1,"items":{"const":"self"},"$comment":"Any other feature may at most be allowed for this origin, never for '*' or third parties."}},"crossOriginOpenerPolicy":{"const":"same-origin","$comment":"Isolates the browsing context from cross-origin openers."},"crossOriginResourcePolicy":{"const":"same-origin","$comment":"Our responses are not embeddable by other origins."},"hsts":{"type":"object","additionalProperties":false,"required":["maxAgeSeconds","includeSubDomains","preload","appliesWhen"],"properties":{"maxAgeSeconds":{"type":"integer","minimum":31536000,"maximum":63072000,"$comment":"At least one year (HSTS best practice and preload minimum), at most two."},"includeSubDomains":{"type":"boolean","$comment":"Off by default: forcing HTTPS on every subdomain of a custom domain is the domain owner's decision."},"preload":{"type":"boolean"},"appliesWhen":{"const":"production-or-https","$comment":"Sent on every production response and on any HTTPS request; HSTS can never be switched off."}},"if":{"properties":{"preload":{"const":true}},"required":["preload"]},"then":{"properties":{"includeSubDomains":{"const":true}},"$comment":"The HSTS preload list requires includeSubDomains."}},"privateRobots":{"description":"X-Robots-Tag for private responses (admin page and CSV export).","type":"string","pattern":"^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$","$comment":"Private responses must never be indexed."}}},"responseClasses":{"type":"object","additionalProperties":false,"required":["deliveredDocument","reviewPage"],"$comment":"v2: the two response classes GD12 adds (docs/gcp-integration-plan.md 6.7, section 5.1). Each answers exactly one route under the workbench (src/lib/workbench-paths.js reviewPage and review), behind the admin gate; no public response uses either.","properties":{"deliveredDocument":{"type":"object","additionalProperties":false,"required":["csp","frameOptions","cacheControl","contentTypeOptions","contentType","disposition"],"$comment":"The review's page route: a delivered page's verified bytes (X3), framed by the review page or downloaded. The bytes are the API's, never the website's, so they are served as a sandboxed document that can run nothing, load nothing and send nothing: a unique opaque origin with no scripts, no forms and no popups (sandbox with no allowances), no source at all but its own inline styles and data: images, no <base>, no form target. It may be framed by this origin only: frame-ancestors 'self' with X-Frame-Options SAMEORIGIN for browsers without it, which is the weakening of the site-wide frame-ancestors 'none' and DENY that GD12 makes for this one response. Never cached, never sniffed.","properties":{"csp":{"type":"object","additionalProperties":false,"required":["sandbox","directives"],"properties":{"sandbox":{"const":[],"$comment":"The sandbox directive with no allowances: never allow-scripts, allow-same-origin, allow-forms, allow-popups or any other token."},"directives":{"type":"object","additionalProperties":false,"required":["default-src","style-src","img-src","frame-ancestors","base-uri","form-action"],"$comment":"Exactly these directives, serialized after sandbox in this order. No script-src exists, so default-src 'none' leaves the document no script source.","properties":{"default-src":{"const":["'none'"]},"style-src":{"const":["'unsafe-inline'"],"$comment":"A rendered page carries its presentation profile's styles inline; inside the scriptless sandbox they style the page and nothing else."},"img-src":{"const":["data:"]},"frame-ancestors":{"const":["'self'"]},"base-uri":{"const":["'none'"]},"form-action":{"const":["'none'"]}}}}},"frameOptions":{"const":"SAMEORIGIN"},"cacheControl":{"const":"private, no-store","$comment":"The page is the person's (X7), and kept in memory only (policy/workbench review.pageCacheSeconds): never stored by a cache."},"contentTypeOptions":{"const":"nosniff"},"contentType":{"const":"text/html; charset=utf-8","$comment":"The carrier's own media type and encoding (external/sfx-api/page)."},"disposition":{"type":"object","additionalProperties":false,"required":["inline","download"],"properties":{"inline":{"const":"inline"},"download":{"const":"attachment","$comment":"?download=1: the same verified bytes as a file."}}}}},"reviewPage":{"type":"object","additionalProperties":false,"required":["frameSrc"],"$comment":"The review page (workbench-review): the site's directive set with frame-src replaced by this origin, so its sandboxed frame can show the delivered document. Every other directive, and every other page, keeps the site-wide set.","properties":{"frameSrc":{"const":["'self'"]}}}}},"cache":{"description":"Cache-Control per response class.","type":"object","additionalProperties":false,"required":["page","private","versionedAsset","unversionedAsset","feed"],"properties":{"page":{"$ref":"#/$defs/uncached","$comment":"HTML pages: never cached publicly (they carry fresh form tokens and per-request origins); revalidated via ETag."},"private":{"const":{"noStore":true},"$comment":"Form pages, admin, CSV, health, protocol/error pages, PRG redirects: never stored anywhere."},"versionedAsset":{"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds","immutable"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":31536000,"maximum":31536000,"$comment":"Fingerprinted (?v=<hash>) URLs change with their content, so they are cached for a year."},"immutable":{"const":true}}},"unversionedAsset":{"$ref":"#/$defs/shortPublic","$comment":"Unfingerprinted URLs cannot be busted, so they are cached briefly."},"feed":{"$ref":"#/$defs/shortPublic","$comment":"robots.txt, sitemap.xml, the Atom feed."}}},"compression":{"type":"object","additionalProperties":false,"required":["encodings","dynamic","static"],"properties":{"encodings":{"description":"Content-codings offered, in preference order.","type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["br","gzip"]}},"dynamic":{"$ref":"#/$defs/compressionLevels","$comment":"Rendered responses: fast levels, compressed per request."},"static":{"$ref":"#/$defs/compressionLevels","$comment":"Static assets: compressed once at startup, so maximum levels."}}},"static":{"type":"object","additionalProperties":false,"required":["contentTypes","defaultContentType","compressibleExtensions"],"properties":{"contentTypes":{"description":"Content-Type per file extension in public/.","type":"object","required":[".css",".js"],"propertyNames":{"pattern":"^\\.[a-z0-9]+$"},"properties":{".css":{"const":"text/css; charset=utf-8","$comment":"With nosniff, a wrong type would block every stylesheet."},".js":{"const":"text/javascript; charset=utf-8","$comment":"With nosniff, a wrong type would block every script."}},"additionalProperties":{"type":"string","pattern":"^[a-z]+/[a-z0-9.+-]+(?:; charset=utf-8)?$"}},"defaultContentType":{"const":"application/octet-stream","$comment":"Unknown files are downloaded, never rendered or sniffed as HTML/script."},"compressibleExtensions":{"type":"array","uniqueItems":true,"items":{"type":"string","pattern":"^\\.[a-z0-9]+$"}}}},"limits":{"type":"object","additionalProperties":false,"required":["formBodyBytes","rateLimiterMaxKeys"],"properties":{"formBodyBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"Largest accepted form POST body (413 above). Forms are a few KB; the cap bounds memory per request."},"rateLimiterMaxKeys":{"type":"integer","minimum":1000,"maximum":1000000,"$comment":"Bounded memory for in-process rate-limit windows."}}},"formTokens":{"type":"object","additionalProperties":false,"required":["maxAgeSeconds","maxClockSkewSeconds"],"properties":{"maxAgeSeconds":{"type":"integer","minimum":600,"maximum":604800,"$comment":"A rendered form stays submittable for this long (10 minutes to 7 days)."},"maxClockSkewSeconds":{"type":"integer","minimum":0,"maximum":300,"$comment":"Tokens 'issued in the future' beyond this skew are invalid."}}},"health":{"type":"object","additionalProperties":false,"required":["readinessTimeoutSeconds"],"properties":{"readinessTimeoutSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"/healthz/ready reports degraded if the storage check takes longer; must stay well under the platform probe timeout."}}},"admin":{"type":"object","additionalProperties":false,"required":["authFailures","listLimit","csvExportLimit"],"properties":{"listLimit":{"type":"integer","minimum":50,"maximum":2000,"$comment":"Most recent leads listed (and counted) on /admin; bounds the page size and the storage read."},"csvExportLimit":{"type":"integer","minimum":100,"maximum":100000,"$comment":"Most recent leads in one /admin/leads.csv export; bounds memory and response size."},"authFailures":{"type":"object","additionalProperties":false,"required":["max","windowSeconds"],"properties":{"max":{"type":"integer","minimum":1,"maximum":20,"$comment":"Failed Basic-auth attempts per client IP before 429. Brute-force damping can't be disabled."},"windowSeconds":{"type":"integer","minimum":60,"maximum":86400,"$comment":"Window for the failure count; also the 429 Retry-After."}}}}}},"$defs":{"source":{"$comment":"A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.","anyOf":[{"enum":["'self'","'none'"]},{"type":"string","pattern":"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"}]},"sources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/source"},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1,"$comment":"'none' must stand alone."}},"imageSources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"anyOf":[{"$ref":"#/$defs/source"},{"const":"data:","$comment":"Inline SVG/data images only; data: is never allowed for scripts, styles or frames."}]},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1}},"referrerPolicy":{"enum":["no-referrer","same-origin","strict-origin","strict-origin-when-cross-origin"],"$comment":"Never leak full URLs (paths, query strings) to other origins or over downgrades."},"uncached":{"oneOf":[{"type":"object","additionalProperties":false,"required":["noCache"],"properties":{"noCache":{"const":true}}},{"type":"object","additionalProperties":false,"required":["noStore"],"properties":{"noStore":{"const":true}}}]},"shortPublic":{"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":0,"maximum":86400}}},"compressionLevels":{"type":"object","additionalProperties":false,"required":["compressAboveBytes","brotliQuality","gzipLevel"],"properties":{"compressAboveBytes":{"type":"integer","minimum":0,"maximum":65536,"$comment":"Bodies larger than this are compressed (tiny bodies grow when compressed)."},"brotliQuality":{"type":"integer","minimum":0,"maximum":11},"gzipLevel":{"type":"integer","minimum":1,"maximum":9}}}}};
 const pattern239 = new RegExp("^(?:noindex|none)(?:, (?:nofollow|noarchive|nosnippet))*$", "u");
 const pattern240 = new RegExp("^\\.[a-z0-9]+$", "u");
@@ -83134,10 +86992,10 @@ const schema406 = {"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref
 const schema407 = {"$comment":"A CSP source expression we permit: this origin, nothing, or an explicit https origin. Never '*', scheme wildcards (http:, https:), 'unsafe-*', nonces or hashes.","anyOf":[{"enum":["'self'","'none'"]},{"type":"string","pattern":"^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$"}]};
 const pattern237 = new RegExp("^https://[a-z0-9-]+(?:\\.[a-z0-9-]+)+(?::[0-9]{1,5})?$", "u");
 
-function validate2065(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2269(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2065.evaluated;
+const evaluated0 = validate2269.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -83205,16 +87063,16 @@ vErrors = null;
 }
 }
 }
-validate2065.errors = vErrors;
+validate2269.errors = vErrors;
 return errors === 0;
 }
-validate2065.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2269.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2064(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2268(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2064.evaluated;
+const evaluated0 = validate2268.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -83316,8 +87174,8 @@ errors++;
 }
 const len1 = data.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate2065(data[i1], {instancePath:instancePath+"/" + i1,parentData:data,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2065.errors : vErrors.concat(validate2065.errors);
+if(!(validate2269(data[i1], {instancePath:instancePath+"/" + i1,parentData:data,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2269.errors : vErrors.concat(validate2269.errors);
 errors = vErrors.length;
 }
 }
@@ -83352,17 +87210,17 @@ vErrors.push(err6);
 }
 errors++;
 }
-validate2064.errors = vErrors;
+validate2268.errors = vErrors;
 return errors === 0;
 }
-validate2064.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate2268.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema408 = {"type":"array","minItems":1,"uniqueItems":true,"items":{"anyOf":[{"$ref":"#/$defs/source"},{"const":"data:","$comment":"Inline SVG/data images only; data: is never allowed for scripts, styles or frames."}]},"if":{"contains":{"const":"'none'"}},"then":{"maxItems":1}};
 
-function validate2068(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2272(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2068.evaluated;
+const evaluated0 = validate2272.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -83468,8 +87326,8 @@ let data1 = data[i1];
 const _errs7 = errors;
 let valid4 = false;
 const _errs8 = errors;
-if(!(validate2065(data1, {instancePath:instancePath+"/" + i1,parentData:data,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2065.errors : vErrors.concat(validate2065.errors);
+if(!(validate2269(data1, {instancePath:instancePath+"/" + i1,parentData:data,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2269.errors : vErrors.concat(validate2269.errors);
 errors = vErrors.length;
 }
 var _valid1 = _errs8 === errors;
@@ -83540,17 +87398,17 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate2068.errors = vErrors;
+validate2272.errors = vErrors;
 return errors === 0;
 }
-validate2068.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate2272.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema409 = {"enum":["no-referrer","same-origin","strict-origin","strict-origin-when-cross-origin"],"$comment":"Never leak full URLs (paths, query strings) to other origins or over downgrades."};
 
-function validate2073(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2277(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2073.evaluated;
+const evaluated0 = validate2277.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -83567,17 +87425,17 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate2073.errors = vErrors;
+validate2277.errors = vErrors;
 return errors === 0;
 }
-validate2073.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2277.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema410 = {"oneOf":[{"type":"object","additionalProperties":false,"required":["noCache"],"properties":{"noCache":{"const":true}}},{"type":"object","additionalProperties":false,"required":["noStore"],"properties":{"noStore":{"const":true}}}]};
 
-function validate2075(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2279(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2075.evaluated;
+const evaluated0 = validate2279.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -83722,18 +87580,18 @@ vErrors = null;
 }
 }
 }
-validate2075.errors = vErrors;
+validate2279.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate2075.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate2279.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 const schema411 = {"type":"object","additionalProperties":false,"required":["public","maxAgeSeconds"],"properties":{"public":{"const":true},"maxAgeSeconds":{"type":"integer","minimum":0,"maximum":86400}}};
 
-function validate2077(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2281(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2077.evaluated;
+const evaluated0 = validate2281.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -83831,17 +87689,17 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate2077.errors = vErrors;
+validate2281.errors = vErrors;
 return errors === 0;
 }
-validate2077.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2281.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema412 = {"type":"object","additionalProperties":false,"required":["compressAboveBytes","brotliQuality","gzipLevel"],"properties":{"compressAboveBytes":{"type":"integer","minimum":0,"maximum":65536,"$comment":"Bodies larger than this are compressed (tiny bodies grow when compressed)."},"brotliQuality":{"type":"integer","minimum":0,"maximum":11},"gzipLevel":{"type":"integer","minimum":1,"maximum":9}}};
 
-function validate2080(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2284(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2080.evaluated;
+const evaluated0 = validate2284.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -84007,17 +87865,17 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate2080.errors = vErrors;
+validate2284.errors = vErrors;
 return errors === 0;
 }
-validate2080.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2284.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate2063(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2267(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/http/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2063.evaluated;
+const evaluated0 = validate2267.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -84359,8 +88217,8 @@ errors++;
 }
 for(const key3 in data2){
 if(!(func1.call(schema405.properties.csp.properties.directives.properties, key3))){
-if(!(validate2064(data2[key3], {instancePath:instancePath+"/csp/directives/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data2,parentDataProperty:key3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2064.errors : vErrors.concat(validate2064.errors);
+if(!(validate2268(data2[key3], {instancePath:instancePath+"/csp/directives/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data2,parentDataProperty:key3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2268.errors : vErrors.concat(validate2268.errors);
 errors = vErrors.length;
 }
 }
@@ -84402,20 +88260,20 @@ errors++;
 }
 }
 if(data2["img-src"] !== undefined){
-if(!(validate2068(data2["img-src"], {instancePath:instancePath+"/csp/directives/img-src",parentData:data2,parentDataProperty:"img-src",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2068.errors : vErrors.concat(validate2068.errors);
+if(!(validate2272(data2["img-src"], {instancePath:instancePath+"/csp/directives/img-src",parentData:data2,parentDataProperty:"img-src",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2272.errors : vErrors.concat(validate2272.errors);
 errors = vErrors.length;
 }
 }
 if(data2["font-src"] !== undefined){
-if(!(validate2064(data2["font-src"], {instancePath:instancePath+"/csp/directives/font-src",parentData:data2,parentDataProperty:"font-src",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2064.errors : vErrors.concat(validate2064.errors);
+if(!(validate2268(data2["font-src"], {instancePath:instancePath+"/csp/directives/font-src",parentData:data2,parentDataProperty:"font-src",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2268.errors : vErrors.concat(validate2268.errors);
 errors = vErrors.length;
 }
 }
 if(data2["connect-src"] !== undefined){
-if(!(validate2064(data2["connect-src"], {instancePath:instancePath+"/csp/directives/connect-src",parentData:data2,parentDataProperty:"connect-src",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2064.errors : vErrors.concat(validate2064.errors);
+if(!(validate2268(data2["connect-src"], {instancePath:instancePath+"/csp/directives/connect-src",parentData:data2,parentDataProperty:"connect-src",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2268.errors : vErrors.concat(validate2268.errors);
 errors = vErrors.length;
 }
 }
@@ -84687,8 +88545,8 @@ errors++;
 }
 }
 if(data17.referrerPolicy !== undefined){
-if(!(validate2073(data17.referrerPolicy, {instancePath:instancePath+"/headers/referrerPolicy",parentData:data17,parentDataProperty:"referrerPolicy",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2073.errors : vErrors.concat(validate2073.errors);
+if(!(validate2277(data17.referrerPolicy, {instancePath:instancePath+"/headers/referrerPolicy",parentData:data17,parentDataProperty:"referrerPolicy",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2277.errors : vErrors.concat(validate2277.errors);
 errors = vErrors.length;
 }
 }
@@ -85776,8 +89634,8 @@ errors++;
 }
 }
 if(data60.page !== undefined){
-if(!(validate2075(data60.page, {instancePath:instancePath+"/cache/page",parentData:data60,parentDataProperty:"page",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2075.errors : vErrors.concat(validate2075.errors);
+if(!(validate2279(data60.page, {instancePath:instancePath+"/cache/page",parentData:data60,parentDataProperty:"page",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2279.errors : vErrors.concat(validate2279.errors);
 errors = vErrors.length;
 }
 }
@@ -85910,14 +89768,14 @@ errors++;
 }
 }
 if(data60.unversionedAsset !== undefined){
-if(!(validate2077(data60.unversionedAsset, {instancePath:instancePath+"/cache/unversionedAsset",parentData:data60,parentDataProperty:"unversionedAsset",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2077.errors : vErrors.concat(validate2077.errors);
+if(!(validate2281(data60.unversionedAsset, {instancePath:instancePath+"/cache/unversionedAsset",parentData:data60,parentDataProperty:"unversionedAsset",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2281.errors : vErrors.concat(validate2281.errors);
 errors = vErrors.length;
 }
 }
 if(data60.feed !== undefined){
-if(!(validate2077(data60.feed, {instancePath:instancePath+"/cache/feed",parentData:data60,parentDataProperty:"feed",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2077.errors : vErrors.concat(validate2077.errors);
+if(!(validate2281(data60.feed, {instancePath:instancePath+"/cache/feed",parentData:data60,parentDataProperty:"feed",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2281.errors : vErrors.concat(validate2281.errors);
 errors = vErrors.length;
 }
 }
@@ -86038,14 +89896,14 @@ errors++;
 }
 }
 if(data69.dynamic !== undefined){
-if(!(validate2080(data69.dynamic, {instancePath:instancePath+"/compression/dynamic",parentData:data69,parentDataProperty:"dynamic",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2080.errors : vErrors.concat(validate2080.errors);
+if(!(validate2284(data69.dynamic, {instancePath:instancePath+"/compression/dynamic",parentData:data69,parentDataProperty:"dynamic",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2284.errors : vErrors.concat(validate2284.errors);
 errors = vErrors.length;
 }
 }
 if(data69.static !== undefined){
-if(!(validate2080(data69.static, {instancePath:instancePath+"/compression/static",parentData:data69,parentDataProperty:"static",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2080.errors : vErrors.concat(validate2080.errors);
+if(!(validate2284(data69.static, {instancePath:instancePath+"/compression/static",parentData:data69,parentDataProperty:"static",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2284.errors : vErrors.concat(validate2284.errors);
 errors = vErrors.length;
 }
 }
@@ -86868,20 +90726,20 @@ vErrors.push(err232);
 }
 errors++;
 }
-validate2063.errors = vErrors;
+validate2267.errors = vErrors;
 return errors === 0;
 }
-validate2063.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2267.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract34 = validate2083;
+export const contract34 = validate2287;
 const schema413 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/sfx-api/v4.json","title":"SideFX API client and session policy","description":"src/policy/sfx-api.json: how the website talks to the declared SideFX API (sfx-api) and how it holds an editor's session (docs/sfx-api-integration-plan.md). The operations are a closed set with fixed methods and paths, so the website can never become a generic proxy (plan H3). Retries, timeouts, sizes and the session's cookie are bounded here, so a value that would weaken an invariant can't be configured.","$comment":"v4 (docs/gcp-integration-plan.md section 7): the operations the GCP integration's journey reads (the run's event stream, its retained events, graph and retained evidence, a capability's declaration and scenario, a provider's inspection) and the path and query parameters they name, each with its pattern. admitRun is still the only operation that POSTs to /runs (X2): every operation this version adds is const GET, so the follower, the declaration reads and the review, which are handed read functions only, can never reach an admission.","type":"object","additionalProperties":false,"required":["$schema","prefix","pathParameters","queryParameters","operations","requestTimeoutSeconds","retryDelaysMs","retryStatuses","maxResponseBytes","forwardClientIp","signIn","session"],"properties":{"$schema":{"const":"../../contracts/editor/policy/sfx-api.schema.json"},"prefix":{"const":"/sfx/v1","$comment":"The API version the contracts in contracts/external/sfx-api/ are written against. Moving to another version means re-validating every one of them: a schema change."},"pathParameters":{"type":"object","additionalProperties":false,"required":["runId","capabilityId","providerId"],"$comment":"v4: what each named parameter of an operation's path may hold. The client fills a parameter only with a value its pattern accepts, else it sends nothing, so no request can reach a path the operation does not name. The API decodes a path before splitting it, so no pattern allows a slash.","properties":{"runId":{"const":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id: a lower-case GUID (contracts/workbench/defs.schema.json runId)."},"capabilityId":{"const":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id as the estate's ids are observed (the 104-entry catalogue baseline of 2026-11-11): lower-case letters, digits, dots and dashes. The API declares no pattern; the reader matches 1 to 400 characters exactly."},"providerId":{"const":"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$","$comment":"A provider id as observed (sfx-vault-file-host, ScenarioKernel.NodePlatform). The API declares no pattern."}}},"queryParameters":{"type":"object","additionalProperties":false,"required":["after","detailId"],"$comment":"v4: the query parameters an operation may send (its `query` list), each with its pattern; a value the pattern refuses is never sent.","properties":{"after":{"const":"^(?:0|[1-9][0-9]{0,15})$","$comment":"A run stream's starting cursor, exclusive: the events after it are sent (open-api-run-stream)."},"detailId":{"const":"^[a-z][a-z-]{0,39}:[0-9]{1,18}$","$comment":"A scenario read's navigation item, e.g. contract:113858, whose declaration the answer carries in detail.body."}}},"operations":{"type":"object","additionalProperties":false,"required":["openSession","readSession","revokeSession","readCircuits","admitRun","readRun","readRunOutput","streamRunEvents","readRunEvents","readRunGraph","readRetainedRun","readCircuitDetails","readCircuitScenario","readProviderInspection"],"$comment":"Every operation the website calls (plan H3): the identity operations, the estate reads, the workbench's runs (docs/workbench-plan.md section 2) and the journey's reads (docs/gcp-integration-plan.md 6.2). Each answer is validated by the contract the client names for it (src/sfx-api/identity.js, estate.js, runs.js, stream.js, events.js). A POST is never retried: a repeated sign-in spends the API's throttle, a repeated sign-out proves nothing, and a repeated admission could start a second run (W2). An estate read is a GET with its own response bound. v3: the run operations and the {runId} path parameter. v4: the journey's reads, every one a GET.","properties":{"openSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"POST"},"path":{"const":"/session"},"retry":{"const":false}}},"readSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"GET"},"path":{"const":"/session"},"retry":{"type":"boolean"}}},"revokeSession":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"properties":{"method":{"const":"POST"},"path":{"const":"/session/logout"},"retry":{"const":false}}},"readCircuits":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes"],"$comment":"The circuit catalog, every declared capability (contract external/sfx-api/circuits), read with the signed-in person's own bearer: when an editor captures a reading (policy/estate-readings), and when a signed-in person opens the workbench's network page, its home or a conversation (the declared services, and the catalog behind \"not declared\"; docs/gcp-integration-plan.md GD2, GD11), cached per person. Never while a public page renders (plan H6).","properties":{"method":{"const":"GET"},"path":{"const":"/circuits"},"retry":{"type":"boolean"},"maxResponseBytes":{"$ref":"#/$defs/largeAnswer","$comment":"The catalog was about 0.6 MB for 740 capabilities (2026-10-31)."}}},"admitRun":{"type":"object","additionalProperties":false,"required":["method","path","retry","accept","idempotencyHeader"],"$comment":"Admits a person's approved objective to OV3 (contracts/external/sfx-api/admission.schema.json), with their own bearer: the only operation that POSTs to /runs (X2). The client never retries an admission: retry stays const false, and an answer that never arrived leaves the turn uncertain (W2). The live admission honors the idempotency key (a replayed key answers the same run and executes nothing; the input is not compared), and the workbench mints a new key with every turn; re-sending the same admission with the same key, by one explicit post the person makes, waits for P0.2(h) (GD13), and is never automatic and never with a new key. A successful admission answers 202 (the run is asynchronous) or 200.","properties":{"method":{"const":"POST"},"path":{"const":"/runs"},"retry":{"const":false},"accept":{"const":[200,202]},"idempotencyHeader":{"const":"idempotency-key","$comment":"Sent with the turn's key, so a replayed admission answers the same run."}}},"readRun":{"type":"object","additionalProperties":false,"required":["method","path","retry"],"$comment":"One run's state (contracts/external/sfx-api/run.schema.json), read with the person's bearer while their turn runs, at most once per policy/workbench stateCacheSeconds.","properties":{"method":{"const":"GET"},"path":{"const":"/runs/{runId}"},"retry":{"type":"boolean"}}},"readRunOutput":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes"],"$comment":"A finished run's output (contracts/external/sfx-api/output.schema.json), read once and retained (W5).","properties":{"method":{"const":"GET"},"path":{"const":"/runs/{runId}/output"},"retry":{"type":"boolean"},"maxResponseBytes":{"$ref":"#/$defs/largeAnswer","$comment":"An OV3 output carries every turn with its input; one retained 16-turn run's output was well under 1 MB."}}},"streamRunEvents":{"type":"object","additionalProperties":false,"required":["method","path","kind","accept","retry","query"],"$comment":"v4: a running run's events as server-sent events (external/sfx-api/event, streamend, sessionend), followed server-side by one follower per running run with the person's bearer (src/sfx-api/stream.js, src/server/workbench/observe.js; GD9, X11). A read: it admits nothing (X2). Never retried by the transport: the follower decides a reconnect, which resumes after the last cursor it saw, and never reconnects after the stream's session-ended. Its bounds (frame size, events, silence, length) are policy/workbench observe's, injected by the composition root.","properties":{"method":{"const":"GET"},"path":{"const":"/runs/{runId}/events/stream"},"kind":{"const":"stream"},"accept":{"const":"text/event-stream"},"retry":{"const":false},"query":{"const":["after"]}}},"readRunEvents":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes","maxDecodedBytes"],"$comment":"v4: a finished run's retained events (external/sfx-api/events), read once at its end for the evidence (W5): each chunk base64-decoded, its SHA-256 checked, brotli-decompressed and validated (src/sfx-api/events.js). Never retried: a read that fails is kept as unavailable, never repeated silently (X5).","properties":{"method":{"const":"GET"},"path":{"const":"/runs/{runId}/events"},"retry":{"const":false},"maxResponseBytes":{"type":"integer","minimum":1024,"maximum":16777216,"$comment":"At most 16 MiB, the API's own output bound. A run keeps at most 50,000 events, cut into chunks of at most 2,000 events and 512 KiB of JSON, each at most 1 MiB compressed."},"maxDecodedBytes":{"type":"integer","minimum":1024,"maximum":67108864,"$comment":"What all the chunks of one read may expand to once decompressed. The digest covers the compressed bytes only, so it cannot bound this: the decoder is given the bound and stops at it, and a read past it is unavailable, never partly used (X4, H4)."},"timeoutSeconds":{"$ref":"#/$defs/timeout"}}},"readRunGraph":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes"],"$comment":"v4: a finished run's execution graphs (external/sfx-api/graph), read once at its end beside its events (W5). Null for every run the declared API executes. Never retried (X5).","properties":{"method":{"const":"GET"},"path":{"const":"/runs/{runId}/graph"},"retry":{"const":false},"maxResponseBytes":{"$ref":"#/$defs/largeAnswer"}}},"readRetainedRun":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes"],"$comment":"v4: a run of the caller as the run store retains it (external/sfx-api/retained), user callers only.","properties":{"method":{"const":"GET"},"path":{"const":"/retained-runs/{runId}"},"retry":{"type":"boolean"},"maxResponseBytes":{"$ref":"#/$defs/largeAnswer"}}},"readCircuitDetails":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes"],"$comment":"v4: a declared service's capability declaration (external/sfx-api/details), read with the signed-in person's own bearer when the workbench home or a conversation shows the service, cached per person for policy/workbench declarationCacheSeconds (GD11). Reading a declaration runs nothing (X2).","properties":{"method":{"const":"GET"},"path":{"const":"/circuits/{capabilityId}/details"},"retry":{"type":"boolean"},"maxResponseBytes":{"$ref":"#/$defs/largeAnswer","$comment":"One capability's 45 sets; the details of read-capability-details were 160,561 bytes."},"timeoutSeconds":{"$ref":"#/$defs/timeout"}}},"readCircuitScenario":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes","query"],"$comment":"v4: a capability's live scenario circuit (external/sfx-api/scenario), and with detailId the declaration of one of its items, e.g. an input contract's JSON Schema. Read by the P0.2 evidence script with the owner's session.","properties":{"method":{"const":"GET"},"path":{"const":"/circuits/{capabilityId}/scenario"},"retry":{"type":"boolean"},"maxResponseBytes":{"$ref":"#/$defs/largeAnswer","$comment":"The scenario of ui-page-landing, with its slides, was 267 KB."},"timeoutSeconds":{"$ref":"#/$defs/timeout"},"query":{"const":["detailId"]}}},"readProviderInspection":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes","timeoutSeconds"],"$comment":"v4: a declared provider as the registry declares it (external/sfx-api/inspection), read by the inspect post with the viewer's own bearer and stored with its provenance (GD10): never on a page view. Its own timeout and bound: the read took 18.5 s and answered 1.1 MB. Never retried: a repeated 18 s read would hold the post twice as long.","properties":{"method":{"const":"GET"},"path":{"const":"/providers/{providerId}/inspection"},"retry":{"const":false},"maxResponseBytes":{"type":"integer","minimum":2097152,"maximum":8388608,"$comment":"At least 2 MiB: the answer for sfx-vault-file-host was 1,119,182 bytes."},"timeoutSeconds":{"$ref":"#/$defs/timeout"}}},"readRunPage":{"type":"object","additionalProperties":false,"required":["method","path","retry","maxResponseBytes"],"$comment":"v4: a delivered page's bytes in the API's byte carrier (external/sfx-api/page). Optional, and absent from the shipped policy: no such read is published (upstream request U8; GET /runs/{runId}/delivery is the run's execution delivery and answers 501), so the review's Page tab answers not-published and nothing is called. Only the fake API serves this path, so the verification path (X3) and G14 are built and guarded before U8 lands; when U8 names the real operation, this entry becomes it in a new version of this contract.","properties":{"method":{"const":"GET"},"path":{"const":"/runs/{runId}/page"},"retry":{"type":"boolean"},"maxResponseBytes":{"$ref":"#/$defs/largeAnswer"}}}}},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"Per attempt, unless the operation names its own timeoutSeconds. At most 30 s: the API itself waits at most 30 s for a free kernel, and an editor shouldn't wait longer than that for an answer."},"retryDelaysMs":{"type":"array","maxItems":3,"items":{"type":"integer","minimum":50,"maximum":5000},"$comment":"Delay before each retry of an operation whose `retry` is true; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"enum":[502,503,504]},"$comment":"Only gateway and availability failures are transient. A 4xx is an answer (refused, ended, throttled), never retried; 500 is the API's own failure of that request, not retried either."},"maxResponseBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"A larger answer is refused unread past this bound. It applies to the identity operations, which answer a few hundred bytes; an estate or run read declares its own bound."},"forwardClientIp":{"type":"boolean","$comment":"Send the visitor's address as X-Client-IP on sign-in, which sfx-api uses as its throttle key. Without it every sign-in through the website shares the website's outbound address. Whether App Service rewrites the header is plan item I0.1 (upstream request U4)."},"signIn":{"type":"object","additionalProperties":false,"required":["maxBodyBytes"],"properties":{"maxBodyBytes":{"type":"integer","minimum":512,"maximum":16384,"$comment":"Sign-in and sign-out form posts. The identifier (254) and password (1024) fit with room for the token and return path."}}},"session":{"type":"object","additionalProperties":false,"required":["cookie","maxAgeSeconds","recheckSeconds","writeRecheckSeconds"],"properties":{"cookie":{"type":"object","additionalProperties":false,"required":["name","path","httpOnly","secure","sameSite"],"$comment":"The sealed session cookie (src/lib/seal.js, contracts/identity/session.schema.json). Every attribute is a security invariant, so each is const: weakening one is a schema change. The __Host- prefix makes the browser refuse it unless it is Secure, has Path=/ and no Domain.","properties":{"name":{"type":"string","pattern":"^__Host-[A-Za-z0-9-]{1,40}$"},"path":{"const":"/"},"httpOnly":{"const":true},"secure":{"const":true},"sameSite":{"const":"Strict"}}},"maxAgeSeconds":{"type":"integer","minimum":300,"maximum":86400,"$comment":"Upper bound on a session's life on the website: the cookie lives until the API's expiry or this, whichever is sooner. A break-glass (Basic) session has no API expiry, so this is its whole life."},"recheckSeconds":{"type":"integer","minimum":10,"maximum":300,"$comment":"A revoked or expired API session stops working on the website within this long (plan H9). At most 300 s, the same bound as the CMS public cache (policy/cms)."},"writeRecheckSeconds":{"type":"integer","minimum":0,"maximum":60,"$comment":"A write (any POST under the admin URL space) needs a verification no older than this. Keep it at or below recheckSeconds."}}}},"$defs":{"largeAnswer":{"type":"integer","minimum":1024,"maximum":8388608,"$comment":"At most 8 MiB, so one answer can't exhaust the website's memory."},"timeout":{"type":"integer","minimum":1,"maximum":120,"$comment":"v4: an operation's own timeout per attempt, in place of requestTimeoutSeconds, for a read the API takes longer to answer (a provider inspection took 18.5 s; the API allows a declaration read 90 s)."}}};
 const schema414 = {"type":"integer","minimum":1024,"maximum":8388608,"$comment":"At most 8 MiB, so one answer can't exhaust the website's memory."};
 
-function validate2084(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2288(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2084.evaluated;
+const evaluated0 = validate2288.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -86920,17 +90778,17 @@ vErrors.push(err2);
 errors++;
 }
 }
-validate2084.errors = vErrors;
+validate2288.errors = vErrors;
 return errors === 0;
 }
-validate2084.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2288.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema415 = {"type":"integer","minimum":1,"maximum":120,"$comment":"v4: an operation's own timeout per attempt, in place of requestTimeoutSeconds, for a read the API takes longer to answer (a provider inspection took 18.5 s; the API allows a declaration read 90 s)."};
 
-function validate2087(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2291(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2087.evaluated;
+const evaluated0 = validate2291.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -86969,18 +90827,18 @@ vErrors.push(err2);
 errors++;
 }
 }
-validate2087.errors = vErrors;
+validate2291.errors = vErrors;
 return errors === 0;
 }
-validate2087.evaluated = {"dynamicProps":false,"dynamicItems":false};
+validate2291.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const pattern243 = new RegExp("^__Host-[A-Za-z0-9-]{1,40}$", "u");
 
-function validate2083(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2287(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/sfx-api/v4.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2083.evaluated;
+const evaluated0 = validate2287.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -87834,8 +91692,8 @@ errors++;
 }
 }
 if(data22.maxResponseBytes !== undefined){
-if(!(validate2084(data22.maxResponseBytes, {instancePath:instancePath+"/operations/readCircuits/maxResponseBytes",parentData:data22,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2084.errors : vErrors.concat(validate2084.errors);
+if(!(validate2288(data22.maxResponseBytes, {instancePath:instancePath+"/operations/readCircuits/maxResponseBytes",parentData:data22,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2288.errors : vErrors.concat(validate2288.errors);
 errors = vErrors.length;
 }
 }
@@ -88173,8 +92031,8 @@ errors++;
 }
 }
 if(data37.maxResponseBytes !== undefined){
-if(!(validate2084(data37.maxResponseBytes, {instancePath:instancePath+"/operations/readRunOutput/maxResponseBytes",parentData:data37,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2084.errors : vErrors.concat(validate2084.errors);
+if(!(validate2288(data37.maxResponseBytes, {instancePath:instancePath+"/operations/readRunOutput/maxResponseBytes",parentData:data37,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2288.errors : vErrors.concat(validate2288.errors);
 errors = vErrors.length;
 }
 }
@@ -88521,8 +92379,8 @@ errors++;
 }
 }
 if(data49.timeoutSeconds !== undefined){
-if(!(validate2087(data49.timeoutSeconds, {instancePath:instancePath+"/operations/readRunEvents/timeoutSeconds",parentData:data49,parentDataProperty:"timeoutSeconds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2087.errors : vErrors.concat(validate2087.errors);
+if(!(validate2291(data49.timeoutSeconds, {instancePath:instancePath+"/operations/readRunEvents/timeoutSeconds",parentData:data49,parentDataProperty:"timeoutSeconds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2291.errors : vErrors.concat(validate2291.errors);
 errors = vErrors.length;
 }
 }
@@ -88630,8 +92488,8 @@ errors++;
 }
 }
 if(data56.maxResponseBytes !== undefined){
-if(!(validate2084(data56.maxResponseBytes, {instancePath:instancePath+"/operations/readRunGraph/maxResponseBytes",parentData:data56,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2084.errors : vErrors.concat(validate2084.errors);
+if(!(validate2288(data56.maxResponseBytes, {instancePath:instancePath+"/operations/readRunGraph/maxResponseBytes",parentData:data56,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2288.errors : vErrors.concat(validate2288.errors);
 errors = vErrors.length;
 }
 }
@@ -88739,8 +92597,8 @@ errors++;
 }
 }
 if(data61.maxResponseBytes !== undefined){
-if(!(validate2084(data61.maxResponseBytes, {instancePath:instancePath+"/operations/readRetainedRun/maxResponseBytes",parentData:data61,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2084.errors : vErrors.concat(validate2084.errors);
+if(!(validate2288(data61.maxResponseBytes, {instancePath:instancePath+"/operations/readRetainedRun/maxResponseBytes",parentData:data61,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2288.errors : vErrors.concat(validate2288.errors);
 errors = vErrors.length;
 }
 }
@@ -88848,14 +92706,14 @@ errors++;
 }
 }
 if(data66.maxResponseBytes !== undefined){
-if(!(validate2084(data66.maxResponseBytes, {instancePath:instancePath+"/operations/readCircuitDetails/maxResponseBytes",parentData:data66,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2084.errors : vErrors.concat(validate2084.errors);
+if(!(validate2288(data66.maxResponseBytes, {instancePath:instancePath+"/operations/readCircuitDetails/maxResponseBytes",parentData:data66,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2288.errors : vErrors.concat(validate2288.errors);
 errors = vErrors.length;
 }
 }
 if(data66.timeoutSeconds !== undefined){
-if(!(validate2087(data66.timeoutSeconds, {instancePath:instancePath+"/operations/readCircuitDetails/timeoutSeconds",parentData:data66,parentDataProperty:"timeoutSeconds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2087.errors : vErrors.concat(validate2087.errors);
+if(!(validate2291(data66.timeoutSeconds, {instancePath:instancePath+"/operations/readCircuitDetails/timeoutSeconds",parentData:data66,parentDataProperty:"timeoutSeconds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2291.errors : vErrors.concat(validate2291.errors);
 errors = vErrors.length;
 }
 }
@@ -88973,14 +92831,14 @@ errors++;
 }
 }
 if(data72.maxResponseBytes !== undefined){
-if(!(validate2084(data72.maxResponseBytes, {instancePath:instancePath+"/operations/readCircuitScenario/maxResponseBytes",parentData:data72,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2084.errors : vErrors.concat(validate2084.errors);
+if(!(validate2288(data72.maxResponseBytes, {instancePath:instancePath+"/operations/readCircuitScenario/maxResponseBytes",parentData:data72,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2288.errors : vErrors.concat(validate2288.errors);
 errors = vErrors.length;
 }
 }
 if(data72.timeoutSeconds !== undefined){
-if(!(validate2087(data72.timeoutSeconds, {instancePath:instancePath+"/operations/readCircuitScenario/timeoutSeconds",parentData:data72,parentDataProperty:"timeoutSeconds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2087.errors : vErrors.concat(validate2087.errors);
+if(!(validate2291(data72.timeoutSeconds, {instancePath:instancePath+"/operations/readCircuitScenario/timeoutSeconds",parentData:data72,parentDataProperty:"timeoutSeconds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2291.errors : vErrors.concat(validate2291.errors);
 errors = vErrors.length;
 }
 }
@@ -89145,8 +93003,8 @@ errors++;
 }
 }
 if(data79.timeoutSeconds !== undefined){
-if(!(validate2087(data79.timeoutSeconds, {instancePath:instancePath+"/operations/readProviderInspection/timeoutSeconds",parentData:data79,parentDataProperty:"timeoutSeconds",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2087.errors : vErrors.concat(validate2087.errors);
+if(!(validate2291(data79.timeoutSeconds, {instancePath:instancePath+"/operations/readProviderInspection/timeoutSeconds",parentData:data79,parentDataProperty:"timeoutSeconds",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2291.errors : vErrors.concat(validate2291.errors);
 errors = vErrors.length;
 }
 }
@@ -89254,8 +93112,8 @@ errors++;
 }
 }
 if(data85.maxResponseBytes !== undefined){
-if(!(validate2084(data85.maxResponseBytes, {instancePath:instancePath+"/operations/readRunPage/maxResponseBytes",parentData:data85,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate2084.errors : vErrors.concat(validate2084.errors);
+if(!(validate2288(data85.maxResponseBytes, {instancePath:instancePath+"/operations/readRunPage/maxResponseBytes",parentData:data85,parentDataProperty:"maxResponseBytes",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate2288.errors : vErrors.concat(validate2288.errors);
 errors = vErrors.length;
 }
 }
@@ -89880,20 +93738,20 @@ vErrors.push(err246);
 }
 errors++;
 }
-validate2083.errors = vErrors;
+validate2287.errors = vErrors;
 return errors === 0;
 }
-validate2083.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2287.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract35 = validate2097;
+export const contract35 = validate2301;
 const schema416 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/storage/v2.json","title":"Storage client policy","description":"src/policy/storage.json: how the lead stores (Azure Table) and the content store (Azure Blob) talk to Azure (API versions, timeouts, retries, token refresh) and their listing defaults. External protocol limits are encoded as constraints here, so a value Azure would reject can't be configured.","type":"object","additionalProperties":false,"required":["$schema","listing","table","blob","managedIdentity","azureCli","tokens"],"properties":{"$schema":{"const":"../../contracts/editor/policy/storage.schema.json"},"listing":{"type":"object","additionalProperties":false,"required":["defaultLimit"],"properties":{"defaultLimit":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Leads returned by store.list() when the caller passes no limit."}}},"table":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","maxPageSize"],"properties":{"apiVersion":{"const":"2019-02-02","$comment":"x-ms-version the Table client and its contracts (contracts/external/table-*.schema.json) are written against. Changing it means re-validating those contracts: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: retrying a client error such as 409 Conflict or 412 Precondition Failed could duplicate or clobber a lead, so the schema refuses them."},"maxPageSize":{"type":"integer","minimum":1,"maximum":1000,"$comment":"$top per query page; Azure Table storage returns at most 1000 entities per page."}}},"blob":{"type":"object","additionalProperties":false,"required":["apiVersion","requestTimeoutSeconds","retryDelaysMs","retryStatuses","listPageSize","readConcurrency"],"$comment":"v2: the CMS content store (src/store/content/blob.js).","properties":{"apiVersion":{"const":"2021-12-02","$comment":"x-ms-version the Blob client and contracts/external/blob-list.schema.json are written against (bearer tokens need 2017-11-09 or later; Azurite accepts it). Changing it means re-validating that contract: a schema change."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60},"retryDelaysMs":{"type":"array","maxItems":5,"items":{"type":"integer","minimum":50,"maximum":10000},"$comment":"Delay before each retry of a network error or transient status; the array length is the retry count."},"retryStatuses":{"type":"array","uniqueItems":true,"items":{"type":"integer","anyOf":[{"enum":[408,429]},{"minimum":500,"maximum":599}]},"$comment":"Response statuses treated as transient. Only timeouts (408), throttling (429) and server errors (5xx) qualify: 409 and 412 are how a conditional write reports a lost race, and retrying them would overwrite another editor's change, so the schema refuses them."},"listPageSize":{"type":"integer","minimum":1,"maximum":5000,"$comment":"maxresults per List Blobs page; the service returns at most 5000."},"readConcurrency":{"type":"integer","minimum":1,"maximum":32,"$comment":"Documents fetched in parallel when a listing reads a collection."}}},"managedIdentity":{"type":"object","additionalProperties":false,"required":["apiVersion","resource","requestTimeoutSeconds"],"properties":{"apiVersion":{"const":"2019-08-01","$comment":"App Service managed identity endpoint version; contracts/external/msi-token.schema.json describes its response."},"resource":{"const":"https://storage.azure.com/","$comment":"Entra ID resource for Azure Storage data-plane tokens."},"requestTimeoutSeconds":{"type":"integer","minimum":1,"maximum":60}}},"azureCli":{"type":"object","additionalProperties":false,"required":["timeoutSeconds"],"properties":{"timeoutSeconds":{"type":"integer","minimum":5,"maximum":120,"$comment":"Local development only: `az account get-access-token`."}}},"tokens":{"type":"object","additionalProperties":false,"required":["refreshMarginSeconds"],"properties":{"refreshMarginSeconds":{"type":"integer","minimum":30,"maximum":1800,"$comment":"Refresh a cached token this long before it expires."}}}}};
 
-function validate2097(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2301(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/storage/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2097.evaluated;
+const evaluated0 = validate2301.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -91051,21 +94909,21 @@ vErrors.push(err93);
 }
 errors++;
 }
-validate2097.errors = vErrors;
+validate2301.errors = vErrors;
 return errors === 0;
 }
-validate2097.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2301.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const contract36 = validate2098;
+export const contract36 = validate2302;
 const schema417 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/workbench/v4.json","title":"Workbench policy","description":"src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products.","type":"object","additionalProperties":false,"required":["$schema","ov3","limits","pollSeconds","stateCacheSeconds","catalogCacheSeconds","admittingMaxSeconds","formBodyBytes","retained","outcomes","observe","evidence","review","declarationCacheSeconds","inspection","actions","compose"],"properties":{"$schema":{"const":"../../contracts/editor/policy/workbench.schema.json"},"ov3":{"type":"object","additionalProperties":false,"required":["object","operation","capability","namespace","inputContract"],"$comment":"The fixed parts of the admission body (contracts/external/sfx-api/admission.schema.json pins the same values): the objective entry's capability, its namespace, and its input contract (agent-objective-request.v1, the one sfx-platform's browser client admitted objectives with when recorded on 2026-10-26; provenance only).","properties":{"object":{"const":"capability"},"operation":{"const":"observe"},"capability":{"const":"request-capability-from-objective-v3"},"namespace":{"const":"sidefx:capabilities"},"inputContract":{"const":"agent-objective-request.v1"}}},"limits":{"type":"object","additionalProperties":false,"required":["objectiveMaxChars","titleMaxChars","conversationsPerPrincipal","turnsPerConversation","admissionsPerHour"],"properties":{"objectiveMaxChars":{"type":"integer","minimum":200,"maximum":8000,"$comment":"At most the objective input contract's own bound (8000)."},"titleMaxChars":{"type":"integer","minimum":20,"maximum":200,"$comment":"At most the conversation contract's title bound (200)."},"conversationsPerPrincipal":{"type":"integer","minimum":1,"maximum":500},"turnsPerConversation":{"type":"integer","minimum":1,"maximum":50,"$comment":"At most the conversation contract's turns bound (50)."},"admissionsPerHour":{"type":"integer","minimum":1,"maximum":120,"$comment":"Runs one person may admit in a rolling hour: each run spends estate and model capacity."}}},"pollSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"How often an open conversation asks for the state of its running turns."},"stateCacheSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"A run is read from the API at most once per this many seconds, however many pages poll it."},"catalogCacheSeconds":{"type":"integer","minimum":30,"maximum":3600,"$comment":"How long the network page reuses the circuit catalog it read."},"admittingMaxSeconds":{"type":"integer","minimum":30,"maximum":3600,"$comment":"How long a turn may stay admitting before a refresh records it as uncertain (reason timeout): the admission's answer never reached the store, e.g. the server restarted during the call (W2). Well beyond the API client's request timeout (policy/sfx-api requestTimeoutSeconds), so an admission still in flight is never overtaken."},"formBodyBytes":{"type":"integer","minimum":4096,"maximum":262144,"$comment":"The largest workbench post read (larger ones answer 413 unread): an objective of objectiveMaxChars characters, URL-encoded (up to 12 bytes each), with the form's other fields."},"outcomes":{"type":"object","additionalProperties":false,"required":["parseMaxDepth","parseMaxMembers","maxBlocks","maxBindings","maxMapEntries","maxLabelChars","maxCalloutChars","maxTableRows","maxNestedDepth","maxViewBytes","maxDocumentBytes","cacheSeconds","formBodyBytes"],"properties":{"parseMaxDepth":{"type":"integer","minimum":1,"maximum":32},"parseMaxMembers":{"type":"integer","minimum":1,"maximum":2000},"maxBlocks":{"type":"integer","minimum":1,"maximum":40},"maxBindings":{"type":"integer","minimum":1,"maximum":200},"maxMapEntries":{"type":"integer","minimum":1,"maximum":200},"maxLabelChars":{"type":"integer","minimum":1,"maximum":120},"maxCalloutChars":{"type":"integer","minimum":1,"maximum":400},"maxTableRows":{"type":"integer","minimum":1,"maximum":100},"maxNestedDepth":{"type":"integer","minimum":1,"maximum":2},"maxViewBytes":{"type":"integer","minimum":1,"maximum":65536},"maxDocumentBytes":{"type":"integer","minimum":1,"maximum":1048576},"cacheSeconds":{"type":"integer","minimum":0,"maximum":60},"formBodyBytes":{"type":"integer","minimum":1,"maximum":262144}}},"retained":{"type":"object","additionalProperties":false,"required":["replyMaxChars","stepsMax","reasonMaxChars"],"$comment":"What a finished turn keeps of OV3's output (workbench/conversation#/$defs/result): bounded, so one run can't grow a document without limit.","properties":{"replyMaxChars":{"type":"integer","minimum":1000,"maximum":64000},"stepsMax":{"type":"integer","minimum":1,"maximum":200},"reasonMaxChars":{"type":"integer","minimum":50,"maximum":400}}},"observe":{"type":"object","additionalProperties":false,"required":["maxEventBytes","maxEvents","maxSeconds","keepaliveTimeoutSeconds","idleStopSeconds","progressWriteSeconds","stepsMax","keptMax","retrySeconds","reconnectDelaysMs","maxFollowers"],"$comment":"v2: the follower of a running turn's event stream (docs/gcp-integration-plan.md 6.5, GD9, X11). Every bound is finite, so one run can never hold a follower, its memory or the person's bearer without limit.","properties":{"maxEventBytes":{"type":"integer","minimum":1024,"maximum":1048576,"$comment":"One frame's data; the API bounds an observation at 1 MiB (host SLA). A larger frame makes the stream unavailable, never partly used (H4)."},"maxEvents":{"type":"integer","minimum":100,"maximum":50000,"$comment":"Frames one follower reads; the API keeps at most 50,000 events per run."},"maxSeconds":{"type":"integer","minimum":60,"maximum":7200,"$comment":"How long one follower follows a run; past it, the run-state read continues as before."},"keepaliveTimeoutSeconds":{"type":"integer","minimum":20,"maximum":120,"$comment":"Silence after which the stream counts as dropped: the API sends a keep-alive within 15 s."},"idleStopSeconds":{"type":"integer","minimum":30,"maximum":3600,"$comment":"A follower nobody polled for this long stops; the next poll starts one again."},"progressWriteSeconds":{"type":"integer","minimum":1,"maximum":30,"$comment":"The progress snapshot is written to the turn at most this often, and at the end."},"stepsMax":{"type":"integer","minimum":1,"maximum":100,"$comment":"At most the journey contract's progress steps bound (100)."},"keptMax":{"type":"integer","minimum":1,"maximum":50,"$comment":"At most the journey contract's kept bound (50)."},"retrySeconds":{"type":"integer","minimum":5,"maximum":300,"$comment":"How long a dropped stream is retried (resuming after its last cursor) before the observation is unavailable."},"reconnectDelaysMs":{"type":"array","minItems":1,"maxItems":10,"items":{"type":"integer","minimum":100,"maximum":30000},"$comment":"The pause before each reconnect of a dropped stream, the last one repeating while retrySeconds last: the API is asked again, never hammered. Each reconnect is a read (X5)."},"maxFollowers":{"type":"integer","minimum":1,"maximum":200,"$comment":"Followers one process runs at once; past it, a running turn shows as polled, as before (observation unavailable)."}}},"evidence":{"type":"object","additionalProperties":false,"required":["basisMax","timingStepsMax","attemptsMax","fieldsMax"],"$comment":"v2: what a finished turn keeps of its run's events and graph (docs/gcp-integration-plan.md 6.4, 6.7; X4).","properties":{"basisMax":{"type":"integer","minimum":1,"maximum":40,"$comment":"At most the journey contract's basis bound (40)."},"timingStepsMax":{"type":"integer","minimum":1,"maximum":100,"$comment":"At most the journey contract's timing steps bound (100)."},"attemptsMax":{"type":"integer","minimum":1,"maximum":20,"$comment":"At most the journey contract's attempts bound (20)."},"fieldsMax":{"type":"integer","minimum":1,"maximum":60,"$comment":"Outcome fields kept from the top level of a run's declared outcome and one level down; at most the journey contract's bound (60)."}}},"review":{"type":"object","additionalProperties":false,"required":["pageMaxBytes","pageCacheSeconds"],"$comment":"v2: the delivered page (docs/gcp-integration-plan.md GD3, GD12; X3, X4).","properties":{"pageMaxBytes":{"type":"integer","minimum":1024,"maximum":8388608,"$comment":"A delivered page larger than this is not read: the panel says so."},"pageCacheSeconds":{"type":"integer","minimum":0,"maximum":600,"$comment":"Verified bytes are kept in memory under the owner's principal and the run for this long, never stored."}}},"declarationCacheSeconds":{"type":"integer","minimum":30,"maximum":3600,"$comment":"v2: a declaration read (a capability's details and scenario) is reused for this long per person (GD11)."},"inspection":{"type":"object","additionalProperties":false,"required":["sectionsMax","rowsMax","valueMaxChars","resultSets"],"$comment":"v2: what a stored provider inspection keeps (workbench/inspection; GD10, X4).","properties":{"sectionsMax":{"type":"integer","minimum":1,"maximum":20,"$comment":"At most the inspection contract's sections bound (20)."},"rowsMax":{"type":"integer","minimum":1,"maximum":200,"$comment":"Rows per section; at most the journey contract's bound (200)."},"valueMaxChars":{"type":"integer","minimum":20,"maximum":2000,"$comment":"A row's value is kept to this many characters; at most the journey contract's text bound (2000)."},"resultSets":{"type":"array","minItems":1,"maxItems":20,"uniqueItems":true,"$comment":"The result sets of a provider inspection (external/sfx-api/inspection) the Providers tab may show, in the order it shows them: an allow-list, so a set the registry adds is never kept until it is reviewed here. Every other set is dropped before anything is stored. Never allowed, whatever their content: provider_update_targets (each row carries a literal SQL update statement), provider_invocations (system_texts carries model system prompts) and provider_instructions (its instruction values are a model's instructions). Set names from sfx-embody sql/migrations/declare-provider-details-screen-read.sql and the answer recorded for sfx-vault-file-host on 2026-11-04.","items":{"anyOf":[{"const":"provider_identity","$comment":"Who the provider is: its declared name, state (DECLARED, ENGAGED_UNDECLARED, ABSENT), namespace, definition digest and engagement counts."},{"const":"provider_configuration","$comment":"How it is declared and where it runs: its profile and the states of its configuration, runtime, package, implementation and method."},{"const":"provider_mechanics","$comment":"The mechanics it is declared with and where they execute."},{"const":"provider_bindings","$comment":"Its binding slots and their states."},{"const":"provider_summary","$comment":"Counts of what the registry holds for it, as measure and value."},{"const":"provider_credentials","$comment":"Whether a credential reference is declared and its state; the reader never emits a credential's value."},{"const":"provider_engagements","$comment":"The capabilities and ports that engage it, with the states of their endpoints and credentials (states only)."},{"const":"provider_reference_joins","$comment":"Whether each engagement's references resolve."}]}}}},"actions":{"type":"object","additionalProperties":false,"$comment":"v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1). Source of the generated enum workbench-action-ids.","properties":{}},"compose":{"type":"object","additionalProperties":false,"required":["roles","compositionsPerPrincipal","cardsMax","bindingsMax","revisionsKept","historyMax","titleMaxChars","searchMaxChars","catalogRowsShown","instructionMaxChars","walkthroughStepsMax","grid","card","gridPixels","circuitItemsShown"],"$comment":"v4 (docs/capability-composer-plan.md 7.3, CC15): every bound of the Capability Composer, each within the stored contracts' own (workbench/composition, workbench/compose-defs), so a value here can only tighten them. A check's timeout and how long its answer is reused join with the check (U31); the proposal contract OV3's answer must name to change a canvas joins as compose.proposal, const, when the estate declares it (CC9).","properties":{"roles":{"type":"object","additionalProperties":false,"required":["inputs","products"],"$comment":"CC14: which contract roles, as the details read answers them (contract_role), are a card's inputs and which its products. A role in neither list is a declared contract of the card, not a port (V5). The literal `INPUT` that src/server/workbench/declarations.js held moved here. Values from the catalogue baseline of 2026-11-11 (every recorded contract row is INPUT or OUTCOME); EV2 confirms them.","properties":{"inputs":{"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"}},"products":{"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"}}}},"compositionsPerPrincipal":{"type":"integer","minimum":1,"maximum":500,"$comment":"Compositions one person keeps."},"cardsMax":{"type":"integer","minimum":1,"maximum":200,"$comment":"Cards per candidate: at most the stored contract's 200."},"bindingsMax":{"type":"integer","minimum":1,"maximum":400,"$comment":"Bindings per candidate: at most the stored contract's 400."},"revisionsKept":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Candidate revisions kept per composition (the trail); older ones are removed."},"historyMax":{"type":"integer","minimum":1,"maximum":200,"$comment":"Undo and redo steps kept: at most the stored history's 200."},"titleMaxChars":{"type":"integer","minimum":20,"maximum":200,"$comment":"A composition's title: at most the stored contract's 200."},"searchMaxChars":{"type":"integer","minimum":10,"maximum":80,"$comment":"The catalog search text: at most query/workbench q's 80."},"catalogRowsShown":{"type":"integer","minimum":1,"maximum":500,"$comment":"Catalog rows the panel shows for one search."},"instructionMaxChars":{"type":"integer","minimum":20,"maximum":8000,"$comment":"An instruction to OV3: at most the post contract's 8000. The composed objective is bounded by limits.objectiveMaxChars (CD9)."},"walkthroughStepsMax":{"type":"integer","minimum":1,"maximum":500,"$comment":"A walkthrough's steps shown (U32)."},"grid":{"type":"object","additionalProperties":false,"required":["columns","rows"],"$comment":"The canvas's extent, in grid units: at most the stored coordinate's 999.","properties":{"columns":{"type":"integer","minimum":20,"maximum":999},"rows":{"type":"integer","minimum":20,"maximum":999}}},"card":{"type":"object","additionalProperties":false,"required":["columns","rows"],"$comment":"A card's footprint in grid units, for placing and arranging: the renderer draws within it.","properties":{"columns":{"type":"integer","minimum":4,"maximum":40},"rows":{"type":"integer","minimum":3,"maximum":40}}},"gridPixels":{"type":"integer","minimum":8,"maximum":64,"$comment":"The size of one grid unit when the canvas is drawn, in CSS pixels."},"circuitItemsShown":{"type":"integer","minimum":1,"maximum":200,"$comment":"The deeper items an expanded card draws from its circuit read (the navigation's items, by kind; docs/capability-composer-plan.md 3.5). The read may answer thousands; the rest are counted, never dropped silently (V5)."}}}}};
 const pattern244 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
 
-function validate2098(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate2302(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/policy/workbench/v4.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate2098.evaluated;
+const evaluated0 = validate2302.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -94964,10 +98822,10 @@ vErrors.push(err335);
 }
 errors++;
 }
-validate2098.errors = vErrors;
+validate2302.errors = vErrors;
 return errors === 0;
 }
-validate2098.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate2302.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /**
  * Contract validators for every data file the image ships, keyed by repo-relative path.
