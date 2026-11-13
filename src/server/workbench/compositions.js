@@ -9,6 +9,8 @@
  *                                  revision (CC6), with the undo history; refused when the form was rendered for an
  *                                  earlier revision; integrity checked before the write (src/lib/composition.js)
  *   changeLayout                   one change of layout: the layout's own revision, the candidate untouched (CC2)
+ *   dismissProposal                what the person did with an OV3 proposal: dismissed (CC9); a part applied is recorded
+ *                                  by the change that applies it, in the same write (changeLayout, changeMeaning)
  *   resolveCard                    a capability as this person's own validated catalog and details reads answer it
  *                                  (CC3), never from the request
  *
@@ -109,6 +111,17 @@ export function createCompositions({ store, declarations, policy, logger, now })
     await docs.create(doc);
   }
 
+  /**
+   * The composition's record of what the person did with OV3's proposals (workbench/composition v3 proposals, CC9), with
+   * `change` merged into the entry for `turn`: that entry becomes the newest, and only the newest proposalsKept are kept.
+   * A finished turn is never rewritten (W5): what became of its proposal is the composition's.
+   * @param {any[] | undefined} proposals @param {string} turn @param {Record<string, unknown>} change
+   */
+  const disposed = (proposals, turn, change) => {
+    const was = (proposals ?? []).find((p) => p.turn === turn);
+    return [...(proposals ?? []).filter((p) => p.turn !== turn), { ...(was ?? { turn }), ...change }].slice(-policy.proposalsKept);
+  };
+
   return {
     store: docs,
 
@@ -189,7 +202,9 @@ export function createCompositions({ store, declarations, policy, logger, now })
      * One change of meaning (7.5): `change` makes the next candidate from the composition as stored. Refused (conflict)
      * when the form was rendered for another candidate revision (`at`), so nothing is applied to a candidate the person
      * did not see. The revision is kept first (create-only), then the composition is written conditionally; a layout or
-     * title change in between is retried on the fresh document, so the kept revision and the composition agree.
+     * title change in between is retried on the fresh document, so the kept revision and the composition agree. A
+     * proposal's meaning part applied (meta by proposal, its ref naming the turn and the part) is recorded against its
+     * turn in the same write (CC9).
      * @param {string} principalId @param {string} compositionId @param {number} at
      * @param {(doc: any) => MeaningChange | Refusal | Promise<MeaningChange | Refusal>} change
      * @param {RevisionMeta} meta
@@ -205,11 +220,15 @@ export function createCompositions({ store, declarations, policy, logger, now })
       const revision = row.doc.candidate.revision + 1;
       if (m.candidate.revision !== revision) throw new Error('a change of meaning must make the next revision');
       const kept = { ...meta, ...(m.subject ? { subject: m.subject } : {}), ...(m.ref ? { ref: m.ref } : {}) };
+      // The proposal turn whose meaning part this change applies, when it is one (workbench/composition-revision ref).
+      const turn = kept.by === 'proposal' && kept.ref?.part === 'meaning' && typeof kept.ref.turn === 'string' ? kept.ref.turn : null;
       /** @param {any} doc */
       const next = (doc) => {
         const layout = pruned(m.layout ?? doc.layout, m.candidate);
         const history = m.history ?? { undo: [...doc.history.undo, doc.candidate.revision].slice(-policy.historyMax), redo: [] };
-        return { ...doc, updatedAt: iso(), counters: m.counters ?? doc.counters, history, candidate: m.candidate, layout };
+        const updatedAt = iso();
+        const proposals = turn ? { proposals: disposed(doc.proposals, turn, { meaning: { at: updatedAt, revision } }) } : {};
+        return { ...doc, updatedAt, counters: m.counters ?? doc.counters, history, candidate: m.candidate, layout, ...proposals };
       };
       let doc = next(row.doc);
       const problems = integrityProblems(doc.candidate, doc.layout, policy.roles);
@@ -243,19 +262,22 @@ export function createCompositions({ store, declarations, policy, logger, now })
 
     /**
      * One change of layout (CC2): `change` makes the next layout from the stored one; the candidate is untouched. A
-     * race with another change is retried on the fresh document.
+     * race with another change is retried on the fresh document. A proposal's layout part applied (`proposal`, its
+     * turn) is recorded against that turn in the same write (CC9).
      * @param {string} principalId @param {string} compositionId
      * @param {(layout: Layout, doc: any) => Layout | Refusal} change
      * @param {string} intent
+     * @param {{turn: string}} [proposal]
      * @returns {Promise<{disposition: 'ok', doc: any} | {disposition: 'not-found'|'conflict'} | {disposition: Refusal['error']}>}
      */
-    async changeLayout(principalId, compositionId, change, intent) {
+    async changeLayout(principalId, compositionId, change, intent, proposal) {
       for (let attempt = 1; ; attempt++) {
         const row = await docs.get(principalId, compositionId);
         if (!row) return { disposition: 'not-found' };
         const layout = change(row.doc.layout, row.doc);
         if (refused(layout)) return { disposition: /** @type {Refusal} */ (layout).error };
-        const doc = { ...row.doc, updatedAt: iso(), layout };
+        const updatedAt = iso();
+        const doc = { ...row.doc, updatedAt, layout, ...(proposal ? { proposals: disposed(row.doc.proposals, proposal.turn, { layout: { at: updatedAt, revision: layout.revision } }) } : {}) };
         const problems = integrityProblems(doc.candidate, doc.layout, policy.roles);
         if (problems.length) throw new Error(`composition ${compositionId} would break its integrity: ${problems.join('; ')}`);
         try {
@@ -265,6 +287,27 @@ export function createCompositions({ store, declarations, policy, logger, now })
         } catch (err) {
           if (!(err instanceof ContentConflictError)) throw err;
           if (attempt >= ATTEMPTS) return { disposition: 'conflict' };
+        }
+      }
+    },
+
+    /**
+     * Dismiss an OV3 proposal (CC9): the composition records it against the proposal's turn, and nothing in the candidate
+     * or the layout changes. Conditional, retried on the fresh document when another change got there first.
+     * @param {string} principalId @param {string} compositionId @param {string} turn
+     * @returns {Promise<'ok'|'unchanged'|'not-found'|'conflict'>}
+     */
+    async dismissProposal(principalId, compositionId, turn) {
+      for (let attempt = 1; ; attempt++) {
+        const row = await docs.get(principalId, compositionId);
+        if (!row) return 'not-found';
+        if ((row.doc.proposals ?? []).some((/** @type {any} */ p) => p.turn === turn && p.dismissed)) return 'unchanged';
+        try {
+          await docs.replace({ ...row.doc, proposals: disposed(row.doc.proposals, turn, { dismissed: iso() }) }, row.etag);
+          return 'ok';
+        } catch (err) {
+          if (!(err instanceof ContentConflictError)) throw err;
+          if (attempt >= ATTEMPTS) return 'conflict';
         }
       }
     },
