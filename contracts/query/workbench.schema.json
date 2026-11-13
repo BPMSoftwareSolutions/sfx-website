@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench/v4.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench/v5.json",
   "title": "Query parameters of the workbench",
   "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. v4 (docs/capability-composer-plan.md 7.2 and 8): the Capability Composer's view state: ?q and ?section the catalog panel's search, ?card and ?binding the selection the inspector shows, ?viewpoint, ?altitude, ?outline=1, ?inspect (findings or trail), the simulate page's ?kind, ?step and the replayed ?conversation and ?turn, and the composer's notices. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
   "type": "object",
@@ -70,9 +70,14 @@
         "off-canvas",
         "canvas-full",
         "unchanged",
-        "not-in-catalog"
+        "not-in-catalog",
+        "proposal-layout-applied",
+        "proposal-meaning-applied",
+        "proposal-dismissed",
+        "proposal-stale",
+        "proposal-not-applicable"
       ],
-      "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5)."
+      "$comment": "Only a code crosses the URL; the words for each live in src/content/workbench.json, whose contract requires one message per code. v4: the Capability Composer's outcomes (plan 7.5). v5: applying or dismissing an OV3 proposal (CC9)."
     },
     "from": {
       "anyOf": [
@@ -150,9 +155,10 @@
     "inspect": {
       "enum": [
         "findings",
-        "trail"
+        "trail",
+        "proposal"
       ],
-      "$comment": "v4: the inspector shows the candidate's findings or its revision trail."
+      "$comment": "v4: the inspector shows the candidate's findings or its revision trail. v5: or a proposal's meaning part, operation by operation (with turn: the turn that carried it)."
     },
     "kind": {
       "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/simulationKind",
@@ -173,7 +179,7 @@
         "inspector",
         "ov3"
       ],
-      "$comment": "v4: which panel the composer shows as its sheet on a phone, and on the right on a desktop (the inspector or the OV3 panel): URL state, so it works without a script (6.7)."
+      "$comment": "v4: which panel the composer shows as its sheet on a phone: URL state, so it works without a script (6.7). Above a phone's width the OV3 panel is always shown, and the inspector beside it while something is selected or it is asked for."
     }
   },
   "examples": [
@@ -195,5 +201,6 @@
       "conversation": "c0a1b2c3d4e5f",
       "turn": "t0a1b2c3d4e"
     }
-  ]
+  ],
+  "$comment": "v5: inspect=proposal; the proposal notices (CC9)."
 }

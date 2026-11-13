@@ -1,77 +1,187 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v3.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v4.json",
   "title": "Outcome view editor page data",
   "description": "The Views index, editor preview, checks and history. Sample ids and preview data belong to the viewing editor's retained turns.",
-  "$comment": "v2: every page's base is workbench/view v3's (the GCP integration's merge); nothing else changed.",
+  "$comment": "v2: every page's base is workbench/view v3's (the GCP integration's merge); nothing else changed. v4: references workbench/view v5 (CC9).",
   "$defs": {
-    "contractId": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/contractId" },
-    "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/revision" },
-    "etag": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/etag" },
-    "action": { "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/action" },
-    "timestamp": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
-    "actor": { "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json" },
-    "turnId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId" },
-    "state": { "enum": ["missing", "draft", "published", "archived"] },
-    "pointer": { "type": "string", "maxLength": 131072 },
+    "contractId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/contractId"
+    },
+    "revision": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/revision"
+    },
+    "etag": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/etag"
+    },
+    "action": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/action"
+    },
+    "timestamp": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "actor": {
+      "$ref": "https://www.sidefx.io/contracts/identity/actor/v1.json"
+    },
+    "turnId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+    },
+    "state": {
+      "enum": [
+        "missing",
+        "draft",
+        "published",
+        "archived"
+      ]
+    },
+    "pointer": {
+      "type": "string",
+      "maxLength": 131072
+    },
     "sample": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "conversationId", "at"],
+      "required": [
+        "id",
+        "conversationId",
+        "at"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/turnId" },
-        "conversationId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId" },
-        "at": { "$ref": "#/$defs/timestamp" }
+        "id": {
+          "$ref": "#/$defs/turnId"
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        }
       }
     },
     "checks": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["blocking", "unaccounted", "warnings", "fields"],
+      "required": [
+        "blocking",
+        "unaccounted",
+        "warnings",
+        "fields"
+      ],
       "properties": {
         "blocking": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["pointer", "expected", "actual"],
+            "required": [
+              "pointer",
+              "expected",
+              "actual"
+            ],
             "properties": {
-              "pointer": { "$ref": "#/$defs/pointer" },
-              "expected": { "type": "string", "maxLength": 65536 },
-              "actual": { "type": "string", "maxLength": 65536 }
+              "pointer": {
+                "$ref": "#/$defs/pointer"
+              },
+              "expected": {
+                "type": "string",
+                "maxLength": 65536
+              },
+              "actual": {
+                "type": "string",
+                "maxLength": 65536
+              }
             }
           }
         },
-        "unaccounted": { "type": "array", "items": { "$ref": "#/$defs/pointer" } },
-        "warnings": { "type": "array", "items": { "type": "string", "maxLength": 65536 } },
-        "fields": { "type": "array", "items": { "$ref": "#/$defs/pointer" } }
+        "unaccounted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pointer"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 65536
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pointer"
+          }
+        }
       }
     },
     "views": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["token", "nav", "network", "views"],
-      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/base" }],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "views"
+      ],
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/base"
+        }
+      ],
       "properties": {
-        "token": true, "nav": true, "network": true, "notice": true,
+        "token": true,
+        "nav": true,
+        "network": true,
+        "notice": true,
         "views": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["contractId", "state", "sampleCount"],
+            "required": [
+              "contractId",
+              "state",
+              "sampleCount"
+            ],
             "properties": {
-              "contractId": { "$ref": "#/$defs/contractId" },
-              "state": { "$ref": "#/$defs/state" },
-              "sampleCount": { "type": "integer", "minimum": 0 },
-              "sample": { "$ref": "#/$defs/turnId" },
-              "lastSeen": { "$ref": "#/$defs/timestamp" },
-              "name": { "type": "string", "minLength": 1, "maxLength": 120 },
-              "revision": { "$ref": "#/$defs/revision" },
-              "publishedRevision": { "$ref": "#/$defs/revision" },
-              "blockCount": { "type": "integer", "minimum": 0, "maximum": 40 },
-              "updatedAt": { "$ref": "#/$defs/timestamp" },
-              "updatedBy": { "$ref": "#/$defs/actor" }
+              "contractId": {
+                "$ref": "#/$defs/contractId"
+              },
+              "state": {
+                "$ref": "#/$defs/state"
+              },
+              "sampleCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sample": {
+                "$ref": "#/$defs/turnId"
+              },
+              "lastSeen": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "revision": {
+                "$ref": "#/$defs/revision"
+              },
+              "publishedRevision": {
+                "$ref": "#/$defs/revision"
+              },
+              "blockCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "updatedAt": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "updatedBy": {
+                "$ref": "#/$defs/actor"
+              }
             }
           }
         }
@@ -80,30 +190,97 @@
     "view-editor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["token", "nav", "network", "editor"],
-      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/base" }],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "editor"
+      ],
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/base"
+        }
+      ],
       "properties": {
-        "token": true, "nav": true, "network": true, "notice": true,
+        "token": true,
+        "nav": true,
+        "network": true,
+        "notice": true,
         "editor": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["contractId", "etag", "name", "state", "revision", "declaration", "samples", "checks", "canPublish", "canArchive", "maxViewBytes", "maxBlocks"],
+          "required": [
+            "contractId",
+            "etag",
+            "name",
+            "state",
+            "revision",
+            "declaration",
+            "samples",
+            "checks",
+            "canPublish",
+            "canArchive",
+            "maxViewBytes",
+            "maxBlocks"
+          ],
           "properties": {
-            "contractId": { "$ref": "#/$defs/contractId" },
-            "etag": { "$ref": "#/$defs/etag" },
-            "name": { "type": "string", "minLength": 1, "maxLength": 120 },
-            "state": { "$ref": "#/$defs/state" },
-            "revision": { "type": "integer", "minimum": 0, "maximum": 999999 },
-            "publishedRevision": { "$ref": "#/$defs/revision" },
-            "declaration": { "type": "string", "maxLength": 65536 },
-            "samples": { "type": "array", "items": { "$ref": "#/$defs/sample" } },
-            "selectedSample": { "$ref": "#/$defs/turnId" },
-            "preview": { "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json" },
-            "checks": { "$ref": "#/$defs/checks" },
-            "canPublish": { "type": "boolean" },
-            "canArchive": { "type": "boolean" },
-            "maxViewBytes": { "type": "integer", "minimum": 1, "maximum": 65536 },
-            "maxBlocks": { "type": "integer", "minimum": 1, "maximum": 40 }
+            "contractId": {
+              "$ref": "#/$defs/contractId"
+            },
+            "etag": {
+              "$ref": "#/$defs/etag"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "state": {
+              "$ref": "#/$defs/state"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            },
+            "publishedRevision": {
+              "$ref": "#/$defs/revision"
+            },
+            "declaration": {
+              "type": "string",
+              "maxLength": 65536
+            },
+            "samples": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/sample"
+              }
+            },
+            "selectedSample": {
+              "$ref": "#/$defs/turnId"
+            },
+            "preview": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json"
+            },
+            "checks": {
+              "$ref": "#/$defs/checks"
+            },
+            "canPublish": {
+              "type": "boolean"
+            },
+            "canArchive": {
+              "type": "boolean"
+            },
+            "maxViewBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "maxBlocks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            }
           }
         }
       }
@@ -111,36 +288,84 @@
     "view-history": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["token", "nav", "network", "history"],
-      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/base" }],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "history"
+      ],
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/base"
+        }
+      ],
       "properties": {
-        "token": true, "nav": true, "network": true, "notice": true,
+        "token": true,
+        "nav": true,
+        "network": true,
+        "notice": true,
         "history": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["contractId", "name", "etag", "revision", "revisions"],
+          "required": [
+            "contractId",
+            "name",
+            "etag",
+            "revision",
+            "revisions"
+          ],
           "properties": {
-            "contractId": { "$ref": "#/$defs/contractId" },
-            "name": { "type": "string", "minLength": 1, "maxLength": 120 },
-            "etag": { "$ref": "#/$defs/etag" },
-            "revision": { "$ref": "#/$defs/revision" },
+            "contractId": {
+              "$ref": "#/$defs/contractId"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "etag": {
+              "$ref": "#/$defs/etag"
+            },
+            "revision": {
+              "$ref": "#/$defs/revision"
+            },
             "revisions": {
               "type": "array",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["revision", "action", "by", "at", "state"],
+                "required": [
+                  "revision",
+                  "action",
+                  "by",
+                  "at",
+                  "state"
+                ],
                 "properties": {
-                  "revision": { "$ref": "#/$defs/revision" },
-                  "action": { "$ref": "#/$defs/action" },
-                  "by": { "$ref": "#/$defs/actor" },
-                  "at": { "$ref": "#/$defs/timestamp" },
-                  "state": { "$ref": "#/$defs/state" },
-                  "restoredFrom": { "$ref": "#/$defs/revision" }
+                  "revision": {
+                    "$ref": "#/$defs/revision"
+                  },
+                  "action": {
+                    "$ref": "#/$defs/action"
+                  },
+                  "by": {
+                    "$ref": "#/$defs/actor"
+                  },
+                  "at": {
+                    "$ref": "#/$defs/timestamp"
+                  },
+                  "state": {
+                    "$ref": "#/$defs/state"
+                  },
+                  "restoredFrom": {
+                    "$ref": "#/$defs/revision"
+                  }
                 }
               }
             },
-            "detail": { "$ref": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json" }
+            "detail": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json"
+            }
           }
         }
       }

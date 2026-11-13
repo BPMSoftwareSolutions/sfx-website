@@ -141,7 +141,12 @@
     "limit-bindings": "This composition holds as many bindings as it can.",
     "off-canvas": "That position is outside the canvas.",
     "canvas-full": "There’s no room left on the canvas. Arrange or move cards first.",
-    "unchanged": "Nothing changed."
+    "unchanged": "Nothing changed.",
+    "proposal-layout-applied": "The proposal’s layout part is applied. Nothing else changed.",
+    "proposal-meaning-applied": "The proposal’s meaning part is applied: the candidate is at its next revision.",
+    "proposal-dismissed": "Proposal dismissed. Nothing on the canvas changed.",
+    "proposal-stale": "That proposal was made for an earlier revision of the candidate, so nothing was applied. Ask OV3 again for the candidate as it stands.",
+    "proposal-not-applicable": "Nothing was applied: that part of the proposal doesn’t fit the candidate as declared."
   },
   "ui": {
     "brand": "Workbench",

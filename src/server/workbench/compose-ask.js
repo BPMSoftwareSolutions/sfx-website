@@ -5,7 +5,7 @@
  * frame's template, the instruction and the candidate whole (or not at all, when it does not fit the objective's bound:
  * CD9), proposed as a turn of that conversation, waiting for approval. It admits nothing: only the conversation's approve
  * post does (W1), and the approval card shows exactly that text. An answer is shown as an answer; a proposal can change
- * the canvas only once the estate declares its contract (CC9, U34).
+ * the canvas only as a proposal the person applies (CC9: ./compose-proposals.js).
  *
  *   panelOf   the panel's data (contracts/workbench/compose/ask.schema.json panel): the conversation, each turn as the
  *             conversation's page draws it (./view.js), what an ask carries against the bound, the instruction box
@@ -73,14 +73,28 @@ export function createComposeAsk(deps) {
   }
 
   /**
+   * The form of a proposal the template shows OV3 (CC9): the frame's format with the outcome contract id policy pins
+   * (compose.proposal: no module names it) and the first input and product roles policy names (CC14).
+   */
+  const format = fill(A.format, { contract: policy.compose.proposal, product: policy.compose.roles.products[0], input: policy.compose.roles.inputs[0] });
+  /** A card's footprint and the furthest a card may sit on the grid, as the template states them (policy compose). */
+  const grid = {
+    cardColumns: String(policy.compose.card.columns),
+    cardRows: String(policy.compose.card.rows),
+    maxX: String(policy.compose.grid.columns - policy.compose.card.columns),
+    maxY: String(policy.compose.grid.rows - policy.compose.card.rows),
+  };
+
+  /**
    * The objective an ask composes (CD9): the frame's template with the composition's title, the candidate's revision,
-   * digest and canonical form (whole, no layout), what it is about, and the instruction. The instruction sits inside
-   * the template, so the objective's length is the length without it plus the instruction's own.
+   * digest and canonical form (whole, no layout), what it is about, the instruction, and the form a proposal takes
+   * (CC9) with the grid it is laid out on. The instruction sits inside the template, so the objective's length is the
+   * length without it plus the instruction's own.
    * @param {any} doc @param {string} instruction normalized @param {Subject | undefined} subject
    */
   function composed(doc, instruction, subject) {
     const c = doc.candidate;
-    return normalizeObjective(fill(A.template, { title: doc.title, revision: String(c.revision), digest: c.digest, candidate: canonicalCandidate(c), subject: subjectText(c, subject), instruction }));
+    return normalizeObjective(fill(A.template, { title: doc.title, revision: String(c.revision), digest: c.digest, candidate: canonicalCandidate(c), subject: subjectText(c, subject), instruction, format, ...grid }));
   }
 
   /**

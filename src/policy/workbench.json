@@ -113,6 +113,8 @@
     },
     "gridPixels": 24,
     "circuitItemsShown": 12,
-    "replayRunsShown": 20
+    "replayRunsShown": 20,
+    "proposal": "composition-change-proposal.v1",
+    "proposalsKept": 20
   }
 }

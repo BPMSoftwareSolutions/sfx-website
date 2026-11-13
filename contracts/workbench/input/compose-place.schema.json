@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-place/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-place/v2.json",
   "title": "Place a capability",
   "description": "Placing a declared capability on the canvas (screens 3 and 4): the capability's id and namespace, and, from a drop, its first position. The server resolves the rest from the person's own validated catalog and details reads, never from the post, and answers 422 for a capability the catalog does not list (CC3).",
-  "$comment": "CC3: no member for a name, a digest, a contract or a port. CC2: the one post that carries both a capability and a position. q and section only say which catalog search to show again.",
+  "$comment": "CC3: no member for a name, a digest, a contract or a port. CC2: the one post that carries both a capability and a position. q and section only say which catalog search to show again. v2: references query/workbench v5 (CC9).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -37,7 +37,7 @@
       "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"
     },
     "q": {
-      "$ref": "https://www.sidefx.io/contracts/query/workbench/v4.json#/properties/q"
+      "$ref": "https://www.sidefx.io/contracts/query/workbench/v5.json#/properties/q"
     },
     "section": {
       "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"

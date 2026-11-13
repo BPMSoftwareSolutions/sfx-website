@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/composition/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/composition/v3.json",
   "title": "Stored composition",
   "description": "One person's composition in the content store (collection `compositions`, key p<principal>.<composition id>; docs/capability-composer-plan.md 7.3): a candidate (the meaning: cards and bindings, with its own revision and digest), its layout (where the cards sit, with a revision of its own), the last check kept about it, and the revisions undo and redo return to. Validated before every write and after every read (src/store/content/documents.js).",
-  "$comment": "CC1: closed, with no member for a run, a schedule, a trigger or an admission state; what became of a composition is derived from its conversation's turns (GD7). CC2: candidate and layout are separate required members, and the candidate's digest covers the candidate alone. CC3: a card's capability is what the person's validated reads answered, never the request. CC4: a binding has no member for validity. CC5: a check is kept with whose read, when, the answer's digest and the candidate digest it judged. CC11: an admitted assembly is never stored here; a derived composition names its basis. CC12: keyed under the owner's principal, which the document repeats; a document whose principal differs from its key is never returned. CC15: every list bounded; policy/workbench compose bounds them further. What the schema cannot state (a binding's ends and a position name cards of the candidate; the digest is the candidate's) is Ring 0 structure in src/lib/composition.js, which the service runs before every write. Stored compositions change only additively, or with a declared migration on read (X10). v2 (2026-11-13, additive: every stored v1 document stays valid): checkedLayout, the layout as it was when the kept check was read (its revision and each card's position), kept with the check so the status strip can say how many cards have moved under it (docs/capability-composer-plan.md 6.7; CC2: layout only). The check's writer (VL1) keeps it; nothing writes a check today (U31). Kept only with a check (dependentRequired).",
+  "$comment": "CC1: closed, with no member for a run, a schedule, a trigger or an admission state; what became of a composition is derived from its conversation's turns (GD7). CC2: candidate and layout are separate required members, and the candidate's digest covers the candidate alone. CC3: a card's capability is what the person's validated reads answered, never the request. CC4: a binding has no member for validity. CC5: a check is kept with whose read, when, the answer's digest and the candidate digest it judged. CC11: an admitted assembly is never stored here; a derived composition names its basis. CC12: keyed under the owner's principal, which the document repeats; a document whose principal differs from its key is never returned. CC15: every list bounded; policy/workbench compose bounds them further. What the schema cannot state (a binding's ends and a position name cards of the candidate; the digest is the candidate's) is Ring 0 structure in src/lib/composition.js, which the service runs before every write. Stored compositions change only additively, or with a declared migration on read (X10). v2 (2026-11-13, additive: every stored v1 document stays valid): checkedLayout, the layout as it was when the kept check was read (its revision and each card's position), kept with the check so the status strip can say how many cards have moved under it (docs/capability-composer-plan.md 6.7; CC2: layout only). The check's writer (VL1) keeps it; nothing writes a check today (U31). Kept only with a check (dependentRequired). v3: proposals, what the person did with each OV3 proposal (CC9).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -89,6 +89,63 @@
         },
         "positions": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/layout/properties/positions"
+        }
+      }
+    },
+    "proposals": {
+      "type": "array",
+      "maxItems": 50,
+      "x-uniqueBy": "turn",
+      "$comment": "v3 (CC9; plan 4.5, a proposal's states): what the person did with each proposal OV3 answered in the composition's own conversation, by the turn that carried it: when each part was applied and the revision it made, and when it was dismissed. A finished turn is never rewritten (W5): what became of its proposal is the composition's. At most policy/workbench compose.proposalsKept, the newest kept; a proposal with no entry is proposed or stale, as the candidate's digest says.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "turn"
+        ],
+        "minProperties": 2,
+        "properties": {
+          "turn": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+          },
+          "layout": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "revision"
+            ],
+            "$comment": "Its layout part applied: when, and the layout revision it made.",
+            "properties": {
+              "at": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+              },
+              "revision": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+              }
+            }
+          },
+          "meaning": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "revision"
+            ],
+            "$comment": "Its meaning part applied: when, and the candidate revision it made (the kept revision names the turn and the part, workbench/composition-revision ref).",
+            "properties": {
+              "at": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+              },
+              "revision": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+              }
+            }
+          },
+          "dismissed": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+            "$comment": "When the person dismissed it: it is no longer drawn on the canvas, and nothing more of it can be applied."
+          }
         }
       }
     }

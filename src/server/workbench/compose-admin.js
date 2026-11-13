@@ -170,6 +170,7 @@ export function createComposeAdmin(deps) {
         inspector: await edits.inspectorOf(ctx, doc, { drift, ...view }),
         outlineForm: await edits.outlineOf(ctx, doc, { drift, ...view }),
         ov3: await ask.panelOf(ctx, doc, state.ask),
+        proposal: { state: 'none' },
       },
       { status: state.status, title: doc.title }
     );
