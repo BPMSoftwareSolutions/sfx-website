@@ -55,7 +55,6 @@ export default function render(ctx) {
         : list.state === 'none'
           ? html`<div class="wb-empty">${icon('canvas', 'wb-i-lg')}<b>${L.empty}</b><span>${L.emptyText}</span>${post({ cls: 'wb-inline-form', action: paths.compose(), intent: 'compose-new', token: d.token, body: html`<button class="wb-btn wb-btn-primary wb-btn-sm" type="submit"${off}>${icon('plus', 'wb-i-sm')}${cc.frame.newComposition}</button>` })}</div>`
           : absence({ icon: 'key', title: L.needsIdentity, text: L.needsIdentityText })}
-      <div class="wb-section-h"><h2>${L.assemblies}</h2><span class="wb-muted">${L.assembliesSub}</span></div>
       ${assembliesList(d.assemblies)}
     </div>`,
   });

@@ -378,14 +378,21 @@ function nonePanel(d) {
 function panel(d, p) {
   const I = E.inspector;
   const open = p.close !== false;
-  return html`<aside class="${cx('wb-cc-panel', 'wb-cc-insp', open && 'is-sheet')}" id="wb-cc-insp" aria-labelledby="wb-insp-h">
+  // The page may name the phone's sheet itself (?panel=): then this panel is the sheet only when it is the one named.
+  const sheet = typeof d.inspectorSheet === 'boolean' ? d.inspectorSheet : open;
+  return html`<aside class="${cx('wb-cc-panel', 'wb-cc-insp', sheet && 'is-sheet')}" id="wb-cc-insp" aria-labelledby="wb-insp-h">
       <div class="wb-cc-ph"><span class="wb-cc-ph-ico">${icon(p.ic, 'wb-i-sm')}</span><div class="wb-cc-ph-t"><h2 id="wb-insp-h">${p.title}</h2>${p.kicker ? html`<span>${p.kicker}</span>` : ''}</div>${open ? html`<a class="wb-icon-btn wb-sm" href="${here(d)}" aria-label="${I.close}" title="${I.close}">${icon('x', 'wb-i-sm')}</a>` : ''}</div>
       <div class="wb-cc-pb">${p.body}</div>${p.foot ? html`<div class="wb-cc-pf">${p.foot}</div>` : ''}
     </aside>`;
 }
 
-/** @param {any} d ctx.data */
-export function inspectorPanel(d) {
+/**
+ * @param {any} d ctx.data
+ * @param {{sheet?: boolean}} [o] sheet: whether the page made this panel the phone's sheet (the page decides when the
+ *   viewer named a panel); otherwise the panel is the sheet whenever something is selected.
+ */
+export function inspectorPanel(d, o = {}) {
+  if (typeof o.sheet === 'boolean') d = { ...d, inspectorSheet: o.sheet };
   const i = d.inspector;
   if (i.state !== 'ok') return nonePanel(d);
   if (i.kind === 'card') return cardPanel(d, i.card);

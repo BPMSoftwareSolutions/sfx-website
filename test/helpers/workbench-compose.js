@@ -9,7 +9,9 @@
  *   observeWorkbenchCompose      for the contract crawl (observe.js): the page contexts, every post the composer's
  *                                forms make (workbench/input/compose-*), the workbench query on every redirect and
  *                                link (query/workbench), every stored composition and kept revision
- *                                (workbench/composition, workbench/composition-revision) and every log line
+ *                                (workbench/composition, workbench/composition-revision), every stored
+ *                                conversation (workbench/conversation: a composition's own, with its asks) and
+ *                                every log line
  *
  * Each region's track adds its states in its own file, called in this order by driveCompose:
  *   ./workbench-compose-documents.js  the compositions page and the catalog panel (screens 1 to 3)
@@ -165,6 +167,8 @@ export function composeBrowser(app, fetch, who) {
  */
 export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect }) {
   const clock = { t: START };
+  /** Runs admitted by an approval the crawl posted through a rendered form: the only admissions X2 allows. */
+  let approvals = 0;
   const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
   owner.fake.setCatalog(composeCatalog());
   const fetch = fetchFor(owner.app);
@@ -191,6 +195,7 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
     assert.equal(res.status, opts.status ?? 303, `${label}: status`);
     if (res.status !== 303) return { fields, page: res, location: '' };
     const location = String(res.headers.location);
+    if (fields.get('intent') === 'approve' && noticeIn(location) === 'admitted') approvals += 1;
     onRedirect?.(label, location);
     return { fields, page: await br.get(`${label} -> ${location}`, location), location };
   };
@@ -277,7 +282,7 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await driveSimulate(drive);
   await driveAsk(drive);
 
-  assert.equal(owner.fake.admissions.length, 0, 'nothing in the Capability Composer admits a run but an approval (X2, CC1)');
+  assert.equal(owner.fake.admissions.length, approvals, 'nothing in the Capability Composer admits a run but an approval, one run each (X2, W1, W2, CC1)');
   return { apps: [owner.app, offApp] };
 }
 
@@ -304,7 +309,7 @@ export async function observeWorkbenchCompose({ t, add }) {
   const seen = [];
   const views = composeViews((key, ctx) => seen.push({ key, ctx }));
   /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
-  const kept = { compositions: new Map(), 'composition-revisions': new Map() };
+  const kept = { compositions: new Map(), 'composition-revisions': new Map(), workbench: new Map() };
   /** @param {string} label @param {string} location */
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
@@ -316,7 +321,7 @@ export async function observeWorkbenchCompose({ t, add }) {
     views,
     fetchFor: (app) => {
       const snapshot = async () => {
-        for (const collection of /** @type {const} */ (['compositions', 'composition-revisions'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
+        for (const collection of /** @type {const} */ (['compositions', 'composition-revisions', 'workbench'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
       };
       return async (label, req) => {
         await snapshot();
@@ -334,6 +339,7 @@ export async function observeWorkbenchCompose({ t, add }) {
   });
 
   [...kept.compositions.values()].forEach((doc, i) => add('workbench/composition.schema.json', `workbench compose: stored composition ${i + 1} (${doc.compositionId} r${doc.candidate.revision})`, doc));
+  [...kept.workbench.values()].forEach((doc, i) => add('workbench/conversation.schema.json', `workbench compose: stored conversation ${i + 1} (${doc.conversationId}${doc.compositionId ? `, composition ${doc.compositionId}` : ''})`, doc));
   [...kept['composition-revisions'].values()].forEach((doc, i) => add('workbench/composition-revision.schema.json', `workbench compose: kept revision ${i + 1} (${doc.id})`, doc));
   for (const [i, app] of apps.entries()) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench compose app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));

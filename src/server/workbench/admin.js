@@ -156,7 +156,7 @@ export function createWorkbenchAdmin(deps) {
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
   const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });
-  const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, logger, now });
+  const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, logger, now, published: lifecycle.published });
 
   /** Form tokens are bound to the viewer who rendered the form. @param {Viewer} viewer */
   const formId = (viewer) => `workbench|${viewerKey(viewer)}`;

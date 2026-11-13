@@ -33,7 +33,8 @@
         "regions",
         "session",
         "compose",
-        "copyTitle"
+        "copyTitle",
+        "panels"
       ],
       "$comment": "The page's frame (6.7): its name, the modes, the composition's menu and delete confirmation, the regions' names, and what a viewer with no SideFX session is told.",
       "properties": {
@@ -194,6 +195,10 @@
         "copyTitle": {
           "$ref": "#/$defs/text",
           "$comment": "A duplicate's title: {title} is the original's."
+        },
+        "panels": {
+          "$ref": "#/$defs/text",
+          "$comment": "The phone's panel bar: its accessible name."
         }
       }
     },
@@ -4403,7 +4408,8 @@
           "disabled": "SideFX sign-in is off",
           "disabledText": "Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."
         },
-        "copyTitle": "{title} (copy)"
+        "copyTitle": "{title} (copy)",
+        "panels": "Panels"
       },
       "list": {
         "title": "Compositions",

@@ -139,8 +139,6 @@ export async function driveAsk(c) {
   }
   views.set(null);
 
-  // X2: the two approvals above admitted the only runs. They are this drive's own, counted here, so the driver's closing
-  // count still covers every other post of the composer.
+  // X2: the two approvals above admitted the only runs of this drive (the driver counts every approval at its end).
   assert.equal(owner.fake.admissions.length, admitted + 2, 'only the two approvals admitted runs (W1, X2)');
-  owner.fake.admissions.splice(admitted, 2);
 }

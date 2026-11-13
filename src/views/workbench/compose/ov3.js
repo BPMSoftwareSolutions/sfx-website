@@ -103,8 +103,9 @@ function askBox(d) {
  * The panel, right of the canvas.
  * @param {any} d ctx.data (contracts/workbench/compose-view.schema.json composer)
  * @param {import('../../layout.js').PageContext} [ctx] the page's context: the approval card names its viewer (turns.js)
+ * @param {{sheet?: boolean}} [o] sheet: the page made this panel the phone's sheet
  */
-export function ov3Panel(d, ctx) {
+export function ov3Panel(d, ctx, o = {}) {
   const A = cc.ask;
   const p = d.ov3;
   const t = p.thread;
@@ -121,7 +122,7 @@ export function ov3Panel(d, ctx) {
     : p.state === 'disabled'
       ? absence({ icon: 'signal-off', title: A.disabled, text: A.disabledText, tone: 'warn' })
       : absence({ icon: 'key', title: A.needsIdentity, text: A.needsIdentityText, tone: 'warn' });
-  return html`<aside class="wb-cc-panel wb-cc-ov3" aria-labelledby="wb-ov3-h" data-cc-panel="ov3">
+  return html`<aside class="${cx('wb-cc-panel', 'wb-cc-ov3', o.sheet && 'is-sheet')}" aria-labelledby="wb-ov3-h" data-cc-panel="ov3">
     <div class="wb-cc-ph"><span class="wb-cc-ph-ico wb-cc-ov3-ico">${miniEmblem(busy)}</span><div class="wb-cc-ph-t"><h2 id="wb-ov3-h">${A.title}</h2><span>${A.sub}</span></div>${conversation ? html`<a class="wb-icon-btn wb-sm" href="${paths.conversation(conversation.id)}" aria-label="${A.full}" title="${A.full}">${icon('external', 'wb-i-sm')}</a>` : ''}</div>
     <div class="wb-cc-pb wb-cc-thread"${busy && conversation ? html` data-wb-poll="${paths.state(conversation.id)}" data-wb-poll-seconds="${t.pollSeconds}"` : ''}>
       ${turns}

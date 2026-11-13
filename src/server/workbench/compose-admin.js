@@ -90,7 +90,10 @@ export const isComposeRoute = (route) => ['compose', 'composition', 'compose-sim
  *   done: (res: Res, path: string, notice: string, more?: Record<string, string>) => unknown,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
+ *   published?: (contractId: string) => Promise<any>,
  * }} deps
+ *   published: the outcome view published for a contract id (./views.js), so a record inside a kept answer (a finding)
+ *   is drawn through its view, and generically without one (W10, CD12).
  *   reads: the declaration reads (the scenario read among them) the canvas's expanded cards need; null while SideFX
  *   sign-in is off. service: the workbench's turn lifecycle, the only path to an admission (asking OV3 proposes a turn
  *   there; the replay reads the viewer's finished turns).
@@ -142,6 +145,7 @@ export function createComposeAdmin(deps) {
         composition: summaryOf(doc),
         ...view,
         outline: query.outline === '1',
+        ...(query.panel ? { panel: /** @type {'catalog'|'inspector'|'ov3'} */ (query.panel) } : {}),
         confirmDelete: query.confirm === 'delete',
         catalog: await documents.catalogPanel(ctx, doc),
         canvas: await canvas.canvasOf(ctx, doc, { drift, ...view }),

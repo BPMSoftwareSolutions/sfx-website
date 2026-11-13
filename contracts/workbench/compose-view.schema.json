@@ -8,127 +8,322 @@
     "summary": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "title", "createdAt", "updatedAt", "candidate", "layout"],
+      "required": [
+        "id",
+        "title",
+        "createdAt",
+        "updatedAt",
+        "candidate",
+        "layout"
+      ],
       "$comment": "The composition as the frame names it: its title, its candidate's revision and digest, its layout's revision, and its conversation and basis when it has them.",
       "properties": {
-        "id": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId" },
-        "title": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title" },
-        "createdAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
-        "updatedAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
-        "conversationId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId" },
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"
+        },
+        "createdAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
         "candidate": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["revision", "digest", "cards", "bindings"],
+          "required": [
+            "revision",
+            "digest",
+            "cards",
+            "bindings"
+          ],
           "properties": {
-            "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision" },
-            "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest" },
-            "cards": { "type": "integer", "minimum": 0, "maximum": 200 },
-            "bindings": { "type": "integer", "minimum": 0, "maximum": 400 }
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            },
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+            },
+            "cards": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "bindings": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400
+            }
           }
         },
         "layout": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["revision"],
-          "properties": { "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision" } }
+          "required": [
+            "revision"
+          ],
+          "properties": {
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            }
+          }
         },
-        "basis": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis" },
-        "canUndo": { "type": "boolean" },
-        "canRedo": { "type": "boolean" }
+        "basis": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis"
+        },
+        "canUndo": {
+          "type": "boolean"
+        },
+        "canRedo": {
+          "type": "boolean"
+        }
       }
     },
     "list": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["token", "nav", "network", "run", "compositions", "assemblies"],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "run",
+        "compositions",
+        "assemblies"
+      ],
       "$comment": "Screen 1 (and 2's way in): the person's compositions and the admitted assemblies as the estate declares them (not published today, U30).",
       "properties": {
-        "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token" },
-        "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav" },
-        "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState" },
-        "notice": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice" },
-        "run": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run" },
-        "compositions": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v1.json#/$defs/compositions" },
-        "assemblies": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json#/$defs/assemblies" }
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState"
+        },
+        "notice": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice"
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run"
+        },
+        "compositions": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v1.json#/$defs/compositions"
+        },
+        "assemblies": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json#/$defs/assemblies"
+        }
       }
     },
     "composer": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["token", "nav", "network", "run", "composition", "selection", "viewpoint", "altitude", "outline", "confirmDelete", "catalog", "canvas", "status", "inspector", "outlineForm", "ov3"],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "run",
+        "composition",
+        "selection",
+        "viewpoint",
+        "altitude",
+        "outline",
+        "confirmDelete",
+        "catalog",
+        "canvas",
+        "status",
+        "inspector",
+        "outlineForm",
+        "ov3"
+      ],
       "$comment": "The Capability Composer (6.7): the top bar's composition, the status strip, the catalog panel, the canvas, the inspector, the outline form and the OV3 panel. The selection, the viewpoint, the altitude and the outline form are URL state (query/workbench v4), so each works without a script.",
       "properties": {
-        "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token" },
-        "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav" },
-        "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState" },
-        "notice": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice" },
-        "run": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run" },
-        "composition": { "$ref": "#/$defs/summary" },
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState"
+        },
+        "notice": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice"
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run"
+        },
+        "composition": {
+          "$ref": "#/$defs/summary"
+        },
         "selection": {
           "type": "object",
           "additionalProperties": false,
           "$comment": "What the inspector shows: a card, a binding, or (inspect) the candidate's findings or its trail; nothing selected when empty.",
           "properties": {
-            "card": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId" },
-            "binding": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId" },
-            "inspect": { "enum": ["findings", "trail"] }
+            "card": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+            },
+            "binding": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+            },
+            "inspect": {
+              "enum": [
+                "findings",
+                "trail"
+              ]
+            }
           }
         },
-        "viewpoint": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint" },
-        "altitude": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude" },
-        "outline": { "type": "boolean", "$comment": "The outline form is the main view (?outline=1): for phones, no script and screen readers it is always rendered too." },
-        "confirmDelete": { "type": "boolean", "$comment": "Show the delete confirmation (?confirm=delete)." },
-        "catalog": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v1.json#/$defs/catalog" },
-        "canvas": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json#/$defs/canvas" },
-        "status": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json#/$defs/status" },
-        "inspector": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v1.json#/$defs/inspector" },
-        "outlineForm": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v1.json#/$defs/outline" },
-        "ov3": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/ask/v1.json#/$defs/panel" }
+        "viewpoint": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"
+        },
+        "altitude": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+        },
+        "outline": {
+          "type": "boolean",
+          "$comment": "The outline form is the main view (?outline=1): for phones, no script and screen readers it is always rendered too."
+        },
+        "confirmDelete": {
+          "type": "boolean",
+          "$comment": "Show the delete confirmation (?confirm=delete)."
+        },
+        "catalog": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/catalog/v1.json#/$defs/catalog"
+        },
+        "canvas": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json#/$defs/canvas"
+        },
+        "status": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json#/$defs/status"
+        },
+        "inspector": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v1.json#/$defs/inspector"
+        },
+        "outlineForm": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v1.json#/$defs/outline"
+        },
+        "ov3": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/ask/v1.json#/$defs/panel"
+        },
+        "panel": {
+          "enum": [
+            "catalog",
+            "inspector",
+            "ov3"
+          ],
+          "$comment": "The panel the viewer asked for (?panel=): the phone's sheet, and the right column on a desktop. Absent: the inspector when something is selected, else the OV3 panel; on a phone, no sheet until something is selected."
+        }
       }
     },
     "simulate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["token", "nav", "network", "run", "composition", "simulate"],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "run",
+        "composition",
+        "simulate"
+      ],
       "$comment": "Screens 16 to 20: the three simulations, each named on every frame it draws (CC7).",
       "properties": {
-        "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token" },
-        "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav" },
-        "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState" },
-        "notice": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice" },
-        "run": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run" },
-        "composition": { "$ref": "#/$defs/summary" },
-        "simulate": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json#/$defs/simulate" }
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState"
+        },
+        "notice": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice"
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run"
+        },
+        "composition": {
+          "$ref": "#/$defs/summary"
+        },
+        "simulate": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json#/$defs/simulate"
+        }
       }
     },
     "review": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["token", "nav", "network", "run", "composition", "review"],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "run",
+        "composition",
+        "review"
+      ],
       "$comment": "Screens 27 and 28: review before admission.",
       "properties": {
-        "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token" },
-        "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav" },
-        "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState" },
-        "notice": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice" },
-        "run": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run" },
-        "composition": { "$ref": "#/$defs/summary" },
-        "review": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json#/$defs/review" }
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState"
+        },
+        "notice": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice"
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run"
+        },
+        "composition": {
+          "$ref": "#/$defs/summary"
+        },
+        "review": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json#/$defs/review"
+        }
       }
     },
     "assembly": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["token", "nav", "network", "run", "assembly"],
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "run",
+        "assembly"
+      ],
       "$comment": "Screens 30 and 31: an admitted assembly, read-only (CC11). Not published today (U30).",
       "properties": {
-        "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token" },
-        "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav" },
-        "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState" },
-        "notice": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice" },
-        "run": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run" },
-        "assembly": { "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json#/$defs/assembly" }
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/networkState"
+        },
+        "notice": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/notice"
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/run"
+        },
+        "assembly": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json#/$defs/assembly"
+        }
       }
     }
   }

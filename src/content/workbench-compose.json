@@ -40,7 +40,8 @@
       "disabled": "SideFX sign-in is off",
       "disabledText": "Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."
     },
-    "copyTitle": "{title} (copy)"
+    "copyTitle": "{title} (copy)",
+    "panels": "Panels"
   },
   "list": {
     "title": "Compositions",

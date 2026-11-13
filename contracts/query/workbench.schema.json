@@ -161,11 +161,19 @@
     "step": {
       "type": "string",
       "pattern": "^(?:0|[1-9][0-9]{0,3})$",
-      "$comment": "v4: a walkthrough's step."
+      "$comment": "v4: a step: the walkthrough's (U32), or the kept step an evidence replay plays to."
     },
     "conversation": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId",
       "$comment": "v4: with ?turn, the viewer's own finished turn an evidence replay draws (CD13, CC12)."
+    },
+    "panel": {
+      "enum": [
+        "catalog",
+        "inspector",
+        "ov3"
+      ],
+      "$comment": "v4: which panel the composer shows as its sheet on a phone, and on the right on a desktop (the inspector or the OV3 panel): URL state, so it works without a script (6.7)."
     }
   },
   "examples": [
