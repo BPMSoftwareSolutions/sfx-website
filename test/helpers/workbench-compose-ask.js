@@ -125,7 +125,11 @@ export async function driveAsk(c) {
   // The inspector's "Ask OV3 why" (the edits track's form) with a longer instruction than the policy allows, refused:
   // the panel keeps the binding, and asks again.
   const inspecting = await expect(b, 'ask: the inspector on a binding (Ask OV3 why)', paths.withQuery(story.path, { binding }), 200);
-  const why = await submit(b, 'ask OV3 why (about a binding, too long)', inspecting, story.path, { ...ASK, binding }, { set: { instruction: long }, status: 422 });
+  // The OV3 panel stays beside the inspector (6.7): its ask box is on the page whatever is selected.
+  assert.match(inspecting.text, /id="wb-cc-insp"/, 'the inspector opens on the binding');
+  assert.match(inspecting.text, /id="wb-cc-ov3"/, 'the OV3 panel stays in view while a binding is selected (6.7)');
+  assert.match(inspecting.text, /id="wb-cc-ask-in"/, "the OV3 panel's ask box is there while a binding is selected");
+  const why =await submit(b, 'ask OV3 why (about a binding, too long)', inspecting, story.path, { ...ASK, binding }, { set: { instruction: long }, status: 422 });
   const whyAsked = await submit(b, 'ask OV3 why (from the panel, the binding kept)', why.page, story.path, { ...ASK, binding }, { set: { instruction } });
   assert.equal(noticeIn(whyAsked.location), 'asked');
   const whyApproved = await submit(b, 'approve the why (from the panel)', whyAsked.page, at, { intent: 'approve', turn: String(workbenchForms(whyAsked.page.text, at, 'approve').at(-1)?.get('turn')) });

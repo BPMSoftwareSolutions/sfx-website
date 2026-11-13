@@ -1912,9 +1912,10 @@ a.wb-pm-side:hover {color:var(--text);background:var(--panel-2)}
   .wb-cc-sizer {display:none}
 }
 /* ======================================================================== the build: finishing (canvas, simulate, list) */
-/* Tablet widths (6.7): the inspector and the OV3 panel take their own column beside the stage, narrower than on a wide
- * screen, so neither covers the canvas or the outline's products; the catalog stays a drawer over the stage's left edge
- * (the script folds it to a strip). The OV3 panel keeps the width its viewer chose, within what leaves the stage room. */
+/* Tablet widths (6.7): the OV3 panel takes its own column beside the work area, narrower than on a wide screen, so it
+ * never covers the canvas or the outline's products; the inspector opens over the stage's right edge (the work area's
+ * rule below); the catalog stays a drawer over the stage's left edge (the script folds it to a strip). The OV3 panel
+ * keeps the width its viewer chose, within what leaves the stage room. */
 @media (max-width:1279px) and (min-width:768px) {
   .wb-cc-insp,
   .wb-cc-ov3 {position:relative;top:auto;bottom:auto;right:auto;z-index:3;box-shadow:none}
@@ -1929,3 +1930,20 @@ a.wb-pm-side:hover {color:var(--text);background:var(--panel-2)}
 }
 /* A finding's records in review (CD12, W10): each through its outcome view, one under another. */
 .wb-pm-recs {display:grid;gap:10px;margin-top:8px}
+/* ======================================================================== OV3 always beside the canvas (6.7) */
+/* The work area: the stage and, while something is selected, the inspector. The OV3 panel stays right of it at every
+ * width above a phone's, whatever is selected, so the person can ask OV3 at any moment. Where the work area leaves the
+ * stage room, the inspector is a column between the stage and the OV3 panel (the design's page); where it does not, the
+ * inspector opens over the stage's right edge and closes with its close link or Esc. The query container is set only
+ * above a phone's width, so a phone's sheets stay fixed to the viewport; there the wrapper makes no box at all, and the
+ * stage and the panels are laid out as before (the outline form; each panel a sheet). */
+.wb-cc-work {position:relative;flex:1;min-width:0;min-height:0;display:flex}
+@media (min-width:768px) {
+  .wb-cc-work {container:cc-work/inline-size}
+}
+@container cc-work (max-width:860px) {
+  .wb-cc-work>.wb-cc-insp {position:absolute;top:0;right:0;bottom:0;z-index:6;box-shadow:0 0 60px -20px rgba(0,0,0,.95)}
+}
+@media (max-width:767px) {
+  .wb-cc-work {display:contents}
+}
