@@ -647,7 +647,7 @@ const schema756 = {"type":"string","pattern":"^(?:0|[1-9][0-9]{0,5})$","$comment
 const schema155 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"What the person asked, verbatim: tabs and line breaks allowed, other control characters not, never blank. Two linear patterns rather than one with a required non-space, so a long blank post can't backtrack. The policy's objectiveMaxChars bounds it further."};
 const schema241 = {"type":"string","pattern":"^c[0-9]{1,4}$","$comment":"c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."};
 const schema242 = {"type":"string","pattern":"^b[0-9]{1,4}$","$comment":"b and a number the composition mints once (its counters), never reused."};
-const pattern407 = new RegExp("^(?:0|[1-9][0-9]{0,5})$", "u");
+const pattern408 = new RegExp("^(?:0|[1-9][0-9]{0,5})$", "u");
 const pattern123 = new RegExp("^\\s*$", "u");
 const pattern44 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
 const pattern198 = new RegExp("^c[0-9]{1,4}$", "u");
@@ -806,7 +806,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err11 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -979,7 +979,7 @@ validate509.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const validate_compose_bind = validate510;
 const schema760 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-bind/v1.json","title":"Bind a product to an input","description":"Drawing a connector (screen 6): one product of one card offered to one input of another, each end named by its card, its role and its contract id as the card's declaration answered it. A candidate binding, unchecked: whether it holds is only ever the estate's answer (CC4).","$comment":"CC2: no member for a coordinate. CC4: nothing about whether it holds; the server refuses an end its card does not declare as a port.","type":"object","additionalProperties":false,"required":["_token","intent","at","from","to"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-bind"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField","$comment":"The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField"}},"examples":[{"_token":"token","intent":"compose-bind","at":"3","from":"c1|OUTCOME|financial-statements.v1","to":"c2|INPUT|financial-statements.v1"}]};
 const schema763 = {"type":"string","maxLength":220,"pattern":"^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$","$comment":"A binding end as a form posts it: card|role|contractId, so a list of targets is one select."};
-const pattern413 = new RegExp("^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
+const pattern414 = new RegExp("^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$", "u");
 
 function validate510(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-bind/v1.json" */;
@@ -1095,7 +1095,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err9 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1130,7 +1130,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern413.test(data3)){
+if(!pattern414.test(data3)){
 const err12 = {instancePath:instancePath+"/from",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},message:"must match pattern \""+"^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -1165,7 +1165,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern413.test(data4)){
+if(!pattern414.test(data4)){
 const err15 = {instancePath:instancePath+"/to",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/endField/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"},message:"must match pattern \""+"^c[0-9]{1,4}\\|[A-Z][A-Z0-9_]{0,39}\\|[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -1568,7 +1568,7 @@ validate513.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 export const validate_compose_move = validate514;
 const schema772 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/compose-move/v1.json","title":"Move a card","description":"Moving one card on the grid (a drag, the move mode's arrows, or the outline's form): layout only (CC2).","$comment":"CC2: members for a card and grid coordinates only; nothing about meaning.","type":"object","additionalProperties":false,"required":["_token","intent","card","x","y"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"compose-move"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"}},"examples":[{"_token":"token","intent":"compose-move","card":"c3","x":"33","y":"4"}]};
 const schema775 = {"type":"string","pattern":"^(?:0|[1-9][0-9]{0,2})$","$comment":"A grid coordinate as a form posts it (a decimal string, 0 to 999)."};
-const pattern417 = new RegExp("^(?:0|[1-9][0-9]{0,2})$", "u");
+const pattern418 = new RegExp("^(?:0|[1-9][0-9]{0,2})$", "u");
 
 function validate514(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/compose-move/v1.json" */;
@@ -1709,7 +1709,7 @@ errors++;
 if(data.x !== undefined){
 let data3 = data.x;
 if(typeof data3 === "string"){
-if(!pattern417.test(data3)){
+if(!pattern418.test(data3)){
 const err11 = {instancePath:instancePath+"/x",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1734,7 +1734,7 @@ errors++;
 if(data.y !== undefined){
 let data4 = data.y;
 if(typeof data4 === "string"){
-if(!pattern417.test(data4)){
+if(!pattern418.test(data4)){
 const err13 = {instancePath:instancePath+"/y",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -2081,7 +2081,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err9 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -2156,7 +2156,7 @@ errors++;
 if(data.x !== undefined){
 let data5 = data.x;
 if(typeof data5 === "string"){
-if(!pattern417.test(data5)){
+if(!pattern418.test(data5)){
 const err15 = {instancePath:instancePath+"/x",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -2181,7 +2181,7 @@ errors++;
 if(data.y !== undefined){
 let data6 = data.y;
 if(typeof data6 === "string"){
-if(!pattern417.test(data6)){
+if(!pattern418.test(data6)){
 const err17 = {instancePath:instancePath+"/y",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -2417,7 +2417,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err7 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -2563,7 +2563,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -2926,7 +2926,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -3097,7 +3097,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -3122,7 +3122,7 @@ errors++;
 if(data.revision !== undefined){
 let data3 = data.revision;
 if(typeof data3 === "string"){
-if(!pattern407.test(data3)){
+if(!pattern408.test(data3)){
 const err10 = {instancePath:instancePath+"/revision",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -3268,7 +3268,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err8 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -3429,7 +3429,7 @@ errors++;
 if(data.at !== undefined){
 let data2 = data.at;
 if(typeof data2 === "string"){
-if(!pattern407.test(data2)){
+if(!pattern408.test(data2)){
 const err7 = {instancePath:instancePath+"/at",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,5})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,5})$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -5414,7 +5414,7 @@ validate533.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_view_restore = validate534;
 const schema848 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/input/view-restore/v1.json","title":"Restore outcome view revision post","type":"object","additionalProperties":false,"required":["_token","intent","etag","revision"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"},"intent":{"const":"view-restore"},"etag":{"$ref":"https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/etag"},"revision":{"type":"string","pattern":"^[1-9][0-9]{0,5}$","examples":["1"]}},"examples":[{"_token":"token","intent":"view-restore","etag":"\"b62f52bead613650\"","revision":"1"}]};
-const pattern452 = new RegExp("^[1-9][0-9]{0,5}$", "u");
+const pattern453 = new RegExp("^[1-9][0-9]{0,5}$", "u");
 
 function validate534(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/input/view-restore/v1.json" */;
@@ -5565,7 +5565,7 @@ errors++;
 if(data.revision !== undefined){
 let data3 = data.revision;
 if(typeof data3 === "string"){
-if(!pattern452.test(data3)){
+if(!pattern453.test(data3)){
 const err12 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,5}$"},message:"must match pattern \""+"^[1-9][0-9]{0,5}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
