@@ -713,11 +713,10 @@
       "additionalProperties": false,
       "required": [
         "card",
-        "capabilityId",
         "role",
         "contractId"
       ],
-      "$comment": "One end of a binding, by its card, the capability that card pins (its declared name when read) and the role and contract id its declaration answered (CC4: shown, never compared).",
+      "$comment": "One end of a binding, by its card, the capability that card pins (its declared name when read) and the role and contract id its declaration answered (CC4: shown, never compared). capabilityId is absent only for an end whose card the document does not hold (the service never writes one; such a document is drawn as it is).",
       "properties": {
         "card": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"

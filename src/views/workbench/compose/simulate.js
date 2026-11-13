@@ -368,7 +368,7 @@ function capabilities(d) {
 }
 
 /** One end of a binding: the card's capability as read and the contract its declaration answered (CC4: never compared). @param {any} e */
-const endOf = (e) => html`<span class="wb-pm-end"><b>${e.name ?? e.capabilityId}</b><code>${e.contractId}</code></span>`;
+const endOf = (e) => html`<span class="wb-pm-end"><b>${e.name ?? e.capabilityId ?? e.card}</b><code>${e.contractId}</code></span>`;
 
 /** Each binding with its finding for the candidate as it stands (fact 1), or why it has none. @param {any} d */
 function bindings(d) {

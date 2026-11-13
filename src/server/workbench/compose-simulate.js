@@ -165,8 +165,10 @@ export function createComposeSimulate(deps) {
     const cards = new Map(cand.cards.map((/** @type {any} */ c) => [c.id, c]));
     /** @param {{card: string, role: string, contractId: string}} e */
     const end = (e) => {
+      // The service keeps every binding's ends on the candidate's cards (src/lib/composition.js integrityProblems); a
+      // document that doesn't is drawn as it is, never guessed at.
       const cap = cards.get(e.card)?.capability;
-      return { card: e.card, capabilityId: cap.capabilityId, ...(cap.name !== undefined ? { name: cap.name } : {}), role: e.role, contractId: e.contractId };
+      return { card: e.card, ...(cap ? { capabilityId: cap.capabilityId } : {}), ...(cap?.name !== undefined ? { name: cap.name } : {}), role: e.role, contractId: e.contractId };
     };
     return {
       check: check
