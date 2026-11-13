@@ -415,15 +415,19 @@
           "required": [
             "compositionId",
             "candidateRevision",
+            "candidateDigest",
             "instruction"
           ],
-          "$comment": "v4: the instruction as the person gave it and the candidate revision the composed objective carried.",
+          "$comment": "v4: the instruction as the person gave it and the candidate revision and digest the composed objective carried (the stored turn's compose, compose-defs askRef).",
           "properties": {
             "compositionId": {
               "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId"
             },
             "candidateRevision": {
               "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            },
+            "candidateDigest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
             },
             "instruction": {
               "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective"
@@ -434,6 +438,13 @@
             "binding": {
               "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
             }
+          },
+          "not": {
+            "required": [
+              "card",
+              "binding"
+            ],
+            "type": "object"
           }
         }
       }

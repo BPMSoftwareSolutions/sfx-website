@@ -105,6 +105,11 @@ function journeyOf(turn, live, scope, names) {
     const e = turn.evidence;
     out.evidence = { state: e.state, basisRows: e.basis?.length ?? 0, timing: Boolean(e.timing && (e.timing.steps?.length || e.timing.totalSeconds !== undefined)), attempts: e.attempts?.length ?? 0 };
   }
+  // Composed from a composition (docs/capability-composer-plan.md CD8): the instruction as given, the candidate it carried.
+  if (turn.compose) {
+    const c = turn.compose;
+    out.compose = { compositionId: c.compositionId, candidateRevision: c.candidateRevision, candidateDigest: c.candidateDigest, instruction: c.instruction, ...(c.card ? { card: c.card } : {}), ...(c.binding ? { binding: c.binding } : {}) };
+  }
   return out;
 }
 
@@ -143,8 +148,10 @@ function liveOf(live) {
  * @param {any} doc @param {Map<string, Live>} live @param {Map<string, Record<string, any>>} [scopes] each ready service turn's scope
  * @param {Readonly<Record<string, string>>} [names] declared names by capability id (the service chip's name)
  * @param {Map<string, OutcomeModel>} [outcomes] each finished turn's answer as drawn (./outcomes.js)
+ * @param {{id: string, title: string}} [composition] the composition whose own conversation this is, while the person
+ *   still has it (docs/capability-composer-plan.md 6.8: back to its composition)
  */
-export function conversationOf(doc, live, scopes = new Map(), names = {}, outcomes = new Map()) {
+export function conversationOf(doc, live, scopes = new Map(), names = {}, outcomes = new Map(), composition) {
   const last = doc.turns.length - 1;
   return {
     id: doc.conversationId,
@@ -155,6 +162,7 @@ export function conversationOf(doc, live, scopes = new Map(), names = {}, outcom
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
     turns: doc.turns.map((/** @type {any} */ t, /** @type {number} */ i) => turnOf(t, i === last, live.get(t.turnId), scopes.get(t.turnId), names, outcomes.get(t.turnId))),
+    ...(composition ? { composition: { id: composition.id, title: composition.title } } : {}),
   };
 }
 
