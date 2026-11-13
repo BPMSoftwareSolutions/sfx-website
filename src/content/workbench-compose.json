@@ -114,7 +114,152 @@
     "close": "Close the catalog",
     "open": "Open the catalog"
   },
-  "canvas": {},
+  "canvas": {
+    "label": "Canvas: {title}. {cards} cards, {bindings} bindings.",
+    "describe": "The outline lists the same composition, with a form for every edit.",
+    "drop": "Drop a capability here",
+    "emptyTitle": "Nothing on the canvas yet",
+    "emptyText": "Place a capability from the catalog, or ask OV3 to propose one.",
+    "place": "Place a capability",
+    "ask": "Ask OV3",
+    "card": {
+      "label": "{name}, {id}, {state}",
+      "inputs": "Inputs",
+      "products": "Products",
+      "scenarios": "{count} scenarios",
+      "scenario": "1 scenario",
+      "moreContracts": "+{count} declared",
+      "pins": "Pins {digest}",
+      "resolving": "Reading its declaration…",
+      "circuit": "Capability circuit",
+      "circuitIn": "Input",
+      "circuitEvent": "Event",
+      "circuitOut": "Outcome",
+      "circuitRead": "Its circuit, as read {time}",
+      "circuitNone": "Its deeper circuits aren’t available to read.",
+      "circuitOther": "Read now: the card pins another revision.",
+      "circuitMore": "+{count} more, as its circuit answers"
+    },
+    "binding": {
+      "label": "{state}: {from} to {to}",
+      "between": "{from} to {to}",
+      "unchecked": "Unchecked",
+      "holds": "Holds",
+      "fails": "Does not hold",
+      "stale": "Stale",
+      "staleHeld": "Stale · held at r{revision}",
+      "staleFailed": "Stale · did not hold at r{revision}",
+      "unavailable": "Unavailable",
+      "notPublished": "Not published",
+      "text": {
+        "unchecked": "A claim the estate has not judged as the candidate stands.",
+        "holds": "The estate answered that this binding holds.",
+        "fails": "The estate answered that this binding does not hold.",
+        "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+        "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
+        "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+      },
+      "drawing": "Drop on an input"
+    },
+    "declaration": {
+      "current": "Current",
+      "newer": "Newer revision",
+      "gone": "No longer declared",
+      "unreadable": "Unreadable",
+      "text": {
+        "current": "The revision this card pins is the one the catalog declares now.",
+        "newer": "The estate declares a later revision than this card pins.",
+        "gone": "The catalog does not list this capability any more. Only you remove the card.",
+        "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+      }
+    },
+    "simulation": {
+      "walkthrough": "Projected · nothing ran",
+      "fixtures": "On fixtures",
+      "replay": "Replayed"
+    },
+    "tools": {
+      "label": "Canvas tools",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit",
+      "zoomNote": "Zoom is only size",
+      "arrange": "Arrange",
+      "undo": "Undo",
+      "redo": "Redo",
+      "outline": "Outline",
+      "viewpoint": "Viewpoint",
+      "altitude": "Altitude",
+      "notPublished": "Not published",
+      "here": "Here"
+    },
+    "viewpoints": {
+      "capabilities": "Capabilities",
+      "contracts": "Contracts",
+      "providers": "Providers",
+      "workflow": "Workflow",
+      "orchestration": "Orchestration"
+    },
+    "altitudes": {
+      "domain": "Circuit domain",
+      "assembly": "Circuit assembly",
+      "capability": "Capability circuit",
+      "detail": "Detailed circuits"
+    },
+    "viewpointBar": {
+      "title": "Viewpoint: {viewpoint}",
+      "note": "A viewpoint changes what is drawn, never the candidate.",
+      "same": "The same in every viewpoint",
+      "none": "Not published: the estate publishes no {viewpoint} view of an assembly to this consumer yet.",
+      "what": {
+        "capabilities": "Each card’s capability: its declared name, id and revision.",
+        "contracts": "The contracts each card takes and produces, and the claim each binding makes.",
+        "providers": "The provider behind each capability, as the estate declares it.",
+        "workflow": "The order the estate declares for the assembly.",
+        "orchestration": "How the estate declares the assembly is run."
+      }
+    },
+    "altitudeBar": {
+      "note": "How far in. The canvas never invents a level; zoom is only size.",
+      "sub": {
+        "domain": "The domains an assembly takes part in",
+        "assembly": "Capabilities connected by bindings: this canvas",
+        "capability": "One capability: Input → Event → Outcome",
+        "detail": "Its scenario network, as its circuit answers"
+      },
+      "from": {
+        "domain": "Not published",
+        "assembly": "This composition",
+        "capability": "From its details read",
+        "detail": "From its circuit read"
+      },
+      "inCard": "In {card}",
+      "back": "Back to the circuit assembly",
+      "domainNone": "Not published: the estate publishes no read of circuit domains to this consumer yet. The canvas draws no level of its own.",
+      "domainPlate": "Not published: no read of circuit domains is published to this consumer yet.",
+      "dimmed": "The rest of the assembly stays in place, dimmed."
+    },
+    "status": {
+      "draft": "Draft",
+      "derived": "Derived from {name} r{revision}",
+      "candidate": "Candidate r{revision}",
+      "digest": "the candidate’s digest",
+      "layout": "Layout r{revision}",
+      "checked": "Checked {time}",
+      "yourRead": "your read",
+      "readBy": "{name}’s read",
+      "otherRead": "another person’s read",
+      "current": "for r{revision}, as it stands",
+      "stale": "for r{revision}: stale, the candidate is at r{now}",
+      "unchecked": "Not checked yet",
+      "notPublished": "No check is published to this consumer yet",
+      "unavailable": "The check couldn’t be read just now",
+      "admissible": "Admissible, as answered",
+      "notAdmissible": "Not admissible, as answered",
+      "checkNow": "Check now",
+      "checkNote": "Asks the estate and runs nothing. No check is published to this consumer yet."
+    }
+  },
   "edits": {},
   "simulate": {},
   "ask": {}

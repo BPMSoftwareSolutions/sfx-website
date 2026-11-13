@@ -1882,3 +1882,6 @@ a.wb-pm-side:hover {color:var(--text);background:var(--panel-2)}
   .wb-sts-table tbody th,
   .wb-sts-table td:last-child {display:block;width:auto;padding:0;border:0}
 }
+/* ======================================================================== the build: the canvas track */
+/* What the script moves is rendered by the server and hidden (plan 7.7): an SVG element has no [hidden] rule of its own. */
+.wb-cv [hidden] {display:none}

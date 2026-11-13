@@ -513,8 +513,630 @@
     "canvas": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "The canvas, its cards, connectors, toolbar, viewpoints, altitudes and status strip: the canvas track's.",
-      "properties": {}
+      "required": [
+        "label",
+        "describe",
+        "drop",
+        "emptyTitle",
+        "emptyText",
+        "place",
+        "ask",
+        "card",
+        "binding",
+        "declaration",
+        "simulation",
+        "tools",
+        "viewpoints",
+        "altitudes",
+        "viewpointBar",
+        "altitudeBar",
+        "status"
+      ],
+      "$comment": "The canvas track's words (docs/capability-composer-plan.md 6.3 screens 2, 4, 6 to 8, 11 to 14; 6.6; 6.7): the canvas, its cards, connectors and their facts, its toolbar, the viewpoint and altitude bars, and the status strip. The words about a capability, a contract or a finding are data, never here (CC14).",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "describe": {
+          "$ref": "#/$defs/text"
+        },
+        "drop": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyText": {
+          "$ref": "#/$defs/text"
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "ask": {
+          "$ref": "#/$defs/text"
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "inputs",
+            "products",
+            "scenarios",
+            "scenario",
+            "moreContracts",
+            "pins",
+            "resolving",
+            "circuit",
+            "circuitIn",
+            "circuitEvent",
+            "circuitOut",
+            "circuitRead",
+            "circuitNone",
+            "circuitOther",
+            "circuitMore"
+          ],
+          "$comment": "A card (screen 4): its parts, the card being read, and an expanded card's capability circuit (screen 11).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "inputs": {
+              "$ref": "#/$defs/text"
+            },
+            "products": {
+              "$ref": "#/$defs/text"
+            },
+            "scenarios": {
+              "$ref": "#/$defs/text"
+            },
+            "scenario": {
+              "$ref": "#/$defs/text"
+            },
+            "moreContracts": {
+              "$ref": "#/$defs/text"
+            },
+            "pins": {
+              "$ref": "#/$defs/text"
+            },
+            "resolving": {
+              "$ref": "#/$defs/text"
+            },
+            "circuit": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitIn": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitEvent": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitOut": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitRead": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitNone": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitOther": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitMore": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "between",
+            "unchecked",
+            "holds",
+            "fails",
+            "stale",
+            "staleHeld",
+            "staleFailed",
+            "unavailable",
+            "notPublished",
+            "text",
+            "drawing"
+          ],
+          "$comment": "A connector's fact (3.4, frame fact 1): each state's word and what it says, never a lighter kind of valid for unchecked (CC4).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "between": {
+              "$ref": "#/$defs/text"
+            },
+            "unchecked": {
+              "$ref": "#/$defs/text"
+            },
+            "holds": {
+              "$ref": "#/$defs/text"
+            },
+            "fails": {
+              "$ref": "#/$defs/text"
+            },
+            "stale": {
+              "$ref": "#/$defs/text"
+            },
+            "staleHeld": {
+              "$ref": "#/$defs/text"
+            },
+            "staleFailed": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unchecked",
+                "holds",
+                "fails",
+                "stale",
+                "unavailable",
+                "notPublished"
+              ],
+              "properties": {
+                "unchecked": {
+                  "$ref": "#/$defs/text"
+                },
+                "holds": {
+                  "$ref": "#/$defs/text"
+                },
+                "fails": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "drawing": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "declaration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "current",
+            "newer",
+            "gone",
+            "unreadable",
+            "text"
+          ],
+          "$comment": "A card's declaration (3.4, frame fact 2): each state's word and what it says.",
+          "properties": {
+            "current": {
+              "$ref": "#/$defs/text"
+            },
+            "newer": {
+              "$ref": "#/$defs/text"
+            },
+            "gone": {
+              "$ref": "#/$defs/text"
+            },
+            "unreadable": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "current",
+                "newer",
+                "gone",
+                "unreadable"
+              ],
+              "properties": {
+                "current": {
+                  "$ref": "#/$defs/text"
+                },
+                "newer": {
+                  "$ref": "#/$defs/text"
+                },
+                "gone": {
+                  "$ref": "#/$defs/text"
+                },
+                "unreadable": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "simulation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "walkthrough",
+            "fixtures",
+            "replay"
+          ],
+          "$comment": "A simulation's kind, on the canvas it draws over (3.4, frame fact 3; CC7). The banner is the simulate track's.",
+          "properties": {
+            "walkthrough": {
+              "$ref": "#/$defs/text"
+            },
+            "fixtures": {
+              "$ref": "#/$defs/text"
+            },
+            "replay": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "zoomIn",
+            "zoomOut",
+            "fit",
+            "zoomNote",
+            "arrange",
+            "undo",
+            "redo",
+            "outline",
+            "viewpoint",
+            "altitude",
+            "notPublished",
+            "here"
+          ],
+          "$comment": "The canvas toolbar (6.7, 6.9).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomIn": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomOut": {
+              "$ref": "#/$defs/text"
+            },
+            "fit": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomNote": {
+              "$ref": "#/$defs/text"
+            },
+            "arrange": {
+              "$ref": "#/$defs/text"
+            },
+            "undo": {
+              "$ref": "#/$defs/text"
+            },
+            "redo": {
+              "$ref": "#/$defs/text"
+            },
+            "outline": {
+              "$ref": "#/$defs/text"
+            },
+            "viewpoint": {
+              "$ref": "#/$defs/text"
+            },
+            "altitude": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "here": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "viewpoints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilities",
+            "contracts",
+            "providers",
+            "workflow",
+            "orchestration"
+          ],
+          "$comment": "Exactly one entry per value of the referenced enum (CD17).",
+          "properties": {
+            "capabilities": {
+              "$ref": "#/$defs/text"
+            },
+            "contracts": {
+              "$ref": "#/$defs/text"
+            },
+            "providers": {
+              "$ref": "#/$defs/text"
+            },
+            "workflow": {
+              "$ref": "#/$defs/text"
+            },
+            "orchestration": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"
+          }
+        },
+        "altitudes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "domain",
+            "assembly",
+            "capability",
+            "detail"
+          ],
+          "$comment": "Exactly one entry per value of the referenced enum (3.5: the names are the plan's, EV5 pending).",
+          "properties": {
+            "domain": {
+              "$ref": "#/$defs/text"
+            },
+            "assembly": {
+              "$ref": "#/$defs/text"
+            },
+            "capability": {
+              "$ref": "#/$defs/text"
+            },
+            "detail": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+          }
+        },
+        "viewpointBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "note",
+            "same",
+            "none",
+            "what"
+          ],
+          "$comment": "Screen 13: what a viewpoint draws, and that the candidate is the same in each.",
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "same": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "what": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilities",
+                "contracts",
+                "providers",
+                "workflow",
+                "orchestration"
+              ],
+              "properties": {
+                "capabilities": {
+                  "$ref": "#/$defs/text"
+                },
+                "contracts": {
+                  "$ref": "#/$defs/text"
+                },
+                "providers": {
+                  "$ref": "#/$defs/text"
+                },
+                "workflow": {
+                  "$ref": "#/$defs/text"
+                },
+                "orchestration": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            }
+          }
+        },
+        "altitudeBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note",
+            "sub",
+            "from",
+            "inCard",
+            "back",
+            "domainNone",
+            "domainPlate",
+            "dimmed"
+          ],
+          "$comment": "Screen 12: where you are, what each altitude is read from, and the way back.",
+          "properties": {
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "sub": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "domain",
+                "assembly",
+                "capability",
+                "detail"
+              ],
+              "properties": {
+                "domain": {
+                  "$ref": "#/$defs/text"
+                },
+                "assembly": {
+                  "$ref": "#/$defs/text"
+                },
+                "capability": {
+                  "$ref": "#/$defs/text"
+                },
+                "detail": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            },
+            "from": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "domain",
+                "assembly",
+                "capability",
+                "detail"
+              ],
+              "properties": {
+                "domain": {
+                  "$ref": "#/$defs/text"
+                },
+                "assembly": {
+                  "$ref": "#/$defs/text"
+                },
+                "capability": {
+                  "$ref": "#/$defs/text"
+                },
+                "detail": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            },
+            "inCard": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            },
+            "domainNone": {
+              "$ref": "#/$defs/text"
+            },
+            "domainPlate": {
+              "$ref": "#/$defs/text"
+            },
+            "dimmed": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "draft",
+            "derived",
+            "candidate",
+            "digest",
+            "layout",
+            "checked",
+            "yourRead",
+            "readBy",
+            "otherRead",
+            "current",
+            "stale",
+            "unchecked",
+            "notPublished",
+            "unavailable",
+            "admissible",
+            "notAdmissible",
+            "checkNow",
+            "checkNote"
+          ],
+          "$comment": "The status strip (6.7): draft or derived, the candidate and layout revisions, the last check as kept, and Check now, not available until a check is published (U31).",
+          "properties": {
+            "draft": {
+              "$ref": "#/$defs/text"
+            },
+            "derived": {
+              "$ref": "#/$defs/text"
+            },
+            "candidate": {
+              "$ref": "#/$defs/text"
+            },
+            "digest": {
+              "$ref": "#/$defs/text"
+            },
+            "layout": {
+              "$ref": "#/$defs/text"
+            },
+            "checked": {
+              "$ref": "#/$defs/text"
+            },
+            "yourRead": {
+              "$ref": "#/$defs/text"
+            },
+            "readBy": {
+              "$ref": "#/$defs/text"
+            },
+            "otherRead": {
+              "$ref": "#/$defs/text"
+            },
+            "current": {
+              "$ref": "#/$defs/text"
+            },
+            "stale": {
+              "$ref": "#/$defs/text"
+            },
+            "unchecked": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "admissible": {
+              "$ref": "#/$defs/text"
+            },
+            "notAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "checkNow": {
+              "$ref": "#/$defs/text"
+            },
+            "checkNote": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
     },
     "edits": {
       "type": "object",
@@ -690,7 +1312,152 @@
         "close": "Close the catalog",
         "open": "Open the catalog"
       },
-      "canvas": {},
+      "canvas": {
+        "label": "Canvas: {title}. {cards} cards, {bindings} bindings.",
+        "describe": "The outline lists the same composition, with a form for every edit.",
+        "drop": "Drop a capability here",
+        "emptyTitle": "Nothing on the canvas yet",
+        "emptyText": "Place a capability from the catalog, or ask OV3 to propose one.",
+        "place": "Place a capability",
+        "ask": "Ask OV3",
+        "card": {
+          "label": "{name}, {id}, {state}",
+          "inputs": "Inputs",
+          "products": "Products",
+          "scenarios": "{count} scenarios",
+          "scenario": "1 scenario",
+          "moreContracts": "+{count} declared",
+          "pins": "Pins {digest}",
+          "resolving": "Reading its declaration…",
+          "circuit": "Capability circuit",
+          "circuitIn": "Input",
+          "circuitEvent": "Event",
+          "circuitOut": "Outcome",
+          "circuitRead": "Its circuit, as read {time}",
+          "circuitNone": "Its deeper circuits aren’t available to read.",
+          "circuitOther": "Read now: the card pins another revision.",
+          "circuitMore": "+{count} more, as its circuit answers"
+        },
+        "binding": {
+          "label": "{state}: {from} to {to}",
+          "between": "{from} to {to}",
+          "unchecked": "Unchecked",
+          "holds": "Holds",
+          "fails": "Does not hold",
+          "stale": "Stale",
+          "staleHeld": "Stale · held at r{revision}",
+          "staleFailed": "Stale · did not hold at r{revision}",
+          "unavailable": "Unavailable",
+          "notPublished": "Not published",
+          "text": {
+            "unchecked": "A claim the estate has not judged as the candidate stands.",
+            "holds": "The estate answered that this binding holds.",
+            "fails": "The estate answered that this binding does not hold.",
+            "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+            "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
+            "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+          },
+          "drawing": "Drop on an input"
+        },
+        "declaration": {
+          "current": "Current",
+          "newer": "Newer revision",
+          "gone": "No longer declared",
+          "unreadable": "Unreadable",
+          "text": {
+            "current": "The revision this card pins is the one the catalog declares now.",
+            "newer": "The estate declares a later revision than this card pins.",
+            "gone": "The catalog does not list this capability any more. Only you remove the card.",
+            "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+          }
+        },
+        "simulation": {
+          "walkthrough": "Projected · nothing ran",
+          "fixtures": "On fixtures",
+          "replay": "Replayed"
+        },
+        "tools": {
+          "label": "Canvas tools",
+          "zoomIn": "Zoom in",
+          "zoomOut": "Zoom out",
+          "fit": "Fit",
+          "zoomNote": "Zoom is only size",
+          "arrange": "Arrange",
+          "undo": "Undo",
+          "redo": "Redo",
+          "outline": "Outline",
+          "viewpoint": "Viewpoint",
+          "altitude": "Altitude",
+          "notPublished": "Not published",
+          "here": "Here"
+        },
+        "viewpoints": {
+          "capabilities": "Capabilities",
+          "contracts": "Contracts",
+          "providers": "Providers",
+          "workflow": "Workflow",
+          "orchestration": "Orchestration"
+        },
+        "altitudes": {
+          "domain": "Circuit domain",
+          "assembly": "Circuit assembly",
+          "capability": "Capability circuit",
+          "detail": "Detailed circuits"
+        },
+        "viewpointBar": {
+          "title": "Viewpoint: {viewpoint}",
+          "note": "A viewpoint changes what is drawn, never the candidate.",
+          "same": "The same in every viewpoint",
+          "none": "Not published: the estate publishes no {viewpoint} view of an assembly to this consumer yet.",
+          "what": {
+            "capabilities": "Each card’s capability: its declared name, id and revision.",
+            "contracts": "The contracts each card takes and produces, and the claim each binding makes.",
+            "providers": "The provider behind each capability, as the estate declares it.",
+            "workflow": "The order the estate declares for the assembly.",
+            "orchestration": "How the estate declares the assembly is run."
+          }
+        },
+        "altitudeBar": {
+          "note": "How far in. The canvas never invents a level; zoom is only size.",
+          "sub": {
+            "domain": "The domains an assembly takes part in",
+            "assembly": "Capabilities connected by bindings: this canvas",
+            "capability": "One capability: Input → Event → Outcome",
+            "detail": "Its scenario network, as its circuit answers"
+          },
+          "from": {
+            "domain": "Not published",
+            "assembly": "This composition",
+            "capability": "From its details read",
+            "detail": "From its circuit read"
+          },
+          "inCard": "In {card}",
+          "back": "Back to the circuit assembly",
+          "domainNone": "Not published: the estate publishes no read of circuit domains to this consumer yet. The canvas draws no level of its own.",
+          "domainPlate": "Not published: no read of circuit domains is published to this consumer yet.",
+          "dimmed": "The rest of the assembly stays in place, dimmed."
+        },
+        "status": {
+          "draft": "Draft",
+          "derived": "Derived from {name} r{revision}",
+          "candidate": "Candidate r{revision}",
+          "digest": "the candidate’s digest",
+          "layout": "Layout r{revision}",
+          "checked": "Checked {time}",
+          "yourRead": "your read",
+          "readBy": "{name}’s read",
+          "otherRead": "another person’s read",
+          "current": "for r{revision}, as it stands",
+          "stale": "for r{revision}: stale, the candidate is at r{now}",
+          "unchecked": "Not checked yet",
+          "notPublished": "No check is published to this consumer yet",
+          "unavailable": "The check couldn’t be read just now",
+          "admissible": "Admissible, as answered",
+          "notAdmissible": "Not admissible, as answered",
+          "checkNow": "Check now",
+          "checkNote": "Asks the estate and runs nothing. No check is published to this consumer yet."
+        }
+      },
       "edits": {},
       "simulate": {},
       "ask": {}

@@ -2,33 +2,356 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json",
   "title": "Capability Composer: canvas",
-  "description": "The canvas (screens 4, 6, 7, 8, 11 to 14) and the status strip as the one SVG renderer receives them (docs/capability-composer-plan.md 6.7, 7.7).",
+  "description": "The canvas (screens 2, 4, 6, 7, 8, 11 to 14) and the status strip as the one SVG renderer receives them (docs/capability-composer-plan.md 6.7, 7.7): each card at its grid position with its capability as read, its inputs and products by their declared contracts and the frame's fact about its declaration; each connector between two ports with the frame's fact about its binding; an expanded card's capability circuit; the viewpoint and the altitude; and the composition's facts as kept. Built by src/server/workbench/compose-canvas.js, drawn by src/views/workbench/compose/canvas.js; geometry is src/lib/canvas-layout.js's, from the grid pixels and the card footprint given here.",
+  "$comment": "CC4: a binding's state is an enum and holds is allowed only when it is checked (if/then), the kept answer's own boolean; stale carries what it was. CC13: every optional block has a state, its content members only when ok; a card's declaration state is an enum, so a card the catalog no longer lists is drawn as such, never removed. CC14: every word about a capability or a contract here is data from a read (a card as resolved, a circuit read); the frame's words are content/workbench-compose canvas. CD17: Providers, Workflow and Orchestration are not published, so their state is const. 3.5: the circuit domain has no published read. U31: no check is published to this consumer, so Check now is not available.",
   "$defs": {
     "canvas": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "state"
-      ],
-      "$comment": "Scaffold of the foundation: the canvas track replaces it with the canvas's data (docs/capability-composer-plan.md 6.3).",
+      "required": ["state", "compositionId", "title", "grid", "viewpoint", "altitude", "selection", "cards", "bindings"],
+      "$comment": "The canvas is always drawn from the stored composition (an empty candidate is a candidate, 4.3), so its state is ok; the blocks inside it carry their own states.",
       "properties": {
-        "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        "state": { "const": "ok" },
+        "compositionId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId" },
+        "title": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title" },
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pixels", "card"],
+          "$comment": "What the geometry needs from policy/workbench compose (views never import policy): one grid unit's pixels and a card's footprint.",
+          "properties": {
+            "pixels": { "type": "integer", "minimum": 8, "maximum": 64 },
+            "card": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["columns", "rows"],
+              "properties": {
+                "columns": { "type": "integer", "minimum": 4, "maximum": 40 },
+                "rows": { "type": "integer", "minimum": 3, "maximum": 40 }
+              }
+            }
+          }
+        },
+        "viewpoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "state"],
+          "$comment": "CD17: a viewpoint changes what is drawn, never the candidate. Capabilities and Contracts are drawn from today's reads; the others are not published until the estate publishes each (a version).",
+          "properties": {
+            "key": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint" },
+            "state": { "enum": ["ok", "not-published"] }
+          },
+          "if": { "properties": { "key": { "enum": ["capabilities", "contracts"] } } },
+          "then": { "properties": { "state": { "const": "ok" } } },
+          "else": { "properties": { "state": { "const": "not-published" } } }
+        },
+        "altitude": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["key", "state"],
+          "$comment": "3.5: how far in. The circuit domain has no published read (U30); the canvas is the circuit assembly; a capability circuit and its detailed circuits are one card's, drawn expanded in place (card), the rest dimmed.",
+          "properties": {
+            "key": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude" },
+            "state": { "enum": ["ok", "not-published"] },
+            "card": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId" }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "key": { "const": "domain" } } },
+              "then": { "properties": { "state": { "const": "not-published" } } },
+              "else": { "properties": { "state": { "const": "ok" } } }
+            },
+            {
+              "if": { "properties": { "key": { "enum": ["domain", "assembly"] } } },
+              "then": { "not": { "required": ["card"] } }
+            }
+          ]
+        },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "$comment": "The selected card or binding (a URL, so the inspector works without a script).",
+          "properties": {
+            "card": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId" },
+            "binding": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId" }
+          }
+        },
+        "cards": {
+          "type": "array",
+          "maxItems": 200,
+          "x-uniqueBy": "id",
+          "items": { "$ref": "#/$defs/card" }
+        },
+        "bindings": {
+          "type": "array",
+          "maxItems": 400,
+          "x-uniqueBy": "id",
+          "items": { "$ref": "#/$defs/binding" }
         }
+      },
+      "examples": [
+        {
+          "state": "ok",
+          "compositionId": "m7k2q9x4c1v8b",
+          "title": "Financial position, from statements",
+          "grid": { "pixels": 24, "card": { "columns": 10, "rows": 8 } },
+          "viewpoint": { "key": "capabilities", "state": "ok" },
+          "altitude": { "key": "assembly", "state": "ok" },
+          "selection": { "binding": "b1" },
+          "cards": [
+            {
+              "id": "c1",
+              "x": 1,
+              "y": 1,
+              "capability": { "capabilityId": "read-yahoo-financial-statements", "namespaceId": "sidefx:capabilities", "definitionDigest": "sha256:d0f631ca1ddba8db3bcfcb9e057cdc98d0379f1bee00e75a545147a27dadd982", "revision": "3781915", "name": "Read Yahoo financial statements", "scenarioCount": 3, "variants": ["READ", "NOT_FOUND"] },
+              "inputs": [{ "role": "INPUT", "contractId": "ticker-request.v1", "bound": false }],
+              "products": [{ "role": "OUTCOME", "contractId": "financial-statements.v1" }],
+              "others": 1,
+              "declaration": { "state": "current" },
+              "circuit": { "state": "ok", "readAt": "2026-11-13T09:14:00.000Z", "pinned": true, "kinds": [{ "kind": "contract", "items": ["ticker-request.v1", "financial-statements.v1"] }, { "kind": "variant", "items": ["READ"] }] }
+            },
+            {
+              "id": "c2",
+              "x": 17,
+              "y": 4,
+              "capability": { "capabilityId": "normalize-financial-position", "namespaceId": "sidefx:capabilities", "definitionDigest": "sha256:9c0abe51c6e6655d81de2d044d4fb194931f058c0426c67c7285d8f5657ed64a" },
+              "inputs": [{ "role": "INPUT", "contractId": "financial-statements.v1", "bound": true }],
+              "products": [{ "role": "OUTCOME", "contractId": "financial-position-inputs.v1" }],
+              "others": 0,
+              "declaration": { "state": "newer", "digest": "sha256:ba002f1ce2293f43e04a93aabcc95f0d096644002e9b88f2fc69c24cfb9305c7" }
+            }
+          ],
+          "bindings": [
+            {
+              "id": "b1",
+              "from": { "card": "c1", "role": "OUTCOME", "contractId": "financial-statements.v1" },
+              "to": { "card": "c2", "role": "INPUT", "contractId": "financial-statements.v1" },
+              "state": "stale",
+              "was": { "holds": true, "revision": 6 }
+            }
+          ]
+        }
+      ]
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "x", "y", "capability", "inputs", "products", "others", "declaration"],
+      "$comment": "One card (screen 4): its grid position (the layout's), its capability as the person's reads answered it when it was placed (CC3), its inputs and products by the contract roles policy/workbench compose.roles names, how many other contracts it declares, the frame's fact about its declaration (fact 2), and, when it is drawn expanded, its circuit (screen 11).",
+      "properties": {
+        "id": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId" },
+        "x": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord" },
+        "y": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord" },
+        "capability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["capabilityId", "namespaceId", "definitionDigest"],
+          "$comment": "The pinned capability as read: its declared name when the details read named one (else the card shows its id), the exact revision, its scenario count and its outcome variants.",
+          "properties": {
+            "capabilityId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId" },
+            "namespaceId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId" },
+            "definitionDigest": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest" },
+            "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capability/properties/revision" },
+            "name": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label" },
+            "scenarioCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
+            "variants": {
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/code" }
+            }
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "contractId", "bound"],
+            "$comment": "bound: a binding of the candidate offers a product to this input. Nothing about whether it holds (CC4).",
+            "properties": {
+              "role": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractRole" },
+              "contractId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractId" },
+              "bound": { "type": "boolean" }
+            }
+          }
+        },
+        "products": {
+          "type": "array",
+          "maxItems": 40,
+          "items": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contract" }
+        },
+        "others": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40,
+          "$comment": "The contracts it declares in a role that is neither an input nor a product (drawn as +n declared, V5)."
+        },
+        "declaration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state"],
+          "$comment": "Frame fact 2 (3.4, X6): the digest pinned on the card against the digest the catalog answers now, as the edits track's drift says. digest: the newer digest the catalog declares, only for newer.",
+          "properties": {
+            "state": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/declarationState" },
+            "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest" }
+          },
+          "if": { "properties": { "state": { "const": "newer" } } },
+          "else": { "not": { "required": ["digest"] } }
+        },
+        "circuit": { "$ref": "#/$defs/circuit" }
       }
+    },
+    "circuit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "$comment": "An expanded card's capability circuit (3.5, screen 11): Input, Event and Outcome are the card's own (its inputs, scenario count and variants, from the details read); under Event, the deeper items its circuit's navigation answers (external/sfx-api/scenario navigation.items), grouped by their own kinds and shown as answered, read with the person's own bearer. none: the catalog says it has no circuit, or the read answered none; unavailable: the read failed just now (not kept); needs-identity: no SideFX session; disabled: SideFX sign-in is off. pinned: whether the read's definition digest is the one the card pins (absent when the read names none). more: items past policy/workbench compose.circuitItemsShown, counted (V5).",
+      "properties": {
+        "state": { "enum": ["ok", "none", "unavailable", "needs-identity", "disabled"] },
+        "readAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+        "pinned": { "type": "boolean" },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "items"],
+            "properties": {
+              "kind": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/code" },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 200,
+                "items": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label" }
+              }
+            }
+          }
+        },
+        "more": { "type": "integer", "minimum": 1, "maximum": 100000 }
+      },
+      "if": { "properties": { "state": { "const": "ok" } } },
+      "then": { "required": ["readAt", "kinds"] },
+      "else": { "maxProperties": 1 }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to", "state"],
+      "$comment": "One connector (screens 6 to 8) and frame fact 1 (3.4, CC4, CC5): checked (by a kept check whose candidate digest is the candidate's) with the answer's own holds; stale (a kept check for another digest) with what it was; not-published (no check is published to this consumer, today); unchecked (a check is published and has not judged it); unavailable (the check could not be read just now).",
+      "properties": {
+        "id": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId" },
+        "from": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end" },
+        "to": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end" },
+        "state": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingState" },
+        "holds": { "type": "boolean" },
+        "was": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["holds", "revision"],
+          "$comment": "A stale finding, as what it was: whether it held, and the candidate revision it was made for.",
+          "properties": {
+            "holds": { "type": "boolean" },
+            "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision" }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "checked" } } },
+          "then": { "required": ["holds"] },
+          "else": { "not": { "required": ["holds"] } }
+        },
+        {
+          "if": { "properties": { "state": { "const": "stale" } } },
+          "then": { "required": ["was"] },
+          "else": { "not": { "required": ["was"] } }
+        }
+      ]
     },
     "status": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "state"
-      ],
-      "$comment": "Scaffold of the foundation: the canvas track replaces it with the status strip's data (docs/capability-composer-plan.md 6.3).",
+      "required": ["state", "candidate", "layout", "check", "checkNow"],
+      "$comment": "The status strip (6.7): the frame's facts about the composition, always visible. Draft, or the assembly revision it derives from (basis, U30); the candidate's revision and digest; the layout's revision; the last check as kept; and Check now.",
       "properties": {
-        "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        "state": { "const": "ok" },
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["assemblyId", "revision"],
+          "properties": {
+            "assemblyId": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis/properties/assemblyId" },
+            "name": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label" },
+            "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis/properties/revision" }
+          }
+        },
+        "candidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["revision", "digest"],
+          "properties": {
+            "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision" },
+            "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest" }
+          }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["revision"],
+          "properties": { "revision": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision" } }
+        },
+        "check": { "$ref": "#/$defs/check" },
+        "checkNow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state"],
+          "$comment": "U31: no check of a candidate is published to this consumer, so Check now is drawn as not available. ok joins the enum, with its form, in the version that ships with the check read.",
+          "properties": { "state": { "const": "not-published" } }
         }
-      }
+      },
+      "examples": [
+        {
+          "state": "ok",
+          "candidate": { "revision": 8, "digest": "sha256:c0850c0e8a0c4123667a310b78d1196a40b053934280388cca7b8a7f098aaae6" },
+          "layout": { "revision": 8 },
+          "check": { "state": "ok", "readAt": "2026-11-13T09:20:00.000Z", "byYou": true, "candidateRevision": 8, "current": true, "admissible": true },
+          "checkNow": { "state": "not-published" }
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "$comment": "The last check kept about the candidate (CC5), as the strip says it: when, whose read (byYou, or the reader's name when kept), the candidate revision it judged and whether that is the candidate as it stands (current), and, only when current, whether it was admissible as answered. none: a check is published and none is kept; not-published: no check is published to this consumer (today); unavailable: it could not be read just now.",
+      "properties": {
+        "state": { "enum": ["ok", "none", "not-published", "unavailable"] },
+        "readAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+        "byYou": { "type": "boolean" },
+        "readByName": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/check/properties/readByName" },
+        "candidateRevision": { "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision" },
+        "current": { "type": "boolean" },
+        "admissible": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "ok" } } },
+          "then": { "required": ["readAt", "byYou", "candidateRevision", "current"] },
+          "else": { "maxProperties": 1 }
+        },
+        {
+          "if": { "required": ["current"], "properties": { "current": { "const": false } } },
+          "then": { "not": { "required": ["admissible"] } }
+        },
+        {
+          "if": { "required": ["byYou"], "properties": { "byYou": { "const": true } } },
+          "then": { "not": { "required": ["readByName"] } }
+        }
+      ]
     }
   }
 }
