@@ -225,8 +225,971 @@
     "simulate": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "The simulate, review and assembly pages: the simulate track's.",
-      "properties": {}
+      "required": [
+        "states",
+        "overview",
+        "kinds",
+        "controls",
+        "replay",
+        "data",
+        "review",
+        "assembly",
+        "assemblies"
+      ],
+      "$comment": "The simulate, review and assembly pages: the simulate track's. The three simulations (3.6): the overview's rows, each kind's name, its fact (3.4 fact 3), its basis, its control and why it waits; the replay's frame; review before admission (the frame's facts 1 and 2, what blocks, the layout apart, proposing for admission); an assembly and the assemblies list. Every word about a capability, a contract, a finding or a step is data, never here (CC14). The three simulations (3.6): the overview's rows, each kind's name, its fact (3.4 fact 3), its basis, its control and why it waits; the replay's frame; review before admission (the frame's facts 1 and 2, what blocks, the layout apart, proposing for admission); an assembly and the assemblies list. Every word about a capability, a contract, a finding or a step is data, never here (CC14). The three simulations (3.6): the overview's rows, each kind's name, its fact (3.4 fact 3), its basis, its control and why it waits; the replay's frame; review before admission (the frame's facts 1 and 2, what blocks, the layout apart, proposing for admission); an assembly and the assemblies list. Every word about a capability, a contract, a finding or a step is data, never here (CC14).",
+      "properties": {
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "notPublished",
+            "notDeclared"
+          ],
+          "properties": {
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "notDeclared": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "overview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "lede",
+            "rows"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "rows": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "basis",
+                "invokes",
+                "approval",
+                "waits"
+              ],
+              "properties": {
+                "basis": {
+                  "$ref": "#/$defs/text"
+                },
+                "invokes": {
+                  "$ref": "#/$defs/text"
+                },
+                "approval": {
+                  "$ref": "#/$defs/text"
+                },
+                "waits": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "walkthrough",
+            "fixtures",
+            "replay"
+          ],
+          "properties": {
+            "walkthrough": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "fact",
+                "basis",
+                "what",
+                "rows",
+                "act",
+                "note",
+                "absent",
+                "page"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "fact": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "$ref": "#/$defs/text"
+                },
+                "what": {
+                  "$ref": "#/$defs/text"
+                },
+                "rows": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "basis",
+                    "invokes",
+                    "approval",
+                    "waits"
+                  ],
+                  "properties": {
+                    "basis": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "invokes": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "approval": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "waits": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                },
+                "act": {
+                  "$ref": "#/$defs/text"
+                },
+                "note": {
+                  "$ref": "#/$defs/text"
+                },
+                "absent": {
+                  "$ref": "#/$defs/text"
+                },
+                "page": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "fixtures": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "fact",
+                "basis",
+                "what",
+                "rows",
+                "act",
+                "note",
+                "absent",
+                "page"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "fact": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "$ref": "#/$defs/text"
+                },
+                "what": {
+                  "$ref": "#/$defs/text"
+                },
+                "rows": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "basis",
+                    "invokes",
+                    "approval",
+                    "waits"
+                  ],
+                  "properties": {
+                    "basis": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "invokes": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "approval": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "waits": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                },
+                "act": {
+                  "$ref": "#/$defs/text"
+                },
+                "note": {
+                  "$ref": "#/$defs/text"
+                },
+                "absent": {
+                  "$ref": "#/$defs/text"
+                },
+                "page": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "replay": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "fact",
+                "text",
+                "basis",
+                "what",
+                "rows",
+                "act"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "fact": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "$ref": "#/$defs/text"
+                },
+                "what": {
+                  "$ref": "#/$defs/text"
+                },
+                "rows": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "basis",
+                    "invokes",
+                    "approval",
+                    "waits"
+                  ],
+                  "properties": {
+                    "basis": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "invokes": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "approval": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "waits": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                },
+                "act": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "controls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "off",
+            "restart",
+            "back",
+            "play",
+            "forward"
+          ],
+          "properties": {
+            "off": {
+              "$ref": "#/$defs/text"
+            },
+            "restart": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            },
+            "play": {
+              "$ref": "#/$defs/text"
+            },
+            "forward": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "replay": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "choose",
+            "runs",
+            "runsSub",
+            "finished",
+            "read",
+            "keptOne",
+            "kept",
+            "keptNone",
+            "moreOne",
+            "more",
+            "noneTitle",
+            "noneText",
+            "noneNote",
+            "chooseNote",
+            "chooseText",
+            "stepNote",
+            "steps",
+            "summary",
+            "on",
+            "noCard",
+            "notYet",
+            "timing",
+            "truncated",
+            "stepsNoneTitle",
+            "stepsNoneText",
+            "noEvidenceText",
+            "stepsUnavailableTitle",
+            "stepsUnavailableText",
+            "noGraph",
+            "noGraphText",
+            "open",
+            "record",
+            "run",
+            "digest",
+            "events"
+          ],
+          "properties": {
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "choose": {
+              "$ref": "#/$defs/text"
+            },
+            "runs": {
+              "$ref": "#/$defs/text"
+            },
+            "runsSub": {
+              "$ref": "#/$defs/text"
+            },
+            "finished": {
+              "$ref": "#/$defs/text"
+            },
+            "read": {
+              "$ref": "#/$defs/text"
+            },
+            "keptOne": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "keptNone": {
+              "$ref": "#/$defs/text"
+            },
+            "moreOne": {
+              "$ref": "#/$defs/text"
+            },
+            "more": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            },
+            "noneNote": {
+              "$ref": "#/$defs/text"
+            },
+            "chooseNote": {
+              "$ref": "#/$defs/text"
+            },
+            "chooseText": {
+              "$ref": "#/$defs/text"
+            },
+            "stepNote": {
+              "$ref": "#/$defs/text"
+            },
+            "steps": {
+              "$ref": "#/$defs/text"
+            },
+            "summary": {
+              "$ref": "#/$defs/text"
+            },
+            "on": {
+              "$ref": "#/$defs/text"
+            },
+            "noCard": {
+              "$ref": "#/$defs/text"
+            },
+            "notYet": {
+              "$ref": "#/$defs/text"
+            },
+            "timing": {
+              "$ref": "#/$defs/text"
+            },
+            "truncated": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsNoneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsNoneText": {
+              "$ref": "#/$defs/text"
+            },
+            "noEvidenceText": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsUnavailableTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsUnavailableText": {
+              "$ref": "#/$defs/text"
+            },
+            "noGraph": {
+              "$ref": "#/$defs/text"
+            },
+            "noGraphText": {
+              "$ref": "#/$defs/text"
+            },
+            "open": {
+              "$ref": "#/$defs/text"
+            },
+            "record": {
+              "$ref": "#/$defs/text"
+            },
+            "run": {
+              "$ref": "#/$defs/text"
+            },
+            "digest": {
+              "$ref": "#/$defs/text"
+            },
+            "events": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "caption",
+            "copy"
+          ],
+          "properties": {
+            "caption": {
+              "$ref": "#/$defs/text"
+            },
+            "copy": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "kicker",
+            "title",
+            "lede",
+            "candidate",
+            "check",
+            "blocks",
+            "caps",
+            "declaration",
+            "binds",
+            "binding",
+            "whole",
+            "layout",
+            "act"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "candidate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "candidate",
+                "digest",
+                "contains",
+                "capabilitiesOne",
+                "capabilities",
+                "bindingsOne",
+                "bindings",
+                "check",
+                "admissible",
+                "graph"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "candidate": {
+                  "$ref": "#/$defs/text"
+                },
+                "digest": {
+                  "$ref": "#/$defs/text"
+                },
+                "contains": {
+                  "$ref": "#/$defs/text"
+                },
+                "capabilitiesOne": {
+                  "$ref": "#/$defs/text"
+                },
+                "capabilities": {
+                  "$ref": "#/$defs/text"
+                },
+                "bindingsOne": {
+                  "$ref": "#/$defs/text"
+                },
+                "bindings": {
+                  "$ref": "#/$defs/text"
+                },
+                "check": {
+                  "$ref": "#/$defs/text"
+                },
+                "admissible": {
+                  "$ref": "#/$defs/text"
+                },
+                "graph": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "check": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "notPublished",
+                "checked",
+                "yourRead",
+                "readBy",
+                "anotherRead",
+                "current",
+                "stale",
+                "answer",
+                "answerDigest",
+                "admissible",
+                "notAdmissible",
+                "staleAnswer"
+              ],
+              "properties": {
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "checked": {
+                  "$ref": "#/$defs/text"
+                },
+                "yourRead": {
+                  "$ref": "#/$defs/text"
+                },
+                "readBy": {
+                  "$ref": "#/$defs/text"
+                },
+                "anotherRead": {
+                  "$ref": "#/$defs/text"
+                },
+                "current": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "answer": {
+                  "$ref": "#/$defs/text"
+                },
+                "answerDigest": {
+                  "$ref": "#/$defs/text"
+                },
+                "admissible": {
+                  "$ref": "#/$defs/text"
+                },
+                "notAdmissible": {
+                  "$ref": "#/$defs/text"
+                },
+                "staleAnswer": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "blocks": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "stale",
+                "unchecked",
+                "notPublished",
+                "candidateNotPublished",
+                "candidateStale",
+                "notDeclared",
+                "why",
+                "whyNotPublished"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "unchecked": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "candidateNotPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "candidateStale": {
+                  "$ref": "#/$defs/text"
+                },
+                "notDeclared": {
+                  "$ref": "#/$defs/text"
+                },
+                "why": {
+                  "$ref": "#/$defs/text"
+                },
+                "whyNotPublished": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "caps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "pins",
+                "revision",
+                "read",
+                "newer",
+                "noneTitle",
+                "noneText"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "pins": {
+                  "$ref": "#/$defs/text"
+                },
+                "revision": {
+                  "$ref": "#/$defs/text"
+                },
+                "read": {
+                  "$ref": "#/$defs/text"
+                },
+                "newer": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneTitle": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneText": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "declaration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "current",
+                "newer",
+                "gone",
+                "unreadable",
+                "text"
+              ],
+              "properties": {
+                "current": {
+                  "$ref": "#/$defs/text"
+                },
+                "newer": {
+                  "$ref": "#/$defs/text"
+                },
+                "gone": {
+                  "$ref": "#/$defs/text"
+                },
+                "unreadable": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "current",
+                    "newer",
+                    "gone",
+                    "unreadable"
+                  ],
+                  "properties": {
+                    "current": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "newer": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "gone": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "unreadable": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            },
+            "binds": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "noneTitle",
+                "noneText",
+                "judged",
+                "noFindings"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneTitle": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneText": {
+                  "$ref": "#/$defs/text"
+                },
+                "judged": {
+                  "$ref": "#/$defs/text"
+                },
+                "noFindings": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unchecked",
+                "holds",
+                "fails",
+                "stale",
+                "notPublished",
+                "was",
+                "text"
+              ],
+              "properties": {
+                "unchecked": {
+                  "$ref": "#/$defs/text"
+                },
+                "holds": {
+                  "$ref": "#/$defs/text"
+                },
+                "fails": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "was": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "unchecked",
+                    "holds",
+                    "fails",
+                    "stale",
+                    "notPublished"
+                  ],
+                  "properties": {
+                    "unchecked": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "holds": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "fails": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "stale": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "notPublished": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            },
+            "whole": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "notPublishedText",
+                "staleText",
+                "noneTitle",
+                "noneText"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublishedText": {
+                  "$ref": "#/$defs/text"
+                },
+                "staleText": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneTitle": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneText": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "layout": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "act": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "sub",
+                "candidate",
+                "check",
+                "noCheck",
+                "absentText"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "sub": {
+                  "$ref": "#/$defs/text"
+                },
+                "candidate": {
+                  "$ref": "#/$defs/text"
+                },
+                "check": {
+                  "$ref": "#/$defs/text"
+                },
+                "noCheck": {
+                  "$ref": "#/$defs/text"
+                },
+                "absentText": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "assembly": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "page",
+            "kicker",
+            "title",
+            "lede",
+            "absentTitle",
+            "absentText",
+            "meanwhile",
+            "back"
+          ],
+          "properties": {
+            "page": {
+              "$ref": "#/$defs/text"
+            },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "absentTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "absentText": {
+              "$ref": "#/$defs/text"
+            },
+            "meanwhile": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "assemblies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "sub",
+            "absentTitle",
+            "absentText"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "sub": {
+              "$ref": "#/$defs/text"
+            },
+            "absentTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "absentText": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
     },
     "ask": {
       "type": "object",
@@ -322,7 +1285,241 @@
       "catalog": {},
       "canvas": {},
       "edits": {},
-      "simulate": {},
+      "simulate": {
+        "states": {
+          "notPublished": "Not published",
+          "notDeclared": "Not declared"
+        },
+        "overview": {
+          "title": "Three simulations",
+          "lede": "Each plays candidate r{revision} on its own evidence, and none of them changes it. Only the fixture test runs anything, once you approve it.",
+          "rows": {
+            "basis": "Evidence basis",
+            "invokes": "Invokes",
+            "approval": "Approval",
+            "waits": "Waits on"
+          }
+        },
+        "kinds": {
+          "walkthrough": {
+            "title": "Walkthrough",
+            "fact": "Projected",
+            "basis": "Evidence basis: declared topology and contracts",
+            "what": "The estate’s projection of this candidate, played step by step over the canvas.",
+            "rows": {
+              "basis": "Declared topology and contracts",
+              "invokes": "Nothing: it is a read",
+              "approval": "None",
+              "waits": "The estate’s projection of this candidate"
+            },
+            "act": "Play the walkthrough",
+            "note": "Nothing ran, and nothing is played: no projection is published to the workbench yet.",
+            "absent": "The estate publishes no projection of a candidate to the workbench yet, so there is nothing to play.",
+            "page": "The walkthrough plays the estate’s projection of a candidate, and never an order the page works out from the bindings. The estate publishes none to the workbench yet."
+          },
+          "fixtures": {
+            "title": "Fixture test",
+            "fact": "On fixtures",
+            "basis": "Evidence basis: declared fixtures",
+            "what": "One run of this candidate on the fixtures its scenarios declare, followed over the canvas.",
+            "rows": {
+              "basis": "Declared fixtures",
+              "invokes": "One run on fixtures. No production provider",
+              "approval": "An approval card, once, as you",
+              "waits": "Your approval, then the run, followed like any turn"
+            },
+            "act": "Propose a fixture test",
+            "note": "No capability that runs a candidate on fixtures is declared yet, so nothing can be proposed and nothing runs.",
+            "absent": "The estate declares no capability that runs a candidate on its fixtures yet, so none can be proposed.",
+            "page": "The estate declares no capability that runs a candidate on its fixtures yet. No fixture test can be proposed until it does, and nothing on this page runs."
+          },
+          "replay": {
+            "title": "Evidence replay",
+            "fact": "Replayed",
+            "text": "What a finished run kept, played over the canvas. Nothing runs.",
+            "basis": "Evidence basis: a run you finished",
+            "what": "What one of your finished runs kept, played over the cards whose capability it names.",
+            "rows": {
+              "basis": "A run you finished",
+              "invokes": "Nothing: it is a read",
+              "approval": "None",
+              "waits": "Nothing: your runs’ kept steps are in your store. Its graph, when the estate keeps one"
+            },
+            "act": "Choose a run to replay"
+          }
+        },
+        "controls": {
+          "off": "Restart, step back, play and step forward: unavailable, there is nothing to play",
+          "restart": "Restart",
+          "back": "Step back",
+          "play": "Play",
+          "forward": "Step forward"
+        },
+        "replay": {
+          "kicker": "Over r{revision} · nothing runs",
+          "choose": "Choose a run",
+          "runs": "Your finished runs",
+          "runsSub": "Only your own runs, from what their turns kept.",
+          "finished": "Finished {time}",
+          "read": "Read {time}",
+          "keptOne": "1 kept step",
+          "kept": "{count} kept steps",
+          "keptNone": "No kept steps",
+          "moreOne": "1 earlier run isn’t listed.",
+          "more": "{count} earlier runs aren’t listed.",
+          "noneTitle": "No runs to replay",
+          "noneText": "A run you finish, from this composition’s conversation or any other, is listed here. A replay reads what it kept; nothing runs.",
+          "noneNote": "You have no finished run to replay yet.",
+          "chooseNote": "Choose one of your finished runs to replay over this composition. Nothing runs.",
+          "chooseText": "A replay lights each card whose capability a kept step names, in the order kept, and lists the steps with no card here.",
+          "stepNote": "Kept step {n} of {count}, played over the canvas. Nothing runs.",
+          "steps": "Kept steps, in the order kept",
+          "summary": "{lit} over a card here · {none} with no card here",
+          "on": "On {card}",
+          "noCard": "No card here",
+          "notYet": "Not reached yet",
+          "timing": "Started {start} in · took {seconds}",
+          "truncated": "Its evidence reached a bound when it was kept; what was kept is shown.",
+          "stepsNoneTitle": "No step was kept",
+          "stepsNoneText": "Its evidence names no capability the run invoked, so nothing is drawn over the canvas.",
+          "noEvidenceText": "This run kept no evidence when it finished, so no step can be drawn over the canvas.",
+          "stepsUnavailableTitle": "Its steps couldn’t be read when it finished",
+          "stepsUnavailableText": "The run’s events couldn’t be read when it ended, so no step was kept. Nothing is read again here.",
+          "noGraph": "No graph was kept for this run.",
+          "noGraphText": "Its kept steps are drawn in the order its turn kept them. A graph joins when the estate keeps one for a run.",
+          "open": "Open its conversation",
+          "record": "The kept record",
+          "run": "Run",
+          "digest": "Digest",
+          "events": "Events"
+        },
+        "data": {
+          "caption": "Record data, pretty-printed",
+          "copy": "data"
+        },
+        "review": {
+          "label": "Review before admission",
+          "kicker": "Candidate r{revision}",
+          "title": "Review before admission",
+          "lede": "Exactly what you would propose: the candidate at its digest, each capability at its exact revision, and each binding with the estate’s finding for the candidate as it stands. Its layout is not part of it.",
+          "candidate": {
+            "title": "The candidate",
+            "candidate": "Candidate",
+            "digest": "candidate digest",
+            "contains": "Contains",
+            "capabilitiesOne": "1 capability",
+            "capabilities": "{count} capabilities",
+            "bindingsOne": "1 binding",
+            "bindings": "{count} bindings",
+            "check": "Check",
+            "admissible": "Admissible",
+            "graph": "Graph identity"
+          },
+          "check": {
+            "notPublished": "No check is published to this consumer yet",
+            "checked": "Checked {time}",
+            "yourRead": "your read",
+            "readBy": "{name}’s read",
+            "anotherRead": "another person’s read",
+            "current": "for r{revision}, as it stands",
+            "stale": "for r{revision}: stale, the candidate is at r{now}",
+            "answer": "Answer",
+            "answerDigest": "answer digest",
+            "admissible": "Admissible, as answered",
+            "notAdmissible": "Not admissible, as answered",
+            "staleAnswer": "Answered for r{revision}, so stale"
+          },
+          "blocks": {
+            "title": "What blocks a proposal",
+            "stale": "made for r{revision}; the candidate is at r{now}.",
+            "unchecked": "not judged by the estate as the candidate stands.",
+            "notPublished": "not judged: no check is published to this consumer yet.",
+            "candidateNotPublished": "No check is published to this consumer yet, so the estate has not judged the candidate.",
+            "candidateStale": "The kept check was made for r{revision}; the candidate is at r{now}.",
+            "notDeclared": "The estate declares no capability that plans an admission yet, so proposing for admission is not offered.",
+            "why": "A proposal carries the digest of a current check, so every binding needs the estate’s finding for the candidate as it stands.",
+            "whyNotPublished": "Until a check is published, nothing can be proposed."
+          },
+          "caps": {
+            "title": "Each capability, at its exact revision",
+            "pins": "definition digest",
+            "revision": "Revision {revision}",
+            "read": "Read {time}",
+            "newer": "The catalog declares {digest} now.",
+            "noneTitle": "No capabilities",
+            "noneText": "The candidate places no capability yet, so there is nothing to propose."
+          },
+          "declaration": {
+            "current": "Current",
+            "newer": "Newer revision",
+            "gone": "No longer declared",
+            "unreadable": "Unreadable",
+            "text": {
+              "current": "The revision this card pins is the one the catalog declares now.",
+              "newer": "The estate declares a later revision than this card pins.",
+              "gone": "The catalog does not list this capability any more. Only you remove the card.",
+              "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+            }
+          },
+          "binds": {
+            "title": "Each binding, with its finding",
+            "noneTitle": "No bindings",
+            "noneText": "The candidate binds nothing to anything.",
+            "judged": "For r{revision} · {whose} · read {time}",
+            "noFindings": "The estate’s answer named no record for this binding."
+          },
+          "binding": {
+            "unchecked": "Unchecked",
+            "holds": "Holds",
+            "fails": "Does not hold",
+            "stale": "Stale",
+            "notPublished": "Not published",
+            "was": "was: {state} at r{revision}",
+            "text": {
+              "unchecked": "A claim the estate has not judged as the candidate stands.",
+              "holds": "The estate answered that this binding holds.",
+              "fails": "The estate answered that this binding does not hold.",
+              "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+              "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+            }
+          },
+          "whole": {
+            "title": "About the whole candidate",
+            "notPublishedText": "Once a check is published, what the estate says about the whole candidate is shown here, as answered.",
+            "staleText": "What the estate said about the whole was for an earlier revision. It is shown here again once the estate answers for r{now}.",
+            "noneTitle": "The estate said nothing about the whole candidate",
+            "noneText": "Its answer named no finding beyond the bindings."
+          },
+          "layout": {
+            "title": "Not part of it: the layout, r{revision}",
+            "text": "Where the cards sit and which are expanded. No check, projection or promotion reads it, so moving a card after this review changes nothing here."
+          },
+          "act": {
+            "title": "Propose for admission",
+            "sub": "The estate’s change lifecycle",
+            "candidate": "Candidate",
+            "check": "Check",
+            "noCheck": "None current",
+            "absentText": "The estate declares no capability that plans an admission from a candidate yet, so proposing for admission is not offered, and no change can be followed here. Nothing on this page runs."
+          }
+        },
+        "assembly": {
+          "page": "Assembly",
+          "kicker": "Admitted assembly",
+          "title": "This assembly can’t be read here yet",
+          "lede": "The estate keeps its admitted assemblies and publishes no read of them to this consumer yet. Once it does, this page draws one read-only: its revision, digest and graph identity, its circuits and bindings, and the compositions derived from it.",
+          "absentTitle": "Not published to the workbench yet",
+          "absentText": "Asked for assembly {id}. Nothing is drawn from memory or guessed: without the estate’s read there is no canvas, no revision and no way to change it.",
+          "meanwhile": "Meanwhile",
+          "back": "Your compositions"
+        },
+        "assemblies": {
+          "title": "Admitted assemblies",
+          "sub": "As the estate declares them",
+          "absentTitle": "Not published to the workbench yet",
+          "absentText": "The estate keeps its admitted assemblies, and publishes no read of them to this consumer yet. Once it does, each one is listed here as the estate declares it."
+        }
+      },
       "ask": {}
     }
   ]

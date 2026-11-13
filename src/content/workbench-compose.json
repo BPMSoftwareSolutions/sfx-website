@@ -46,6 +46,240 @@
   "catalog": {},
   "canvas": {},
   "edits": {},
-  "simulate": {},
+  "simulate": {
+    "states": {
+      "notPublished": "Not published",
+      "notDeclared": "Not declared"
+    },
+    "overview": {
+      "title": "Three simulations",
+      "lede": "Each plays candidate r{revision} on its own evidence, and none of them changes it. Only the fixture test runs anything, once you approve it.",
+      "rows": {
+        "basis": "Evidence basis",
+        "invokes": "Invokes",
+        "approval": "Approval",
+        "waits": "Waits on"
+      }
+    },
+    "kinds": {
+      "walkthrough": {
+        "title": "Walkthrough",
+        "fact": "Projected",
+        "basis": "Evidence basis: declared topology and contracts",
+        "what": "The estate’s projection of this candidate, played step by step over the canvas.",
+        "rows": {
+          "basis": "Declared topology and contracts",
+          "invokes": "Nothing: it is a read",
+          "approval": "None",
+          "waits": "The estate’s projection of this candidate"
+        },
+        "act": "Play the walkthrough",
+        "note": "Nothing ran, and nothing is played: no projection is published to the workbench yet.",
+        "absent": "The estate publishes no projection of a candidate to the workbench yet, so there is nothing to play.",
+        "page": "The walkthrough plays the estate’s projection of a candidate, and never an order the page works out from the bindings. The estate publishes none to the workbench yet."
+      },
+      "fixtures": {
+        "title": "Fixture test",
+        "fact": "On fixtures",
+        "basis": "Evidence basis: declared fixtures",
+        "what": "One run of this candidate on the fixtures its scenarios declare, followed over the canvas.",
+        "rows": {
+          "basis": "Declared fixtures",
+          "invokes": "One run on fixtures. No production provider",
+          "approval": "An approval card, once, as you",
+          "waits": "Your approval, then the run, followed like any turn"
+        },
+        "act": "Propose a fixture test",
+        "note": "No capability that runs a candidate on fixtures is declared yet, so nothing can be proposed and nothing runs.",
+        "absent": "The estate declares no capability that runs a candidate on its fixtures yet, so none can be proposed.",
+        "page": "The estate declares no capability that runs a candidate on its fixtures yet. No fixture test can be proposed until it does, and nothing on this page runs."
+      },
+      "replay": {
+        "title": "Evidence replay",
+        "fact": "Replayed",
+        "text": "What a finished run kept, played over the canvas. Nothing runs.",
+        "basis": "Evidence basis: a run you finished",
+        "what": "What one of your finished runs kept, played over the cards whose capability it names.",
+        "rows": {
+          "basis": "A run you finished",
+          "invokes": "Nothing: it is a read",
+          "approval": "None",
+          "waits": "Nothing: your runs’ kept steps are in your store. Its graph, when the estate keeps one"
+        },
+        "act": "Choose a run to replay"
+      }
+    },
+    "controls": {
+      "off": "Restart, step back, play and step forward: unavailable, there is nothing to play",
+      "restart": "Restart",
+      "back": "Step back",
+      "play": "Play",
+      "forward": "Step forward"
+    },
+    "replay": {
+      "kicker": "Over r{revision} · nothing runs",
+      "choose": "Choose a run",
+      "runs": "Your finished runs",
+      "runsSub": "Only your own runs, from what their turns kept.",
+      "finished": "Finished {time}",
+      "read": "Read {time}",
+      "keptOne": "1 kept step",
+      "kept": "{count} kept steps",
+      "keptNone": "No kept steps",
+      "moreOne": "1 earlier run isn’t listed.",
+      "more": "{count} earlier runs aren’t listed.",
+      "noneTitle": "No runs to replay",
+      "noneText": "A run you finish, from this composition’s conversation or any other, is listed here. A replay reads what it kept; nothing runs.",
+      "noneNote": "You have no finished run to replay yet.",
+      "chooseNote": "Choose one of your finished runs to replay over this composition. Nothing runs.",
+      "chooseText": "A replay lights each card whose capability a kept step names, in the order kept, and lists the steps with no card here.",
+      "stepNote": "Kept step {n} of {count}, played over the canvas. Nothing runs.",
+      "steps": "Kept steps, in the order kept",
+      "summary": "{lit} over a card here · {none} with no card here",
+      "on": "On {card}",
+      "noCard": "No card here",
+      "notYet": "Not reached yet",
+      "timing": "Started {start} in · took {seconds}",
+      "truncated": "Its evidence reached a bound when it was kept; what was kept is shown.",
+      "stepsNoneTitle": "No step was kept",
+      "stepsNoneText": "Its evidence names no capability the run invoked, so nothing is drawn over the canvas.",
+      "noEvidenceText": "This run kept no evidence when it finished, so no step can be drawn over the canvas.",
+      "stepsUnavailableTitle": "Its steps couldn’t be read when it finished",
+      "stepsUnavailableText": "The run’s events couldn’t be read when it ended, so no step was kept. Nothing is read again here.",
+      "noGraph": "No graph was kept for this run.",
+      "noGraphText": "Its kept steps are drawn in the order its turn kept them. A graph joins when the estate keeps one for a run.",
+      "open": "Open its conversation",
+      "record": "The kept record",
+      "run": "Run",
+      "digest": "Digest",
+      "events": "Events"
+    },
+    "data": {
+      "caption": "Record data, pretty-printed",
+      "copy": "data"
+    },
+    "review": {
+      "label": "Review before admission",
+      "kicker": "Candidate r{revision}",
+      "title": "Review before admission",
+      "lede": "Exactly what you would propose: the candidate at its digest, each capability at its exact revision, and each binding with the estate’s finding for the candidate as it stands. Its layout is not part of it.",
+      "candidate": {
+        "title": "The candidate",
+        "candidate": "Candidate",
+        "digest": "candidate digest",
+        "contains": "Contains",
+        "capabilitiesOne": "1 capability",
+        "capabilities": "{count} capabilities",
+        "bindingsOne": "1 binding",
+        "bindings": "{count} bindings",
+        "check": "Check",
+        "admissible": "Admissible",
+        "graph": "Graph identity"
+      },
+      "check": {
+        "notPublished": "No check is published to this consumer yet",
+        "checked": "Checked {time}",
+        "yourRead": "your read",
+        "readBy": "{name}’s read",
+        "anotherRead": "another person’s read",
+        "current": "for r{revision}, as it stands",
+        "stale": "for r{revision}: stale, the candidate is at r{now}",
+        "answer": "Answer",
+        "answerDigest": "answer digest",
+        "admissible": "Admissible, as answered",
+        "notAdmissible": "Not admissible, as answered",
+        "staleAnswer": "Answered for r{revision}, so stale"
+      },
+      "blocks": {
+        "title": "What blocks a proposal",
+        "stale": "made for r{revision}; the candidate is at r{now}.",
+        "unchecked": "not judged by the estate as the candidate stands.",
+        "notPublished": "not judged: no check is published to this consumer yet.",
+        "candidateNotPublished": "No check is published to this consumer yet, so the estate has not judged the candidate.",
+        "candidateStale": "The kept check was made for r{revision}; the candidate is at r{now}.",
+        "notDeclared": "The estate declares no capability that plans an admission yet, so proposing for admission is not offered.",
+        "why": "A proposal carries the digest of a current check, so every binding needs the estate’s finding for the candidate as it stands.",
+        "whyNotPublished": "Until a check is published, nothing can be proposed."
+      },
+      "caps": {
+        "title": "Each capability, at its exact revision",
+        "pins": "definition digest",
+        "revision": "Revision {revision}",
+        "read": "Read {time}",
+        "newer": "The catalog declares {digest} now.",
+        "noneTitle": "No capabilities",
+        "noneText": "The candidate places no capability yet, so there is nothing to propose."
+      },
+      "declaration": {
+        "current": "Current",
+        "newer": "Newer revision",
+        "gone": "No longer declared",
+        "unreadable": "Unreadable",
+        "text": {
+          "current": "The revision this card pins is the one the catalog declares now.",
+          "newer": "The estate declares a later revision than this card pins.",
+          "gone": "The catalog does not list this capability any more. Only you remove the card.",
+          "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+        }
+      },
+      "binds": {
+        "title": "Each binding, with its finding",
+        "noneTitle": "No bindings",
+        "noneText": "The candidate binds nothing to anything.",
+        "judged": "For r{revision} · {whose} · read {time}",
+        "noFindings": "The estate’s answer named no record for this binding."
+      },
+      "binding": {
+        "unchecked": "Unchecked",
+        "holds": "Holds",
+        "fails": "Does not hold",
+        "stale": "Stale",
+        "notPublished": "Not published",
+        "was": "was: {state} at r{revision}",
+        "text": {
+          "unchecked": "A claim the estate has not judged as the candidate stands.",
+          "holds": "The estate answered that this binding holds.",
+          "fails": "The estate answered that this binding does not hold.",
+          "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+          "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+        }
+      },
+      "whole": {
+        "title": "About the whole candidate",
+        "notPublishedText": "Once a check is published, what the estate says about the whole candidate is shown here, as answered.",
+        "staleText": "What the estate said about the whole was for an earlier revision. It is shown here again once the estate answers for r{now}.",
+        "noneTitle": "The estate said nothing about the whole candidate",
+        "noneText": "Its answer named no finding beyond the bindings."
+      },
+      "layout": {
+        "title": "Not part of it: the layout, r{revision}",
+        "text": "Where the cards sit and which are expanded. No check, projection or promotion reads it, so moving a card after this review changes nothing here."
+      },
+      "act": {
+        "title": "Propose for admission",
+        "sub": "The estate’s change lifecycle",
+        "candidate": "Candidate",
+        "check": "Check",
+        "noCheck": "None current",
+        "absentText": "The estate declares no capability that plans an admission from a candidate yet, so proposing for admission is not offered, and no change can be followed here. Nothing on this page runs."
+      }
+    },
+    "assembly": {
+      "page": "Assembly",
+      "kicker": "Admitted assembly",
+      "title": "This assembly can’t be read here yet",
+      "lede": "The estate keeps its admitted assemblies and publishes no read of them to this consumer yet. Once it does, this page draws one read-only: its revision, digest and graph identity, its circuits and bindings, and the compositions derived from it.",
+      "absentTitle": "Not published to the workbench yet",
+      "absentText": "Asked for assembly {id}. Nothing is drawn from memory or guessed: without the estate’s read there is no canvas, no revision and no way to change it.",
+      "meanwhile": "Meanwhile",
+      "back": "Your compositions"
+    },
+    "assemblies": {
+      "title": "Admitted assemblies",
+      "sub": "As the estate declares them",
+      "absentTitle": "Not published to the workbench yet",
+      "absentText": "The estate keeps its admitted assemblies, and publishes no read of them to this consumer yet. Once it does, each one is listed here as the estate declares it."
+    }
+  },
   "ask": {}
 }

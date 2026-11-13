@@ -111,6 +111,7 @@
       "columns": 10,
       "rows": 8
     },
-    "gridPixels": 24
+    "gridPixels": 24,
+    "replayRunsShown": 20
   }
 }
