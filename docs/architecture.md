@@ -541,6 +541,11 @@ designs/gcp-integration/          the GCP integration program's plan (docs/gcp-i
                                   docs/gcp-integration-plan.md, which builds it): index.html (the review page) and
                                   workbench.html (the clickable prototype with sample data; never served or deployed);
                                   css/site.css and css/workbench.css are snapshots of the live stylesheets
+designs/capability-composer/      the Capability Composer (draft 1, 2026-11-13, by docs/capability-composer-plan.md,
+                                  section 6): index.html (the review page) and workbench.html (the clickable prototype:
+                                  32 screens and their variants, sample data; never served or deployed); css/site.css,
+                                  workbench.css, workbench-views.css and workbench-machinery.css are snapshots of the
+                                  live stylesheets
 docs/gcp-integration/             the GCP integration program's plan set, maintained here: the implementation plan
                                   (fifth revision), its realization and provider verticals, the superseded first plan,
                                   the owner's directions, the source material and the catalogue baseline; records/

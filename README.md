@@ -144,6 +144,9 @@ designs/agentic-workbench/  the agentic workbench design (approved 2026-11-11): 
 designs/gcp-integration/  the GCP integration program's plan (docs/gcp-integration/) in the workbench (draft 1,
                           2026-11-11): open index.html; workbench.html is the clickable prototype (sample data,
                           never served or deployed)
+designs/capability-composer/  the Capability Composer (docs/capability-composer-plan.md, section 6) in the
+                          workbench (draft 1, 2026-11-13): open index.html; workbench.html is the clickable
+                          prototype (32 screens, sample data, never served or deployed)
 public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
                           is checked against one crawl of the running site (test/helpers/observe.js)
@@ -181,7 +184,7 @@ docs/gcp-integration-plan.md  GCP integration in the workbench: build plan and i
 docs/incident-operations-plan.md  cloud reliability and incident operations: proposal, nothing built: the circuit, invariants RI1-RI16 as schema constraints, design choices RD1-RD13, the brief for designs/incident-operations/, stages, upstream requests
 docs/boot-camp-plan.md    multi-cloud agentic engineering boot camp: proposal, nothing built: the delegation boundary, comparisons and their evaluation, the terminology map (SideFX, Microsoft, Google Cloud), invariants BC1-BC14 as schema constraints, design choices BD1-BD17, streams and items, upstream requests
 docs/boot-camp-azure-terminology.md, docs/incident-operations-gcp-terminology.md  the vendors' own terms, checked and dated, for the boot camp (Microsoft) and incident operations (Google Cloud); docs/boot-camp-plan.md section 4 maps them
-docs/capability-composer-plan.md  the Capability Composer (composing capabilities on a canvas and with OV3, in the workbench): proposal, nothing built: the model, invariants CC1-CC16 as schema constraints, design choices CD1-CD18, the brief for designs/capability-composer/ (32 screens), stages, upstream requests U29-U37; its source is docs/workflow-capability-orchestration-composer.md
+docs/capability-composer-plan.md  the Capability Composer (composing capabilities on a canvas and with OV3, in the workbench): proposal, designed 2026-11-13, nothing built: the model, invariants CC1-CC16 as schema constraints, design choices CD1-CD18, the brief for designs/capability-composer/ (32 screens), stages, upstream requests U29-U37; its source is docs/workflow-capability-orchestration-composer.md
 docs/gcp-integration/     the GCP integration program's plan set, maintained here: the implementation plan, its
                           realization and provider verticals, the owner's directions and sources; records/ holds
                           the dated records of its units
