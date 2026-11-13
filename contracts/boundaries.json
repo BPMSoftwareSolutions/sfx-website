@@ -1724,6 +1724,20 @@
       ]
     },
     {
+      "id": "compose-evidence",
+      "from": "sfx-api",
+      "to": "operator",
+      "carries": "The Capability Composer's dated first evidence (EV1 to EV6) from GET reads: counts, member, set and kind names, codes, published ids and digests, declared contracts' structure, answer verdicts; never a token or anyone's words",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        }
+      ]
+    },
+    {
       "id": "gcp-answers",
       "from": "gcp",
       "to": "operator",
@@ -1861,7 +1875,7 @@
       "id": "p0-2-cli-session",
       "from": "sfx-cli",
       "to": "operator",
-      "carries": "The installed SideFX CLI's user session (its endpoint and bearer), opened in the P0.2 script with --cli-session from the module the sfx-api command launches; the bearer never printed, logged or written",
+      "carries": "The installed SideFX CLI's user session (its endpoint and bearer), opened with --cli-session in the P0.2 and composer evidence scripts from the module the sfx-api command launches; the bearer never printed, logged or written",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/records/cli-session/v1.json",

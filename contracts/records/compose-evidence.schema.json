@@ -1,0 +1,623 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
+  "title": "Capability Composer first evidence record",
+  "description": "docs/records/compose-evidence-<date>[-n].json (format 1, docs/records/README.md): the Capability Composer's first evidence (docs/capability-composer-plan.md section 9.2, EV1 to EV6), written by scripts/records/compose-evidence.mjs from GET reads of the declared SideFX API (the catalog, a bounded sample of capabilities' details and scenario reads, and at most a few contract details) through the installed SideFX CLI's user session, and validated before it is written. It holds counts, member, set, column and kind names, codes, string kinds and length ranges, published capability and contract ids with their digests, declared contracts' structure and every answer's contract verdict.",
+  "$comment": "Every member is closed, and a declaration's words (a name, a promise, a user story, an intent, a label, a description) enter only as a presence count, a string kind or a length range, never as text; the only values kept are the API's vocabulary (UPPER_SNAKE codes, namespaces, a member's values when every one is a code or an identifier and there are at most 8), published capability and contract ids, navigation and pk ids, and definition digests. No member can hold a token, a session, an endpoint's credentials or an objective.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "format", "recordedAt", "api", "website", "signIn", "signOut", "bounds", "sample", "items", "answers", "contracts", "seconds"],
+  "properties": {
+    "record": { "const": "compose-evidence" },
+    "format": { "const": 1 },
+    "recordedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant", "$comment": "When the run started, UTC." },
+    "api": { "type": "string", "maxLength": 253, "pattern": "^[a-z0-9.-]+(?::[0-9]{1,5})?$", "$comment": "The API's host (the CLI session's endpoint)." },
+    "website": { "anyOf": [{ "type": "string", "pattern": "^[0-9a-f]{4,40}$" }, { "type": "null" }], "$comment": "The website's commit the script ran from." },
+    "signIn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition", "exercised"],
+      "properties": { "disposition": { "const": "cli-session" }, "exercised": { "const": false } },
+      "$comment": "The installed CLI's user session, opened in the script's process: sign-in is never exercised."
+    },
+    "signOut": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition", "reason"],
+      "properties": { "disposition": { "const": "not-exercised" }, "reason": { "type": "string", "maxLength": 200 } },
+      "$comment": "Sign-out is never exercised: the CLI stays signed in."
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["across", "contractDetails", "matchesKept", "idsPerTerm"],
+      "properties": {
+        "across": { "$ref": "#/$defs/count", "$comment": "How many capabilities the sample takes across the namespaces, beside the named ones." },
+        "contractDetails": { "$ref": "#/$defs/count", "$comment": "At most how many ?detailId=contract:<pk> reads." },
+        "matchesKept": { "$ref": "#/$defs/count", "$comment": "At most how many EV1 matches are kept (the count is always whole)." },
+        "idsPerTerm": { "$ref": "#/$defs/count", "$comment": "At most how many capability ids EV5 keeps per term." }
+      },
+      "$comment": "The script's constants: how much it reads and keeps."
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["named", "read"],
+      "properties": {
+        "named": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capabilityId", "listed"],
+            "properties": { "capabilityId": { "$ref": "#/$defs/id" }, "listed": { "anyOf": [{ "type": "boolean" }, { "type": "null" }], "$comment": "Whether the catalog lists it; null when the catalog could not be read." } }
+          },
+          "$comment": "The capabilities read by name when the catalog lists them."
+        },
+        "read": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capabilityId", "namespaceId", "chosen"],
+            "properties": { "capabilityId": { "$ref": "#/$defs/id" }, "namespaceId": { "$ref": "#/$defs/maybeId" }, "chosen": { "enum": ["named", "across"] } }
+          },
+          "$comment": "Every capability whose details and scenario were read, in order: the named ones, then the sample across namespaces (at least one per namespace, the rest by size, evenly spaced by id)."
+        }
+      }
+    },
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ev1", "ev2", "ev3", "ev4", "ev5", "ev6"],
+      "properties": {
+        "ev1": { "$ref": "#/$defs/ev1" },
+        "ev2": { "$ref": "#/$defs/ev2" },
+        "ev3": { "$ref": "#/$defs/ev3" },
+        "ev4": { "$ref": "#/$defs/ev4" },
+        "ev5": { "$ref": "#/$defs/ev5" },
+        "ev6": { "$ref": "#/$defs/ev6" }
+      }
+    },
+    "answers": {
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/answer" },
+      "$comment": "Every answer the client read, in order: operation (capability ids in the path, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke. No answer's shape or content."
+    },
+    "contracts": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contract", "answers", "passed", "failed", "problems"],
+        "properties": {
+          "contract": { "type": "string", "pattern": "^external/sfx-api/[a-z]+$" },
+          "answers": { "$ref": "#/$defs/count" },
+          "passed": { "$ref": "#/$defs/count" },
+          "failed": { "$ref": "#/$defs/count" },
+          "problems": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/problem" } }
+        }
+      },
+      "$comment": "Per contract: how many answers it read, how many passed and failed, and the distinct rules broken."
+    },
+    "seconds": { "type": "number", "minimum": 0 }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "id": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "$comment": "A capability, contract, namespace, kind or navigation id: the API's vocabulary, never anyone's words." },
+    "maybeId": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+    "name": { "type": "string", "maxLength": 100, "pattern": "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$", "$comment": "A member, set, column or property name as the API answered it: its vocabulary." },
+    "names": { "type": "array", "maxItems": 300, "items": { "$ref": "#/$defs/name" } },
+    "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,79}$", "$comment": "An UPPER_SNAKE code: the API's vocabulary." },
+    "maybeCode": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }] },
+    "vocab": { "type": "string", "maxLength": 120, "pattern": "^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$", "$comment": "A code or a lower-case identifier: a vocabulary value, never text." },
+    "maybeVocab": { "anyOf": [{ "$ref": "#/$defs/vocab" }, { "type": "null" }] },
+    "digest": { "type": "string", "pattern": "^(?:sha256:)?[0-9a-f]{64}$" },
+    "status": { "anyOf": [{ "type": "integer", "minimum": 100, "maximum": 599 }, { "type": "null" }], "$comment": "The HTTP status the read ended with; null when nothing was sent." },
+    "read": { "enum": ["answer", "not-found", "ended", "unavailable"], "$comment": "The website client's disposition of a read." },
+    "readCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "answer": { "$ref": "#/$defs/count" }, "not-found": { "$ref": "#/$defs/count" }, "ended": { "$ref": "#/$defs/count" }, "unavailable": { "$ref": "#/$defs/count" } }
+    },
+    "counts": { "type": "object", "maxProperties": 500, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/count" }, "$comment": "Names with how many times each was seen." },
+    "codeCounts": { "type": "object", "maxProperties": 60, "propertyNames": { "$ref": "#/$defs/code" }, "additionalProperties": { "$ref": "#/$defs/count" } },
+    "codesByName": { "type": "object", "maxProperties": 300, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/codeCounts" }, "$comment": "Per member or column whose every value is a code (at most 30 distinct): each code with its count." },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": { "min": { "type": "number" }, "max": { "type": "number" } }
+    },
+    "maybeRange": { "anyOf": [{ "$ref": "#/$defs/range" }, { "type": "null" }] },
+    "typeName": { "enum": ["string", "integer", "number", "boolean", "null", "object", "array"] },
+    "stringKind": { "enum": ["sha256-digest", "hex64", "uuid", "instant", "code", "identifier", "json-object", "json-array", "text"], "$comment": "A string's kind: never its words. json-object and json-array are strings holding JSON." },
+    "problem": { "type": "string", "maxLength": 400, "pattern": "^(?:\\(root\\)|/[^\\s]*) .+$", "$comment": "A rule an answer broke: its place and the rule, never the value." },
+    "termKey": { "type": "string", "pattern": "^[a-z][a-z-]{0,39}$" },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term", "pattern"],
+      "properties": { "term": { "$ref": "#/$defs/termKey" }, "pattern": { "type": "string", "maxLength": 200, "pattern": "^[^\\u0000-\\u001f\\u007f]+$", "$comment": "The case-insensitive regular expression searched with." } }
+    },
+    "termCounts": { "type": "object", "maxProperties": 40, "propertyNames": { "$ref": "#/$defs/termKey" }, "additionalProperties": { "$ref": "#/$defs/count" } },
+    "field": { "enum": ["capabilityId", "name", "promise", "userStory"], "$comment": "A catalog row's member searched: its words are matched in the script, never kept." },
+    "fieldCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "capabilityId": { "$ref": "#/$defs/count" }, "name": { "$ref": "#/$defs/count" }, "promise": { "$ref": "#/$defs/count" }, "userStory": { "$ref": "#/$defs/count" } }
+    },
+    "place": { "type": "string", "maxLength": 300, "pattern": "^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$", "$comment": "Where in the API's vocabulary (member, set, column or kind names) a term matched." },
+    "vocabularyMatches": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["term", "places"],
+        "properties": { "term": { "$ref": "#/$defs/termKey" }, "places": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/place" } } }
+      },
+      "$comment": "Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."
+    },
+    "memberSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["member", "rows", "types"],
+      "properties": {
+        "member": { "$ref": "#/$defs/name" },
+        "rows": { "$ref": "#/$defs/count", "$comment": "How many rows carry it." },
+        "types": { "type": "object", "maxProperties": 7, "propertyNames": { "$ref": "#/$defs/typeName" }, "additionalProperties": { "$ref": "#/$defs/count" }, "$comment": "Its JSON types, each with how many rows." },
+        "kinds": { "type": "object", "maxProperties": 9, "propertyNames": { "$ref": "#/$defs/stringKind" }, "additionalProperties": { "$ref": "#/$defs/count" }, "$comment": "For strings: their kinds, each with how many rows." },
+        "length": { "$ref": "#/$defs/range", "$comment": "For strings: the shortest and longest, in characters." },
+        "range": { "$ref": "#/$defs/range", "$comment": "For numbers: the smallest and largest." },
+        "booleans": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["true", "false"],
+          "properties": { "true": { "$ref": "#/$defs/count" }, "false": { "$ref": "#/$defs/count" } }
+        },
+        "distinct": { "$ref": "#/$defs/count", "$comment": "How many distinct string or number values." },
+        "equalsCapabilityId": { "$ref": "#/$defs/count", "$comment": "For strings: how many equal the row's capabilityId." },
+        "values": { "type": "object", "maxProperties": 8, "propertyNames": { "$ref": "#/$defs/vocab" }, "additionalProperties": { "$ref": "#/$defs/count" }, "$comment": "Only when every value is a code or an identifier and there are at most 8: the vocabulary, each value with its count." },
+        "jsonMembers": { "$ref": "#/$defs/counts", "$comment": "For strings holding a JSON object: its member names, never their values." },
+        "objectMembers": { "$ref": "#/$defs/counts", "$comment": "For object values: their member names." }
+      }
+    },
+    "kindSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "items", "capabilities", "members", "idForms", "detailIdShaped", "codes", "labelLength", "digestKinds"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/maybeId", "$comment": "The kind; null for elements that carry none." },
+        "items": { "$ref": "#/$defs/count" },
+        "capabilities": { "$ref": "#/$defs/count", "$comment": "How many of the answers read carry this kind." },
+        "members": { "$ref": "#/$defs/counts", "$comment": "The member names elements of this kind carry, each with how many." },
+        "idForms": { "type": "object", "maxProperties": 10, "propertyNames": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9<>:._/-]+$" }, "additionalProperties": { "$ref": "#/$defs/count" }, "$comment": "The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10." },
+        "detailIdShaped": { "$ref": "#/$defs/count", "$comment": "How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them." },
+        "codes": { "$ref": "#/$defs/codesByName" },
+        "labelLength": { "$ref": "#/$defs/maybeRange", "$comment": "The labels' lengths: never their words." },
+        "digestKinds": { "type": "object", "maxProperties": 9, "propertyNames": { "$ref": "#/$defs/stringKind" }, "additionalProperties": { "$ref": "#/$defs/count" }, "$comment": "The kinds of the definitionDigest members." }
+      }
+    },
+    "kinds": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/kindSummary" } },
+    "propertySummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "maxLength", "minLength", "format", "enum", "ref", "variants", "maxItems", "items", "members"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "type": { "anyOf": [{ "$ref": "#/$defs/typeName" }, { "type": "array", "maxItems": 7, "items": { "$ref": "#/$defs/typeName" } }, { "type": "null" }] },
+        "maxLength": { "anyOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }] },
+        "minLength": { "anyOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }] },
+        "format": { "anyOf": [{ "type": "string", "pattern": "^[a-z][a-z0-9-]{0,40}$" }, { "type": "null" }] },
+        "enum": { "anyOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }], "$comment": "How many values an enum allows: never the values." },
+        "ref": { "type": "boolean", "$comment": "Whether it is (or a branch is) a $ref." },
+        "variants": { "$ref": "#/$defs/count", "$comment": "How many anyOf or oneOf branches." },
+        "maxItems": { "anyOf": [{ "$ref": "#/$defs/count" }, { "type": "null" }] },
+        "items": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "members", "required"],
+              "properties": {
+                "type": { "anyOf": [{ "$ref": "#/$defs/typeName" }, { "type": "array", "maxItems": 7, "items": { "$ref": "#/$defs/typeName" } }, { "type": "null" }] },
+                "members": { "anyOf": [{ "$ref": "#/$defs/names" }, { "type": "null" }] },
+                "required": { "$ref": "#/$defs/names" }
+              }
+            },
+            { "type": "null" }
+          ],
+          "$comment": "For an array: its items' type, property names and required names (a local $ref resolved once)."
+        },
+        "members": { "anyOf": [{ "$ref": "#/$defs/names" }, { "type": "null" }], "$comment": "For an object: its property names (a local $ref resolved once)." }
+      }
+    },
+    "schemaSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "properties", "required", "additionalProperties"],
+      "properties": {
+        "id": { "anyOf": [{ "type": "string", "maxLength": 400, "pattern": "^[^\\s\\u0000-\\u001f]+$" }, { "type": "null" }], "$comment": "The schema's $id, when it has one: a published name." },
+        "type": { "anyOf": [{ "$ref": "#/$defs/typeName" }, { "type": "array", "maxItems": 7, "items": { "$ref": "#/$defs/typeName" } }, { "type": "null" }] },
+        "properties": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/propertySummary" } },
+        "required": { "$ref": "#/$defs/names" },
+        "additionalProperties": { "enum": [true, false, "schema", null], "$comment": "false when closed, true or null (absent) when open, schema when constrained by one." }
+      },
+      "$comment": "A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."
+    },
+    "contractDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "itemId", "contractId", "role", "why", "disposition", "status", "members", "detail", "schema"],
+      "properties": {
+        "capabilityId": { "$ref": "#/$defs/id" },
+        "itemId": { "$ref": "#/$defs/id", "$comment": "The navigation item read with ?detailId=, contract:<pk>." },
+        "contractId": { "$ref": "#/$defs/maybeId", "$comment": "The item's label: the contract id." },
+        "role": { "$ref": "#/$defs/maybeVocab", "$comment": "The contract's role in the capability's details, when it is listed there." },
+        "why": { "enum": ["ov3-input", "other"] },
+        "disposition": { "$ref": "#/$defs/read" },
+        "status": { "$ref": "#/$defs/status" },
+        "members": { "$ref": "#/$defs/names", "$comment": "The answer's top-level member names." },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["members", "kind", "idEchoed", "body"],
+              "properties": {
+                "members": { "$ref": "#/$defs/names" },
+                "kind": { "$ref": "#/$defs/maybeId" },
+                "idEchoed": { "type": "boolean", "$comment": "Whether detail.id is the item id asked for." },
+                "body": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["type", "inString", "jsonSchema", "dialect", "members"],
+                  "properties": {
+                    "type": { "enum": ["string", "integer", "number", "boolean", "null", "object", "array", "absent"] },
+                    "inString": { "type": "boolean", "$comment": "Whether the body is a string holding JSON." },
+                    "jsonSchema": { "type": "boolean", "$comment": "Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)." },
+                    "dialect": { "anyOf": [{ "type": "string", "maxLength": 300, "pattern": "^https?://[^\\s]+$" }, { "type": "null" }], "$comment": "Its $schema URI." },
+                    "members": { "$ref": "#/$defs/names" }
+                  }
+                }
+              }
+            },
+            { "type": "null" }
+          ],
+          "$comment": "What the answer's detail holds; null when it has none."
+        },
+        "schema": { "anyOf": [{ "$ref": "#/$defs/schemaSummary" }, { "type": "null" }] }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "status", "ms", "bytes", "contract"],
+      "properties": {
+        "operation": { "type": "string", "maxLength": 400, "pattern": "^GET /[^\\s?]*(?: \\?[^\\s]*)?$", "$comment": "GET and the path, query keys only: only reads are ever sent." },
+        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "ms": { "$ref": "#/$defs/count" },
+        "bytes": { "$ref": "#/$defs/count" },
+        "contract": { "anyOf": [{ "type": "string", "pattern": "^[a-z]+$" }, { "type": "null" }], "$comment": "The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx." },
+        "passed": { "type": "boolean" },
+        "problems": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/problem" } }
+      }
+    },
+    "ev1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["terms", "fields", "rows", "perTerm", "matched", "truncated", "matches", "vocabulary"],
+      "properties": {
+        "terms": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/term" } },
+        "fields": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/field" } },
+        "rows": { "$ref": "#/$defs/count", "$comment": "How many catalog rows were searched." },
+        "perTerm": { "$ref": "#/$defs/termCounts", "$comment": "Per term, how many rows matched it." },
+        "matched": { "$ref": "#/$defs/count", "$comment": "How many rows matched any term." },
+        "truncated": { "type": "boolean", "$comment": "Whether more rows matched than matches keeps." },
+        "matches": {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capabilityId", "namespaceId", "definitionDigest", "terms", "fields"],
+            "properties": {
+              "capabilityId": { "$ref": "#/$defs/id" },
+              "namespaceId": { "$ref": "#/$defs/maybeId" },
+              "definitionDigest": { "anyOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+              "terms": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/termKey" } },
+              "fields": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/field" } }
+            }
+          },
+          "$comment": "Each matching row's published id, namespace and digest, with the terms and the members that matched: never the words."
+        },
+        "vocabulary": { "$ref": "#/$defs/vocabularyMatches" }
+      },
+      "$comment": "EV1, its cheap part: the whole catalog searched for assemblies, bindings, composition, validation of a candidate, projection or simulation, fixtures and change proposals."
+    },
+    "ev2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reads", "dispositions", "statuses", "members", "setsPerAnswer", "sets", "roles", "sameContractSeveralRoles", "chains", "perCapability"],
+      "properties": {
+        "reads": { "$ref": "#/$defs/count" },
+        "dispositions": { "$ref": "#/$defs/readCounts" },
+        "statuses": { "$ref": "#/$defs/codeCounts", "$comment": "The documents' status codes." },
+        "members": { "$ref": "#/$defs/counts", "$comment": "The documents' top-level member names." },
+        "setsPerAnswer": { "$ref": "#/$defs/maybeRange", "$comment": "How many named sets a document with sets carries." },
+        "sets": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "capabilities", "rows", "columns", "contractColumns", "portColumns", "contractValued", "codes"],
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "capabilities": { "$ref": "#/$defs/count", "$comment": "How many documents carry a row in it (an EMPTY row is no row)." },
+              "rows": { "$ref": "#/$defs/count" },
+              "columns": { "$ref": "#/$defs/names" },
+              "contractColumns": { "$ref": "#/$defs/names", "$comment": "Columns whose name names a contract (contract or contracts as a word)." },
+              "portColumns": { "$ref": "#/$defs/names", "$comment": "Columns whose name names a port (port or ports as a word)." },
+              "contractValued": { "$ref": "#/$defs/names", "$comment": "Columns with a value that is one of the document's contract ids or a versioned id (<id>.v<n>)." },
+              "codes": { "$ref": "#/$defs/codesByName" }
+            }
+          },
+          "$comment": "Every set the documents carry: its column names and counts, never a value but a code."
+        },
+        "roles": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "rows", "capabilities", "maxPerCapability", "rootScenario", "otherScenario", "noScenario"],
+            "properties": {
+              "role": { "$ref": "#/$defs/maybeVocab" },
+              "rows": { "$ref": "#/$defs/count" },
+              "capabilities": { "$ref": "#/$defs/count" },
+              "maxPerCapability": { "$ref": "#/$defs/count" },
+              "rootScenario": { "$ref": "#/$defs/count", "$comment": "Rows whose scenario_id is the catalog's declaredRootScenarioId." },
+              "otherScenario": { "$ref": "#/$defs/count" },
+              "noScenario": { "$ref": "#/$defs/count" }
+            }
+          },
+          "$comment": "sets.contracts[].contract_role as answered: each role with its rows and capabilities."
+        },
+        "sameContractSeveralRoles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["capabilities", "pairs", "examples"],
+          "properties": {
+            "capabilities": { "$ref": "#/$defs/count" },
+            "pairs": { "type": "object", "maxProperties": 30, "propertyNames": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$" }, "additionalProperties": { "$ref": "#/$defs/count" } },
+            "examples": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/id" } }
+          },
+          "$comment": "Whether a capability lists one contract id under two roles or more: how many capabilities do, the role pairs, and up to 10 of them."
+        },
+        "chains": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "contractId", "fromRole"],
+            "properties": { "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" }, "contractId": { "$ref": "#/$defs/id" }, "fromRole": { "$ref": "#/$defs/maybeVocab" } }
+          },
+          "$comment": "Among the capabilities read: a contract one lists under a role other than INPUT that another lists as INPUT (a binding the declarations would type)."
+        },
+        "perCapability": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capabilityId", "disposition", "status", "contracts"],
+            "properties": {
+              "capabilityId": { "$ref": "#/$defs/id" },
+              "disposition": { "$ref": "#/$defs/read" },
+              "status": { "$ref": "#/$defs/maybeCode" },
+              "contracts": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["role", "contractId", "scenario"],
+                  "properties": { "role": { "$ref": "#/$defs/maybeVocab" }, "contractId": { "$ref": "#/$defs/maybeId" }, "scenario": { "enum": ["root", "other", "none"] } }
+                }
+              }
+            }
+          },
+          "$comment": "Each capability read: its document's status and its contracts rows (role, published contract id, and whether the row is the root scenario's)."
+        }
+      },
+      "$comment": "EV2: what the details read says a capability takes and produces."
+    },
+    "ev3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reads", "dispositions", "statuses", "members", "navigation", "nodes", "edges", "perCapability", "contractDetails"],
+      "properties": {
+        "reads": { "$ref": "#/$defs/count" },
+        "dispositions": { "$ref": "#/$defs/readCounts" },
+        "statuses": { "$ref": "#/$defs/codeCounts" },
+        "members": { "$ref": "#/$defs/counts", "$comment": "The documents' top-level member names." },
+        "navigation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["members", "items", "kinds", "links"],
+          "properties": {
+            "members": { "$ref": "#/$defs/counts" },
+            "items": { "$ref": "#/$defs/count" },
+            "kinds": { "$ref": "#/$defs/kinds" },
+            "links": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["count", "kinds"],
+              "properties": { "count": { "$ref": "#/$defs/count" }, "kinds": { "$ref": "#/$defs/kinds" } }
+            }
+          }
+        },
+        "nodes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "kinds"],
+          "properties": { "count": { "$ref": "#/$defs/count" }, "kinds": { "$ref": "#/$defs/kinds" } }
+        },
+        "edges": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "kinds"],
+          "properties": { "count": { "$ref": "#/$defs/count" }, "kinds": { "$ref": "#/$defs/kinds" } }
+        },
+        "perCapability": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capabilityId", "disposition", "status", "scenarioStatus", "items", "kinds"],
+            "properties": {
+              "capabilityId": { "$ref": "#/$defs/id" },
+              "disposition": { "$ref": "#/$defs/read" },
+              "status": { "$ref": "#/$defs/status" },
+              "scenarioStatus": { "$ref": "#/$defs/maybeCode" },
+              "items": { "$ref": "#/$defs/count" },
+              "kinds": { "type": "object", "maxProperties": 100, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/count" } }
+            }
+          }
+        },
+        "contractDetails": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/contractDetail" } }
+      },
+      "$comment": "EV3: what the scenario read's navigation carries per kind (and its links, nodes and edges), and what a contract's ?detailId= answer holds."
+    },
+    "ev4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition", "rows", "sortedByCapabilityId", "idsInSeveralNamespaces", "idsOutsidePolicy", "namespaces", "members", "documented", "notCarried", "undocumented"],
+      "properties": {
+        "disposition": { "$ref": "#/$defs/read" },
+        "rows": { "$ref": "#/$defs/count" },
+        "sortedByCapabilityId": { "type": "boolean" },
+        "idsInSeveralNamespaces": { "$ref": "#/$defs/count", "$comment": "How many capability ids more than one namespace lists." },
+        "idsOutsidePolicy": { "$ref": "#/$defs/count", "$comment": "How many capability ids the website's capabilityId path pattern (policy/sfx-api) refuses, so no details or scenario read can name them." },
+        "namespaces": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["namespaceId", "rows"],
+            "properties": { "namespaceId": { "$ref": "#/$defs/id" }, "rows": { "$ref": "#/$defs/count" } }
+          }
+        },
+        "members": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/memberSummary" } },
+        "documented": { "$ref": "#/$defs/names", "$comment": "The members circuits v1 documents (its example rows')." },
+        "notCarried": { "$ref": "#/$defs/names", "$comment": "Documented members no row carries." },
+        "undocumented": { "$ref": "#/$defs/names", "$comment": "Members rows carry that circuits v1 does not document." }
+      },
+      "$comment": "EV4: what a catalog row carries on the live API, over every row."
+    },
+    "ev5": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["terms", "statedBy", "cli"],
+      "properties": {
+        "terms": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/term" } },
+        "statedBy": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["term", "catalog", "vocabulary", "cli"],
+            "properties": {
+              "term": { "$ref": "#/$defs/termKey" },
+              "catalog": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["rows", "fields", "capabilities"],
+                "properties": {
+                  "rows": { "$ref": "#/$defs/count" },
+                  "fields": { "$ref": "#/$defs/fieldCounts" },
+                  "capabilities": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/id" } }
+                }
+              },
+              "vocabulary": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/place" } },
+              "cli": { "$ref": "#/$defs/count", "$comment": "How many times the CLI's help output states it." }
+            }
+          }
+        },
+        "cli": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["build", "invocations"],
+          "properties": {
+            "build": { "anyOf": [{ "type": "string", "pattern": "^[0-9a-f]{16,64}$" }, { "type": "null" }], "$comment": "The installed CLI's build directory (%LOCALAPPDATA%\\sfx\\api-client\\<hex>) its command launches." },
+            "invocations": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["args", "exitCode", "lines", "usage", "terms"],
+                "properties": {
+                  "args": { "type": "array", "maxItems": 4, "items": { "type": "string", "pattern": "^[a-z-]{1,40}$" } },
+                  "exitCode": { "anyOf": [{ "type": "integer" }, { "type": "null" }] },
+                  "lines": { "$ref": "#/$defs/count" },
+                  "usage": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 100, "pattern": "^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$" }, "$comment": "The commands its usage lines name." },
+                  "terms": { "$ref": "#/$defs/termCounts", "$comment": "EV5's and EV1's terms, each with how many times the output states it." }
+                }
+              },
+              "$comment": "Each help invocation of the installed sfx-api command: never its text."
+            }
+          }
+        }
+      },
+      "$comment": "EV5: whether a published read or the installed CLI states the altitude names or assembly."
+    },
+    "ev6": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "listed", "details", "contracts", "inputs"],
+      "properties": {
+        "capabilityId": { "$ref": "#/$defs/id" },
+        "listed": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
+        "details": { "anyOf": [{ "$ref": "#/$defs/read" }, { "type": "null" }] },
+        "contracts": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "contractId"],
+            "properties": { "role": { "$ref": "#/$defs/maybeVocab" }, "contractId": { "$ref": "#/$defs/maybeId" } }
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["contractId", "itemId", "disposition", "schema"],
+            "properties": {
+              "contractId": { "$ref": "#/$defs/id" },
+              "itemId": { "$ref": "#/$defs/maybeId" },
+              "disposition": { "enum": ["answer", "not-found", "ended", "unavailable", "no-item", "not-read"] },
+              "schema": { "anyOf": [{ "$ref": "#/$defs/schemaSummary" }, { "type": "null" }] }
+            }
+          },
+          "$comment": "Each INPUT contract: its navigation item, and its JSON Schema's structure as the detail answered it (no-item when the scenario lists none for it)."
+        }
+      },
+      "$comment": "EV6: what OV3's input accepts beyond an objective."
+    }
+  }
+}
