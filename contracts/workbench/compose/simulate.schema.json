@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json",
+  "title": "Capability Composer: simulate, review and assemblies",
+  "description": "The simulate page (screens 16 to 20), review before admission (27, 28) and the assemblies (screen 1's second list, 30, 31) (docs/capability-composer-plan.md 6.3).",
+  "$defs": {
+    "simulate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "Scaffold of the foundation: the simulate track replaces it with the simulate page's data (docs/capability-composer-plan.md 6.3).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "Scaffold of the foundation: the simulate track replaces it with the review page's data (docs/capability-composer-plan.md 6.3).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        }
+      }
+    },
+    "assembly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "Scaffold of the foundation: the simulate track replaces it with an assembly's page's data (docs/capability-composer-plan.md 6.3).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        }
+      }
+    },
+    "assemblies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "Scaffold of the foundation: the simulate track replaces it with the assemblies list's data (docs/capability-composer-plan.md 6.3).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        }
+      }
+    }
+  }
+}

@@ -99,3 +99,10 @@ export const programIds = Object.freeze(workbenchPrograms.map((p) => p.id));
  * @type {any}
  */
 export const machineryCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-machinery.json')));
+
+/**
+ * The Capability Composer's own words (contracts/content/workbench-compose.schema.json; docs/capability-composer-plan.md
+ * 6.6): the frame's and each region's. Page titles and notices are workbenchCopy's (CC14: the frame's words only).
+ * @type {any}
+ */
+export const composeCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-compose.json')));

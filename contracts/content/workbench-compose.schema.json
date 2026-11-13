@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v1.json",
+  "title": "Capability Composer copy",
+  "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's.",
+  "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "frame",
+    "list",
+    "catalog",
+    "canvas",
+    "edits",
+    "simulate",
+    "ask"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface",
+        "rail",
+        "modes",
+        "menu",
+        "confirm",
+        "newComposition",
+        "defaultTitle",
+        "regions",
+        "session",
+        "compose",
+        "copyTitle"
+      ],
+      "$comment": "The page's frame (6.7): its name, the modes, the composition's menu and delete confirmation, the regions' names, and what a viewer with no SideFX session is told.",
+      "properties": {
+        "surface": {
+          "$ref": "#/$defs/text"
+        },
+        "rail": {
+          "$ref": "#/$defs/text"
+        },
+        "compose": {
+          "$ref": "#/$defs/text",
+          "$comment": "The breadcrumb's first step."
+        },
+        "modes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "compose",
+            "simulate",
+            "review"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "compose": {
+              "$ref": "#/$defs/text"
+            },
+            "simulate": {
+              "$ref": "#/$defs/text"
+            },
+            "review": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "menu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "rename",
+            "duplicate",
+            "delete",
+            "title",
+            "save"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "rename": {
+              "$ref": "#/$defs/text"
+            },
+            "duplicate": {
+              "$ref": "#/$defs/text"
+            },
+            "delete": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "save": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "confirm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text",
+            "delete",
+            "cancel"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "delete": {
+              "$ref": "#/$defs/text"
+            },
+            "cancel": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "newComposition": {
+          "$ref": "#/$defs/text"
+        },
+        "defaultTitle": {
+          "$ref": "#/$defs/text",
+          "$comment": "The title a composition started without one takes."
+        },
+        "regions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalog",
+            "canvas",
+            "inspector",
+            "outline",
+            "ov3",
+            "status"
+          ],
+          "$comment": "Each region's accessible name.",
+          "properties": {
+            "catalog": {
+              "$ref": "#/$defs/text"
+            },
+            "canvas": {
+              "$ref": "#/$defs/text"
+            },
+            "inspector": {
+              "$ref": "#/$defs/text"
+            },
+            "outline": {
+              "$ref": "#/$defs/text"
+            },
+            "ov3": {
+              "$ref": "#/$defs/text"
+            },
+            "status": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "needsIdentity",
+            "needsIdentityText",
+            "disabled",
+            "disabledText"
+          ],
+          "properties": {
+            "needsIdentity": {
+              "$ref": "#/$defs/text"
+            },
+            "needsIdentityText": {
+              "$ref": "#/$defs/text"
+            },
+            "disabled": {
+              "$ref": "#/$defs/text"
+            },
+            "disabledText": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "copyTitle": {
+          "$ref": "#/$defs/text",
+          "$comment": "A duplicate's title: {title} is the original's."
+        }
+      }
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "The compositions page (screen 1): the catalog track's.",
+      "properties": {}
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "The catalog panel (screen 3): the catalog track's.",
+      "properties": {}
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "The canvas, its cards, connectors, toolbar, viewpoints, altitudes and status strip: the canvas track's.",
+      "properties": {}
+    },
+    "edits": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "The inspector, the outline form and the trail: the edits track's.",
+      "properties": {}
+    },
+    "simulate": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "The simulate, review and assembly pages: the simulate track's.",
+      "properties": {}
+    },
+    "ask": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "The OV3 panel and the template that composes an ask (the template names each placeholder exactly once, by pattern): the ask track's.",
+      "properties": {}
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$",
+            "$comment": "X1: shaped like a capability id."
+          },
+          {
+            "pattern": "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$",
+            "$comment": "V1: shaped like a contract id."
+          }
+        ]
+      },
+      "$comment": "One line of the frame's words. {name} placeholders are filled by the views (src/views/workbench/copy.js fill)."
+    },
+    "passage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$"
+          },
+          {
+            "pattern": "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"
+          }
+        ]
+      },
+      "$comment": "A longer passage with line breaks (the ask's template)."
+    }
+  },
+  "examples": [
+    {
+      "$schema": "../../contracts/editor/content/workbench-compose.schema.json",
+      "frame": {
+        "surface": "Capability Composer",
+        "rail": "Compose",
+        "compose": "Compose",
+        "modes": {
+          "label": "Mode",
+          "compose": "Compose",
+          "simulate": "Simulate",
+          "review": "Review"
+        },
+        "menu": {
+          "label": "Composition options",
+          "rename": "Rename",
+          "duplicate": "Duplicate",
+          "delete": "Delete",
+          "title": "Title",
+          "save": "Save the title"
+        },
+        "confirm": {
+          "title": "Delete this composition?",
+          "text": "Its candidate, its layout and its kept revisions are deleted. Its conversation stays.",
+          "delete": "Delete the composition",
+          "cancel": "Keep it"
+        },
+        "newComposition": "New composition",
+        "defaultTitle": "Untitled composition",
+        "regions": {
+          "catalog": "Catalog",
+          "canvas": "Canvas",
+          "inspector": "Inspector",
+          "outline": "Outline",
+          "ov3": "OV3",
+          "status": "The composition, as kept"
+        },
+        "session": {
+          "needsIdentity": "No SideFX session",
+          "needsIdentityText": "Compositions open from the store; nothing can be read from the estate or asked of OV3 without a SideFX sign-in.",
+          "disabled": "SideFX sign-in is off",
+          "disabledText": "Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."
+        },
+        "copyTitle": "{title} (copy)"
+      },
+      "list": {},
+      "catalog": {},
+      "canvas": {},
+      "edits": {},
+      "simulate": {},
+      "ask": {}
+    }
+  ]
+}

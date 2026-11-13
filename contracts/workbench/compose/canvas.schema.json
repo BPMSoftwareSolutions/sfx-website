@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json",
+  "title": "Capability Composer: canvas",
+  "description": "The canvas (screens 4, 6, 7, 8, 11 to 14) and the status strip as the one SVG renderer receives them (docs/capability-composer-plan.md 6.7, 7.7).",
+  "$defs": {
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "Scaffold of the foundation: the canvas track replaces it with the canvas's data (docs/capability-composer-plan.md 6.3).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "Scaffold of the foundation: the canvas track replaces it with the status strip's data (docs/capability-composer-plan.md 6.3).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        }
+      }
+    }
+  }
+}

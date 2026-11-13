@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/ask/v1.json",
+  "title": "Capability Composer: the OV3 panel",
+  "description": "The OV3 panel: the composition's conversation, the instruction box, the approval card, the running card and the answer (screens 21, 25, 26) (docs/capability-composer-plan.md 6.7, CD8).",
+  "$defs": {
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "Scaffold of the foundation: the ask track replaces it with the OV3 panel's data (docs/capability-composer-plan.md 6.3).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        }
+      }
+    }
+  }
+}

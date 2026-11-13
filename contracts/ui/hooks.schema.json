@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/ui/hooks/v3.json",
+  "$id": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
   "title": "Client-script DOM hooks",
-  "description": "One file per client script: the selectors, classes, attributes and custom properties it shares with server-rendered markup and stylesheets. The contract suite checks each script and the markup it uses.",
+  "description": "One file per client script: the selectors, classes, attributes and custom properties it shares with server-rendered markup and stylesheets. The contract suite checks each script and the markup it uses. v4 (docs/capability-composer-plan.md CC16): the Capability Composer's script, which also sets declared SVG geometry attributes (transform, x, y, d and the like) on elements the server rendered, never style or an event handler.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,9 +24,10 @@
         "public/js/site.js",
         "public/js/workbench.js",
         "public/js/workbench-door.js",
-        "public/js/workbench-views.js"
+        "public/js/workbench-views.js",
+        "public/js/workbench-compose.js"
       ],
-      "$comment": "site.js runs on every page; workbench.js on the signed-in workbench's pages; workbench-door.js on the public workbench page."
+      "$comment": "site.js runs on every page; workbench.js on the signed-in workbench's pages; workbench-door.js on the public workbench page. v4 (docs/capability-composer-plan.md CC16): workbench-compose.js on the Capability Composer's pages."
     },
     "selectors": {
       "type": "array",
@@ -280,7 +281,11 @@
         "attribute": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9:-]*$",
-          "maxLength": 60
+          "maxLength": 60,
+          "not": {
+            "pattern": "^(?:style|on[a-z]+)$",
+            "$comment": "v4 (CC16): a script never sets or reads an inline style or an event handler attribute; it moves only what the server rendered, through declared geometry attributes and CSSOM custom properties."
+          }
         },
         "purpose": {
           "$ref": "#/$defs/purpose"

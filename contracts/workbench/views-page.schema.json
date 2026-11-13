@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v3.json",
   "title": "Outcome view editor page data",
   "description": "The Views index, editor preview, checks and history. Sample ids and preview data belong to the viewing editor's retained turns.",
   "$comment": "v2: every page's base is workbench/view v3's (the GCP integration's merge); nothing else changed.",
@@ -51,7 +51,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["token", "nav", "network", "views"],
-      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/base" }],
+      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/base" }],
       "properties": {
         "token": true, "nav": true, "network": true, "notice": true,
         "views": {
@@ -81,7 +81,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["token", "nav", "network", "editor"],
-      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/base" }],
+      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/base" }],
       "properties": {
         "token": true, "nav": true, "network": true, "notice": true,
         "editor": {
@@ -112,7 +112,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["token", "nav", "network", "history"],
-      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/base" }],
+      "allOf": [{ "$ref": "https://www.sidefx.io/contracts/workbench/view/v4.json#/$defs/base" }],
       "properties": {
         "token": true, "nav": true, "network": true, "notice": true,
         "history": {

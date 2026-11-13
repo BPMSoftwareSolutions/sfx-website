@@ -1,0 +1,195 @@
+// @ts-check
+/**
+ * The Capability Composer's routes under the adminWorkbench endpoint (docs/capability-composer-plan.md 7.2; Ring 0):
+ * the person's compositions, a composition, its simulate and review pages, and an admitted assembly. src/server/workbench/
+ * admin.js has already run the admin gate (role workbench), the method guard and, for a post, the editor's pipeline
+ * (same-origin, content type, body limit, a signed token bound to the viewer, the intent's input contract); this module
+ * assembles each page's data (contracts/workbench/compose-view.schema.json) and hands each intent to the region that owns
+ * it:
+ *
+ *   ./compose-documents.js   the compositions page, a composition's document posts, the catalog panel (screens 1-3)
+ *   ./compose-edits.js       the edits of meaning and layout, drift, the inspector, the outline, the trail (4-6, 9, 14, 15)
+ *   ./compose-canvas.js      the canvas and the status strip as the one SVG renderer receives them (4, 6-8, 11-14)
+ *   ./compose-simulate.js    the simulate, review and assembly pages (16-20, 27-31)
+ *   ./compose-ask.js         the OV3 panel and asking OV3 (21, 25, 26)
+ *
+ * A composition is its owner's: the principal comes from the session, and an unknown composition and another person's
+ * both answer 404 (CC12). Nothing here admits a run (CC1, CC7): an ask proposes a turn, and only the conversation's
+ * approve post admits.
+ */
+import { createComposeDocuments } from './compose-documents.js';
+import { createComposeEdits } from './compose-edits.js';
+import { createComposeCanvas } from './compose-canvas.js';
+import { createComposeSimulate } from './compose-simulate.js';
+import { createComposeAsk } from './compose-ask.js';
+
+/** @typedef {import('node:http').IncomingMessage} Req */
+/** @typedef {import('node:http').ServerResponse} Res */
+/** @typedef {import('../viewer.js').Viewer} Viewer */
+/**
+ * @typedef {{kind: 'compose'}
+ *   | {kind: 'composition', id: string}
+ *   | {kind: 'compose-simulate', id: string}
+ *   | {kind: 'compose-review', id: string}
+ *   | {kind: 'compose-assembly', id: string}} ComposeRoute
+ */
+/**
+ * One request, as every region's handler receives it.
+ * @typedef {{
+ *   req: Req, res: Res, url: URL, viewer: Viewer, route: ComposeRoute,
+ *   query: Record<string, string>,
+ *   post: {intent: string, input: Record<string, string>, expired: boolean, composerError?: string} | undefined,
+ *   base: Record<string, any>,
+ *   run: {canRun: boolean, reason?: 'disabled'|'needs-identity'},
+ *   principal: string | null,
+ *   token: string | null,
+ * }} ComposeCtx
+ *   base: what every workbench view receives (token, nav, network, notice). run: whether this viewer can approve runs.
+ *   principal: the signed-in person's principal, or null (break-glass keeps no compositions). token: their own SideFX
+ *   bearer, or null; it never reaches a view, a URL or a log (H5).
+ */
+/**
+ * What the composer page shows beyond the composition (the composer's own re-render after a refused post).
+ * @typedef {{status?: number, notice?: Record<string, any>, ask?: {instruction?: string, error?: string, card?: string, binding?: string}}} ComposerState
+ */
+
+/** The intents each composer route accepts (plan 7.5). */
+export const COMPOSE_INTENTS = Object.freeze({
+  compose: ['compose-new'],
+  composition: [
+    'compose-rename', 'compose-duplicate', 'compose-delete',
+    'compose-place', 'compose-move', 'compose-arrange', 'compose-expand', 'compose-bind', 'compose-unbind', 'compose-remove', 'compose-repin',
+    'compose-undo', 'compose-redo', 'compose-restore',
+    'compose-ask',
+  ],
+});
+
+/** Which region owns each intent. */
+const OWNER = Object.freeze({
+  'compose-new': 'documents', 'compose-rename': 'documents', 'compose-duplicate': 'documents', 'compose-delete': 'documents',
+  'compose-place': 'edits', 'compose-move': 'edits', 'compose-arrange': 'edits', 'compose-expand': 'edits', 'compose-bind': 'edits',
+  'compose-unbind': 'edits', 'compose-remove': 'edits', 'compose-repin': 'edits', 'compose-undo': 'edits', 'compose-redo': 'edits', 'compose-restore': 'edits',
+  'compose-ask': 'ask',
+});
+
+/** @param {{kind: string}} route @returns {route is ComposeRoute} */
+export const isComposeRoute = (route) => ['compose', 'composition', 'compose-simulate', 'compose-review', 'compose-assembly'].includes(route.kind);
+
+/**
+ * @param {{
+ *   paths: import('../../lib/workbench-paths.js').WorkbenchPaths,
+ *   compositions: import('./compositions.js').Compositions,
+ *   declarations: import('./declarations.js').Declarations,
+ *   reads: import('./declarations.js').DeclarationReads | null,
+ *   service: ReturnType<typeof import('./service.js').createWorkbenchService>,
+ *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
+ *   copy: any,
+ *   composeCopy: any,
+ *   renderer: import('../render.js').Renderer,
+ *   render: (req: Req, res: Res, url: URL, viewer: Viewer, kind: any, data: Record<string, any>, opts?: {status?: number, title?: string}) => unknown,
+ *   done: (res: Res, path: string, notice: string, more?: Record<string, string>) => unknown,
+ *   logger: import('../../lib/logger.js').Logger,
+ *   now: () => number,
+ * }} deps
+ *   reads: the declaration reads (the scenario read among them) the canvas's expanded cards need; null while SideFX
+ *   sign-in is off. service: the workbench's turn lifecycle, the only path to an admission (asking OV3 proposes a turn
+ *   there; the replay reads the viewer's finished turns).
+ */
+export function createComposeAdmin(deps) {
+  const { paths, compositions, renderer, render } = deps;
+
+  /** The composition as the frame names it (compose-view summary). @param {any} doc */
+  const summaryOf = (doc) => ({
+    id: doc.compositionId,
+    title: doc.title,
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
+    ...(doc.conversationId ? { conversationId: doc.conversationId } : {}),
+    candidate: { revision: doc.candidate.revision, digest: doc.candidate.digest, cards: doc.candidate.cards.length, bindings: doc.candidate.bindings.length },
+    layout: { revision: doc.layout.revision },
+    ...(doc.candidate.basis ? { basis: doc.candidate.basis } : {}),
+    canUndo: doc.history.undo.length > 0,
+    canRedo: doc.history.redo.length > 0,
+  });
+
+  /**
+   * The composer page (6.7), assembled from each region. 404 when the viewer has no such composition (CC12).
+   * @param {ComposeCtx} ctx @param {ComposerState} [state]
+   */
+  async function showComposer(ctx, state = {}) {
+    const { req, res, url, viewer, route, query, principal } = ctx;
+    const id = /** @type {{id: string}} */ (route).id;
+    const row = principal ? await compositions.get(principal, id) : null;
+    if (!row) return renderer.notFound(req, res, url);
+    const doc = row.doc;
+    const drift = await edits.driftOf(ctx, doc);
+    const selection = {
+      ...(query.card && doc.candidate.cards.some((/** @type {any} */ c) => c.id === query.card) ? { card: query.card } : {}),
+      ...(query.binding && doc.candidate.bindings.some((/** @type {any} */ b) => b.id === query.binding) ? { binding: query.binding } : {}),
+      ...(query.inspect ? { inspect: /** @type {'findings'|'trail'} */ (query.inspect) } : {}),
+    };
+    const view = { selection, viewpoint: query.viewpoint ?? 'capabilities', altitude: query.altitude ?? 'assembly' };
+    return render(
+      req,
+      res,
+      url,
+      viewer,
+      'compose',
+      {
+        ...ctx.base,
+        ...(state.notice ? { notice: state.notice } : {}),
+        run: ctx.run,
+        composition: summaryOf(doc),
+        ...view,
+        outline: query.outline === '1',
+        confirmDelete: query.confirm === 'delete',
+        catalog: await documents.catalogPanel(ctx, doc),
+        canvas: await canvas.canvasOf(ctx, doc, { drift, ...view }),
+        status: canvas.statusOf(ctx, doc),
+        inspector: await edits.inspectorOf(ctx, doc, { drift, ...view }),
+        outlineForm: await edits.outlineOf(ctx, doc, { drift, ...view }),
+        ov3: await ask.panelOf(ctx, doc, state.ask),
+      },
+      { status: state.status, title: doc.title }
+    );
+  }
+
+  const shared = { ...deps, summaryOf, showComposer };
+  const documents = createComposeDocuments(shared);
+  const edits = createComposeEdits(shared);
+  const canvas = createComposeCanvas(shared);
+  const simulate = createComposeSimulate(shared);
+  const ask = createComposeAsk(shared);
+  const handlers = { documents, edits, ask };
+
+  /**
+   * One composer request: the pipeline has run; route and post are the composer's.
+   * @param {ComposeCtx} ctx
+   */
+  return async function composeAdmin(ctx) {
+    const { req, res, url, route, post } = ctx;
+    if (post) {
+      const owner = /** @type {keyof typeof handlers | undefined} */ (/** @type {Record<string, string>} */ (OWNER)[post.intent]);
+      if (!owner) return renderer.notFound(req, res, url);
+      return handlers[owner].post(ctx);
+    }
+    switch (route.kind) {
+      case 'compose':
+        return render(req, res, url, ctx.viewer, 'compose-list', { ...(await documents.listPage(ctx)), assemblies: await simulate.assembliesOf(ctx) });
+      case 'composition':
+        return showComposer(ctx);
+      case 'compose-simulate':
+        return simulate.simulatePage(ctx);
+      case 'compose-review':
+        return simulate.reviewPage(ctx);
+      case 'compose-assembly':
+        return simulate.assemblyPage(ctx);
+      default:
+        return renderer.notFound(req, res, url);
+    }
+  };
+}
+
+/** @typedef {Parameters<typeof createComposeAdmin>[0] & {summaryOf: (doc: any) => Record<string, any>, showComposer: (ctx: ComposeCtx, state?: ComposerState) => Promise<unknown>}} ComposeDeps */
+/** A composition's own page path, from a route that names one. @param {import('../../lib/workbench-paths.js').WorkbenchPaths} paths @param {ComposeRoute} route */
+export const compositionPath = (paths, route) => ('id' in route ? paths.composition(route.id) : paths.compose());

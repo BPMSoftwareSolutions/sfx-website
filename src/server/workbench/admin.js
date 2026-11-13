@@ -28,6 +28,9 @@
  * Outcome views (docs/outcome-views-plan.md): a finished turn's answer is drawn through the view published for its
  * contract, the generic view or Markdown (./outcomes.js). The network page's Views tab, the view editor and its
  * history (./views-admin.js) sit behind the admin gate with role `views`, granted only with `workbench` (VD3).
+ *
+ * The Capability Composer (docs/capability-composer-plan.md 7.2): its routes (/compose...) go to ./compose-admin.js after
+ * the same gate and post pipeline; a composition is its owner's, and another person's answers 404 (CC12).
  */
 import { firstHeader, readBody } from '../../lib/http.js';
 import { isSameOrigin } from '../../lib/security.js';
@@ -47,13 +50,15 @@ import { providersOf, serviceLevelsOf } from './machinery.js';
 import { outcomesOf } from './outcomes.js';
 import { createOutcomeViews } from './views.js';
 import { createOutcomeViewsAdmin } from './views-admin.js';
+import { createCompositions } from './compositions.js';
+import { COMPOSE_INTENTS, createComposeAdmin, isComposeRoute } from './compose-admin.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /** @typedef {{intent: Intent, input: Record<string, string>, expired: boolean, composerError?: ComposerError}} Post */
@@ -72,7 +77,7 @@ import { createOutcomeViewsAdmin } from './views-admin.js';
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'} PageKind */
 
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
@@ -104,6 +109,7 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   apiState: () => 'ok'|'unavailable'|'unknown'|'disabled',
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   copy: any,
+ *   composeCopy: any,
  *   projects: readonly WorkbenchProject[],
  *   services: readonly import('../../content/workbench.js').WorkbenchService[],
  *   providers: readonly import('../../content/workbench.js').WorkbenchProvider[],
@@ -131,7 +137,7 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   delivered document's headers (GD12).
  */
 export function createWorkbenchAdmin(deps) {
-  const { config, gate, store, runs, estate, api, apiState, policy, copy, projects, services, providers, programs, renderer, http, respond, logger, tokens, endpoints, protocol, now, signOutForm, bearer, sessionExpiry, responseClasses } = deps;
+  const { config, gate, store, runs, estate, api, apiState, policy, copy, composeCopy, projects, services, providers, programs, renderer, http, respond, logger, tokens, endpoints, protocol, now, signOutForm, bearer, sessionExpiry, responseClasses } = deps;
   const paths = workbenchPaths(endpoints.adminWorkbench);
   // The journey's engine (docs/gcp-integration-plan.md 6.2): each part is handed read functions only (X2); the
   // one admission of an approved action goes to actions alone.
@@ -143,6 +149,9 @@ export function createWorkbenchAdmin(deps) {
   const lifecycle = createOutcomeViews({ store, policy: policy.outcomes, now, logger });
   const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
+  // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
+  const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });
+  const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, logger, now });
 
   /** Form tokens are bound to the viewer who rendered the form. @param {Viewer} viewer */
   const formId = (viewer) => `workbench|${viewerKey(viewer)}`;
@@ -517,6 +526,12 @@ export function createWorkbenchAdmin(deps) {
     if (!errors?.length) return undefined;
     // The service's own rule is a branch of the generated dispatch: its `if` reports the branch failed, at the root.
     if (intent === 'service') return typeof input.input === 'string' && errors.every((e) => e.instancePath === '/input' || /** @type {any} */ (e).keyword === 'if') ? 'input' : undefined;
+    // An instruction to OV3 about a composition is refused like an objective: blank, or longer than its contract allows.
+    if (intent === 'compose-ask') {
+      if (typeof input.instruction !== 'string' || !errors.every((e) => e.instancePath === '/instruction')) return undefined;
+      const instruction = normalizeObjective(input.instruction);
+      return !instruction ? 'empty' : 'too-long';
+    }
     if (intent !== 'objective' || typeof input.objective !== 'string' || !errors.every((e) => e.instancePath === '/objective')) return undefined;
     const objective = normalizeObjective(input.objective);
     if (!objective) return 'empty';
@@ -713,7 +728,7 @@ export function createWorkbenchAdmin(deps) {
   }
 
   /** Methods each route answers. @param {WorkbenchRoute | null} route */
-  const methodsFor = (route) => (route && INTENTS[route.kind] ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD']);
+  const methodsFor = (route) => (route && (INTENTS[route.kind] || /** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind]) ? ['GET', 'HEAD', 'POST'] : ['GET', 'HEAD']);
 
   return {
     /**
@@ -745,6 +760,15 @@ export function createWorkbenchAdmin(deps) {
         const query = queryOf(url);
         const docs = await docsOf(viewer);
         return viewAdmin({ req, res, url, viewer, route: viewRoute, query, post: posted, docs, base: baseOf(viewer, docs, noticeOf(query, viewer)) });
+      }
+      if (isComposeRoute(route)) {
+        const allowed = /** @type {Intent[]} */ ([...(/** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind] ?? [])]);
+        const posted = req.method === 'POST' ? await readPost(req, res, viewer, allowed, policy.formBodyBytes) : undefined;
+        if (posted === null) return;
+        const query = queryOf(url);
+        const docs = await docsOf(viewer);
+        const principal = principalOf(viewer);
+        return composeAdmin({ req, res, url, viewer, route, query, post: posted, base: baseOf(viewer, docs, noticeOf(query, viewer)), run: runOf(viewer), principal, token: principal ? bearer(req) : null });
       }
       return req.method === 'POST' ? post(req, res, url, route, viewer) : get(req, res, url, route, viewer);
     },

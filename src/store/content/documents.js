@@ -24,9 +24,11 @@ import { validate as validateConversation } from '../../generated/validators/wor
 import { validate as validateViewRecord } from '../../generated/validators/workbench-view-record.js';
 import { validate as validateViewRevision } from '../../generated/validators/workbench-view-revision.js';
 import { validate as validateInspection } from '../../generated/validators/workbench-inspection.js';
+import { validate as validateComposition } from '../../generated/validators/workbench-composition.js';
+import { validate as validateCompositionRevision } from '../../generated/validators/workbench-composition-revision.js';
 import { describeErrors } from '../../lib/validate.js';
 
-/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'} Collection */
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -40,11 +42,15 @@ export const COLLECTIONS = Object.freeze({
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
   readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
   // One person's workbench conversations (docs/workbench-plan.md section 7), keyed by principal (W6).
-  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v3.json', validate: /** @type {Validator} */ (validateConversation) },
+  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v4.json', validate: /** @type {Validator} */ (validateConversation) },
   views: { contract: 'https://www.sidefx.io/contracts/workbench/view-record/v1.json', validate: /** @type {Validator} */ (validateViewRecord) },
   'view-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/view-revision/v1.json', validate: /** @type {Validator} */ (validateViewRevision) },
   // Provider inspections read from the registry, each with who read it and when (docs/gcp-integration-plan.md GD10).
   inspections: { contract: 'https://www.sidefx.io/contracts/workbench/inspection/v1.json', validate: /** @type {Validator} */ (validateInspection) },
+  // One person's compositions and their kept candidate revisions (docs/capability-composer-plan.md 7.3), keyed by
+  // principal (CC12). A revision is written once, create-only.
+  compositions: { contract: 'https://www.sidefx.io/contracts/workbench/composition/v1.json', validate: /** @type {Validator} */ (validateComposition) },
+  'composition-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/composition-revision/v1.json', validate: /** @type {Validator} */ (validateCompositionRevision) },
 });
 
 /** @type {readonly Collection[]} */

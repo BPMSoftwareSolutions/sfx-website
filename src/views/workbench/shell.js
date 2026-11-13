@@ -19,7 +19,7 @@ import { menu, conversationMenu, projectMenu, soonItem, paths } from './menus.js
 import { initials } from './format.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived', id?: string}} Where */
+/** @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose', id?: string}} Where */
 
 const CURRENT = raw(' aria-current="page"');
 
@@ -54,6 +54,7 @@ function rail(ctx, d, where, sideClosed) {
     <span class="wb-rail-div" aria-hidden="true"></span>
     ${railLink(paths.home(), 'home', ui.rail.home, at(where, 'home', 'conversation'))}
     ${railLink(paths.projects(), 'folders', ui.rail.projects, at(where, 'projects', 'project'), html`<span class="wb-rail-soon" aria-hidden="true"></span>`)}
+    ${railLink(paths.compose(), 'canvas', ui.rail.compose, at(where, 'compose'))}
     ${railLink(paths.capabilities(), 'hexagons', ui.rail.capabilities, at(where, 'capabilities'), html`<span class="wb-rail-soon" aria-hidden="true"></span>`)}
     ${railLink(paths.network(), 'network', ui.rail.network, at(where, 'network'), html`<span class="${cx('wb-rail-dot', `wb-state-${d.network.state}`)}" aria-hidden="true"></span>`)}
     ${railLink(paths.archived(), 'archive', ui.rail.archived, at(where, 'archived'))}
@@ -154,6 +155,7 @@ function sidebar(ctx, d, where) {
       </div>
       <nav class="wb-side-dest" aria-label="${ui.side.destinations}">
         ${destRow(paths.projects(), 'folders', ui.side.projects, at(where, 'projects', 'project'), soon)}
+        ${destRow(paths.compose(), 'canvas', ui.side.compose, at(where, 'compose'))}
         ${destRow(paths.capabilities(), 'hexagons', ui.side.capabilities, at(where, 'capabilities'), soon)}
         ${destRow(paths.network(), 'network', ui.side.network, at(where, 'network'))}
         ${destRow(paths.archived(), 'archive', ui.side.archived, at(where, 'archived'), n.archivedCount ? html`<span class="wb-end-count">${n.archivedCount}</span>` : '')}
@@ -251,6 +253,7 @@ function palette(d) {
       ])}
       ${group(p.goTo, [
         item(paths.network(), 'network', ui.side.network),
+        item(paths.compose(), 'canvas', ui.side.compose),
         item(paths.projects(), 'folders', ui.side.projects, ui.soon),
         item(paths.capabilities(), 'hexagons', ui.side.capabilities, ui.soon),
         item(paths.archived(), 'archive', ui.side.archived, n.archivedCount ? String(n.archivedCount) : undefined),
@@ -280,11 +283,17 @@ function palette(d) {
  *   scripts?: string[],
  *   panel?: unknown,
  *   sideClosed?: boolean,
+ *   mainClass?: string,
+ *   bar?: unknown,
+ *   raw?: boolean,
  * }} ShellPage
  *   styles: stylesheets a page adds after workbench.css (e.g. the machinery tabs' /css/workbench-machinery.css).
  *   scripts: scripts a page adds after workbench.js (the view editor's /js/workbench-views.js).
  *   panel: a panel beside the view and the dock (the review panel, docs/gcp-integration-plan.md 6.7).
  *   sideClosed: the sidebar starts folded (the review's page); the rail's toggle opens it as on any page.
+ *   mainClass: classes on the main column (the Capability Composer's wb-cc-main and its mode). bar: a band between the
+ *   top bar and the view (the composer's modes and status strip). raw: the body is the view itself and carries
+ *   id="wb-view" (the composer's regions), instead of being wrapped in one.
  */
 
 /**
@@ -307,7 +316,7 @@ ${iconSprite()}
   ${rail(ctx, d, p.where, p.sideClosed ?? false)}
   ${sidebar(ctx, d, p.where)}
   <a class="wb-scrim" href="#" tabindex="-1" aria-hidden="true" data-wb-scrim></a>
-  <div class="${cx('wb-main', p.panel && 'wb-reading')}" data-wb-route="${p.where.kind}">
+  <div class="${cx('wb-main', p.panel && 'wb-reading', p.mainClass)}" data-wb-route="${p.where.kind}">
     <div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>
     <header class="wb-top">
       <div class="wb-tb-left">
@@ -320,7 +329,8 @@ ${iconSprite()}
         <a class="wb-icon-btn wb-only-phone" href="${paths.home()}" aria-label="${ui.top.newObjective}">${icon('compose')}</a>
       </div>
     </header>
-    <div class="wb-view" id="wb-view" tabindex="-1">${p.body}</div>
+    ${p.bar ?? ''}
+    ${p.raw ? p.body : html`<div class="wb-view" id="wb-view" tabindex="-1">${p.body}</div>`}
     ${p.dock ? html`<div class="wb-dock">${p.dock}</div>` : ''}
     ${p.panel ?? ''}
   </div>

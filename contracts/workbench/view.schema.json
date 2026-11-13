@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/view/v3.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/view/v4.json",
   "title": "Workbench view data",
   "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board.",
   "$defs": {
@@ -288,7 +288,7 @@
       ],
       "properties": {
         "code": {
-          "$ref": "https://www.sidefx.io/contracts/query/workbench/v3.json#/properties/notice"
+          "$ref": "https://www.sidefx.io/contracts/query/workbench/v4.json#/properties/notice"
         },
         "project": {
           "type": "string",
@@ -357,10 +357,10 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
         },
         "refusal": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v3.json#/$defs/turn/properties/refusal"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v4.json#/$defs/turn/properties/refusal"
         },
         "uncertain": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v3.json#/$defs/turn/properties/uncertain"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v4.json#/$defs/turn/properties/uncertain"
         },
         "live": {
           "type": "object",
@@ -408,6 +408,33 @@
         },
         "evidence": {
           "$ref": "#/$defs/turnEvidence"
+        },
+        "compose": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "compositionId",
+            "candidateRevision",
+            "instruction"
+          ],
+          "$comment": "v4: the instruction as the person gave it and the candidate revision the composed objective carried.",
+          "properties": {
+            "compositionId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId"
+            },
+            "candidateRevision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            },
+            "instruction": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective"
+            },
+            "card": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+            },
+            "binding": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+            }
+          }
         }
       }
     },
@@ -545,6 +572,23 @@
               "maxItems": 50,
               "items": {
                 "$ref": "#/$defs/turn"
+              }
+            },
+            "composition": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "title"
+              ],
+              "$comment": "v4: the composition whose conversation this is: \"back to its composition\".",
+              "properties": {
+                "id": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId"
+                },
+                "title": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"
+                }
               }
             }
           }
@@ -2130,14 +2174,14 @@
       }
     },
     "views": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v2.json#/$defs/views"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v3.json#/$defs/views"
     },
     "view-editor": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v2.json#/$defs/view-editor"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v3.json#/$defs/view-editor"
     },
     "view-history": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v2.json#/$defs/view-history"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v3.json#/$defs/view-history"
     }
   },
-  "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\")."
+  "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\"). v4 (docs/capability-composer-plan.md 6.8, CD8): a conversation started from a composition links back to it, and an objective composed from one shows its instruction and the candidate revision it carried."
 }

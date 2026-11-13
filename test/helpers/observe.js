@@ -46,6 +46,7 @@ import { observeReadingsPublic } from './readings-public.js';
 import { observeWorkbenchAdmin } from './workbench-admin.js';
 import { observeWorkbenchPublic } from './workbench-public.js';
 import { observeWorkbenchProgram } from './workbench-program.js';
+import { observeWorkbenchCompose } from './workbench-compose.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
 
 /** @typedef {{label: string, value: unknown}} Observation */
@@ -260,6 +261,8 @@ export async function observeSite(t) {
   await observeWorkbenchPublic({ t, add });
   // The workbench's machinery tabs and programs (docs/gcp-integration-plan.md M1, M2, R1-R3).
   await observeWorkbenchProgram({ t, add });
+  // The Capability Composer (docs/capability-composer-plan.md section 10).
+  await observeWorkbenchCompose({ t, add });
 
   // check-leads over a file store holding valid, legacy (one per declared migration), violating and corrupt records.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-observe-'));

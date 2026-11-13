@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v3.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v4.json",
   "title": "Workbench conversation",
   "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
   "type": "object",
@@ -64,6 +64,10 @@
     "unit": {
       "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitRef",
       "$comment": "v2: set when the conversation was started from a program board's unit (plan 6.10)."
+    },
+    "compositionId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId",
+      "$comment": "v4: the composition whose conversation this is (CD8). An approval answers 303 to the composition (4.5)."
     }
   },
   "$defs": {
@@ -160,6 +164,10 @@
         },
         "evidence": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/evidence"
+        },
+        "compose": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/askRef",
+          "$comment": "v4: the composition, candidate and instruction this objective was composed from."
         }
       },
       "allOf": [
@@ -636,5 +644,5 @@
       ]
     }
   ],
-  "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn."
+  "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn. v4 (docs/capability-composer-plan.md 4.5, CD8): a conversation started from a composition keeps the composition (compositionId), and a turn composed from one keeps the candidate revision and digest it carried and the instruction (compose). Both optional, nothing narrowed: every conversation stored under v1, v2 or v3 validates unchanged (X10)."
 }

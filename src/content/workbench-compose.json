@@ -1,0 +1,51 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-compose.schema.json",
+  "frame": {
+    "surface": "Capability Composer",
+    "rail": "Compose",
+    "compose": "Compose",
+    "modes": {
+      "label": "Mode",
+      "compose": "Compose",
+      "simulate": "Simulate",
+      "review": "Review"
+    },
+    "menu": {
+      "label": "Composition options",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "title": "Title",
+      "save": "Save the title"
+    },
+    "confirm": {
+      "title": "Delete this composition?",
+      "text": "Its candidate, its layout and its kept revisions are deleted. Its conversation stays.",
+      "delete": "Delete the composition",
+      "cancel": "Keep it"
+    },
+    "newComposition": "New composition",
+    "defaultTitle": "Untitled composition",
+    "regions": {
+      "catalog": "Catalog",
+      "canvas": "Canvas",
+      "inspector": "Inspector",
+      "outline": "Outline",
+      "ov3": "OV3",
+      "status": "The composition, as kept"
+    },
+    "session": {
+      "needsIdentity": "No SideFX session",
+      "needsIdentityText": "Compositions open from the store; nothing can be read from the estate or asked of OV3 without a SideFX sign-in.",
+      "disabled": "SideFX sign-in is off",
+      "disabledText": "Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."
+    },
+    "copyTitle": "{title} (copy)"
+  },
+  "list": {},
+  "catalog": {},
+  "canvas": {},
+  "edits": {},
+  "simulate": {},
+  "ask": {}
+}
