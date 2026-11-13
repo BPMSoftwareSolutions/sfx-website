@@ -7,11 +7,13 @@
  * viewpoint and altitude, one card's capability circuit in place, the outline, the findings and the trail), and the
  * toolbar's own forms as rendered (Arrange, which leaves the candidate's digest: CC2). Then every state the canvas
  * contract allows (screen 32, the states, reached through the real app): compositions seeded from the composition
- * contract's examples (a kept check that holds, read by the viewer; one where a binding does not hold, read by someone
- * named; a check made for an earlier revision, so stale, with a binding no check judged; the empty composition; cards
- * expanded with their circuits read), Undo and Redo as rendered, and fixtures through the real view for what no read
- * gives in this branch (each declaration state of the drift, each binding fact, each circuit absence, a derived
- * composition, a check not kept or unreadable). Each fixture is the contract's own example, adapted.
+ * contract's examples (a kept check that holds, read by the viewer, with the layout it was read at and a card moved
+ * since, then one more moved through the outline's own form; one where a binding does not hold, read by someone named;
+ * a check made for an earlier revision, so stale, with a binding no check judged; the empty composition; cards expanded
+ * with their circuits and their Events read), Undo and Redo as rendered, and fixtures through the real view for what no
+ * read gives in this branch (each declaration state of the drift, each binding fact, each circuit and Event absence, a
+ * circuit the estate answered incomplete, a derived composition, a check not kept or unreadable). Each fixture is the
+ * contract's own example, adapted.
  */
 import assert from 'node:assert/strict';
 import { endpoints } from '../../src/policy/endpoints.js';
@@ -69,10 +71,12 @@ export async function driveCanvas(c) {
     delete x.conversationId;
     return x;
   };
-  // Holds: the kept check is for the candidate as it stands, read by the viewer, admissible as answered.
+  // Holds: the kept check is for the candidate as it stands, read by the viewer, admissible as answered; the example
+  // keeps the layout it was read at, and one card has moved since (6.7: layout only).
   const holds = owned(examples[1], 'holds');
   holds.check.readBy = principal;
   delete holds.check.readByName;
+  assert.ok(holds.checkedLayout, "the composition contract's checked example keeps the layout its check was read at");
   // Does not hold: one binding answered false, not admissible, read by a person the check names.
   const fails = owned(examples[1], 'fails');
   fails.check.answer.bindings[fails.check.answer.bindings.length - 1].holds = false;
@@ -101,6 +105,14 @@ export async function driveCanvas(c) {
     await expect(b, `canvas: a kept check, ${label}, a binding selected`, paths.withQuery(at, { binding: x.candidate.bindings[0].id }), 200);
     await expect(b, `canvas: a kept check, ${label}, contracts viewpoint`, paths.withQuery(at, { viewpoint: 'contracts' }), 200);
   }
+  // Another card moved under the kept check, through the outline's own move form: layout only (CC2), so the check
+  // still stands for the candidate, and the strip counts both cards moved since it was read (6.7).
+  const holdsAt = paths.composition(holds.compositionId);
+  const there = await expect(b, 'canvas: a kept check, one card moved since it was read', holdsAt, 200);
+  const mover = holds.layout.positions.find((/** @type {any} */ p) => !holds.checkedLayout.positions.some((/** @type {any} */ q) => q.card === p.card && (q.x !== p.x || q.y !== p.y)));
+  const nudged = await submit(b, 'canvas: move a card under the kept check', there, holdsAt, { intent: 'compose-move', card: mover.card }, { set: { x: String(mover.x + 1), y: String(mover.y) } });
+  assert.equal(noticeIn(nudged.location), 'card-moved', 'the card moves');
+  assert.equal((await doc(holds.compositionId)).candidate.digest, holds.candidate.digest, 'a move leaves the candidate, so the kept check still stands for it (CC2)');
   const deeper = paths.composition(expanded.compositionId);
   await expect(b, 'canvas: cards expanded, their circuits read', deeper, 200);
   await expect(b, 'canvas: cards expanded, read again from the cache', paths.withQuery(deeper, { altitude: 'detail', card: expanded.candidate.cards[2].id }), 200);
@@ -119,21 +131,26 @@ export async function driveCanvas(c) {
   const canvasDefs = schemaOf('workbench/compose/canvas.schema.json').$defs;
   const base = structuredClone(canvasDefs.canvas.examples[0]);
   const [k1, k2] = base.cards;
-  const card = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ declaration, /** @type {any} */ circuit) => ({
+  /** A card as the second example has it, at a place, with a declaration and, expanded, its circuit and its Event. */
+  const card = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ declaration, /** @type {any} */ circuit, /** @type {any} */ event) => ({
     ...structuredClone(k2),
     id,
     x,
     y,
     declaration,
-    ...(circuit ? { circuit } : {}),
+    ...(circuit ? { circuit, event } : {}),
   });
   const read = k1.circuit;
+  const named = k1.event;
+  // Each circuit and Event state (3.5): read (more items than shown, more scenarios than named), unavailable, no
+  // session, sign-in off, and a circuit read for another revision that the estate answered incomplete, whose Event
+  // named no scenario.
   const cards = [
-    { ...k1, circuit: { ...read, more: compose.circuitItemsShown } },
-    card('c2', 17, 4, { state: 'newer', digest: k2.declaration.digest }, { state: 'unavailable' }),
-    card('c3', 33, 1, { state: 'gone' }, { state: 'needs-identity' }),
-    card('c4', 33, 26, { state: 'unreadable' }, { state: 'disabled' }),
-    card('c5', 17, 26, { state: 'current' }, { ...read, pinned: false }),
+    { ...k1, circuit: { ...read, more: compose.circuitItemsShown }, event: { ...named, more: 2 } },
+    card('c2', 17, 4, { state: 'newer', digest: k2.declaration.digest }, { state: 'unavailable' }, { state: 'unavailable' }),
+    card('c3', 33, 1, { state: 'gone' }, { state: 'needs-identity' }, { state: 'needs-identity' }),
+    card('c4', 33, 26, { state: 'unreadable' }, { state: 'disabled' }, { state: 'disabled' }),
+    card('c5', 17, 26, { state: 'current' }, { ...read, pinned: false, incomplete: true }, { state: 'none' }),
   ];
   // A connector's ends are a card's first product and another's first input: the frame never compares them (CC4).
   const end = (/** @type {any} */ x, /** @type {'products'|'inputs'} */ side) => ({ card: x.id, role: x[side][0].role, contractId: x[side][0].contractId });

@@ -4,9 +4,10 @@
  * CC.catalogPanel), left of the canvas: search across the estate (a GET form: a plain filter over what the person's
  * catalog answered, by declared name, id or promise; finding by meaning is OV3's work), sections as the estate answers
  * them, rows with their declared name (or the id, with no declared name: X8), id, namespace, revision (the definition
- * digest, short), scenario count and whether the circuit is available, and Add, a form post (compose-place) that keeps
- * the search. Its states: idle (nothing asked yet), none found, unavailable (the read failed just now), a SideFX sign-in
- * needed, and SideFX sign-in off (6.4). Every word about a capability is data from the read (CC14).
+ * digest, short) and scenario count, and Add, a form post (compose-place) that keeps the search. A row says nothing
+ * about a circuit: the catalog's circuitAvailable is no promise about the circuit read (EV4), and an expanded card reads
+ * its circuit itself. Its states: idle (nothing asked yet), none found, unavailable (the read failed just now), a SideFX
+ * sign-in needed, and SideFX sign-in off (6.4). Every word about a capability is data from the read (CC14).
  *
  * Folding the panel is a viewer's convenience kept in their browser (6.7): its two controls are rendered hidden, for
  * public/js/workbench-compose.js to show and wire (data-wb-fold, data-wb-unfold); without a script the panel stays open.
@@ -109,9 +110,6 @@ function row(d, r, at, asked) {
     body: html`${atField(d.composition)}<button class="wb-btn wb-btn-ghost wb-btn-sm" type="submit" aria-label="${fill(K.addTo, { name: named })}">${icon('plus', 'wb-i-xs')}${K.add}</button>`,
   });
   const scenarios = r.scenarioCount === undefined ? '' : html`<span>${r.scenarioCount === 1 ? K.scenarioOne : fill(K.scenarios, { count: num(r.scenarioCount) })}</span>`;
-  const circuit = r.circuitAvailable === undefined ? '' : r.circuitAvailable
-    ? html`<span>${icon('stages', 'wb-i-xs')}${K.circuit}</span>`
-    : html`<span class="wb-cat-off">${icon('stages', 'wb-i-xs')}${K.circuitNo}</span>`;
   const revision = r.definitionDigest
     ? html`<span title="${r.definitionDigest}">${icon('revision', 'wb-i-xs')}<code>${revisionOf(r.definitionDigest)}</code></span>`
     : html`<span class="wb-cat-off">${icon('revision', 'wb-i-xs')}${K.noRevision}</span>`;
@@ -120,7 +118,7 @@ function row(d, r, at, asked) {
         <div class="wb-cat-head"><b class="${cx('wb-cat-name', !r.name && 'is-id')}">${named}</b>${r.name ? '' : html`<span class="wb-cat-noname">${K.noName}</span>`}</div>
         ${add}
         <div class="wb-cat-body">${r.name ? html`<code class="wb-cat-id">${r.capabilityId}</code>` : ''}${r.promise ? html`<p class="wb-cat-promise">${r.promise}</p>` : ''}
-          <div class="wb-cat-facts"><span><code>${r.namespaceId}</code></span>${revision}${scenarios}${circuit}</div>
+          <div class="wb-cat-facts"><span><code>${r.namespaceId}</code></span>${revision}${scenarios}</div>
           ${r.onCanvas ? html`<p class="wb-cat-on">${icon('card', 'wb-i-xs')}${fill(K.onCanvas, { cards: r.onCanvas.join(', ') })}</p>` : ''}
         </div>
       </li>`;

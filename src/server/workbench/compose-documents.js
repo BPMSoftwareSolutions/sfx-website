@@ -3,16 +3,22 @@
  * The Capability Composer's documents and catalog (docs/capability-composer-plan.md CP2, CP3; screens 1 to 3): the
  * person's compositions, a composition's document posts (new, rename, duplicate, delete: CD18), and the catalog panel.
  *
- * The compositions page lists the person's compositions, newest change first, each with its size and its last check as
- * kept (CC5): today no check is published to this consumer (U31), so a composition with none says exactly that, and one
- * with a kept check draws it as read, for the candidate as it stands or stale (3.4).
+ * The compositions page lists the person's compositions, newest change first, each with its size, its thumbnail (its
+ * cards at their stored positions, geometry only) and its last check as kept (CC5): today no check is published to this
+ * consumer (U31), so a composition with none says exactly that, and one with a kept check draws it as read, for the
+ * candidate as it stands or stale, its bindings counted through src/lib/composition.js bindingFacts (3.4: the one
+ * implementation every screen draws).
  *
  * The catalog is read with the person's own bearer and reused for that person within the declarations' cache interval
  * (src/server/workbench/declarations.js catalog), never stored and never read for a public page (H6). Reading it runs
  * nothing (X2). Its sections are the namespaces the estate answers (CD14), and its search is a plain filter over what the
  * catalog answered: a row's declared name, id and promise. Finding by meaning is OV3's work, as an approved objective
- * (CD14, GD14). The search text is never logged (CC15). Every word a row shows is the read's (CC14).
+ * (CD14, GD14). The search text is never logged (CC15). Every word a row shows is the read's (CC14). A row says nothing
+ * about a circuit: the catalog's circuitAvailable is no promise about the circuit read (EV4), and an expanded card reads
+ * its circuit itself.
  */
+import { bindingFacts, usableCheck } from '../../lib/composition.js';
+import { drawnRows } from '../../lib/canvas-layout.js';
 import { principalOf } from './store.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
@@ -53,18 +59,37 @@ export function createComposeDocuments(deps) {
   /** A title as stored: the person's words, cut to the policy's bound. @param {string | undefined} raw @param {string} fallback */
   const titleOf = (raw, fallback) => clip((raw ?? '').trim() || fallback, titleMax);
 
+  /** The canvas's geometry, from policy (a card's footprint and one grid unit's pixels), for a card's drawn height. */
+  const drawBounds = { pixels: policy.compose.gridPixels, card: policy.compose.card };
   /**
-   * A composition's last check as kept (CC5), as the list draws it (3.4): none kept is not published (U31); one kept for
-   * the candidate as it stands is checked; one kept for an earlier revision is stale, shown as what it was. holds and
-   * admissible are the estate's own booleans (CC4).
+   * A composition's thumbnail (catalog.schema.json thumb; screen 1): each card at its stored position (a card the layout
+   * places nowhere sits at the origin, as the canvas draws it), as tall as it is drawn collapsed, and each binding from
+   * one card to the other. Geometry only (CC16): the row says the words and the facts.
+   * @param {any} doc
+   */
+  const thumbOf = (doc) => {
+    /** @type {Map<string, {x: number, y: number}>} */
+    const at = new Map(doc.layout.positions.map((/** @type {any} */ p) => [p.card, p]));
+    return {
+      columns: policy.compose.card.columns,
+      cards: doc.candidate.cards.map((/** @type {any} */ c) => ({ id: c.id, x: at.get(c.id)?.x ?? 0, y: at.get(c.id)?.y ?? 0, rows: drawnRows(c, policy.compose.roles, drawBounds) })),
+      bindings: doc.candidate.bindings.map((/** @type {any} */ b) => ({ from: b.from.card, to: b.to.card })),
+    };
+  };
+
+  /**
+   * A composition's last check as kept (CC5), as the list draws it (3.4): none kept (or none whose answer may be used,
+   * H4) is not published (U31); one kept for the candidate as it stands is checked; one kept for an earlier revision is
+   * stale, shown as what it was. Its bindings are counted through bindingFacts, the one implementation of a binding's
+   * fact: judged, the candidate's bindings it judged; held, those that held. holds and admissible are the estate's own
+   * booleans (CC4).
    * @param {any} doc @param {string | null} viewer the viewer's principal
    */
   const lastCheckOf = (doc, viewer) => {
-    const k = doc.check;
+    const k = usableCheck(doc.check);
     if (!k) return { state: 'not-published' };
-    /** @type {{holds: boolean}[]} */
-    const judged = k.answer.bindings;
-    const held = judged.filter((b) => b.holds === true).length;
+    const judged = [...bindingFacts(doc.candidate, k).values()].filter((f) => f.state === 'checked' || f.state === 'stale');
+    const held = judged.filter((f) => (f.state === 'checked' ? f.holds : f.state === 'stale' && f.was.holds)).length;
     return {
       state: k.candidateDigest === doc.candidate.digest ? 'checked' : 'stale',
       holds: held === judged.length,
@@ -110,7 +135,6 @@ export function createComposeDocuments(deps) {
       ...(promise ? { promise } : {}),
       ...(typeof r.definitionDigest === 'string' && DIGEST.test(r.definitionDigest) ? { definitionDigest: r.definitionDigest } : {}),
       ...(scenarioCount !== undefined ? { scenarioCount } : {}),
-      ...(typeof r.circuitAvailable === 'boolean' ? { circuitAvailable: r.circuitAvailable } : {}),
       ...(cards ? { onCanvas: cards } : {}),
     };
   };
@@ -149,6 +173,7 @@ export function createComposeDocuments(deps) {
             bindings: d.candidate.bindings.length,
             ...(d.candidate.basis ? { basis: d.candidate.basis } : {}),
             check: lastCheckOf(d, viewer),
+            thumb: thumbOf(d),
           })),
           limit: policy.compose.compositionsPerPrincipal,
         },

@@ -9,13 +9,19 @@
  *   20      the evidence replay: no run to replay yet; then the owner's own finished turns, seeded from the
  *           conversation contract's examples (a turn whose kept steps name capabilities on the story's cards and one
  *           that is not, played to a step and to its end; one that kept no evidence; one whose evidence couldn't be
- *           read; one that kept no step; more finished runs than the policy lists); another person's turn, an unknown
- *           one and an unfinished one answer 404 (CC12, W6)
+ *           read; one that kept no step; more finished runs than the policy lists, and one older than those listed,
+ *           chosen, so listed and marked chosen); another person's turn, an unknown one and an unfinished one answer
+ *           404 (CC12, W6)
  *   27-29   review before admission: the story (no check is kept, none is published, U31; proposing not declared,
  *           U35), and a composition seeded from the composition contract's second example with its check kept for
- *           the candidate as it stands (bindings that hold, one that does not, one the check did not judge), then
- *           stale (made for an earlier revision), then with nothing said about the whole; an empty composition
+ *           the candidate as it stands (bindings that hold, one that does not, one the check did not judge, so not
+ *           published), its bindings' findings drawn through the outcome view published for their contract and what it
+ *           said about the whole drawn generically (no view is published for it); then stale (made for an earlier
+ *           revision), then with nothing said about the whole; an empty composition
  *   30, 31  an assembly: not published (U30)
+ *
+ * Every frame of the simulate page draws the canvas and, read only, the outline (on a phone, the canvas's place): its
+ * binding facts on the overview, none while a simulation plays, and what a replay lights, with each card's kept step.
  *
  * Every page here is a GET and admits nothing; the driver asserts X2 at the end. Everything seeded is removed again, so
  * the story is left as found: three cards, one binding.
@@ -35,7 +41,7 @@ const compositionKey = (principal, compositionId) => `p${principal.replace(/-/g,
 
 /** @param {import('./workbench-compose.js').ComposeDrive} c */
 export async function driveSimulate(c) {
-  const { b, expect, story, owner, stored, seed } = c;
+  const { b, expect, story, owner, stored, seed, clock } = c;
   const principal = owner.principalId.toLowerCase();
   const sim = paths.composeSimulate(story.id);
   /** @param {Record<string, string>} q */
@@ -107,6 +113,8 @@ export async function driveSimulate(c) {
   await expect(b, 'simulate: replay, a finished run that kept no evidence', at({ kind: 'replay', conversation: unkept.conversationId, turn: unkept.turns[0].turnId }), 200);
   await expect(b, "simulate: replay, a run whose evidence couldn't be read", at({ kind: 'replay', conversation: thin.conversationId, turn: thin.turns[0].turnId }), 200);
   await expect(b, 'simulate: replay, a run whose evidence kept no step', at({ kind: 'replay', conversation: thin.conversationId, turn: thin.turns[1].turnId }), 200);
+  // Older than the runs a replay lists (the same end as the others, the lowest turn): chosen, it is listed and marked so.
+  await expect(b, 'simulate: replay, a run older than those listed, chosen', at({ kind: 'replay', conversation: many.conversationId, turn: many.turns[0].turnId }), 200);
   await expect(b, "simulate: replay, another person's turn (404)", at({ kind: 'replay', conversation: theirs.conversationId, turn: theirs.turns[0].turnId }), 404);
   await expect(b, 'simulate: replay, an unknown turn (404)', at({ kind: 'replay', conversation: replayed.conversationId, turn: 't9999999999' }), 404);
   await expect(b, 'simulate: replay, a turn that has not run (404)', at({ kind: 'replay', conversation: unkept.conversationId, turn: waiting.turnId }), 404);
@@ -137,7 +145,29 @@ export async function driveSimulate(c) {
     d.candidate.cards[2].capability.capabilityId = gone;
   });
   await seed(held);
-  await expect(b, 'review: checked for the candidate as it stands (holds, does not hold, not judged)', paths.composeReview(held.compositionId), 200);
+  // The bindings' findings are drawn through the outcome view their contract's owner published (CD12, W10); what the
+  // check said about the whole has none published, so it is drawn generically. Each with its Data tab.
+  const findingContract = example.check.answer.bindings[0].findings[0].contractId;
+  assert.ok(example.check.answer.findings.every((/** @type {any} */ f) => f.contractId !== findingContract), "the example's finding about the whole is another contract's");
+  const findingView = {
+    id: findingContract,
+    view: {
+      contractId: findingContract,
+      name: 'Binding finding',
+      revision: 1,
+      state: 'published',
+      blocks: [{ primitive: 'facts', label: 'Finding', rows: [{ label: 'Code', value: { pointer: '/code', as: 'text' } }, { label: 'About', value: { pointer: '/about', as: 'text' } }, { label: 'Binding', value: { pointer: '/binding', as: 'id' } }] }],
+      omitted: [],
+      maps: {},
+    },
+    updatedBy: 'admin',
+    updatedAt: new Date(clock.t).toISOString(),
+    action: 'publish',
+  };
+  await owner.app.content.put('views', findingContract, findingView);
+  await expect(b, 'review: checked for the candidate as it stands (holds, does not hold, not judged), its findings through their published view', paths.composeReview(held.compositionId), 200);
+  await owner.app.content.remove('views', findingContract);
+  await expect(b, 'review: the same, no view published for its findings (drawn generically)', paths.composeReview(held.compositionId), 200);
   const stale = checked((d) => {
     d.check.candidateRevision = d.candidate.revision - 1;
     d.check.candidateDigest = d.check.answerDigest;

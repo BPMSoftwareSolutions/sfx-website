@@ -1911,3 +1911,21 @@ a.wb-pm-side:hover {color:var(--text);background:var(--panel-2)}
 @media (max-width:767px) {
   .wb-cc-sizer {display:none}
 }
+/* ======================================================================== the build: finishing (canvas, simulate, list) */
+/* Tablet widths (6.7): the inspector and the OV3 panel take their own column beside the stage, narrower than on a wide
+ * screen, so neither covers the canvas or the outline's products; the catalog stays a drawer over the stage's left edge
+ * (the script folds it to a strip). The OV3 panel keeps the width its viewer chose, within what leaves the stage room. */
+@media (max-width:1279px) and (min-width:768px) {
+  .wb-cc-insp,
+  .wb-cc-ov3 {position:relative;top:auto;bottom:auto;right:auto;z-index:3;box-shadow:none}
+  .wb-cc-insp {width:300px}
+  .wb-cc-ov3 {width:min(var(--wb-cc-ov3-w,340px),44vw)}
+  .wb-cc-cat {width:288px}
+}
+/* A narrow stage stacks a card's inputs over its products in the outline, so neither column is squeezed out of view. */
+@container cc-stage (max-width:600px) {
+  .wb-ol-ports {grid-template-columns:minmax(0,1fr)}
+  .wb-ol-group+.wb-ol-group {border-left:0;border-top:1px solid var(--line)}
+}
+/* A finding's records in review (CD12, W10): each through its outcome view, one under another. */
+.wb-pm-recs {display:grid;gap:10px;margin-top:8px}

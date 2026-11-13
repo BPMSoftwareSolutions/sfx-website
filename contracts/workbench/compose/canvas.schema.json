@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json",
   "title": "Capability Composer: canvas",
   "description": "The canvas (screens 2, 4, 6, 7, 8, 11 to 14) and the status strip as the one SVG renderer receives them (docs/capability-composer-plan.md 6.7, 7.7): each card at its grid position with its capability as read, its inputs and products by their declared contracts and the frame's fact about its declaration; each connector between two ports with the frame's fact about its binding; an expanded card's capability circuit; the viewpoint and the altitude; and the composition's facts as kept. Built by src/server/workbench/compose-canvas.js, drawn by src/views/workbench/compose/canvas.js; geometry is src/lib/canvas-layout.js's, from the grid pixels and the card footprint given here.",
-  "$comment": "CC4: a binding's state is an enum and holds is allowed only when it is checked (if/then), the kept answer's own boolean; stale carries what it was. CC13: every optional block has a state, its content members only when ok; a card's declaration state is an enum, so a card the catalog no longer lists is drawn as such, never removed. CC14: every word about a capability or a contract here is data from a read (a card as resolved, a circuit read); the frame's words are content/workbench-compose canvas. CD17: Providers, Workflow and Orchestration are not published, so their state is const. 3.5: the circuit domain has no published read. U31: no check is published to this consumer, so Check now is not available. v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region.",
+  "$comment": "CC4: a binding's state is an enum and holds is allowed only when it is checked (if/then), the kept answer's own boolean; stale carries what it was. CC13: every optional block has a state, its content members only when ok; a card's declaration state is an enum, so a card the catalog no longer lists is drawn as such, never removed. CC14: every word about a capability or a contract here is data from a read (a card as resolved, a circuit read); the frame's words are content/workbench-compose canvas. CD17: Providers, Workflow and Orchestration are not published, so their state is const. 3.5: the circuit domain has no published read. U31: no check is published to this consumer, so Check now is not available. v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: an expanded card's Event names its scenarios as its details read answers them (event, 3.5); a circuit is read whenever a card is expanded, never skipped on the catalog's circuitAvailable (EV4: that flag was false on every row while the scenario read answered for the same capabilities), and one the estate answers DECLARATION_INCOMPLETE says so (incomplete); the status strip counts the cards moved under a current check (6.7, composition v2 checkedLayout); a binding's fact is src/lib/composition.js bindingFacts's, the one implementation every screen draws (3.4), and the frame's words for the three facts are content/workbench-compose frame.facts.",
   "$defs": {
     "canvas": {
       "type": "object",
@@ -283,6 +283,20 @@
                     ]
                   }
                 ]
+              },
+              "event": {
+                "state": "ok",
+                "readAt": "2026-11-13T09:14:00.000Z",
+                "scenarios": [
+                  {
+                    "id": "read-statements",
+                    "name": "Read the statements",
+                    "root": true
+                  },
+                  {
+                    "id": "no-statements"
+                  }
+                ]
               }
             },
             {
@@ -350,7 +364,7 @@
         "others",
         "declaration"
       ],
-      "$comment": "One card (screen 4): its grid position (the layout's), its capability as the person's reads answered it when it was placed (CC3), its inputs and products by the contract roles policy/workbench compose.roles names, how many other contracts it declares, the frame's fact about its declaration (fact 2), and, when it is drawn expanded, its circuit (screen 11).",
+      "$comment": "One card (screen 4): its grid position (the layout's), its capability as the person's reads answered it when it was placed (CC3), its inputs and products by the contract roles policy/workbench compose.roles names, how many other contracts it declares, the frame's fact about its declaration (fact 2), and, when it is drawn expanded, its circuit (screen 11) and its Event (event). circuit and event come together: an expanded card has both.",
       "properties": {
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
@@ -471,7 +485,18 @@
         },
         "circuit": {
           "$ref": "#/$defs/circuit"
+        },
+        "event": {
+          "$ref": "#/$defs/event"
         }
+      },
+      "dependentRequired": {
+        "circuit": [
+          "event"
+        ],
+        "event": [
+          "circuit"
+        ]
       }
     },
     "circuit": {
@@ -480,7 +505,7 @@
       "required": [
         "state"
       ],
-      "$comment": "An expanded card's capability circuit (3.5, screen 11): Input, Event and Outcome are the card's own (its inputs, scenario count and variants, from the details read); under Event, the deeper items its circuit's navigation answers (external/sfx-api/scenario navigation.items), grouped by their own kinds and shown as answered, read with the person's own bearer. none: the catalog says it has no circuit, or the read answered none; unavailable: the read failed just now (not kept); needs-identity: no SideFX session; disabled: SideFX sign-in is off. pinned: whether the read's definition digest is the one the card pins (absent when the read names none). more: items past policy/workbench compose.circuitItemsShown, counted (V5).",
+      "$comment": "An expanded card's capability circuit (3.5, screen 11): Input and Outcome are the card's own (its inputs and its outcome variants); under its Event, the items its circuit's navigation answers (external/sfx-api/scenario navigation.items: binding, capability, contract, event, operation, port, provider and other kinds, as answered), grouped by their own kinds and shown as answered (its label, else its id), read with the person's own bearer whenever the card is expanded (EV4: the catalog's circuitAvailable is no promise about this read, so it is never consulted). none: the read answered no item, or answered that the capability has none (not found); unavailable: the read failed just now (not kept); needs-identity: no SideFX session; disabled: SideFX sign-in is off. pinned: whether the read's definition digest is the one the card pins (absent when the read names none). incomplete: the estate answered DECLARATION_INCOMPLETE, so what it declares is shown and said to be incomplete. more: items past policy/workbench compose.circuitItemsShown, counted (V5).",
       "properties": {
         "state": {
           "enum": [
@@ -496,6 +521,10 @@
         },
         "pinned": {
           "type": "boolean"
+        },
+        "incomplete": {
+          "const": true,
+          "$comment": "v2: the scenario read answered status DECLARATION_INCOMPLETE (external/sfx-api/scenario status): its items are drawn with a note that the declaration is incomplete, as answered. Absent: AVAILABLE."
         },
         "kinds": {
           "type": "array",
@@ -544,6 +573,77 @@
       },
       "else": {
         "maxProperties": 1
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "v2: an expanded card's Event (3.5, screen 11): its scenarios, the root first, each by its declared name, else its id, as the person's details read answers them now (src/server/workbench/declarations.js scenarioList, reused for policy declarationCacheSeconds), read only while the card's declaration is current, so they are the scenarios of the revision it pins (X6). ok: read, with when; more: scenarios the read counts past the ones it names (it names at most twenty; V5). Otherwise the Event shows the scenario count the card kept when it was placed: none (the read named no scenario), unavailable (the read failed just now, or the catalog declares another revision than the card pins, or none), needs-identity (no SideFX session), disabled (SideFX sign-in is off).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "none",
+            "unavailable",
+            "needs-identity",
+            "disabled"
+          ]
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/scenario"
+          }
+        },
+        "more": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "readAt",
+          "scenarios"
+        ]
+      },
+      "else": {
+        "maxProperties": 1
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "$comment": "v2: one scenario as declared (details v2 scenarios): its id, its declared name when it has one (drawn in place of the id), and root when it is the root scenario, whose outcome variants are the Outcome.",
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "root": {
+          "const": true
+        }
       }
     },
     "binding": {
@@ -730,7 +830,8 @@
             "byYou": true,
             "candidateRevision": 8,
             "current": true,
-            "admissible": true
+            "admissible": true,
+            "moved": 1
           },
           "checkNow": {
             "state": "not-published"
@@ -744,7 +845,7 @@
       "required": [
         "state"
       ],
-      "$comment": "The last check kept about the candidate (CC5), as the strip says it: when, whose read (byYou, or the reader's name when kept), the candidate revision it judged and whether that is the candidate as it stands (current), and, only when current, whether it was admissible as answered. none: a check is published and none is kept; not-published: no check is published to this consumer (today); unavailable: it could not be read just now.",
+      "$comment": "The last check kept about the candidate (CC5), as the strip says it: when, whose read (byYou, or the reader's name when kept), the candidate revision it judged and whether that is the candidate as it stands (current), and, only when current, whether it was admissible as answered and how many cards have moved under it (moved). none: a check is published and none is kept; not-published: no check is published to this consumer (today); unavailable: it could not be read just now.",
       "properties": {
         "state": {
           "enum": [
@@ -771,6 +872,12 @@
         },
         "admissible": {
           "type": "boolean"
+        },
+        "moved": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "v2 (6.7: \"how many cards have moved under it\"): the cards that sit elsewhere than when the check was read (src/lib/composition.js movedSince over composition v2 checkedLayout), only for a check of the candidate as it stands that kept its layout, and only when some did. Layout only (CC2): the check still stands for the candidate."
         }
       },
       "allOf": [
@@ -829,6 +936,24 @@
               "required": [
                 "readByName"
               ]
+            }
+          }
+        },
+        {
+          "$comment": "v2: moved only under a check of the candidate as it stands.",
+          "if": {
+            "required": [
+              "moved"
+            ]
+          },
+          "then": {
+            "required": [
+              "current"
+            ],
+            "properties": {
+              "current": {
+                "const": true
+              }
             }
           }
         }

@@ -39,11 +39,18 @@ import crypto from 'node:crypto';
  *   empty: undo or redo with nothing kept to return to.
  * @typedef {{undo: number[], redo: number[]}} History
  *   The candidate revisions undo and redo return to (CD18), newest last.
- * @typedef {{candidateDigest: string, candidateRevision: number, answer: {bindings: {id: string, holds: boolean}[]}}} KeptCheck
- *   The members of a kept check (compose-defs check) the frame reads: the digest it judged and each binding's holds.
- * @typedef {{state: 'checked', holds: boolean} | {state: 'stale', was: {holds: boolean, revision: number}} | {state: 'unchecked'}} BindingFact
+ * @typedef {{candidateDigest: string, candidateRevision: number, answer: {candidateDigest?: string, bindings: {id: string, holds: boolean}[]}}} KeptCheck
+ *   The members of a kept check (compose-defs check) the frame reads: the digest it judged, the digest its answer names,
+ *   and each binding's holds.
+ * @typedef {'not-published'|'unchecked'|'unavailable'} Unjudged
+ *   What a binding no usable kept check judged is (3.4, 6.4): not published while no check of a candidate is published to
+ *   this consumer (U31, today: "today every binding says so", 6.3 screen 7); once the check read is published, its caller
+ *   says what that read makes it: unchecked when the estate has not judged the candidate as it stands, unavailable when
+ *   the check could not be read just now.
+ * @typedef {{state: 'checked', holds: boolean} | {state: 'stale', was: {holds: boolean, revision: number}} | {state: Unjudged}} BindingFact
  *   The frame's first fact (3.4): checked for the candidate as it stands, with the estate's own holds; stale, with what
- *   it was and for which revision; or unchecked.
+ *   it was and for which revision; or unjudged.
+ * @typedef {{card: string, x: number, y: number}[]} Positions
  * @typedef {{state: 'current'} | {state: 'newer', digest: string} | {state: 'gone'} | {state: 'unreadable'}} DeclarationFact
  *   The frame's second fact (3.4): the digest a card pins against the digest the catalog answers now.
  */
@@ -265,22 +272,49 @@ export const historyRestored = (history, current, kept, max) => ({ undo: [...his
 // ------------------------------------------------------------------ the frame's facts (3.4), from what was answered
 
 /**
- * Each binding as the last kept check answered it (CC4, CC5): checked, with the estate's own holds, when the check
- * judged the candidate as it stands; stale, with what it was, when it judged another digest; unchecked when no check is
- * kept or it did not judge this binding. It reads the estate's answer only: nothing here compares two contracts.
- * @param {Pick<Candidate, 'digest'|'bindings'>} candidate @param {KeptCheck | undefined} check
+ * The kept check, when its answer may be used (H4): an answer about another candidate than the digest the check says it
+ * judged is never used, in part or whole. Undefined when none is kept, or when its answer may not be used.
+ * @template {KeptCheck} T
+ * @param {T | null | undefined} check
+ * @returns {T | undefined}
+ */
+export const usableCheck = (check) => (check && check.answer && check.answer.candidateDigest === check.candidateDigest ? check : undefined);
+
+/**
+ * Each binding as the last kept check answered it (CC4, CC5), the one implementation every screen draws the frame's first
+ * fact from (3.4: it looks the same on every screen): checked, with the estate's own holds, when a usable check judged
+ * the candidate as it stands; stale, with what it was, when it judged another digest; otherwise unjudged (no usable
+ * check is kept, or it did not judge this binding), which is not published until the caller says otherwise (Unjudged).
+ * It reads the estate's answer only: nothing here compares two contracts.
+ * @param {Pick<Candidate, 'digest'|'bindings'>} candidate @param {KeptCheck | null | undefined} check
+ * @param {Unjudged} [unjudged]
  * @returns {Map<string, BindingFact>}
  */
-export function bindingFacts(candidate, check) {
-  const judged = new Map((check?.answer.bindings ?? []).map((b) => [b.id, b.holds === true]));
+export function bindingFacts(candidate, check, unjudged = 'not-published') {
+  const kept = usableCheck(check);
+  const judged = new Map((kept?.answer.bindings ?? []).map((b) => [b.id, b.holds === true]));
   return new Map(
     candidate.bindings.map((b) => {
       const holds = judged.get(b.id);
       /** @type {BindingFact} */
-      const fact = !check || holds === undefined ? { state: 'unchecked' } : check.candidateDigest === candidate.digest ? { state: 'checked', holds } : { state: 'stale', was: { holds, revision: check.candidateRevision } };
+      const fact = !kept || holds === undefined ? { state: unjudged } : kept.candidateDigest === candidate.digest ? { state: 'checked', holds } : { state: 'stale', was: { holds, revision: kept.candidateRevision } };
       return [b.id, fact];
     })
   );
+}
+
+/**
+ * How many cards sit elsewhere than when the last check was read (6.7: "how many cards have moved under it"): the cards
+ * placed both then and now whose position differs. Layout only (CC2): a move never touches the candidate, so the check
+ * still stands for it.
+ * @param {{positions: Positions}} layout the layout now @param {{positions: Positions}} then the layout as it was when the check was read
+ */
+export function movedSince(layout, then) {
+  const at = new Map(then.positions.map((p) => [p.card, p]));
+  return layout.positions.filter((p) => {
+    const was = at.get(p.card);
+    return !!was && (was.x !== p.x || was.y !== p.y);
+  }).length;
 }
 
 /** A definition digest as a card pins it (compose-defs definitionDigest). */

@@ -8,12 +8,14 @@
  * it lands on the new, empty composition with its catalog open (screen 2). Each row's menu renames, duplicates and
  * deletes (with the composition's confirmation). Both empty states are drawn (none yet; no SideFX session), and the
  * limit one person keeps. Below, the admitted assemblies as the estate declares them (the simulate track's list; not
- * published today, U30).
+ * published today, U30). Each row's thumbnail is its cards at their stored positions, drawn from the row's own data
+ * (geometry attributes only, CC16), and its last check's fact is the frame's own chip, in the frame's words (3.4).
  * ctx.data: contracts/workbench/compose-view.schema.json#/$defs/list.
  */
 import { html } from '../../lib/html.js';
 import { workbenchPolicy } from '../../policy/workbench.js';
 import { absence, cc, composePage, paths, sessionNote } from '../workbench/compose/frame.js';
+import { bindingChip } from '../workbench/compose/canvas.js';
 import { assembliesList } from '../workbench/compose/simulate.js';
 import { pageTitle } from '../workbench/shell.js';
 import { post } from '../workbench/forms.js';
@@ -24,6 +26,12 @@ import { shortDigest, time } from '../workbench/format.js';
 
 /** The longest title a form offers (policy compose.titleMaxChars). */
 const TITLE_MAX = workbenchPolicy.compose.titleMaxChars;
+/** The New composition form's title field: a stable id a link lands on (the command palette's New composition). */
+const NEW_ID = 'wb-cc-new';
+/** A thumbnail's grid unit, in the SVG's own pixels: the stylesheet scales the drawing into the row (wb-comp-thumb). */
+const THUMB_UNIT = 8;
+/** Grid units kept around a thumbnail's cards, so a card's edge is never cut. */
+const THUMB_PAD = 1;
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
@@ -33,12 +41,13 @@ export default function render(ctx) {
   const full = list.state === 'ok' && list.items.length >= list.limit;
   const can = d.run.canRun && !full;
   const off = can ? '' : html` disabled`;
+  // The title field has a stable id (NEW_ID), so a link (the command palette's New composition) can land on the form.
   const create = post({
     cls: 'wb-row',
     action: paths.compose(),
     intent: 'compose-new',
     token: d.token,
-    body: html`<label class="wb-field"><span>${L.titleLabel}</span><input name="title" value="${cc.frame.defaultTitle}" maxlength="${TITLE_MAX}" required autocomplete="off"${off}></label><button class="wb-btn wb-btn-primary" type="submit"${off}>${icon('plus', 'wb-i-sm')}${cc.frame.newComposition}</button>`,
+    body: html`<label class="wb-field"><span>${L.titleLabel}</span><input id="${NEW_ID}" name="title" value="${cc.frame.defaultTitle}" maxlength="${TITLE_MAX}" required autocomplete="off"${off}></label><button class="wb-btn wb-btn-primary" type="submit"${off}>${icon('plus', 'wb-i-sm')}${cc.frame.newComposition}</button>`,
   });
   const yours = list.state === 'needs-identity' ? '' : html`<span class="wb-muted">${fill(L.count, { count: list.items.length, limit: list.limit })}</span>`;
   return composePage(ctx, {
@@ -92,7 +101,7 @@ function compositionRow(d, c) {
       <a class="wb-mi wb-mi-danger" href="${paths.withQuery(action, { confirm: 'delete' })}">${icon('trash', 'wb-i-sm')}<span class="wb-mi-text">${M.delete}</span></a>`,
   });
   return html`<li class="wb-comp">
-        <span class="wb-comp-thumb" aria-hidden="true">${icon('canvas', 'wb-i-lg')}</span>
+        <span class="wb-comp-thumb" aria-hidden="true">${thumbSvg(c.thumb)}</span>
         <div class="wb-comp-main">
           <a class="wb-comp-link" href="${action}">${c.title}</a>
           <span class="wb-comp-meta">${basis}<span>${icon('card', 'wb-i-xs')}${size}</span><span title="${c.digest}">${icon('meaning', 'wb-i-xs')}${fill(L.revision, { revision: c.revision })} <code>${shortDigest(c.digest)}</code></span><span>${icon('clock', 'wb-i-xs')}${fillHtml(L.edited, { time: time(c.updatedAt) })}</span></span>
@@ -103,19 +112,42 @@ function compositionRow(d, c) {
 }
 
 /**
+ * A composition's thumbnail (screen 1; the design's wb-comp-thumb): each card at its stored position, as tall as it is
+ * drawn, and a line for each binding from one card's right edge to the other's left, in grid units scaled by the
+ * stylesheet into the row. Geometry attributes only (CC16), and no word: the row says them. An empty composition shows
+ * the canvas's icon.
+ * @param {{columns: number, cards: {id: string, x: number, y: number, rows: number}[], bindings: {from: string, to: string}[]}} t
+ */
+function thumbSvg(t) {
+  if (!t.cards.length) return icon('canvas', 'wb-i-lg');
+  const at = new Map(t.cards.map((c) => [c.id, c]));
+  const x0 = Math.min(...t.cards.map((c) => c.x)) - THUMB_PAD;
+  const y0 = Math.min(...t.cards.map((c) => c.y)) - THUMB_PAD;
+  const w = Math.max(...t.cards.map((c) => c.x + t.columns)) + THUMB_PAD - x0;
+  const h = Math.max(...t.cards.map((c) => c.y + c.rows)) + THUMB_PAD - y0;
+  const wires = t.bindings.map((b) => {
+    const a = at.get(b.from);
+    const z = at.get(b.to);
+    if (!a || !z) return '';
+    const [x1, y1, x2, y2] = [a.x + t.columns, a.y + a.rows / 2, z.x, z.y + z.rows / 2];
+    const dx = Math.max(2, Math.abs(x2 - x1) / 2);
+    return html`<path class="wb-cv-line" d="M${x1} ${y1}C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}"></path>`;
+  });
+  const boxes = t.cards.map((c) => html`<rect class="wb-cv-box" x="${c.x}" y="${c.y}" width="${t.columns}" height="${c.rows}" rx="0.6"></rect>`);
+  return html`<svg class="wb-cv" viewBox="${x0} ${y0} ${w} ${h}" width="${w * THUMB_UNIT}" height="${h * THUMB_UNIT}" focusable="false"><g class="wb-cv-bind is-quiet">${wires}</g>${boxes}</svg>`;
+}
+
+/**
  * A composition's last check as read (3.4): none published to this consumer yet; or, as kept, whether every judged
- * binding holds (the estate's own answers) for the candidate as it stands, or stale and shown as what it was; with how
- * many hold, whether the estate answered admissible, when, and whose read.
+ * binding holds (the estate's own answers) for the candidate as it stands, or stale and shown as what it was, by the
+ * frame's own chip (./canvas.js bindingChip: the same on every screen); with how many hold, whether the estate answered
+ * admissible, when, and whose read.
  * @param {any} k the item's check
  */
 function lastCheck(k) {
   const L = cc.list;
   if (k.state === 'not-published') return html`<span class="wb-comp-check"><span class="wb-cc-sx">${icon('gap', 'wb-i-xs')}<span>${L.checkNotPublished}</span></span></span>`;
-  const fact = k.state === 'stale'
-    ? html`<span class="wb-fact wb-fact-b st-stale">${icon('stale', 'wb-i-xs')}${L.stale} <small>${fill(k.holds ? L.wasHolds : L.wasFails, { revision: k.revision })}</small></span>`
-    : k.holds
-      ? html`<span class="wb-fact wb-fact-b st-holds">${icon('check-circle', 'wb-i-xs')}${L.holds}</span>`
-      : html`<span class="wb-fact wb-fact-b st-fails">${icon('bind-fails', 'wb-i-xs')}${L.fails}</span>`;
+  const fact = k.state === 'stale' ? bindingChip({ state: 'stale', was: { holds: k.holds, revision: k.revision } }) : bindingChip({ state: 'checked', holds: k.holds });
   const held = k.judged === 1 ? fill(L.heldOne, { held: k.held }) : fill(L.held, { held: k.held, count: k.judged });
   const who = k.mine ? L.yourRead : fill(L.readBy, { name: k.readByName ?? k.readBy.slice(0, 8) });
   return html`<span class="wb-comp-check">${fact}<small>${held} · ${k.admissible ? L.admissible : L.notAdmissible}</small><small>${fillHtml(L.checked, { time: time(k.readAt) })} · ${who}</small></span>`;

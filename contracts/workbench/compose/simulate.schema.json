@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/workbench/compose/simulate/v2.json",
   "title": "Capability Composer: simulate, review and assemblies",
   "description": "The simulate page (screens 16 to 20), review before admission (27 to 29) and the assemblies (screen 1's second list, 30, 31) as their views receive them (docs/capability-composer-plan.md 3.6, 6.3, RP1, RP2, PM1 to PM3).",
-  "$comment": "CC7: three simulations, three controls, three evidence bases; a simulation's kind is a member of its own (the frame's third fact, 3.4), never a code, and each kind requires its own basis. CC8: the walkthrough draws no outcome, duration or cost; today it has nothing to draw (U32). CC13: every block has a state from compose-defs absence and content members only when it is ok; each state is narrowed to the ones today's reads can reach, and a state joins with the read that makes it reachable (the projection U32, the fixture test U33 and A1, the check U31, assemblies U30, the proposal for admission U35, A1 and A4). CC12: a replay draws only the viewer's own finished turn, from what it kept (CD13): nothing here is read from the API. CC14: every word about a capability, a contract, a finding or a step is data as read or as kept; the frame's words are content/workbench-compose simulate. CC4, CC5: a binding is checked only for the candidate as it stands, and holds is the estate's own boolean; a check for another digest is stale and its answer is never used as current (H4). v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region.",
+  "$comment": "CC7: three simulations, three controls, three evidence bases; a simulation's kind is a member of its own (the frame's third fact, 3.4), never a code, and each kind requires its own basis. CC8: the walkthrough draws no outcome, duration or cost; today it has nothing to draw (U32). CC13: every block has a state from compose-defs absence and content members only when it is ok; each state is narrowed to the ones today's reads can reach, and a state joins with the read that makes it reachable (the projection U32, the fixture test U33 and A1, the check U31, assemblies U30, the proposal for admission U35, A1 and A4). CC12: a replay draws only the viewer's own finished turn, from what it kept (CD13): nothing here is read from the API. CC14: every word about a capability, a contract, a finding or a step is data as read or as kept; the frame's words are content/workbench-compose simulate. CC4, CC5: a binding is checked only for the candidate as it stands, and holds is the estate's own boolean; a check for another digest is stale and its answer is never used as current (H4). v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: the outline, read only, on every frame (6.7, 6.8: on a phone the canvas gives way to it), built by the edits region's outlineOf as the composer page builds it, so a simulation's frame draws the cards, their inputs, products and bindings and what it lights, and edits nothing; review's records are drawn through their published outcome views (workbench/outcome-model; CD12, W10), generically with their Data tab while none is published, as the inspector draws a kept check's records (src/server/workbench/compose-records.js); a binding's fact is src/lib/composition.js bindingFacts's, the one implementation every screen draws (3.4), so a binding no usable check judged is not published today (U31); a chosen run older than those listed is listed, chosen.",
   "$defs": {
     "simulate": {
       "type": "object",
@@ -12,9 +12,10 @@
         "walkthrough",
         "fixtures",
         "canvas",
-        "status"
+        "status",
+        "outline"
       ],
-      "$comment": "The simulate page (/compose/{id}/simulate, a GET: it reads and admits nothing, CC7, X2). kind absent: the three side by side (screen 16), each with what it is, its basis, what it invokes, its approval and what it waits on. kind present: that simulation's frame (17, 18 and 19, 20), its banner naming the kind on every frame. The canvas and the status strip are built as the composer page builds them (7.7: one renderer).",
+      "$comment": "The simulate page (/compose/{id}/simulate, a GET: it reads and admits nothing, CC7, X2). kind absent: the three side by side (screen 16), each with what it is, its basis, what it invokes, its approval and what it waits on. kind present: that simulation's frame (17, 18 and 19, 20), its banner naming the kind on every frame. The canvas, the status strip and the outline are built as the composer page builds them (7.7: one renderer); the outline is drawn read only, the canvas's accessible form and, on a phone, the canvas's place (6.7).",
       "properties": {
         "kind": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/simulationKind",
@@ -34,6 +35,10 @@
         },
         "status": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v2.json#/$defs/status"
+        },
+        "outline": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/edits/v2.json#/$defs/outline",
+          "$comment": "v2: the composition as a list (screen 15), as the edits region's outlineOf builds it for the composer page, drawn read only here: its cards with their declarations, inputs, products and bindings (their facts, except while a simulation plays: CC7, every connector neutral), and what the simulation lights. No form: nothing is edited while simulating."
         }
       },
       "if": {
@@ -113,7 +118,7 @@
       "required": [
         "state"
       ],
-      "$comment": "The viewer's finished turns that kept evidence, newest first, at most policy/workbench compose.replayRunsShown of them (CC15); more: how many older ones are not listed (X4: a bound reached says so). none: read, and there is no finished run to replay.",
+      "$comment": "The viewer's finished turns that kept evidence, newest first, at most policy/workbench compose.replayRunsShown of them (CC15), and the chosen one when it is not among them (older than those listed, or one that kept no evidence), in its place by when it ended, so the list always shows which run is chosen; more: how many runs that kept evidence are not listed (X4: a bound reached says so). none: read, and there is no finished run to replay.",
       "properties": {
         "state": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
@@ -517,7 +522,7 @@
       "required": [
         "state"
       ],
-      "$comment": "The last check kept about the candidate (CC5). not-published: none is kept, and no check is published to this consumer (U31). ok: kept, with the revision it judged, when, whose read (yours: the viewer's own) and the answer's digest; current: it judged the candidate as it stands (its digest and its answer's are the candidate's). A check for another digest is stale: its admissible and its findings are not used (H4).",
+      "$comment": "The last check kept about the candidate (CC5). not-published: no usable check is kept (a check whose answer names another candidate is never used, H4), and no check is published to this consumer (U31). ok: kept, with the revision it judged, when, whose read (yours: the viewer's own) and the answer's digest; current: it judged the candidate as it stands. A check for another digest is stale: its admissible and its findings are not used (H4).",
       "properties": {
         "state": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
@@ -555,9 +560,9 @@
           "type": "array",
           "maxItems": 40,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/record"
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json"
           },
-          "$comment": "What the estate said about the whole candidate, each record as answered."
+          "$comment": "What the estate said about the whole candidate, each record drawn through the outcome view published for its contract, else generically with its Data tab (CD12, W10; src/server/workbench/compose-records.js), never validated against its own contract here (invariant G)."
         }
       },
       "allOf": [
@@ -744,7 +749,7 @@
         "to",
         "state"
       ],
-      "$comment": "One binding with its finding (3.4 fact 1, CC4, CC5): not-published while no check is kept (U31); checked only by a check of the candidate as it stands, with holds as the estate answered it; stale when the kept check judged an earlier revision (was: what it answered then, shown as what it was); unchecked when the kept check did not judge it. unavailable joins with the check's read (U31, VL1). findings: the binding's records as answered.",
+      "$comment": "One binding with its finding (3.4 fact 1, CC4, CC5), as src/lib/composition.js bindingFacts says it (the one implementation every screen draws): checked only by a check of the candidate as it stands, with holds as the estate answered it; stale when the kept check judged an earlier revision (was: what it answered then, shown as what it was); not-published when no usable check judged it, since no check is published to this consumer (U31: today's truth for every binding). unchecked and unavailable join with the check's read (U31, VL1). findings: the binding's records as answered, drawn through their outcome views.",
       "properties": {
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
@@ -758,7 +763,6 @@
         "state": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingState",
           "enum": [
-            "unchecked",
             "checked",
             "stale",
             "not-published"
@@ -787,8 +791,9 @@
           "type": "array",
           "maxItems": 20,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/record"
-          }
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json"
+          },
+          "$comment": "The binding's records as answered, each drawn through the outcome view published for its contract, else generically with its Data tab (CD12, W10), as the inspector draws them."
         }
       },
       "allOf": [

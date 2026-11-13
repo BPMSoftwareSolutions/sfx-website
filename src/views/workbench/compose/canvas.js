@@ -9,7 +9,12 @@
  *
  * The frame draws three facts itself, each told apart by a line pattern, a mark and a word, never by colour alone
  * (6.5): a binding's (checked and holds, does not hold, stale as what it was, unchecked, unavailable, not published), a
- * card's declaration (current, a newer revision, no longer declared, unreadable) and a simulation's kind.
+ * card's declaration (current, a newer revision, no longer declared, unreadable) and a simulation's kind. Their words
+ * are the frame's, worded once (content/workbench-compose frame.facts), and so are the chips every other screen draws
+ * them with (bindingChip, declarationChip, simulationChip), so the three look the same on every screen (3.4, 6.5).
+ *
+ * The SVG names itself and points to the outline, the canvas's accessible form (6.8): aria-details names the outline
+ * drawn beside it (the composer page always draws it; the simulate pages draw it read only).
  *
  * Every action is a link or a form post (CC16): a card or a binding is selected by its link (?card=, ?binding=), so the
  * inspector works without a script; Arrange, Undo and Redo are forms. What the script moves is rendered here, hidden,
@@ -31,14 +36,21 @@ import { atField, cc, paths } from './frame.js';
 
 /** @typedef {import('../../../lib/canvas-layout.js').CardBox} CardBox */
 /**
- * @typedef {{overlay?: {kind: 'walkthrough'|'fixtures'|'replay', lit?: string[]}, readonly?: boolean, labelledBy?: string, id?: string}} CanvasOpts
+ * @typedef {{overlay?: {kind: 'walkthrough'|'fixtures'|'replay', lit?: string[]}, readonly?: boolean, labelledBy?: string, id?: string, details?: string | null}} CanvasOpts
  *   overlay: a simulation drawn over the canvas (the simulate pages): its kind on the canvas (frame fact 3), the cards
  *   it lights, and every connector neutral, with no binding fact. readonly: no edit affordance (no links, no hidden
  *   elements for the script, no call to begin). id: the prefix of the SVG's own ids, when a page draws two canvases.
+ *   details: the id of the outline drawn beside the canvas (aria-details, 6.8): by default the outline form's own
+ *   (OUTLINE_ID), which the composer page always draws; null when no outline is drawn.
  */
+
+/** The outline's id (src/views/workbench/compose/outline.js): the canvas points to it (6.8). */
+export const OUTLINE_ID = 'wb-ol';
 
 /** The canvas's words (content/workbench-compose canvas). */
 const K = /** @type {any} */ (cc).canvas;
+/** The words of the three facts the frame draws itself, worded once (content/workbench-compose frame.facts). */
+const F = /** @type {any} */ (cc).frame.facts;
 /** The viewpoints drawn from today's reads (CD17), and the altitude no read gives (3.5); the contract pins both. */
 const DRAWN = ['capabilities', 'contracts'];
 const UNREAD_ALTITUDE = 'domain';
@@ -49,6 +61,8 @@ const MARK = /** @type {Record<string, string>} */ ({ unchecked: 'question', hol
 const DECLARED = /** @type {Record<string, string>} */ ({ current: 'decl-current', newer: 'decl-newer', gone: 'decl-gone', unreadable: 'decl-unreadable' });
 /** A simulation's kind as the canvas names it (frame fact 3): its class, its icon. */
 const KIND = /** @type {Record<string, [string, string]>} */ ({ walkthrough: ['sk-projected', 'walkthrough'], fixtures: ['sk-fixtures', 'fixture'], replay: ['sk-replayed', 'replay'] });
+/** Each binding fact's icon on a chip (core.js CC.factBinding), where the canvas draws its mark (MARK). */
+const CHIP = /** @type {Record<string, string>} */ ({ unchecked: 'bind-unchecked', holds: 'check-circle', fails: 'bind-fails', stale: 'stale', unavailable: 'signal-off', 'not-published': 'gap' });
 /** Where the two ways to begin lead: the catalog's search and the OV3 panel's instruction box (the design's ids). */
 const BEGIN = { place: '#wb-cc-q', ask: '#wb-cc-ask-in' };
 
@@ -105,38 +119,72 @@ function pill(cls, x, y, ic, label, anchor = 'middle', says) {
  * @param {string} state @param {string} says
  */
 function tab(state, says) {
-  const label = K.declaration[state];
+  const label = F.declaration[state];
   const w = Math.round(Array.from(label).length * 6.2 + 34);
   return html`<g class="${cx('wb-cv-tab', `dc-${state}`)}" transform="translate(0 -21)"><title>${says}</title><path d="M0 21V6a6 6 0 0 1 6-6h${w - 12}a6 6 0 0 1 6 6v15"></path>${svgIcon(DECLARED[state], 9, 4, 13)}<text x="27" y="14.5">${label}</text></g>`;
 }
 
-/** A binding's fact key: checked splits by the answer's own holds. @param {any} b */
+/** A binding's fact key: checked splits by the answer's own holds. @param {{state: string, holds?: boolean}} b */
 const factOf = (b) => (b.state === 'checked' ? (b.holds ? 'holds' : 'fails') : b.state);
 /** A fact key's word and what it says, in the copy's keys. @param {string} k */
 const factKey = (k) => (k === 'not-published' ? 'notPublished' : k);
-/** A binding's word as drawn: a stale finding says what it was, and for which revision. @param {any} b */
+/** A binding's word as the canvas draws it: a stale finding says what it was, and for which revision. @param {any} b */
 function factWord(b) {
   const k = factOf(b);
-  if (k === 'stale') return fill(b.was.holds ? K.binding.staleHeld : K.binding.staleFailed, { revision: b.was.revision });
-  return K.binding[factKey(k)];
+  if (k === 'stale') return fill(b.was.holds ? F.binding.staleHeld : F.binding.staleFailed, { revision: b.was.revision });
+  return F.binding[factKey(k)];
 }
+
+// ------------------------------------------------------------ the three facts as chips (every screen but the canvas)
+
+/**
+ * The frame's first fact as a chip (3.4; core.js CC.factBinding): checked with the estate's own holds, or why not; a
+ * stale finding says what it was, never as current. The same on every screen (6.5).
+ * @param {{state: string, holds?: boolean, was?: {holds: boolean, revision: number}}} f
+ */
+export function bindingChip(f) {
+  const k = factOf(f);
+  const B = F.binding;
+  const was = k === 'stale' && f.was ? html` <small>${fill(B.was, { state: f.was.holds ? B.wasHolds : B.wasFails, revision: f.was.revision })}</small>` : '';
+  return html`<span class="${cx('wb-fact', 'wb-fact-b', `st-${k}`)}" title="${B.text[factKey(k)]}">${icon(CHIP[k] ?? 'bind-unchecked', 'wb-i-xs')}${B[factKey(k)]}${was}</span>`;
+}
+
+/** The frame's second fact as a chip (3.4; core.js CC.factDecl): a card's declaration. @param {string} state */
+export const declarationChip = (state) =>
+  html`<span class="${cx('wb-fact', 'wb-fact-d', `dc-${state}`)}" title="${F.declaration.text[state]}">${icon(DECLARED[state] ?? 'decl-unreadable', 'wb-i-xs')}${F.declaration[state]}</span>`;
+
+/** The frame's third fact as a chip (3.4; core.js CC.factSim): what a simulation is, on every frame it draws. @param {string} kind */
+export const simulationChip = (kind) => html`<span class="${cx('wb-fact', 'wb-fact-s', KIND[kind][0])}">${icon(KIND[kind][1], 'wb-i-xs')}${F.simulation[kind]}</span>`;
 
 /** A card's name as drawn: its declared name, else its id (X1). @param {any} c */
 const nameOf = (c) => c.capability.name ?? c.capability.capabilityId;
 
 /**
- * An expanded card's circuit, planned once so its size and its drawing agree (core.js circuitPlan): Input, Event and
- * Outcome from the card itself, then under Event the deeper items by kind, or the words in their place.
+ * An expanded card's circuit, planned once so its size and its drawing agree (core.js circuitPlan): Input and Outcome
+ * from the card itself; its Event, the scenarios its details read names (the root first, each by its declared name or
+ * its id), else the scenario count the card kept; then under Event the circuit's items by kind, or the words in their
+ * place, and the notes beside them (read for another revision; the declaration answered incomplete).
  * @param {any} c @param {number} width
  */
 function circuitPlan(c, width) {
   const chars = Math.floor((width - 62) / 6.1);
   const circuit = c.circuit;
-  const events = c.capability.scenarioCount === undefined ? [] : [c.capability.scenarioCount === 1 ? K.card.scenario : fill(K.card.scenarios, { count: c.capability.scenarioCount })];
+  const event = c.event;
+  const kept = c.capability.scenarioCount === undefined ? [] : [c.capability.scenarioCount === 1 ? K.card.scenario : fill(K.card.scenarios, { count: c.capability.scenarioCount })];
+  /** @type {string[]} */
+  const events =
+    event?.state === 'ok'
+      ? [
+          ...event.scenarios.map((/** @type {{id: string, name?: string, root?: true}} */ s) => (s.root ? fill(K.card.root, { scenario: s.name ?? s.id }) : (s.name ?? s.id))),
+          ...(event.more ? [fill(K.card.eventMore, { count: event.more })] : []),
+        ]
+      : kept;
   const ok = circuit.state === 'ok';
   /** @type {{kind: string, items: string[]}[]} */
   const kinds = ok ? circuit.kinds : [];
-  const lines = !ok ? wrapLines(K.card.circuitNone, chars) : circuit.pinned === false ? wrapLines(K.card.circuitOther, chars) : [];
+  const lines = !ok
+    ? wrapLines(K.card.circuitNone, chars)
+    : [...(circuit.pinned === false ? wrapLines(K.card.circuitOther, chars) : []), ...(circuit.incomplete ? wrapLines(K.card.circuitIncomplete, chars) : [])];
   const more = ok && circuit.more ? fill(K.card.circuitMore, { count: circuit.more }) : null;
   const counts = {
     inputs: c.inputs.length,
@@ -215,7 +263,8 @@ function circuitSvg(c, g) {
     out.push(html`<text class="wb-cv-citem is-deep" x="46" y="${y + 9}">${p.more}</text>`);
     y += CIRCUIT.item;
   }
-  // Where the deeper items would go: why they aren't drawn, whole, over as many lines as it takes (CC13).
+  // Where the circuit's items would go: why they aren't drawn, whole, over as many lines as it takes (CC13); or, beside
+  // them, that they were read for another revision, or that the estate answered the declaration incomplete.
   if (p.lines.length) {
     out.push(p.lines.map((/** @type {string} */ line, /** @type {number} */ i) => html`<text class="wb-cv-absent" x="32" y="${y + 11 + i * CIRCUIT.line}">${line}</text>`));
     y += p.lines.length * CIRCUIT.line + CIRCUIT.pad;
@@ -256,13 +305,13 @@ function cardSvg(c, g, o) {
   const decl = c.declaration.state;
   const name = nameOf(c);
   const scenarios = cap.scenarioCount === undefined ? '' : cap.scenarioCount === 1 ? K.card.scenario : fill(K.card.scenarios, { count: cap.scenarioCount });
-  const says = K.declaration.text[decl];
+  const says = F.declaration.text[decl];
   const portMax = Math.floor((W - 28) / 6.3);
   const inner = html`<rect class="wb-cv-box" width="${W}" height="${g.h}" rx="${CARD.radius}"></rect>
     ${svgText('wb-cv-name', 12, 27, name, Math.floor((W - 24) / 7.2))}
     ${svgText('wb-cv-id', 12, 44, cap.capabilityId, Math.floor((W - 24) / 6.3))}
     ${svgIcon('revision', 11, 51, 12, 'wb-cv-ico wb-cv-dim')}<text class="wb-cv-meta" x="27" y="61"><title>${fill(K.card.pins, { digest: cap.definitionDigest })}${cap.revision ? ` (${cap.revision})` : ''}</title><tspan class="wb-cv-mono">${cap.definitionDigest.slice(7, 15)}…</tspan>${scenarios ? ` · ${scenarios}` : ''}</text>
-    ${decl === 'current' ? html`<g class="wb-cv-cur" transform="translate(${W - 12} 0)"><title>${says}</title>${svgIcon(DECLARED.current, -64, 51, 12)}<text x="0" y="61" text-anchor="end">${K.declaration.current}</text></g>` : ''}
+    ${decl === 'current' ? html`<g class="wb-cv-cur" transform="translate(${W - 12} 0)"><title>${says}</title>${svgIcon(DECLARED.current, -64, 51, 12)}<text x="0" y="61" text-anchor="end">${F.declaration.current}</text></g>` : ''}
     <line class="wb-cv-rule" x1="0" y1="${CARD.head}" x2="${W}" y2="${CARD.head}"></line>
     ${c.inputs.length ? html`<text class="wb-cv-glabel" x="14" y="${CARD.head + CARD.gap + 12}">${K.card.inputs}</text>` : ''}
     ${c.inputs.map(
@@ -278,7 +327,7 @@ function cardSvg(c, g, o) {
     <text class="wb-cv-variants" x="12" y="${g.footY + 17}">${variantsLine(cap.variants ?? [], W)}</text>
     ${c.others ? html`<text class="wb-cv-more" x="${W - 12}" y="${g.footY + 17}" text-anchor="end">${fill(K.card.moreContracts, { count: c.others })}</text>` : ''}
     ${c.circuit ? circuitSvg(c, g) : ''}`;
-  const label = fill(K.card.label, { name, id: cap.capabilityId, state: K.declaration[decl] });
+  const label = fill(K.card.label, { name, id: cap.capabilityId, state: F.declaration[decl] });
   const body = o.readonly
     ? html`<g role="group" aria-label="${label}">${inner}</g>`
     : html`<a class="wb-cv-hit-card" href="${o.href}" aria-label="${label}"${o.selected ? html` aria-current="true"` : ''}>${inner}</a>`;
@@ -294,7 +343,7 @@ function cardSvg(c, g, o) {
 function bindingSvg(b, w, o) {
   const k = factOf(b);
   const word = factWord(b);
-  const says = K.binding.text[factKey(k)];
+  const says = F.binding.text[factKey(k)];
   const mark = o.quiet
     ? ''
     : o.contracts
@@ -388,7 +437,7 @@ export function canvasSvg(canvas, opts = {}) {
   ];
   // A simulation's kind, on the frame it draws over (fact 3).
   const kind = overlay ? KIND[overlay.kind] : null;
-  const kindTag = overlay && kind ? pill(cx('wb-cv-kind', kind[0]), X + W - 14, Y + 22, kind[1], K.simulation[overlay.kind], 'end') : '';
+  const kindTag = overlay && kind ? pill(cx('wb-cv-kind', kind[0]), X + W - 14, Y + 22, kind[1], F.simulation[overlay.kind], 'end') : '';
   // What the script moves, rendered here and hidden (7.7): the connector being drawn, a dragged card's ghost.
   const drawing = readonly
     ? ''
@@ -396,7 +445,9 @@ export function canvasSvg(canvas, opts = {}) {
   const ghost = readonly ? '' : html`<rect class="wb-cv-origin" x="0" y="0" width="${bounds.card.columns * G}" height="${bounds.card.rows * G}" rx="${CARD.radius}" data-wb-drag hidden></rect>`;
 
   const title = fill(K.label, { title: canvas.title, cards: canvas.cards.length, bindings: canvas.bindings.length });
-  const svg = html`<svg class="${cx('wb-cv', vp === 'contracts' && 'vp-contracts', readonly && 'is-readonly')}" viewBox="${X} ${Y} ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${opts.labelledBy ?? `${id}-t`}" aria-describedby="${id}-d" data-wb-canvas="${canvas.compositionId}" data-wb-grid="${G}"><title id="${id}-t">${title}</title><desc id="${id}-d">${K.describe}</desc><defs><pattern id="${id}-grid" width="${G}" height="${G}" patternUnits="userSpaceOnUse"><circle class="wb-cv-gdot" cx="${G / 2}" cy="${G / 2}" r="1"></circle></pattern></defs><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="url(#${id}-grid)"></rect>${empty}${ghost}<g class="wb-cv-wires">${connectors}</g><g class="${cx('wb-cv-cards', !drawn && 'is-muted')}">${cards}${readonly ? '' : resolvingSvg(bounds)}</g>${plates}${kindTag}${drawing}</svg>`;
+  // The SVG names itself (its title) and points to the outline, its accessible form, when one is drawn beside it (6.8).
+  const details = opts.details === undefined ? OUTLINE_ID : opts.details;
+  const svg = html`<svg class="${cx('wb-cv', vp === 'contracts' && 'vp-contracts', readonly && 'is-readonly')}" viewBox="${X} ${Y} ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${opts.labelledBy ?? `${id}-t`}" aria-describedby="${id}-d"${details ? html` aria-details="${details}"` : ''} data-wb-canvas="${canvas.compositionId}" data-wb-grid="${G}"><title id="${id}-t">${title}</title><desc id="${id}-d">${K.describe}</desc><defs><pattern id="${id}-grid" width="${G}" height="${G}" patternUnits="userSpaceOnUse"><circle class="wb-cv-gdot" cx="${G / 2}" cy="${G / 2}" r="1"></circle></pattern></defs><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="url(#${id}-grid)"></rect>${empty}${ghost}<g class="wb-cv-wires">${connectors}</g><g class="${cx('wb-cv-cards', !drawn && 'is-muted')}">${cards}${readonly ? '' : resolvingSvg(bounds)}</g>${plates}${kindTag}${drawing}</svg>`;
   if (canvas.cards.length || readonly) return svg;
   return html`${svg}<div class="wb-cc-begin"><h2>${K.emptyTitle}</h2><p>${K.emptyText}</p><div class="wb-row"><a class="wb-btn wb-btn-primary wb-btn-sm" href="${BEGIN.place}">${icon('place', 'wb-i-sm')}${K.place}</a><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${BEGIN.ask}">${icon('ask', 'wb-i-sm')}${K.ask}</a></div></div>`;
 }
@@ -444,6 +495,25 @@ function viewpointBar(canvas, composition) {
 }
 
 /**
+ * Zoom out, zoom in and fit: the script's (zoom is only size, 6.6), on any canvas the page draws; without it they do
+ * nothing, and the canvas is drawn fitted.
+ */
+function zoomGroup() {
+  const T = K.tools;
+  /** @param {string} ic @param {string} label @param {string} dir */
+  const tool = (ic, label, dir) => html`<button class="wb-cc-tool" type="button" aria-label="${label}" title="${label}" data-wb-zoom="${dir}">${icon(ic, 'wb-i-sm')}</button>`;
+  return html`<span class="wb-cc-tgroup">${tool('zoom-out', T.zoomOut, 'out')}${tool('zoom-in', T.zoomIn, 'in')}<button class="wb-cc-tool is-on" type="button" aria-pressed="true" aria-label="${T.fit}" title="${T.zoomNote}" data-wb-zoom="fit">${icon('fit', 'wb-i-sm')}</button></span>`;
+}
+
+/**
+ * The canvas's toolbar on a page that edits nothing (the simulate pages: nothing is edited while simulating, 6.7):
+ * zoom and fit only. A phone hides it with the canvas, which gives way to the outline there.
+ */
+export function viewToolbar() {
+  return html`<div class="wb-cc-stagebar"><div class="wb-cc-tools" role="toolbar" aria-label="${K.tools.label}">${zoomGroup()}</div></div>`;
+}
+
+/**
  * The canvas's toolbar (6.7, 6.9): zoom and fit (the script's; without it they do nothing), Arrange, the viewpoint and
  * altitude menus (links), Undo and Redo (forms, at the candidate revision they were rendered at), and the outline form
  * (a link). Below it, the viewpoint's and the altitude's bars when either is not the default.
@@ -487,7 +557,7 @@ export function canvasToolbar(d) {
   });
   const outlineHref = hrefOf(canvas, { outline: d.outline ? undefined : '1' });
   return html`<div class="wb-cc-stagebar"><div class="wb-cc-tools" role="toolbar" aria-label="${T.label}">
-      <span class="wb-cc-tgroup">${tool('zoom-out', T.zoomOut, html` data-wb-zoom="out"`)}${tool('zoom-in', T.zoomIn, html` data-wb-zoom="in"`)}<button class="wb-cc-tool is-on" type="button" aria-pressed="true" aria-label="${T.fit}" title="${T.zoomNote}" data-wb-zoom="fit">${icon('fit', 'wb-i-sm')}</button></span>
+      ${zoomGroup()}
       <span class="wb-cc-tgroup">${comp.candidate.cards ? form('compose-arrange', 'arrange', T.arrange) : tool('arrange', T.arrange, off)}</span>
       <span class="wb-cc-tgroup">${viewpoints}${altitudes}</span>
       <span class="wb-cc-tgroup">${comp.canUndo ? form('compose-undo', 'undo', T.undo, atField(comp)) : tool('undo', T.undo, off)}${comp.canRedo ? form('compose-redo', 'redo', T.redo, atField(comp)) : tool('redo', T.redo, off)}</span>
@@ -497,8 +567,9 @@ export function canvasToolbar(d) {
 
 /**
  * The status strip (6.7): draft or derived, the candidate's revision and digest, the layout's revision, the last check
- * as kept (when, whose read, for which revision, current or stale) or why there is none, and Check now, drawn as not
- * available while no check is published (U31). opts.readonly: no Check now (the simulate pages).
+ * as kept (when, whose read, for which revision, current or stale) or why there is none, under a current check how many
+ * cards have moved since it was read (layout only), and Check now, drawn as not available while no check is published
+ * (U31). opts.readonly: no Check now (the simulate pages).
  * @param {any} d ctx.data (status) @param {{readonly?: boolean}} [opts]
  */
 export function statusStrip(d, opts = {}) {
@@ -515,7 +586,9 @@ export function statusStrip(d, opts = {}) {
   if (c.state === 'ok') {
     const who = c.byYou ? S.yourRead : c.readByName ? fill(S.readBy, { name: c.readByName }) : S.otherRead;
     const which = c.current ? fill(S.current, { revision: c.candidateRevision }) : fill(S.stale, { revision: c.candidateRevision, now: s.candidate.revision });
-    check = html`<span class="${cx('wb-cc-sx', !c.current && 'is-stale')}">${icon(c.current ? 'check-ask' : 'stale', 'wb-i-xs')}<span>${fillHtml(S.checked, { time: time(c.readAt) })} · ${who} · ${which}</span></span>${c.current ? html`<span class="wb-cc-sx wb-cc-sx-quiet">${c.admissible ? S.admissible : S.notAdmissible}</span>` : ''}`;
+    // Under a current check: how many cards sit elsewhere than when it was read (6.7). A move is layout only (CC2).
+    const moved = c.moved ? html`<span class="wb-cc-sx wb-cc-sx-quiet">${icon('move', 'wb-i-xs')}<span>${c.moved === 1 ? S.movedOne : fill(S.moved, { count: c.moved })}</span></span>` : '';
+    check = html`<span class="${cx('wb-cc-sx', !c.current && 'is-stale')}">${icon(c.current ? 'check-ask' : 'stale', 'wb-i-xs')}<span>${fillHtml(S.checked, { time: time(c.readAt) })} · ${who} · ${which}</span></span>${c.current ? html`<span class="wb-cc-sx wb-cc-sx-quiet">${c.admissible ? S.admissible : S.notAdmissible}</span>` : ''}${moved}`;
   } else if (c.state === 'unavailable') check = html`<span class="wb-cc-sx is-warn">${icon('signal-off', 'wb-i-xs')}<span>${S.unavailable}</span></span>`;
   else if (c.state === 'none') check = html`<span class="wb-cc-sx">${icon('bind-unchecked', 'wb-i-xs')}<span>${S.unchecked}</span></span>`;
   else check = html`<span class="wb-cc-sx">${icon('gap', 'wb-i-xs')}<span>${S.notPublished}</span></span>`;
