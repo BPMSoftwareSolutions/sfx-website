@@ -41,7 +41,47 @@
       "disabledText": "Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."
     },
     "copyTitle": "{title} (copy)",
-    "panels": "Panels"
+    "panels": "Panels",
+    "facts": {
+      "binding": {
+        "unchecked": "Unchecked",
+        "holds": "Holds",
+        "fails": "Does not hold",
+        "stale": "Stale",
+        "unavailable": "Unavailable",
+        "notPublished": "Not published",
+        "was": "was: {state} at r{revision}",
+        "wasHolds": "holds",
+        "wasFails": "does not hold",
+        "staleHeld": "Stale · held at r{revision}",
+        "staleFailed": "Stale · did not hold at r{revision}",
+        "text": {
+          "unchecked": "A claim the estate has not judged as the candidate stands.",
+          "holds": "The estate answered that this binding holds.",
+          "fails": "The estate answered that this binding does not hold.",
+          "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+          "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
+          "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+        }
+      },
+      "declaration": {
+        "current": "Current",
+        "newer": "Newer revision",
+        "gone": "No longer declared",
+        "unreadable": "Unreadable",
+        "text": {
+          "current": "The revision this card pins is the one the catalog declares now.",
+          "newer": "The estate declares a later revision than this card pins.",
+          "gone": "The catalog does not list this capability any more. Only you remove the card.",
+          "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+        }
+      },
+      "simulation": {
+        "walkthrough": "Projected · nothing ran",
+        "fixtures": "On fixtures",
+        "replay": "Replayed"
+      }
+    }
   },
   "list": {
     "title": "Compositions",

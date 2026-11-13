@@ -104,7 +104,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v11.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v12.json",
           "enforcedBy": [
             "observed"
           ]
@@ -791,7 +791,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1534,7 +1534,7 @@
       "carries": "The declarations the workbench shows, read with the person's session and cached per person: a service capability's details and scenario, and a provider's inspection, captured on the inspect post",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/external/sfx-api/details/v1.json",
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/details/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"

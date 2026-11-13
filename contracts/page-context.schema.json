@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v11.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v12.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1023,7 +1023,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v1.json#/$defs/list"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v2.json#/$defs/list"
           }
         }
       }
@@ -1055,7 +1055,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v1.json#/$defs/composer"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v2.json#/$defs/composer"
           }
         }
       }
@@ -1087,7 +1087,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v1.json#/$defs/simulate"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v2.json#/$defs/simulate"
           }
         }
       }
@@ -1119,7 +1119,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v1.json#/$defs/review"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v2.json#/$defs/review"
           }
         }
       }
@@ -1151,7 +1151,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v1.json#/$defs/assembly"
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v2.json#/$defs/assembly"
           }
         }
       }
@@ -1957,5 +1957,5 @@
       }
     }
   },
-  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it."
+  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it. v12: the Capability Composer's pages receive workbench/compose-view v2."
 }

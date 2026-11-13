@@ -33,7 +33,7 @@
  * @typedef {{
  *   status: string, namespaceId?: string, revision?: string, name?: string, promise?: string, intent?: string,
  *   scenarios: number, inputs: string[], variants: {status: string, meaning?: string}[], readAt: string,
- *   contracts: {role: string, contractId: string}[], digest?: string,
+ *   contracts: {role: string, contractId: string}[], digest?: string, scenarioList: {id: string, name?: string, root?: boolean}[],
  * }} Declaration
  *   contracts: every contract row as answered (role and contract id), for a card's ports (docs/capability-composer-plan.md
  *   CC3); which roles are inputs is policy/workbench compose.roles (CC14). digest: the SHA-256 of the details answer.
@@ -119,6 +119,13 @@ function declarationFrom(body, readAt, roles) {
     ...(textOf(capabilityField('experience_promise')) ? { promise: textOf(capabilityField('experience_promise')) } : {}),
     ...(textOf(capabilityField('intent')) ? { intent: textOf(capabilityField('intent')) } : {}),
     scenarios: scenarios.filter((r) => r.row_state !== 'EMPTY').length,
+    // Each scenario by its id and declared name, the root first (details v2 scenarios; docs/capability-composer-plan.md
+    // 3.5): at most the bound of the variants beside them (20).
+    scenarioList: scenarios
+      .filter((r) => r.row_state !== 'EMPTY' && labelOf(r.scenario_id))
+      .map((r) => ({ id: /** @type {string} */ (labelOf(r.scenario_id)), ...(labelOf(r.scenario_name) ? { name: labelOf(r.scenario_name) } : {}), ...(typeof r.is_root === 'boolean' ? { root: r.is_root } : {}) }))
+      .sort((a, b) => Number(b.root === true) - Number(a.root === true))
+      .slice(0, 20),
     inputs,
     variants,
     readAt,

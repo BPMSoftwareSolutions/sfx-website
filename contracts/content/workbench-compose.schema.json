@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v2.json",
   "title": "Capability Composer copy",
-  "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's.",
+  "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
   "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16).",
   "type": "object",
   "additionalProperties": false,
@@ -35,7 +35,8 @@
         "session",
         "compose",
         "copyTitle",
-        "panels"
+        "panels",
+        "facts"
       ],
       "$comment": "The page's frame (6.7): its name, the modes, the composition's menu and delete confirmation, the regions' names, and what a viewer with no SideFX session is told.",
       "properties": {
@@ -200,6 +201,172 @@
         "panels": {
           "$ref": "#/$defs/text",
           "$comment": "The phone's panel bar: its accessible name."
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "declaration",
+            "simulation"
+          ],
+          "$comment": "v2: the words of the three facts the frame draws itself (docs/capability-composer-plan.md 3.4, 6.5: they look the same on every screen): a binding's state, a card's declaration, a simulation's kind. Every region draws them from here.",
+          "properties": {
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unchecked",
+                "holds",
+                "fails",
+                "stale",
+                "unavailable",
+                "notPublished",
+                "was",
+                "wasHolds",
+                "wasFails",
+                "staleHeld",
+                "staleFailed",
+                "text"
+              ],
+              "properties": {
+                "unchecked": {
+                  "$ref": "#/$defs/text"
+                },
+                "holds": {
+                  "$ref": "#/$defs/text"
+                },
+                "fails": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "was": {
+                  "$ref": "#/$defs/text"
+                },
+                "wasHolds": {
+                  "$ref": "#/$defs/text"
+                },
+                "wasFails": {
+                  "$ref": "#/$defs/text"
+                },
+                "staleHeld": {
+                  "$ref": "#/$defs/text"
+                },
+                "staleFailed": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "unchecked",
+                    "holds",
+                    "fails",
+                    "stale",
+                    "unavailable",
+                    "notPublished"
+                  ],
+                  "properties": {
+                    "unchecked": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "holds": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "fails": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "stale": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "notPublished": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            },
+            "declaration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "current",
+                "newer",
+                "gone",
+                "unreadable",
+                "text"
+              ],
+              "properties": {
+                "current": {
+                  "$ref": "#/$defs/text"
+                },
+                "newer": {
+                  "$ref": "#/$defs/text"
+                },
+                "gone": {
+                  "$ref": "#/$defs/text"
+                },
+                "unreadable": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "current",
+                    "newer",
+                    "gone",
+                    "unreadable"
+                  ],
+                  "properties": {
+                    "current": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "newer": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "gone": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "unreadable": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            },
+            "simulation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "walkthrough",
+                "fixtures",
+                "replay"
+              ],
+              "properties": {
+                "walkthrough": {
+                  "$ref": "#/$defs/text"
+                },
+                "fixtures": {
+                  "$ref": "#/$defs/text"
+                },
+                "replay": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -3547,7 +3714,47 @@
           "disabledText": "Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."
         },
         "copyTitle": "{title} (copy)",
-        "panels": "Panels"
+        "panels": "Panels",
+        "facts": {
+          "binding": {
+            "unchecked": "Unchecked",
+            "holds": "Holds",
+            "fails": "Does not hold",
+            "stale": "Stale",
+            "unavailable": "Unavailable",
+            "notPublished": "Not published",
+            "was": "was: {state} at r{revision}",
+            "wasHolds": "holds",
+            "wasFails": "does not hold",
+            "staleHeld": "Stale · held at r{revision}",
+            "staleFailed": "Stale · did not hold at r{revision}",
+            "text": {
+              "unchecked": "A claim the estate has not judged as the candidate stands.",
+              "holds": "The estate answered that this binding holds.",
+              "fails": "The estate answered that this binding does not hold.",
+              "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+              "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
+              "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+            }
+          },
+          "declaration": {
+            "current": "Current",
+            "newer": "Newer revision",
+            "gone": "No longer declared",
+            "unreadable": "Unreadable",
+            "text": {
+              "current": "The revision this card pins is the one the catalog declares now.",
+              "newer": "The estate declares a later revision than this card pins.",
+              "gone": "The catalog does not list this capability any more. Only you remove the card.",
+              "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+            }
+          },
+          "simulation": {
+            "walkthrough": "Projected · nothing ran",
+            "fixtures": "On fixtures",
+            "replay": "Replayed"
+          }
+        }
       },
       "list": {
         "title": "Compositions",
