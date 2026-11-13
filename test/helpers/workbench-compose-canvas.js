@@ -108,10 +108,12 @@ export async function driveCanvas(c) {
   assert.equal(workbenchForm(blank.text, paths.composition(empty.compositionId), { intent: 'compose-arrange' }), null, 'an empty canvas has nothing to arrange');
   assert.equal(workbenchForm(blank.text, paths.composition(empty.compositionId), { intent: 'compose-undo' }), null, 'a composition with no history has nothing to undo');
 
-  // ------------------------------------------------- Undo and Redo as rendered (the edits track answers them)
-  const at = paths.composition(holds.compositionId);
-  const undone = await submit(b, 'canvas: undo', await expect(b, 'canvas: a composition with a history', at, 200), at, { intent: 'compose-undo', at: String(holds.candidate.revision) });
-  if (workbenchForm(undone.page.text, at, { intent: 'compose-redo' })) await submit(b, 'canvas: redo', undone.page, at, { intent: 'compose-redo' });
+  // ------------------------------------------------- Undo and Redo as rendered, on the story's own kept history (the
+  // edits track answers them): whatever Undo takes back, Redo returns, so the story's meaning ends as it was.
+  const before = await doc(story.id);
+  const undone = await submit(b, 'canvas: undo', await expect(b, 'canvas: the story, with its history', story.path, 200), story.path, { intent: 'compose-undo', at: String(before.candidate.revision) });
+  if (workbenchForm(undone.page.text, story.path, { intent: 'compose-redo' })) await submit(b, 'canvas: redo', undone.page, story.path, { intent: 'compose-redo' });
+  assert.equal((await doc(story.id)).candidate.digest, before.candidate.digest, 'Undo then Redo leaves the story meaning what it meant');
 
   // ------------------------------------------------- fixtures: the states no read gives here, through the real view
   const canvasDefs = schemaOf('workbench/compose/canvas.schema.json').$defs;
