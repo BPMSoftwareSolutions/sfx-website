@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * The Capability Composer's routes under the adminWorkbench endpoint (docs/capability-composer-plan.md 7.2; Ring 0):
- * the person's compositions, a composition, its simulate and review pages, and an admitted assembly. src/server/workbench/
+ * the person's compositions (and the latest of them), a composition, its simulate and review pages, and an admitted
+ * assembly. src/server/workbench/
  * admin.js has already run the admin gate (role workbench), the method guard and, for a post, the editor's pipeline
  * (same-origin, content type, body limit, a signed token bound to the viewer, the intent's input contract); this module
  * assembles each page's data (contracts/workbench/compose-view.schema.json) and hands each intent to the region that owns
@@ -31,6 +32,7 @@ import { createComposeAsk } from './compose-ask.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /**
  * @typedef {{kind: 'compose'}
+ *   | {kind: 'compose-latest'}
  *   | {kind: 'composition', id: string}
  *   | {kind: 'compose-simulate', id: string}
  *   | {kind: 'compose-review', id: string}
@@ -84,7 +86,7 @@ const OWNER = Object.freeze({
 const KEPT_VIEW = Object.freeze(['viewpoint', 'altitude', 'outline', 'panel', 'inspect', 'card', 'binding', 'q', 'section']);
 
 /** @param {{kind: string}} route @returns {route is ComposeRoute} */
-export const isComposeRoute = (route) => ['compose', 'composition', 'compose-simulate', 'compose-review', 'compose-assembly'].includes(route.kind);
+export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composition', 'compose-simulate', 'compose-review', 'compose-assembly'].includes(route.kind);
 
 /**
  * @param {{
@@ -99,12 +101,16 @@ export const isComposeRoute = (route) => ['compose', 'composition', 'compose-sim
  *   renderer: import('../render.js').Renderer,
  *   render: (req: Req, res: Res, url: URL, viewer: Viewer, kind: any, data: Record<string, any>, opts?: {status?: number, title?: string}) => unknown,
  *   done: (res: Res, path: string, notice: string, more?: Record<string, string>) => unknown,
+ *   redirect: (res: Res, path: string) => unknown,
+ *   services: readonly import('../../content/workbench.js').WorkbenchService[],
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
  *   published?: (contractId: string) => Promise<any>,
  * }} deps
  *   published: the outcome view published for a contract id (./views.js), so a record inside a kept answer (a finding)
- *   is drawn through its view, and generically without one (W10, CD12).
+ *   is drawn through its view, and generically without one (W10, CD12). redirect: a 303 with no notice (the latest
+ *   composition). services: the declared services (content/workbench-services): a card links to the one that offers
+ *   its capability (6.8).
  *   reads: the declaration reads (the scenario read among them) the canvas's expanded cards need; null while SideFX
  *   sign-in is off. service: the workbench's turn lifecycle, the only path to an admission (asking OV3 proposes a turn
  *   there; the replay reads the viewer's finished turns).
@@ -224,6 +230,12 @@ export function createComposeAdmin(deps) {
     switch (route.kind) {
       case 'compose':
         return render(req, res, url, ctx.viewer, 'compose-list', { ...(await documents.listPage(ctx)), assemblies: await simulate.assembliesOf(ctx) });
+      case 'compose-latest': {
+        // The latest composition (6.8, the command palette): the person's newest change, else their compositions. A
+        // GET that changes nothing and has no page of its own.
+        const newest = ctx.principal ? (await compositions.list(ctx.principal))[0] : undefined;
+        return deps.redirect(res, newest ? paths.composition(newest.compositionId) : paths.compose());
+      }
       case 'composition':
         return showComposer(ctx);
       case 'compose-simulate':

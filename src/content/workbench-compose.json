@@ -81,6 +81,27 @@
         "fixtures": "On fixtures",
         "replay": "Replayed"
       }
+    },
+    "palette": {
+      "latest": "The latest composition",
+      "walkthrough": "Walkthrough",
+      "review": "Review",
+      "check": "Check",
+      "checkNone": "No check is published to this consumer yet"
+    },
+    "replay": "Replay over this composition",
+    "announce": {
+      "move": "Moving {card}. The arrow keys move it on the grid, Shift by five; Enter places it, Esc cancels.",
+      "drag": "Moving {card}. Drop it where it goes; Esc cancels.",
+      "at": "Column {x}, row {y}.",
+      "placed": "Placing {card} at column {x}, row {y}.",
+      "stays": "{card} stays at column {x}, row {y}.",
+      "connect": "Connecting from {card}: choose an input from its list, then Bind. Esc cancels.",
+      "connectNone": "Nothing to connect from {card} yet: its outline entry says why.",
+      "draw": "Drawing a connector from {card}. Drop it on an input; Esc cancels.",
+      "over": "Over an input of {card}: {contract}.",
+      "bind": "Binding a product of {card} to the input chosen.",
+      "cancelled": "Connecting cancelled. Nothing was bound."
     }
   },
   "list": {
@@ -303,39 +324,6 @@
   },
   "edits": {
     "revision": "r{revision}",
-    "facts": {
-      "binding": {
-        "unchecked": "Unchecked",
-        "holds": "Holds",
-        "fails": "Does not hold",
-        "stale": "Stale",
-        "unavailable": "Unavailable",
-        "notPublished": "Not published",
-        "was": "was: {state} at r{revision}",
-        "wasHolds": "holds",
-        "wasFails": "does not hold",
-        "text": {
-          "unchecked": "A claim the estate has not judged as the candidate stands.",
-          "holds": "The estate answered that this binding holds.",
-          "fails": "The estate answered that this binding does not hold.",
-          "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
-          "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
-          "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
-        }
-      },
-      "declaration": {
-        "current": "Current",
-        "newer": "Newer revision",
-        "gone": "No longer declared",
-        "unreadable": "Unreadable",
-        "text": {
-          "current": "The revision this card pins is the one the catalog declares now.",
-          "newer": "The estate declares a later revision than this card pins.",
-          "gone": "The catalog does not list this capability any more. Only you remove the card.",
-          "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
-        }
-      }
-    },
     "inspector": {
       "title": "Inspector",
       "close": "Close the inspector",
@@ -392,12 +380,17 @@
       "scenarios": "Scenarios",
       "scenariosNow": "{count} declared now.",
       "scenariosKept": "{count} declared when it was placed.",
+      "given": "Given",
+      "when": "When",
+      "then": "Then",
       "variants": "Outcome variants",
       "meaningNone": "No meaning is declared for it.",
       "meaningKept": "Its declared meaning isn’t read now.",
       "revision": "Declared revision {revision}",
       "expand": "Expand its circuit in place",
       "collapse": "Collapse its circuit",
+      "service": "Start from its declared service: {name}",
+      "serviceNote": "On the workbench’s home, with its one input. Nothing runs until you approve it.",
       "remove": "Remove the card",
       "undoNote": "An edit like any other: Undo brings it back, and the trail keeps it."
     },

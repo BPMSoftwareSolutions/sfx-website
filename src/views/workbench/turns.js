@@ -24,7 +24,8 @@
  * shows the composed objective exactly (W1), and once approved the objective stays one step away. In the composition's
  * OV3 panel (TurnOptions inComposition) it is drawn as the design draws it there: how the objective was composed and its
  * size against the bound, "Check now" reloading the composer, and the answer in OV3's own frame (CC9): an answer, not a
- * proposal, or for "why" an explanation, never the estate's finding's frame.
+ * proposal, or for "why" an explanation, never the estate's finding's frame. On a composition's own conversation, a
+ * finished turn that kept evidence links to its evidence replay over the composition (6.8), on both.
  */
 import { html, cx } from '../../lib/html.js';
 import { ui, fill, fillHtml } from './copy.js';
@@ -320,7 +321,21 @@ function runResult(ctx, d, turn, o) {
       ${out?.conversationId ? html`<span class="wb-rc">${icon('chat', 'wb-i-xs')}${ui.turn.conversation} <code>${out.conversationId}</code></span>` : ''}
       ${out?.contractId ? html`<span class="wb-rc">${icon('file', 'wb-i-xs')}${ui.turn.contract} <code>${out.contractId}</code></span>` : ''}
     </div>
-    ${turn.service && turn.latest ? html`<div class="wb-row wb-again"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.withQuery(paths.conversation(d.conversation.id), { service: turn.service.id })}">${icon('compose', 'wb-i-sm')}${ui.services.again}</a></div>` : ''}`;
+    ${turn.service && turn.latest ? html`<div class="wb-row wb-again"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.withQuery(paths.conversation(d.conversation.id), { service: turn.service.id })}">${icon('compose', 'wb-i-sm')}${ui.services.again}</a></div>` : ''}
+    ${replayLink(d, turn)}`;
+}
+
+/**
+ * From a finished turn of a composition's own conversation that kept evidence (docs/capability-composer-plan.md 6.8):
+ * Replay over this composition, the evidence replay of this turn on its simulate page (CD13). A link: replaying reads
+ * what the turn kept and runs nothing (CC7). On the conversation's page and in the composition's OV3 panel alike.
+ * @param {any} d @param {any} turn
+ */
+function replayLink(d, turn) {
+  const composition = d.conversation.composition;
+  if (!composition || !turn.evidence || !turn.runId) return '';
+  const href = paths.withQuery(paths.composeSimulate(composition.id), { kind: 'replay', conversation: d.conversation.id, turn: turn.turnId });
+  return html`<div class="wb-row wb-again"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${href}">${icon('replay', 'wb-i-sm')}${cc.frame.replay}</a></div>`;
 }
 
 /** @param {'warn'|'danger'|'quiet'} tone @param {string} ic @param {unknown} body @param {unknown} [action] */

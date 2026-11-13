@@ -69,7 +69,8 @@ const MEMBERS = /** @type {const} */ (['name', 'contracts', 'scenarios', 'varian
  * @param {import('./compose-admin.js').ComposeDeps} deps
  */
 export function createComposeEdits(deps) {
-  const { paths, compositions, declarations, policy, renderer, done, showComposer } = deps;
+  // services: the declared services (content/workbench-services), as admin.js hands them in: a card links to its own.
+  const { paths, compositions, declarations, policy, renderer, done, showComposer, services } = deps;
   const roles = policy.compose.roles;
   const { bounds, layoutBounds } = compositions;
   /** Optional until the composition root hands it in: without it every record is drawn generically. */
@@ -207,7 +208,8 @@ export function createComposeEdits(deps) {
 
   /**
    * Screen 5: a card, as kept and as declared now. The declaration is read (cached) only while the catalog lists the
-   * revision it pins or a newer one; no longer declared or unreadable shows what the card kept (CC13).
+   * revision it pins or a newer one; no longer declared or unreadable shows what the card kept (CC13). The declared
+   * service that offers its capability in its namespace, when one does (6.8).
    * @param {ComposeCtx} ctx @param {any} doc @param {string} cardId @param {Map<string, Drift>} drift
    */
   async function cardPanel(ctx, doc, cardId, drift) {
@@ -230,10 +232,16 @@ export function createComposeEdits(deps) {
           ...(d.promise ? { promise: d.promise } : {}),
           ...(d.intent ? { userStory: d.intent } : {}),
           scenarios: d.scenarios,
+          // Each scenario as declared, the root first: its name and its given, when and then (screen 5; X1).
+          scenarioList: d.scenarioList,
           variants: d.variants.map((v) => ({ code: v.status, ...(v.meaning ? { meaning: v.meaning } : {}) })),
         };
       }
     }
+    // From a card, to the declared service that offers it, when one does (6.8): its declared name as read now, else as
+    // the card kept it.
+    const offered = services.find((s) => s.capabilityId === cap.capabilityId && s.namespaceId === cap.namespaceId);
+    const serviceName = declared.name ?? cap.name;
     /** @type {Record<string, any> | undefined} */
     let take;
     if (fact.state === 'newer') {
@@ -251,6 +259,7 @@ export function createComposeEdits(deps) {
       declaration: fact,
       declared,
       ...(take ? { take } : {}),
+      ...(offered ? { service: { id: offered.id, ...(serviceName ? { name: serviceName } : {}) } } : {}),
       ports: portsView(doc.candidate, card, bindingFacts(doc.candidate, doc.check)),
     };
   }

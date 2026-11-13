@@ -7,7 +7,8 @@
  *   the outline    move, arrange, expand and collapse (a layout edit leaves the digest: CC2), bind from a product's
  *                  list of every input, the same binding again, undo, redo; as the main view (?outline=1)
  *   the inspector  nothing selected, a card, a binding (unchecked: no check is published), the findings, the trail;
- *                  remove a binding and a card, a form rendered for an earlier revision (conflict), restore a revision
+ *                  remove a binding and a card, a form rendered for an earlier revision (conflict), restore a revision;
+ *                  the removal's notice undone from the toast (6.8); a card a declared service offers, and its link
  *   drift          the catalog declares a newer revision of one card and no longer lists another (the fake's catalog
  *                  changed, read again once the cached read expires); take the newer revision, undo it; the catalog
  *                  unreadable; a re-pin form posted once the catalog declares the pinned revision again (unchanged)
@@ -16,7 +17,7 @@
  *                  longer declares, the findings stale, a binding the check did not judge, undo and redo with nothing
  *                  kept to return to
  *   fixtures       what no post reaches today: a check's absences as binding facts, a newer revision that could not be
- *                  read, a check that names nothing about the whole
+ *                  read, a check that names nothing about the whole, scenarios declared with their given, when and then
  *
  * The story keeps its three cards and its first binding, pinned as it found them, and the catalog is the foundation's
  * again when this returns.
@@ -24,8 +25,10 @@
 import assert from 'node:assert/strict';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
+import { workbenchServices } from '../../src/content/workbench.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
-import { composeCatalog, noticeIn, schemaOf } from './workbench-compose.js';
+import { revised } from '../../src/lib/composition.js';
+import { composeCatalog, linksIn, noticeIn, schemaOf } from './workbench-compose.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 /** The composition the contract's example with a kept check is seeded as (compose-defs compositionId). */
@@ -98,7 +101,9 @@ export async function driveEdits(c) {
   r = await submit(b, 'inspector: remove the card', page, at, { intent: 'compose-remove', card: c3.id });
   noticed(r, 'card-removed', 'the inspector removes a card');
   noticed(await submit(b, 'inspector: remove it again, from the page rendered before (stale)', page, at, { intent: 'compose-remove', card: c3.id }), 'conflict', 'a form rendered for an earlier revision changes nothing');
-  r = await submit(b, 'outline: undo the removal', r.page, at, { intent: 'compose-undo' });
+  // "Delete removes with Undo" (6.8): the removal's notice offers Undo in the toast, posted from there.
+  const toast = /<div class="wb-toasts">[\s\S]*?<\/div><\/div>/.exec(r.page.text)?.[0] ?? '';
+  r = await submit(b, "toast: undo the removal (the notice's Undo)", { ...r.page, text: toast }, at, { intent: 'compose-undo' });
   noticed(r, 'undone', 'undo brings the card back');
   await expect(b, 'inspector: the candidate\'s findings (no check is published)', sel(at, { inspect: 'findings' }), 200);
 
@@ -154,6 +159,35 @@ export async function driveEdits(c) {
   catalog(rows);
   noticed(await submit(b, 'outline: take a newer revision the catalog no longer declares', repin, at, { intent: 'compose-repin', card: c1.id }), 'unchanged', 'a card already pinned at the revision declared now is unchanged');
 
+  // ------------------------------------------------- from a card, to the declared service that offers it (6.8)
+  // The owner's composition holding one card for the capability a declared service starts (content/workbench-services),
+  // which the catalog declares as the card pins it.
+  const offered = workbenchServices[0];
+  d = await doc();
+  const kept0 = structuredClone(d.candidate.cards[0]);
+  const offeredCard = { ...kept0, capability: { ...kept0.capability, capabilityId: offered.capabilityId, namespaceId: offered.namespaceId } };
+  const SERVED = 'mservicecard1';
+  const served = {
+    id: `${d.id.split('.')[0]}.${SERVED}`,
+    compositionId: SERVED,
+    principalId: d.principalId,
+    title: d.title,
+    createdAt: d.createdAt,
+    updatedAt: d.createdAt,
+    counters: { card: 1, binding: 0 },
+    history: { undo: [], redo: [] },
+    candidate: revised({ cards: [offeredCard], bindings: [] }, 0),
+    layout: { revision: 0, positions: [{ card: offeredCard.id, x: 0, y: 0 }], expanded: [] },
+  };
+  await seed(served);
+  catalog([...rows, { capabilityId: offered.capabilityId, namespaceId: offered.namespaceId, definitionDigest: offeredCard.capability.definitionDigest, name: offeredCard.capability.name, circuitAvailable: true }]);
+  page = await expect(b, 'inspector: a card a declared service offers', sel(paths.composition(SERVED), { card: offeredCard.id }), 200);
+  const service = paths.withQuery(paths.home(), { service: offered.id });
+  assert.ok(linksIn(page.text).includes(service), 'the card links to the declared service that offers it');
+  await expect(b, 'from a card: its declared service, chosen on the home', service, 200);
+  catalog(rows);
+  await owner.app.content.remove('compositions', served.id);
+
   // ------------------------------------------------- fixtures: what no post reaches today, through the real view
   d = await doc();
   const card = d.candidate.cards[0];
@@ -165,6 +199,15 @@ export async function driveEdits(c) {
   const check = { state: 'ok', readAt: new Date(clock.t).toISOString(), readBy: mine, readByYou: true, answerDigest: newer(d.candidate.digest), candidateRevision: d.candidate.revision, candidateDigest: d.candidate.digest, current: true, admissible: false, judged: 0, held: 0 };
   views.set({ label: 'a check that judged no binding and named nothing about the whole', key: 'workbench-compose', data: { inspector: { state: 'ok', kind: 'findings', findings: { check, bindings: [{ id: binding.id, ...ends, fact: { state: 'unavailable' } }, { id: 'b0', ...ends, fact: { state: 'not-published' } }], departed: [], whole: { state: 'none' } } } } });
   await expect(b, 'fixture: binding facts for a check unavailable and not published', at, 200);
+  // Screen 5's scenarios as a declaration names them (EV2): the root first, with its given, when and then; another
+  // known by its id alone; one more counted that names no id.
+  const root = card.capability.capabilityId;
+  const scenarioList = [
+    { id: root, name: card.capability.name ?? root, root: true, given: 'a ticker', when: 'its statements are read and parsed', then: 'each statement as read, with its periods' },
+    { id: `${root}-none`, root: false, when: 'no statement can be read' },
+  ];
+  views.set({ label: 'a card whose scenarios are declared with their given, when and then', key: 'workbench-compose', data: { inspector: { state: 'ok', kind: 'card', card: { id: card.id, expanded: false, capability: card.capability, readByYou: true, declaration: { state: 'current' }, declared: { state: 'ok', readAt: new Date(clock.t).toISOString(), scenarios: scenarioList.length + 1, scenarioList, variants: [] }, ports: { inputs: [], products: [], others: [] } } } } });
+  await expect(b, 'fixture: a card whose scenarios are declared with their given, when and then', at, 200);
   views.set(null);
 
   d = await doc();

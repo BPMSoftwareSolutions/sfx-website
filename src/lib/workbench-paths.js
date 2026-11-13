@@ -36,6 +36,7 @@ export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
  *   | {kind: 'view-history', id: string, revision?: number}
  *   | {kind: 'archived'}
  *   | {kind: 'compose'}
+ *   | {kind: 'compose-latest'}
  *   | {kind: 'composition', id: string}
  *   | {kind: 'compose-simulate', id: string}
  *   | {kind: 'compose-review', id: string}
@@ -74,6 +75,8 @@ export function workbenchPaths(base) {
     archived: () => `${base}/archived`,
     /** The Capability Composer: the person's compositions (docs/capability-composer-plan.md 7.2). */
     compose: () => `${base}/compose`,
+    /** The person's newest composition, or their compositions when they have none: a GET that changes nothing (6.8). */
+    composeLatest: () => `${base}/compose/latest`,
     /** @param {string} id */
     composition: (id) => `${base}/compose/${id}`,
     /** The three simulations (CC7). @param {string} id */
@@ -134,6 +137,7 @@ export function workbenchPaths(base) {
         return null;
       }
       if (parts[0] === 'compose') {
+        if (parts.length === 2 && parts[1] === 'latest') return { kind: 'compose-latest' };
         if (parts.length === 3 && parts[1] === 'assemblies' && ASSEMBLY_ID.test(parts[2])) return { kind: 'compose-assembly', id: parts[2] };
         if (!COMPOSITION_ID.test(parts[1])) return null;
         if (parts.length === 2) return { kind: 'composition', id: parts[1] };

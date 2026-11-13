@@ -24,6 +24,9 @@
  *                     a field are the field's.
  *   Touch             Drag a card to move it, drag the ground to pan, pinch to zoom; a long press opens the card in the
  *                     outline with its menu, where its products connect.
+ *   Screen readers    The page's polite status line (outside the regions an edit swaps) says, in the frame's words its
+ *                     data attributes carry, when a move or a connection starts, moves, ends or is cancelled.
+ *   The toast's Undo  A change of meaning's notice offers Undo; it posts like any edit, and the page is swapped in.
  *   Conveniences      Kept in this browser only (6.7): the catalog folded, the OV3 panel's width, each composition's
  *                     pan and zoom. Every read and write is guarded, and the page is right without them.
  * Nothing here admits a run or posts anything but the composition's own edit forms, and none of those runs anything
@@ -215,6 +218,36 @@
     if (a) a.focus();
   };
 
+  /* ------------------------------------- what the canvas says while a card moves or a connector is drawn (6.8) */
+  // The frame's words, as the page's status line carries them (6.6): {card} is a card's accessible name as the canvas
+  // renders it, {x} and {y} its column and row as its move form has them, {contract} an input's contract id as drawn.
+  const SAY = {
+    move: (el) => el.getAttribute('data-wb-say-move'),
+    drag: (el) => el.getAttribute('data-wb-say-drag'),
+    at: (el) => el.getAttribute('data-wb-say-at'),
+    placed: (el) => el.getAttribute('data-wb-say-placed'),
+    stays: (el) => el.getAttribute('data-wb-say-stays'),
+    connect: (el) => el.getAttribute('data-wb-say-connect'),
+    connectNone: (el) => el.getAttribute('data-wb-say-connect-none'),
+    draw: (el) => el.getAttribute('data-wb-say-draw'),
+    over: (el) => el.getAttribute('data-wb-say-over'),
+    bind: (el) => el.getAttribute('data-wb-say-bind'),
+    cancelled: (el) => el.getAttribute('data-wb-say-cancelled'),
+  };
+  function say(kind, values) {
+    const el = doc.querySelector('[data-wb-say]');
+    const words = el ? SAY[kind](el) : '';
+    if (!words) return;
+    const text = words.replace(/\{([a-z]+)\}/g, (all, k) => (Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : all));
+    // The same words again are news too: a trailing no-break space makes the status line change.
+    el.textContent = el.textContent === text ? text + '\u00a0' : text;
+  }
+  /** A card's accessible name, as the canvas renders it (its link's label), else its id. */
+  const nameOfCard = (card) => {
+    const a = card ? linkOf(card) : null;
+    return (a && a.getAttribute('aria-label')) || (card ? cardId(card) : '');
+  };
+
   /* ------------------------------------------------- an edit: posted, then the server's page swapped in */
   let busy = false;
   let ghostSize = { w: 0, h: 0 };
@@ -269,14 +302,21 @@
     return true;
   }
 
-  // Any edit form the person submits goes the same way, so pan, zoom, scrolls and focus stay where they were.
+  // Any edit form the person submits goes the same way, so pan, zoom, scrolls and focus stay where they were: the
+  // regions' own, and the toast's Undo (its toast is replaced, so focus goes to the regions).
   doc.addEventListener('submit', (e) => {
     const form = e.target;
     if (e.defaultPrevented || !form.matches || !form.matches('form[data-intent]') || EDITS.indexOf(intentOf(form)) < 0) return;
     const root = view();
-    if (!root || !root.contains(form) || !anyCanvas()) return;
+    const svg = canvas();
+    const inToast = !!svg && !!form.closest('.wb-toasts');
+    if (!root || !anyCanvas() || !(root.contains(form) || inToast)) return;
     e.preventDefault();
-    if (!busy) submitEdit(form, {}, null, null);
+    if (busy) return;
+    // A connection from the keyboard ends with its bind form (6.8).
+    const from = field(form, 'from');
+    if (connecting && svg && intentOf(form) === 'compose-bind' && from && portCard(from.value) === connecting.card) say('bind', { card: nameOfCard(cardById(svg, connecting.card)) });
+    submitEdit(form, {}, null, inToast ? { view: true } : null);
   });
 
   /** What had focus in the regions, told so it can be found again in the server's new rendering. */
@@ -413,7 +453,8 @@
     const toast = node.querySelector('[data-wb-toast]');
     if (!toast) return;
     let timer = 0;
-    let left = 6000;
+    // A toast with Undo stays longer, as the shell's does.
+    let left = toast.querySelector('form[data-undo]') ? 9000 : 6000;
     let started = 0;
     const hide = () => {
       clearTimeout(timer);
@@ -528,6 +569,17 @@
     }
     if (!submitEdit(m.form, { x: String(m.nx), y: String(m.ny) }, () => putBack(m), { card: m.id })) putBack(m);
   }
+  /** A move ended: placed where it is now (its form posts), or back where the server has it; and said so. */
+  function endMove(m, place) {
+    const card = nameOfCard(m.card);
+    if (place && (m.nx !== m.gx || m.ny !== m.gy)) {
+      say('placed', { card, x: m.nx, y: m.ny });
+      settle(m);
+      return;
+    }
+    say('stays', { card, x: m.gx, y: m.gy });
+    putBack(m);
+  }
 
   /* --------------------------------------------------------------------------- drawing a connector */
   /** The bezier the server draws a connector with (src/lib/canvas-layout.js connector), to the point itself. */
@@ -559,6 +611,10 @@
   function drawTo(g, x, y) {
     const over = markNear(g.svg, x, y, false, g.fromCard);
     g.over = over && g.targets.indexOf(over.value) >= 0 ? over : null;
+    // Over another input than last said: which card's, and its contract (as drawn; nothing is judged).
+    const value = g.over ? g.over.value : '';
+    if (value && value !== g.said) say('over', { card: nameOfCard(cardById(g.svg, portCard(value))), contract: value.split('|').slice(2).join('|') });
+    g.said = value;
     const end = g.over ? toSvg(g.svg, g.over.c.x, g.over.c.y) : toSvg(g.svg, x, y);
     const drawing = g.svg.querySelector('[data-wb-drawing]');
     if (!end || !drawing) return;
@@ -585,8 +641,10 @@
     const over = g.over;
     if (!over) {
       stopDrawing(g);
+      say('cancelled', {});
       return;
     }
+    say('bind', { card: nameOfCard(cardById(g.svg, g.fromCard)) });
     if (!submitEdit(g.form, { to: over.value }, () => stopDrawing(g), { card: g.fromCard })) stopDrawing(g);
   }
 
@@ -728,15 +786,17 @@
   const spread = (p) => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
   const middle = (p) => ({ x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 });
 
-  /** Leave whatever a gesture moved as the server drew it. */
+  /** Leave whatever a gesture moved as the server drew it (and say so of a move or a connector). */
   function cancelGesture() {
     const g = gesture;
     gesture = null;
     if (!g) return;
     clearTimeout(g.press);
-    if (g.kind === 'card' && g.m) putBack(g.m);
-    else if (g.kind === 'draw' && g.live) stopDrawing(g);
-    else if (g.kind === 'pan' && g.sc) g.sc.classList.remove('is-panning');
+    if (g.kind === 'card' && g.m) endMove(g.m, false);
+    else if (g.kind === 'draw' && g.live) {
+      stopDrawing(g);
+      say('cancelled', {});
+    } else if (g.kind === 'pan' && g.sc) g.sc.classList.remove('is-panning');
   }
 
   /**
@@ -838,6 +898,7 @@
         }
         g.live = true;
         capture(g.sc, e.pointerId);
+        say('drag', { card: nameOfCard(g.card) });
       }
       const p = toSvg(g.svg, e.clientX, e.clientY);
       if (p) moveTo(g.m, Math.round(g.m.gx + (p.x - g.p0.x) / g.m.G), Math.round(g.m.gy + (p.y - g.p0.y) / g.m.G));
@@ -851,6 +912,7 @@
         }
         g.live = true;
         capture(g.sc, e.pointerId);
+        say('draw', { card: nameOfCard(cardById(g.svg, g.fromCard)) });
       }
       drawTo(g, e.clientX, e.clientY);
     } else if (g.kind === 'pan') {
@@ -885,12 +947,12 @@
     }
     if (!g.live) return;
     swallowNext = true;
-    if (g.kind === 'card') {
-      if (cancelled) putBack(g.m);
-      else settle(g.m);
-    } else if (g.kind === 'draw') {
-      if (cancelled) stopDrawing(g);
-      else finishDraw(g, e.clientX, e.clientY);
+    if (g.kind === 'card') endMove(g.m, !cancelled);
+    else if (g.kind === 'draw') {
+      if (cancelled) {
+        stopDrawing(g);
+        say('cancelled', {});
+      } else finishDraw(g, e.clientX, e.clientY);
     } else if (g.kind === 'pan') {
       g.sc.classList.remove('is-panning');
       saveView();
@@ -1014,6 +1076,7 @@
     if (!shown) st.classList.add('is-outline');
     connecting = { card: id, shown: !shown };
     target.focus();
+    say(form ? 'connect' : 'connectNone', { card: nameOfCard(card) });
   }
   function endConnect(refocus) {
     const c = connecting;
@@ -1032,24 +1095,26 @@
     const m = moving;
     const step = e.shiftKey ? 5 : 1;
     const key = e.key;
+    const arrow = key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown';
     if (key === 'ArrowLeft') moveTo(m, m.nx - step, m.ny);
     else if (key === 'ArrowRight') moveTo(m, m.nx + step, m.ny);
     else if (key === 'ArrowUp') moveTo(m, m.nx, m.ny - step);
     else if (key === 'ArrowDown') moveTo(m, m.nx, m.ny + step);
     else if (key === 'Enter') {
       moving = null;
-      settle(m);
+      endMove(m, true);
     } else if (key === 'Escape') {
       moving = null;
-      putBack(m);
+      endMove(m, false);
     } else {
       if (key === 'Tab') {
         moving = null;
-        putBack(m);
+        endMove(m, false);
       }
       return;
     }
     e.preventDefault();
+    if (arrow) say('at', { x: m.nx, y: m.ny });
     if (moving && m.card.scrollIntoView) m.card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   // Focus leaving a card being moved ends the move, where the server has it.
@@ -1057,7 +1122,7 @@
     const m = moving;
     if (!m || !m.card.contains(e.target) || (e.relatedTarget && m.card.contains(e.relatedTarget))) return;
     moving = null;
-    putBack(m);
+    endMove(m, false);
   });
 
   function cardKeys(e, svg, card) {
@@ -1070,6 +1135,7 @@
     } else if (key === 'm' || key === 'M') {
       e.preventDefault();
       if (!busy) moving = lift(svg, card);
+      if (moving) say('move', { card: nameOfCard(card) });
     } else if (key === 'c' || key === 'C') {
       e.preventDefault();
       connectFrom(card);
@@ -1127,6 +1193,7 @@
     if (connecting) {
       e.preventDefault();
       endConnect(true);
+      say('cancelled', {});
       return;
     }
     if (editable(e.target) || doc.querySelector('dialog[open]') || doc.querySelector('details.wb-menu[open]')) return;

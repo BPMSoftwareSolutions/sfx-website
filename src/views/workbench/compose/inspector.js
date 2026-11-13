@@ -6,9 +6,11 @@
  * ?inspect=findings|trail), drawn from ctx.data.inspector (contracts/workbench/compose/edits.schema.json inspector).
  *
  *   a card       its declaration's fact, whose read, when and the digests; what the estate declares now (its promise and
- *                user story, its scenarios, its outcome variants with their meanings), or what the card kept when that
- *                can't be read (CC13); its contracts by role with what each is bound to; Take the newer revision when one
- *                is declared (what differs, and the bindings it removes); expand or collapse; Remove
+ *                user story, its scenarios, the root first, each by its name with its given, when and then, its outcome
+ *                variants with their meanings), or what the card kept when that can't be read (CC13); its contracts by
+ *                role with what each is bound to; Take the newer revision when one is declared (what differs, and the
+ *                bindings it removes); expand or collapse, and the declared service that offers it, when one does (6.8);
+ *                Remove
  *   a binding    its two ends side by side, as declared and unjudged (CC4); what drew it; the frame's fact and the
  *                estate's finding through its outcome view with its Data tab, or the absence that stands for one;
  *                Ask OV3 why (inference, apart from the finding: CC9); Remove
@@ -17,9 +19,10 @@
  *   the trail    the kept revisions, newest first, with what made each, Restore, Undo and Redo; the layout apart (CC2)
  *
  * The frame draws two of its facts here (3.4): a binding checked and holding, and a card's declaration current, each
- * from a member of its own, never from a code a view could restyle. Every word about a capability, a contract or a
- * finding is data (CC14); the frame's words are src/content/workbench-compose.json edits. Every action is a link or a
- * form post (CC16).
+ * from a member of its own, never from a code a view could restyle, in the words the frame gives them once for every
+ * region (src/content/workbench-compose.json frame.facts; 6.5). Every word about a capability, a contract or a finding
+ * is data (CC14); the frame's words are src/content/workbench-compose.json edits. Every action is a link or a form post
+ * (CC16).
  */
 import { html, cx } from '../../../lib/html.js';
 import { icon } from '../icons.js';
@@ -31,6 +34,8 @@ import { absence, cc, paths } from './frame.js';
 
 /** The edits region's words (content/workbench-compose edits). */
 const E = cc.edits;
+/** The words of the frame's facts, worded once for every region (content/workbench-compose frame.facts; 3.4, 6.5). */
+const FACTS = cc.frame.facts;
 
 const BIND_ICON = /** @type {Record<string, string>} */ ({ unchecked: 'bind-unchecked', holds: 'check-circle', fails: 'bind-fails', stale: 'stale', unavailable: 'signal-off', 'not-published': 'gap' });
 const BIND_WORD = /** @type {Record<string, string>} */ ({ unchecked: 'unchecked', holds: 'holds', fails: 'fails', stale: 'stale', unavailable: 'unavailable', 'not-published': 'notPublished' });
@@ -42,7 +47,7 @@ const DECL_ICON = /** @type {Record<string, string>} */ ({ current: 'decl-curren
  * @param {{state: string, holds?: boolean, was?: {holds: boolean, revision: number}}} f
  */
 export function bindingFact(f) {
-  const B = E.facts.binding;
+  const B = FACTS.binding;
   const k = f.state === 'checked' ? (f.holds ? 'holds' : 'fails') : f.state;
   const w = BIND_WORD[k] ?? 'unchecked';
   const was = f.state === 'stale' && f.was ? html` <small>${fill(B.was, { state: f.was.holds ? B.wasHolds : B.wasFails, revision: f.was.revision })}</small>` : '';
@@ -54,7 +59,7 @@ export function bindingFact(f) {
  * @param {{state: string}} f
  */
 export function declarationFact(f) {
-  const D = E.facts.declaration;
+  const D = FACTS.declaration;
   return html`<span class="${cx('wb-fact', 'wb-fact-d', `dc-${f.state}`)}" title="${D.text[f.state]}">${icon(DECL_ICON[f.state] ?? 'decl-unreadable', 'wb-i-xs')}${D[f.state]}</span>`;
 }
 
@@ -132,7 +137,7 @@ function cardPanel(d, c) {
   const fact = html`<div class="wb-ci-fact">
       <div class="wb-ci-f1">${declarationFact(c.declaration)}<span class="wb-ci-pin" title="${cap.definitionDigest}">${icon('revision', 'wb-i-xs')}${C.pins} <code>${shortDigest(cap.definitionDigest)}</code></span></div>
       <div class="wb-ci-f2"><span>${fillHtml(C.read, { time: time(cap.readAt), who: whoRead({ readByYou: c.readByYou, readBy: cap.readBy }) })}</span>${cap.answerDigest ? html`<span class="wb-ci-ans" title="${cap.answerDigest}">${C.answer} <code>${shortDigest(cap.answerDigest)}</code></span>` : ''}</div>
-      <p class="wb-ci-ft">${E.facts.declaration.text[c.declaration.state]}</p>
+      <p class="wb-ci-ft">${FACTS.declaration.text[c.declaration.state]}</p>
     </div>`;
 
   // Take the newer revision (X6, CP7): what differs, member by member, with no verdict; the bindings it would remove.
@@ -182,19 +187,33 @@ function cardPanel(d, c) {
       <p class="wb-ci-sub">${C.contractsNote}</p>
     </section>`;
 
-  // Scenarios and outcome variants: the declaration's now, or what the card kept (a count, the codes).
+  // Scenarios and outcome variants: the declaration's now, or what the card kept (a count, the codes). Each scenario
+  // declared now, the root first, by its name and id with its given, when and then as declared (X1); a scenario the
+  // declaration names no id for is counted and not listed.
   const scenarioCount = dec.state === 'ok' ? dec.scenarios : cap.scenarioCount;
+  /** @type {{id: string, name?: string, given?: string, when?: string, then?: string}[]} */
+  const listed = dec.state === 'ok' ? dec.scenarioList : [];
+  /** @param {{id: string, name?: string, given?: string, when?: string, then?: string}} s */
+  const scenario = (s) => {
+    const said = [[C.given, s.given], [C.when, s.when], [C.then, s.then]].filter(([, v]) => v);
+    return html`<li class="wb-ci-scen">${s.name && s.name !== s.id ? html`<b>${s.name}</b>` : ''}<code>${s.id}</code>${said.length ? html`<dl>${said.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>` : ''}</li>`;
+  };
   const scenarios = scenarioCount === undefined
     ? ''
-    : html`<section class="wb-cc-section"><h3 class="wb-cc-h">${C.scenarios}<small class="wb-ci-count">${scenarioCount}</small></h3><p class="wb-ci-none">${fill(dec.state === 'ok' ? C.scenariosNow : C.scenariosKept, { count: scenarioCount })}</p></section>`;
+    : html`<section class="wb-cc-section"><h3 class="wb-cc-h">${C.scenarios}<small class="wb-ci-count">${scenarioCount}</small></h3>${listed.length ? html`<ul class="wb-ci-scens">${listed.map(scenario)}</ul>` : ''}${!listed.length || listed.length < scenarioCount ? html`<p class="wb-ci-none">${fill(dec.state === 'ok' ? C.scenariosNow : C.scenariosKept, { count: scenarioCount })}</p>` : ''}</section>`;
   /** @type {{code: string, meaning?: string}[]} */
   const vlist = dec.state === 'ok' ? dec.variants : (cap.variants ?? []).map((/** @type {string} */ code) => ({ code }));
   const variants = html`<section class="wb-cc-section"><h3 class="wb-cc-h">${C.variants}<small class="wb-ci-count">${vlist.length}</small></h3>
       ${vlist.length ? html`<ul class="wb-ci-vars">${vlist.map((v) => html`<li><code>${v.code}</code>${v.meaning ? html`<span>${v.meaning}</span>` : html`<span class="wb-ci-none">${dec.state === 'ok' ? C.meaningNone : C.meaningKept}</span>`}</li>`)}</ul>` : ''}
     </section>`;
 
-  // From a card: its circuit, in place (6.8): expand or collapse, a change of layout only (CC2).
-  const expand = html`<section class="wb-cc-section">${composeForm(d, 'compose-expand', { card: c.id, expanded: c.expanded ? 'false' : 'true' }, html`<button class="wb-ci-link" type="submit">${icon(c.expanded ? 'collapse' : 'expand', 'wb-i-sm')}<span>${c.expanded ? C.collapse : C.expand}</span>${icon('chev-right', 'wb-i-xs')}</button>`, { cls: 'wb-mform', meaning: false })}</section>`;
+  // From a card (6.8): its circuit, in place (expand or collapse, a change of layout only: CC2); and the declared
+  // service that offers it, when one does: the workbench's home with that service chosen, where nothing runs until its
+  // approval (W1). Its name as declared (X1).
+  const service = c.service
+    ? html`<a class="wb-ci-link" href="${paths.withQuery(paths.home(), { service: c.service.id })}">${icon('route', 'wb-i-sm')}<span>${fill(C.service, { name: c.service.name ?? c.service.id })}</span>${icon('chev-right', 'wb-i-xs')}</a><p class="wb-ci-sub">${C.serviceNote}</p>`
+    : '';
+  const expand = html`<section class="wb-cc-section">${composeForm(d, 'compose-expand', { card: c.id, expanded: c.expanded ? 'false' : 'true' }, html`<button class="wb-ci-link" type="submit">${icon(c.expanded ? 'collapse' : 'expand', 'wb-i-sm')}<span>${c.expanded ? C.collapse : C.expand}</span>${icon('chev-right', 'wb-i-xs')}</button>`, { cls: 'wb-mform', meaning: false })}${service}</section>`;
 
   const foot = html`<div class="wb-ci-foot">${composeForm(d, 'compose-remove', { card: c.id }, html`<button class="wb-btn wb-btn-ghost wb-btn-sm wb-ci-del" type="submit">${icon('trash', 'wb-i-sm')}${C.remove}</button>`)}<span class="wb-ci-undo">${C.undoNote}</span></div>`;
   return panel(d, {

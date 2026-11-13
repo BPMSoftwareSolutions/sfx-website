@@ -64,6 +64,15 @@ export const compositionIn = (location) => /** @type {string} */ (/\/compose\/(m
 /** The notice a redirect carries. @param {string} location */
 export const noticeIn = (location) => new URL(location, 'http://redirect.invalid').searchParams.get('notice');
 
+/** @param {string} s */
+const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
+/** Every link a page renders, as its href (decoded). @param {string} html */
+export const linksIn = (html) => [...html.matchAll(/\shref="([^"]*)"/g)].map((m) => decode(m[1]));
+
+/** The command palette's entries that are links, as their hrefs (the shell's palette, docs/capability-composer-plan.md 6.8). @param {string} html */
+export const paletteLinks = (html) => [...html.matchAll(/<a class="wb-pal-item[^"]*" href="([^"]*)"/g)].map((m) => decode(m[1]));
+
 /**
  * The catalog the fake answers the composer's crawl: the circuits contract's example rows, and a row for each
  * capability the stored composition's example pins (its id, namespace, definition digest and declared name), so the
@@ -217,7 +226,17 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   /** @param {any} doc */
   const seed = async (doc) => void (await owner.app.content.put('compositions', doc.id, doc));
 
+  /** The latest composition (6.8): a 303 and nothing else. @param {Browser} br @param {string} label @param {string} to */
+  const latest = async (br, label, to) => {
+    const res = await expect(br, label, paths.composeLatest(), 303);
+    const location = String(res.headers.location);
+    assert.equal(location, to, `${label}: where it answers`);
+    onRedirect?.(label, location);
+    return br.get(`${label} -> ${location}`, location);
+  };
+
   // ------------------------------------------------- the foundation's states: a composition made, placed and bound
+  await latest(b, 'the latest composition (none yet: the compositions page)', paths.compose());
   const list = await expect(b, 'compositions (none yet)', paths.compose(), 200);
   const made = await submit(b, 'new composition', list, paths.compose(), { intent: 'compose-new' });
   assert.equal(noticeIn(made.location), 'composition-created', 'New composition starts one');
@@ -256,6 +275,15 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await expect(b, "another person's composition's simulate page (404)", paths.composeSimulate(other.compositionId), 404);
   await expect(b, "another person's composition's review (404)", paths.composeReview(other.compositionId), 404);
 
+  // The command palette (6.8): New composition and the latest composition on every page; on a composition's pages its
+  // Walkthrough and Review (Check is drawn unavailable while no check is published, U31). Each entry's target answers.
+  const shown = await latest(b, 'the latest composition (the one last changed)', at);
+  const entries = paletteLinks(shown.text);
+  const targets = [paths.compose(), paths.composeLatest(), paths.withQuery(paths.composeSimulate(id), { kind: 'walkthrough' }), paths.composeReview(id)];
+  for (const target of targets) assert.ok(entries.includes(target), `the palette links to ${target}`);
+  for (const target of targets.filter((x) => x !== paths.composeLatest())) await expect(b, `the palette's entry: ${target}`, target, 200);
+  assert.ok(paletteLinks((await expect(b, 'the palette on the workbench home', paths.home(), 200)).text).includes(paths.composeLatest()), 'every workbench page offers the latest composition');
+
   // Each panel named as the right column and the phone's sheet (?panel=), with its close link.
   for (const panel of schemaOf('query/workbench.schema.json').properties.panel.enum) await expect(b, `the ${panel} panel named`, paths.withQuery(at, { panel }), 200);
   // The pages each track builds on, as the foundation leaves them.
@@ -269,6 +297,7 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   const refused = await submit(glass, 'break-glass: new composition', glassList, paths.compose(), { intent: 'compose-new' });
   assert.equal(noticeIn(refused.location), 'needs-identity', 'a viewer without a SideFX session keeps no composition');
   await expect(glass, "break-glass: the owner's composition (404)", at, 404);
+  await latest(glass, 'break-glass: the latest composition (none of its own: the compositions page)', paths.compose());
 
   // SideFX sign-in off.
   const offApp = await boot(t, { ...bootOpts, env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, now: () => clock.t });
@@ -299,9 +328,6 @@ export async function renderWorkbenchComposePages({ t, grab, bootReal }) {
   const views = composeViews();
   await driveCompose({ t, boot: bootReal, bootOpts: { loadView: views.loadView }, views, fetchFor: (app) => (label, req) => grab(app, `workbench compose: ${label}`, req) });
 }
-
-/** @param {string} s */
-const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 /**
  * @param {{t: import('node:test').TestContext, add: (file: string, label: string, value: unknown) => void}} ctx

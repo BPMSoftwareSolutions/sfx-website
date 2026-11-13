@@ -711,7 +711,7 @@
         "declared",
         "ports"
       ],
-      "$comment": "Screen 5: a card as kept (its capability as read, its ports, what each is bound to) and as declared now, with its declaration's fact.",
+      "$comment": "Screen 5: a card as kept (its capability as read, its ports, what each is bound to) and as declared now, with its declaration's fact. With the declared service that offers it, when one does (6.8).",
       "properties": {
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
@@ -735,7 +735,7 @@
           "required": [
             "state"
           ],
-          "$comment": "What the estate declares now (the details read, cached per person): its promise and user story, its scenarios and its outcome variants with their declared meanings (X1: words as read). Read only while the catalog lists the revision the card pins or a newer one; not-declared when the catalog or the details no longer declare it, unavailable when it could not be read just now (the card then shows what it kept, CC13).",
+          "$comment": "What the estate declares now (the details read, cached per person): its promise and user story, its scenarios (each named, with its given, when and then) and its outcome variants with their declared meanings (X1: words as read). Read only while the catalog lists the revision the card pins or a newer one; not-declared when the catalog or the details no longer declare it, unavailable when it could not be read just now (the card then shows what it kept, CC13).",
           "properties": {
             "state": {
               "enum": [
@@ -766,6 +766,38 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 100000
+            },
+            "scenarioList": {
+              "type": "array",
+              "maxItems": 20,
+              "$comment": "Screen 5: the declaration's scenarios, the root first (details v2 scenarios, src/server/workbench/declarations.js scenarioList), each by its id, its declared name, whether it is the root, and its given, when and then as declared (X1: words as read; EV2 confirmed the columns), at most the bound of the variants beside them. scenarios counts every row; a row with no id is counted and not listed.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
+                  },
+                  "name": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
+                  },
+                  "root": {
+                    "type": "boolean"
+                  },
+                  "given": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/text"
+                  },
+                  "when": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/text"
+                  },
+                  "then": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/text"
+                  }
+                }
+              }
             },
             "variants": {
               "type": "array",
@@ -805,7 +837,8 @@
                 "required": [
                   "readAt",
                   "scenarios",
-                  "variants"
+                  "variants",
+                  "scenarioList"
                 ]
               },
               "else": {
@@ -905,6 +938,22 @@
               }
             }
           ]
+        },
+        "service": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "$comment": "From a card, to the declared service that offers it, when one does (docs/capability-composer-plan.md 6.8): the service src/content/workbench-services.json declares for the card's capability in its namespace, and its declared name as read (the declaration now, else as the card kept it; X1). The inspector links to the workbench's home with that service chosen (query/workbench service); nothing runs until its approval (W1). Absent when no declared service offers the capability.",
+          "properties": {
+            "id": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/serviceId"
+            },
+            "name": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
+            }
+          }
         },
         "ports": {
           "$ref": "#/$defs/ports"

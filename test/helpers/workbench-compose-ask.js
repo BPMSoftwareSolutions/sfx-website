@@ -2,16 +2,17 @@
 /**
  * Asking OV3 about a composition in the crawls (docs/capability-composer-plan.md CB1, CB3, CD8, CD9; screens 21, 25,
  * 26): the ask track's file, called by ./workbench-compose.js driveCompose. Every post is made through a form the pages
- * render, except the inspector's "why", which the edits track's view renders (posted here as its contract describes).
+ * render: the panel's, and the inspector's "why".
  *
  * States: the panel before any ask; an instruction refused blank, past the policy's bound and past its contract's (what
  * was typed kept), and from a form of an earlier candidate revision; an ask proposed in the composition's own
- * conversation (nothing admitted, W1) and that conversation's page, which links back; the ask approved from the panel
- * (303 to the composition, 4.5), another ask while its run is in flight (busy), the run followed by the conversation's
- * state as the panel's page polls it, and its answer, an answer and not a proposal (U34); "why" about a binding, refused
- * and asked again from the panel with the binding kept, approved, and answered as OV3's explanation (CC9); a candidate
- * too large to send (CD9: nothing proposed); a viewer without a SideFX session (404); and, from the panel contract's own
- * examples, the panel when nothing can be asked and an ask refused at the person's limit.
+ * conversation (nothing admitted, W1) and that conversation's page, which links back; the ask cancelled and restored
+ * from the panel, and approved there (each 303 to the composition, 4.5, 6.8), another ask while its run is in flight
+ * (busy), the run followed by the conversation's state as the panel's page polls it, and its answer, an answer and not a
+ * proposal (U34), with its evidence replay over the composition (6.8); "why" about a binding from the inspector,
+ * refused and asked again from the panel with the binding kept, approved, and answered as OV3's explanation (CC9); a
+ * candidate too large to send (CD9: nothing proposed); a viewer without a SideFX session (404); and, from the panel
+ * contract's own examples, the panel when nothing can be asked and an ask refused at the person's limit.
  */
 import assert from 'node:assert/strict';
 import { endpoints } from '../../src/policy/endpoints.js';
@@ -19,7 +20,7 @@ import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { revised } from '../../src/lib/composition.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
-import { compositionIn, noticeIn, schemaOf } from './workbench-compose.js';
+import { compositionIn, linksIn, noticeIn, schemaOf } from './workbench-compose.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 /** The ask box's form. */
@@ -64,7 +65,7 @@ function tooLarge(doc) {
 
 /** @param {import('./workbench-compose.js').ComposeDrive} c */
 export async function driveAsk(c) {
-  const { b, expect, submit, postBody, story, stored, owner, views, glass, seed, onPost } = c;
+  const { b, expect, submit, story, stored, owner, views, glass, seed, onPost } = c;
   const instruction = schemaOf('workbench/input/compose-ask.schema.json').examples[0].instruction;
   const contractMax = schemaOf('workbench/defs.schema.json').$defs.objective.maxLength;
   const storyDoc = async () => (await stored()).find((d) => d.compositionId === story.id);
@@ -92,22 +93,39 @@ export async function driveAsk(c) {
   const at = paths.conversation(conversationId);
   await expect(b, "ask: the composition's conversation (back to its composition)", at, 200);
 
+  // ------------------------------------------------------------------- cancelled and restored from the panel (6.8)
+  // Each returns to the composition, as approval does (4.5): the panel's posts answer there.
+  const turn = String(workbenchForms(asked.page.text, at, 'cancel').at(-1)?.get('turn'));
+  const cancelled = await submit(b, 'cancel the ask (from the panel)', asked.page, at, { intent: 'cancel', turn });
+  assert.equal(noticeIn(cancelled.location), 'cancelled');
+  assert.equal(compositionIn(cancelled.location), story.id, 'a cancel from the panel returns to the composition');
+  const restored = await submit(b, 'restore the ask (from the panel)', cancelled.page, at, { intent: 'restore', turn });
+  assert.equal(noticeIn(restored.location), 'restored');
+  assert.equal(compositionIn(restored.location), story.id, 'a restore from the panel returns to the composition');
+
   // ------------------------------------------------------------------- approved from the panel, followed (screens 21, 26)
   owner.fake.planRuns();
-  const approved = await submit(b, 'approve the ask (from the panel)', asked.page, at, { intent: 'approve', turn: String(workbenchForms(asked.page.text, at, 'approve').at(-1)?.get('turn')) });
+  const approved = await submit(b, 'approve the ask (from the panel)', restored.page, at, { intent: 'approve', turn: String(workbenchForms(restored.page.text, at, 'approve').at(-1)?.get('turn')) });
   assert.equal(noticeIn(approved.location), 'admitted');
   assert.equal(compositionIn(approved.location), story.id, 'the approval returns to the composition (4.5)');
   assert.equal(owner.fake.admissions.length, admitted + 1, 'one approval admits one run (W2)');
   assert.match(approved.page.text, /data-wb-poll=/, "the panel keeps a run in flight current with the conversation page's poll hook");
   await submit(b, 'ask OV3 while its run is in flight (busy)', approved.page, story.path, ASK, { set: { instruction }, status: 409 });
   page = await follow(c, 'the ask', conversationId);
+  // From a finished turn that kept evidence: Replay over this composition (6.8), in the panel and on the conversation.
+  const replay = linksIn(page.text).find((href) => href.startsWith(`${paths.composeSimulate(story.id)}?kind=replay`));
+  assert.ok(replay, 'the finished turn links to its evidence replay over the composition');
+  await expect(b, 'ask: the finished turn replayed over the composition', replay, 200);
+  assert.ok(linksIn((await expect(b, "ask: the composition's conversation, the turn finished", at, 200)).text).includes(replay), 'the conversation links to the same replay');
 
   // ------------------------------------------------------------------- "why", about a binding (screen 25)
   doc = await storyDoc();
   const binding = doc.candidate.bindings[0]?.id;
   assert.ok(binding, 'the story composition holds a binding to ask about');
-  // The inspector's "Ask OV3 why" (the edits track's form), refused: the panel keeps the binding, and asks again.
-  const why = await postBody(b, 'ask OV3 why (about a binding, too long)', page, story.path, { intent: 'compose-ask', at: String(doc.candidate.revision), instruction: long, binding }, { status: 422 });
+  // The inspector's "Ask OV3 why" (the edits track's form) with a longer instruction than the policy allows, refused:
+  // the panel keeps the binding, and asks again.
+  const inspecting = await expect(b, 'ask: the inspector on a binding (Ask OV3 why)', paths.withQuery(story.path, { binding }), 200);
+  const why = await submit(b, 'ask OV3 why (about a binding, too long)', inspecting, story.path, { ...ASK, binding }, { set: { instruction: long }, status: 422 });
   const whyAsked = await submit(b, 'ask OV3 why (from the panel, the binding kept)', why.page, story.path, { ...ASK, binding }, { set: { instruction } });
   assert.equal(noticeIn(whyAsked.location), 'asked');
   const whyApproved = await submit(b, 'approve the why (from the panel)', whyAsked.page, at, { intent: 'approve', turn: String(workbenchForms(whyAsked.page.text, at, 'approve').at(-1)?.get('turn')) });

@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/external/sfx-api/details/v2.json",
   "title": "Capability details read",
   "description": "The answer to GET /sfx/v1/circuits/{capabilityId}/details (operation readCircuitDetails): a capability's declaration as the estate reads it (read-capability-details, capability-details.v1). 200 when status is READ, NOT_SELECTED or NAMESPACE_MISMATCH; the same document with status NOT_FOUND answers 404, which the client reads as not found. Only READ carries sets: 45 named arrays of rows, each row with every column (null as null), an empty set being one row whose row_state is EMPTY.",
-  "$comment": "Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative. v2: the scenarios set's scenario_id, scenario_name and is_root typed (each optional), so a declaration's scenarios can be named; every answer v1 accepted with those columns as the reader writes them stays valid.",
+  "$comment": "Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted, and each named with its given, when and then) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative. v2: the scenarios set's scenario_id, scenario_name, is_root, given, when and then typed (each optional), so a declaration's scenarios can be named and read as declared (EV2 confirmed the columns); every answer v1 accepted with those columns as the reader writes them stays valid.",
   "type": "object",
   "additionalProperties": true,
   "required": [
@@ -108,7 +108,7 @@
         "scenarios": {
           "type": "array",
           "maxItems": 5000,
-          "$comment": "v2: each scenario row's id, name and whether it is the root scenario, the members the Capability Composer shows (its inspector's scenarios and an expanded card's Event: docs/capability-composer-plan.md 3.5, screen 5), typed as the reader's columns are (cells: a string or null; is_root a boolean or null); every other column tolerated. The given, when and then of a scenario are not typed until first evidence names where a details read carries them (EV2).",
+          "$comment": "v2: each scenario row's id, name, whether it is the root scenario, and its given, when and then, the members the Capability Composer shows (its inspector's scenarios and an expanded card's Event: docs/capability-composer-plan.md 3.5, screen 5), typed as the reader's columns are (cells: a string or null; is_root a boolean or null); every other column tolerated. First evidence (EV2, docs/records/compose-evidence-2026-11-13.json) confirmed the columns on every row of the set: capability_id, event_ids, given, input_contract_ids, input_ids, is_root, outcome_contract_ids, outcome_ids, result_set, row_state, scenario_id, scenario_name, scenario_pk, scenario_version_pk, terminals, then, variants, when.",
           "items": {
             "type": "object",
             "additionalProperties": true,
@@ -117,6 +117,15 @@
                 "$ref": "#/$defs/cell"
               },
               "scenario_name": {
+                "$ref": "#/$defs/cell"
+              },
+              "given": {
+                "$ref": "#/$defs/cell"
+              },
+              "when": {
+                "$ref": "#/$defs/cell"
+              },
+              "then": {
                 "$ref": "#/$defs/cell"
               },
               "is_root": {

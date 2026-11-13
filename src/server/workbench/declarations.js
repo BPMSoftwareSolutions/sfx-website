@@ -33,10 +33,13 @@
  * @typedef {{
  *   status: string, namespaceId?: string, revision?: string, name?: string, promise?: string, intent?: string,
  *   scenarios: number, inputs: string[], variants: {status: string, meaning?: string}[], readAt: string,
- *   contracts: {role: string, contractId: string}[], digest?: string, scenarioList: {id: string, name?: string, root?: boolean}[],
+ *   contracts: {role: string, contractId: string}[], digest?: string, scenarioList: DeclaredScenario[],
  * }} Declaration
  *   contracts: every contract row as answered (role and contract id), for a card's ports (docs/capability-composer-plan.md
  *   CC3); which roles are inputs is policy/workbench compose.roles (CC14). digest: the SHA-256 of the details answer.
+ * @typedef {{id: string, name?: string, root?: boolean, given?: string, when?: string, then?: string}} DeclaredScenario
+ *   One scenario as declared (details v2 scenarios): its id and name, whether it is the root, and its given, when and
+ *   then as declared (EV2 confirmed the columns on every row), each text-bounded.
  */
 
 import { ContentConflictError } from '../../store/content/documents.js';
@@ -119,11 +122,18 @@ function declarationFrom(body, readAt, roles) {
     ...(textOf(capabilityField('experience_promise')) ? { promise: textOf(capabilityField('experience_promise')) } : {}),
     ...(textOf(capabilityField('intent')) ? { intent: textOf(capabilityField('intent')) } : {}),
     scenarios: scenarios.filter((r) => r.row_state !== 'EMPTY').length,
-    // Each scenario by its id and declared name, the root first (details v2 scenarios; docs/capability-composer-plan.md
-    // 3.5): at most the bound of the variants beside them (20).
+    // Each scenario by its id and declared name, with its given, when and then as declared, the root first (details v2
+    // scenarios; docs/capability-composer-plan.md 3.5, screen 5): at most the bound of the variants beside them (20).
     scenarioList: scenarios
       .filter((r) => r.row_state !== 'EMPTY' && labelOf(r.scenario_id))
-      .map((r) => ({ id: /** @type {string} */ (labelOf(r.scenario_id)), ...(labelOf(r.scenario_name) ? { name: labelOf(r.scenario_name) } : {}), ...(typeof r.is_root === 'boolean' ? { root: r.is_root } : {}) }))
+      .map((r) => /** @type {DeclaredScenario} */ ({
+        id: /** @type {string} */ (labelOf(r.scenario_id)),
+        ...(labelOf(r.scenario_name) ? { name: labelOf(r.scenario_name) } : {}),
+        ...(typeof r.is_root === 'boolean' ? { root: r.is_root } : {}),
+        ...(textOf(r.given) ? { given: textOf(r.given) } : {}),
+        ...(textOf(r.when) ? { when: textOf(r.when) } : {}),
+        ...(textOf(r.then) ? { then: textOf(r.then) } : {}),
+      }))
       .sort((a, b) => Number(b.root === true) - Number(a.root === true))
       .slice(0, 20),
     inputs,
