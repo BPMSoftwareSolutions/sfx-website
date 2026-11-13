@@ -930,6 +930,14 @@
     "ghostPlace": "Proposed card: {name}",
     "ghostBind": "Proposed binding: {from} to {to}",
     "ghostUnbind": "Proposed removal: {binding}",
+    "marks": {
+      "move": "Proposed move",
+      "bind": "Proposed binding",
+      "unbind": "Proposed: remove",
+      "unresolved": "Proposed · end not declared",
+      "unread": "Proposed · end not read just now"
+    },
+    "at": "column {x}, row {y}",
     "outline": "OV3’s proposal, not yet yours",
     "trail": "OV3’s proposal, its {part} part, applied by you"
   }

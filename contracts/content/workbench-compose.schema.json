@@ -3413,6 +3413,8 @@
         "ghostPlace",
         "ghostBind",
         "ghostUnbind",
+        "marks",
+        "at",
         "outline",
         "trail"
       ],
@@ -3727,6 +3729,39 @@
         },
         "ghostUnbind": {
           "$ref": "#/$defs/text"
+        },
+        "marks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "move",
+            "bind",
+            "unbind",
+            "unresolved",
+            "unread"
+          ],
+          "$comment": "The marks a proposal's ghosts carry on the canvas (designs/capability-composer core.js CC.canvas proposal): a card it moves, a binding it adds, a binding it removes, and a binding whose end meets its card's edge, because that card declares no such contract or its capability is not declared (unresolved), or because the declaration of the card it places could not be read just now (unread). The outline's chips use the same words.",
+          "properties": {
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "bind": {
+              "$ref": "#/$defs/text"
+            },
+            "unbind": {
+              "$ref": "#/$defs/text"
+            },
+            "unresolved": {
+              "$ref": "#/$defs/text"
+            },
+            "unread": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "at": {
+          "$ref": "#/$defs/text",
+          "$comment": "A place on the grid, in the outline: where a proposed move puts a card, and where it sat."
         },
         "outline": {
           "$ref": "#/$defs/text"
@@ -4709,6 +4744,14 @@
         "ghostPlace": "Proposed card: {name}",
         "ghostBind": "Proposed binding: {from} to {to}",
         "ghostUnbind": "Proposed removal: {binding}",
+        "marks": {
+          "move": "Proposed move",
+          "bind": "Proposed binding",
+          "unbind": "Proposed: remove",
+          "unresolved": "Proposed · end not declared",
+          "unread": "Proposed · end not read just now"
+        },
+        "at": "column {x}, row {y}",
         "outline": "OV3’s proposal, not yet yours",
         "trail": "OV3’s proposal, its {part} part, applied by you"
       }

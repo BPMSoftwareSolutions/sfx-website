@@ -1947,3 +1947,33 @@ a.wb-pm-side:hover {color:var(--text);background:var(--panel-2)}
 @media (max-width:767px) {
   .wb-cc-work {display:contents}
 }
+/* === CB2: the ghosted proposal on the canvas and in the outline (views track) */
+/* OV3's proposal over the candidate as it stands (docs/capability-composer-plan.md CC9; screens 22 to 24): the rules of
+ * designs/capability-composer css/compose.css "OV3's proposal, ghosted" above draw a placed card (.wb-cv-card.is-proposed,
+ * its tab naming its author), a move's outline (.wb-cv-moveto: the outline, the line from where the card sits, the dot
+ * where it would go), a proposed connector (.wb-cv-bind.is-proposed, dotted where an end meets its card's edge) and a
+ * binding it would remove (.wb-cv-bind.is-struck), each with its mark (.wb-cv-proposed). These add what the live canvas
+ * needs beside them. What OV3 drafted is in OV3's colour, never the estate's tones; what the person's catalog read says
+ * of a placed card's capability is the frame's fact, in the frame's tones. On the live tokens (no new token), dark
+ * only, and no motion: an element's base style is its final state, so reduced motion has nothing to stop. */
+/* A ghost is no card or connector of the candidate: never pressed, focused or dragged. A press passes to what lies
+ * beneath it (a card, a connector, or the ground, which pans). */
+.wb-cv-ghost {pointer-events:none}
+/* where a card would move steps back with the card: inside another card's circuit, and in a viewpoint not published */
+.wb-cv-moveto.is-dim {opacity:.34}
+.wb-cv-moveto.is-muted {opacity:.28}
+/* a placed card's products are discs and its inputs rings, as a card's are (shape, not colour) */
+.wb-cv-card.is-proposed .wb-cv-port.is-out .wb-cv-mark {fill:rgba(var(--orchid-rgb),.5)}
+/* a placed card whose capability the catalog does not list, or whose declaration could not be read just now: said where
+ * its revision would be, in the frame's words and marks for a declaration (3.4), and in its border's pattern */
+.wb-cv-card.is-proposed.is-undeclared .wb-cv-box {stroke-dasharray:2 4}
+.wb-cv-card.is-proposed.is-unread .wb-cv-box {stroke-dasharray:1.5 3.5}
+.wb-cv-gstate {color:var(--muted)}
+text.wb-cv-gstate {font-weight:600;fill:currentColor}
+.wb-cv-card.is-undeclared .wb-cv-gstate {color:var(--danger)}
+/* the outline: OV3's proposal in its own section above the cards, in OV3's frame (orchid, dashed), its two parts apart */
+.wb-ol-pp {margin:0 0 12px;padding:12px 12px 12px 14px;border:1px dashed rgba(var(--orchid-rgb),.55);border-radius:14px;background:rgba(var(--orchid-rgb),.04)}
+.wb-body .wb-ol-pp-h {display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600;letter-spacing:-0.01em;color:var(--orchid)}
+.wb-ol-pp-done {margin-left:auto;font-weight:500}
+.wb-ol-pp .wb-pp-op .wb-ol-to {font-size:12px;color:var(--muted)}
+.wb-ol-pp .wb-pp-line .wb-fact {min-height:22px;padding:1px 8px 1px 6px;font-size:11.5px}
