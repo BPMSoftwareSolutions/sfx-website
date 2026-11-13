@@ -179,6 +179,9 @@ docs/workbench-plan.md    the workbench's build plan: decisions WD1-WD6, invaria
 docs/outcome-views-plan.md  outcome views: how a workbench answer is drawn (W10, V1-V9, VD1-VD9), stages, contracts
 docs/gcp-integration-plan.md  GCP integration in the workbench: build plan and its status: decisions GD1-GD15, invariants X1-X11 and the ones it changes, contracts as built, items, upstream requests
 docs/incident-operations-plan.md  cloud reliability and incident operations: proposal, nothing built: the circuit, invariants RI1-RI16 as schema constraints, design choices RD1-RD13, the brief for designs/incident-operations/, stages, upstream requests
+docs/boot-camp-plan.md    multi-cloud agentic engineering boot camp: proposal, nothing built: the delegation boundary, comparisons and their evaluation, the terminology map (SideFX, Microsoft, Google Cloud), invariants BC1-BC14 as schema constraints, design choices BD1-BD17, streams and items, upstream requests
+docs/boot-camp-azure-terminology.md, docs/incident-operations-gcp-terminology.md  the vendors' own terms, checked and dated, for the boot camp (Microsoft) and incident operations (Google Cloud); docs/boot-camp-plan.md section 4 maps them
+docs/capability-composer-plan.md  the Capability Composer (composing capabilities on a canvas and with OV3, in the workbench): proposal, nothing built: the model, invariants CC1-CC16 as schema constraints, design choices CD1-CD18, the brief for designs/capability-composer/ (32 screens), stages, upstream requests U29-U37; its source is docs/workflow-capability-orchestration-composer.md
 docs/gcp-integration/     the GCP integration program's plan set, maintained here: the implementation plan, its
                           realization and provider verticals, the owner's directions and sources; records/ holds
                           the dated records of its units
