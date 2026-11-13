@@ -397,7 +397,7 @@
       "required": [
         "state"
       ],
-      "$comment": "The frame's first fact (3.4, CC4): whether the binding is checked for the candidate as it stands and, only then, whether it holds, as the estate's own boolean: never a code a view could restyle. Stale carries what it was and for which revision. src/lib/composition.js bindingFacts derives it from the kept check alone. With no check published (U31, today) every binding is unchecked, and its finding says why.",
+      "$comment": "The frame's first fact (3.4, CC4): whether the binding is checked for the candidate as it stands and, only then, whether it holds, as the estate's own boolean: never a code a view could restyle. Stale carries what it was and for which revision. src/lib/composition.js bindingFacts derives it from the kept check alone. With no check of a candidate published to this consumer (U31, today) every binding is not published, and its finding says why; once that read is published, a binding it has not judged is unchecked, and unavailable while it cannot be read.",
       "properties": {
         "state": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingState"

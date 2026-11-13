@@ -281,8 +281,8 @@ function palette(d) {
     <div class="wb-pal-list" id="wb-pal-list" role="listbox" aria-label="${p.label}">
       ${group(p.actions, [
         item(paths.home(), 'compose', ui.side.newObjective),
-        // New composition: the compositions page, whose head holds the New form (a palette entry is a link).
-        item(paths.compose(), 'plus', CF.newComposition),
+        // New composition: the compositions page's New form, by its title field's id (a palette entry is a link).
+        item(`${paths.compose()}#wb-cc-new`, 'plus', CF.newComposition),
         ...composition,
         ...(latestReview ? [item(paths.withQuery(paths.review(d.conversation.id), { tab: 'page', turn: latestReview.turnId }), 'panel-right', p.review, d.conversation.title)] : []),
       ])}
