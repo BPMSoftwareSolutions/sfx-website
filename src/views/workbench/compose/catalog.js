@@ -43,7 +43,7 @@ const keptOf = (d) => ({
 /**
  * The catalog panel.
  * @param {any} d ctx.data (token, composition, selection, viewpoint, altitude, outline, catalog)
- * @param {{sheet?: boolean}} [o] sheet: the panel is the phone's open sheet
+ * @param {{sheet?: boolean, close?: string}} [o] sheet: the panel is the phone's open sheet; close: where its close link goes (a phone shows it on the sheet)
  */
 export function catalogPanel(d, o = {}) {
   const c = d.catalog;
@@ -56,7 +56,7 @@ export function catalogPanel(d, o = {}) {
   const sub = c.state === 'ok'
     ? c.results ? fill(K.count, { count: num(c.results.count), total: num(c.total) }) : fill(K.total, { total: num(c.total) })
     : c.state === 'unavailable' ? K.unavailableHead : c.state === 'disabled' ? K.disabled : K.signin;
-  const head = html`<div class="wb-cc-ph"><span class="wb-cc-ph-ico">${icon('catalog', 'wb-i-sm')}</span><div class="wb-cc-ph-t"><h2>${cc.frame.regions.catalog}</h2><span>${sub}</span></div><button class="wb-icon-btn wb-sm" type="button" data-wb-fold="catalog" aria-controls="${PANEL_ID}" aria-label="${K.close}" title="${K.close}" hidden>${icon('x', 'wb-i-sm')}</button></div>`;
+  const head = html`<div class="wb-cc-ph"><span class="wb-cc-ph-ico">${icon('catalog', 'wb-i-sm')}</span><div class="wb-cc-ph-t"><h2>${cc.frame.regions.catalog}</h2><span>${sub}</span></div><button class="wb-icon-btn wb-sm" type="button" data-wb-fold="catalog" aria-controls="${PANEL_ID}" aria-label="${K.close}" title="${K.close}" hidden>${icon('x', 'wb-i-sm')}</button>${o.sheet && o.close ? html`<a class="wb-icon-btn wb-sm wb-only-phone" href="${o.close}" aria-label="${K.close}" title="${K.close}">${icon('x', 'wb-i-sm')}</a>` : ''}</div>`;
 
   const search = html`<form class="wb-cc-search" role="search" method="get" action="${at}"><label class="visually-hidden" for="wb-cc-q">${K.search}</label><span class="wb-field">${icon('search', 'wb-i-xs')}<input id="wb-cc-q" type="search" name="q" value="${c.q ?? ''}" placeholder="${K.placeholder}" maxlength="${workbenchPolicy.compose.searchMaxChars}" autocomplete="off"${off ? html` disabled` : ''}></span>${c.section ? html`<input type="hidden" name="section" value="${c.section}">` : ''}${Object.entries(kept).map(([k, v]) => html`<input type="hidden" name="${k}" value="${v}">`)}<button class="visually-hidden" type="submit"${off ? html` disabled` : ''}>${K.submit}</button></form>`;
 

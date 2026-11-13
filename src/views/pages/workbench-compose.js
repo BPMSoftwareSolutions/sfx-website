@@ -44,14 +44,14 @@ export default function render(ctx) {
     mainClass: cx(sheet && 'has-sheet'),
     raw: true,
     body: html`<div class="wb-cc" id="wb-view" tabindex="-1">
-      ${catalogPanel(d, { sheet: sheet === 'catalog' })}
+      ${catalogPanel(d, { sheet: sheet === 'catalog', close: at })}
       <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
         ${canvasToolbar(d)}
         ${deleteConfirm(d)}${sessionNote(d.run)}
         <div class="wb-cc-canvas">${canvasSvg(d.canvas)}</div>
         ${outlineForm(d)}
       </section>
-      ${right === 'inspector' ? inspectorPanel(d, asked ? { sheet: sheet === 'inspector' } : {}) : ov3Panel(d, ctx, { sheet: sheet === 'ov3' })}
+      ${right === 'inspector' ? inspectorPanel(d, asked ? { sheet: sheet === 'inspector' } : {}) : ov3Panel(d, ctx, { sheet: sheet === 'ov3', close: at })}
     </div>
     <nav class="wb-cc-sheetbar" aria-label="${cc.frame.panels}">${bar.map(([panel, ic, label]) => html`<a href="${paths.withQuery(at, { panel })}"${panel === sheet ? html` aria-current="true"` : ''}>${icon(ic, 'wb-i-sm')}<span>${label}</span></a>`)}</nav>`,
   });

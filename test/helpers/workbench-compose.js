@@ -256,6 +256,8 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await expect(b, "another person's composition's simulate page (404)", paths.composeSimulate(other.compositionId), 404);
   await expect(b, "another person's composition's review (404)", paths.composeReview(other.compositionId), 404);
 
+  // Each panel named as the right column and the phone's sheet (?panel=), with its close link.
+  for (const panel of schemaOf('query/workbench.schema.json').properties.panel.enum) await expect(b, `the ${panel} panel named`, paths.withQuery(at, { panel }), 200);
   // The pages each track builds on, as the foundation leaves them.
   await expect(b, 'simulate', paths.composeSimulate(id), 200);
   await expect(b, 'review', paths.composeReview(id), 200);

@@ -17,6 +17,9 @@
  * both answer 404 (CC12). Nothing here admits a run (CC1, CC7): an ask proposes a turn, and only the conversation's
  * approve post admits.
  */
+import { firstHeader } from '../../lib/http.js';
+import { readQuery } from '../../lib/validate.js';
+import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 import { createComposeDocuments } from './compose-documents.js';
 import { createComposeEdits } from './compose-edits.js';
 import { createComposeCanvas } from './compose-canvas.js';
@@ -71,6 +74,14 @@ const OWNER = Object.freeze({
   'compose-unbind': 'edits', 'compose-remove': 'edits', 'compose-repin': 'edits', 'compose-undo': 'edits', 'compose-redo': 'edits', 'compose-restore': 'edits',
   'compose-ask': 'ask',
 });
+
+/**
+ * The view state a post on a composition comes back to (query/workbench v4): what the person was looking at when they
+ * posted, so an edit made in the Contracts viewpoint, an altitude in, the outline or a panel returns there. Read from the
+ * page the post came from (the Referer: same-origin, which the pipeline has already checked, and sent whole under the
+ * site's strict-origin-when-cross-origin policy), each value through the query contract; anything else is dropped.
+ */
+const KEPT_VIEW = Object.freeze(['viewpoint', 'altitude', 'outline', 'panel', 'inspect', 'card', 'binding', 'q', 'section']);
 
 /** @param {{kind: string}} route @returns {route is ComposeRoute} */
 export const isComposeRoute = (route) => ['compose', 'composition', 'compose-simulate', 'compose-review', 'compose-assembly'].includes(route.kind);
@@ -158,7 +169,35 @@ export function createComposeAdmin(deps) {
     );
   }
 
-  const shared = { ...deps, summaryOf, showComposer };
+  /** The view each post's response keeps, by the response it answers with (one request, one entry). @type {WeakMap<Res, {path: string, view: Record<string, string>}>} */
+  const views = new WeakMap();
+  /**
+   * The view of the page a post came from, when that page is the composition the post changes.
+   * @param {Req} req @param {string} path
+   */
+  function viewFrom(req, path) {
+    const from = firstHeader(req.headers.referer);
+    if (!from) return {};
+    let url;
+    try {
+      url = new URL(from);
+    } catch {
+      return {};
+    }
+    if (url.pathname !== path) return {};
+    const query = readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, url.searchParams);
+    return Object.fromEntries(KEPT_VIEW.filter((k) => query[k] !== undefined).map((k) => [k, query[k]]));
+  }
+  /**
+   * done(), keeping the view a post came from when it redirects back to the same composition: what the post names
+   * itself (the card it placed, the binding it drew) wins.
+   * @type {ComposeDeps['done']}
+   */
+  const keepingDone = (res, path, notice, more = {}) => {
+    const kept = views.get(res);
+    return deps.done(res, path, notice, kept && kept.path === path ? { ...kept.view, ...more } : more);
+  };
+  const shared = { ...deps, done: keepingDone, summaryOf, showComposer };
   const documents = createComposeDocuments(shared);
   const edits = createComposeEdits(shared);
   const canvas = createComposeCanvas(shared);
@@ -174,6 +213,10 @@ export function createComposeAdmin(deps) {
   return async function composeAdmin(ctx) {
     const { req, res, url, route, post } = ctx;
     if (post) {
+      if ('id' in route && route.kind === 'composition') {
+        const path = paths.composition(route.id);
+        views.set(ctx.res, { path, view: viewFrom(ctx.req, path) });
+      }
       const owner = /** @type {keyof typeof handlers | undefined} */ (/** @type {Record<string, string>} */ (OWNER)[post.intent]);
       if (!owner) return renderer.notFound(req, res, url);
       return handlers[owner].post(ctx);

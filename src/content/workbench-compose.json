@@ -798,6 +798,7 @@
       "card": "card {id} ({capability})",
       "binding": "binding {id}: {from} offered to {to}"
     },
-    "template": "You are helping a person with a composition in the SideFX Capability Composer.\nAnswer in prose. You cannot change the composition: the person makes every change. When you suggest one, name each card and binding by its id.\n\nInstruction: {instruction}\nAbout: {subject}\n\nComposition: {title}\nCandidate revision {revision}, digest {digest} (the SHA-256 of the JSON below):\n{candidate}"
+    "template": "You are helping a person with a composition in the SideFX Capability Composer.\nAnswer in prose. You cannot change the composition: the person makes every change. When you suggest one, name each card and binding by its id.\n\nInstruction: {instruction}\nAbout: {subject}\n\nComposition: {title}\nCandidate revision {revision}, digest {digest} (the SHA-256 of the JSON below):\n{candidate}",
+    "close": "Close the OV3 panel"
   }
 }

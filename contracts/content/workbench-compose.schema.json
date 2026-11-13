@@ -3106,7 +3106,8 @@
         "byReference",
         "turn",
         "subject",
-        "template"
+        "template",
+        "close"
       ],
       "$comment": "The OV3 panel (screens 21, 25, 26; designs/capability-composer core.js CC.ov3Panel, CC.inference, collaborate.js): its head, the instruction box labeled Ask OV3 and its note, why nothing can be asked, each reason an ask is refused (one per contracts/workbench/compose/ask.schema.json ask.error), what an ask carries against the objective's bound (CD9), a composed turn's parts and its answer in OV3's own frame (CC9), and the template that composes an ask: the frame's words only (CC14).",
       "properties": {
@@ -3379,6 +3380,9 @@
             "$comment": "U34: no proposal contract is declared, so the template names no contract; it asks for prose."
           },
           "$comment": "The template that composes an ask's objective on the server (4.5, CD9): each placeholder exactly once and no other ({title}: the composition's; {revision} and {digest}: the candidate's; {candidate}: its canonical form, whole, whose SHA-256 is that digest, never the layout (CC2); {subject}: what it is about; {instruction}: the person's words). It names no contract while none is declared (U34): when policy/workbench compose.proposal is, this contract's next version adds {contract}."
+        },
+        "close": {
+          "$ref": "#/$defs/text"
         }
       }
     }
@@ -4222,7 +4226,8 @@
           "card": "card {id} ({capability})",
           "binding": "binding {id}: {from} offered to {to}"
         },
-        "template": "You are helping a person with a composition in the SideFX Capability Composer.\nAnswer in prose. You cannot change the composition: the person makes every change. When you suggest one, name each card and binding by its id.\n\nInstruction: {instruction}\nAbout: {subject}\n\nComposition: {title}\nCandidate revision {revision}, digest {digest} (the SHA-256 of the JSON below):\n{candidate}"
+        "template": "You are helping a person with a composition in the SideFX Capability Composer.\nAnswer in prose. You cannot change the composition: the person makes every change. When you suggest one, name each card and binding by its id.\n\nInstruction: {instruction}\nAbout: {subject}\n\nComposition: {title}\nCandidate revision {revision}, digest {digest} (the SHA-256 of the JSON below):\n{candidate}",
+        "close": "Close the OV3 panel"
       }
     }
   ]
