@@ -161,6 +161,11 @@ a.wb-rowcard:hover{border-color:var(--line-2);background:var(--panel-2);color:va
 .wb-tri-v{min-width:0}
 .wb-tri-v .wb-out-chip{min-height:28px;padding:3px 11px;font-size:13px}
 .wb-tri-at{font-size:12px;color:var(--muted-2)}
+/* The three facts the frame owns: one look everywhere, never a view's. Only a verified restoration is positive. */
+.wb-tri-fact{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;font-size:11.5px;font-weight:600;letter-spacing:.02em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.wb-tri-fact .wb-i{flex:none}
+.wb-tri-fact-pos{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.wb-tri-fact-cau{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
 .wb-triple-compact{margin-top:0;gap:6px}
 .wb-triple-compact .wb-tri{gap:4px;padding:7px 10px;border-radius:10px}
 .wb-triple-compact .wb-tri-v .wb-out-chip{min-height:22px;padding:1px 8px;font-size:12px}
@@ -1107,18 +1112,18 @@ a.wb-rp-from:hover{color:var(--text);border-color:rgba(var(--accent-2-rgb),.6)}
 }
 
 /* ====================================================================================================
-   The person: notice, delivered late, not restored; rehearsals (screens 14-16, 18, 19)
+   The person: advisory, delivered late, not restored; rehearsals (screens 14-16, 18, 19)
    ==================================================================================================== */
-/* Incident operations (designs/incident-operations): the person's screens (14 notice, 15 delivered-late, 16 not-restored)
+/* Incident operations (designs/incident-operations): the person's screens (14 advisory, 15 delivered-late, 16 ended-undelivered)
  * and the rehearsals (18, 19, and the act's card). Agent P; every class is wb-pn-, on the live tokens. The run card,
- * outcome, result tile and approval card are the live markup, styled by the snapshots; this file adds only the notice,
+ * outcome, result tile and approval card are the live markup, styled by the snapshots; this file adds only the advisory,
  * the late line, what exists, the next action's waiting state, the scenarios and the rehearsal page.
- * Tones: the notice is neutral (accent), whatever it says: its statements have no tone in any view. Late is gold;
+ * Tones: the advisory is neutral (accent), whatever it says: its statements have no tone in any view. Late is gold;
  * a missing page is danger; kept is the live green of a kept row. A rehearsal is orchid and hatched, never a tone. */
 
-/* ================================================================ the notice */
-.wb-pn-notice{margin-top:14px;border:1px solid rgba(var(--accent-2-rgb),.32);border-radius:12px;background:linear-gradient(180deg,rgba(var(--accent-rgb),.07),rgba(255,255,255,.012) 70%);overflow:hidden}
-.wb-run>.wb-pn-notice{margin:4px 14px 12px}
+/* ================================================================ the advisory */
+.wb-pn-advisory{margin-top:14px;border:1px solid rgba(var(--accent-2-rgb),.32);border-radius:12px;background:linear-gradient(180deg,rgba(var(--accent-rgb),.07),rgba(255,255,255,.012) 70%);overflow:hidden}
+.wb-run>.wb-pn-advisory{margin:4px 14px 12px}
 .wb-pn-nh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .wb-pn-nico{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:var(--accent-3);background:rgba(var(--accent-rgb),.14);border:1px solid rgba(var(--accent-2-rgb),.35)}
 .wb-pn-ntt{display:flex;flex-direction:column;min-width:0}
@@ -1242,7 +1247,7 @@ a.wb-rp-from:hover{color:var(--text);border-color:rgba(var(--accent-2-rgb),.6)}
 
 /* ================================================================ responsive */
 @media (max-width:767px){
-  .wb-run>.wb-pn-notice{margin:4px 12px 12px}
+  .wb-run>.wb-pn-advisory{margin:4px 12px 12px}
   .wb-pn-nh{align-items:flex-start}
   .wb-pn-ex{grid-template-columns:28px minmax(0,1fr)}
   .wb-pn-ex-end{grid-column:2;padding-top:0}

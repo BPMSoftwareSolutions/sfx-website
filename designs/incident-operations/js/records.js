@@ -27,15 +27,15 @@
     s2: '2026-12-03T19:15:40.000Z', s2b: '2026-12-03T19:16:40.000Z', s2c: '2026-12-03T19:17:40.000Z',
     s1: '2026-12-03T19:15:52.611Z', deadline: '2026-12-03T19:16:05.214Z', condition: '2026-12-03T19:16:12.930Z',
     impact: '2026-12-03T19:16:18.402Z', established: '2026-12-03T19:16:20.155Z', com1: '2026-12-03T19:16:24.870Z',
-    resolved: '2026-12-03T19:16:31.507Z', responding: '2026-12-03T19:16:41.022Z', notice1: '2026-12-03T19:16:44.316Z',
+    resolved: '2026-12-03T19:16:31.507Z', responding: '2026-12-03T19:16:41.022Z', advisory1: '2026-12-03T19:16:44.316Z',
     act1Start: '2026-12-03T19:16:58.740Z', act1Uncertain: '2026-12-03T19:17:02.118Z', readActive: '2026-12-03T19:17:40.000Z',
     s3: '2026-12-03T19:18:20.000Z', act3Proposed: '2026-12-03T19:18:05.611Z', act1Established: '2026-12-03T19:19:12.604Z',
     act2Start: '2026-12-03T19:19:40.288Z', act2Done: '2026-12-03T19:19:51.903Z', delivered: '2026-12-03T19:19:52.417Z',
     pending: '2026-12-03T19:19:53.010Z', readPending: '2026-12-03T19:21:10.000Z', observationStart: '2026-12-03T19:22:00.512Z',
-    // The last notice goes out with the delivery, before the person's run ends, so the turn keeps it as last read (7.3).
-    verified: '2026-12-03T19:22:31.845Z', notice2: '2026-12-03T19:19:52.690Z', runEnded: '2026-12-03T19:19:53.120Z', draft: '2026-12-03T19:23:05.000Z',
+    // The last advisory goes out with the delivery, before the person's run ends, so the turn keeps it as last read (7.3).
+    verified: '2026-12-03T19:22:31.845Z', advisory2: '2026-12-03T19:19:52.690Z', runEnded: '2026-12-03T19:19:53.120Z', draft: '2026-12-03T19:23:05.000Z',
     asked: '2026-12-03T19:13:58.000Z', approved: '2026-12-03T19:14:04.800Z',
-    readIncidents: '2026-12-05T15:42:00.000Z', readNoProtocol: '2026-12-05T15:42:00.000Z',
+    returned: '2026-12-03T19:41:20.000Z', readIncidents: '2026-12-05T15:42:00.000Z', readNoProtocol: '2026-12-05T15:42:00.000Z',
     closed: '2026-12-03T19:24:10.336Z', kept: '2026-12-03T19:24:12.900Z', evaluated: '2026-12-03T20:00:00.000Z',
     trend: '2026-12-03T16:02:00.000Z', windowFrom: '2026-11-26T20:00:00.000Z', learningRead: '2026-12-10T15:40:00.000Z',
     rh1: '2026-11-26T16:00:00.000Z', rh2: '2026-12-08T16:00:00.000Z', rh3: '2026-12-09T16:00:00.000Z', promoted: '2026-12-10T14:12:44.000Z',
@@ -83,8 +83,8 @@
     recording1: 'sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8',
     recording2: 'sha256:ca014f7aabbeca6e1149494e037084d1f0fe7a8bc288f42a1042f1d7e611ed95',
     closure1: 'sha256:a9801a6a6b30a9b5de81c8f9c65aef205ee424780ec6e4a6c0389f46a174a3ba',
-    notice1: 'sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de',
-    notice2: 'sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6',
+    advisory1: 'sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de',
+    advisory2: 'sha256:8b119aa28b4903a38cecbc9f06b1f167cab47b0203ce2cff0dc907c80f9a9ed6',
     update3: 'sha256:b9822b801bc2dcce8a97ee7d7ae70d9f126787447d870c5d8d5a9667dabe51d8',
     restoration: 'sha256:ec113bf8edc09673b993d63ea63e7ce3c9adacf5befc5f70527f89cdd1a33c23',
     observation: 'sha256:84d3145f41b41b5b4c82e87893cc9e8e702f0c632e8426946c9705bc17a3145a',
@@ -118,7 +118,7 @@
   const OBJECTIVE = 'Prepare an executive review of KSTD’s financial performance using the approved source statements.';
 
   /* ===================================================== evidence refs */
-  // A reference's kind is closed (RI10: run, digest, state for a notice; the operations records also cite signals,
+  // A reference's kind is closed (RI10: run, digest, state for an advisory; the operations records also cite signals,
   // sources, records, traces and flights). `owner` lets the workbench decide whether a run may link (RI11).
   const ref = (kind, label, value, extra = {}) => ({ kind, label, value, ...extra });
 
@@ -129,10 +129,23 @@
     source: 'cloud-monitoring', sourceIdentity: ID.alert, service: 'executive-financial-review',
     observedAt: T.s2, lastNotifiedAt: T.s2c, notifications: 3, payloadDigest: DG.payloadS2,
     takenAs: 'INCIDENT', conditionId: ID.condition, incidentId: ID.incident,
+    // As Cloud Monitoring's Pub/Sub notification channel gives it (notification schema version 1.2). The console calls this
+    // record an alert; its JSON calls it "incident". SideFX's incident is a different thing (3.1).
     asGiven: {
-      policy: ID.alertPolicy, policyName: 'Renderer workload unavailable', conditionName: 'Available replicas below 1 for 30 s',
-      resource: 'k8s_container · sfx-renderer · sfx-development · us-east4', state: 'open', startedAt: T.s2,
-      notifications: [T.s2, T.s2b, T.s2c],
+      version: '1.2',
+      incident: {
+        incident_id: ID.alert, scoping_project_id: 'sidefx-514513', policy_name: 'Renderer workload unavailable',
+        condition_name: 'Available replicas below 1 for 30 s', resource_type_display_name: 'Kubernetes Container',
+        resource: { type: 'k8s_container', labels: { project_id: 'sidefx-514513', location: 'us-east4', cluster_name: 'sfx-development', namespace_name: 'default', container_name: 'sfx-renderer' } },
+        state: 'open', started_at: 1796325340, ended_at: null,
+        summary: 'Available replicas for sfx-renderer in sfx-development is below the threshold of 1 for 30 s.',
+      },
+    },
+    // Pub/Sub's own identity for each delivery: three publishes about one alert, each with its messageId. Neither id is the
+    // SideFX incident's, nor proof that the estate admitted anything (RI13).
+    transport: {
+      topic: 'projects/sidefx-514513/topics/sfx-monitoring-alerts', subscription: 'projects/sidefx-514513/subscriptions/estate-receiver', delivery: 'pull',
+      messages: [{ messageId: '17289934560112871', publishTime: T.s2 }, { messageId: '17289934560119044', publishTime: T.s2b }, { messageId: '17289934560125317', publishTime: T.s2c }],
     },
     correlation: { with: [ID.sigService], basis: 'The same service and the same step: the renderer’s workload and the render step of a run whose page is not established', proves: false },
   };
@@ -148,7 +161,8 @@
     contractId: 'service-signal.v1', signalId: ID.sigProvider, cohort: 'SERVICE', kind: 'PROVIDER',
     source: 'service-health', sourceIdentity: ID.healthEvent, service: 'executive-financial-review',
     observedAt: T.s3, lastNotifiedAt: T.s3, notifications: 1, payloadDigest: DG.payloadS3, takenAs: 'MAY_AFFECT',
-    asGiven: { title: 'Google Kubernetes Engine: elevated error rates', product: 'Google Kubernetes Engine', locations: ['us-east4'], relevance: 'RELATED', state: 'ACTIVE', category: 'INCIDENT' },
+    // As Personalized Service Health gives an Event: its state, impacted products and locations, and the project relevance.
+    asGiven: { name: ID.healthEvent, title: 'Google Kubernetes Engine: elevated error rates', category: 'INCIDENT', state: 'ACTIVE', detailedState: 'CONFIRMED', relevance: 'RELATED', eventImpacts: [{ product: { productName: 'Google Kubernetes Engine' }, location: { locationName: 'us-east4' } }], updateTime: T.s3 },
     correlation: { with: [ID.sigPhysical], basis: 'The same product and region as the renderer’s workload. The estate’s own evidence does not establish that it affected the service', proves: false },
   };
   R.signalTrend = {
@@ -156,7 +170,7 @@
     source: 'cloud-monitoring', sourceIdentity: '0.nd8r3k6w2p5m', service: 'executive-financial-review',
     observedAt: T.trend, lastNotifiedAt: T.trend, notifications: 1, payloadDigest: 'sha256:2e7c91d04b6a8f35e1c7d9a2b04f6e8c3a5d7b9e1f0c2a4d6b8e0f1a3c5e7d92',
     takenAs: 'TREND',
-    asGiven: { policy: ID.alertPolicyTrend, policyName: 'Renderer p95 render time above 9 s', conditionName: 'p95 over 10 min above 9 s', resource: 'k8s_container · sfx-renderer · sfx-development · us-east4', state: 'closed', startedAt: T.trend },
+    asGiven: { version: '1.2', incident: { incident_id: '0.nd8r3k6w2p5m', scoping_project_id: 'sidefx-514513', policy_name: 'Renderer p95 render time above 9 s', condition_name: 'p95 over 10 min above 9 s', resource_type_display_name: 'Kubernetes Container', resource: { type: 'k8s_container', labels: { project_id: 'sidefx-514513', location: 'us-east4', cluster_name: 'sfx-development', namespace_name: 'default', container_name: 'sfx-renderer' } }, state: 'closed', started_at: 1796313720, ended_at: 1796314440 } },
   };
 
   /* ============================================================ condition */
@@ -180,6 +194,13 @@
     contractId: 'service-level-evaluation.v1', evaluationId: ID.evaluation, cohort: 'SERVICE', service: 'executive-financial-review',
     window: { from: T.windowFrom, to: T.evaluated }, evaluatedAt: T.evaluated,
     evaluatedBy: { capability: 'evaluate-review-service-levels', run: ID.evaluationRun }, objectivesRevision: 1, objectivesState: 'PROPOSED',
+    // Cloud Monitoring's side (Service Monitoring): one custom Service, one SLO per objective, each a request-based SLI
+    // (a TimeSeriesRatio of good to total events) with a goal over a rolling compliance period.
+    monitoring: {
+      service: 'projects/sidefx-514513/services/executive-financial-review', serviceKind: 'custom service',
+      sli: 'request-based · TimeSeriesRatio (goodServiceFilter / totalServiceFilter)', compliancePeriod: 'rolling 7 days',
+      metric: { type: 'custom.googleapis.com/sfx/review/fulfillment', kind: 'DELTA', labels: ['objective', 'classification'] },
+    },
     objectives: [
       { objective: 'submit', question: 'Could you submit work?', target: 0.99, counts: { eligible: 47, good: 47, late: 0, failed: 0, unresolved: 0, pending: 0 }, measure: 'Acknowledged within 2 s' },
       { objective: 'on-time', question: 'Did accepted work reach its promised outcome on time?', target: 0.95, counts: { eligible: 41, good: 36, late: 2, failed: 2, unresolved: 1, pending: 3 }, measure: 'Delivered within the 120 s deadline' },
@@ -195,8 +216,8 @@
     ],
     reconciliation: { matches: true, good: 36, total: 41, through: T.evaluated, restarts: 2, emptyExports: 2 },
     burnSignals: [
-      { policy: 'On time · fast burn (1 h over 14.4×)', state: 'open', signalId: null, at: T.s2 },
-      { policy: 'On time · slow burn (6 h over 6×)', state: 'closed', signalId: null, at: null },
+      { policy: 'On time · SLO burn rate, fast: lookback 1 h, threshold 14.4', alertPolicy: 'projects/sidefx-514513/alertPolicies/4127905563318840502', selector: 'select_slo_burn_rate(…, 3600s)', state: 'open', signalId: null, at: T.s2 },
+      { policy: 'On time · SLO burn rate, slow: lookback 6 h, threshold 6', alertPolicy: 'projects/sidefx-514513/alertPolicies/4127905563318840519', selector: 'select_slo_burn_rate(…, 21600s)', state: 'closed', signalId: null, at: null },
     ],
     digest: DG.evaluation,
   };
@@ -222,7 +243,7 @@
     severity: { code: 'S3', criteria: [
       { criterion: 'One obligation threatened', basis: '1 request of the executive financial review in its render step' },
       { criterion: 'Retained work is safe', basis: 'The analysis is kept by digest; nothing has to be generated again' },
-      { criterion: 'A delegated recovery exists', basis: `Protocol ${ID.protocol} r1 permits a restart and a render from the kept review` },
+      { criterion: 'A delegated recovery exists', basis: `Protocol ${ID.protocol} r1 permits a restart; the route’s own recovery repeats the render from the kept review` },
     ] },
     digest: DG.impact,
   };
@@ -234,11 +255,11 @@
     service: 'executive-financial-review', admittedAt: '2026-11-25T17:30:00.000Z',
     admittedBy: { capability: 'approve-flight-plan', statement: 'Approve protocol renderer-unavailable-during-render revision 1 at this digest.' },
     permittedActs: [
-      { act: 'Restart the renderer’s workload', capability: 'coordinate-incident-response', operation: 'rollout restart deployment/sfx-renderer', kind: 'NEW_EFFECT', authority: 'DELEGATED', delegation: { profile: 'renderer-recovery', revision: 2, digest: DG.profile }, mayRepeat: 'Once; a second restart needs a person' },
-      { act: 'Render the page again from the kept review', capability: 'render-markdown-html-page', operation: 'render from the review kept by digest', kind: 'CONTINUE_RETAINED', authority: 'DELEGATED', delegation: { profile: 'renderer-recovery', revision: 2, digest: DG.profile }, mayRepeat: 'Yes: a render is repeated, the review is not generated again' },
-      { act: 'Switch the render step to the in-kernel renderer', capability: 'approve-flight-plan', operation: 'route revision 3 → 4 until reverted', kind: 'NEW_EFFECT', authority: 'APPROVAL', approver: { role: 'The accountable owner' }, mayRepeat: 'No: a new effect' },
+      { act: 'Restart the renderer’s workload', capability: 'coordinate-incident-response', operation: 'a rollout restart of Deployment sfx-renderer', kind: 'NEW_EFFECT', authority: 'DELEGATED', delegation: { profile: 'renderer-recovery', revision: 2, digest: DG.profile }, mayRepeat: 'Once; a second restart needs a person' },
+      { act: 'Switch the page capability to the in-kernel renderer', capability: 'approve-flight-plan', operation: 'route revision 3 → 4 until reverted', kind: 'NEW_EFFECT', authority: 'APPROVAL', approver: { role: 'The accountable owner' }, mayRepeat: 'No: a new effect' },
     ],
     notPermitted: [{ act: 'Generate the review again', why: 'The analysis is kept; generating it again is a new effect the protocol does not admit' }],
+    routeRecovery: { statement: 'Rendering again from the kept review is not an act of the response: it is the route’s own declared recovery, inside the person’s request', declaredBy: 'executive-financial-review route r3', kind: 'CONTINUE_RETAINED', mayRepeat: 'Yes: a render is repeated, the review is not generated again' },
     personRequiredWhen: ['The restart’s effect is not established within 5 minutes', 'A second restart would be needed', 'No permitted act applies'],
     restorationCondition: { statement: 'A new review renders through the route and passes its acceptance checks within the 120 s deadline, observed after the last act', observation: 'verify-service-restoration', within: 120 },
   };
@@ -251,8 +272,7 @@
     flightPlan: { digest: DG.plan, review: 'CONFORMANT' },
     acts: [
       { actId: ID.act1, act: 'Restart the renderer’s workload', capability: 'coordinate-incident-response', kind: 'NEW_EFFECT', authority: 'DELEGATED', delegation: 'renderer-recovery r2', state: 'EXECUTING' },
-      { actId: ID.act2, act: 'Render the page again from the kept review', capability: 'render-markdown-html-page', kind: 'CONTINUE_RETAINED', authority: 'DELEGATED', delegation: 'renderer-recovery r2', state: 'NOT_STARTED' },
-      { actId: ID.act3, act: 'Switch the render step to the in-kernel renderer', capability: 'approve-flight-plan', kind: 'NEW_EFFECT', authority: 'APPROVAL', approver: VIEWER.name, state: 'WAITING_APPROVAL' },
+      { actId: ID.act3, act: 'Switch the page capability to the in-kernel renderer', capability: 'approve-flight-plan', kind: 'NEW_EFFECT', authority: 'APPROVAL', approver: VIEWER.name, state: 'WAITING_APPROVAL' },
     ],
     notPermitted: [{ act: 'Generate the review again', why: 'The analysis is kept; generating it again is a new effect the protocol does not admit' }],
     personRequired: { required: false, when: ['The restart’s effect is not established within 5 minutes', 'A second restart would be needed', 'No permitted act applies'] },
@@ -261,7 +281,7 @@
     ],
   };
   R.responsePlanDone = clone(R.responsePlan);
-  R.responsePlanDone.acts[0].state = 'EXECUTED'; R.responsePlanDone.acts[1].state = 'EXECUTED'; R.responsePlanDone.acts[2].state = 'WITHDRAWN';
+  R.responsePlanDone.acts[0].state = 'EXECUTED'; R.responsePlanDone.acts[1].state = 'WITHDRAWN';
 
   /* ================================================================= acts */
   R.act1 = {
@@ -270,25 +290,15 @@
     authority: { kind: 'DELEGATED', profile: 'renderer-recovery', revision: 2, digest: DG.profile, protocol: `${ID.protocol} r1` },
     actor: { kind: 'CAPABILITY', name: 'coordinate-incident-response' }, run: ID.act1Run,
     flight: { planDigest: DG.planRestart, recording: ID.recording1, recordingDigest: DG.recording1, verdict: 'COMPLETE', closure: 'PROMISE_CLOSED', closureDigest: DG.closure1 },
-    effect: { statement: 'Deployment sfx-renderer restarted; 1 of 1 replicas available', state: 'ESTABLISHED', at: T.act1Established,
-      evidence: [ref('trace', 'Cloud Audit Logs', 'k8s.io · apps.v1.deployments.patch · sfx-renderer'), ref('source', 'Kubernetes', 'deployment/sfx-renderer · 1/1 available')] },
+    effect: { statement: 'Deployment sfx-renderer rolled out again: 1 of 1 replicas ready, its readiness probe passing', state: 'ESTABLISHED', at: T.act1Established,
+      evidence: [ref('trace', 'Cloud Audit Logs · Admin Activity', 'methodName io.k8s.apps.v1.deployments.patch · resourceName apps/v1/namespaces/default/deployments/sfx-renderer'), ref('source', 'Kubernetes', 'Deployment sfx-renderer · 1/1 replicas ready')] },
     mayRepeat: 'Once; a second restart needs a person', startedAt: T.act1Start, endedAt: T.act1Established,
   };
-  R.act1Uncertain = { ...clone(R.act1), effect: { statement: 'Restart submitted; the workload has not reported ready', state: 'UNCERTAIN', at: T.act1Uncertain, evidence: [ref('source', 'Kubernetes', 'deployment/sfx-renderer · 0/1 available')] }, endedAt: null,
+  R.act1Uncertain = { ...clone(R.act1), effect: { statement: 'Rollout restart submitted; the new Pod is not Ready', state: 'UNCERTAIN', at: T.act1Uncertain, evidence: [ref('source', 'Kubernetes', 'Deployment sfx-renderer · 0/1 replicas ready')] }, endedAt: null,
     flight: { planDigest: DG.planRestart, recording: ID.recording1, recordingDigest: null, verdict: null, closure: null, closureDigest: null } };
-  R.act2 = {
-    contractId: 'incident-response-act.v1', actId: ID.act2, incidentId: ID.incident, cohort: 'SERVICE',
-    act: 'Render the page again from the kept review', capability: 'render-markdown-html-page', kind: 'CONTINUE_RETAINED',
-    authority: { kind: 'DELEGATED', profile: 'renderer-recovery', revision: 2, digest: DG.profile, protocol: `${ID.protocol} r1` },
-    actor: { kind: 'CAPABILITY', name: 'render-markdown-html-page' }, run: ID.act2Run,
-    flight: null,
-    effect: { statement: 'The page rendered from the kept review and verified against its digest; delivered to the request’s owner', state: 'ESTABLISHED', at: T.act2Done,
-      evidence: [ref('digest', 'Kept review', DG.review), ref('digest', 'Page', DG.reviewPage)] },
-    mayRepeat: 'Yes: a render is repeated, the review is not generated again', startedAt: T.act2Start, endedAt: T.act2Done,
-  };
   R.act3 = {
     contractId: 'incident-response-act.v1', actId: ID.act3, incidentId: ID.incident, cohort: 'SERVICE',
-    act: 'Switch the render step to the in-kernel renderer', capability: 'approve-flight-plan', kind: 'NEW_EFFECT',
+    act: 'Switch the page capability to the in-kernel renderer', capability: 'approve-flight-plan', kind: 'NEW_EFFECT',
     authority: { kind: 'APPROVAL', approver: VIEWER.name, protocol: `${ID.protocol} r1`, planDigest: DG.planSwitch },
     actor: { kind: 'PERSON', name: VIEWER.name }, run: null, flight: { planDigest: DG.planSwitch, recording: null, recordingDigest: null, verdict: null, closure: null, closureDigest: null },
     effect: { statement: 'Not started: waiting for the accountable owner’s approval', state: 'NOT_STARTED', at: T.act3Proposed, evidence: [] },
@@ -310,23 +320,23 @@
   };
   R.com2 = {
     contractId: 'incident-communication.v1', communicationId: ID.com2, incidentId: ID.incident, cohort: 'SERVICE', audience: 'AFFECTED',
-    author: { kind: 'CAPABILITY', name: 'coordinate-incident-response' }, state: 'SENT', sentAt: T.notice1, carrier: 'The person’s own run (U21)',
-    reached: [{ who: 'The person whose request is affected', at: T.notice1, channel: 'Their own conversation' }],
+    author: { kind: 'CAPABILITY', name: 'coordinate-incident-response' }, state: 'SENT', sentAt: T.advisory1, carrier: 'The person’s own run (U21)',
+    reached: [{ who: 'The person whose request is affected', at: T.advisory1, channel: 'Their own conversation' }],
     statements: [
       { kind: 'DELAYED', text: 'Your review is delayed.', evidence: [ref('run', 'Your run', ID.run, { owner: PILOT.principal })] },
       { kind: 'RETAINED', text: 'Your request and completed analysis have been retained.', evidence: [ref('digest', 'Kept analysis', DG.review)] },
       { kind: 'WORKING', text: 'We are working to restore report delivery.', evidence: [ref('state', 'The service', 'DEGRADED')] },
     ],
-    digest: DG.notice1,
+    digest: DG.advisory1,
   };
   R.com3 = {
     contractId: 'incident-communication.v1', communicationId: ID.com3, incidentId: ID.incident, cohort: 'SERVICE', audience: 'AFFECTED',
-    author: { kind: 'CAPABILITY', name: 'coordinate-incident-response' }, state: 'SENT', sentAt: T.notice2, carrier: 'The person’s own run (U21)',
-    reached: [{ who: 'The person whose request is affected', at: T.notice2, channel: 'Their own conversation' }],
+    author: { kind: 'CAPABILITY', name: 'coordinate-incident-response' }, state: 'SENT', sentAt: T.advisory2, carrier: 'The person’s own run (U21)',
+    reached: [{ who: 'The person whose request is affected', at: T.advisory2, channel: 'Their own conversation' }],
     statements: [
       { kind: 'DELIVERED_LATE', text: 'Your review is ready. It was delivered after its deadline.', evidence: [ref('run', 'Your run', ID.run, { owner: PILOT.principal }), ref('digest', 'Page', DG.reviewPage)] },
     ],
-    digest: DG.notice2,
+    digest: DG.advisory2,
   };
   R.com4 = {
     contractId: 'incident-communication.v1', communicationId: ID.com4, incidentId: ID.incident, cohort: 'SERVICE', audience: 'RESPONDERS',
@@ -343,21 +353,21 @@
   /* ========================================================== restoration */
   R.restorationPending = {
     contractId: 'service-restoration-assessment.v1', assessmentId: ID.restoration, incidentId: ID.incident, cohort: 'SERVICE',
-    state: 'UNVERIFIED', physical: { statement: 'The renderer’s workload is ready: 1 of 1 replicas available', at: T.act1Established, act: ID.act1 },
+    state: 'UNVERIFIED', physical: { statement: 'The renderer’s Deployment is ready: 1 of 1 replicas ready', at: T.act1Established, act: ID.act1 },
     condition: R.protocol.restorationCondition, observation: null, verdictAt: null,
   };
   R.restoration = {
     contractId: 'service-restoration-assessment.v1', assessmentId: ID.restoration, incidentId: ID.incident, cohort: 'SERVICE',
-    state: 'VERIFIED', physical: { statement: 'The renderer’s workload is ready: 1 of 1 replicas available', at: T.act1Established, act: ID.act1 },
+    state: 'VERIFIED', physical: { statement: 'The renderer’s Deployment is ready: 1 of 1 replicas ready', at: T.act1Established, act: ID.act1 },
     condition: R.protocol.restorationCondition,
-    observation: { run: ID.restorationRun, capability: 'verify-service-restoration', startedAt: T.observationStart, what: 'A reference review rendered through the route', renderedSeconds: 9.6, checks: 'PASS', checksPassed: 7, checksTotal: 7, page: DG.observation },
+    observation: { run: ID.restorationRun, capability: 'verify-service-restoration', startedAt: T.observationStart, what: 'A reference review rendered end to end through the route (recovery validation)', renderedSeconds: 9.6, checks: 'PASS', checksPassed: 7, checksTotal: 7, page: DG.observation },
     verdictAt: T.verified, digest: DG.restoration,
   };
   R.restorationNot = {
     contractId: 'service-restoration-assessment.v1', assessmentId: 'f4a8c2e6-1b9d-4d37-a5f0-c8e2b6d1a943', incidentId: ID.incident, cohort: 'SERVICE',
-    state: 'NOT_RESTORED', physical: { statement: 'The renderer’s workload is ready: 1 of 1 replicas available', at: T.act1Established, act: ID.act1 },
+    state: 'NOT_RESTORED', physical: { statement: 'The renderer’s Deployment is ready: 1 of 1 replicas ready', at: T.act1Established, act: ID.act1 },
     condition: R.protocol.restorationCondition,
-    observation: { run: '0b7d3f9a-5c1e-4a86-b2d4-e9f6a3c8d150', capability: 'verify-service-restoration', startedAt: T.observationStart, what: 'A reference review rendered through the route', renderedSeconds: null, checks: 'NOT_RENDERED', checksPassed: 0, checksTotal: 7, page: null, finding: 'RENDERER_UNAVAILABLE' },
+    observation: { run: '0b7d3f9a-5c1e-4a86-b2d4-e9f6a3c8d150', capability: 'verify-service-restoration', startedAt: T.observationStart, what: 'A reference review rendered end to end through the route (recovery validation)', renderedSeconds: null, checks: 'NOT_RENDERED', checksPassed: 0, checksTotal: 7, page: null, finding: 'RENDERER_UNAVAILABLE' },
     verdictAt: T.verified, digest: 'sha256:7e1f4a9c2d6b8e0f3a5c7d9b1e4f6a8c0d2e5b7f9a1c3e6d8b0f2a4c6e9d1b35',
   };
 
@@ -367,23 +377,23 @@
     { step: 'RESPONSE_IN_PROGRESS', state: s3[0], at: s3[1] }, { step: 'RESTORATION_PENDING_VERIFICATION', state: s4[0], at: s4[1] },
   ];
   const TIMELINE = [
-    { at: T.s2, actor: 'Cloud Monitoring', kind: 'SIGNAL', line: 'Alert: renderer workload unavailable (3 notifications, one condition)', evidence: [ref('signal', 'Alert', ID.alert)] },
+    { at: T.s2, actor: 'Cloud Monitoring', kind: 'SIGNAL', line: 'Cloud Monitoring alert opened: Renderer workload unavailable (alerting-policy condition: available replicas below 1 for 30 s); 3 notifications, one alert', evidence: [ref('signal', 'Alert', ID.alert)] },
     { at: T.s1, actor: 'The estate', kind: 'SIGNAL', line: 'A run’s render step is not established; its deadline is near', evidence: [ref('run', 'Another person’s run', ID.run, { owner: PILOT.principal })] },
     { at: T.condition, actor: 'observe-service-condition', kind: 'CONDITION', line: 'The two signals correlated: the service is degraded', evidence: [ref('record', 'Condition', DG.condition)] },
     { at: T.impact, actor: 'resolve-incident-impact', kind: 'IMPACT', line: 'One obligation threatened, one consumer, severity 3', evidence: [ref('record', 'Impact', DG.impact)] },
     { at: T.established, actor: 'establish-incident', kind: 'ESTABLISHED', line: 'Incident established; accountable owner: Sidney Jones', evidence: [ref('record', 'Incident', DG.incident)] },
     { at: T.com1, actor: 'coordinate-incident-response', kind: 'COMMUNICATION', line: 'Responders told: incident established', evidence: [ref('record', 'Communication', R.com1.digest)] },
     { at: T.resolved, actor: 'resolve-incident-response', kind: 'RESPONSE_RESOLVED', line: `Protocol ${ID.protocol} r1 applies; the plan was reviewed conformant`, evidence: [ref('digest', 'Flight plan', DG.plan)] },
-    { at: T.notice1, actor: 'coordinate-incident-response', kind: 'NOTICE', line: 'The affected person told: delayed, retained, working', evidence: [ref('record', 'Notice', DG.notice1)] },
+    { at: T.advisory1, actor: 'coordinate-incident-response', kind: 'ADVISORY', line: 'The affected person told: delayed, retained, working', evidence: [ref('record', 'Advisory', DG.advisory1)] },
     { at: T.act1Start, actor: 'coordinate-incident-response', kind: 'ACT', line: 'Restart the renderer’s workload (delegated: renderer-recovery r2)', evidence: [ref('flight', 'Flight', ID.act1Run)] },
-    { at: T.act1Uncertain, actor: 'coordinate-incident-response', kind: 'ACT_EFFECT', line: 'Restart submitted; its effect is not established', evidence: [ref('source', 'Kubernetes', '0/1 available')] },
+    { at: T.act1Uncertain, actor: 'coordinate-incident-response', kind: 'ACT_EFFECT', line: 'Restart submitted; its effect is not established', evidence: [ref('source', 'Kubernetes', 'Deployment sfx-renderer · 0/1 replicas ready')] },
   ];
   const TIMELINE_LATER = [
     { at: T.act3Proposed, actor: 'resolve-incident-response', kind: 'APPROVAL_WAITING', line: 'Switching to the in-kernel renderer waits for the accountable owner’s approval', evidence: [ref('digest', 'Plan', DG.planSwitch)] },
-    { at: T.act1Established, actor: 'Kubernetes', kind: 'ACT_EFFECT', line: 'The restart’s effect is established: 1 of 1 replicas available. Recovery stays unverified', evidence: [ref('source', 'Kubernetes', '1/1 available')] },
-    { at: T.act2Start, actor: 'render-markdown-html-page', kind: 'ACT', line: 'Render the page again from the kept review (delegated: renderer-recovery r2)', evidence: [ref('digest', 'Kept review', DG.review)] },
+    { at: T.act1Established, actor: 'Kubernetes', kind: 'ACT_EFFECT', line: 'The restart’s effect is established: 1 of 1 replicas ready. Recovery stays unverified', evidence: [ref('source', 'Kubernetes', 'Deployment sfx-renderer · 1/1 replicas ready')] },
+    { at: T.act2Start, actor: 'The person’s request', kind: 'ROUTE_RECOVERY', line: 'The person’s request repeated its render from the kept review: the route’s own declared recovery, not an act of the response', evidence: [ref('run', 'Another person’s run', ID.run, { owner: PILOT.principal }), ref('digest', 'Kept review', DG.review)] },
     { at: T.delivered, actor: 'The route', kind: 'DELIVERED', line: 'The page was delivered, 3m 47s after its deadline. The obligation stays late', evidence: [ref('digest', 'Page', DG.reviewPage)] },
-    { at: T.notice2, actor: 'coordinate-incident-response', kind: 'NOTICE', line: 'The affected person told: delivered after its deadline', evidence: [ref('record', 'Notice', DG.notice2)] },
+    { at: T.advisory2, actor: 'coordinate-incident-response', kind: 'ADVISORY', line: 'The affected person told: delivered after its deadline', evidence: [ref('record', 'Advisory', DG.advisory2)] },
     { at: T.verified, actor: 'verify-service-restoration', kind: 'RESTORATION', line: 'A new review rendered through the route met the restoration condition: verified', evidence: [ref('record', 'Restoration', DG.restoration)] },
     { at: T.closed, actor: 'establish-incident', kind: 'CLOSED', line: 'Closed as restored; the obligation stays late', evidence: [ref('record', 'Incident', DG.incidentKept)] },
   ];
@@ -410,13 +420,13 @@
     ...clone(R.incident), state: 'RESTORATION_PENDING', recovery: { state: 'UNVERIFIED', at: T.act1Established },
     stateHistory: [...clone(R.incident.stateHistory), { state: 'RESTORATION_PENDING', at: T.pending }],
     obligations: [{ run: ID.run, state: 'LATE', deadline: T.deadline, deliveredAt: T.delivered, lateBySeconds: SECONDS.late, owner: PILOT.principal }],
-    steps: steps(['DONE', T.condition], ['DONE', T.impact], ['DONE', T.act2Done], ['CURRENT', T.pending]),
+    steps: steps(['DONE', T.condition], ['DONE', T.impact], ['DONE', T.act1Established], ['CURRENT', T.pending]),
     restorationId: ID.restoration, timeline: [...TIMELINE, ...TIMELINE_LATER.slice(0, 5)],
   };
   // Between the restoration's verdict and the closure: recovery verified, the incident not yet closed.
   R.incidentVerified = {
     ...clone(R.incidentPending), condition: { state: 'WITHIN_OBJECTIVE', at: T.verified }, recovery: { state: 'VERIFIED', at: T.verified },
-    steps: steps(['DONE', T.condition], ['DONE', T.impact], ['DONE', T.act2Done], ['DONE', T.verified]),
+    steps: steps(['DONE', T.condition], ['DONE', T.impact], ['DONE', T.act1Established], ['DONE', T.verified]),
     timeline: [...TIMELINE, ...TIMELINE_LATER.slice(0, 6)], digest: 'sha256:9f2c6a1e4d8b0f3a7c5e9d1b3f6a8c0e2d4b7f9a1c3e5d8b0a2f4c6e9d1b3a57',
   };
   R.incidentClosed = {
@@ -424,7 +434,7 @@
     condition: { state: 'WITHIN_OBJECTIVE', at: T.verified }, recovery: { state: 'VERIFIED', at: T.verified },
     stateHistory: [...clone(R.incident.stateHistory), { state: 'RESTORATION_PENDING', at: T.pending }, { state: 'CLOSED_RESTORED', at: T.closed }],
     obligations: [{ run: ID.run, state: 'LATE', deadline: T.deadline, deliveredAt: T.delivered, lateBySeconds: SECONDS.late, owner: PILOT.principal }],
-    steps: steps(['DONE', T.condition], ['DONE', T.impact], ['DONE', T.act2Done], ['DONE', T.verified]),
+    steps: steps(['DONE', T.condition], ['DONE', T.impact], ['DONE', T.act1Established], ['DONE', T.verified]),
     restorationId: ID.restoration, learningId: ID.learning, timeline: [...TIMELINE, ...TIMELINE_LATER],
     times: { detectionToRecognition: SECONDS.recognition, response: SECONDS.response, restoration: SECONDS.restoration },
     digest: DG.incidentKept,
@@ -482,14 +492,25 @@
     protocol: null, responsePlanId: null, restorationId: null, learningId: null, timeline: [], digest: 'sha256:1c4f7a0d3e6b9c2f5a8d1e4b7c0f3a6d9e2b5c8f1a4d7e0b3c6f9a2d5e8b1c47',
   };
 
+  // The three facts the frame draws itself (3.4, draft 2): members that are not codes, so no view can recolor them:
+  // whether the service is observed, whether the incident is active, whether its restoration is verified.
+  for (const k of ['incident', 'incidentPending', 'incidentVerified', 'incidentClosed', 'incidentUnresolved', 'incidentNoProtocol', 'incidentInvariant']) {
+    const r = R[k];
+    r.active = !/^CLOSED_/.test(r.state);
+    r.condition = { ...r.condition, observed: r.condition.state !== 'UNOBSERVED' };
+    r.recovery = { ...r.recovery, verified: r.recovery.state === 'VERIFIED' };
+  }
+  R.condition.observed = true; R.conditionNow.observed = true; R.conditionUnobserved.observed = false;
+  R.restorationPending.verified = false; R.restoration.verified = true; R.restorationNot.verified = false;
+
   /* ============================================================= learning */
   R.learning = {
     contractId: 'incident-learning.v1', learningId: ID.learning, cohort: 'SERVICE', incidents: [ID.incident], resolvedAt: T.learningRead,
     resolvedBy: { capability: 'resolve-incident-learning', run: '4a7d0c3f-6e9b-4b25-8d1f-c3e6a9d2f580' },
     findings: [
-      { findingId: 'F1', statement: 'The renderer becomes unavailable when concurrent renders pass its tested envelope (4 per process): the heap reaches its limit and the container is killed.',
+      { findingId: 'F1', statement: 'The renderer becomes unavailable when concurrent renders pass its tested envelope (4 per process): the JVM heap reaches the container’s memory limit and the container is OOMKilled.',
         layer: 'The provider’s operating envelope', seenIn: [{ kind: 'INCIDENT', id: ID.incident }, { kind: 'REHEARSAL', id: ID.rh1 }],
-        evidence: [ref('trace', 'Cloud Logging', 'OOMKilled · sfx-renderer-7d9c5b-x2kq8 · 19:15:09'), ref('trace', 'Cloud Trace', 'trace 4bf92f3577b34da6a3ce929d0e0e4736'), ref('digest', 'JVM capture', 'sha256:6a1d4f7b0e3c9a2d5f8b1e4c7a0d3f6b9e2c5a8d1f4b7e0c3a6d9f2b5e8c1a47'), ref('digest', 'Tested profile', DG.profile)], digest: DG.finding },
+        evidence: [ref('trace', 'Cloud Logging · LogEntry', 'Pod sfx-renderer-7d9c5b-x2kq8 · container sfx-renderer · OOMKilled · insertId 1x9k3a7f2b8c'), ref('trace', 'Cloud Trace', 'trace projects/sidefx-514513/traces/4bf92f3577b34da6a3ce929d0e0e4736 · span 00f067aa0ba902b7'), ref('digest', 'JVM capture', 'sha256:6a1d4f7b0e3c9a2d5f8b1e4c7a0d3f6b9e2c5a8d1f4b7e0c3a6d9f2b5e8c1a47'), ref('digest', 'Tested profile', DG.profile)], digest: DG.finding },
     ],
     hypotheses: [
       { hypothesisId: 'H1', statement: 'Raise the heap share from 60% to 75% of the container limit', author: { kind: 'MODEL', name: 'A model (ask-model)' }, state: 'NOT_HELD',
@@ -507,24 +528,24 @@
   R.scenarios = [
     { contractId: 'reliability-scenario.v1', scenarioId: ID.protocol, revision: 1, statement: 'The renderer on GKE is delayed or unavailable while a review’s page is rendered', protocol: `${ID.protocol} r1`,
       predicted: [
-        { step: 'SIGNAL', line: 'Cloud Monitoring reports the workload unavailable; the estate reports the render step not established' },
+        { step: 'SIGNAL', line: 'A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established' },
         { step: 'CONDITION', line: 'The service is classified degraded from both signals' },
         { step: 'INCIDENT', line: 'One incident is established, severity 3, with its owner' },
         { step: 'RESPONSE', line: 'The protocol applies; the restart runs under its delegation' },
-        { step: 'NOTICE', line: 'The affected person is told: delayed, retained, working' },
-        { step: 'RECOVERY', line: 'The workload is ready; recovery stays unverified' },
+        { step: 'ADVISORY', line: 'The affected person is told: delayed, retained, working' },
+        { step: 'RECOVERY', line: 'The Deployment’s replica is ready; recovery stays unverified' },
         { step: 'RESTORATION', line: 'A new review renders through the route; restoration verified' },
       ], rehearsals: 3 },
     { contractId: 'reliability-scenario.v1', scenarioId: 'alert-channel-silent', revision: 1, statement: 'The alert’s channel to the estate stops delivering while the service runs', protocol: null,
-      predicted: [{ step: 'SIGNAL', line: 'No notification arrives for 10 minutes' }, { step: 'CONDITION', line: 'The service is classified unobserved, with since when' }, { step: 'INCIDENT', line: 'No incident: unobserved is not a failure of the service' }], rehearsals: 0 },
+      predicted: [{ step: 'SIGNAL', line: 'No Pub/Sub message arrives for 10 minutes; the subscription’s oldest unacknowledged message age stays 0' }, { step: 'CONDITION', line: 'The service is classified unobserved, with since when' }, { step: 'INCIDENT', line: 'No incident: unobserved is not a failure of the service' }], rehearsals: 0 },
     { contractId: 'reliability-scenario.v1', scenarioId: 'provider-reported-event', revision: 1, statement: 'Google reports a disruption in the service’s region', protocol: null,
-      predicted: [{ step: 'SIGNAL', line: 'A provider-reported event arrives (Personalized Service Health)' }, { step: 'CONDITION', line: 'It may affect the service; the estate’s own evidence decides' }], rehearsals: 0, waits: 'LT1' },
+      predicted: [{ step: 'SIGNAL', line: 'A Personalized Service Health event arrives, its project relevance Related' }, { step: 'CONDITION', line: 'It may affect the service; the estate’s own evidence decides' }], rehearsals: 0, waits: 'LT1' },
   ];
   const PREDICTED = R.scenarios[0].predicted;
   const rehearsal = (id, at, verdict, hypothesis, recorded, digest, extra = {}) => ({
     contractId: 'reliability-rehearsal.v1', rehearsalId: id, cohort: 'REHEARSAL', scenario: ID.protocol, scenarioRevision: 1, at,
-    confinement: { where: 'Its own subject workload, sfx-renderer-rehearsal, in sfx-development', window: '30 minutes, no pilot request admitted', requests: 'Six reference reviews by digest, admitted by the rehearsal' },
-    disturbance: 'Six concurrent renders against one renderer process (its envelope is 4)', hypothesis, predicted: PREDICTED, recorded, verdict,
+    confinement: { where: 'Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development', window: '30 minutes, no pilot request admitted', requests: 'Six reference reviews by digest, admitted by the rehearsal' },
+    disturbance: 'Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)', hypothesis, predicted: PREDICTED, recorded, verdict,
     run: extra.run ?? null, digest, ...extra,
   });
   const recordedAll = PREDICTED.map((p, i) => ({ step: p.step, line: p.line, at: `+${[30, 41, 46, 58, 61, 134, 165][i]} s`, verdict: 'AS_PREDICTED' }));
@@ -590,7 +611,8 @@
         { label: 'Source’s identity', value: { pointer: '/sourceIdentity', as: 'id' } }, { label: 'First observed', value: { pointer: '/observedAt', as: 'date-time' } },
         { label: 'Notifications', value: { pointer: '/notifications', as: 'number' } }, { label: 'Last notified', value: { pointer: '/lastNotifiedAt', as: 'date-time' } },
         { label: 'Taken as', value: { pointer: '/takenAs', as: 'code', map: 'takenAs' } } ] },
-      { primitive: 'nested', label: 'As the source gave it', pointer: '/asGiven' },
+      { primitive: 'nested', label: 'As the source gave it', pointer: '/asGiven', verbatim: true, note: 'Exactly as the source gave it, with its own field names. A Cloud Monitoring notification names its alert “incident”; a SideFX incident is a different thing.' },
+      { primitive: 'table', label: 'Delivered by Pub/Sub: one alert, each publish its own message', optional: true, rows: { pointer: '/transport/messages' }, columns: [{ label: 'messageId', value: { pointer: '/messageId', as: 'id' } }, { label: 'publishTime', value: { pointer: '/publishTime', as: 'date-time' } }] },
       { primitive: 'callout', when: { pointer: '/correlation/proves', equals: false }, tone: 'neutral', text: 'Correlated with another signal. Neither proves the other.' },
       { primitive: 'evidence', label: 'Payload', items: [{ label: 'Digest', value: { pointer: '/payloadDigest', as: 'digest' } }] },
     ],
@@ -603,10 +625,11 @@
     contractId: 'service-level-evaluation.v1', name: 'Service-level evaluation', revision: 1, state: 'published',
     blocks: [
       { primitive: 'table', label: 'Objectives, counts first', rows: { pointer: '/objectives' }, columns: [
-        { label: 'Question', value: { pointer: '/question', as: 'text' } }, { label: 'Eligible', value: { pointer: '/counts/eligible', as: 'number' } },
-        { label: 'Good', value: { pointer: '/counts/good', as: 'number' } }, { label: 'Late', value: { pointer: '/counts/late', as: 'number' } },
+        { label: 'Question', value: { pointer: '/question', as: 'text' } }, { label: 'Eligible (total events)', value: { pointer: '/counts/eligible', as: 'number' } },
+        { label: 'Good (good events)', value: { pointer: '/counts/good', as: 'number' } }, { label: 'Late', value: { pointer: '/counts/late', as: 'number' } },
         { label: 'Failed', value: { pointer: '/counts/failed', as: 'number' } }, { label: 'Unresolved', value: { pointer: '/counts/unresolved', as: 'number' } },
         { label: 'Pending', value: { pointer: '/counts/pending', as: 'number' } } ] },
+      { primitive: 'facts', label: 'In Cloud Monitoring', optional: true, rows: [{ label: 'Service', value: { pointer: '/monitoring/service', as: 'id' } }, { label: 'SLI', value: { pointer: '/monitoring/sli', as: 'text' } }, { label: 'Compliance period', value: { pointer: '/monitoring/compliancePeriod', as: 'text' } }, { label: 'User-defined metric', value: { pointer: '/monitoring/metric/type', as: 'id' } }] },
       { primitive: 'table', label: 'Every bad outcome', rows: { pointer: '/badOutcomes' }, columns: [{ label: 'Run', value: { pointer: '/run', as: 'id' } }, { label: 'Counted as', value: { pointer: '/countedAs', as: 'code', map: 'counted' } }, { label: 'When', value: { pointer: '/at', as: 'date-time' } }], empty: 'No bad outcome in the window' },
     ],
     maps: {
@@ -643,10 +666,10 @@
       severity: VIEWS['incident-impact.v1'].maps.severity,
       steps: { SIGNAL_CORRELATED: { label: 'Signal correlated' }, IMPACT_ESTABLISHED: { label: 'Impact established' }, RESPONSE_IN_PROGRESS: { label: 'Response in progress' }, RESTORATION_PENDING_VERIFICATION: { label: 'Restoration pending verification' } },
       stepStates: { DONE: tone('Done', 'neutral'), CURRENT: tone('Now', 'caution'), WAITING: tone('Waiting', 'neutral') },
-      roles: { COMMAND: { label: 'Command' }, OPERATIONS: { label: 'Operations' }, COMMUNICATIONS: { label: 'Communications' } },
+      roles: { COMMAND: { label: 'Incident Commander' }, OPERATIONS: { label: 'Operations Lead' }, COMMUNICATIONS: { label: 'Communications Lead' } },
       begunBy: { CONDITION: { label: 'A condition of the service' }, INVARIANT_VIOLATION: { label: 'An invariant violated' } },
       obligations: VIEWS['incident-impact.v1'].maps.obligations,
-      entryKinds: { SIGNAL: { label: 'Signal' }, CONDITION: { label: 'Condition' }, IMPACT: { label: 'Impact' }, ESTABLISHED: { label: 'Established' }, RESPONSE_RESOLVED: { label: 'Response' }, APPROVAL_WAITING: { label: 'Approval' }, ACT: { label: 'Act' }, ACT_EFFECT: { label: 'Effect' }, NOTICE: { label: 'Notice' }, COMMUNICATION: { label: 'Update' }, DELIVERED: { label: 'Delivery' }, RESTORATION: { label: 'Restoration' }, CLOSED: { label: 'Closed' } },
+      entryKinds: { SIGNAL: { label: 'Signal' }, CONDITION: { label: 'Condition' }, IMPACT: { label: 'Impact' }, ESTABLISHED: { label: 'Established' }, RESPONSE_RESOLVED: { label: 'Response' }, APPROVAL_WAITING: { label: 'Approval' }, ACT: { label: 'Act' }, ACT_EFFECT: { label: 'Effect' }, ROUTE_RECOVERY: { label: 'The request’s own recovery' }, ADVISORY: { label: 'Advisory' }, COMMUNICATION: { label: 'Update' }, DELIVERED: { label: 'Delivery' }, RESTORATION: { label: 'Restoration' }, CLOSED: { label: 'Closed' } },
     },
   };
   VIEWS['incident-protocol.v1'] = {
@@ -655,6 +678,7 @@
       { primitive: 'headline', kicker: 'Protocol', title: { pointer: '/scenario', as: 'text' }, subtitle: { pointer: '/protocolId', as: 'id' } },
       { primitive: 'table', label: 'Permitted acts', rows: { pointer: '/permittedActs' }, columns: [{ label: 'Act', value: { pointer: '/act', as: 'text' } }, { label: 'Kind', value: { pointer: '/kind', as: 'code', map: 'kinds' } }, { label: 'Authority', value: { pointer: '/authority', as: 'code', map: 'authority' } }, { label: 'What may repeat', value: { pointer: '/mayRepeat', as: 'text' } }], empty: 'No act is permitted: a person is required' },
       { primitive: 'table', label: 'Not permitted', rows: { pointer: '/notPermitted' }, columns: [{ label: 'Act', value: { pointer: '/act', as: 'text' } }, { label: 'Why', value: { pointer: '/why', as: 'text' } }], empty: 'Nothing is named as not permitted' },
+      { primitive: 'facts', label: 'Not an act of the response', optional: true, rows: [{ label: 'The route’s own recovery', value: { pointer: '/routeRecovery/statement', as: 'text' } }, { label: 'Declared by', value: { pointer: '/routeRecovery/declaredBy', as: 'id' } }, { label: 'What may repeat', value: { pointer: '/routeRecovery/mayRepeat', as: 'text' } }] },
       { primitive: 'list', label: 'A person is required when', items: { pointer: '/personRequiredWhen' }, item: { pointer: '', as: 'text' } },
       { primitive: 'facts', label: 'Restoration condition', rows: [{ label: 'Condition', value: { pointer: '/restorationCondition/statement', as: 'text' } }, { label: 'Observed by', value: { pointer: '/restorationCondition/observation', as: 'id' } }] },
     ],
@@ -718,8 +742,8 @@
   VIEWS['incident-learning.v1'] = {
     contractId: 'incident-learning.v1', name: 'Learning', revision: 1, state: 'published',
     blocks: [
-      { primitive: 'table', label: 'Findings', rows: { pointer: '/findings' }, columns: [{ label: 'Finding', value: { pointer: '/statement', as: 'text' } }, { label: 'Layer', value: { pointer: '/layer', as: 'text' } }], empty: 'No finding yet' },
-      { primitive: 'table', label: 'Hypotheses', rows: { pointer: '/hypotheses' }, columns: [{ label: 'Hypothesis', value: { pointer: '/statement', as: 'text' } }, { label: 'State', value: { pointer: '/state', as: 'code', map: 'hypotheses' } }, { label: 'In rehearsal', value: { pointer: '/result', as: 'text' } }, { label: 'Its change', value: { pointer: '/change/closure', as: 'code', map: 'verdicts' } }], empty: 'No hypothesis yet' },
+      { primitive: 'table', label: 'Findings: the contributing factors', rows: { pointer: '/findings' }, columns: [{ label: 'Finding', value: { pointer: '/statement', as: 'text' } }, { label: 'Layer', value: { pointer: '/layer', as: 'text' } }], empty: 'No finding yet' },
+      { primitive: 'table', label: 'Hypotheses: corrective actions, each rehearsed', rows: { pointer: '/hypotheses' }, columns: [{ label: 'Hypothesis', value: { pointer: '/statement', as: 'text' } }, { label: 'State', value: { pointer: '/state', as: 'code', map: 'hypotheses' } }, { label: 'In rehearsal', value: { pointer: '/result', as: 'text' } }, { label: 'Its change', value: { pointer: '/change/closure', as: 'code', map: 'verdicts' } }], empty: 'No hypothesis yet' },
     ],
     maps: {
       hypotheses: { PROPOSED: tone('Proposed', 'neutral'), REHEARSING: tone('In rehearsal', 'caution'), HELD: tone('Held', 'neutral'), NOT_HELD: tone('Did not hold', 'caution'), PROMOTED: tone('Promoted: promise closed', 'neutral') },
@@ -729,7 +753,7 @@
   VIEWS['reliability-rehearsal.v1'] = {
     contractId: 'reliability-rehearsal.v1', name: 'Rehearsal', revision: 1, state: 'published', outcomeStatus: { pointer: '/verdict', map: 'verdicts' },
     blocks: [
-      { primitive: 'facts', label: 'Confined', rows: [{ label: 'Where', value: { pointer: '/confinement/where', as: 'text' } }, { label: 'Window', value: { pointer: '/confinement/window', as: 'text' } }, { label: 'Requests', value: { pointer: '/confinement/requests', as: 'text' } }, { label: 'Disturbance', value: { pointer: '/disturbance', as: 'text' } }] },
+      { primitive: 'facts', label: 'A recovery exercise, confined', rows: [{ label: 'Where', value: { pointer: '/confinement/where', as: 'text' } }, { label: 'Window', value: { pointer: '/confinement/window', as: 'text' } }, { label: 'Requests', value: { pointer: '/confinement/requests', as: 'text' } }, { label: 'Disturbance', value: { pointer: '/disturbance', as: 'text' } }] },
       { primitive: 'comparison', label: 'The predicted circuit beside the recording', left: { label: 'Predicted', rows: { pointer: '/predicted' } }, right: { label: 'Recorded', rows: { pointer: '/recorded' } }, key: { pointer: '/step' }, line: { pointer: '/line', as: 'text' }, verdict: { pointer: '/verdict', as: 'code', map: 'stepVerdicts' } },
     ],
     maps: {
@@ -844,9 +868,9 @@
         planDigest: DG.planRestart, clearance: { kind: 'DELEGATED', profile: 'renderer-recovery r2', digest: DG.profile },
         recording: ID.recording1, recordingDigest: DG.recording1, verdict: 'COMPLETE', closure: 'PROMISE_CLOSED', closureDigest: DG.closure1,
         obligations: [
-          { obligation: 'The restart is admitted under the delegation', evidence: 'Cloud Audit Logs: apps.v1.deployments.patch by the renderer-operations identity', state: 'MET' },
-          { obligation: 'The workload reports ready', evidence: 'deployment/sfx-renderer · 1/1 available at 2:19:12 PM ET', state: 'MET' },
-          { obligation: 'Nothing else changes', evidence: 'No other resource in the audit log during the flight', state: 'MET' },
+          { obligation: 'The restart is admitted under the delegation', evidence: 'Cloud Audit Logs (Admin Activity): methodName io.k8s.apps.v1.deployments.patch, authenticationInfo.principalEmail renderer-operations@sidefx-514513.iam.gserviceaccount.com', state: 'MET' },
+          { obligation: 'The workload reports ready', evidence: 'Deployment sfx-renderer: 1 of 1 replicas ready at 2:19:12 PM ET', state: 'MET' },
+          { obligation: 'Nothing else changes', evidence: 'No other resourceName in the Admin Activity audit log during the flight', state: 'MET' },
         ],
         steps: [
           { step: 'Open the flight recording', at: T.act1Start, verdict: 'COMPLETE' },
@@ -872,7 +896,7 @@
   /* ============================================================== program */
   const PROGRAM = {
     project: { id: 'reliability', name: 'Reliability and incident operations', color: 'orchid', role: 'operations' },
-    plan: { title: 'Cloud reliability and incident operations: build plan', href: 'docs/incident-operations-plan.md', commit: '82bb358', status: 'Proposal, draft 1' },
+    plan: { title: 'Cloud reliability and incident operations: build plan', href: 'docs/incident-operations-plan.md', commit: '41c5661', status: 'Proposal, draft 2' },
     doneWhen: 'A simulated failure of the renderer on GKE is detected, correlated with a real executive-financial-review obligation, responded to under admitted authority, recovered or accurately classified as unresolved, and converted into retained learning.',
     steps: [
       { id: 'step-1', title: 'Connect service-level evidence and cloud signals', units: [
@@ -888,7 +912,7 @@
         { id: 'RS1', title: 'The first protocol and its response profile', kind: 'E', state: 'not-started', waits: ['IN1', 'FE2', 'GCP integration units 5 and 6'] },
         { id: 'RS2', title: 'The propose post, an act’s turn, its approval', kind: 'W', state: 'not-started', waits: ['The GCP plan’s A1', 'RS1'] },
         { id: 'RS3', title: 'Communications, each statement with its evidence', kind: 'E', state: 'not-started', waits: ['RS1', 'Owner input 1'] },
-        { id: 'RS4', title: 'The notice on the person’s own turn', kind: 'W', state: 'not-started', waits: ['U21', 'RS3'] } ] },
+        { id: 'RS4', title: 'The advisory on the person’s own turn', kind: 'W', state: 'not-started', waits: ['U21', 'RS3'] } ] },
       { id: 'step-4', title: 'Verify the experience and close', units: [
         { id: 'RV1', title: 'verify-service-restoration', kind: 'E', state: 'not-started', waits: ['RS1'] },
         { id: 'RV2', title: 'The recovery section and the closed incident', kind: 'W', state: 'not-started', waits: ['IN2'] } ] },
@@ -915,7 +939,7 @@
   /* ============================================================= sidebar */
   const CONVS = [
     { id: ID.convOps, title: 'Incident 5b2d8e40: the renderer on GKE', href: '#approve-act', pdot: 'orchid' },
-    { id: ID.conv, title: 'Executive review of KSTD', href: '#notice', viewer: 'pilot' },
+    { id: ID.conv, title: 'Executive review of KSTD', href: '#advisory', viewer: 'pilot' },
     { id: ID.convD13, title: 'Demonstration 1, unit 3: The provider service', href: '#run', pdot: 'indigo' },
     { id: 'c9w4e2r7t5y1u', title: 'Prepare the weekly estate health readout', href: '#run-incomplete' },
     { id: 'c2m8k4p6r1t9v', title: 'Generate a financial performance report for HLDM', href: '#runs' },

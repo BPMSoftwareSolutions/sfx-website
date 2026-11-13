@@ -161,7 +161,7 @@
     const burns = Array.isArray(ev.burnSignals) ? ev.burnSignals : [];
     const burnHtml = burns.length
       ? `<ul class="wb-hl-burn">${burns.map((b) => `<li>${ic('signal', 'wb-i-xs')}<span class="wb-hl-burn-p">${esc(b.policy)}</span><code title="As Cloud Monitoring reports it">${esc(b.state)}</code>${b.at ? `<span class="wb-muted">since ${IO.when(b.at, { seconds: true })}</span>` : ''}</li>`).join('')}</ul>`
-      : IO.absence('none', { compact: true, title: 'No burn signal' });
+      : IO.absence('none', { compact: true, title: 'No SLO burn-rate alert open' });
 
     const records = `<div class="wb-stack">${IO.recordCard({ doc: cond, title: 'The service’s condition', compact: true })}${IO.recordCard({ doc: ev, title: 'The evaluation', kept: { by: approver, at: ev.evaluatedAt, digest: ev.digest } })}</div>`;
     const body = `${ctx}
@@ -169,7 +169,7 @@
       ${section('Objectives, counts first', `<div class="wb-hl-objs">${(ev.objectives || []).map(objective).join('')}</div>${rules}`, { aside: 'Each percentage follows its counts' })}
       ${section('Every bad outcome, read individually', badHtml, { aside: `${bad.length} in the window` })}
       ${section('From records to Cloud Monitoring', recon)}
-      ${section('Burn signals', burnHtml, { aside: 'Second, and small: at pilot volume a burn rate is unstable, so the counts lead' })}
+      ${section('SLO burn-rate alerts', burnHtml, { aside: 'Second, and small: at pilot volume a burn rate is unstable, so the counts lead' })}
       ${section('The records behind this page', records)}
       ${stateSwitch('service-levels', flags, [['', 'Evaluated'], ['today', 'Today: not declared']], '')}`;
     return tabPage('service-levels', body, { service, signals: signalsOf(R).length, pill: 'closed' });
@@ -202,11 +202,11 @@
     contractId: 'signal-channel.v1', name: 'Signal channel (local stopgap)', revision: 1, state: 'published', outcomeStatus: { pointer: '/state', map: 'states' },
     blocks: [
       { primitive: 'status', items: [{ label: 'State', value: { pointer: '/state', as: 'code', map: 'states' } }, { label: 'Last notification', value: { pointer: '/lastNotificationAt', as: 'date-time', seconds: true, absence: 'Not reported to the estate' } }] },
-      { primitive: 'facts', rows: [{ label: 'Medium', value: { pointer: '/medium', as: 'code', map: 'media' } }, { label: 'Identity', value: { pointer: '/channelId', as: 'id' } }, { label: 'Reported by', value: { pointer: '/reportedBy', as: 'id' } }] },
+      { primitive: 'facts', rows: [{ label: 'Medium', value: { pointer: '/medium', as: 'code', map: 'media' } }, { label: 'Identity', value: { pointer: '/channelId', as: 'id' } }, { label: 'Topic', value: { pointer: '/topic', as: 'id' } }, { label: 'Backlog (unacknowledged)', value: { pointer: '/backlog', as: 'number' } }, { label: 'Oldest unacknowledged message age (s)', value: { pointer: '/oldestUnackedMessageAgeSeconds', as: 'number' } }, { label: 'Reported by', value: { pointer: '/reportedBy', as: 'id' } }] },
     ],
     maps: {
       states: { DELIVERING: { label: 'Delivering', tone: 'neutral' }, ENABLED: { label: 'Enabled', tone: 'neutral' }, NOT_DELIVERING: { label: 'Not delivering', tone: 'caution' }, UNOBSERVED: { label: 'Unobserved', tone: 'caution' } },
-      media: { PUBSUB: { label: 'Pub/Sub subscription' }, EMAIL: { label: 'Email' } },
+      media: { PUBSUB: { label: 'Pub/Sub notification channel · topic · pull subscription' }, EMAIL: { label: 'Email notification channel' } },
       consumers: { ESTATE: { label: 'The estate’s receiver' }, OWNER: { label: 'The responsible owner' } },
     },
   };
@@ -215,7 +215,7 @@
     const service = d.R.evaluation.service;
     const silent = !!o.unobservedSince;
     return [
-      { contractId: CHANNEL_VIEW.contractId, channelId: `${project}/subscriptions/estate-receiver`, cohort: 'SERVICE', service, consumer: 'ESTATE', medium: 'PUBSUB',
+      { contractId: CHANNEL_VIEW.contractId, channelId: `${project}/subscriptions/estate-receiver`, topic: `${project}/topics/sfx-monitoring-alerts`, backlog: 0, oldestUnackedMessageAgeSeconds: 0, cohort: 'SERVICE', service, consumer: 'ESTATE', medium: 'PUBSUB',
         state: silent ? 'UNOBSERVED' : 'DELIVERING', lastNotificationAt: silent ? null : d.T.s2c, ...(silent ? { unobservedSince: o.unobservedSince } : {}), reportedBy: 'sidefx-estate' },
       { contractId: CHANNEL_VIEW.contractId, channelId: `${project}/notificationChannels/8841206537214490112`, cohort: 'SERVICE', service, consumer: 'OWNER', medium: 'EMAIL',
         state: 'ENABLED', verification: 'VERIFIED', lastNotificationAt: null, reportedBy: 'cloud-monitoring' },
@@ -356,12 +356,12 @@
   }
 
   const SIX = [
-    ['attainment', 'Objective attainment', 'target', { service: 'service-levels', rehearsal: 'rehearsals' }],
+    ['attainment', 'Objective attainment (SLO compliance)', 'target', { service: 'service-levels', rehearsal: 'rehearsals' }],
     ['recognition', 'Detection to recognition', 'signal', { service: 'closed', rehearsal: 'rehearsals' }],
     ['response', 'Response', 'act', { service: 'closed', rehearsal: 'rehearsals' }],
     ['restoration', 'Restoration', 'restoration', { service: 'closed', rehearsal: 'rehearsals' }],
-    ['repeated', 'Repeated incidents', 'loop', { service: 'learning', rehearsal: 'learning' }],
-    ['rehearsals', 'Rehearsals', 'rehearsal', { service: 'rehearsals', rehearsal: 'rehearsals' }],
+    ['repeated', 'Repeated incidents (recurrence)', 'loop', { service: 'learning', rehearsal: 'learning' }],
+    ['rehearsals', 'Rehearsals (recovery exercise results)', 'rehearsal', { service: 'rehearsals', rehearsal: 'rehearsals' }],
   ];
   const SOURCE_WORDS = { 'service-levels': 'The evaluation', closed: 'The kept incident', rehearsals: 'The rehearsals', learning: 'The learning' };
   const SERIES_WORDS = { incidents: ['Incidents', 'incident', 'incidents'], eligible: ['Eligible requests', 'eligible request', 'eligible requests'], rehearsals: ['Rehearsals', 'rehearsal', 'rehearsals'] };
@@ -476,7 +476,7 @@
     const { R, T, VIEWER, RUNS } = D();
     const inc = R.incident;
     const hist = (inc.stateHistory || []).slice(-1)[0] || {};
-    const sample = IO.triple({ condition: inc.condition && { code: inc.condition.state, at: inc.condition.at }, incident: { code: inc.state, at: hist.at }, recovery: inc.recovery && { code: inc.recovery.state, at: inc.recovery.at } });
+    const sample = IO.triple({ doc: inc, condition: inc.condition && { code: inc.condition.state, at: inc.condition.at }, incident: { code: inc.state, at: hist.at }, recovery: inc.recovery && { code: inc.recovery.state, at: inc.recovery.at } });
     const three = `<div class="wb-hl-sample"><p class="wb-hl-sample-h">${ic('eye', 'wb-i-xs')}<span>Together, as the incident was read ${IO.when(T.readActive, { date: true, seconds: true })}: three blocks, never one pill</span></p>${sample}</div>
       <div class="wb-grid-3 wb-hl-three">${codeList('Service · its condition', 'service-condition.v1', 'conditions', { icon: 'gauge' })}${codeList('Incident', 'incident.v1', 'states', { icon: 'siren' })}${codeList('Recovery', 'service-restoration-assessment.v1', 'recovery', { icon: 'recovery' })}</div>
       <p class="wbm-hint wbm-hint-row">${ic('info', 'wb-i-xs')}<span>Only a verified restoration is positive, and only on recovery. No absence is positive; a ready workload is neutral.</span></p>`;
@@ -508,7 +508,7 @@
     const lastRead = `<p class="wb-hl-lr">${IO.stateMark('unavailable', 'As last read')}${IO.code(R.condition.state, R.condition.contractId, 'conditions')}<span class="wb-muted">and ${esc(counted(signalsOf(R).filter((s) => Date.parse(s.observedAt) <= Date.parse(T.readActive)).length, 'signal'))}, not current</span></p>`;
     const cells = [
       [IO.absence('not-declared'), where(['service-levels+today', 'Service levels, as it is today'], ['no-protocol', 'No protocol applies'], ['run-failed', 'A failed plan: no act is offered'])],
-      [IO.absence('not-published', { text: 'The estate holds it, and no read gives it to this consumer yet: a service’s condition and signals before U20, an incident before U19, a notice before U21.' }), where(['signals+unpublished', 'Signals, before U20'], ['no-protocol', 'A response plan not published'])],
+      [IO.absence('not-published', { text: 'The estate holds it, and no read gives it to this consumer yet: a service’s condition and signals before U20, an incident before U19, an advisory before U21.' }), where(['signals+unpublished', 'Signals, before U20'], ['no-protocol', 'A response plan not published'])],
       [IO.absence('unobserved', { since: cu.since, text: 'No current observation of the service: the estate’s receiver went silent. Losing the observation is not evidence of health.' }) + `<details class="wbm-more wb-hl-absrec"><summary>The condition record</summary>${IO.recordCard({ doc: cu, title: 'The condition', compact: true })}</details>`, where(['signals+unobserved', 'Signals, when the channel stops delivering'])],
       [IO.absence('none', { title: 'None', text: 'Observed, and there is nothing: no signals in the window. Facts are 0..n.' }), where(['signals+none', 'Signals, a quiet window'], [`signal+${sigFlag(R.signalTrend)}`, 'A signal kept as a trend: no condition rests on it'])],
       [IO.absence('unavailable', { by: VIEWER.name, at: T.readActive, html: lastRead }), where(['signals+unavailable', 'Signals, when the read fails'])],
@@ -573,9 +573,9 @@
   }, signal);
   IO.screen('measures', {
     n: 20, title: 'Measures', group: 'learning', for: 'operations', step: '5', rules: ['RI15', 'RD12'],
-    real: 'Nothing: no evaluation, incident or rehearsal is kept yet. The measures’ first counts are LR3’s dated record.',
+    real: 'Nothing: no evaluation, incident or rehearsal is kept yet. The measures are a revision of the evaluation’s objectives, shown from kept evaluations; their first counts are LR3’s dated record.',
     waits: 'LR2, LR3; SL1 for attainment; IN2 and RV1 for the incident times; LR1 for rehearsals; U19',
-    text: 'The six measures side by side with their counts, the service and the rehearsals as two cohorts never summed, single incidents shown as one incident and not as a trend, and the weekly counts as small multiples.',
+    text: 'The six measures side by side with their counts, from kept evaluations (a revision of the evaluation’s objectives, plan draft 2): the service and the rehearsals as two cohorts never summed, single incidents shown as one incident and not as a trend, and the weekly counts as small multiples.',
   }, measures);
   IO.screen('program', {
     n: 21, title: 'The program', group: 'program', for: 'operations', step: 'all', rules: ['RD2', 'PG1'],

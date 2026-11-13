@@ -125,7 +125,7 @@
     const owner = inc.owner && inc.owner.name
       ? `<span class="wb-in-who"><b>${esc(IO.personName(inc.owner.name, { you: true }))}</b>${unheld.length ? `<small>Nobody holds ${esc(unheld.join(' or '))}</small>` : ''}</span>`
       : `<span class="wb-in-fault">${ic('alert', 'wb-i-xs')}<b>None named</b><span>The record names no accountable owner${unheld.length ? `, and nobody holds ${esc(unheld.join(' or '))}` : ''}</span></span>`;
-    const triple = IO.triple({ compact: true, condition: inc.condition && { code: inc.condition.state }, incident: { code: inc.state }, recovery: inc.recovery && { code: inc.recovery.state } });
+    const triple = IO.triple({ doc: inc, compact: true, condition: inc.condition && { code: inc.condition.state }, incident: { code: inc.state }, recovery: inc.recovery && { code: inc.recovery.state } });
     return `<li class="wb-in-row"><span class="wb-in-row-ico">${ic('siren', 'wb-i-sm')}</span>
       <div class="wb-in-row-main">${title}
         <p class="wb-in-row-m"><span>${ic('contract', 'wb-i-xs')}${esc(svc(inc.service).name)}</span><span>Began ${IO.when(inc.establishedAt, { date: true })}</span>${inc.closedAt ? `<span>Closed ${IO.when(inc.closedAt, { date: true })}</span>` : ''}<code title="${esc(inc.incidentId)}">${esc(IO.short(inc.incidentId, 8))}</code></p>
@@ -347,7 +347,7 @@
     const tiles = times.map(([k, v]) => `<div class="wb-in-time"><span class="wb-in-time-l">${esc(IO.humanize(k))}</span>${v == null ? IO.absence('none', { compact: true, title: 'Not yet' }) : `<b>${esc(IO.dur(v))}</b>`}<small>n = 1: this incident, no average</small></div>`).join('');
     const alt = u ? `<section class="wb-in-alt" aria-label="The truthful alternative">
         <div class="wb-in-alt-h"><span class="wb-in-k">The truthful alternative</span>${statusOf(u)}</div>
-        ${IO.triple({ compact: true, condition: u.condition && { code: u.condition.state }, incident: { code: u.state }, recovery: u.recovery && { code: u.recovery.state } })}
+        ${IO.triple({ doc: u, compact: true, condition: u.condition && { code: u.condition.state }, incident: { code: u.state }, recovery: u.recovery && { code: u.recovery.state } })}
         ${u.unresolved ? `<p>${esc(u.unresolved.statement)}</p><p class="wb-in-meta">Handed to <b>${esc(u.unresolved.handedTo)}</b> · ${IO.when(u.unresolved.at, { seconds: true })}</p>` : ''}
         ${note('info', `An unresolved closure is truthful, not a failure to close. Its obligation stays as it was: ${(u.obligations || []).map((o) => IO.code(o.state, u.contractId, 'obligations')).join(' ')}`)}
         ${link(dataKey('unresolved'), 'Its record')}

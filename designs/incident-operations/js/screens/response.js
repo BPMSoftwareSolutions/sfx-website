@@ -255,11 +255,11 @@
   /* ============================================================ 10 · communications */
   function commCard(c) {
     const draft = !c.sentAt && !!c.draftedAt;
-    const notice = !!c.carrier;
+    const advisory = !!c.carrier;
     const aud = label(c.audience, c, 'audiences');
     const time = c.sentAt || c.draftedAt;
-    // A notice's evidence is named by its kind, through the view's map (RI10): their own run, a kept digest, the state.
-    const ev = (list) => IO.refs((list || []).map((r) => { if (!notice) return r; const k = IO.codeInfo(r.kind, cid(c), 'evidenceKinds'); return k.mapped ? { ...r, label: k.label } : r; }));
+    // An advisory's evidence is named by its kind, through the view's map (RI10): their own run, a kept digest, the state.
+    const ev = (list) => IO.refs((list || []).map((r) => { if (!advisory) return r; const k = IO.codeInfo(r.kind, cid(c), 'evidenceKinds'); return k.mapped ? { ...r, label: k.label } : r; }));
     const stmts = `<ol class="wb-rp-stmts">${(c.statements || []).map((s) => `<li><p>${esc(s.text)}</p><div class="wb-rp-ev"><span class="wb-rp-k">Rests on</span>${ev(s.evidence) || IO.absence('none', { compact: true, title: 'No evidence named' })}</div></li>`).join('')}</ol>`;
     const reached = (c.reached || []).length
       ? `<ul class="wb-rp-reach">${c.reached.map((r) => `<li>${ic('user', 'wb-i-xs')}<b>${esc(who(r.who))}</b><span>${IO.when(r.at, { seconds: true })}</span><span class="wb-muted">${esc(r.channel)}</span></li>`).join('')}</ul>`
@@ -269,7 +269,7 @@
       ? `<p class="wb-rp-prop-by wb-rp-com-by">${ic('hypothesis', 'wb-i-xs')}<span>Drafted by <b>${esc(author.name)}</b>${author.draftedFor ? ` for <b>${esc(who(author.draftedFor))}</b>` : ''}, ${IO.when(c.draftedAt, { seconds: true })}. A draft reaches no one until ${isMe(author.draftedFor) ? 'you approve' : 'its approver approves'} its exact text.</span></p>`
       : `<p class="wb-rp-com-by">${ic('contract', 'wb-i-xs')}<span>Sent by <code>${esc(author.name)}</code>, ${IO.when(c.sentAt, { seconds: true })}</span></p>`;
     return `<li class="wb-rp-com${draft ? ' wb-rp-com-draft' : ''}" aria-label="${esc(aud)}">
-      <header class="wb-rp-com-head"><span class="wb-rp-com-ico">${ic(notice ? 'notice' : 'envelope', 'wb-i-sm')}</span><div class="wb-rp-com-ttl"><p class="wb-rp-com-aud">${esc(aud)}</p><h3>${notice ? 'Notice' : 'Update'} · ${IO.when(time, { seconds: true })}</h3></div>${chip(c.state, c, 'commStates')}</header>
+      <header class="wb-rp-com-head"><span class="wb-rp-com-ico">${ic(advisory ? 'advisory' : 'envelope', 'wb-i-sm')}</span><div class="wb-rp-com-ttl"><p class="wb-rp-com-aud">${esc(aud)}</p><h3>${advisory ? 'Advisory' : 'Update'} · ${IO.when(time, { seconds: true })}</h3></div>${chip(c.state, c, 'commStates')}</header>
       ${by}
       <div class="wb-rp-com-b">
         <p class="wb-rp-sub-h">Statements, each with its evidence</p>${stmts}
@@ -283,19 +283,19 @@
 
   IO.screen('communications', {
     n: 10, title: 'Communications', group: 'incident', for: 'operations', step: 3, rules: ['RI10', 'RI11', 'RI3'],
-    text: 'The Communications tab of the kept incident: the update to responders, the two notices to the person whose request is affected (each statement with the evidence it rests on, no name, no run link), and a model’s drafted update, shown as a proposal, whose “Send this update” leads to an approval card with its exact text and recipients.',
+    text: 'The Communications tab of the kept incident: the update to responders, the two advisories to the person whose request is affected (each statement with the evidence it rests on, no name, no run link), and a model’s drafted update, shown as a proposal, whose “Send this update” leads to an approval card with its exact text and recipients.',
     real: 'Nothing: no communication record is declared (RS3) and no read gives one to the workbench (U19); how users are notified is the program’s owner input 1.',
-    waits: 'RS3, U19, U21 (the notice on the person’s own run), owner input 1, the GCP plan’s A1 for “Send this update”',
+    waits: 'RS3, U19, U21 (the advisory on the person’s own run), owner input 1, the GCP plan’s A1 for “Send this update”',
   }, () => {
     const { R, T, VIEWER, DG } = D();
     const inc = R.incidentClosed;
     const all = commsOf(inc);
     const drafts = all.filter((c) => !c.sentAt);
     const sent = all.filter((c) => c.sentAt).sort((a, b) => Date.parse(a.sentAt) - Date.parse(b.sentAt));
-    const body = `<p class="wb-rp-lede">Each update the response sent, who it reached and when, and each statement with the evidence it rests on. A notice to the person whose request is affected names no one, links no run and says nothing of the incident’s inside. A drafted update is a proposal: nothing is sent until its exact text is approved.</p>
+    const body = `<p class="wb-rp-lede">Each update the response sent, who it reached and when, and each statement with the evidence it rests on. An advisory to the person whose request is affected names no one, links no run and says nothing of the incident’s inside. A drafted update is a proposal: nothing is sent until its exact text is approved.</p>
       <section class="wb-rp-sec" aria-labelledby="rp10-draft">${sectionHead('hypothesis', 'Waiting for your approval', 'rp10-draft', readAside(T.kept, 'communications', 'As kept'))}${drafts.length ? `<ul class="wb-rp-coms">${drafts.map(commCard).join('')}</ul>` : IO.absence('none', { title: 'No draft waits', text: 'No update waits for an approval.' })}</section>
       <section class="wb-rp-sec" aria-labelledby="rp10-sent">${sectionHead('envelope', 'Sent, in order', 'rp10-sent')}${sent.length ? `<ul class="wb-rp-coms">${sent.map(commCard).join('')}</ul>` : IO.absence('none', { title: 'Nothing sent yet', text: 'No update has reached anyone.' })}</section>
-      <section class="wb-rp-sec" aria-labelledby="rp10-recs">${sectionHead('layers', 'The records, through their views', 'rp10-recs')}${all.length ? recs(all.slice().sort((a, b) => Date.parse(a.sentAt || a.draftedAt) - Date.parse(b.sentAt || b.draftedAt)).map((c) => IO.recordCard({ doc: c, title: `${c.carrier ? 'Notice' : 'Update'} · ${IO.whenText(c.sentAt || c.draftedAt, { seconds: true })}`, compact: true })), true) : IO.absence('none', { title: 'No communication yet' })}</section>`;
+      <section class="wb-rp-sec" aria-labelledby="rp10-recs">${sectionHead('layers', 'The records, through their views', 'rp10-recs')}${all.length ? recs(all.slice().sort((a, b) => Date.parse(a.sentAt || a.draftedAt) - Date.parse(b.sentAt || b.draftedAt)).map((c) => IO.recordCard({ doc: c, title: `${c.carrier ? 'Advisory' : 'Update'} · ${IO.whenText(c.sentAt || c.draftedAt, { seconds: true })}`, compact: true })), true) : IO.absence('none', { title: 'No communication yet' })}</section>`;
     return { ...IO.incidentFrame({ incident: inc, tab: 'communications', hrefs: { overview: 'closed', data: 'incident-data+closed' }, read: { what: 'Kept, as read', by: VIEWER.principal, at: T.kept, digest: DG.incidentKept }, body }), incidentPill: 'closed', scrollTo: '.wb-inc-tabs' };
   });
 

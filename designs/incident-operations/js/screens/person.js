@@ -1,10 +1,10 @@
-// Incident operations: the person's screens (14 notice, 15 delivered-late, 16 not-restored) and the rehearsals
+// Incident operations: the person's screens (14 advisory, 15 delivered-late, 16 ended-undelivered) and the rehearsals
 // (18 rehearsals, 19 rehearsal, and the variant "rehearse": the act's approval card). designs/incident-operations,
 // docs/incident-operations-plan.md 6.3. Classes: wb-pn-*, in css/operations.css; everything else is the live markup
 // (the conversation's run card, outcome and result tile at 82bb358) or core.js.
 //
 // The person's screens extend the GCP integration design's screens 3, 5 and 9 and keep its rule: from the person's turn
-// nothing leads into the incident. The person reads only their own run; the notice they see is what their own run's
+// nothing leads into the incident. The person reads only their own run; the advisory they see is what their own run's
 // read answers (U21): statements, each with the fact it rests on (their run, a kept digest, the service's state), and no
 // member that names the incident, its communication or anyone else's request (RI10). The rehearsal screens carry the
 // rehearsal band and mark every row (RD12), and keep their counts in their own cohort (RI15).
@@ -16,7 +16,7 @@
 
   /* ============================================================== stopgaps (reported)
    * records.js holds none of these. Each is composed from records.js values (identities, times, digests) and belongs
-   * there; nothing below is drawn from an incident record onto the person's screens except the notice's projection. */
+   * there; nothing below is drawn from an incident record onto the person's screens except the advisory's projection. */
   /** The person's own run as the workbench follows it: the route's declared steps and their words, the kept items'
    * words, and the route outcome's declared meanings (the live turn reads them from the service's declaration). */
   function personRun(D) {
@@ -39,35 +39,37 @@
       notRestored: { outcome: 'NOT_DELIVERED' },
     };
   }
-  /** The notice's last state in the not-restored variant (screen 16): two statements, each with its fact. Shaped like
-   * R.com3; records.js has no such record (and DG no digest for it). */
+  /** The advisory as read on return in the ended-undelivered variant (screen 16, plan draft 2): the turn ended before
+   * delivery was restored and is never rewritten, so the advisory is a read on viewing (RV3), three statements, each with
+   * its fact. Shaped like R.com3; records.js has no such record (and DG no digest for it). */
   const comNotRestored = (D) => ({
     contractId: 'incident-communication.v1', incidentId: D.ID.incident, cohort: 'SERVICE', audience: 'AFFECTED',
-    author: { kind: 'CAPABILITY', name: 'coordinate-incident-response' }, state: 'SENT', sentAt: D.T.closed, carrier: 'The person’s own run (U21)',
-    reached: [{ who: 'The person whose request is affected', at: D.T.closed, channel: 'Their own conversation' }],
+    author: { kind: 'CAPABILITY', name: 'coordinate-incident-response' }, state: 'SENT', sentAt: D.T.verified, carrier: 'The person’s own run (U21)',
+    reached: [{ who: 'The person whose request is affected', at: D.T.returned, channel: 'Their own conversation, read on return' }],
     statements: [
-      { kind: 'NOT_DELIVERED', text: 'Your review could not be delivered.', evidence: [{ kind: 'run', label: 'Your run', value: D.ID.run, owner: D.PILOT.principal }] },
+      { kind: 'ENDED_UNDELIVERED', text: 'Your request ended before report delivery was restored.', evidence: [{ kind: 'run', label: 'Your run', value: D.ID.run, owner: D.PILOT.principal }] },
       { kind: 'RETAINED', text: 'Your request and completed analysis have been retained.', evidence: [{ kind: 'digest', label: 'Kept analysis', value: D.DG.review }] },
+      { kind: 'RESTORED', text: 'Report delivery is restored. You can render your review from the retained analysis.', evidence: [{ kind: 'state', label: 'The service', value: 'WITHIN_OBJECTIVE' }] },
     ],
   });
   /** The declared act (policy/workbench actions, plan 7.5). */
   const ACT_REHEARSE = { act: 'Rehearse a scenario', capability: 'rehearse-reliability-scenario', approval: 'card', role: 'operations' };
 
-  /* ======================================================= the notice, as the person reads it */
-  /** The notice as the person's own run's read answers it (RI10, U21): the run it rides on, when it was sent, its
-   * statements with their kinds and facts (only the three kinds a notice may cite), and the communication's digest.
+  /* ======================================================= the advisory, as the person reads it */
+  /** The advisory as the person's own run's read answers it (RI10, U21): the run it rides on, when it was sent, its
+   * statements with their kinds and facts (only the three kinds an advisory may cite), and the communication's digest.
    * No member names the incident, the communication or anyone else's request; principal ids are removed. */
   const FACT_KINDS = ['run', 'digest', 'state'];
-  const noticeOf = (com, D) => (com ? {
-    contractId: 'run-notice.v1', run: D.ID.run, sentAt: com.sentAt,
+  const advisoryOf = (com, D) => (com ? {
+    contractId: 'run-advisory.v1', run: D.ID.run, sentAt: com.sentAt,
     statements: (com.statements || []).map((s) => ({ kind: s.kind, text: s.text, evidence: (s.evidence || []).filter((e) => FACT_KINDS.includes(e.kind)).map(({ kind, label, value }) => ({ kind, label, value })) })),
     ...(com.digest ? { digest: com.digest } : {}),
   } : null);
-  /** Its view (stopgap: the notice's contract and view are not in records.js). A sibling of the communication's view. */
-  const NOTICE_VIEW = {
-    contractId: 'run-notice.v1', name: 'Notice', revision: 1, state: 'published',
+  /** Its view (stopgap: the advisory's contract and view are not in records.js). A sibling of the communication's view. */
+  const ADVISORY_VIEW = {
+    contractId: 'run-advisory.v1', name: 'Advisory', revision: 1, state: 'published',
     blocks: [
-      { primitive: 'table', label: 'Statements, each with the fact it rests on', rows: { pointer: '/statements' }, columns: [{ label: 'Statement', value: { pointer: '/text', as: 'text' } }, { label: 'Rests on', value: { pointer: '/evidence/0/kind', as: 'code', map: 'facts' } }], empty: 'The notice carries no statement' },
+      { primitive: 'table', label: 'Statements, each with the fact it rests on', rows: { pointer: '/statements' }, columns: [{ label: 'Statement', value: { pointer: '/text', as: 'text' } }, { label: 'Rests on', value: { pointer: '/evidence/0/kind', as: 'code', map: 'facts' } }], empty: 'The advisory carries no statement' },
       { primitive: 'facts', rows: [{ label: 'Sent', value: { pointer: '/sentAt', as: 'date-time' } }, { label: 'On your run', value: { pointer: '/run', as: 'id' } }] },
     ],
     maps: { facts: { run: { label: 'Your own run' }, digest: { label: 'A kept digest' }, state: { label: 'The service’s state' } } },
@@ -76,19 +78,19 @@
   const fact = (e) => (e.kind === 'state'
     ? `<span class="wb-rc wb-ref wb-pn-state" data-ref="state">${ic('gauge', 'wb-i-xs')}<span class="wb-ref-k">${esc(e.label || 'The service')}</span>${IO.code(e.value, 'service-condition.v1', 'conditions')}</span>`
     : IO.ref({ kind: e.kind, label: e.label, value: e.value, viewer: 'pilot' }));
-  /** The notice on the person's turn: statement by statement, each with its fact, its provenance, and its record one
+  /** The advisory on the person's turn: statement by statement, each with its fact, its provenance, and its record one
    * step away (View and Data). o: {sub (HTML), foot (text)}. */
-  function noticeBlock(n, o = {}) {
+  function advisoryBlock(n, o = {}) {
     if (!n) return '';
     const list = n.statements.length
       ? `<ol class="wb-pn-st">${n.statements.map((s) => `<li class="wb-pn-s"><p class="wb-pn-s-t">${esc(s.text)}</p><p class="wb-pn-s-f"><span class="wb-pn-s-k">Rests on</span>${s.evidence.length ? s.evidence.map(fact).join('') : IO.absence('none', { compact: true, title: 'No fact named' })}</p></li>`).join('')}</ol>`
-      : `<div class="wb-pn-s-none">${IO.absence('none', { title: 'No statement', text: 'The notice carries no statement.' })}</div>`;
+      : `<div class="wb-pn-s-none">${IO.absence('none', { title: 'No statement', text: 'The advisory carries no statement.' })}</div>`;
     const count = `${n.statements.length} ${n.statements.length === 1 ? 'statement' : 'statements'}`;
-    return `<section class="wb-pn-notice" aria-label="Notice">
-      <header class="wb-pn-nh"><span class="wb-pn-nico">${ic('notice', 'wb-i-sm')}</span><div class="wb-pn-ntt"><b>Notice</b><span>${o.sub || ''}</span></div><span class="wb-pn-n">${count}</span></header>
+    return `<section class="wb-pn-advisory" aria-label="Advisory">
+      <header class="wb-pn-nh"><span class="wb-pn-nico">${ic('advisory', 'wb-i-sm')}</span><div class="wb-pn-ntt"><b>Advisory</b><span>${o.sub || ''}</span></div><span class="wb-pn-n">${count}</span></header>
       ${list}
       <p class="wb-pn-nf">${ic('lock', 'wb-i-xs')}<span>${esc(o.foot || 'Read with your own SideFX session, for this run only.')}</span></p>
-      <details class="wb-pn-ndata"><summary>${ic('database', 'wb-i-xs')}<span>The notice as your run’s read answers it</span>${ic('chev-down', 'wb-i-xs wb-pn-chev')}</summary>${IO.recordCard({ doc: n, view: NOTICE_VIEW, title: 'Notice', compact: true, viewer: 'pilot', kept: { by: o.by, at: n.sentAt } })}</details>
+      <details class="wb-pn-ndata"><summary>${ic('database', 'wb-i-xs')}<span>The advisory as your run’s read answers it</span>${ic('chev-down', 'wb-i-xs wb-pn-chev')}</summary>${IO.recordCard({ doc: n, view: ADVISORY_VIEW, title: 'Advisory', compact: true, viewer: 'pilot', kept: { by: o.by, at: n.sentAt } })}</details>
     </section>`;
   }
 
@@ -122,23 +124,23 @@
   const inspectHref = () => (IO.has('runs') ? '#runs' : '#');
   const PERSON_META = { group: 'person', for: 'person', viewer: 'pilot' };
 
-  /* 14 · the notice, while it runs ----------------------------------------------------------------------- */
-  IO.screen('notice', {
-    ...PERSON_META, n: 14, title: 'The notice, while it runs', step: '2–3', rules: ['RI10', 'RI11'],
-    text: 'Avery Quinn’s own turn while it runs: the steps as the run’s events say them, the analysis kept by its digest, the render step not established, and the notice from SideFX statement by statement, each with the fact it rests on; nothing of the incident’s inside, and nothing leads into it.',
-    real: 'The conversation, the run card following the run’s events, the kept rows and Check now are live (82bb358). No notice exists today: U21 is not published, so the live turn shows none and composes nothing in its place (7.4).',
-    waits: 'RS4 (the notice on the person’s own turn) and RS3 (the communications); U21 (the notice through the person’s own run); FE3 (which carrier); the program’s owner input 1 (how users are notified).',
+  /* 14 · the advisory, while it runs ----------------------------------------------------------------------- */
+  IO.screen('advisory', {
+    ...PERSON_META, n: 14, title: 'The advisory, while it runs', step: '2–3', rules: ['RI10', 'RI11'],
+    text: 'Avery Quinn’s own turn while it runs: the steps as the run’s events say them, the analysis kept by its digest, the render step not established, and the advisory from SideFX statement by statement, each with the fact it rests on; nothing of the incident’s inside, and nothing leads into it.',
+    real: 'The conversation, the run card following the run’s events, the kept rows and Check now are live (82bb358). No advisory exists today: U21 is not published, so the live turn shows none and composes nothing in its place (7.4).',
+    waits: 'RS4 (the advisory on the person’s own turn) and RS3 (the communications); U21 (the advisory through the person’s own run); FE3 (which carrier); the program’s owner input 1 (how users are notified).',
   }, () => {
     const D = IO.data(); const { T, ID, DG, R } = D;
     const f = personRun(D);
-    const asOf = T.notice1; // the follower's last event: the notice arrived on the run's stream
+    const asOf = T.advisory1; // the follower's last event: the advisory arrived on the run's stream
     const passed = Date.parse(asOf) > Date.parse(T.deadline);
-    const n = noticeOf(R.com2, D);
+    const n = advisoryOf(R.com2, D);
     const card = runCard({
       cls: 'wb-run-live', title: f.service, id: f.run, pill: IO.pill('running', 'Running', 'pulse'), elapsed: IO.between(T.admitted, asOf), live: { last: asOf },
       facts: ['Run state <code>running</code>', `${ic('check-circle', 'wb-i-xs')}Approved by you`, `${ic('bolt', 'wb-i-xs')}Admitted ${IO.when(T.admitted, { seconds: true })}`,
         `${ic('stopwatch', 'wb-i-xs')}Deadline ${IO.when(T.deadline, { seconds: true })}${passed ? '<span class="wb-pn-past">passed</span>' : ''}`],
-      inner: noticeBlock(n, { sub: `From SideFX about this request · sent ${IO.when(n && n.sentAt, { seconds: true })}`, by: D.PILOT.principal }),
+      inner: advisoryBlock(n, { sub: `From SideFX about this request · sent ${IO.when(n && n.sentAt, { seconds: true })}`, by: D.PILOT.principal }),
       route: { open: true, steps: [
         { ...f.steps[0], state: 'done', time: esc(IO.between(T.admitted, T.analysisKept)) },
         { ...f.steps[1], state: 'now', stateText: 'Its result is not established yet', time: IO.when(T.renderStarted, { seconds: true }) },
@@ -146,7 +148,7 @@
       ] },
       kept: [{ label: f.kept.review, digest: DG.review, at: T.analysisKept }, { wait: `${f.kept.page}: not yet. It’s kept by its digest once rendered.` }],
       leave: 'You can close this page. The run continues on SideFX, and this conversation shows its true state when you come back.',
-      foot: `${runRc(f.run)}<span class="wb-run-check"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="#notice">${ic('refresh', 'wb-i-sm')}Check now</a><span class="wb-muted">A read: it runs nothing</span></span>`,
+      foot: `${runRc(f.run)}<span class="wb-run-check"><a class="wb-btn wb-btn-ghost wb-btn-sm" href="#advisory">${ic('refresh', 'wb-i-sm')}Check now</a><span class="wb-muted">A read: it runs nothing</span></span>`,
     });
     const body = IO.turn(IO.userMsg(D.OBJECTIVE, null, fromChip(f)) + IO.netMsg(T.admitted, card, true), 'running');
     return IO.conv({ current: ID.conv, title: convOf(D, ID.conv).title, viewer: 'pilot', body, dock: IO.composer({ placeholder: 'OV3 is running. Send a follow-up when it finishes…', disabled: true }) + IO.dockNote() });
@@ -155,13 +157,13 @@
   /* 15 · delivered, after its deadline --------------------------------------------------------------------- */
   IO.screen('delivered-late', {
     ...PERSON_META, n: 15, title: 'Delivered, after its deadline', step: '4', rules: ['RI7', 'RI10'],
-    text: 'The same turn, delivered after its deadline and saying so for good: the outcome, the result tile as live, the route and what was kept, an Inspect the run link, and the notice’s last state kept with the turn.',
-    real: 'The delivered turn, its outcome, the result tile with Open the review, Basis and Timing, and the receipts are live (82bb358). The deadline is unit 9’s proposed objective; the live turn does not yet state a delivery against it. No notice exists (U21).',
-    waits: 'RS4 and U21 (the notice kept with the turn); RV1 (the late delivery still counted late after restoration); RN1 (Inspect the run: the run page from the reads that exist); SL1 (the deadline as an adopted objective).',
+    text: 'The same turn, delivered after its deadline and saying so for good: the outcome, the result tile as live, the route and what was kept, an Inspect the run link, and the advisory’s last state kept with the turn.',
+    real: 'The delivered turn, its outcome, the result tile with Open the review, Basis and Timing, and the receipts are live (82bb358). The deadline is unit 9’s proposed objective; the live turn does not yet state a delivery against it. No advisory exists (U21).',
+    waits: 'RS4 and U21 (the advisory kept with the turn); RV1 (the late delivery still counted late after restoration); RN1 (Inspect the run: the run page from the reads that exist); SL1 (the deadline as an adopted objective).',
   }, () => {
     const D = IO.data(); const { T, ID, DG, R } = D;
     const f = personRun(D);
-    const n = noticeOf(R.com3, D);
+    const n = advisoryOf(R.com3, D);
     const late = IO.between(T.deadline, f.delivered.at);
     const result = `<div class="wb-result" role="group" aria-labelledby="gx-pn-rv"><span class="wb-result-ico" aria-hidden="true">${ic('page')}</span><div>
         <p class="wb-result-t" id="gx-pn-rv">${esc((D.COMPANY || {}).name || '')} · ${esc(f.service)}</p>
@@ -180,22 +182,22 @@
       kept: [{ label: f.kept.review, digest: DG.review, at: T.analysisKept }, { label: f.kept.page, digest: DG.reviewPage, at: f.delivered.at }],
       foot: `<span>${ic('stopwatch', 'wb-i-xs')}Admission to your screen <b>${esc(IO.between(T.admitted, f.delivered.at))}</b></span><span class="wb-pn-warn">Past its ${esc(f.deadlineSeconds)} s deadline</span><span>Route <b>r${esc(f.revision)}</b></span><a class="wb-btn wb-btn-ghost wb-btn-sm wb-pn-inspect" href="${inspectHref()}">${ic('inspect', 'wb-i-sm')}Inspect the run</a>`,
     });
-    const notice = noticeBlock(n, { sub: `Its last state · sent ${IO.when(n && n.sentAt, { seconds: true })}`, foot: 'Read with your own SideFX session, for this run only, and kept with this turn.', by: D.PILOT.principal });
+    const advisory = advisoryBlock(n, { sub: `Its last state · sent ${IO.when(n && n.sentAt, { seconds: true })}`, foot: 'Read with your own SideFX session, for this run only, and kept with this turn.', by: D.PILOT.principal });
     const receipts = IO.receipts([runRc(f.run), IO.dig('Page', DG.reviewPage), IO.dig('Review', DG.review), IO.rc('file', 'Outcome', f.outcomeContract)]);
-    const body = IO.turn(IO.userMsg(D.OBJECTIVE, null, fromChip(f)) + IO.netMsg(T.admitted, card + notice + receipts), 'completed');
+    const body = IO.turn(IO.userMsg(D.OBJECTIVE, null, fromChip(f)) + IO.netMsg(T.admitted, card + advisory + receipts), 'completed');
     return IO.conv({ current: ID.conv, title: convOf(D, ID.conv).title, viewer: 'pilot', body });
   });
 
   /* 16 · not delivered: restoration not established -------------------------------------------------------- */
-  IO.screen('not-restored', {
+  IO.screen('ended-undelivered', {
     ...PERSON_META, n: 16, title: 'Not delivered', step: '4', rules: ['RI6', 'RI7'],
-    text: 'The variant where restoration was not established: the turn not delivered, what exists and what is missing, the notice’s last state, and the next action, rendering from the kept review, waiting for the service.',
-    real: 'The not-delivered turn and its outcome code are live (82bb358). What exists and the next action wait for the route’s outcome to name them (U11), and the action for the actions engine; no notice exists (U21).',
-    waits: 'RS4 and U21 (the notice); RV1 (unresolved classified as such); the next action: the GCP plan’s A2 (A1, U11).',
+    text: 'Their request ended before delivery was restored: what exists and what is missing, the advisory as read on return (the ended turn is never rewritten), and the next action, rendering from the kept review, which is theirs to approve.',
+    real: 'The not-delivered turn and its outcome code are live (82bb358). What exists and the next action wait for the route’s outcome to name them (U11), and the action for the actions engine; no advisory exists (U21).',
+    waits: 'RS4, RV3 and U21 (the advisory, read on viewing); the next action: the GCP plan’s A2 (A1, U11).',
   }, () => {
     const D = IO.data(); const { T, ID, DG } = D;
     const f = personRun(D);
-    const n = noticeOf(comNotRestored(D), D);
+    const n = advisoryOf(comNotRestored(D), D);
     const ex = (ok, title, d, end) => `<div class="wb-pn-ex ${ok ? 'wb-pn-ex-ok' : 'wb-pn-ex-no'}"><span class="wb-pn-ex-ico">${ic(ok ? 'check' : 'x', 'wb-i-sm')}</span><div class="wb-pn-ex-main"><p class="wb-pn-ex-t">${esc(title)}</p><p class="wb-pn-ex-d">${d}</p></div><span class="wb-pn-ex-end">${esc(end)}</span></div>`;
     const exists = `<div class="wb-pn-exists" aria-label="What exists and what is missing">
       ${ex(true, 'Your request', `The objective you approved, admitted ${IO.when(T.admitted, { seconds: true })} as run <code title="${esc(f.run)}">${esc(IO.short(f.run, 8))}</code>`, 'Kept')}
@@ -213,21 +215,21 @@
       ] },
       foot: `<span>${ic('bolt', 'wb-i-xs')}Admitted <b>${esc(IO.whenText(T.admitted, { seconds: true }))}</b></span><span class="wb-pn-warn">Past its ${esc(f.deadlineSeconds)} s deadline</span>${runRc(f.run)}`,
     });
-    const notice = noticeBlock(n, { sub: `Its last state · sent ${IO.when(n.sentAt, { seconds: true })}`, foot: 'Read with your own SideFX session, for this run only, and kept with this turn.', by: D.PILOT.principal });
+    const advisory = advisoryBlock(n, { sub: `As read on return · ${IO.when(T.returned, { seconds: true })}`, foot: 'Read when you returned, with your own SideFX session, for this run only. Your turn ended undelivered and is never rewritten, so the advisory is read on viewing, not kept with the turn.', by: D.PILOT.principal });
     const receipts = IO.receipts([runRc(f.run), IO.dig('Review', DG.review), IO.rc('file', 'Outcome', f.outcomeContract)]);
     const row = (icon, html) => `<p class="wb-plan-row">${ic(icon, 'wb-i-sm')}${html}</p>`;
     const next = `<section class="wb-approve wb-approve-cont wb-pn-next" aria-label="The next action">
-      <div class="wb-approve-head"><span class="wb-ah-ico">${ic('refresh', 'wb-i-sm')}</span><div class="wb-ah-txt"><b>Render the page from the kept review</b><span>The next action the outcome names</span></div>${IO.pill('quiet', 'Waits for the service', 'hourglass')}</div>
+      <div class="wb-approve-head"><span class="wb-ah-ico">${ic('refresh', 'wb-i-sm')}</span><div class="wb-ah-txt"><b>Render the page from the kept review</b><span>The next action the outcome names</span></div>${IO.pill('quiet', 'Yours to approve', 'shield')}</div>
       <div class="wb-plan-grid">
         <div class="wb-plan-block wb-span2"><p class="wb-plan-h">What runs</p>${row('page', `<code>${esc(f.steps[1].cap)}</code><span class="wb-muted">on the review already kept</span>`)}
           <p class="wb-pn-effect">${ic('info', 'wb-i-xs')}<span>The review is not generated again. Its sources, figures and commentary stay exactly as they are; only the page is made.</span></p></div>
         <div class="wb-plan-block"><p class="wb-plan-h">Input</p>${row('digest', `<code title="${esc(DG.review)}">${esc(IO.short(DG.review))}</code>`)}<p class="wb-plan-row wb-muted">${esc(f.kept.review)}, kept ${esc(IO.whenText(T.analysisKept))}</p></div>
         <div class="wb-plan-block"><p class="wb-plan-h">Runs as</p>${row('lock', `<span>${esc(D.PILOT.name)}</span>`)}<p class="wb-plan-row wb-muted">SideFX session</p></div>
-        <div class="wb-plan-block wb-span2"><p class="wb-plan-h">When it is offered</p>${row('hourglass', '<span>When the service is restored. A page rendered then is delivered late, and it is the same review.</span>')}</div>
+        <div class="wb-plan-block wb-span2"><p class="wb-plan-h">Why it is offered now</p>${row('restoration', '<span>Report delivery is restored, as read on return. A page rendered now is a new run of yours: it is delivered late, and it is the same review.</span>')}</div>
       </div>
-      <div class="wb-approve-waiting">${ic('hourglass', 'wb-i-sm')}<span>Not offered yet: nothing runs until the service is restored and you approve it, and nothing runs on its own.</span><a class="wb-btn wb-btn-ghost wb-btn-sm" href="#not-restored">${ic('refresh', 'wb-i-sm')}Check now</a></div>
+      <div class="wb-approve-waiting">${ic('shield', 'wb-i-sm')}<span>Nothing runs until you approve it, once, and nothing runs on its own.</span><a class="wb-btn wb-btn-primary wb-btn-sm" href="#ended-undelivered">${ic('check', 'wb-i-sm')}Approve and render</a><a class="wb-btn wb-btn-ghost wb-btn-sm" href="#ended-undelivered">Not now</a></div>
     </section>`;
-    const body = IO.turn(IO.userMsg(D.OBJECTIVE, null, fromChip(f)) + IO.netMsg(T.admitted, card + notice + receipts), 'completed') + IO.turn(IO.netMsg(null, next), 'ready');
+    const body = IO.turn(IO.userMsg(D.OBJECTIVE, null, fromChip(f)) + IO.netMsg(T.admitted, card + advisory + receipts), 'completed') + IO.turn(IO.netMsg(null, next), 'ready');
     return IO.conv({ current: ID.conv, title: convOf(D, ID.conv).title, viewer: 'pilot', body });
   });
 

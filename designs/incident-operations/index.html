@@ -423,6 +423,17 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
       <strong>Two real runs, then samples</strong>
       <span id="note-text">Two runs are your own runs of November 12, read with your session. The incident story and every other figure are invented. Every record card in the prototype is drawn by a resolver from view declarations, so changing a record or a view changes the screens with no screen code changing.</span>
     </div>
+    <p class="muted">Drawn to the plan’s draft 2 (41c5661). Rendering again from the kept review is the route’s own recovery inside the person’s request, not an act of the response. The person’s message is an advisory. The frame draws three facts itself, which no view can restyle: whether the service is observed, whether the incident is active or closed, and whether its restoration is verified. Google Cloud things carry Google’s own terms (<code>docs/incident-operations-gcp-terminology.md</code>):</p>
+      <ul class="muted">
+        <li><b>Cloud Monitoring:</b> alerting policies and their conditions, the alert and its notification payload as given (<code>incident.incident_id</code>, <code>started_at</code>).</li>
+        <li><b>Pub/Sub:</b> the topic, the pull subscription, <code>messageId</code> and the backlog.</li>
+        <li><b>Service levels:</b> the SLI, SLO, compliance period and burn rate.</li>
+        <li><b>GKE:</b> Deployment, Pod, replicas, readiness and <code>OOMKilled</code>.</li>
+        <li><b>Logs and traces:</b> Cloud Audit Logs’ <code>methodName</code>, Cloud Logging’s <code>LogEntry</code>, Cloud Trace’s trace and span.</li>
+        <li><b>Personalized Service Health:</b> an event’s state and its project relevance.</li>
+        <li><b>SRE practice:</b> Incident Commander, Operations Lead and Communications Lead name the estate’s responsibilities; learning reads as a postmortem’s contributing factors and corrective actions; a rehearsal is a recovery exercise by fault injection.</li>
+      </ul>
+      <p class="muted">SideFX’s own words stay where the plan owns them: signal, condition, incident, act, advisory, restoration.</p>
   </header>
 
   <div class="toolbar">
@@ -592,13 +603,13 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
           <tr id="RI7"><td class="rule-id">RI7</td><td><b>Recovery erases nothing.</b> A missed deadline stays missed and a late delivery stays late. A closed incident keeps both.</td><td data-rule="RI7"></td></tr>
           <tr id="RI8"><td class="rule-id">RI8</td><td><b>Severity and ownership are answers.</b> Severity is the impact assessment’s, with its criteria. An incident shows the accountable owner its record names, or says it names none.</td><td data-rule="RI8"></td></tr>
           <tr id="RI9"><td class="rule-id">RI9</td><td><b>Uncertain stays uncertain.</b> An act whose effect is not established is shown as uncertain, with what may repeat. Nothing is retried on its own.</td><td data-rule="RI9"></td></tr>
-          <tr id="RI10"><td class="rule-id">RI10</td><td><b>A notice says only what is retained.</b> Each statement appears only with the fact it rests on, and names nothing of the incident’s inside or anyone else’s request.</td><td data-rule="RI10"></td></tr>
+          <tr id="RI10"><td class="rule-id">RI10</td><td><b>An advisory says only what is retained.</b> Each statement appears only with the fact it rests on, and names nothing of the incident’s inside or anyone else’s request.</td><td data-rule="RI10"></td></tr>
           <tr id="RI11"><td class="rule-id">RI11</td><td><b>Private to operations.</b> Signals, incidents, plans, learning and rehearsals need the <code>operations</code> role. A row about another person’s request links only when the viewer owns it.</td><td data-rule="RI11"></td></tr>
           <tr id="RI12"><td class="rule-id">RI12</td><td><b>A record’s shape is data.</b> Every incident record is drawn through the view published for its contract, or generically, with the exact data one tab away.</td><td data-rule="RI12"></td></tr>
           <tr id="RI13"><td class="rule-id">RI13</td><td><b>Repeats are counted, never multiplied.</b> Several notifications of one condition show as one condition, its count and its source identities.</td><td data-rule="RI13"></td></tr>
           <tr id="RI14"><td class="rule-id">RI14</td><td><b>Learning keeps its failures.</b> A hypothesis that did not hold stays in the record. A correction enters only through the governed change.</td><td data-rule="RI14"></td></tr>
           <tr id="RI15"><td class="rule-id">RI15</td><td><b>Measures stay apart.</b> Six measures side by side, each with its count. No composite, and a rehearsal’s incident is never counted with real ones.</td><td data-rule="RI15"></td></tr>
-          <tr id="RI16"><td class="rule-id">RI16</td><td><b>Bounded, and silent in logs.</b> What the workbench keeps is bounded by policy. A log line names identifiers and dispositions, never a payload, a communication’s text or a notice.</td><td data-rule="RI16"></td></tr>
+          <tr id="RI16"><td class="rule-id">RI16</td><td><b>Bounded, and silent in logs.</b> What the workbench keeps is bounded by policy. A log line names identifiers and dispositions, never a payload, a communication’s text or an advisory.</td><td data-rule="RI16"></td></tr>
         </tbody>
       </table>
     </div>
@@ -666,7 +677,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
         <li><b>Breadcrumbs</b><span>OV3 network, then Incidents, then the incident’s title as answered. A run: Runs, then its short id.</span></li>
         <li><b>The incident pill</b><span>In the top bar, for <code>operations</code> only, beside the OV3 pill: <span id="pill-ex">the incident’s last state read</span>. The last state read, never a live probe; it opens the incident.</span></li>
         <li><b>From an incident</b><span>To the service’s levels, to each signal, to the conversation an act ran in, and to the review’s Timing for a request the viewer owns. Another person’s request is a row without a link.</span></li>
-        <li><b>From the person’s turn</b><span>Nothing leads into the incident. The notice says what is retained, statement by statement, each with its fact.</span></li>
+        <li><b>From the person’s turn</b><span>Nothing leads into the incident. The advisory says what is retained, statement by statement, each with its fact.</span></li>
         <li><b>The palette</b><span><code>Ctrl K</code> (or <code>+palette</code> in the prototype): the active incident, service levels, the latest rehearsal, Runs and conversations.</span></li>
         <li><b>Keyboard</b><span>The incident’s sections and every tab bar move with the arrow keys, Home and End. Esc closes a panel or the palette.</span></li>
         <li><b>Phones</b><span>Tab bars scroll; an incident’s sections stack; a panel opens as a sheet; the relations graph has a list form; tables become lists or scroll inside their own frame.</span></li>
@@ -692,12 +703,12 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
         <thead><tr><th>Read</th><th>State</th><th>What it gives</th><th>Until then, or today</th><th>Screens</th></tr></thead>
         <tbody>
           <tr><td><code>readRun</code>, <code>readRunOutput</code>, <code>readRunEvents</code></td><td><span class="st live">Live · used</span></td><td>A run’s state, its output, its events</td><td>Read with the person’s own session while a run is followed and once at its end</td><td data-keys="runs,run,run-turns,run-evidence,run-failed,run-incomplete,act-run"></td></tr>
-          <tr><td><code>streamRunEvents</code></td><td><span class="st live">Live · used</span></td><td>A running run’s events as they happen</td><td>The follower of a running turn</td><td data-keys="notice,run-incomplete"></td></tr>
+          <tr><td><code>streamRunEvents</code></td><td><span class="st live">Live · used</span></td><td>A running run’s events as they happen</td><td>The follower of a running turn</td><td data-keys="advisory,run-incomplete"></td></tr>
           <tr><td><code>readRetainedRun</code></td><td><span class="st unused">Live · not used by the workbench</span></td><td>The run as the run store retains it</td><td>Declared in <code>policy/sfx-api</code>; read only by the P0.2 evidence script. The run pages would be its first workbench use</td><td data-keys="run-evidence,run-incomplete"></td></tr>
           <tr><td>The declarations: <code>readCircuits</code>, <code>readCircuitDetails</code>, <code>readCircuitScenario</code></td><td><span class="st live">Live</span></td><td>The capability and scenario declarations</td><td>A protocol’s words, once a protocol is declared as a capability’s scenarios (FE2)</td><td data-keys="response-plan"></td></tr>
           <tr><td><b>U19</b> Incidents, scenarios and rehearsals</td><td><span class="st np">Not published</span></td><td>The incidents, and one with its records by digest; the scenarios and their rehearsals</td><td>What the viewer’s own approved runs returned, and “not published” for the rest (RD7)</td><td data-keys="incidents,incident,impact,response-plan,approve-act,responding,communications,recovery,closed,no-protocol,learning,rehearsals,rehearsal"></td></tr>
           <tr><td><b>U20</b> A service’s condition and signals</td><td><span class="st np">Not published</span></td><td>The current condition and its signals, including that nothing has been observed since a time</td><td>Evaluations still show from their captures</td><td data-keys="service-levels,signals,signal"></td></tr>
-          <tr><td><b>U21</b> The notice on the person’s run</td><td><span class="st np">Not published</span></td><td>The notice, under the person’s own session, for their own run only</td><td>No notice is shown, and nothing is composed in its place</td><td data-keys="notice,delivered-late,not-restored"></td></tr>
+          <tr><td><b>U21</b> The advisory on the person’s run</td><td><span class="st np">Not published</span></td><td>The advisory, under the person’s own session, for their own run only</td><td>No advisory is shown, and nothing is composed in its place</td><td data-keys="advisory,delivered-late,ended-undelivered"></td></tr>
           <tr><td><b>U23</b> A continuation’s resume input</td><td><span class="st new">New request</span></td><td>OV3’s input accepts a kept continuation’s resume input</td><td>The admission sends <code>{objective}</code> only</td><td data-keys="run"></td></tr>
           <tr><td><b>U24</b> Each control turn’s reason</td><td><span class="st new">New request</span></td><td>The reason each control turn kept, and a run’s flight recording named by the retained-run read</td><td id="u24-today">Payloads stop after the first turns</td><td data-keys="run,run-turns,run-evidence"></td></tr>
         </tbody>
@@ -718,12 +729,12 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
       <li id="RD5"><b>RD5. Every incident record is drawn through an outcome view</b><p class="rec"><b>Chosen:</b> the page’s frame is the workbench’s; what a record says is drawn by its published view, or generically.</p><p class="by"><b>Settled by</b> W10 and invariant G: a view is data, so a new record shape needs no deploy; only a new primitive is code.</p><p class="shown" data-rd="RD5"></p></li>
       <li id="RD6"><b>RD6. An act is a declared action in the actor’s own conversation</b><p class="rec"><b>Chosen:</b> proposed from the incident’s page, approved on its card, followed and kept like any turn.</p><p class="by"><b>Settled by</b> the GCP plan’s 6.8 and W1; W6 keeps the conversation the actor’s.</p><p class="shown" data-rd="RD6"></p></li>
       <li id="RD7"><b>RD7. An active incident is read; a closed one is kept</b><p class="rec"><b>Chosen:</b> while active, the page polls a content-free state answer and the server reads the record with the viewer’s own bearer, reused for that person only within a cache interval. When the record says closed it is kept once, with whose read it was, when, and its digest.</p><p class="by"><b>Settled by</b> W4 (a status must be current), GD9, W5 and X6, GD14 (never a run in order to read), H7 and X8. Until U19, the viewer’s own approved runs, and “not published” for the rest.</p><p class="shown" data-rd="RD7"></p></li>
-      <li id="RD8"><b>RD8. The notice rides the person’s own run</b><p class="rec"><b>Chosen:</b> read under their own session, for their own run only, statement by statement, each with its fact.</p><p class="by"><b>Settled by</b> the source (8): only facts supported by retained evidence. W6 and X7.</p><p class="shown" data-rd="RD8"></p></li>
+      <li id="RD8"><b>RD8. The advisory rides the person’s own run</b><p class="rec"><b>Chosen:</b> read under their own session, for their own run only, statement by statement, each with its fact.</p><p class="by"><b>Settled by</b> the source (8): only facts supported by retained evidence. W6 and X7.</p><p class="shown" data-rd="RD8"></p></li>
       <li id="RD9"><b>RD9. The website receives nothing from Google</b><p class="rec"><b>Chosen:</b> the alert’s second consumer is the estate’s receiver.</p><p class="by"><b>Settled by</b> RI4.</p><p class="shown" data-rd="RD9"></p></li>
       <li id="RD10"><b>RD10. Counts first, burn second</b><p class="rec"><b>Chosen:</b> Service levels leads with counts and the bad outcomes; a burn alert is a signal, not the headline.</p><p class="by"><b>Settled by</b> the program: at pilot volume a burn rate is unstable, so the report with counts stays primary and every bad outcome is read individually.</p><p class="shown" data-rd="RD10"></p></li>
       <li id="RD11"><b>RD11. Two channels for one alert</b><p class="rec"><b>Chosen:</b> the responsible owner’s channel, as unit 9 has it, and a Pub/Sub channel for the estate.</p><p class="by"><b>Settled by</b> the source (3): Pub/Sub for automation, and redundant channels because delivery paths fail independently. The program’s own trigger (4.5).</p><p class="shown" data-rd="RD11"></p></li>
       <li id="RD12"><b>RD12. A rehearsal says it is one, everywhere</b><p class="rec"><b>Chosen:</b> its disturbance is confined (FE5), its records carry their cohort, and every screen of a rehearsal’s incident is labeled.</p><p class="by"><b>Settled by</b> the source (2), the program’s experiment cohort, and “protect the measurement”.</p><p class="shown" data-rd="RD12"></p></li>
-      <li id="RD13"><b>RD13. The words of 6.6</b><p class="rec"><b>Chosen:</b> signal, alert (Google’s only), condition, incident (SideFX’s only), obligation, protocol, act, delegated, recovery, restoration, unobserved, rehearsal, notice.</p><p class="by"><b>Settled by</b> the source’s vocabulary, GD8, and the collision with Cloud Monitoring’s “incident”.</p><p class="shown" data-rd="RD13"></p></li>
+      <li id="RD13"><b>RD13. The words of 6.6</b><p class="rec"><b>Chosen:</b> signal, alert (Google’s only), condition, incident (SideFX’s only), obligation, protocol, act, delegated, recovery, restoration, unobserved, rehearsal, advisory.</p><p class="by"><b>Settled by</b> the source’s vocabulary, GD8, and the collision with Cloud Monitoring’s “incident”.</p><p class="shown" data-rd="RD13"></p></li>
     </ul>
     <div class="sub-head"><h3>The design’s own choices</h3><p>What 6.9 left to the design, each settled by the request, an invariant or the architecture.</p></div>
     <ul class="list">
@@ -781,13 +792,13 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
       <dt><code>js/screens/health.js</code></dt><dd>Service health, measures, the program and the states: <span data-keys="service-levels,signals,signal,measures,program,states"></span></dd>
       <dt><code>js/screens/incident.js</code></dt><dd>The incident list, page, impact, recovery, closure and learning: <span data-keys="incidents,incident,impact,recovery,closed,learning"></span></dd>
       <dt><code>js/screens/response.js</code></dt><dd>The response plan, an act’s approval, the response under way, communications, no protocol: <span data-keys="response-plan,approve-act,responding,communications,no-protocol"></span></dd>
-      <dt><code>js/screens/person.js</code></dt><dd>The person’s notice and turns, rehearsals and one rehearsal: <span data-keys="notice,delivered-late,not-restored,rehearsals,rehearsal"></span></dd>
+      <dt><code>js/screens/person.js</code></dt><dd>The person’s advisory and turns, rehearsals and one rehearsal: <span data-keys="advisory,delivered-late,ended-undelivered,rehearsals,rehearsal"></span></dd>
       <dt><code>js/screens/runs.js</code></dt><dd>Runs, one run, its turns, its evidence, a failed outcome, incomplete evidence, an act’s flight: <span data-keys="runs,run,run-turns,run-evidence,run-failed,run-incomplete,act-run"></span></dd>
     </dl>
   </section>
 
   <footer>
-    <span id="foot-made">Made from the plan at 82bb358, with this draft’s additions (<code>docs/incident-operations-plan.md</code>), the live stylesheets as snapshots at 82bb358, and your two runs of November 12.</span>
+    <span id="foot-made">Made from the plan’s draft 2 at 41c5661, with this design’s additions (<code>docs/incident-operations-plan.md</code>), the live stylesheets as snapshots at 82bb358, and your two runs of November 12.</span>
     <span>Designs never ship: the image carries only <code>src/</code>, <code>public/</code>, <code>server.js</code> and <code>package.json</code>. This page loads its fonts from Google Fonts and shows system fonts offline.</span>
   </footer>
 </div>
@@ -1069,10 +1080,10 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
       { title: 'Impact', sub: 'with obligations', keys: ['impact'], x: X(2), y: TOP },
       { title: 'Incident', sub: 'one identity', keys: ['incidents', 'incident'], x: X(4), y: TOP, hot: true },
       { title: 'Response plan', sub: 'permitted acts', keys: ['response-plan', 'no-protocol'], x: X(5), y: TOP },
-      { title: 'Acts', sub: 'and communications', keys: ['approve-act', 'responding', 'communications', 'notice', 'act-run'], x: X(5), y: BOT },
+      { title: 'Acts', sub: 'and communications', keys: ['approve-act', 'responding', 'communications', 'advisory', 'act-run'], x: X(5), y: BOT },
       { title: 'Recovery', sub: 'physical result', keys: ['responding', 'recovery'], x: X(4), y: BOT },
       { title: 'Restoration', sub: 'observed again', keys: ['recovery', 'delivered-late'], x: X(3), y: BOT },
-      { title: 'Closure', sub: 'late stays late', keys: ['closed', 'not-restored'], x: X(2), y: BOT },
+      { title: 'Closure', sub: 'late stays late', keys: ['closed', 'ended-undelivered'], x: X(2), y: BOT },
       { title: 'Learning', sub: 'findings kept', keys: ['learning', 'measures'], x: X(1), y: BOT },
       { title: 'Rehearsal', sub: 'confined, apart', keys: ['rehearsals', 'rehearsal'], x: X(0), y: BOT },
     ];
@@ -1330,7 +1341,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
     const r = D.RUNS || {};
     const reads = [r.ov3, r.plan].filter(Boolean).map((x) => `<code>${esc(short(x.runId))}</code> at ${esc(at(x.readAt))}`);
     const day = at((r.ov3 || {}).readAt || D.T.admitted, { date: true, year: true }).split(', ').slice(0, 2).join(', ');
-    fill('foot-made', `Made from the plan at 82bb358, with this draft’s additions (<code>docs/incident-operations-plan.md</code>); the live stylesheets as snapshots at 82bb358; and your two runs, read with your session through the SideFX API on ${esc(day)}: ${listAnd(reads)}. Nothing was admitted to read them.`);
+    fill('foot-made', `Made from the plan’s draft 2 at 41c5661, with this design’s additions (<code>docs/incident-operations-plan.md</code>); the live stylesheets as snapshots at 82bb358; and your two runs, read with your session through the SideFX API on ${esc(day)}: ${listAnd(reads)}. Nothing was admitted to read them.`);
   }
 
   function boot() {

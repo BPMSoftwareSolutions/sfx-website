@@ -314,15 +314,19 @@
         ctx.used.push(b.pointer);
         const r = resolve(ctx.doc, b.pointer);
         if (!r.ok || r.value === null) {
+          if (b.optional && !r.ok) return '';
           if (b.optional || r.value === null) return `<div>${blockTitle(b.label)}${muted(r.value === null ? 'None' : b.absence || 'Not reported')}</div>`;
           throw mismatchError(b.pointer, 'an object', 'nothing');
         }
+        // verbatim: the object exactly as its source gave it, with the source's own field names and values (a provider's
+        // payload is evidence; humanizing its keys would put words in the provider's mouth).
+        if (b.verbatim) return `<div>${blockTitle(b.label)}<pre class="wb-out-json" tabindex="0" aria-label="${esc(b.label || 'As given')}"><code>${esc(JSON.stringify(r.value, null, 2))}</code></pre>${b.note ? `<p class="wb-out-more">${esc(b.note)}</p>` : ''}</div>`;
         if (typeof r.value !== 'object' || Array.isArray(r.value)) throw mismatchError(b.pointer, 'an object', typeName(r.value));
         return `<div>${blockTitle(b.label)}${nestedCard(r.value, ctx)}</div>`;
       }
       case 'table': {
         const rows = arrayAt(ctx, b, b.rows, 'rows');
-        if (!rows) return `<div>${blockTitle(b.label)}${muted(b.absence || 'Not reported')}</div>`;
+        if (!rows) return b.optional ? '' : `<div>${blockTitle(b.label)}${muted(b.absence || 'Not reported')}</div>`;
         if (!rows.length) return `<div>${blockTitle(b.label)}${blockNone(b.empty || 'None')}</div>`;
         const max = b.maxRows || 50;
         const cols = b.columns || [];
@@ -661,13 +665,30 @@
    * each labelled and toned by its own record's view map. Never one pill, one color or one icon.
    * o: {condition: {code, at}, incident: {code, at}, recovery: {code, at}, compact}
    */
+  // The three facts the frame owns (plan 3.4 and 6.5, draft 2): whether the service is observed, whether the incident is
+  // active or closed, whether its restoration is verified. They come from members that are not codes (a record passed as
+  // o.doc, or observed/active/verified on a slot), are drawn above any view and look the same everywhere: no view can
+  // restyle them. Only a verified restoration is positive.
+  const FACT = {
+    condition: (d) => (d && d.condition && typeof d.condition.observed === 'boolean' ? d.condition.observed : undefined),
+    incident: (d) => (d && typeof d.active === 'boolean' ? d.active : undefined),
+    recovery: (d) => (d && d.recovery && typeof d.recovery.verified === 'boolean' ? d.recovery.verified : undefined),
+  };
+  const FACT_WORDS = { condition: ['Observation current', 'No current observation', 'eye', 'eye-off'], incident: ['Active', 'Closed', 'siren', 'archive'], recovery: ['Restoration verified', 'Restoration not verified', 'verified', 'uncertain'] };
+  function factMark(key, v) {
+    if (typeof v !== 'boolean') return '';
+    const [yes, no, iy, ino] = FACT_WORDS[key];
+    const look = key === 'recovery' ? (v ? 'pos' : 'neu') : key === 'condition' ? (v ? 'neu' : 'cau') : 'neu';
+    return `<span class="wb-tri-fact wb-tri-fact-${look}" title="Drawn by the page from the read, never by a view">${ic(v ? iy : ino, 'wb-i-xs')}${v ? yes : no}</span>`;
+  }
   function triple(o = {}) {
     const cfg = TRIPLE();
     const slot = ([key, label, icon]) => {
       const s = o[key];
+      const fact = s && typeof s[{ condition: 'observed', incident: 'active', recovery: 'verified' }[key]] === 'boolean' ? s[{ condition: 'observed', incident: 'active', recovery: 'verified' }[key]] : FACT[key](o.doc);
       const [contract, map] = cfg[key];
       const value = s && s.code != null ? codeChip(s.code, map, view(contract)) : `<span class="wb-muted">Not reported</span>`;
-      return `<div class="wb-tri" data-tri="${key}"><span class="wb-tri-k">${ic(icon, 'wb-i-xs')}${label}</span><span class="wb-tri-v">${value}</span>${s && s.at ? `<span class="wb-tri-at">since ${when(s.at, { date: !!o.date })}</span>` : ''}</div>`;
+      return `<div class="wb-tri" data-tri="${key}"><span class="wb-tri-k">${ic(icon, 'wb-i-xs')}${label}</span><span class="wb-tri-v">${value}</span>${factMark(key, fact)}${s && s.at ? `<span class="wb-tri-at">since ${when(s.at, { date: !!o.date })}</span>` : ''}</div>`;
     };
     return `<div class="wb-triple${o.compact ? ' wb-triple-compact' : ''}" role="group" aria-label="Service, incident and recovery, kept apart">${TRI_SLOTS.map(slot).join('')}</div>`;
   }
@@ -892,7 +913,7 @@
           <p class="wb-inc-svc">${ic('contract', 'wb-i-xs')}<span>Service</span><a href="${esc(norm(firstOf('service-levels', 'signals')))}"><b>${esc(serviceName(doc.service))}</b></a>${doc.establishedAt ? `<span class="wb-inc-dot" aria-hidden="true">·</span><span>Established ${when(doc.establishedAt, { date: true })}</span>` : ''}${begun}</p></div>
         ${o.read ? asRead({ what: 'Read', ...o.read }) : ''}
       </header>`;
-    const states = triple({ condition: doc.condition ? { code: doc.condition.state, at: doc.condition.at } : null, incident: doc.state ? { code: doc.state, at: hist } : null, recovery: doc.recovery ? { code: doc.recovery.state, at: doc.recovery.at } : null });
+    const states = triple({ doc, condition: doc.condition ? { code: doc.condition.state, at: doc.condition.at } : null, incident: doc.state ? { code: doc.state, at: hist } : null, recovery: doc.recovery ? { code: doc.recovery.state, at: doc.recovery.at } : null });
     const grid = `<div class="wb-inc-grid">
         <section class="wb-inc-box" aria-label="Severity"><h2 class="wb-inc-h">Severity</h2><div class="wb-inc-sev">${sev.code ? map(sev.code, 'severity') : '<span class="wb-muted">Not reported</span>'}<span class="wb-muted">as the impact assessment answered it</span></div>
           ${crit.length ? `<ul class="wb-inc-crit">${crit.map((c) => `<li><b>${esc(c.criterion || '')}</b><span>${esc(c.basis || '')}</span></li>`).join('')}</ul>` : absence('none', { compact: true, title: 'No criterion named' })}</section>
