@@ -30,8 +30,10 @@ import { principalOf } from './store.js';
 /**
  * What one change of meaning produced: the next candidate (made by src/lib/composition.js, so its digest is its own),
  * and optionally the counters it minted from, the layout it implies (a placed card's first position), the undo history
- * to keep (undo, redo and restore keep their own), and anything the caller wants back (dropped bindings).
- * @typedef {{candidate: Candidate, layout?: Layout, counters?: {card: number, binding: number}, history?: {undo: number[], redo: number[]}, extra?: Record<string, unknown>}} MeaningChange
+ * to keep (undo, redo and restore keep their own), the subject and reference the kept revision names when only the
+ * change knows them (the card or binding it minted; the kept revision undo or redo returned to), and anything the caller
+ * wants back (dropped bindings).
+ * @typedef {{candidate: Candidate, layout?: Layout, counters?: {card: number, binding: number}, history?: {undo: number[], redo: number[]}, subject?: string, ref?: Record<string, unknown>, extra?: Record<string, unknown>}} MeaningChange
  * @typedef {{by: 'edit'|'remedy'|'proposal', intent: string, subject?: string, ref?: Record<string, unknown>}} RevisionMeta
  */
 
@@ -202,6 +204,7 @@ export function createCompositions({ store, declarations, policy, logger, now })
       const m = /** @type {MeaningChange} */ (made);
       const revision = row.doc.candidate.revision + 1;
       if (m.candidate.revision !== revision) throw new Error('a change of meaning must make the next revision');
+      const kept = { ...meta, ...(m.subject ? { subject: m.subject } : {}), ...(m.ref ? { ref: m.ref } : {}) };
       /** @param {any} doc */
       const next = (doc) => {
         const layout = pruned(m.layout ?? doc.layout, m.candidate);
@@ -212,7 +215,7 @@ export function createCompositions({ store, declarations, policy, logger, now })
       const problems = integrityProblems(doc.candidate, doc.layout, policy.roles);
       if (problems.length) throw new Error(`composition ${compositionId} would break its integrity: ${problems.join('; ')}`);
       try {
-        await docs.keepRevision(revisionDoc(doc, meta));
+        await docs.keepRevision(revisionDoc(doc, kept));
       } catch (err) {
         if (err instanceof ContentConflictError) return { disposition: 'conflict' };
         throw err;
@@ -234,7 +237,7 @@ export function createCompositions({ store, declarations, policy, logger, now })
         }
       }
       await prune(doc);
-      logger.info('workbench composition changed', { compositionId, revision: doc.candidate.revision, intent: meta.intent, by: meta.by, ...(meta.subject ? { subject: meta.subject } : {}), disposition: 'ok' });
+      logger.info('workbench composition changed', { compositionId, revision: doc.candidate.revision, intent: kept.intent, by: kept.by, ...(kept.subject ? { subject: kept.subject } : {}), disposition: 'ok' });
       return { disposition: 'ok', doc, ...(m.extra ? { extra: m.extra } : {}) };
     },
 
