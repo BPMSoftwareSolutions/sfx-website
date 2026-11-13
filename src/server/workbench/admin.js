@@ -31,8 +31,9 @@
  *
  * The Capability Composer (docs/capability-composer-plan.md 7.2): its routes (/compose...) go to ./compose-admin.js after
  * the same gate and post pipeline; a composition is its owner's, and another person's answers 404 (CC12). A
- * composition's own conversation (CD8) is approved here like any other, and the approval answers 303 to the
- * composition (4.5); its page links back to the composition.
+ * composition's own conversation (CD8) is approved here like any other, and the approval, a cancel and a restore answer
+ * 303 to the composition (4.5, 6.8); its page links back to the composition. /compose/latest answers 303 to the person's
+ * newest composition (the command palette's entry).
  */
 import { firstHeader, readBody } from '../../lib/http.js';
 import { isSameOrigin } from '../../lib/security.js';
@@ -156,7 +157,7 @@ export function createWorkbenchAdmin(deps) {
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
   const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });
-  const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, logger, now, published: lifecycle.published });
+  const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published });
 
   /** Form tokens are bound to the viewer who rendered the form. @param {Viewer} viewer */
   const formId = (viewer) => `workbench|${viewerKey(viewer)}`;
@@ -635,11 +636,12 @@ export function createWorkbenchAdmin(deps) {
   }
 
   /**
-   * Where an approval answers (docs/capability-composer-plan.md 4.5): the composition whose own conversation this is,
-   * while the person still has it; otherwise the conversation. Read from the stored conversation, never the request.
+   * Where an approval, a cancel and a restore answer (docs/capability-composer-plan.md 4.5, 6.8: the OV3 panel's posts
+   * return to the composition): the composition whose own conversation this is, while the person still has it;
+   * otherwise the conversation. Read from the stored conversation, never the request.
    * @param {string} principal @param {string} id
    */
-  async function approvedTo(principal, id) {
+  async function answeredTo(principal, id) {
     const compositionId = (await service.get(principal, id))?.compositionId;
     return compositionId && (await compositions.get(principal, compositionId)) ? paths.composition(compositionId) : paths.conversation(id);
   }
@@ -688,14 +690,17 @@ export function createWorkbenchAdmin(deps) {
         // 4.5, CD8): the target comes from the stored conversation, never from the request.
         const verdict = await service.approve(principal, id, input.turn, bearer(req), 'objective');
         if (verdict === 'not-found') return renderer.notFound(req, res, url);
-        return done(res, await approvedTo(principal, id), verdict);
+        return done(res, await answeredTo(principal, id), verdict);
       }
       case 'action':
         return answer(await service.approve(principal, id, input.turn, bearer(req), 'action'));
       case 'cancel':
-        return answer(await service.cancel(principal, id, input.turn));
-      case 'restore':
-        return answer(await service.restore(principal, id, input.turn));
+      case 'restore': {
+        // Cancel and restore return to the composition as approval does (6.8): the OV3 panel posts them there.
+        const verdict = intent === 'cancel' ? await service.cancel(principal, id, input.turn) : await service.restore(principal, id, input.turn);
+        if (verdict === 'not-found') return renderer.notFound(req, res, url);
+        return done(res, await answeredTo(principal, id), verdict);
+      }
       case 'rename':
         return answer(await service.rename(principal, id, input.title));
       case 'move': {

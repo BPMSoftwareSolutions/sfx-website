@@ -31,9 +31,12 @@ const STYLES = ['/css/workbench-machinery.css', '/css/workbench-views.css', '/cs
  *   mode?: 'compose'|'simulate'|'review'|'assembly'|'list',
  *   mainClass?: string,
  *   raw?: boolean,
+ *   busy?: boolean,
+ *   undoAt?: string,
  * }} ComposePage
  *   raw: the body is the composer's own regions (<div class="wb-cc" id="wb-view">), as on a composition's pages; the
- *   compositions page is an ordinary view.
+ *   compositions page is an ordinary view. busy: the composition's own conversation has a turn in flight (the OV3 pill
+ *   says running). undoAt: the composition a change of meaning's notice offers Undo on (its own page, 6.8).
  */
 
 /**
@@ -53,6 +56,8 @@ export function composePage(ctx, p) {
     // The simulate page's layout differs on a phone (its banner stays in view); no other mode has a style of its own.
     mainClass: open ? cx('wb-cc-main', p.mode === 'simulate' && 'mode-simulate', p.mainClass) : p.mainClass,
     sideClosed: open,
+    busy: p.busy,
+    compositionPath: p.undoAt,
     styles: STYLES,
     scripts: ['/js/workbench-compose.js'],
   });

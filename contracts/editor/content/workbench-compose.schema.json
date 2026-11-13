@@ -35,9 +35,12 @@
         "compose",
         "copyTitle",
         "panels",
-        "facts"
+        "facts",
+        "palette",
+        "replay",
+        "announce"
       ],
-      "$comment": "The page's frame (6.7): its name, the modes, the composition's menu and delete confirmation, the regions' names, and what a viewer with no SideFX session is told.",
+      "$comment": "The page's frame (6.7): its name, the modes, the composition's menu and delete confirmation, the regions' names, and what a viewer with no SideFX session is told. The command palette's composer entries, the replay link from a finished turn, and what the canvas announces while a card is moved or a connector drawn (6.8).",
       "properties": {
         "surface": {
           "$ref": "#/$defs/text"
@@ -364,6 +367,92 @@
                   "$ref": "#/$defs/text"
                 }
               }
+            }
+          }
+        },
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "latest",
+            "walkthrough",
+            "review",
+            "check",
+            "checkNone"
+          ],
+          "$comment": "The command palette's composer entries (6.8): the latest composition (every page), and the open composition's Walkthrough, Review and Check, drawn unavailable while no check is published to this consumer (U31). New composition is newComposition.",
+          "properties": {
+            "latest": {
+              "$ref": "#/$defs/text"
+            },
+            "walkthrough": {
+              "$ref": "#/$defs/text"
+            },
+            "review": {
+              "$ref": "#/$defs/text"
+            },
+            "check": {
+              "$ref": "#/$defs/text"
+            },
+            "checkNone": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "replay": {
+          "$ref": "#/$defs/text",
+          "$comment": "From a finished turn of a composition's own conversation that kept evidence (6.8): its link to the evidence replay over the composition."
+        },
+        "announce": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "move",
+            "drag",
+            "at",
+            "placed",
+            "stays",
+            "connect",
+            "connectNone",
+            "draw",
+            "over",
+            "bind",
+            "cancelled"
+          ],
+          "$comment": "What the canvas's polite status line says while a card is moved or a connector drawn, by the keyboard's modes (6.8) or a pointer: when it starts, moves, ends or is cancelled. Carried in the composer page's data attributes; public/js/workbench-compose.js fills {card} (the card's accessible name as the canvas renders it), {x} and {y} (its column and row), and {contract} (an input's contract id, as drawn): every word about a capability or a contract is data (CC14).",
+          "properties": {
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "drag": {
+              "$ref": "#/$defs/text"
+            },
+            "at": {
+              "$ref": "#/$defs/text"
+            },
+            "placed": {
+              "$ref": "#/$defs/text"
+            },
+            "stays": {
+              "$ref": "#/$defs/text"
+            },
+            "connect": {
+              "$ref": "#/$defs/text"
+            },
+            "connectNone": {
+              "$ref": "#/$defs/text"
+            },
+            "draw": {
+              "$ref": "#/$defs/text"
+            },
+            "over": {
+              "$ref": "#/$defs/text"
+            },
+            "bind": {
+              "$ref": "#/$defs/text"
+            },
+            "cancelled": {
+              "$ref": "#/$defs/text"
             }
           }
         }
@@ -1312,10 +1401,9 @@
     "edits": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "The inspector, the outline form and the trail: the edits track's. facts: the words of the frame's first two facts (3.4), whose state and holds are members of their own; whyInstruction: the instruction Ask OV3 why sends about a binding (the ask track composes it into the objective, CD8).",
+      "$comment": "The inspector, the outline form and the trail: the edits track's. The words of the frame's facts (3.4) are frame.facts, worded once for every region (6.5). whyInstruction: the instruction Ask OV3 why sends about a binding (the ask track composes it into the objective, CD8).",
       "required": [
         "revision",
-        "facts",
         "inspector",
         "card",
         "binding",
@@ -1327,142 +1415,6 @@
       "properties": {
         "revision": {
           "$ref": "#/$defs/text"
-        },
-        "facts": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "binding",
-            "declaration"
-          ],
-          "properties": {
-            "binding": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "unchecked",
-                "holds",
-                "fails",
-                "stale",
-                "unavailable",
-                "notPublished",
-                "was",
-                "wasHolds",
-                "wasFails",
-                "text"
-              ],
-              "properties": {
-                "unchecked": {
-                  "$ref": "#/$defs/text"
-                },
-                "holds": {
-                  "$ref": "#/$defs/text"
-                },
-                "fails": {
-                  "$ref": "#/$defs/text"
-                },
-                "stale": {
-                  "$ref": "#/$defs/text"
-                },
-                "unavailable": {
-                  "$ref": "#/$defs/text"
-                },
-                "notPublished": {
-                  "$ref": "#/$defs/text"
-                },
-                "was": {
-                  "$ref": "#/$defs/text"
-                },
-                "wasHolds": {
-                  "$ref": "#/$defs/text"
-                },
-                "wasFails": {
-                  "$ref": "#/$defs/text"
-                },
-                "text": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "unchecked",
-                    "holds",
-                    "fails",
-                    "stale",
-                    "unavailable",
-                    "notPublished"
-                  ],
-                  "properties": {
-                    "unchecked": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "holds": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "fails": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "stale": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "unavailable": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "notPublished": {
-                      "$ref": "#/$defs/text"
-                    }
-                  }
-                }
-              }
-            },
-            "declaration": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "current",
-                "newer",
-                "gone",
-                "unreadable",
-                "text"
-              ],
-              "properties": {
-                "current": {
-                  "$ref": "#/$defs/text"
-                },
-                "newer": {
-                  "$ref": "#/$defs/text"
-                },
-                "gone": {
-                  "$ref": "#/$defs/text"
-                },
-                "unreadable": {
-                  "$ref": "#/$defs/text"
-                },
-                "text": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "current",
-                    "newer",
-                    "gone",
-                    "unreadable"
-                  ],
-                  "properties": {
-                    "current": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "newer": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "gone": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "unreadable": {
-                      "$ref": "#/$defs/text"
-                    }
-                  }
-                }
-              }
-            }
-          }
         },
         "inspector": {
           "type": "object",
@@ -1542,12 +1494,17 @@
             "scenarios",
             "scenariosNow",
             "scenariosKept",
+            "given",
+            "when",
+            "then",
             "variants",
             "meaningNone",
             "meaningKept",
             "revision",
             "expand",
             "collapse",
+            "service",
+            "serviceNote",
             "remove",
             "undoNote"
           ],
@@ -1699,6 +1656,15 @@
             "scenariosKept": {
               "$ref": "#/$defs/text"
             },
+            "given": {
+              "$ref": "#/$defs/text"
+            },
+            "when": {
+              "$ref": "#/$defs/text"
+            },
+            "then": {
+              "$ref": "#/$defs/text"
+            },
             "variants": {
               "$ref": "#/$defs/text"
             },
@@ -1715,6 +1681,12 @@
               "$ref": "#/$defs/text"
             },
             "collapse": {
+              "$ref": "#/$defs/text"
+            },
+            "service": {
+              "$ref": "#/$defs/text"
+            },
+            "serviceNote": {
               "$ref": "#/$defs/text"
             },
             "remove": {
@@ -4698,6 +4670,27 @@
             "fixtures": "On fixtures",
             "replay": "Replayed"
           }
+        },
+        "palette": {
+          "latest": "The latest composition",
+          "walkthrough": "Walkthrough",
+          "review": "Review",
+          "check": "Check",
+          "checkNone": "No check is published to this consumer yet"
+        },
+        "replay": "Replay over this composition",
+        "announce": {
+          "move": "Moving {card}. The arrow keys move it on the grid, Shift by five; Enter places it, Esc cancels.",
+          "drag": "Moving {card}. Drop it where it goes; Esc cancels.",
+          "at": "Column {x}, row {y}.",
+          "placed": "Placing {card} at column {x}, row {y}.",
+          "stays": "{card} stays at column {x}, row {y}.",
+          "connect": "Connecting from {card}: choose an input from its list, then Bind. Esc cancels.",
+          "connectNone": "Nothing to connect from {card} yet: its outline entry says why.",
+          "draw": "Drawing a connector from {card}. Drop it on an input; Esc cancels.",
+          "over": "Over an input of {card}: {contract}.",
+          "bind": "Binding a product of {card} to the input chosen.",
+          "cancelled": "Connecting cancelled. Nothing was bound."
         }
       },
       "list": {
@@ -4920,39 +4913,6 @@
       },
       "edits": {
         "revision": "r{revision}",
-        "facts": {
-          "binding": {
-            "unchecked": "Unchecked",
-            "holds": "Holds",
-            "fails": "Does not hold",
-            "stale": "Stale",
-            "unavailable": "Unavailable",
-            "notPublished": "Not published",
-            "was": "was: {state} at r{revision}",
-            "wasHolds": "holds",
-            "wasFails": "does not hold",
-            "text": {
-              "unchecked": "A claim the estate has not judged as the candidate stands.",
-              "holds": "The estate answered that this binding holds.",
-              "fails": "The estate answered that this binding does not hold.",
-              "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
-              "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
-              "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
-            }
-          },
-          "declaration": {
-            "current": "Current",
-            "newer": "Newer revision",
-            "gone": "No longer declared",
-            "unreadable": "Unreadable",
-            "text": {
-              "current": "The revision this card pins is the one the catalog declares now.",
-              "newer": "The estate declares a later revision than this card pins.",
-              "gone": "The catalog does not list this capability any more. Only you remove the card.",
-              "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
-            }
-          }
-        },
         "inspector": {
           "title": "Inspector",
           "close": "Close the inspector",
@@ -5009,12 +4969,17 @@
           "scenarios": "Scenarios",
           "scenariosNow": "{count} declared now.",
           "scenariosKept": "{count} declared when it was placed.",
+          "given": "Given",
+          "when": "When",
+          "then": "Then",
           "variants": "Outcome variants",
           "meaningNone": "No meaning is declared for it.",
           "meaningKept": "Its declared meaning isn’t read now.",
           "revision": "Declared revision {revision}",
           "expand": "Expand its circuit in place",
           "collapse": "Collapse its circuit",
+          "service": "Start from its declared service: {name}",
+          "serviceNote": "On the workbench’s home, with its one input. Nothing runs until you approve it.",
           "remove": "Remove the card",
           "undoNote": "An edit like any other: Undo brings it back, and the trail keeps it."
         },
