@@ -12,6 +12,10 @@
  * data-wb-poll-seconds) and its polite status line, so public/js/workbench.js keeps the run current here as it does
  * there: it polls the conversation's state, swaps in the running card this page renders anew, and reloads the page when
  * a phase changes. Without a script, Check now reloads the composer with its selection.
+ *
+ * The panel's width is a viewer's convenience kept in their browser (6.7): its separator (data-wb-size, named by the
+ * panel's heading) is rendered hidden, for public/js/workbench-compose.js to show and move; without a script the
+ * panel keeps its width.
  * ctx.data.ov3: contracts/workbench/compose/ask.schema.json panel.
  */
 import { html, cx } from '../../../lib/html.js';
@@ -122,7 +126,8 @@ export function ov3Panel(d, ctx, o = {}) {
     : p.state === 'disabled'
       ? absence({ icon: 'signal-off', title: A.disabled, text: A.disabledText, tone: 'warn' })
       : absence({ icon: 'key', title: A.needsIdentity, text: A.needsIdentityText, tone: 'warn' });
-  return html`<aside class="${cx('wb-cc-panel', 'wb-cc-ov3', o.sheet && 'is-sheet')}" aria-labelledby="wb-ov3-h" data-cc-panel="ov3">
+  return html`<aside class="${cx('wb-cc-panel', 'wb-cc-ov3', o.sheet && 'is-sheet')}" id="wb-cc-ov3" aria-labelledby="wb-ov3-h" data-cc-panel="ov3">
+    <div class="wb-cc-sizer" role="separator" aria-orientation="vertical" aria-labelledby="wb-ov3-h" aria-controls="wb-cc-ov3" tabindex="0" data-wb-size="ov3" hidden></div>
     <div class="wb-cc-ph"><span class="wb-cc-ph-ico wb-cc-ov3-ico">${miniEmblem(busy)}</span><div class="wb-cc-ph-t"><h2 id="wb-ov3-h">${A.title}</h2><span>${A.sub}</span></div>${conversation ? html`<a class="wb-icon-btn wb-sm" href="${paths.conversation(conversation.id)}" aria-label="${A.full}" title="${A.full}">${icon('external', 'wb-i-sm')}</a>` : ''}</div>
     <div class="wb-cc-pb wb-cc-thread"${busy && conversation ? html` data-wb-poll="${paths.state(conversation.id)}" data-wb-poll-seconds="${t.pollSeconds}"` : ''}>
       ${turns}

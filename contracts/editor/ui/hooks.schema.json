@@ -196,6 +196,39 @@
           }
         }
       }
+    },
+    {
+      "$comment": "v4 (docs/capability-composer-plan.md CC16): workbench-compose.js runs only on the Capability Composer's pages, which load the workbench's stylesheet (its toasts) and workbench-compose.css (the canvas's states).",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/workbench-compose.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "enum": [
+                    "/css/workbench.css",
+                    "/css/workbench-compose.css"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -261,9 +294,10 @@
             "/css/site.css",
             "/css/workbench.css",
             "/css/workbench-door.css",
-            "/css/workbench-views.css"
+            "/css/workbench-views.css",
+            "/css/workbench-compose.css"
           ],
-          "$comment": "The stylesheet every page the script runs on loads: site.css for site.js (every page), workbench.css for workbench.js, workbench-door.css for workbench-door.js."
+          "$comment": "The stylesheet every page the script runs on loads: site.css for site.js (every page), workbench.css for workbench.js, workbench-door.css for workbench-door.js. v4: workbench-compose.css for workbench-compose.js."
         },
         "purpose": {
           "$ref": "#/$defs/purpose"
