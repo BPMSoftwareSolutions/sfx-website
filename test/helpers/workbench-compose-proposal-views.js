@@ -17,6 +17,7 @@
  *   an empty canvas a proposal placing a card on a canvas with none: drawn in place of the ways to begin
  *   not drawn       the proposals with none shown, and none at all: nothing ghosted, nothing listed
  *   hostile         OV3's summary and every name a proposal or the canvas carries hold markup: escaped and inert (G3)
+ *   long words      the longest ids and names the contracts allow, with no place to break: a phone's outline wraps them
  *
  * The story is left as it was: only the view's data is patched, and the patch is cleared when this returns.
  */
@@ -91,22 +92,25 @@ export async function driveProposalViews(c) {
   };
   /** @param {{card: string, role: string, contractId: string}} e @param {any} p @param {string} id */
   const at = (e, p, id) => e.card === id && e.role === p.role && e.contractId === p.contractId;
-  /** The canvas data over the candidate (compose/canvas), every binding unchecked. @param {Record<string, unknown>} [over] @param {(id: string) => any} [cap] */
-  const canvasOf = (over = {}, cap = capabilityOf) => ({
+  /**
+   * The canvas data over a candidate (compose/canvas), every binding unchecked.
+   * @param {Record<string, unknown>} [over] @param {(id: string) => any} [cap] @param {ReturnType<typeof candidateOf>} [held]
+   */
+  const canvasOf = (over = {}, cap = capabilityOf, held = cand) => ({
     ...base,
     compositionId: story.id,
     selection: {},
-    cards: cand.cards.map((k) => ({
+    cards: held.cards.map((k) => ({
       id: k.id,
       x: /** @type {any} */ (k.at).x,
       y: /** @type {any} */ (k.at).y,
       capability: cap(k.id),
-      inputs: k.inputs.map((p) => ({ ...p, bound: cand.bindings.some((x) => at(x.to, p, k.id)) })),
+      inputs: k.inputs.map((p) => ({ ...p, bound: held.bindings.some((x) => at(x.to, p, k.id)) })),
       products: k.products,
       others: 0,
       declaration: { state: 'current' },
     })),
-    bindings: cand.bindings.map((x) => ({ ...x, state: 'unchecked' })),
+    bindings: held.bindings.map((x) => ({ ...x, state: 'unchecked' })),
     ...over,
   });
   /** The outline data over the same canvas (compose/edits outline). @param {any} canvas */
@@ -176,6 +180,38 @@ export async function driveProposalViews(c) {
     else for (const e of [m.from, m.to]) if (e) e.name = HOSTILE;
   }
   const hostileCanvas = canvasOf({}, (id) => ({ ...capabilityOf(id), name: HOSTILE }));
+  // Long words: the longest ids and names the contracts allow, none with a place to break (a phone's outline wraps
+  // them): every contract id, the place's capability and namespace, the run, OV3's summary and every name.
+  /** An unbroken word of n characters. @param {number} n @param {string} [first] */
+  const word = (n, first = 'w') => `${first}${'abcdefghij'.repeat(Math.ceil(n / 10))}`.slice(0, n);
+  const longest = structuredClone(whole);
+  /** @type {Map<string, string>} */
+  const contracts = new Map();
+  /** @param {{contractId: string}} k */
+  const longContract = (k) => {
+    if (!contracts.has(k.contractId)) contracts.set(k.contractId, word(160, `k${contracts.size}`));
+    k.contractId = /** @type {string} */ (contracts.get(k.contractId));
+  };
+  longest.runId = word(128, 'r');
+  longest.record.summary = `${word(400, 'S')} ${longest.record.summary}`;
+  for (const m of longest.layout) m.name = word(200, 'M');
+  for (const m of longest.record.meaning) {
+    if (m.op === 'place') Object.assign(m, { capabilityId: word(200, 'c'), namespaceId: word(100, 'N') });
+    if (m.op === 'bind') [m.from, m.to].forEach(longContract);
+  }
+  for (const m of longest.meaning) {
+    if (m.op === 'place') {
+      Object.assign(m, { capabilityId: word(200, 'c'), namespaceId: word(100, 'N') });
+      m.declaration.name = word(200, 'D');
+      [...m.declaration.inputs, ...m.declaration.products].forEach(longContract);
+      continue;
+    }
+    for (const e of [m.from, m.to].filter(Boolean)) {
+      e.name = word(200, 'E');
+      longContract(e.end);
+    }
+  }
+  const longCanvas = canvasOf({}, (id) => ({ ...capabilityOf(id), capabilityId: word(200, 'c'), name: word(200, 'L') }), candidateOf(longest));
 
   /** @type {[string, Record<string, unknown>][]} */
   const states = [
@@ -191,6 +227,7 @@ export async function driveProposalViews(c) {
     ['proposals, none shown', { canvas, outlineForm: outlineOf(canvas), proposal: (({ shown, ...rest }) => rest)(ok) }],
     ['no proposal', { canvas, outlineForm: outlineOf(canvas), proposal: none }],
     ['hostile words in a proposal and on the canvas', { canvas: hostileCanvas, outlineForm: outlineOf(hostileCanvas), proposal: showing(hostile) }],
+    ['long words: the longest ids and names the contracts allow, unbroken', { canvas: longCanvas, outlineForm: outlineOf(longCanvas), proposal: showing(longest) }],
   ];
   /** @type {Record<string, string>} */
   const pages = {};

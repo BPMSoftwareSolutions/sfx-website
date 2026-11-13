@@ -1974,6 +1974,22 @@ text.wb-cv-gstate {font-weight:600;fill:currentColor}
 /* the outline: OV3's proposal in its own section above the cards, in OV3's frame (orchid, dashed), its two parts apart */
 .wb-ol-pp {margin:0 0 12px;padding:12px 12px 12px 14px;border:1px dashed rgba(var(--orchid-rgb),.55);border-radius:14px;background:rgba(var(--orchid-rgb),.04)}
 .wb-body .wb-ol-pp-h {display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600;letter-spacing:-0.01em;color:var(--orchid)}
-.wb-ol-pp-done {margin-left:auto;font-weight:500}
+.wb-ol-pp-done {margin-left:auto;font-weight:500;white-space:normal}
 .wb-ol-pp .wb-pp-op .wb-ol-to {font-size:12px;color:var(--muted)}
 .wb-ol-pp .wb-pp-line .wb-fact {min-height:22px;padding:1px 8px 1px 6px;font-size:11.5px}
+/* It is the phone's canvas, so it is never wider than the screen: an id or a name as long as its contract allows (a
+ * capability id, a contract id, a run, OV3's summary, a declared name) breaks anywhere rather than widen a column; every
+ * column, row and item may shrink, and each row of marks wraps. */
+.wb-ol-pp {min-width:0;overflow-wrap:anywhere}
+.wb-ol-pp .wb-pp,
+.wb-ol-pp .wb-pp-ops,
+.wb-ol-pp .wb-pp-op {grid-template-columns:minmax(0,1fr)}
+.wb-ol-pp .wb-pp-gh {flex-wrap:wrap}
+.wb-ol-pp .wb-pp-gh>*,
+.wb-ol-pp .wb-pp-by>*,
+.wb-ol-pp .wb-pp-line>*,
+.wb-ol-pp .wb-pp-hint>*,
+.wb-ol-pp .wb-pp-claim>* {min-width:0}
+/* the marks on the cards and bindings listed below it wrap within their row as well */
+.wb-ol-head .wb-fact-p,
+.wb-ol-bind .wb-fact-p {min-width:0;white-space:normal}
