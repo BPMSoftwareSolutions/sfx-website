@@ -158,7 +158,8 @@ export function createComposeAdmin(deps) {
   const documents = createComposeDocuments(shared);
   const edits = createComposeEdits(shared);
   const canvas = createComposeCanvas(shared);
-  const simulate = createComposeSimulate(shared);
+  // The simulate, review and assembly pages draw the canvas too (with a simulation's overlay), from the same builders.
+  const simulate = createComposeSimulate({ ...shared, canvasOf: canvas.canvasOf, statusOf: canvas.statusOf, driftOf: edits.driftOf });
   const ask = createComposeAsk(shared);
   const handlers = { documents, edits, ask };
 

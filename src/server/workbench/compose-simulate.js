@@ -12,7 +12,13 @@
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
 
 /**
- * @param {import('./compose-admin.js').ComposeDeps} deps
+ * @param {import('./compose-admin.js').ComposeDeps & {
+ *   canvasOf: ReturnType<typeof import('./compose-canvas.js').createComposeCanvas>['canvasOf'],
+ *   statusOf: ReturnType<typeof import('./compose-canvas.js').createComposeCanvas>['statusOf'],
+ *   driftOf: ReturnType<typeof import('./compose-edits.js').createComposeEdits>['driftOf'],
+ * }} deps
+ *   canvasOf, statusOf, driftOf: the canvas's and the status strip's data and each card's drift, built as the composer
+ *   page builds them, so the canvas has one renderer on every page (7.7).
  */
 export function createComposeSimulate(deps) {
   const { compositions, renderer, render, summaryOf } = deps;
