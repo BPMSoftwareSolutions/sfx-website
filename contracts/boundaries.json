@@ -1880,7 +1880,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
           "enforcedBy": [
-            "tool-validator"
+            "tool-validator",
+            "manifest-source"
           ]
         }
       ]

@@ -496,6 +496,12 @@
       "schema": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
       "file": "contracts/ui/workbench-compose-hooks.json",
       "description": "What public/js/workbench-compose.js relies on in the Capability Composer's markup and styles (CC16)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
+      "dir": "docs/records",
+      "match": "^compose-evidence-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\\.json$",
+      "description": "The Capability Composer's first evidence (docs/capability-composer-plan.md EV1 to EV6), one dated record per run of scripts/records/compose-evidence.mjs: shapes, codes, counts and published ids, never content (docs/records/README.md)."
     }
   ],
   "enums": [
