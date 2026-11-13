@@ -359,6 +359,72 @@
               "type": "object"
             }
           }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "enum": [
+                  "stale",
+                  "applied",
+                  "dismissed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "meaning": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "not": {
+                    "type": "object",
+                    "required": [
+                      "declaration"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "const": "proposed"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "meaning": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "if": {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "const": "place"
+                      }
+                    }
+                  },
+                  "then": {
+                    "type": "object",
+                    "required": [
+                      "declaration"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -622,10 +688,9 @@
         "op",
         "card",
         "capabilityId",
-        "namespaceId",
-        "declaration"
+        "namespaceId"
       ],
-      "$comment": "A place: the proposal's own card id, the capability by identity, where it is drawn and would first be put (at: the layout part's move for it, else the first free spot; absent when the canvas has no room), and its declaration as resolved.",
+      "$comment": "A place: the proposal's own card id, the capability by identity, where it is drawn and would first be put (at: the layout part's move for it, else the first free spot; absent when the canvas has no room), and, while the proposal is proposed, its declaration as resolved against the person's reads (CC3). A stale, applied or dismissed proposal is drawn by identity only, so it is not read again.",
       "properties": {
         "op": {
           "const": "place"
