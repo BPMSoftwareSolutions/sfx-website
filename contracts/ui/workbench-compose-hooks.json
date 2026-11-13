@@ -50,6 +50,9 @@
     { "selector": "[data-wb-unfold]", "purpose": "The catalog's hidden strip, shown while the panel is folded: opens it" },
     { "selector": "a[href^=\"#\"]", "purpose": "An in-page link (the empty canvas's Place, the outline's): one into the folded catalog opens it" },
     { "selector": "#wb-cc-ov3", "purpose": "The OV3 panel, whose width the viewer sets (--wb-cc-ov3-w, kept in this browser)" },
+    { "selector": "#wb-cc-ov3 .wb-cc-pb", "purpose": "The OV3 panel's scrolling body, opened on its newest turn's start when the page loads (what was asked, the approval card, the run, the answer or the proposal's tray)" },
+    { "selector": "article.wb-turn", "purpose": "A turn in the OV3 panel: the newest is the one the panel opens on" },
+    { "selector": ".wb-inf", "purpose": "OV3's proposal or explanation in a turn: where the panel opens when the newest turn has one" },
     { "selector": "[data-wb-size]", "purpose": "The OV3 panel's hidden separator, shown on a wide screen: dragged or keyed to set the panel's width" },
     { "selector": "#wb-cc-ask-in", "purpose": "Ask OV3's instruction box: an unsent draft is kept across an edit's swap" },
     { "selector": ".wb-rp-a", "purpose": "An evidence replay's kept steps (links): Left and Right follow the one before or after the step shown" }

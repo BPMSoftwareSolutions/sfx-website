@@ -94,7 +94,7 @@
     "deleted": "Conversation deleted.",
     "expired": "This page was open too long. Check it and try again.",
     "busy": "OV3 is still working on this conversation. Wait for the run to finish.",
-    "conflict": "This conversation changed in another tab. Check it and try again.",
+    "conflict": "This changed since you opened it, in another tab or by another edit. Check it as it is now and try again.",
     "limit-conversations": "You've reached the number of conversations you can keep, archived ones included. Delete one to start another.",
     "limit-turns": "This conversation has as many objectives as it can hold. Start a new conversation.",
     "limit-admissions": "You've started as many runs as you can this hour. Try again later.",

@@ -4642,7 +4642,7 @@
           "approved": "the objective, exactly as approved",
           "asComposed": "the objective, as composed",
           "answer": "An answer, not a proposal",
-          "answerText": "It names no outcome contract. Nothing on the canvas changes, and there is nothing to apply.",
+          "answerText": "OV3 answered without a proposal, so nothing on the canvas changes and there is nothing to apply.",
           "explanation": "Explanation",
           "by": "By OV3 · inference",
           "notFinding": "OV3’s account, not the estate’s finding: a finding comes only from the estate’s check."

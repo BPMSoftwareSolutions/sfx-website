@@ -1388,9 +1388,24 @@
     wrap.scrollTop += item.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 12;
   }
 
+  /**
+   * The OV3 panel opens on its newest turn, as a conversation does: on OV3's proposal or explanation when the turn has
+   * one (the design's proposal screens open there), else on the turn's start (what the person asked, then the approval
+   * card or the run). Only on load: an edit's swap keeps where the viewer had scrolled it.
+   */
+  function threadToNewest() {
+    const pb = doc.querySelector('#wb-cc-ov3 .wb-cc-pb');
+    const turns = pb ? pb.querySelectorAll('article.wb-turn') : [];
+    const newest = turns.length ? turns[turns.length - 1] : null;
+    if (!pb || !newest) return;
+    const at = newest.querySelector('.wb-inf') || newest;
+    pb.scrollTop += at.getBoundingClientRect().top - pb.getBoundingClientRect().top - 8;
+  }
+
   enhance();
   restoreView();
   revealSelected();
+  threadToNewest();
   const relayout = () => {
     cancelGesture();
     armFold();
