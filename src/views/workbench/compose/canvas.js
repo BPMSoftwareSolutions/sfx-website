@@ -15,8 +15,9 @@
  * inspector works without a script; Arrange, Undo and Redo are forms. What the script moves is rendered here, hidden,
  * so the script builds no markup (7.7): the connector being drawn (data-wb-drawing), the ghost of a card being dragged
  * (data-wb-drag) and a card whose declaration is being read (data-wb-resolving). Its hooks: data-wb-card on each card,
- * data-wb-port="card|role|contractId" on each input and product, data-wb-binding on each connector, data-wb-canvas and
- * data-wb-grid on the SVG, data-wb-zoom on the zoom tools.
+ * data-wb-port="card|role|contractId" on each input and product, data-wb-binding on each connector with its two ends
+ * (data-wb-from, data-wb-to: the ports' own values, so the keyboard follows the bindings card to card), data-wb-canvas
+ * and data-wb-grid on the SVG, data-wb-zoom on the zoom tools.
  */
 import { html, cx } from '../../../lib/html.js';
 import { CARD, CIRCUIT, cardBox, circuitHeight, connector, extentOf, skeletonBox } from '../../../lib/canvas-layout.js';
@@ -304,7 +305,7 @@ function bindingSvg(b, w, o) {
   const body = o.readonly
     ? html`<g role="group" aria-label="${label}">${inner}</g>`
     : html`<a href="${o.href}" aria-label="${label}"${o.selected ? html` aria-current="true"` : ''}>${inner}</a>`;
-  return html`<g class="${cx('wb-cv-bind', !o.quiet && `st-${k}`, o.selected && 'is-selected', o.quiet && 'is-quiet')}" data-wb-binding="${b.id}">${body}</g>`;
+  return html`<g class="${cx('wb-cv-bind', !o.quiet && `st-${k}`, o.selected && 'is-selected', o.quiet && 'is-quiet')}" data-wb-binding="${b.id}" data-wb-from="${b.from.card}|${b.from.role}|${b.from.contractId}" data-wb-to="${b.to.card}|${b.to.role}|${b.to.contractId}">${body}</g>`;
 }
 
 /**

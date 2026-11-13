@@ -1885,3 +1885,29 @@ a.wb-pm-side:hover {color:var(--text);background:var(--panel-2)}
 /* ======================================================================== the build: the canvas track */
 /* What the script moves is rendered by the server and hidden (plan 7.7): an SVG element has no [hidden] rule of its own. */
 .wb-cv [hidden] {display:none}
+/* ======================================================================== the build: the script track (7.7, 6.8, CC16) */
+/* The states public/js/workbench-compose.js sets (contracts/ui/workbench-compose-hooks.json); without it none occurs.
+ * is-live: the script runs this canvas, so a touch drags a card, draws a connector or pans, and two touches zoom;
+ * is-panning: the canvas is being dragged by its ground. */
+.wb-cc-canvas.is-live {touch-action:none}
+.wb-cc-canvas.is-live .wb-cv a {-webkit-touch-callout:none}
+.wb-cc-canvas.is-live .wb-cv-port.is-out .wb-cv-mark {cursor:crosshair}
+.wb-cc-canvas.is-panning,
+.wb-cc-canvas.is-panning .wb-cv a,
+.wb-cc-canvas.is-panning .wb-cv-card {cursor:grabbing}
+/* what the script moves only shows where something is or will be: the pointer passes through it */
+.wb-cv-origin,
+.wb-cv-drawing,
+.wb-cv-card.is-resolving {pointer-events:none}
+/* a catalog row being dragged onto the canvas: its place in the list stays, quietened */
+.wb-cat-row.is-dragging {opacity:.5}
+/* the OV3 panel's width (6.7): a viewer's convenience, set from their browser; its separator on the panel's edge */
+.wb-cc-ov3 {width:var(--wb-cc-ov3-w,376px)}
+.wb-cc-sizer {position:absolute;left:-5px;top:0;bottom:0;z-index:5;width:10px;cursor:col-resize;touch-action:none}
+.wb-cc-sizer::after {content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;border-radius:2px;background:transparent;transition:background .15s}
+.wb-cc-sizer:hover::after {background:var(--line-2)}
+.wb-cc-sizer:focus-visible {outline:none}
+.wb-cc-sizer:focus-visible::after {background:var(--focus)}
+@media (max-width:767px) {
+  .wb-cc-sizer {display:none}
+}
