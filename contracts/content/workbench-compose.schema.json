@@ -1985,7 +1985,10 @@
             "undo",
             "redo",
             "trail",
-            "findings"
+            "findings",
+            "keysTitle",
+            "keys",
+            "modes"
           ],
           "properties": {
             "title": {
@@ -2107,6 +2110,81 @@
             },
             "findings": {
               "$ref": "#/$defs/text"
+            },
+            "keysTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "keys": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "$comment": "The canvas's keyboard (6.8), as public/js/workbench-compose.js implements it: each key (a keycap's words, the shell's Ctrl and Shift among them) and what it does.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "keys",
+                  "what"
+                ],
+                "properties": {
+                  "keys": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 12,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f\\s]+$"
+                    }
+                  },
+                  "what": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              }
+            },
+            "modes": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "move",
+                "connect"
+              ],
+              "properties": {
+                "move": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "what"
+                  ],
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "what": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                },
+                "connect": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "what"
+                  ],
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "what": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -3924,7 +4002,74 @@
           "undo": "Undo",
           "redo": "Redo",
           "trail": "The trail",
-          "findings": "The candidate’s findings"
+          "findings": "The candidate’s findings",
+          "keysTitle": "Keyboard, on the canvas",
+          "keys": [
+            {
+              "keys": [
+                "↑",
+                "↓",
+                "←",
+                "→"
+              ],
+              "what": "Focus moves card to card along the bindings"
+            },
+            {
+              "keys": [
+                "Enter"
+              ],
+              "what": "Opens the focused card in the inspector"
+            },
+            {
+              "keys": [
+                "M"
+              ],
+              "what": "Moves the focused card: the arrows nudge it on the grid, Shift by five; Enter places it, Esc cancels"
+            },
+            {
+              "keys": [
+                "C"
+              ],
+              "what": "Connects from the focused card: its product’s list of every input opens here"
+            },
+            {
+              "keys": [
+                "Delete"
+              ],
+              "what": "Removes the focused card or binding; Undo brings it back"
+            },
+            {
+              "keys": [
+                "Ctrl",
+                "Z"
+              ],
+              "what": "Undo"
+            },
+            {
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "Z"
+              ],
+              "what": "Redo"
+            },
+            {
+              "keys": [
+                "Esc"
+              ],
+              "what": "Cancels a drag, or closes the inspector"
+            }
+          ],
+          "modes": {
+            "move": {
+              "name": "Move",
+              "what": "From a card’s menu here, or M on the canvas: a position on the grid."
+            },
+            "connect": {
+              "name": "Connect",
+              "what": "From a product: its target is picked from a list of every input. None is pre-judged."
+            }
+          }
         }
       },
       "simulate": {

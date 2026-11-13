@@ -496,7 +496,74 @@
       "undo": "Undo",
       "redo": "Redo",
       "trail": "The trail",
-      "findings": "The candidate’s findings"
+      "findings": "The candidate’s findings",
+      "keysTitle": "Keyboard, on the canvas",
+      "keys": [
+        {
+          "keys": [
+            "↑",
+            "↓",
+            "←",
+            "→"
+          ],
+          "what": "Focus moves card to card along the bindings"
+        },
+        {
+          "keys": [
+            "Enter"
+          ],
+          "what": "Opens the focused card in the inspector"
+        },
+        {
+          "keys": [
+            "M"
+          ],
+          "what": "Moves the focused card: the arrows nudge it on the grid, Shift by five; Enter places it, Esc cancels"
+        },
+        {
+          "keys": [
+            "C"
+          ],
+          "what": "Connects from the focused card: its product’s list of every input opens here"
+        },
+        {
+          "keys": [
+            "Delete"
+          ],
+          "what": "Removes the focused card or binding; Undo brings it back"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "Z"
+          ],
+          "what": "Undo"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "Shift",
+            "Z"
+          ],
+          "what": "Redo"
+        },
+        {
+          "keys": [
+            "Esc"
+          ],
+          "what": "Cancels a drag, or closes the inspector"
+        }
+      ],
+      "modes": {
+        "move": {
+          "name": "Move",
+          "what": "From a card’s menu here, or M on the canvas: a position on the grid."
+        },
+        "connect": {
+          "name": "Connect",
+          "what": "From a product: its target is picked from a list of every input. None is pre-judged."
+        }
+      }
     }
   },
   "simulate": {

@@ -17,6 +17,7 @@ import { menu } from '../menus.js';
 import { fill } from '../copy.js';
 import { shortDigest } from '../format.js';
 import { cc } from './frame.js';
+import { keys } from '../shell.js';
 import { bindingFact, composeForm, counts, declarationFact, digestCode, here, rev, undoRedo } from './inspector.js';
 
 /** The edits region's words (content/workbench-compose edits). */
@@ -87,6 +88,16 @@ function cardItem(d, o, c) {
 }
 
 /** @param {any} d ctx.data */
+/**
+ * The canvas's keyboard (6.8), as the outline bar lists it: each key and what it does, and the two modes (move, connect)
+ * that also have their forms here.
+ * @param {any} O the outline's words
+ */
+const keyList = (O) => html`<details class="wb-olx-keys" open><summary>${icon('keyboard', 'wb-i-xs')}<span>${O.keysTitle}</span>${icon('chev-down', 'wb-i-xs wb-cf-chev')}</summary>
+  <ul class="wb-olx-kl">${O.keys.map((/** @type {{keys: string[], what: string}} */ k) => html`<li>${keys(...k.keys)}<span>${k.what}</span></li>`)}</ul>
+  <ul class="wb-olx-modes">${[['move', O.modes.move], ['connect', O.modes.connect]].map(([ic, m]) => html`<li>${icon(/** @type {string} */ (ic), 'wb-i-xs')}<b>${/** @type {any} */ (m).name}</b><span>${/** @type {any} */ (m).what}</span></li>`)}</ul>
+</details>`;
+
 export function outlineForm(d) {
   const O = E.outline;
   const o = d.outlineForm;
@@ -95,7 +106,7 @@ export function outlineForm(d) {
   const nb = comp.candidate.bindings;
   // The outline as the main view (?outline=1): what it is, and the way back to the canvas.
   const bar = d.outline
-    ? html`<section class="wb-olx" aria-label="${O.title}"><div class="wb-olx-head"><span class="wb-olx-ico">${icon('outline', 'wb-i-sm')}</span><div class="wb-olx-t"><b>${O.title}</b><span>${O.note}</span></div><a class="wb-btn wb-btn-ghost wb-btn-sm wb-olx-back" href="${here({ ...d, outline: false })}">${icon('canvas', 'wb-i-sm')}${O.back}</a></div></section>`
+    ? html`<section class="wb-olx" aria-label="${O.title}"><div class="wb-olx-head"><span class="wb-olx-ico">${icon('outline', 'wb-i-sm')}</span><div class="wb-olx-t"><b>${O.title}</b><span>${O.note}</span></div><a class="wb-btn wb-btn-ghost wb-btn-sm wb-olx-back" href="${here({ ...d, outline: false })}">${icon('canvas', 'wb-i-sm')}${O.back}</a></div>${keyList(O)}</section>`
     : '';
   const tools = html`<div class="wb-row" role="group" aria-label="${O.tools}">
       ${n > 1 ? composeForm(d, 'compose-arrange', {}, html`<button class="wb-btn wb-btn-ghost wb-btn-sm" type="submit">${icon('arrange', 'wb-i-sm')}${O.arrange}</button>`, { meaning: false }) : ''}
