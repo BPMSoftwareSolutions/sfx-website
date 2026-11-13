@@ -49,7 +49,7 @@ export const COLLECTIONS = Object.freeze({
   inspections: { contract: 'https://www.sidefx.io/contracts/workbench/inspection/v1.json', validate: /** @type {Validator} */ (validateInspection) },
   // One person's compositions and their kept candidate revisions (docs/capability-composer-plan.md 7.3), keyed by
   // principal (CC12). A revision is written once, create-only.
-  compositions: { contract: 'https://www.sidefx.io/contracts/workbench/composition/v1.json', validate: /** @type {Validator} */ (validateComposition) },
+  compositions: { contract: 'https://www.sidefx.io/contracts/workbench/composition/v2.json', validate: /** @type {Validator} */ (validateComposition) },
   'composition-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/composition-revision/v1.json', validate: /** @type {Validator} */ (validateCompositionRevision) },
 });
 

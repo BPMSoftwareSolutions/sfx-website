@@ -126,11 +126,6 @@
     "edited": "Edited {time}",
     "options": "Options for {title}",
     "checkNotPublished": "No check is published to this consumer yet",
-    "holds": "Holds",
-    "fails": "Does not hold",
-    "stale": "Stale",
-    "wasHolds": "was: holds at r{revision}",
-    "wasFails": "was: does not hold at r{revision}",
     "held": "{held} of {count} bindings hold",
     "heldOne": "{held} of 1 binding holds",
     "admissible": "Admissible, as answered",
@@ -159,8 +154,6 @@
     "noRevision": "No revision named",
     "scenarioOne": "1 scenario",
     "scenarios": "{count} scenarios",
-    "circuit": "Circuit",
-    "circuitNo": "No circuit",
     "onCanvas": "On the canvas as {cards}",
     "none": "No capability matches “{query}”",
     "noneSection": "Nothing is listed in {section}",
@@ -198,47 +191,17 @@
       "circuitEvent": "Event",
       "circuitOut": "Outcome",
       "circuitRead": "Its circuit, as read {time}",
-      "circuitNone": "Its deeper circuits aren’t available to read.",
+      "circuitNone": "Its circuit’s items aren’t available to read.",
       "circuitOther": "Read now: the card pins another revision.",
-      "circuitMore": "+{count} more, as its circuit answers"
+      "circuitMore": "+{count} more, as its circuit answers",
+      "circuitIncomplete": "Its declaration is incomplete, as the estate answers it: what it declares is shown.",
+      "root": "{scenario} · root",
+      "eventMore": "+{count} more scenarios"
     },
     "binding": {
       "label": "{state}: {from} to {to}",
       "between": "{from} to {to}",
-      "unchecked": "Unchecked",
-      "holds": "Holds",
-      "fails": "Does not hold",
-      "stale": "Stale",
-      "staleHeld": "Stale · held at r{revision}",
-      "staleFailed": "Stale · did not hold at r{revision}",
-      "unavailable": "Unavailable",
-      "notPublished": "Not published",
-      "text": {
-        "unchecked": "A claim the estate has not judged as the candidate stands.",
-        "holds": "The estate answered that this binding holds.",
-        "fails": "The estate answered that this binding does not hold.",
-        "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
-        "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
-        "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
-      },
       "drawing": "Drop on an input"
-    },
-    "declaration": {
-      "current": "Current",
-      "newer": "Newer revision",
-      "gone": "No longer declared",
-      "unreadable": "Unreadable",
-      "text": {
-        "current": "The revision this card pins is the one the catalog declares now.",
-        "newer": "The estate declares a later revision than this card pins.",
-        "gone": "The catalog does not list this capability any more. Only you remove the card.",
-        "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
-      }
-    },
-    "simulation": {
-      "walkthrough": "Projected · nothing ran",
-      "fixtures": "On fixtures",
-      "replay": "Replayed"
     },
     "tools": {
       "label": "Canvas tools",
@@ -263,10 +226,10 @@
       "orchestration": "Orchestration"
     },
     "altitudes": {
-      "domain": "Circuit domain",
-      "assembly": "Circuit assembly",
+      "domain": "Domains",
+      "assembly": "This composition",
       "capability": "Capability circuit",
-      "detail": "Detailed circuits"
+      "detail": "Its circuit’s items"
     },
     "viewpointBar": {
       "title": "Viewpoint: {viewpoint}",
@@ -291,15 +254,15 @@
       },
       "from": {
         "domain": "Not published",
-        "assembly": "This composition",
+        "assembly": "From the composition, as kept",
         "capability": "From its details read",
         "detail": "From its circuit read"
       },
       "inCard": "In {card}",
-      "back": "Back to the circuit assembly",
-      "domainNone": "Not published: the estate publishes no read of circuit domains to this consumer yet. The canvas draws no level of its own.",
-      "domainPlate": "Not published: no read of circuit domains is published to this consumer yet.",
-      "dimmed": "The rest of the assembly stays in place, dimmed."
+      "back": "Back to this composition",
+      "domainNone": "Not published: the estate publishes no read of the domains an assembly takes part in to this consumer yet. The canvas draws no level of its own.",
+      "domainPlate": "Not published: no read of domains is published to this consumer yet.",
+      "dimmed": "The rest of the composition stays in place, dimmed."
     },
     "status": {
       "draft": "Draft",
@@ -318,6 +281,8 @@
       "unavailable": "The check couldn’t be read just now",
       "admissible": "Admissible, as answered",
       "notAdmissible": "Not admissible, as answered",
+      "moved": "{count} moved since the check (layout only)",
+      "movedOne": "1 card moved since the check (layout only)",
       "checkNow": "Check now",
       "checkNote": "Asks the estate and runs nothing. No check is published to this consumer yet."
     }
@@ -617,7 +582,6 @@
     "kinds": {
       "walkthrough": {
         "title": "Walkthrough",
-        "fact": "Projected",
         "basis": "Evidence basis: declared topology and contracts",
         "what": "The estate’s projection of this candidate, played step by step over the canvas.",
         "rows": {
@@ -633,7 +597,6 @@
       },
       "fixtures": {
         "title": "Fixture test",
-        "fact": "On fixtures",
         "basis": "Evidence basis: declared fixtures",
         "what": "One run of this candidate on the fixtures its scenarios declare, followed over the canvas.",
         "rows": {
@@ -649,7 +612,6 @@
       },
       "replay": {
         "title": "Evidence replay",
-        "fact": "Replayed",
         "text": "What a finished run kept, played over the canvas. Nothing runs.",
         "basis": "Evidence basis: a run you finished",
         "what": "What one of your finished runs kept, played over the cards whose capability it names.",
@@ -692,6 +654,7 @@
       "on": "On {card}",
       "noCard": "No card here",
       "notYet": "Not reached yet",
+      "keptStep": "Kept step {n}",
       "timing": "Started {start} in · took {seconds}",
       "truncated": "Its evidence reached a bound when it was kept; what was kept is shown.",
       "stepsNoneTitle": "No step was kept",
@@ -746,7 +709,6 @@
       "blocks": {
         "title": "What blocks a proposal",
         "stale": "made for r{revision}; the candidate is at r{now}.",
-        "unchecked": "not judged by the estate as the candidate stands.",
         "notPublished": "not judged: no check is published to this consumer yet.",
         "candidateNotPublished": "No check is published to this consumer yet, so the estate has not judged the candidate.",
         "candidateStale": "The kept check was made for r{revision}; the candidate is at r{now}.",
@@ -763,39 +725,12 @@
         "noneTitle": "No capabilities",
         "noneText": "The candidate places no capability yet, so there is nothing to propose."
       },
-      "declaration": {
-        "current": "Current",
-        "newer": "Newer revision",
-        "gone": "No longer declared",
-        "unreadable": "Unreadable",
-        "text": {
-          "current": "The revision this card pins is the one the catalog declares now.",
-          "newer": "The estate declares a later revision than this card pins.",
-          "gone": "The catalog does not list this capability any more. Only you remove the card.",
-          "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
-        }
-      },
       "binds": {
         "title": "Each binding, with its finding",
         "noneTitle": "No bindings",
         "noneText": "The candidate binds nothing to anything.",
         "judged": "For r{revision} · {whose} · read {time}",
         "noFindings": "The estate’s answer named no record for this binding."
-      },
-      "binding": {
-        "unchecked": "Unchecked",
-        "holds": "Holds",
-        "fails": "Does not hold",
-        "stale": "Stale",
-        "notPublished": "Not published",
-        "was": "was: {state} at r{revision}",
-        "text": {
-          "unchecked": "A claim the estate has not judged as the candidate stands.",
-          "holds": "The estate answered that this binding holds.",
-          "fails": "The estate answered that this binding does not hold.",
-          "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
-          "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
-        }
       },
       "whole": {
         "title": "About the whole candidate",

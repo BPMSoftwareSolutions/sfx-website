@@ -23,9 +23,7 @@
  */
 import { bind, bindingFacts, declarationFact, historyRestored, historyStep, moveTo, nextIds, place, portsOf, refused, remove, repin, restored, setExpanded, unbind } from '../../lib/composition.js';
 import { arrange, freeSpot } from '../../lib/canvas-layout.js';
-import { classifyOutcome } from '../../lib/outcome.js';
-import { resolveOutcome } from '../../lib/outcome-view.js';
-import { validate as validOutcome } from '../../generated/validators/workbench-outcome-model.js';
+import { createComposeRecords } from './compose-records.js';
 import { principalOf } from './store.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
@@ -73,9 +71,8 @@ export function createComposeEdits(deps) {
   const { paths, compositions, declarations, policy, renderer, done, showComposer, services } = deps;
   const roles = policy.compose.roles;
   const { bounds, layoutBounds } = compositions;
-  /** Optional until the composition root hands it in: without it every record is drawn generically. */
-  const published = /** @type {{published?: PublishedView}} */ (deps).published;
-  const outcomeBounds = { ...policy.outcomes, replyMaxChars: policy.retained.replyMaxChars };
+  /** A kept check's records, each through its published outcome view or generically (./compose-records.js). */
+  const { modelsOf } = createComposeRecords(deps);
 
   /**
    * The answer to a change: 303 to the composition with its notice, or the refusal's notice.
@@ -111,40 +108,6 @@ export function createComposeEdits(deps) {
 
   /** The revision numbers this composition keeps (the trail). @param {string} principal @param {string} id */
   const keptOf = async (principal, id) => new Set((await compositions.store.revisions(principal, id)).map((r) => /** @type {number} */ (r.candidate.revision)));
-
-  /**
-   * Records inside a kept answer (a check's findings), each drawn through the outcome view published for its contract,
-   * or generically with its Data tab (docs/outcome-views-plan.md): never validated against the record's own contract
-   * here (invariant G), never restyling the frame's facts (3.4).
-   * @param {any[]} records @param {string} principalId
-   * @returns {Promise<OutcomeModel[]>}
-   */
-  async function modelsOf(records, principalId) {
-    if (!records.length) return [];
-    /** @type {Map<string, any>} */
-    const views = new Map();
-    /** @type {Set<string>} */
-    const pending = new Set();
-    const context = {
-      bounds: outcomeBounds,
-      principalId,
-      /** @param {string} id */
-      views(id) {
-        if (!views.has(id)) pending.add(id);
-        return views.get(id);
-      },
-    };
-    const classified = records.map((r) => classifyOutcome(JSON.stringify(r), outcomeBounds, { structured: r }));
-    let models = classified.map((c) => resolveOutcome(c, context));
-    for (let depth = 0; published && pending.size && depth <= outcomeBounds.maxNestedDepth; depth++) {
-      const ids = [...pending];
-      pending.clear();
-      await Promise.all(ids.map(async (id) => views.set(id, await published(id))));
-      models = classified.map((c) => resolveOutcome(c, context));
-    }
-    for (const m of models) if (!validOutcome(m)) throw new Error('a kept finding as drawn violates the outcome model contract');
-    return models;
-  }
 
   /**
    * Who read and when, as kept with a check (CC5).

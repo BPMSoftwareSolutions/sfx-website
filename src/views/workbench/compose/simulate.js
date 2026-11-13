@@ -7,19 +7,28 @@
  * the canvas; review before admission; an admitted assembly and the assemblies list (not published).
  *
  * The frame draws three facts itself, from members that are not codes (3.4): whether a binding is checked for the
- * candidate as it stands and whether it holds, whether a card's declaration is current, and a simulation's kind. A
- * walkthrough frame has no positive or negative tone (CC8). Every word about a capability, a contract, a finding or a
- * step is data (ctx.data, contracts/workbench/compose/simulate); the frame's words are src/content/workbench-compose.json
- * simulate. Every action is a link (each is a GET); a control that would run or play something unavailable is drawn
- * unavailable (aria-disabled, no href), never hidden (CC13). Nothing here runs anything.
+ * candidate as it stands and whether it holds, whether a card's declaration is current, and a simulation's kind, each
+ * with the frame's own chip and words (./canvas.js bindingChip, declarationChip, simulationChip; content/workbench-compose
+ * frame.facts), so they look the same on every screen. A walkthrough frame has no positive or negative tone (CC8). Every
+ * word about a capability, a contract, a finding or a step is data (ctx.data, contracts/workbench/compose/simulate); a
+ * finding's records are drawn through their published outcome views, else generically, each with its Data tab (CD12,
+ * W10). The frame's words are src/content/workbench-compose.json simulate. Every action is a link (each is a GET); a
+ * control that would run or play something unavailable is drawn unavailable (aria-disabled, no href), never hidden
+ * (CC13). Nothing here runs anything.
+ *
+ * Every frame draws the canvas read only, with its zoom tools, and the outline read only beside it (6.7, 6.8): on a
+ * phone the canvas gives way to the outline, which draws the cards, their inputs, products and bindings, and what the
+ * simulation lights.
  */
 import { html, cx } from '../../../lib/html.js';
 import { icon } from '../icons.js';
 import { fill, fillHtml, counted } from '../copy.js';
 import { time, seconds, shortDigest } from '../format.js';
 import { copyButton } from '../outcome.js';
+import { outcomeCard } from '../outcome/index.js';
 import { absence, cc, paths, ui } from './frame.js';
-import { canvasSvg } from './canvas.js';
+import { bindingChip, canvasSvg, declarationChip, simulationChip, viewToolbar } from './canvas.js';
+import { outlineView } from './outline.js';
 
 /** @typedef {'walkthrough'|'fixtures'|'replay'} Kind */
 
@@ -31,43 +40,16 @@ const KINDS = ['walkthrough', 'fixtures', 'replay'];
 const ROWS = /** @type {const} */ (['basis', 'invokes', 'approval', 'waits']);
 /**
  * Each simulation's look, the frame's own so a kind looks the same on every frame (CC7): its border pattern and colour
- * (the design's sk- and wb-sim- classes: dashed white, solid indigo, double lavender) and its icon.
+ * (the design's wb-sim- classes: dashed white, solid indigo, double lavender) and its icon.
  */
 const LOOK = Object.freeze({
   walkthrough: { cls: 'projected', icon: 'walkthrough' },
   fixtures: { cls: 'fixtures', icon: 'fixture' },
   replay: { cls: 'replayed', icon: 'replay' },
 });
-/** A binding's fact (3.4 fact 1): its icon by state; checked splits on the estate's own holds. */
-const BIND = Object.freeze({ unchecked: 'bind-unchecked', holds: 'check-circle', fails: 'bind-fails', stale: 'stale', 'not-published': 'gap' });
-/** A declaration's fact (3.4 fact 2). */
-const DECL = Object.freeze({ current: 'decl-current', newer: 'decl-newer', gone: 'decl-gone', unreadable: 'decl-unreadable' });
 
 /** @param {string} kind */
 const look = (kind) => LOOK[/** @type {Kind} */ (kind)];
-
-// ------------------------------------------------------------------------------------------- the frame's facts
-
-/** A simulation's kind (3.4 fact 3), the same chip on every frame it draws. @param {string} kind */
-const factSim = (kind) => html`<span class="${cx('wb-fact', 'wb-fact-s', `sk-${look(kind).cls}`)}">${icon(look(kind).icon, 'wb-i-xs')}${C.kinds[kind].fact}</span>`;
-
-/**
- * A binding's fact (3.4 fact 1): checked with the estate's own holds, or why it isn't (CC4). A stale one says what it
- * was, never as current.
- * @param {{state: string, holds?: boolean, was?: {holds: boolean, revision: number}}} b
- */
-function factBinding(b) {
-  const B = C.review.binding;
-  const key = b.state === 'checked' ? (b.holds ? 'holds' : 'fails') : b.state;
-  const word = key === 'not-published' ? B.notPublished : B[key];
-  const text = key === 'not-published' ? B.text.notPublished : B.text[key];
-  const was = b.was ? html` <small>${fill(B.was, { state: (b.was.holds ? B.holds : B.fails).toLowerCase(), revision: b.was.revision })}</small>` : '';
-  return html`<span class="${cx('wb-fact', 'wb-fact-b', `st-${key}`)}" title="${text}">${icon(/** @type {Record<string, string>} */ (BIND)[key], 'wb-i-xs')}${word}${was}</span>`;
-}
-
-/** A card's declaration (3.4 fact 2). @param {string} state */
-const factDecl = (state) =>
-  html`<span class="${cx('wb-fact', 'wb-fact-d', `dc-${state}`)}" title="${C.review.declaration.text[state]}">${icon(/** @type {Record<string, string>} */ (DECL)[state], 'wb-i-xs')}${C.review.declaration[state]}</span>`;
 
 /** What an absence's state is called (6.4). @param {string} state */
 const stateWord = (state) => (state === 'not-declared' ? C.states.notDeclared : C.states.notPublished);
@@ -75,14 +57,18 @@ const stateWord = (state) => (state === 'not-declared' ? C.states.notDeclared : 
 /** A digest, short, with the whole of it in its title and a copy button. @param {string} value @param {string} what */
 const digestCode = (value, what) => html`<code title="${value}">${shortDigest(value)}</code>${copyButton(value, what)}`;
 
-/** A record as answered, pretty-printed (its Data disclosure): never named or judged here. @param {unknown} value */
+/** A kept record as kept, pretty-printed (its Data disclosure): never named or judged here. @param {unknown} value */
 function dataPanel(value) {
   const text = JSON.stringify(value, null, 2);
   return html`<div class="wb-out-data-head"><span>${C.data.caption}</span>${copyButton(text, C.data.copy)}</div><pre class="wb-out-json" tabindex="0" aria-label="${C.data.caption}"><code>${text}</code></pre>`;
 }
 
-/** A record kept from an answer (a finding): its contract and its data, as answered (CC12 of 4.2's opening, CD12). @param {any} record */
-const recordBlock = (record) => html`<details class="wb-rp-rec"><summary>${icon('database', 'wb-i-xs')}<code>${record.contractId}</code></summary>${dataPanel(record)}</details>`;
+/**
+ * A finding's records (CD12, W10): each through the outcome view published for its contract, else generically, each
+ * with its View and Data tabs (src/server/workbench/compose-records.js drew them; the inspector draws them the same).
+ * @param {any[]} models @param {string} id a prefix for each record's own ids
+ */
+const records = (models, id) => html`<div class="wb-pm-recs">${models.map((m, i) => outcomeCard(m, { id: `${id}-${i}` }))}</div>`;
 
 /** Whose read it was. @param {{yours: boolean, readByName?: string}} r */
 const whose = (r) => (r.yours ? C.review.check.yourRead : r.readByName ? fill(C.review.check.readBy, { name: r.readByName }) : C.review.check.anotherRead);
@@ -116,7 +102,7 @@ function overview(d) {
     // The replay reads the store, so it is available today; the other two wait on the estate.
     const state = kind === 'replay' ? 'ok' : s[kind].state;
     return html`<section class="${cx('wb-simc', `wb-sim-${look(kind).cls}`)}" aria-labelledby="wb-simc-${kind}">
-      <header class="wb-simc-h"><span class="wb-sim-ico">${icon(look(kind).icon, 'wb-i-sm')}</span><h3 id="wb-simc-${kind}">${k.title}</h3>${factSim(kind)}</header>
+      <header class="wb-simc-h"><span class="wb-sim-ico">${icon(look(kind).icon, 'wb-i-sm')}</span><h3 id="wb-simc-${kind}">${k.title}</h3>${simulationChip(kind)}</header>
       <p class="wb-simc-what">${k.what}</p>
       <dl class="wb-simc-dl">${ROWS.map((r) => html`<div><dt>${C.overview.rows[r]}</dt><dd>${k.rows[r]}</dd></div>`)}</dl>
       ${state === 'ok' ? '' : absence({ title: stateWord(state), text: k.absent })}
@@ -174,7 +160,7 @@ function banner(d) {
       control = choose;
     }
   }
-  return html`<div class="${cx('wb-sim', `wb-sim-${look(kind).cls}`)}" role="status"><span class="wb-sim-ico">${icon(look(kind).icon, 'wb-i-sm')}</span><div class="wb-sim-t"><b>${k.title}</b>${factSim(kind)}<span>${note}</span><small>${k.basis}${more}</small></div>${control}</div>`;
+  return html`<div class="${cx('wb-sim', `wb-sim-${look(kind).cls}`)}" role="status"><span class="wb-sim-ico">${icon(look(kind).icon, 'wb-i-sm')}</span><div class="wb-sim-t"><b>${k.title}</b>${simulationChip(kind)}<span>${note}</span><small>${k.basis}${more}</small></div>${control}</div>`;
 }
 
 // ------------------------------------------------------------------------ 17 to 19: what isn't there today
@@ -265,20 +251,40 @@ function replayPanel(d) {
 }
 
 /**
- * The simulate page's regions (screens 16 to 20): the stage (the overview or a simulation's banner, over the canvas, read
- * only, with the simulation's overlay; during a simulation no connector carries a binding's fact) and, for a simulation,
- * its panel.
+ * What a replay puts on each card it lights, for the outline (core.js CC.simOutline): the last kept step, up to the one
+ * drawn as now, that names the card's capability.
+ * @param {any} ch the chosen run
+ * @returns {Map<string, {text: string, icon: string}>}
+ */
+function keptBadges(ch) {
+  /** @type {Map<string, {text: string, icon: string}>} */
+  const out = new Map();
+  if (ch.steps.state !== 'ok') return out;
+  const upTo = ch.at ?? Infinity;
+  for (const s of ch.steps.items) if (s.order <= upTo) for (const card of s.cards) out.set(card, { text: fill(C.replay.keptStep, { n: s.order }), icon: 'replay' });
+  return out;
+}
+
+/**
+ * The simulate page's regions (screens 16 to 20): the stage (the overview or a simulation's banner, the canvas's zoom
+ * tools, the canvas read only with the simulation's overlay, and the outline read only beside it: during a simulation no
+ * connector, on the canvas or in the outline, carries a binding's fact) and, for a simulation, its panel. On a phone the
+ * canvas gives way to the outline (6.7).
  * @param {any} d ctx.data
  */
 export function simulateBody(d) {
   const s = d.simulate;
   const kind = s.kind;
-  const lit = kind === 'replay' && s.replay.chosen ? s.replay.chosen.lit : [];
+  const chosen = kind === 'replay' ? s.replay.chosen : undefined;
+  const lit = chosen ? chosen.lit : [];
   const svg = kind ? canvasSvg(s.canvas, { overlay: { kind, lit }, readonly: true }) : canvasSvg(s.canvas, { readonly: true });
+  const outline = outlineView(d, s.outline, { facts: !kind, lit, ...(chosen ? { badges: keptBadges(chosen) } : {}) });
   return html`<div class="wb-cc" id="wb-view" tabindex="-1">
     <section class="wb-cc-stage" aria-label="${cc.frame.regions.canvas}">
+      ${viewToolbar()}
       ${kind ? banner(d) : overview(d)}
       <div class="wb-cc-canvas">${svg}</div>
+      ${outline}
     </section>
     ${kind === 'replay' ? replayPanel(d) : kind ? waiting(d) : ''}
   </div>`;
@@ -332,16 +338,14 @@ function blocks(d) {
   /** @param {any[]} list */
   const ids = (list) => html`${list.map((b, i) => html`${i ? ' ' : ''}<code>${b.id}</code>`)}`;
   const stale = by('stale');
-  const unchecked = by('unchecked');
   const notPublished = by('not-published');
   const items = [];
-  if (stale.length) items.push(html`<li>${factBinding({ state: 'stale' })}<div><p>${ids(stale)}: ${fill(B.stale, { revision: ck.revision, now: cand.revision })}</p></div></li>`);
-  if (unchecked.length) items.push(html`<li>${factBinding({ state: 'unchecked' })}<div><p>${ids(unchecked)}: ${B.unchecked}</p></div></li>`);
-  if (notPublished.length) items.push(html`<li>${factBinding({ state: 'not-published' })}<div><p>${ids(notPublished)}: ${B.notPublished}</p></div></li>`);
+  if (stale.length) items.push(html`<li>${bindingChip({ state: 'stale' })}<div><p>${ids(stale)}: ${fill(B.stale, { revision: ck.revision, now: cand.revision })}</p></div></li>`);
+  if (notPublished.length) items.push(html`<li>${bindingChip({ state: 'not-published' })}<div><p>${ids(notPublished)}: ${B.notPublished}</p></div></li>`);
   if (!d.review.bindings.length && !(ck.state === 'ok' && ck.current)) {
     items.push(ck.state === 'ok'
-      ? html`<li>${factBinding({ state: 'stale' })}<div><p>${fill(B.candidateStale, { revision: ck.revision, now: cand.revision })}</p></div></li>`
-      : html`<li>${factBinding({ state: 'not-published' })}<div><p>${B.candidateNotPublished}</p></div></li>`);
+      ? html`<li>${bindingChip({ state: 'stale' })}<div><p>${fill(B.candidateStale, { revision: ck.revision, now: cand.revision })}</p></div></li>`
+      : html`<li>${bindingChip({ state: 'not-published' })}<div><p>${B.candidateNotPublished}</p></div></li>`);
   }
   items.push(html`<li><span class="wb-fact wb-pm-nd">${icon('gap', 'wb-i-xs')}${stateWord(d.review.admission.state)}</span><div><p>${B.notDeclared}</p></div></li>`);
   return html`<section class="wb-pm-card wb-pm-blocks" aria-labelledby="pm-bl-h">
@@ -362,7 +366,7 @@ function capabilities(d) {
         <span class="wb-pm-meta"><span>${icon('revision', 'wb-i-xs')}${digestCode(c.definitionDigest, P.pins)}</span><span><code class="wb-pm-ns">${c.namespaceId}</code></span>${c.revision !== undefined ? html`<span>${fill(P.revision, { revision: c.revision })}</span>` : ''}<span>${fillHtml(P.read, { time: time(c.readAt) })} · ${whose(c)}</span></span>
         ${c.declaration.digest ? html`<span class="wb-pm-meta"><span>${fillHtml(P.newer, { digest: digestCode(c.declaration.digest, P.pins) })}</span></span>` : ''}
       </div>
-      ${factDecl(c.declaration.state)}
+      ${declarationChip(c.declaration.state)}
     </li>`);
   return html`<section class="wb-pm-sec" aria-labelledby="pm-caps-h"><div class="wb-pm-sech"><h3 class="wb-pm-h3" id="pm-caps-h">${icon('card', 'wb-i-xs')}${P.title}</h3><span>${String(d.review.cards.length)}</span></div>${rows.length ? html`<ul class="wb-pm-caps">${rows}</ul>` : absence({ icon: 'card', title: P.noneTitle, text: P.noneText })}</section>`;
 }
@@ -375,18 +379,19 @@ function bindings(d) {
   const V = C.review;
   const N = V.binds;
   const ck = d.review.check;
+  /** The frame's words for a binding's fact (frame.facts binding), for the absence that stands for a finding. */
+  const B = cc.frame.facts.binding;
   const rows = d.review.bindings.map((/** @type {any} */ b) => {
-    const B = V.binding;
     /** @type {unknown} */
     let body;
     if (b.state === 'checked' || b.state === 'stale') {
       const findings = b.findings ?? [];
-      body = html`<p class="wb-pm-say">${fillHtml(N.judged, { revision: String(ck.revision), whose: whose(ck), time: time(ck.readAt) })}</p>${findings.length ? findings.map(recordBlock) : html`<p class="wb-pm-say">${N.noFindings}</p>`}`;
+      body = html`<p class="wb-pm-say">${fillHtml(N.judged, { revision: String(ck.revision), whose: whose(ck), time: time(ck.readAt) })}</p>${findings.length ? records(findings, `wb-pm-${b.id}`) : html`<p class="wb-pm-say">${N.noFindings}</p>`}`;
     } else {
-      const key = b.state === 'not-published' ? 'notPublished' : b.state;
-      body = absence({ icon: b.state === 'not-published' ? 'gap' : 'bind-unchecked', title: B[key], text: B.text[key] });
+      // Not published: no check is published to this consumer, so nothing has judged it (U31).
+      body = absence({ icon: 'gap', title: B.notPublished, text: B.text.notPublished });
     }
-    return html`<li><details class="wb-pm-bd"><summary><code class="wb-pm-cid">${b.id}</code><span class="wb-pm-ends">${endOf(b.from)}${icon('arrow-right', 'wb-i-xs wb-pm-arrow')}${endOf(b.to)}</span><span class="wb-pm-bd-facts">${factBinding(b)}</span>${icon('chev-down', 'wb-i-xs wb-pm-chev')}</summary><div class="wb-pm-bd-body">${body}</div></details></li>`;
+    return html`<li><details class="wb-pm-bd"><summary><code class="wb-pm-cid">${b.id}</code><span class="wb-pm-ends">${endOf(b.from)}${icon('arrow-right', 'wb-i-xs wb-pm-arrow')}${endOf(b.to)}</span><span class="wb-pm-bd-facts">${bindingChip(b)}</span>${icon('chev-down', 'wb-i-xs wb-pm-chev')}</summary><div class="wb-pm-bd-body">${body}</div></details></li>`;
   });
   return html`<section class="wb-pm-sec" aria-labelledby="pm-binds-h"><div class="wb-pm-sech"><h3 class="wb-pm-h3" id="pm-binds-h">${icon('binding', 'wb-i-xs')}${N.title}</h3><span>${String(d.review.bindings.length)}</span></div>${rows.length ? html`<ul class="wb-pm-binds">${rows}</ul>` : absence({ icon: 'binding', title: N.noneTitle, text: N.noneText })}</section>`;
 }
@@ -401,7 +406,7 @@ function aboutWhole(d) {
     : !ck.current
       ? absence({ icon: 'stale', title: fill(C.review.check.staleAnswer, { revision: ck.revision }), text: fill(W.staleText, { now }), tone: 'warn' })
       : ck.findings.length
-        ? html`${ck.findings.map(recordBlock)}`
+        ? records(ck.findings, 'wb-pm-whole')
         : absence({ icon: 'finding', title: W.noneTitle, text: W.noneText });
   return html`<section class="wb-pm-sec" aria-labelledby="pm-whole-h"><div class="wb-pm-sech"><h3 class="wb-pm-h3" id="pm-whole-h">${icon('finding', 'wb-i-xs')}${W.title}</h3></div><div class="wb-pm-whole-list">${body}</div></section>`;
 }

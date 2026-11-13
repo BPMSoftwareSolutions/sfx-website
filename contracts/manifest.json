@@ -812,7 +812,7 @@
       "description": "Every run-state answer is validated before the workbench sends it (src/server/workbench/admin.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/composition/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/composition/v2.json",
       "out": "src/generated/validators/workbench-composition.js",
       "description": "Every composition is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
@@ -1168,7 +1168,7 @@
       "description": "Every provider inspection the content store holds after each capture of the workbench crawl (test/helpers/workbench-admin.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/composition/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/composition/v2.json",
       "description": "Every composition the content store holds before and after each request of the Capability Composer's crawl (test/helpers/workbench-compose.js)"
     },
     {

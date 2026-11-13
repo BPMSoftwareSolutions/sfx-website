@@ -7,38 +7,33 @@
  * contracts/workbench/compose/canvas.schema.json is its shape; src/views/workbench/compose/canvas.js draws it.
  *
  * The frame draws three facts itself, from members that are not codes (3.4): whether a binding is checked for the
- * candidate as it stands and whether it holds (bindingStates), whether a card's declaration is current (the drift the
- * edits track reads), and a simulation's kind (the simulate track's overlay). Nothing here compares two contracts to
- * reach a verdict (CC4): a binding holds only when a kept check for this candidate's digest answered that it does, and
- * with no check published (U31, today) every binding a kept check did not judge is drawn as not published.
+ * candidate as it stands and whether it holds (src/lib/composition.js bindingFacts: the one implementation every screen
+ * draws), whether a card's declaration is current (the drift the edits region reads), and a simulation's kind (the
+ * simulate region's overlay). Nothing here compares two contracts to reach a verdict (CC4): a binding holds only when a
+ * kept check for this candidate's digest answered that it does, and with no check published (U31, today) every binding
+ * a kept check did not judge is drawn as not published. The strip counts the cards moved under a current check (6.7).
  *
- * Reads (X2): the person's catalog (declarations, cached) and a capability's circuit (readScenario), with their own
- * bearer, kept per person for policy declarationCacheSeconds; a read that failed is not kept. Never on a public page.
+ * Reads (X2): a capability's declaration (declarations, cached) for an expanded card's Event, and its circuit
+ * (readScenario), with the person's own bearer, kept per person for policy declarationCacheSeconds; a read that failed
+ * is not kept. The circuit is read whenever a card is expanded: the catalog's circuitAvailable is no promise about it
+ * (EV4: false on every row while the scenario read answered for the same capabilities). Never on a public page.
  */
-import { portsOf } from '../../lib/composition.js';
+import { bindingFacts, movedSince, portsOf, usableCheck } from '../../lib/composition.js';
 import { principalOf } from './store.js';
 
 /** @typedef {import('./compose-admin.js').ComposeCtx} ComposeCtx */
 /** @typedef {import('./compose-edits.js').RegionView} RegionView */
-/** @typedef {import('../../lib/composition.js').Candidate} Candidate */
 /** @typedef {import('../../lib/composition.js').End} End */
-/** @typedef {'unchecked'|'checked'|'stale'|'unavailable'|'not-published'} BindingState */
-/** @typedef {{state: BindingState, holds?: boolean, was?: {holds: boolean, revision: number}}} BindingFact */
 /**
- * @typedef {{state: 'ok', readAt: string, definitionDigest?: string, kinds: {kind: string, items: string[]}[], more?: number}
+ * @typedef {{state: 'ok', readAt: string, definitionDigest?: string, incomplete?: true, kinds: {kind: string, items: string[]}[], more?: number}
  *   | {state: 'none'|'unavailable'|'needs-identity'}} CircuitRead
  *   A circuit read as kept for one person: the navigation's items by kind, bounded (compose.circuitItemsShown), the rest
- *   counted; none when the estate answered it has no circuit, or answered no item.
+ *   counted; incomplete when the estate answered DECLARATION_INCOMPLETE; none when it answered it has no circuit, or
+ *   answered no item.
  */
 
-/**
- * A binding no kept check judged, today: no check of a candidate is published to this consumer (U31), so the estate has
- * not judged it and the page says why (CC4, CC13). When the check read is published it joins the reads app.js hands
- * the composer, and this becomes its answer: unchecked when it has not judged the candidate as it stands, unavailable
- * when it could not be read just now.
- * @type {'not-published'|'unchecked'|'unavailable'}
- */
-const UNJUDGED = 'not-published';
+/** The scenario read's status for a declaration the estate holds incomplete (external/sfx-api/scenario status). */
+const INCOMPLETE = 'DECLARATION_INCOMPLETE';
 
 /** The viewpoints the canvas draws from today's reads (CD17); the others are not published (the contract pins it). */
 const DRAWN = Object.freeze(['capabilities', 'contracts']);
@@ -51,6 +46,8 @@ const HEX64 = /^[a-f0-9]{64}$/;
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
 /** The value rules of compose-defs label: one line, at most 200 characters. */
 const LABEL_MAX = 200;
+/** The scenarios an Event names (compose/canvas event scenarios: the details read names at most twenty, V5). */
+const SCENARIOS_MAX = 20;
 const CONTROLS = /[\u0000-\u001f\u007f]/g;
 
 /** A word an answer carried as a label (one line, bounded), or undefined. @param {unknown} v */
@@ -62,38 +59,6 @@ const labelOf = (v) => {
 
 /** @param {End} e */
 const endKey = (e) => `${e.card}|${e.role}|${e.contractId}`;
-
-/**
- * The kept check, when it may be used: its answer is about the digest it says it judged (H4). An answer about another
- * candidate is never used, in part or whole.
- * @param {any} check
- */
-const usable = (check) => (check && check.answer && check.answer.candidateDigest === check.candidateDigest ? check : null);
-
-/**
- * Each binding as the frame draws it (3.4, CC4, CC5), from the kept check and the candidate's digest only, never from
- * the two contracts: checked when a kept check for the candidate as it stands judged it, with the answer's own holds;
- * stale when a kept check for another digest judged it, drawn as what it was; otherwise what an unjudged binding is
- * today (not published). Shared by every page that draws a binding's fact.
- * @param {Candidate} candidate @param {any} check the composition's kept check, or null
- * @param {'not-published'|'unchecked'|'unavailable'} [unjudged]
- * @returns {Map<string, BindingFact>}
- */
-export function bindingStates(candidate, check, unjudged = UNJUDGED) {
-  const kept = usable(check);
-  /** @type {Map<string, {id: string, holds: boolean}>} */
-  const answered = new Map((kept?.answer.bindings ?? []).map((/** @type {any} */ b) => [b.id, b]));
-  const current = !!kept && kept.candidateDigest === candidate.digest;
-  /** @type {Map<string, BindingFact>} */
-  const out = new Map();
-  for (const b of candidate.bindings) {
-    const judged = answered.get(b.id);
-    if (judged && current) out.set(b.id, { state: 'checked', holds: judged.holds === true });
-    else if (judged) out.set(b.id, { state: 'stale', was: { holds: judged.holds === true, revision: kept.candidateRevision } });
-    else out.set(b.id, { state: unjudged });
-  }
-  return out;
-}
 
 /**
  * @param {import('./compose-admin.js').ComposeDeps} deps
@@ -112,8 +77,11 @@ export function createComposeCanvas(deps) {
 
   /**
    * A circuit answer (external/sfx-api/scenario) as the canvas draws it: the navigation's items grouped by their own
-   * kinds, each by its label as answered (else its id), at most compose.circuitItemsShown of them and the rest counted.
-   * Reads only the members the contract types (status aside: the frame reads no code of it).
+   * kinds (binding, capability, contract, event, operation, port, provider and whatever else the estate answers), each
+   * kind where it first appears and each item by its label as answered (else its id, such as contract:113858), at most
+   * compose.circuitItemsShown of them in the order answered and the rest counted, however long and mixed the answer.
+   * Reads only the members the contract types: the items, the identity's digest, and the status, which says whether
+   * the declaration is incomplete (DECLARATION_INCOMPLETE); no item's own status is a fact the frame draws.
    * @param {any} body
    * @returns {CircuitRead}
    */
@@ -122,17 +90,20 @@ export function createComposeCanvas(deps) {
     const items = Array.isArray(body?.navigation?.items) ? body.navigation.items : [];
     /** @type {Map<string, string[]>} */
     const kinds = new Map();
+    const max = policy.compose.circuitItemsShown;
     let shown = 0;
     let more = 0;
     for (const item of items) {
       const kind = typeof item?.kind === 'string' && CODE.test(item.kind) ? item.kind : undefined;
       const label = labelOf(item?.label) ?? labelOf(item?.id);
       if (!kind || !label) continue;
-      if (shown >= policy.compose.circuitItemsShown) {
+      if (shown >= max) {
         more += 1;
         continue;
       }
-      kinds.set(kind, [...(kinds.get(kind) ?? []), label]);
+      const list = kinds.get(kind);
+      if (list) list.push(label);
+      else kinds.set(kind, [label]);
       shown += 1;
     }
     if (!shown) return { state: 'none' };
@@ -141,6 +112,7 @@ export function createComposeCanvas(deps) {
       state: 'ok',
       readAt: new Date(now()).toISOString(),
       ...(typeof digest === 'string' && HEX64.test(digest) ? { definitionDigest: `sha256:${digest}` } : {}),
+      ...(body?.status === INCOMPLETE ? { incomplete: /** @type {const} */ (true) } : {}),
       kinds: [...kinds].map(([kind, list]) => ({ kind, items: list })),
       ...(more ? { more } : {}),
     };
@@ -167,7 +139,9 @@ export function createComposeCanvas(deps) {
 
   /**
    * An expanded card's circuit (3.5, screen 11), as this person may read it: not while SideFX sign-in is off or without
-   * their session; none when their catalog says the capability has no circuit; otherwise the circuit read.
+   * their session; otherwise the circuit read, whenever the card is expanded (EV4: the catalog's circuitAvailable says
+   * nothing about it, so it is never consulted). Its answer says what is drawn: its items (with the incomplete note
+   * when the estate answers the declaration incomplete), or the absence (none found, unavailable).
    * @param {ComposeCtx} ctx @param {any} card
    * @returns {Promise<Record<string, any>>}
    */
@@ -176,16 +150,40 @@ export function createComposeCanvas(deps) {
     if (!ctx.principal || !ctx.token) return { state: 'needs-identity' };
     if (!reads.readScenario) return { state: 'unavailable' };
     const cap = card.capability;
-    const catalog = await declarations.catalog(ctx.principal, ctx.token);
-    if (catalog.state === 'ok' && catalog.rows.get(declarations.rowKey(cap.namespaceId, cap.capabilityId))?.circuitAvailable === false) return { state: 'none' };
     const read = await circuitRead(cap.capabilityId, ctx.principal, ctx.token);
     if (read.state !== 'ok') return { state: read.state };
     return {
       state: 'ok',
       readAt: read.readAt,
       ...(read.definitionDigest ? { pinned: read.definitionDigest === cap.definitionDigest } : {}),
+      ...(read.incomplete ? { incomplete: true } : {}),
       kinds: read.kinds,
       ...(read.more ? { more: read.more } : {}),
+    };
+  }
+
+  /**
+   * An expanded card's Event (3.5, screen 11): its scenarios, the root first, each by its declared name or its id, from
+   * the person's details read (declarations.declaration: cached, read with their own bearer), and only while the
+   * catalog declares the revision the card pins (its declaration current), so they are that revision's (X6). Otherwise
+   * the Event shows the scenario count the card kept, and the state says why.
+   * @param {ComposeCtx} ctx @param {any} card @param {{state: string} | undefined} drift the card's declaration fact
+   * @returns {Promise<Record<string, any>>}
+   */
+  async function eventOf(ctx, card, drift) {
+    if (!reads) return { state: 'disabled' };
+    if (!ctx.principal || !ctx.token) return { state: 'needs-identity' };
+    if (drift?.state !== 'current') return { state: 'unavailable' };
+    const d = await declarations.declaration(card.capability.capabilityId, ctx.principal, ctx.token);
+    if (d === 'not-found' || d === 'unavailable' || d.status !== 'READ') return { state: 'unavailable' };
+    const list = d.scenarioList.slice(0, SCENARIOS_MAX);
+    if (!list.length) return { state: 'none' };
+    const more = d.scenarios - list.length;
+    return {
+      state: 'ok',
+      readAt: d.readAt,
+      scenarios: list.map((s) => ({ id: s.id, ...(s.name ? { name: s.name } : {}), ...(s.root === true ? { root: /** @type {const} */ (true) } : {}) })),
+      ...(more > 0 ? { more } : {}),
     };
   }
 
@@ -194,7 +192,8 @@ export function createComposeCanvas(deps) {
      * The canvas's data (contracts/workbench/compose/canvas.schema.json canvas): every card at its grid position with
      * its capability as read, its inputs (bound or not) and products, the count of its other declared contracts, its
      * declaration as the drift says (a card the drift does not name is unreadable: never a healthy default, CC13) and,
-     * expanded (by the layout, or as the capability-circuit altitude's card), its circuit; every binding with its fact.
+     * expanded (by the layout, or as the capability-circuit altitude's card), its circuit and its Event; every binding
+     * with its fact (src/lib/composition.js bindingFacts: not published while no check is, U31).
      * @param {ComposeCtx} ctx @param {any} doc @param {RegionView} view
      * @returns {Promise<Record<string, any>>}
      */
@@ -210,7 +209,7 @@ export function createComposeCanvas(deps) {
       const expanded = new Set([...layout.expanded, ...(inCard ? [inCard] : [])]);
       const at = new Map(layout.positions.map((/** @type {any} */ p) => [p.card, p]));
       const bound = new Set(candidate.bindings.map((/** @type {any} */ b) => endKey(b.to)));
-      const facts = bindingStates(candidate, doc.check);
+      const facts = bindingFacts(candidate, doc.check);
       const cards = await Promise.all(
         candidate.cards.map(async (/** @type {any} */ card) => {
           const { inputs, products } = portsOf(card, roles);
@@ -234,7 +233,7 @@ export function createComposeCanvas(deps) {
             products: products.map((k) => ({ role: k.role, contractId: k.contractId })),
             others: card.contracts.filter((/** @type {any} */ k) => !roles.inputs.includes(k.role) && !roles.products.includes(k.role)).length,
             declaration: drift ? { state: drift.state, ...(drift.state === 'newer' && drift.digest && DIGEST.test(drift.digest) ? { digest: drift.digest } : {}) } : { state: 'unreadable' },
-            ...(expanded.has(card.id) ? { circuit: await circuitOf(ctx, card) } : {}),
+            ...(expanded.has(card.id) ? { circuit: await circuitOf(ctx, card), event: await eventOf(ctx, card, drift) } : {}),
           };
         })
       );
@@ -254,20 +253,24 @@ export function createComposeCanvas(deps) {
     /**
      * The status strip's facts (canvas.schema.json status): draft or derived, the candidate's revision and digest, the
      * layout's revision, the last check as kept (when, whose read, the revision it judged and whether that is the
-     * candidate as it stands; admissible as answered only then), and Check now, not available while no check is
-     * published (U31).
+     * candidate as it stands; only then, admissible as answered and how many cards have moved under it), and Check now,
+     * not available while no check is published (U31).
      * @param {ComposeCtx} ctx @param {any} doc
      * @returns {Record<string, any>}
      */
     statusOf(ctx, doc) {
       const { candidate, layout } = doc;
       const basis = candidate.basis;
-      const kept = usable(doc.check);
+      const kept = usableCheck(doc.check);
+      // No usable check is kept, and none is published to this consumer (U31): the strip says so. A check that is
+      // published but not kept here (none) and one that could not be read (unavailable) join with the check read.
       /** @type {Record<string, any>} */
-      let check = { state: UNJUDGED === 'unchecked' ? 'none' : UNJUDGED };
+      let check = { state: 'not-published' };
       if (kept) {
         const byYou = !!ctx.principal && principalOf(ctx.principal) === principalOf(kept.readBy);
         const current = kept.candidateDigest === candidate.digest;
+        // How many cards sit elsewhere than when the check was read (6.7, CC2: layout only), when its layout was kept.
+        const moved = current && doc.checkedLayout ? movedSince(layout, doc.checkedLayout) : 0;
         check = {
           state: 'ok',
           readAt: kept.readAt,
@@ -276,6 +279,7 @@ export function createComposeCanvas(deps) {
           candidateRevision: kept.candidateRevision,
           current,
           ...(current ? { admissible: kept.answer.admissible === true } : {}),
+          ...(moved ? { moved } : {}),
         };
       }
       return {

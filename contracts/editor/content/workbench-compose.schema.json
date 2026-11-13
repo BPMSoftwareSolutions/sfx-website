@@ -483,11 +483,6 @@
         "edited",
         "options",
         "checkNotPublished",
-        "holds",
-        "fails",
-        "stale",
-        "wasHolds",
-        "wasFails",
         "held",
         "heldOne",
         "admissible",
@@ -498,7 +493,7 @@
         "assemblies",
         "assembliesSub"
       ],
-      "$comment": "The compositions page (screen 1): its heading and lede, the New composition form, the list's size, its empty states and its limit, each row's facts and its last check as read (3.4: the frame's words for holds, stale and not published).",
+      "$comment": "The compositions page (screen 1): its heading and lede, the New composition form, the list's size, its empty states and its limit, and each row's last check as read (its fact in the frame's words, frame.facts, v2).",
       "properties": {
         "title": {
           "$ref": "#/$defs/text"
@@ -568,23 +563,6 @@
         "checkNotPublished": {
           "$ref": "#/$defs/text"
         },
-        "holds": {
-          "$ref": "#/$defs/text"
-        },
-        "fails": {
-          "$ref": "#/$defs/text"
-        },
-        "stale": {
-          "$ref": "#/$defs/text"
-        },
-        "wasHolds": {
-          "$ref": "#/$defs/text",
-          "$comment": "A stale check, shown as what it was: {revision} is the candidate revision it judged."
-        },
-        "wasFails": {
-          "$ref": "#/$defs/text",
-          "$comment": "A stale check, shown as what it was: {revision} is the candidate revision it judged."
-        },
         "held": {
           "$ref": "#/$defs/text",
           "$comment": "{held} of {count} judged bindings hold, each by the estate's own answer."
@@ -638,8 +616,6 @@
         "noRevision",
         "scenarioOne",
         "scenarios",
-        "circuit",
-        "circuitNo",
         "onCanvas",
         "none",
         "noneSection",
@@ -716,12 +692,6 @@
         "scenarios": {
           "$ref": "#/$defs/text"
         },
-        "circuit": {
-          "$ref": "#/$defs/text"
-        },
-        "circuitNo": {
-          "$ref": "#/$defs/text"
-        },
         "onCanvas": {
           "$ref": "#/$defs/text",
           "$comment": "{cards} are the cards of this composition that place the capability."
@@ -783,8 +753,6 @@
         "ask",
         "card",
         "binding",
-        "declaration",
-        "simulation",
         "tools",
         "viewpoints",
         "altitudes",
@@ -792,7 +760,7 @@
         "altitudeBar",
         "status"
       ],
-      "$comment": "The canvas track's words (docs/capability-composer-plan.md 6.3 screens 2, 4, 6 to 8, 11 to 14; 6.6; 6.7): the canvas, its cards, connectors and their facts, its toolbar, the viewpoint and altitude bars, and the status strip. The words about a capability, a contract or a finding are data, never here (CC14).",
+      "$comment": "The canvas track's words (docs/capability-composer-plan.md 6.3 screens 2, 4, 6 to 8, 11 to 14; 6.6; 6.7): the canvas, its cards and connectors, its toolbar, the viewpoint and altitude bars, and the status strip. The three facts the frame draws itself are frame.facts's, worded once (v2). The words about a capability, a contract or a finding are data, never here (CC14). The altitudes are named in plain words except Capability circuit until a published read confirms the estate's names for them (3.5, EV5).",
       "properties": {
         "label": {
           "$ref": "#/$defs/text"
@@ -834,7 +802,10 @@
             "circuitRead",
             "circuitNone",
             "circuitOther",
-            "circuitMore"
+            "circuitMore",
+            "circuitIncomplete",
+            "root",
+            "eventMore"
           ],
           "$comment": "A card (screen 4): its parts, the card being read, and an expanded card's capability circuit (screen 11).",
           "properties": {
@@ -885,6 +856,15 @@
             },
             "circuitMore": {
               "$ref": "#/$defs/text"
+            },
+            "circuitIncomplete": {
+              "$ref": "#/$defs/text"
+            },
+            "root": {
+              "$ref": "#/$defs/text"
+            },
+            "eventMore": {
+              "$ref": "#/$defs/text"
             }
           }
         },
@@ -894,15 +874,6 @@
           "required": [
             "label",
             "between",
-            "unchecked",
-            "holds",
-            "fails",
-            "stale",
-            "staleHeld",
-            "staleFailed",
-            "unavailable",
-            "notPublished",
-            "text",
             "drawing"
           ],
           "$comment": "A connector's fact (3.4, frame fact 1): each state's word and what it says, never a lighter kind of valid for unchecked (CC4).",
@@ -913,134 +884,7 @@
             "between": {
               "$ref": "#/$defs/text"
             },
-            "unchecked": {
-              "$ref": "#/$defs/text"
-            },
-            "holds": {
-              "$ref": "#/$defs/text"
-            },
-            "fails": {
-              "$ref": "#/$defs/text"
-            },
-            "stale": {
-              "$ref": "#/$defs/text"
-            },
-            "staleHeld": {
-              "$ref": "#/$defs/text"
-            },
-            "staleFailed": {
-              "$ref": "#/$defs/text"
-            },
-            "unavailable": {
-              "$ref": "#/$defs/text"
-            },
-            "notPublished": {
-              "$ref": "#/$defs/text"
-            },
-            "text": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "unchecked",
-                "holds",
-                "fails",
-                "stale",
-                "unavailable",
-                "notPublished"
-              ],
-              "properties": {
-                "unchecked": {
-                  "$ref": "#/$defs/text"
-                },
-                "holds": {
-                  "$ref": "#/$defs/text"
-                },
-                "fails": {
-                  "$ref": "#/$defs/text"
-                },
-                "stale": {
-                  "$ref": "#/$defs/text"
-                },
-                "unavailable": {
-                  "$ref": "#/$defs/text"
-                },
-                "notPublished": {
-                  "$ref": "#/$defs/text"
-                }
-              }
-            },
             "drawing": {
-              "$ref": "#/$defs/text"
-            }
-          }
-        },
-        "declaration": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "current",
-            "newer",
-            "gone",
-            "unreadable",
-            "text"
-          ],
-          "$comment": "A card's declaration (3.4, frame fact 2): each state's word and what it says.",
-          "properties": {
-            "current": {
-              "$ref": "#/$defs/text"
-            },
-            "newer": {
-              "$ref": "#/$defs/text"
-            },
-            "gone": {
-              "$ref": "#/$defs/text"
-            },
-            "unreadable": {
-              "$ref": "#/$defs/text"
-            },
-            "text": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "current",
-                "newer",
-                "gone",
-                "unreadable"
-              ],
-              "properties": {
-                "current": {
-                  "$ref": "#/$defs/text"
-                },
-                "newer": {
-                  "$ref": "#/$defs/text"
-                },
-                "gone": {
-                  "$ref": "#/$defs/text"
-                },
-                "unreadable": {
-                  "$ref": "#/$defs/text"
-                }
-              }
-            }
-          }
-        },
-        "simulation": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "walkthrough",
-            "fixtures",
-            "replay"
-          ],
-          "$comment": "A simulation's kind, on the canvas it draws over (3.4, frame fact 3; CC7). The banner is the simulate track's.",
-          "properties": {
-            "walkthrough": {
-              "$ref": "#/$defs/text"
-            },
-            "fixtures": {
-              "$ref": "#/$defs/text"
-            },
-            "replay": {
               "$ref": "#/$defs/text"
             }
           }
@@ -1335,6 +1179,8 @@
             "unavailable",
             "admissible",
             "notAdmissible",
+            "moved",
+            "movedOne",
             "checkNow",
             "checkNote"
           ],
@@ -1386,6 +1232,12 @@
               "$ref": "#/$defs/text"
             },
             "notAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "moved": {
+              "$ref": "#/$defs/text"
+            },
+            "movedOne": {
               "$ref": "#/$defs/text"
             },
             "checkNow": {
@@ -2342,7 +2194,7 @@
         "assembly",
         "assemblies"
       ],
-      "$comment": "The simulate, review and assembly pages: the simulate track's. The three simulations (3.6): the overview's rows, each kind's name, its fact (3.4 fact 3), its basis, its control and why it waits; the replay's frame; review before admission (the frame's facts 1 and 2, what blocks, the layout apart, proposing for admission); an assembly and the assemblies list. Every word about a capability, a contract, a finding or a step is data, never here (CC14). The three simulations (3.6): the overview's rows, each kind's name, its fact (3.4 fact 3), its basis, its control and why it waits; the replay's frame; review before admission (the frame's facts 1 and 2, what blocks, the layout apart, proposing for admission); an assembly and the assemblies list. Every word about a capability, a contract, a finding or a step is data, never here (CC14). The three simulations (3.6): the overview's rows, each kind's name, its fact (3.4 fact 3), its basis, its control and why it waits; the replay's frame; review before admission (the frame's facts 1 and 2, what blocks, the layout apart, proposing for admission); an assembly and the assemblies list. Every word about a capability, a contract, a finding or a step is data, never here (CC14).",
+      "$comment": "The simulate, review and assembly pages: the simulate track's. The three simulations (3.6): the overview's rows, each kind's name, its basis, its control and why it waits; the replay's frame (and the badge a kept step puts on a card in the outline); review before admission (what blocks, the layout apart, proposing for admission); an assembly and the assemblies list. The three facts the frame draws itself (a binding's, a declaration's, a simulation's kind) are frame.facts's, worded once (v2). Every word about a capability, a contract, a finding or a step is data, never here (CC14).",
       "properties": {
         "states": {
           "type": "object",
@@ -2415,7 +2267,6 @@
               "additionalProperties": false,
               "required": [
                 "title",
-                "fact",
                 "basis",
                 "what",
                 "rows",
@@ -2426,9 +2277,6 @@
               ],
               "properties": {
                 "title": {
-                  "$ref": "#/$defs/text"
-                },
-                "fact": {
                   "$ref": "#/$defs/text"
                 },
                 "basis": {
@@ -2480,7 +2328,6 @@
               "additionalProperties": false,
               "required": [
                 "title",
-                "fact",
                 "basis",
                 "what",
                 "rows",
@@ -2491,9 +2338,6 @@
               ],
               "properties": {
                 "title": {
-                  "$ref": "#/$defs/text"
-                },
-                "fact": {
                   "$ref": "#/$defs/text"
                 },
                 "basis": {
@@ -2545,7 +2389,6 @@
               "additionalProperties": false,
               "required": [
                 "title",
-                "fact",
                 "text",
                 "basis",
                 "what",
@@ -2554,9 +2397,6 @@
               ],
               "properties": {
                 "title": {
-                  "$ref": "#/$defs/text"
-                },
-                "fact": {
                   "$ref": "#/$defs/text"
                 },
                 "text": {
@@ -2653,6 +2493,7 @@
             "on",
             "noCard",
             "notYet",
+            "keptStep",
             "timing",
             "truncated",
             "stepsNoneTitle",
@@ -2735,6 +2576,9 @@
             "notYet": {
               "$ref": "#/$defs/text"
             },
+            "keptStep": {
+              "$ref": "#/$defs/text"
+            },
             "timing": {
               "$ref": "#/$defs/text"
             },
@@ -2807,9 +2651,7 @@
             "check",
             "blocks",
             "caps",
-            "declaration",
             "binds",
-            "binding",
             "whole",
             "layout",
             "act"
@@ -2941,7 +2783,6 @@
               "required": [
                 "title",
                 "stale",
-                "unchecked",
                 "notPublished",
                 "candidateNotPublished",
                 "candidateStale",
@@ -2954,9 +2795,6 @@
                   "$ref": "#/$defs/text"
                 },
                 "stale": {
-                  "$ref": "#/$defs/text"
-                },
-                "unchecked": {
                   "$ref": "#/$defs/text"
                 },
                 "notPublished": {
@@ -3015,55 +2853,6 @@
                 }
               }
             },
-            "declaration": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "current",
-                "newer",
-                "gone",
-                "unreadable",
-                "text"
-              ],
-              "properties": {
-                "current": {
-                  "$ref": "#/$defs/text"
-                },
-                "newer": {
-                  "$ref": "#/$defs/text"
-                },
-                "gone": {
-                  "$ref": "#/$defs/text"
-                },
-                "unreadable": {
-                  "$ref": "#/$defs/text"
-                },
-                "text": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "current",
-                    "newer",
-                    "gone",
-                    "unreadable"
-                  ],
-                  "properties": {
-                    "current": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "newer": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "gone": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "unreadable": {
-                      "$ref": "#/$defs/text"
-                    }
-                  }
-                }
-              }
-            },
             "binds": {
               "type": "object",
               "additionalProperties": false,
@@ -3089,67 +2878,6 @@
                 },
                 "noFindings": {
                   "$ref": "#/$defs/text"
-                }
-              }
-            },
-            "binding": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "unchecked",
-                "holds",
-                "fails",
-                "stale",
-                "notPublished",
-                "was",
-                "text"
-              ],
-              "properties": {
-                "unchecked": {
-                  "$ref": "#/$defs/text"
-                },
-                "holds": {
-                  "$ref": "#/$defs/text"
-                },
-                "fails": {
-                  "$ref": "#/$defs/text"
-                },
-                "stale": {
-                  "$ref": "#/$defs/text"
-                },
-                "notPublished": {
-                  "$ref": "#/$defs/text"
-                },
-                "was": {
-                  "$ref": "#/$defs/text"
-                },
-                "text": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "unchecked",
-                    "holds",
-                    "fails",
-                    "stale",
-                    "notPublished"
-                  ],
-                  "properties": {
-                    "unchecked": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "holds": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "fails": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "stale": {
-                      "$ref": "#/$defs/text"
-                    },
-                    "notPublished": {
-                      "$ref": "#/$defs/text"
-                    }
-                  }
                 }
               }
             },
@@ -4715,11 +4443,6 @@
         "edited": "Edited {time}",
         "options": "Options for {title}",
         "checkNotPublished": "No check is published to this consumer yet",
-        "holds": "Holds",
-        "fails": "Does not hold",
-        "stale": "Stale",
-        "wasHolds": "was: holds at r{revision}",
-        "wasFails": "was: does not hold at r{revision}",
         "held": "{held} of {count} bindings hold",
         "heldOne": "{held} of 1 binding holds",
         "admissible": "Admissible, as answered",
@@ -4748,8 +4471,6 @@
         "noRevision": "No revision named",
         "scenarioOne": "1 scenario",
         "scenarios": "{count} scenarios",
-        "circuit": "Circuit",
-        "circuitNo": "No circuit",
         "onCanvas": "On the canvas as {cards}",
         "none": "No capability matches “{query}”",
         "noneSection": "Nothing is listed in {section}",
@@ -4787,47 +4508,17 @@
           "circuitEvent": "Event",
           "circuitOut": "Outcome",
           "circuitRead": "Its circuit, as read {time}",
-          "circuitNone": "Its deeper circuits aren’t available to read.",
+          "circuitNone": "Its circuit’s items aren’t available to read.",
           "circuitOther": "Read now: the card pins another revision.",
-          "circuitMore": "+{count} more, as its circuit answers"
+          "circuitMore": "+{count} more, as its circuit answers",
+          "circuitIncomplete": "Its declaration is incomplete, as the estate answers it: what it declares is shown.",
+          "root": "{scenario} · root",
+          "eventMore": "+{count} more scenarios"
         },
         "binding": {
           "label": "{state}: {from} to {to}",
           "between": "{from} to {to}",
-          "unchecked": "Unchecked",
-          "holds": "Holds",
-          "fails": "Does not hold",
-          "stale": "Stale",
-          "staleHeld": "Stale · held at r{revision}",
-          "staleFailed": "Stale · did not hold at r{revision}",
-          "unavailable": "Unavailable",
-          "notPublished": "Not published",
-          "text": {
-            "unchecked": "A claim the estate has not judged as the candidate stands.",
-            "holds": "The estate answered that this binding holds.",
-            "fails": "The estate answered that this binding does not hold.",
-            "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
-            "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
-            "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
-          },
           "drawing": "Drop on an input"
-        },
-        "declaration": {
-          "current": "Current",
-          "newer": "Newer revision",
-          "gone": "No longer declared",
-          "unreadable": "Unreadable",
-          "text": {
-            "current": "The revision this card pins is the one the catalog declares now.",
-            "newer": "The estate declares a later revision than this card pins.",
-            "gone": "The catalog does not list this capability any more. Only you remove the card.",
-            "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
-          }
-        },
-        "simulation": {
-          "walkthrough": "Projected · nothing ran",
-          "fixtures": "On fixtures",
-          "replay": "Replayed"
         },
         "tools": {
           "label": "Canvas tools",
@@ -4852,10 +4543,10 @@
           "orchestration": "Orchestration"
         },
         "altitudes": {
-          "domain": "Circuit domain",
-          "assembly": "Circuit assembly",
+          "domain": "Domains",
+          "assembly": "This composition",
           "capability": "Capability circuit",
-          "detail": "Detailed circuits"
+          "detail": "Its circuit’s items"
         },
         "viewpointBar": {
           "title": "Viewpoint: {viewpoint}",
@@ -4880,15 +4571,15 @@
           },
           "from": {
             "domain": "Not published",
-            "assembly": "This composition",
+            "assembly": "From the composition, as kept",
             "capability": "From its details read",
             "detail": "From its circuit read"
           },
           "inCard": "In {card}",
-          "back": "Back to the circuit assembly",
-          "domainNone": "Not published: the estate publishes no read of circuit domains to this consumer yet. The canvas draws no level of its own.",
-          "domainPlate": "Not published: no read of circuit domains is published to this consumer yet.",
-          "dimmed": "The rest of the assembly stays in place, dimmed."
+          "back": "Back to this composition",
+          "domainNone": "Not published: the estate publishes no read of the domains an assembly takes part in to this consumer yet. The canvas draws no level of its own.",
+          "domainPlate": "Not published: no read of domains is published to this consumer yet.",
+          "dimmed": "The rest of the composition stays in place, dimmed."
         },
         "status": {
           "draft": "Draft",
@@ -4907,6 +4598,8 @@
           "unavailable": "The check couldn’t be read just now",
           "admissible": "Admissible, as answered",
           "notAdmissible": "Not admissible, as answered",
+          "moved": "{count} moved since the check (layout only)",
+          "movedOne": "1 card moved since the check (layout only)",
           "checkNow": "Check now",
           "checkNote": "Asks the estate and runs nothing. No check is published to this consumer yet."
         }
@@ -5206,7 +4899,6 @@
         "kinds": {
           "walkthrough": {
             "title": "Walkthrough",
-            "fact": "Projected",
             "basis": "Evidence basis: declared topology and contracts",
             "what": "The estate’s projection of this candidate, played step by step over the canvas.",
             "rows": {
@@ -5222,7 +4914,6 @@
           },
           "fixtures": {
             "title": "Fixture test",
-            "fact": "On fixtures",
             "basis": "Evidence basis: declared fixtures",
             "what": "One run of this candidate on the fixtures its scenarios declare, followed over the canvas.",
             "rows": {
@@ -5238,7 +4929,6 @@
           },
           "replay": {
             "title": "Evidence replay",
-            "fact": "Replayed",
             "text": "What a finished run kept, played over the canvas. Nothing runs.",
             "basis": "Evidence basis: a run you finished",
             "what": "What one of your finished runs kept, played over the cards whose capability it names.",
@@ -5281,6 +4971,7 @@
           "on": "On {card}",
           "noCard": "No card here",
           "notYet": "Not reached yet",
+          "keptStep": "Kept step {n}",
           "timing": "Started {start} in · took {seconds}",
           "truncated": "Its evidence reached a bound when it was kept; what was kept is shown.",
           "stepsNoneTitle": "No step was kept",
@@ -5335,7 +5026,6 @@
           "blocks": {
             "title": "What blocks a proposal",
             "stale": "made for r{revision}; the candidate is at r{now}.",
-            "unchecked": "not judged by the estate as the candidate stands.",
             "notPublished": "not judged: no check is published to this consumer yet.",
             "candidateNotPublished": "No check is published to this consumer yet, so the estate has not judged the candidate.",
             "candidateStale": "The kept check was made for r{revision}; the candidate is at r{now}.",
@@ -5352,39 +5042,12 @@
             "noneTitle": "No capabilities",
             "noneText": "The candidate places no capability yet, so there is nothing to propose."
           },
-          "declaration": {
-            "current": "Current",
-            "newer": "Newer revision",
-            "gone": "No longer declared",
-            "unreadable": "Unreadable",
-            "text": {
-              "current": "The revision this card pins is the one the catalog declares now.",
-              "newer": "The estate declares a later revision than this card pins.",
-              "gone": "The catalog does not list this capability any more. Only you remove the card.",
-              "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
-            }
-          },
           "binds": {
             "title": "Each binding, with its finding",
             "noneTitle": "No bindings",
             "noneText": "The candidate binds nothing to anything.",
             "judged": "For r{revision} · {whose} · read {time}",
             "noFindings": "The estate’s answer named no record for this binding."
-          },
-          "binding": {
-            "unchecked": "Unchecked",
-            "holds": "Holds",
-            "fails": "Does not hold",
-            "stale": "Stale",
-            "notPublished": "Not published",
-            "was": "was: {state} at r{revision}",
-            "text": {
-              "unchecked": "A claim the estate has not judged as the candidate stands.",
-              "holds": "The estate answered that this binding holds.",
-              "fails": "The estate answered that this binding does not hold.",
-              "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
-              "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
-            }
           },
           "whole": {
             "title": "About the whole candidate",
