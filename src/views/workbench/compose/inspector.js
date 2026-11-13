@@ -241,7 +241,9 @@ function bindingPanel(d, b) {
   const ends = html`<div class="wb-bi-ends"><h3 class="wb-cc-h">${B.ends}</h3>
       <div class="wb-bi-pair">${end('from', b.from)}<span class="wb-bi-arrow" aria-hidden="true">${icon('arrow-right', 'wb-i-xs')}</span>${end('to', b.to)}</div>
       <p class="wb-bi-note">${B.endsNote}</p></div>`;
-  const origin = b.drawn ? html`<p class="wb-bi-origin">${icon('history', 'wb-i-xs')}<span>${fillHtml(B.drawn, { revision: b.drawn.revision, time: time(b.drawn.at), by: B.by[b.drawn.by] })}</span></p>` : '';
+  // What drew it (CC6): the person's bind, a remedy or a proposal applied; or the revision it first appears in (a copy).
+  const how = b.drawn && (['bind', 'apply'].includes(b.drawn.intent) ? B.by[b.drawn.by] : E.trail.intents[b.drawn.intent]);
+  const origin = b.drawn ? html`<p class="wb-bi-origin">${icon('history', 'wb-i-xs')}<span>${fillHtml(B.drawn, { revision: b.drawn.revision, time: time(b.drawn.at), by: how })}</span></p>` : '';
   const findings = html`<p class="wb-bi-whole">${icon('finding', 'wb-i-xs')}<a href="${here(d, { inspect: 'findings' })}">${B.findings}${icon('chev-right', 'wb-i-xs')}</a></p>`;
   // Ask OV3 why: inference, apart from the finding (CC9), an objective approved before it runs (W1). Remove: an edit.
   const ask = b.ask
