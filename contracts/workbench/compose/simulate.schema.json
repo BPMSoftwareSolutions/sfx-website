@@ -2,18 +2,449 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/workbench/compose/simulate/v1.json",
   "title": "Capability Composer: simulate, review and assemblies",
-  "description": "The simulate page (screens 16 to 20), review before admission (27, 28) and the assemblies (screen 1's second list, 30, 31) (docs/capability-composer-plan.md 6.3).",
+  "description": "The simulate page (screens 16 to 20), review before admission (27 to 29) and the assemblies (screen 1's second list, 30, 31) as their views receive them (docs/capability-composer-plan.md 3.6, 6.3, RP1, RP2, PM1 to PM3).",
+  "$comment": "CC7: three simulations, three controls, three evidence bases; a simulation's kind is a member of its own (the frame's third fact, 3.4), never a code, and each kind requires its own basis. CC8: the walkthrough draws no outcome, duration or cost; today it has nothing to draw (U32). CC13: every block has a state from compose-defs absence and content members only when it is ok; each state is narrowed to the ones today's reads can reach, and a state joins with the read that makes it reachable (the projection U32, the fixture test U33 and A1, the check U31, assemblies U30, the proposal for admission U35, A1 and A4). CC12: a replay draws only the viewer's own finished turn, from what it kept (CD13): nothing here is read from the API. CC14: every word about a capability, a contract, a finding or a step is data as read or as kept; the frame's words are content/workbench-compose simulate. CC4, CC5: a binding is checked only for the candidate as it stands, and holds is the estate's own boolean; a check for another digest is stale and its answer is never used as current (H4).",
   "$defs": {
     "simulate": {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "walkthrough",
+        "fixtures",
+        "canvas",
+        "status"
+      ],
+      "$comment": "The simulate page (/compose/{id}/simulate, a GET: it reads and admits nothing, CC7, X2). kind absent: the three side by side (screen 16), each with what it is, its basis, what it invokes, its approval and what it waits on. kind present: that simulation's frame (17, 18 and 19, 20), its banner naming the kind on every frame. The canvas and the status strip are built as the composer page builds them (7.7: one renderer).",
+      "properties": {
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/simulationKind",
+          "$comment": "The simulation this frame draws (?kind=; 3.4 fact 3): a member of its own, drawn by the frame above any view."
+        },
+        "walkthrough": {
+          "$ref": "#/$defs/walkthrough"
+        },
+        "fixtures": {
+          "$ref": "#/$defs/fixtures"
+        },
+        "replay": {
+          "$ref": "#/$defs/replay"
+        },
+        "canvas": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json#/$defs/canvas"
+        },
+        "status": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json#/$defs/status"
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "replay"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "replay"
+        ]
+      },
+      "else": {
+        "type": "object",
+        "not": {
+          "type": "object",
+          "required": [
+            "replay"
+          ]
+        }
+      }
+    },
+    "walkthrough": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
         "state"
       ],
-      "$comment": "Scaffold of the foundation: the simulate track replaces it with the simulate page's data (docs/capability-composer-plan.md 6.3).",
+      "$comment": "The walkthrough's basis, the estate's projection of the candidate (3.6, U32, SM1): not published to this consumer, so there is no step to play and its controls are drawn unavailable. The ok state, with the projection's steps (order, cards, declared kind; no outcome, duration or cost: CC8), joins when U32 publishes the projection. The website derives no order of execution from the bindings.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "const": "not-published"
+        }
+      }
+    },
+    "fixtures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "The fixture test's basis, a run on declared fixtures admitted by its approval card (3.6, U33, the GCP plan's A1, SM2): the estate declares no capability that runs a candidate on its fixtures, so nothing can be proposed. Its act, approval card and the run followed join with that declaration (policy/workbench actions, const).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "const": "not-declared"
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runs"
+      ],
+      "$comment": "The evidence replay's basis (3.6, RP2): the viewer's own finished turns that kept evidence, from the store, and the one ?conversation=&turn= names. Another person's turn and an unknown one answer 404 and are never drawn (CC12, W6).",
+      "properties": {
+        "runs": {
+          "$ref": "#/$defs/runs"
+        },
+        "chosen": {
+          "$ref": "#/$defs/replayed"
+        }
+      }
+    },
+    "runs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "The viewer's finished turns that kept evidence, newest first, at most policy/workbench compose.replayRunsShown of them (CC15); more: how many older ones are not listed (X4: a bound reached says so). none: read, and there is no finished run to replay.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "none"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/run"
+          }
+        },
+        "more": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "items"
+        ]
+      },
+      "else": {
+        "type": "object",
+        "not": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "items"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "more"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversationId",
+        "turnId",
+        "title",
+        "runState",
+        "readAt",
+        "steps",
+        "chosen"
+      ],
+      "$comment": "One finished turn as the store keeps it: its conversation's title (the person's own words), its run's end state and when it ended or was read, and how many steps its evidence kept. chosen: the one this frame replays.",
+      "properties": {
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title"
+        },
+        "runState": {
+          "enum": [
+            "completed",
+            "failed"
+          ]
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "endedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "chosen": {
+          "type": "boolean"
+        }
+      }
+    },
+    "replayed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversationId",
+        "turnId",
+        "title",
+        "runId",
+        "runState",
+        "readAt",
+        "steps",
+        "lit",
+        "graph"
+      ],
+      "$comment": "One of the viewer's own finished turns, replayed over this composition from what it kept (CD13): its kept steps in the order kept, each over the cards whose capability it names (identity only: nothing is compared or judged, CC4), the steps with no card here listed. at: the kept step drawn as now (?step=); absent, every kept step (the run's end). lit: the cards the steps up to it name. evidence: the turn's evidence as kept, for its Data disclosure; absent when the turn kept none.",
+      "properties": {
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/title"
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "runState": {
+          "enum": [
+            "completed",
+            "failed"
+          ]
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "startedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "endedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest",
+          "$comment": "The digest of the answer the turn's result came from."
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "steps": {
+          "$ref": "#/$defs/keptSteps"
+        },
+        "lit": {
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+          }
+        },
+        "graph": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "The run's graph (U36): a turn keeps none (the graph read answers null for every run the declared API executes, and the evidence keeps only the digest of that answer), so the replay says no graph was kept and draws the kept steps in the order kept. The ok state joins when the read answers a graph and a turn keeps it.",
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+              "const": "none"
+            }
+          }
+        },
+        "evidence": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/evidence"
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "A kept step is drawn as now only when steps were kept.",
+          "if": {
+            "type": "object",
+            "required": [
+              "steps"
+            ],
+            "properties": {
+              "steps": {
+                "type": "object",
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "at"
+              ]
+            },
+            "properties": {
+              "lit": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "keptSteps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "What the turn's evidence kept of the capabilities its run invoked (workbench/journey evidence timing), in the order kept. none: the evidence kept no step, or the turn kept no evidence. unavailable: the run's events could not be read when it ended, so no step was kept (nothing is read again here, X5). truncated: more ran than policy/workbench evidence.timingStepsMax kept (X4).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "none",
+            "unavailable"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/keptStep"
+          }
+        },
+        "truncated": {
+          "const": true
+        }
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "items"
+        ]
+      },
+      "else": {
+        "type": "object",
+        "not": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "items"
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "truncated"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "keptStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "label",
+        "startSeconds",
+        "seconds",
+        "cards"
+      ],
+      "$comment": "One kept step (journey timingStep) as kept: its label and capability, when it started after admission and how long it took, as measured and kept (WD3: nothing estimated). cards: the cards of this composition whose capability is the step's capability, by identity; none means no card here. name: the declared name of the first such card, as its read answered it (X1).",
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/label"
+        },
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "startSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cards": {
+          "type": "array",
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+          }
         }
       }
     },
@@ -21,25 +452,451 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "state"
+        "check",
+        "cards",
+        "bindings",
+        "graph",
+        "admission",
+        "status"
       ],
-      "$comment": "Scaffold of the foundation: the simulate track replaces it with the review page's data (docs/capability-composer-plan.md 6.3).",
+      "$comment": "Review before admission (screens 27 to 29; /compose/{id}/review, a GET): the candidate exactly as it would be proposed, at its digest (the summary's), the check kept about it, each capability at its exact revision with its declaration now (3.4 fact 2), each binding with its finding for the candidate as it stands (fact 1), the graph identity as answered, and proposing for admission. The layout is not part of it (CC2): only its revision is named, from the summary.",
       "properties": {
-        "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+        "check": {
+          "$ref": "#/$defs/reviewCheck"
+        },
+        "cards": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/reviewCard"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "$ref": "#/$defs/reviewBinding"
+          }
+        },
+        "graph": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "The candidate's graph identity as the estate answers it (U30, U31): no read answers one to this consumer. It joins, as answered, with the check or the assembly read that carries it.",
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+              "const": "not-published"
+            }
+          }
+        },
+        "admission": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "Proposing for admission (screen 28) and the change followed (29): the estate declares no capability that plans an admission from a candidate (U35; the GCP plan's A1 and A4), so no act is offered and nothing on this page runs. The act joins policy/workbench actions, const, with its declaration (CC10, CD10).",
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+              "const": "not-declared"
+            }
+          }
+        },
+        "status": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/canvas/v1.json#/$defs/status"
         }
       }
     },
-    "assembly": {
+    "reviewCheck": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "state"
       ],
-      "$comment": "Scaffold of the foundation: the simulate track replaces it with an assembly's page's data (docs/capability-composer-plan.md 6.3).",
+      "$comment": "The last check kept about the candidate (CC5). not-published: none is kept, and no check is published to this consumer (U31). ok: kept, with the revision it judged, when, whose read (yours: the viewer's own) and the answer's digest; current: it judged the candidate as it stands (its digest and its answer's are the candidate's). A check for another digest is stale: its admissible and its findings are not used (H4).",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "not-published"
+          ]
+        },
+        "current": {
+          "type": "boolean"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "yours": {
+          "type": "boolean"
+        },
+        "readByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "answerDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "admissible": {
+          "type": "boolean",
+          "$comment": "The estate's own answer, a member of its own (never derived from a code)."
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/record"
+          },
+          "$comment": "What the estate said about the whole candidate, each record as answered."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "ok"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "current",
+              "revision",
+              "readAt",
+              "yours",
+              "answerDigest"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "propertyNames": {
+              "const": "state"
+            }
+          }
+        },
+        {
+          "$comment": "Only a check of the candidate as it stands is used: its admissible and its findings (H4).",
+          "if": {
+            "type": "object",
+            "required": [
+              "current"
+            ],
+            "properties": {
+              "current": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "admissible",
+              "findings"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "admissible"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "findings"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "reviewCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "capabilityId",
+        "namespaceId",
+        "definitionDigest",
+        "readAt",
+        "yours",
+        "declaration"
+      ],
+      "$comment": "One capability at its exact revision (CC3): the digest the card pins and the revision as read, when and whose read, and its declaration now (3.4 fact 2: current, a newer revision, no longer declared, unreadable). digest: what the catalog declares now, for a newer revision.",
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "definitionDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,39}$"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "yours": {
+          "type": "boolean"
+        },
+        "declaration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/declarationState"
+            },
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+            }
+          },
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "newer"
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "digest"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "reviewEnd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "role",
+        "contractId"
+      ],
+      "$comment": "One end of a binding, by its card, the capability that card pins (its declared name when read) and the role and contract id its declaration answered (CC4: shown, never compared). capabilityId is absent only for an end whose card the document does not hold (the service never writes one; such a document is drawn as it is).",
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "role": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractRole"
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/contractId"
+        }
+      }
+    },
+    "reviewBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from",
+        "to",
+        "state"
+      ],
+      "$comment": "One binding with its finding (3.4 fact 1, CC4, CC5): not-published while no check is kept (U31); checked only by a check of the candidate as it stands, with holds as the estate answered it; stale when the kept check judged an earlier revision (was: what it answered then, shown as what it was); unchecked when the kept check did not judge it. unavailable joins with the check's read (U31, VL1). findings: the binding's records as answered.",
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+        },
+        "from": {
+          "$ref": "#/$defs/reviewEnd"
+        },
+        "to": {
+          "$ref": "#/$defs/reviewEnd"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingState",
+          "enum": [
+            "unchecked",
+            "checked",
+            "stale",
+            "not-published"
+          ]
+        },
+        "holds": {
+          "type": "boolean"
+        },
+        "was": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "holds",
+            "revision"
+          ],
+          "properties": {
+            "holds": {
+              "type": "boolean"
+            },
+            "revision": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/record"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "holds only when checked (CC4).",
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "checked"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "holds"
+            ],
+            "not": {
+              "type": "object",
+              "required": [
+                "was"
+              ]
+            }
+          },
+          "else": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "holds"
+              ]
+            }
+          }
+        },
+        {
+          "$comment": "What a stale finding was, only when stale; findings only from a check that judged the binding.",
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "stale"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "was"
+            ]
+          },
+          "else": {
+            "if": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "checked"
+                }
+              }
+            },
+            "else": {
+              "type": "object",
+              "not": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "was"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "findings"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "assembly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "asked"
+      ],
+      "$comment": "An admitted assembly, read-only (screens 30 and 31; CC11, CD11, PM3): no assembly read is published to this consumer (U30), so nothing is drawn from memory or guessed: no canvas, revision, digest, graph identity, derived compositions, difference or Change it. asked: the id the URL named, as asked, never as read. The ok state joins with the read.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "const": "not-published"
+        },
+        "asked": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
         }
       }
     },
@@ -49,10 +906,11 @@
       "required": [
         "state"
       ],
-      "$comment": "Scaffold of the foundation: the simulate track replaces it with the assemblies list's data (docs/capability-composer-plan.md 6.3).",
+      "$comment": "The admitted assemblies as the estate declares them (screen 1's second list; PM3): not published to this consumer (U30), stated plainly, with no healthy default. The ok and none states join with the read.",
       "properties": {
         "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence"
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "const": "not-published"
         }
       }
     }
