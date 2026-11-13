@@ -1010,7 +1010,7 @@
       "description": "Every estate reading the content stores write and read back (test/helpers/cms-storage.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v2.json",
       "description": "The circuit catalog the fake API answers, read through the client (test/helpers/sfx-api.js)"
     },
     {

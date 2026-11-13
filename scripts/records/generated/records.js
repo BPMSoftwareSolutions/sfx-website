@@ -191,11 +191,11 @@ const schema1422 = {"type":"string","maxLength":400,"pattern":"^(?:\\(root\\)|/[
 const func52 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const pattern823 = new RegExp("^[a-z0-9.-]+(?::[0-9]{1,5})?$", "u");
-const pattern824 = new RegExp("^[0-9a-f]{4,40}$", "u");
+const pattern824 = new RegExp("^[a-z0-9.-]+(?::[0-9]{1,5})?$", "u");
+const pattern825 = new RegExp("^[0-9a-f]{4,40}$", "u");
 const pattern300 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
-const pattern872 = new RegExp("^external/sfx-api/[a-z]+$", "u");
-const pattern871 = new RegExp("^(?:\\(root\\)|/[^\\s]*) .+$", "u");
+const pattern873 = new RegExp("^external/sfx-api/[a-z]+$", "u");
+const pattern872 = new RegExp("^(?:\\(root\\)|/[^\\s]*) .+$", "u");
 const schema1284 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
 
 function validate757(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -289,7 +289,7 @@ const schema1289 = {"enum":["capabilityId","name","promise","userStory"],"$comme
 const schema1296 = {"type":"string","pattern":"^(?:sha256:)?[0-9a-f]{64}$"};
 const schema1288 = {"type":"string","pattern":"^[a-z][a-z-]{0,39}$"};
 const schema1287 = {"type":"object","additionalProperties":false,"required":["term","pattern"],"properties":{"term":{"$ref":"#/$defs/termKey"},"pattern":{"type":"string","maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"The case-insensitive regular expression searched with."}}};
-const pattern828 = new RegExp("^[a-z][a-z-]{0,39}$", "u");
+const pattern829 = new RegExp("^[a-z][a-z-]{0,39}$", "u");
 const pattern57 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 
 function validate760(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -338,7 +338,7 @@ errors++;
 if(data.term !== undefined){
 let data0 = data.term;
 if(typeof data0 === "string"){
-if(!pattern828.test(data0)){
+if(!pattern829.test(data0)){
 const err3 = {instancePath:instancePath+"/term",schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -437,7 +437,7 @@ errors++;
 for(const key0 in data){
 const _errs1 = errors;
 if(typeof key0 === "string"){
-if(!pattern828.test(key0)){
+if(!pattern829.test(key0)){
 const err1 = {instancePath,schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\"",propertyName:key0};
 if(vErrors === null){
 vErrors = [err1];
@@ -513,7 +513,7 @@ validate762.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 const schema1299 = {"type":"array","maxItems":40,"items":{"type":"object","additionalProperties":false,"required":["term","places"],"properties":{"term":{"$ref":"#/$defs/termKey"},"places":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/place"}}}},"$comment":"Per term, the vocabulary names it matched among the catalog's members, the details' members, sets and columns, the scenario's members, and the navigation, link, node and edge kinds and members of the answers read."};
 const schema1301 = {"type":"string","maxLength":300,"pattern":"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$","$comment":"Where in the API's vocabulary (member, set, column or kind names) a term matched."};
-const pattern835 = new RegExp("^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$", "u");
+const pattern836 = new RegExp("^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$", "u");
 
 function validate765(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -575,7 +575,7 @@ errors++;
 if(data0.term !== undefined){
 let data1 = data0.term;
 if(typeof data1 === "string"){
-if(!pattern828.test(data1)){
+if(!pattern829.test(data1)){
 const err4 = {instancePath:instancePath+"/" + i0+"/term",schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -624,7 +624,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern835.test(data3)){
+if(!pattern836.test(data3)){
 const err8 = {instancePath:instancePath+"/" + i0+"/places/" + i1,schemaPath:"#/$defs/place/pattern",keyword:"pattern",params:{pattern: "^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"},message:"must match pattern \""+"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -686,7 +686,7 @@ return errors === 0;
 }
 validate765.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern832 = new RegExp("^(?:sha256:)?[0-9a-f]{64}$", "u");
+const pattern833 = new RegExp("^(?:sha256:)?[0-9a-f]{64}$", "u");
 
 function validate759(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1056,7 +1056,7 @@ const _errs36 = errors;
 let valid12 = false;
 const _errs37 = errors;
 if(typeof data12 === "string"){
-if(!pattern832.test(data12)){
+if(!pattern833.test(data12)){
 const err29 = {instancePath:instancePath+"/matches/" + i2+"/definitionDigest",schemaPath:"#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^(?:sha256:)?[0-9a-f]{64}$"},message:"must match pattern \""+"^(?:sha256:)?[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -1131,7 +1131,7 @@ const len3 = data13.length;
 for(let i3=0; i3<len3; i3++){
 let data14 = data13[i3];
 if(typeof data14 === "string"){
-if(!pattern828.test(data14)){
+if(!pattern829.test(data14)){
 const err34 = {instancePath:instancePath+"/matches/" + i2+"/terms/" + i3,schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err34];
@@ -1396,7 +1396,7 @@ validate769.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 const schema1309 = {"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/code"},"additionalProperties":{"$ref":"#/$defs/count"}};
 const schema1310 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code: the API's vocabulary."};
-const pattern378 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+const pattern379 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
 
 function validate771(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1422,7 +1422,7 @@ errors++;
 for(const key0 in data){
 const _errs1 = errors;
 if(typeof key0 === "string"){
-if(!pattern378.test(key0)){
+if(!pattern379.test(key0)){
 const err1 = {instancePath,schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\"",propertyName:key0};
 if(vErrors === null){
 vErrors = [err1];
@@ -1497,7 +1497,7 @@ return errors === 0;
 validate771.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema1312 = {"type":"object","maxProperties":500,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"Names with how many times each was seen."};
-const pattern837 = new RegExp("^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$", "u");
+const pattern838 = new RegExp("^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$", "u");
 
 function validate773(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1533,7 +1533,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern837.test(key0)){
+if(!pattern838.test(key0)){
 const err2 = {instancePath,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\"",propertyName:key0};
 if(vErrors === null){
 vErrors = [err2];
@@ -1775,7 +1775,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern837.test(data0)){
+if(!pattern838.test(data0)){
 const err2 = {instancePath:instancePath+"/" + i0,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -1849,7 +1849,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern837.test(key0)){
+if(!pattern838.test(key0)){
 const err2 = {instancePath,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\"",propertyName:key0};
 if(vErrors === null){
 vErrors = [err2];
@@ -1906,7 +1906,7 @@ validate782.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 const schema1324 = {"anyOf":[{"$ref":"#/$defs/vocab"},{"type":"null"}]};
 const schema1325 = {"type":"string","maxLength":120,"pattern":"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$","$comment":"A code or a lower-case identifier: a vocabulary value, never text."};
-const pattern841 = new RegExp("^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$", "u");
+const pattern842 = new RegExp("^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$", "u");
 
 function validate785(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1932,7 +1932,7 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(!pattern841.test(data)){
+if(!pattern842.test(data)){
 const err1 = {instancePath,schemaPath:"#/$defs/vocab/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"},message:"must match pattern \""+"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -2010,7 +2010,7 @@ const _errs0 = errors;
 let valid0 = false;
 const _errs1 = errors;
 if(typeof data === "string"){
-if(!pattern378.test(data)){
+if(!pattern379.test(data)){
 const err0 = {instancePath,schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -2072,7 +2072,7 @@ return errors === 0;
 }
 validate788.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const pattern842 = new RegExp("^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$", "u");
+const pattern843 = new RegExp("^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$", "u");
 
 function validate768(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -2368,7 +2368,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern837.test(data7)){
+if(!pattern838.test(data7)){
 const err24 = {instancePath:instancePath+"/sets/" + i0+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -2869,7 +2869,7 @@ vErrors.push(err62);
 }
 errors++;
 }
-if(!pattern842.test(key4)){
+if(!pattern843.test(key4)){
 const err63 = {instancePath:instancePath+"/sameContractSeveralRoles/pairs",schemaPath:"#/properties/sameContractSeveralRoles/properties/pairs/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"},message:"must match pattern \""+"^[A-Za-z0-9_-]+(?:\\+[A-Za-z0-9_-]+)+$"+"\"",propertyName:key4};
 if(vErrors === null){
 vErrors = [err63];
@@ -3492,7 +3492,7 @@ const schema1358 = {"anyOf":[{"type":"integer","minimum":100,"maximum":599},{"ty
 const schema1345 = {"type":"array","maxItems":100,"items":{"$ref":"#/$defs/kindSummary"}};
 const schema1346 = {"type":"object","additionalProperties":false,"required":["kind","items","capabilities","members","idForms","detailIdShaped","codes","labelLength","digestKinds"],"properties":{"kind":{"$ref":"#/$defs/maybeId","$comment":"The kind; null for elements that carry none."},"items":{"$ref":"#/$defs/count"},"capabilities":{"$ref":"#/$defs/count","$comment":"How many of the answers read carry this kind."},"members":{"$ref":"#/$defs/counts","$comment":"The member names elements of this kind carry, each with how many."},"idForms":{"type":"object","maxProperties":10,"propertyNames":{"type":"string","maxLength":200,"pattern":"^[A-Za-z0-9<>:._/-]+$"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The ids' forms (<n> a number, <capability> the capability read, <CODE> a code, <hex> a digest, <id> another identifier, <text> anything else; a leading lower-case word kept), at most 10."},"detailIdShaped":{"$ref":"#/$defs/count","$comment":"How many ids the website's detailId query pattern accepts (policy/sfx-api), so a ?detailId= read could open them."},"codes":{"$ref":"#/$defs/codesByName"},"labelLength":{"$ref":"#/$defs/maybeRange","$comment":"The labels' lengths: never their words."},"digestKinds":{"type":"object","maxProperties":9,"propertyNames":{"$ref":"#/$defs/stringKind"},"additionalProperties":{"$ref":"#/$defs/count"},"$comment":"The kinds of the definitionDigest members."}}};
 const schema1351 = {"enum":["sha256-digest","hex64","uuid","instant","code","identifier","json-object","json-array","text"],"$comment":"A string's kind: never its words. json-object and json-array are strings holding JSON."};
-const pattern849 = new RegExp("^[A-Za-z0-9<>:._/-]+$", "u");
+const pattern850 = new RegExp("^[A-Za-z0-9<>:._/-]+$", "u");
 
 function validate799(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -3695,7 +3695,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern849.test(key1)){
+if(!pattern850.test(key1)){
 const err16 = {instancePath:instancePath+"/idForms",schemaPath:"#/properties/idForms/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9<>:._/-]+$"},message:"must match pattern \""+"^[A-Za-z0-9<>:._/-]+$"+"\"",propertyName:key1};
 if(vErrors === null){
 vErrors = [err16];
@@ -3938,12 +3938,12 @@ return errors === 0;
 validate798.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema1362 = {"type":"object","additionalProperties":false,"required":["capabilityId","itemId","contractId","role","why","disposition","status","members","detail","schema"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"itemId":{"$ref":"#/$defs/id","$comment":"The navigation item read with ?detailId=, contract:<pk>."},"contractId":{"$ref":"#/$defs/maybeId","$comment":"The item's label: the contract id."},"role":{"$ref":"#/$defs/maybeVocab","$comment":"The contract's role in the capability's details, when it is listed there."},"why":{"enum":["ov3-input","other"]},"disposition":{"$ref":"#/$defs/read"},"status":{"$ref":"#/$defs/status"},"members":{"$ref":"#/$defs/names","$comment":"The answer's top-level member names."},"detail":{"anyOf":[{"type":"object","additionalProperties":false,"required":["members","kind","idEchoed","body"],"properties":{"members":{"$ref":"#/$defs/names"},"kind":{"$ref":"#/$defs/maybeId"},"idEchoed":{"type":"boolean","$comment":"Whether detail.id is the item id asked for."},"body":{"type":"object","additionalProperties":false,"required":["type","inString","jsonSchema","dialect","members"],"properties":{"type":{"enum":["string","integer","number","boolean","null","object","array","absent"]},"inString":{"type":"boolean","$comment":"Whether the body is a string holding JSON."},"jsonSchema":{"type":"boolean","$comment":"Whether the body is a JSON Schema ($schema, type, properties, $defs, anyOf or oneOf at its top)."},"dialect":{"anyOf":[{"type":"string","maxLength":300,"pattern":"^https?://[^\\s]+$"},{"type":"null"}],"$comment":"Its $schema URI."},"members":{"$ref":"#/$defs/names"}}}}},{"type":"null"}],"$comment":"What the answer's detail holds; null when it has none."},"schema":{"anyOf":[{"$ref":"#/$defs/schemaSummary"},{"type":"null"}]}}};
-const pattern854 = new RegExp("^https?://[^\\s]+$", "u");
+const pattern855 = new RegExp("^https?://[^\\s]+$", "u");
 const schema1367 = {"type":"object","additionalProperties":false,"required":["id","type","properties","required","additionalProperties"],"properties":{"id":{"anyOf":[{"type":"string","maxLength":400,"pattern":"^[^\\s\\u0000-\\u001f]+$"},{"type":"null"}],"$comment":"The schema's $id, when it has one: a published name."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"properties":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/propertySummary"}},"required":{"$ref":"#/$defs/names"},"additionalProperties":{"enum":[true,false,"schema",null],"$comment":"false when closed, true or null (absent) when open, schema when constrained by one."}},"$comment":"A declared contract's JSON Schema, as structure: its top-level properties with their types and bounds, its required names and whether it is closed. Never a description, a title or an example."};
 const schema1368 = {"enum":["string","integer","number","boolean","null","object","array"]};
-const pattern855 = new RegExp("^[^\\s\\u0000-\\u001f]+$", "u");
+const pattern856 = new RegExp("^[^\\s\\u0000-\\u001f]+$", "u");
 const schema1370 = {"type":"object","additionalProperties":false,"required":["name","type","maxLength","minLength","format","enum","ref","variants","maxItems","items","members"],"properties":{"name":{"$ref":"#/$defs/name"},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"maxLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"minLength":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"format":{"anyOf":[{"type":"string","pattern":"^[a-z][a-z0-9-]{0,40}$"},{"type":"null"}]},"enum":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}],"$comment":"How many values an enum allows: never the values."},"ref":{"type":"boolean","$comment":"Whether it is (or a branch is) a $ref."},"variants":{"$ref":"#/$defs/count","$comment":"How many anyOf or oneOf branches."},"maxItems":{"anyOf":[{"$ref":"#/$defs/count"},{"type":"null"}]},"items":{"anyOf":[{"type":"object","additionalProperties":false,"required":["type","members","required"],"properties":{"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","maxItems":7,"items":{"$ref":"#/$defs/typeName"}},{"type":"null"}]},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}]},"required":{"$ref":"#/$defs/names"}}},{"type":"null"}],"$comment":"For an array: its items' type, property names and required names (a local $ref resolved once)."},"members":{"anyOf":[{"$ref":"#/$defs/names"},{"type":"null"}],"$comment":"For an object: its property names (a local $ref resolved once)."}}};
-const pattern857 = new RegExp("^[a-z][a-z0-9-]{0,40}$", "u");
+const pattern858 = new RegExp("^[a-z][a-z0-9-]{0,40}$", "u");
 
 function validate818(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4091,7 +4091,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern837.test(data0)){
+if(!pattern838.test(data0)){
 const err13 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -4338,7 +4338,7 @@ const _errs31 = errors;
 let valid11 = false;
 const _errs32 = errors;
 if(typeof data5 === "string"){
-if(!pattern857.test(data5)){
+if(!pattern858.test(data5)){
 const err29 = {instancePath:instancePath+"/format",schemaPath:"#/properties/format/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,40}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,40}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -4952,7 +4952,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern855.test(data0)){
+if(!pattern856.test(data0)){
 const err7 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[^\\s\\u0000-\\u001f]+$"},message:"must match pattern \""+"^[^\\s\\u0000-\\u001f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -5680,7 +5680,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern854.test(data16)){
+if(!pattern855.test(data16)){
 const err40 = {instancePath:instancePath+"/detail/body/dialect",schemaPath:"#/properties/detail/anyOf/0/properties/body/properties/dialect/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^https?://[^\\s]+$"},message:"must match pattern \""+"^https?://[^\\s]+$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -6840,7 +6840,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern837.test(data0)){
+if(!pattern838.test(data0)){
 const err5 = {instancePath:instancePath+"/member",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -7354,7 +7354,7 @@ vErrors.push(err46);
 }
 errors++;
 }
-if(!pattern841.test(key8)){
+if(!pattern842.test(key8)){
 const err47 = {instancePath:instancePath+"/values",schemaPath:"#/$defs/vocab/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"},message:"must match pattern \""+"^(?:[A-Z][A-Z0-9_]{0,79}|[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*)$"+"\"",propertyName:key8};
 if(vErrors === null){
 vErrors = [err47];
@@ -8017,9 +8017,9 @@ return errors === 0;
 }
 validate838.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern864 = new RegExp("^[0-9a-f]{16,64}$", "u");
-const pattern865 = new RegExp("^[a-z-]{1,40}$", "u");
-const pattern866 = new RegExp("^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$", "u");
+const pattern865 = new RegExp("^[0-9a-f]{16,64}$", "u");
+const pattern866 = new RegExp("^[a-z-]{1,40}$", "u");
+const pattern867 = new RegExp("^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$", "u");
 
 function validate836(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -8178,7 +8178,7 @@ errors++;
 if(data3.term !== undefined){
 let data4 = data3.term;
 if(typeof data4 === "string"){
-if(!pattern828.test(data4)){
+if(!pattern829.test(data4)){
 const err12 = {instancePath:instancePath+"/statedBy/" + i1+"/term",schemaPath:"#/$defs/termKey/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z-]{0,39}$"},message:"must match pattern \""+"^[a-z][a-z-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -8376,7 +8376,7 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(!pattern835.test(data11)){
+if(!pattern836.test(data11)){
 const err28 = {instancePath:instancePath+"/statedBy/" + i1+"/vocabulary/" + i3,schemaPath:"#/$defs/place/pattern",keyword:"pattern",params:{pattern: "^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"},message:"must match pattern \""+"^(?:catalog\\.member|details\\.member|details\\.set|details\\.column|scenario\\.member|navigation\\.kind|navigation\\.member|link\\.kind|node\\.kind|node\\.member|edge\\.kind|edge\\.member):[A-Za-z0-9_$@.:/-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -8500,7 +8500,7 @@ const _errs42 = errors;
 let valid17 = false;
 const _errs43 = errors;
 if(typeof data14 === "string"){
-if(!pattern864.test(data14)){
+if(!pattern865.test(data14)){
 const err38 = {instancePath:instancePath+"/cli/build",schemaPath:"#/properties/cli/properties/build/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{16,64}$"},message:"must match pattern \""+"^[0-9a-f]{16,64}$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -8654,7 +8654,7 @@ const len5 = data17.length;
 for(let i5=0; i5<len5; i5++){
 let data18 = data17[i5];
 if(typeof data18 === "string"){
-if(!pattern865.test(data18)){
+if(!pattern866.test(data18)){
 const err50 = {instancePath:instancePath+"/cli/invocations/" + i4+"/args/" + i5,schemaPath:"#/properties/cli/properties/invocations/items/properties/args/items/pattern",keyword:"pattern",params:{pattern: "^[a-z-]{1,40}$"},message:"must match pattern \""+"^[a-z-]{1,40}$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -8792,7 +8792,7 @@ vErrors.push(err59);
 }
 errors++;
 }
-if(!pattern866.test(data22)){
+if(!pattern867.test(data22)){
 const err60 = {instancePath:instancePath+"/cli/invocations/" + i4+"/usage/" + i6,schemaPath:"#/properties/cli/properties/invocations/items/properties/usage/items/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"},message:"must match pattern \""+"^[a-z][a-z|-]*(?: [a-z][a-z|-]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -9393,8 +9393,8 @@ return errors === 0;
 validate842.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema1419 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","bytes","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^GET /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"GET and the path, query keys only: only reads are ever sent."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}}}};
-const pattern869 = new RegExp("^GET /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
-const pattern769 = new RegExp("^[a-z]+$", "u");
+const pattern870 = new RegExp("^GET /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
+const pattern770 = new RegExp("^[a-z]+$", "u");
 
 function validate848(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -9482,7 +9482,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern869.test(data0)){
+if(!pattern870.test(data0)){
 const err7 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/pattern",keyword:"pattern",params:{pattern: "^GET /[^\\s?]*(?: \\?[^\\s]*)?$"},message:"must match pattern \""+"^GET /[^\\s?]*(?: \\?[^\\s]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -9595,7 +9595,7 @@ const _errs15 = errors;
 let valid3 = false;
 const _errs16 = errors;
 if(typeof data4 === "string"){
-if(!pattern769.test(data4)){
+if(!pattern770.test(data4)){
 const err16 = {instancePath:instancePath+"/contract",schemaPath:"#/properties/contract/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[a-z]+$"},message:"must match pattern \""+"^[a-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -9692,7 +9692,7 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(!pattern871.test(data7)){
+if(!pattern872.test(data7)){
 const err23 = {instancePath:instancePath+"/problems/" + i0,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -9959,7 +9959,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(!pattern823.test(data3)){
+if(!pattern824.test(data3)){
 const err19 = {instancePath:instancePath+"/api",schemaPath:"#/properties/api/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9.-]+(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^[a-z0-9.-]+(?::[0-9]{1,5})?$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -9987,7 +9987,7 @@ const _errs15 = errors;
 let valid2 = false;
 const _errs16 = errors;
 if(typeof data4 === "string"){
-if(!pattern824.test(data4)){
+if(!pattern825.test(data4)){
 const err21 = {instancePath:instancePath+"/website",schemaPath:"#/properties/website/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{4,40}$"},message:"must match pattern \""+"^[0-9a-f]{4,40}$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -10948,7 +10948,7 @@ errors++;
 if(data36.contract !== undefined){
 let data37 = data36.contract;
 if(typeof data37 === "string"){
-if(!pattern872.test(data37)){
+if(!pattern873.test(data37)){
 const err96 = {instancePath:instancePath+"/contracts/" + i3+"/contract",schemaPath:"#/properties/contracts/items/properties/contract/pattern",keyword:"pattern",params:{pattern: "^external/sfx-api/[a-z]+$"},message:"must match pattern \""+"^external/sfx-api/[a-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err96];
@@ -11072,7 +11072,7 @@ vErrors.push(err105);
 }
 errors++;
 }
-if(!pattern871.test(data42)){
+if(!pattern872.test(data42)){
 const err106 = {instancePath:instancePath+"/contracts/" + i3+"/problems/" + i4,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err106];
@@ -11421,7 +11421,7 @@ const schema1433 = {"enum":["answer","not-found","ended","unavailable"]};
 const schema893 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code of the estate's vocabulary: a disposition, a status, a variant.","examples":["CREDENTIAL_STORED"]};
 const schema1445 = {"type":"string","maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A navigation item's label as the scenario read answered it: a declared name, at the API's own bound."};
 const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
-const pattern887 = new RegExp("^[A-Za-z0-9:+/=_-]*$", "u");
+const pattern888 = new RegExp("^[A-Za-z0-9:+/=_-]*$", "u");
 const schema1437 = {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]};
 
 function validate854(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -11722,7 +11722,7 @@ const _errs18 = errors;
 let valid7 = false;
 const _errs19 = errors;
 if(typeof data4 === "string"){
-if(!pattern378.test(data4)){
+if(!pattern379.test(data4)){
 const err17 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/details/status",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -12446,7 +12446,7 @@ const _errs85 = errors;
 let valid29 = false;
 const _errs86 = errors;
 if(typeof data24 === "string"){
-if(!pattern378.test(data24)){
+if(!pattern379.test(data24)){
 const err71 = {instancePath:instancePath+"/declarations/" + key2.replace(/~/g, "~0").replace(/\//g, "~1")+"/scenario/status",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err71];
@@ -12935,7 +12935,7 @@ vErrors.push(err110);
 }
 errors++;
 }
-if(!pattern887.test(data36)){
+if(!pattern888.test(data36)){
 const err111 = {instancePath:instancePath+"/actionContracts/" + key12.replace(/~/g, "~0").replace(/\//g, "~1")+"/contracts/" + i4+"/definitionDigest",schemaPath:"#/properties/actionContracts/additionalProperties/properties/contracts/items/properties/definitionDigest/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9:+/=_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9:+/=_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err111];
@@ -13571,7 +13571,7 @@ return errors === 0;
 validate863.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema1470 = {"anyOf":[{"type":"string","pattern":"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$","$comment":"A scalar's kind: an UPPER_SNAKE code is kept (the API's vocabulary); any other text is only its length."},{"type":"object","additionalProperties":false,"required":["array","items"],"properties":{"array":{"$ref":"#/$defs/count"},"items":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/shape"}}},"$comment":"An array: its length and up to three distinct item shapes."},{"type":"object","maxProperties":500,"propertyNames":{"maxLength":200},"additionalProperties":{"$ref":"#/$defs/shape"},"$comment":"An object: its member names, each with its value's shape."}]};
-const pattern895 = new RegExp("^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$", "u");
+const pattern896 = new RegExp("^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$", "u");
 const wrapper8 = {validate: validate865};
 
 function validate865(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -13588,7 +13588,7 @@ const _errs0 = errors;
 let valid0 = false;
 const _errs1 = errors;
 if(typeof data === "string"){
-if(!pattern895.test(data)){
+if(!pattern896.test(data)){
 const err0 = {instancePath,schemaPath:"#/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$"},message:"must match pattern \""+"^(?:null|boolean|integer|number|uuid|instant|sha256-digest|hex64|event-id|identifier|undefined|array\\(…\\)|object\\(…\\)|text\\([0-9]+\\)|code:[A-Z][A-Z0-9_]{0,79}|not JSON \\([0-9]+ characters\\))$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -15467,7 +15467,7 @@ return errors === 0;
 }
 validate870.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern897 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]*$", "u");
+const pattern898 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]*$", "u");
 
 function validate852(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -16584,7 +16584,7 @@ vErrors.push(err72);
 }
 errors++;
 }
-if(!pattern897.test(data26)){
+if(!pattern898.test(data26)){
 const err73 = {instancePath:instancePath+"/i/finalOutcome/status",schemaPath:"#/properties/i/properties/finalOutcome/anyOf/0/properties/status/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]*$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -16879,7 +16879,7 @@ return errors === 0;
 validate852.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema1480 = {"type":"object","additionalProperties":false,"required":["operation","status","ms","contract"],"properties":{"operation":{"type":"string","maxLength":400,"pattern":"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$","$comment":"Method and path, run ids as {runId}, query keys only."},"status":{"type":"integer","minimum":100,"maximum":599},"ms":{"$ref":"#/$defs/count"},"bytes":{"$ref":"#/$defs/count"},"contract":{"anyOf":[{"type":"string","pattern":"^[a-z]+$"},{"type":"null"}],"$comment":"The website contract it was read with (external/sfx-api/<contract>), stream for a stream, refusal for a 4xx or 5xx."},"passed":{"type":"boolean"},"problems":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/problem"}},"shape":{"$ref":"#/$defs/shape"}},"allOf":[{"$comment":"A session or sign-out answer carries credentials: nothing of it but its status is kept.","if":{"properties":{"contract":{"enum":["session","signout"]}}},"then":{"not":{"required":["shape"]}}}]};
-const pattern898 = new RegExp("^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
+const pattern899 = new RegExp("^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$", "u");
 
 function validate882(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -17037,7 +17037,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern898.test(data1)){
+if(!pattern899.test(data1)){
 const err10 = {instancePath:instancePath+"/operation",schemaPath:"#/properties/operation/pattern",keyword:"pattern",params:{pattern: "^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$"},message:"must match pattern \""+"^[A-Z]+ /[^\\s?]*(?: \\?[^\\s]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -17150,7 +17150,7 @@ const _errs23 = errors;
 let valid7 = false;
 const _errs24 = errors;
 if(typeof data5 === "string"){
-if(!pattern769.test(data5)){
+if(!pattern770.test(data5)){
 const err19 = {instancePath:instancePath+"/contract",schemaPath:"#/properties/contract/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[a-z]+$"},message:"must match pattern \""+"^[a-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -17247,7 +17247,7 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(!pattern871.test(data8)){
+if(!pattern872.test(data8)){
 const err26 = {instancePath:instancePath+"/problems/" + i0,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -17500,7 +17500,7 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(!pattern823.test(data3)){
+if(!pattern824.test(data3)){
 const err17 = {instancePath:instancePath+"/api",schemaPath:"#/properties/api/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9.-]+(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^[a-z0-9.-]+(?::[0-9]{1,5})?$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -17528,7 +17528,7 @@ const _errs14 = errors;
 let valid2 = false;
 const _errs15 = errors;
 if(typeof data4 === "string"){
-if(!pattern824.test(data4)){
+if(!pattern825.test(data4)){
 const err19 = {instancePath:instancePath+"/website",schemaPath:"#/properties/website/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{4,40}$"},message:"must match pattern \""+"^[0-9a-f]{4,40}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -18282,7 +18282,7 @@ errors++;
 if(data24.contract !== undefined){
 let data25 = data24.contract;
 if(typeof data25 === "string"){
-if(!pattern872.test(data25)){
+if(!pattern873.test(data25)){
 const err73 = {instancePath:instancePath+"/contracts/" + i1+"/contract",schemaPath:"#/properties/contracts/items/properties/contract/pattern",keyword:"pattern",params:{pattern: "^external/sfx-api/[a-z]+$"},message:"must match pattern \""+"^external/sfx-api/[a-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -18406,7 +18406,7 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(!pattern871.test(data30)){
+if(!pattern872.test(data30)){
 const err83 = {instancePath:instancePath+"/contracts/" + i1+"/problems/" + i2,schemaPath:"#/$defs/problem/pattern",keyword:"pattern",params:{pattern: "^(?:\\(root\\)|/[^\\s]*) .+$"},message:"must match pattern \""+"^(?:\\(root\\)|/[^\\s]*) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err83];

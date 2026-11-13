@@ -1150,7 +1150,7 @@
       "carries": "Estate reads an editor captures readings with, through the declared SideFX API with the editor's own session: every answer the website reads, and the kinds of reading it may capture",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"

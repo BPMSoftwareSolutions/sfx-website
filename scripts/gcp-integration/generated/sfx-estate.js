@@ -5,9 +5,9 @@
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcp_infrastructure_apply_request = validate751;
 const schema1167 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json","title":"Estate contract gcp-infrastructure-apply-request.v1","description":"The input of the estate capability apply-gcp-infrastructure-plan, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/apply-gcp-infrastructure-plan.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every apply request against it before the request is written or sent.","examples":[{"workspace":"sidefx-514513-development","planDigest":"uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4=","credentialReference":"gcp-sidefx-514513-infrastructure"}],"type":"object","additionalProperties":false,"required":["workspace","planDigest","credentialReference"],"properties":{"workspace":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"planDigest":{"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$"},"credentialReference":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"storeLocator":{"const":"%LOCALAPPDATA%\\sfx\\vault"}}};
-const pattern455 = new RegExp("^[a-z0-9][a-z0-9-]{0,62}$", "u");
+const pattern456 = new RegExp("^[a-z0-9][a-z0-9-]{0,62}$", "u");
 const pattern17 = new RegExp("^[A-Za-z0-9+/]{43}=$", "u");
-const pattern496 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
+const pattern497 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
 function validate751(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -67,7 +67,7 @@ errors++;
 if(data.workspace !== undefined){
 let data0 = data.workspace;
 if(typeof data0 === "string"){
-if(!pattern455.test(data0)){
+if(!pattern456.test(data0)){
 const err4 = {instancePath:instancePath+"/workspace",schemaPath:"#/properties/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -137,7 +137,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern496.test(data2)){
+if(!pattern497.test(data2)){
 const err10 = {instancePath:instancePath+"/credentialReference",schemaPath:"#/properties/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -190,7 +190,7 @@ validate751.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcp_infrastructure_plan_request = validate752;
 const schema1166 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json","title":"Estate contract gcp-infrastructure-plan-request.v1","description":"The input of the estate capability plan-gcp-infrastructure, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/plan-gcp-infrastructure.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every plan request against it before the request is written or sent, the not-pattern on configuration included: the estate's admission does not enforce `not` (docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md), so this repository itself refuses a configuration with a line that sets credentials or access_token.","examples":[{"workspace":"sidefx-514513-development","configuration":"terraform {\n  backend \"gcs\" {\n    bucket = \"sidefx-bucket\"\n    prefix = \"environments/development\"\n  }\n}\n","credentialReference":"gcp-sidefx-514513-infrastructure"}],"type":"object","additionalProperties":false,"required":["workspace","configuration","credentialReference"],"properties":{"workspace":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"configuration":{"type":"string","minLength":1,"maxLength":1048576,"not":{"pattern":"(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*="}},"credentialReference":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"storeLocator":{"const":"%LOCALAPPDATA%\\sfx\\vault"}}};
-const pattern737 = new RegExp("(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*=", "u");
+const pattern738 = new RegExp("(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*=", "u");
 
 function validate752(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json" */;
@@ -249,7 +249,7 @@ errors++;
 if(data.workspace !== undefined){
 let data0 = data.workspace;
 if(typeof data0 === "string"){
-if(!pattern455.test(data0)){
+if(!pattern456.test(data0)){
 const err4 = {instancePath:instancePath+"/workspace",schemaPath:"#/properties/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -276,7 +276,7 @@ let data1 = data.configuration;
 const _errs6 = errors;
 const _errs7 = errors;
 if(typeof data1 === "string"){
-if(!pattern737.test(data1)){
+if(!pattern738.test(data1)){
 const err6 = {};
 if(vErrors === null){
 vErrors = [err6];
@@ -365,7 +365,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern496.test(data2)){
+if(!pattern497.test(data2)){
 const err13 = {instancePath:instancePath+"/credentialReference",schemaPath:"#/properties/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
