@@ -21,6 +21,7 @@
  *   ./workbench-compose-ask.js        the OV3 panel and asking OV3 (21, 25, 26)
  *   ./workbench-compose-proposals.js  OV3's proposals: the tray, the meaning part inspected, each part applied, stale,
  *                                     dismissed, and an answer that violates the proposal contract (22 to 24, 26)
+ *   ./workbench-compose-proposal-views.js  OV3's proposal ghosted on the canvas and listed in the outline (22 to 24)
  *
  * The catalog the fake answers is derived from the contracts' own examples (the circuits example, and the capabilities
  * the stored composition's example pins), so no capability is typed here. The crawls assert X2 (nothing on these pages
@@ -45,6 +46,7 @@ import { driveCanvas } from './workbench-compose-canvas.js';
 import { driveSimulate } from './workbench-compose-simulate.js';
 import { driveAsk } from './workbench-compose-ask.js';
 import { driveProposals } from './workbench-compose-proposals.js';
+import { driveProposalViews } from './workbench-compose-proposal-views.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -316,6 +318,7 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await driveSimulate(drive);
   await driveAsk(drive);
   await driveProposals(drive);
+  await driveProposalViews(drive);
 
   assert.equal(owner.fake.admissions.length, approvals, 'nothing in the Capability Composer admits a run but an approval, one run each (X2, W1, W2, CC1)');
   return { apps: [owner.app, offApp] };

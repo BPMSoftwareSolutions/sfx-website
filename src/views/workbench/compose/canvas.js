@@ -16,6 +16,15 @@
  * The SVG names itself and points to the outline, the canvas's accessible form (6.8): aria-details names the outline
  * drawn beside it (the composer page always draws it; the simulate pages draw it read only).
  *
+ * OV3's proposal is drawn over the candidate as it stands, ghosted and not yet the person's (CC9, CC2; screens 22 to 24;
+ * core.js CC.canvas proposal): the one the view data shows (contracts/workbench/compose/proposal shown), only while it
+ * is proposed, and only the parts still to apply. A card its meaning part places is a dashed card in OV3's colour with
+ * its author on its tab, drawn from its declaration as read (CC3), or saying it is not declared or not read just now; a
+ * card its layout part moves keeps its place, and a dashed outline shows where it would go, with a light line from
+ * where it sits; a binding it adds is a dashed connector between two marks, a claim like any other (CC4), meeting a
+ * card's edge where that card declares no such contract; a binding it removes keeps its connector, struck and marked. A
+ * ghost is no card or connector of the candidate: no link, no hook for the script, no focus; it names itself.
+ *
  * Every action is a link or a form post (CC16): a card or a binding is selected by its link (?card=, ?binding=), so the
  * inspector works without a script; Arrange, Undo and Redo are forms. What the script moves is rendered here, hidden,
  * so the script builds no markup (7.7): the connector being drawn (data-wb-drawing), the ghost of a card being dragged
@@ -36,12 +45,13 @@ import { atField, cc, paths } from './frame.js';
 
 /** @typedef {import('../../../lib/canvas-layout.js').CardBox} CardBox */
 /**
- * @typedef {{overlay?: {kind: 'walkthrough'|'fixtures'|'replay', lit?: string[]}, readonly?: boolean, labelledBy?: string, id?: string, details?: string | null}} CanvasOpts
+ * @typedef {{overlay?: {kind: 'walkthrough'|'fixtures'|'replay', lit?: string[]}, readonly?: boolean, labelledBy?: string, id?: string, details?: string | null, proposal?: any}} CanvasOpts
  *   overlay: a simulation drawn over the canvas (the simulate pages): its kind on the canvas (frame fact 3), the cards
  *   it lights, and every connector neutral, with no binding fact. readonly: no edit affordance (no links, no hidden
  *   elements for the script, no call to begin). id: the prefix of the SVG's own ids, when a page draws two canvases.
  *   details: the id of the outline drawn beside the canvas (aria-details, 6.8): by default the outline form's own
- *   (OUTLINE_ID), which the composer page always draws; null when no outline is drawn.
+ *   (OUTLINE_ID), which the composer page always draws; null when no outline is drawn. proposal: OV3's proposals
+ *   (ctx.data.proposal, contracts/workbench/compose/proposal): the one shown is drawn ghosted (shownProposal).
  */
 
 /** The outline's id (src/views/workbench/compose/outline.js): the canvas points to it (6.8). */
@@ -51,6 +61,9 @@ export const OUTLINE_ID = 'wb-ol';
 const K = /** @type {any} */ (cc).canvas;
 /** The words of the three facts the frame draws itself, worded once (content/workbench-compose frame.facts). */
 const F = /** @type {any} */ (cc).frame.facts;
+/** A proposal's words (content/workbench-compose proposal), and the marks its ghosts carry. */
+const P = /** @type {any} */ (cc).proposal;
+const M = P.marks;
 /** The viewpoints drawn from today's reads (CD17), and the altitude no read gives (3.5); the contract pins both. */
 const DRAWN = ['capabilities', 'contracts'];
 const UNREAD_ALTITUDE = 'domain';
@@ -115,13 +128,13 @@ function pill(cls, x, y, ic, label, anchor = 'middle', says) {
 }
 
 /**
- * A card's tab (its declaration's state), on its top edge, above the card so no mark moves.
- * @param {string} state @param {string} says
+ * A tab on a card's top edge, above the card so no mark moves (core.js tab): its declaration's state, with what that
+ * says; or, on a card OV3's proposal places, its author.
+ * @param {string} cls @param {string} ic @param {string} label @param {string} [says]
  */
-function tab(state, says) {
-  const label = F.declaration[state];
+function tab(cls, ic, label, says) {
   const w = Math.round(Array.from(label).length * 6.2 + 34);
-  return html`<g class="${cx('wb-cv-tab', `dc-${state}`)}" transform="translate(0 -21)"><title>${says}</title><path d="M0 21V6a6 6 0 0 1 6-6h${w - 12}a6 6 0 0 1 6 6v15"></path>${svgIcon(DECLARED[state], 9, 4, 13)}<text x="27" y="14.5">${label}</text></g>`;
+  return html`<g class="${cx('wb-cv-tab', cls)}" transform="translate(0 -21)">${says ? html`<title>${says}</title>` : ''}<path d="M0 21V6a6 6 0 0 1 6-6h${w - 12}a6 6 0 0 1 6 6v15"></path>${svgIcon(ic, 9, 4, 13)}<text x="27" y="14.5">${label}</text></g>`;
 }
 
 /** A binding's fact key: checked splits by the answer's own holds. @param {{state: string, holds?: boolean}} b */
@@ -198,10 +211,94 @@ function circuitPlan(c, width) {
 }
 
 /**
- * Each card's box at its place and each connector's path, in pixels, from the data and the geometry.
- * @param {any} canvas
+ * The proposal the canvas draws ghosted and the outline lists (contracts/workbench/compose/proposal shown), or null: only
+ * one OV3 proposed for the candidate as it stands. One shown that is stale, applied, dismissed or a violation is the OV3
+ * panel's to show as what it was (CC5, 6.4), never drawn on the candidate.
+ * @param {any} proposal ctx.data.proposal
  */
-function geometry(canvas) {
+export function shownProposal(proposal) {
+  if (proposal?.state !== 'ok' || !proposal.shown) return null;
+  const item = proposal.items.find((/** @type {any} */ i) => i.turn === proposal.shown);
+  return item?.state === 'proposed' ? item : null;
+}
+
+/** Which of a shown proposal's parts are still to apply, each apart (CC2). @param {any} item */
+export const pendingParts = (item) => ({ layout: !item.applied?.layout, meaning: !item.applied?.meaning });
+
+/**
+ * @typedef {CardBox & {x: number, y: number, card: {inputs: any[], products: any[]}, op: any}} GhostCard
+ *   A card the meaning part places, at the place the view data gives it, with the ports its declaration answers.
+ * @typedef {{from: CardBox & {x: number, y: number, card: any}, x: number, y: number}} GhostMove
+ *   A card of the candidate the layout part moves: its box where it sits (from), and where it would go (x, y).
+ * @typedef {{op: any, w: ReturnType<typeof connector>, loose: boolean, unread: boolean}} GhostBind
+ *   A binding the meaning part adds, between two marks. loose: an end meets its card's edge, because that card draws no
+ *   mark for the end's contract; unread: because the declaration of the card it places could not be read just now.
+ * @typedef {{cards: GhostCard[], moves: GhostMove[], binds: GhostBind[], unbinds: Set<string>}} Ghosts
+ */
+
+/**
+ * OV3's proposal over the candidate as it stands, in pixels (core.js CC.canvas proposal): only the parts still to apply.
+ * The meaning part: each card it places, at the place the view data gives it (none when the canvas has no room; the
+ * outline still lists it), with the ports its declaration answers (CC3); each bind, from a product's mark to an input's
+ * mark on a card of the candidate (where it sits now) or one it places, an end meeting its card's edge when that card
+ * draws no mark for the end's contract (nothing is judged: CC4); each binding it removes. The layout part: each card of
+ * the candidate it moves somewhere else. A card the meaning part places is drawn where its move puts it (withMeaning), so
+ * that move draws nothing of its own.
+ * @param {any} item @param {{pixels: number, card: {columns: number, rows: number}}} bounds
+ * @param {Map<string, CardBox & {x: number, y: number, card: any}>} boxes
+ * @returns {Ghosts}
+ */
+function ghostsOf(item, bounds, boxes) {
+  const G = bounds.pixels;
+  const parts = pendingParts(item);
+  const meaning = parts.meaning ? item.meaning : [];
+  /** @type {Map<string, GhostCard>} */
+  const places = new Map();
+  for (const op of meaning) {
+    if (op.op !== 'place' || !op.at) continue;
+    const declared = op.declaration?.state === 'declared';
+    const ports = { inputs: declared ? op.declaration.inputs : [], products: declared ? op.declaration.products : [] };
+    places.set(op.card, { ...cardBox({ inputs: ports.inputs.length, products: ports.products.length }, bounds), x: op.at.x * G, y: op.at.y * G, card: ports, op });
+  }
+  /** @type {GhostMove[]} */
+  const moves = [];
+  for (const m of parts.layout ? item.layout : []) {
+    const from = m.withMeaning ? undefined : boxes.get(m.card);
+    const x = m.to.x * G;
+    const y = m.to.y * G;
+    if (from && (x !== from.x || y !== from.y)) moves.push({ from, x, y });
+  }
+  /**
+   * An end's point: its card's mark for its contract, else the middle of that card's edge (loose), and whether that is
+   * because the card it places could not be read just now (unread).
+   * @param {any} e @param {'inputs'|'products'} side
+   */
+  const endOf = (e, side) => {
+    const placed = e.placed ? places.get(e.end.card) : undefined;
+    const g = e.placed ? placed : boxes.get(e.end.card);
+    if (!g) return null;
+    const i = g.card[side].findIndex((/** @type {any} */ k) => k.role === e.end.role && k.contractId === e.end.contractId);
+    const unread = i < 0 && placed?.op.declaration?.state === 'unavailable';
+    return { x: side === 'products' ? g.x + g.w : g.x, y: g.y + (i >= 0 ? g[side][i] : g.h / 2), loose: i < 0, unread };
+  };
+  /** @type {GhostBind[]} */
+  const binds = [];
+  for (const op of meaning) {
+    if (op.op !== 'bind') continue;
+    const a = endOf(op.from, 'products');
+    const z = endOf(op.to, 'inputs');
+    if (a && z) binds.push({ op, w: connector(a.x, a.y, z.x, z.y), loose: a.loose || z.loose, unread: a.unread || z.unread });
+  }
+  const unbinds = new Set(meaning.filter((/** @type {any} */ op) => op.op === 'unbind').map((/** @type {any} */ op) => op.binding));
+  return { cards: [...places.values()], moves, binds, unbinds };
+}
+
+/**
+ * Each card's box at its place and each connector's path, in pixels, from the data and the geometry; and OV3's proposal
+ * when one is shown, so the drawn extent holds its ghosts too.
+ * @param {any} canvas @param {any} [item] the shown proposal (shownProposal)
+ */
+function geometry(canvas, item) {
   const bounds = { pixels: canvas.grid.pixels, card: canvas.grid.card };
   const wide = (canvas.grid.card.columns + CARD.wider) * bounds.pixels;
   /** @type {Map<string, CardBox & {x: number, y: number, card: any, plan: ReturnType<typeof circuitPlan> | null}>} */
@@ -220,7 +317,9 @@ function geometry(canvas) {
     const j = z ? z.card.inputs.findIndex((/** @type {any} */ k) => k.role === b.to.role && k.contractId === b.to.contractId) : -1;
     if (a && z && i >= 0 && j >= 0) wires.set(b.id, connector(a.x + a.w, a.y + a.products[i], z.x, z.y + z.inputs[j]));
   }
-  return { bounds, boxes, wires, extent: extentOf([...boxes.values()], bounds.pixels) };
+  const ghosts = item ? ghostsOf(item, bounds, boxes) : null;
+  const drawn = [...boxes.values(), ...(ghosts?.cards ?? []), ...(ghosts?.moves ?? []).map((m) => ({ x: m.x, y: m.y, w: m.from.w, h: m.from.h }))];
+  return { bounds, boxes, wires, ghosts, extent: extentOf(drawn, bounds.pixels) };
 }
 
 /**
@@ -331,14 +430,15 @@ function cardSvg(c, g, o) {
   const body = o.readonly
     ? html`<g role="group" aria-label="${label}">${inner}</g>`
     : html`<a class="wb-cv-hit-card" href="${o.href}" aria-label="${label}"${o.selected ? html` aria-current="true"` : ''}>${inner}</a>`;
-  return html`<g class="${cx('wb-cv-card', `dc-${decl}`, o.selected && 'is-selected', o.dim && 'is-dim', o.lit && 'is-lit')}" transform="translate(${g.x} ${g.y})" data-wb-card="${c.id}">${decl === 'current' ? '' : tab(decl, says)}${body}</g>`;
+  return html`<g class="${cx('wb-cv-card', `dc-${decl}`, o.selected && 'is-selected', o.dim && 'is-dim', o.lit && 'is-lit')}" transform="translate(${g.x} ${g.y})" data-wb-card="${c.id}">${decl === 'current' ? '' : tab(`dc-${decl}`, DECLARED[decl], F.declaration[decl], says)}${body}</g>`;
 }
 
 /**
  * One connector (screens 6 to 8): the claim its binding makes, with the frame's fact at its middle (a pill, or in the
- * Contracts viewpoint a mark) and, during a simulation, neutral with no fact at all.
+ * Contracts viewpoint a mark) and, during a simulation, neutral with no fact at all. While OV3's proposal would remove it
+ * (struck), it is drawn struck, with the proposal's mark below its fact: a ghost beside its link, never part of it.
  * @param {any} b @param {ReturnType<typeof connector>} w
- * @param {{readonly: boolean, quiet: boolean, selected: boolean, contracts: boolean, href: string}} o
+ * @param {{readonly: boolean, quiet: boolean, selected: boolean, contracts: boolean, href: string, struck?: boolean}} o
  */
 function bindingSvg(b, w, o) {
   const k = factOf(b);
@@ -354,7 +454,78 @@ function bindingSvg(b, w, o) {
   const body = o.readonly
     ? html`<g role="group" aria-label="${label}">${inner}</g>`
     : html`<a href="${o.href}" aria-label="${label}"${o.selected ? html` aria-current="true"` : ''}>${inner}</a>`;
-  return html`<g class="${cx('wb-cv-bind', !o.quiet && `st-${k}`, o.selected && 'is-selected', o.quiet && 'is-quiet')}" data-wb-binding="${b.id}" data-wb-from="${b.from.card}|${b.from.role}|${b.from.contractId}" data-wb-to="${b.to.card}|${b.to.role}|${b.to.contractId}">${body}</g>`;
+  const struck = o.struck ? html`<g class="wb-cv-ghost" role="img" aria-label="${fill(P.ghostUnbind, { binding: b.id })}">${pill('wb-cv-proposed', w.mx, w.my + 24, 'proposal', M.unbind)}</g>` : '';
+  return html`<g class="${cx('wb-cv-bind', !o.quiet && `st-${k}`, o.selected && 'is-selected', o.quiet && 'is-quiet', o.struck && 'is-struck')}" data-wb-binding="${b.id}" data-wb-from="${b.from.card}|${b.from.role}|${b.from.contractId}" data-wb-to="${b.to.card}|${b.to.role}|${b.to.contractId}">${body}${struck}</g>`;
+}
+
+/**
+ * A card OV3's proposal places (screen 22; core.js ghostCard): dashed and in OV3's colour, its author on its tab (CC9),
+ * drawn from its declaration as read (CC3): its name, id, revision and scenarios, its inputs and products with their
+ * marks, its variants. One the catalog does not list, or whose declaration could not be read just now, says so where its
+ * revision would be, in its border's pattern and in its name, and draws no mark. Not a card of the candidate: no link,
+ * no hook for the script, no focus; it names itself.
+ * @param {GhostCard} g @param {boolean} dim
+ */
+function ghostCardSvg(g, dim) {
+  const op = g.op;
+  const decl = op.declaration ?? { state: 'unavailable' };
+  const declared = decl.state === 'declared';
+  const W = g.w;
+  const name = decl.name ?? op.capabilityId;
+  const state = declared ? '' : decl.state === 'not-declared' ? P.notDeclared : P.unavailable;
+  const scenarios = decl.scenarioCount === undefined ? '' : decl.scenarioCount === 1 ? K.card.scenario : fill(K.card.scenarios, { count: decl.scenarioCount });
+  const portMax = Math.floor((W - 28) / 6.3);
+  const meta = declared
+    ? html`${svgIcon('revision', 11, 51, 12, 'wb-cv-ico wb-cv-dim')}<text class="wb-cv-meta" x="27" y="61"><tspan class="wb-cv-mono">${decl.definitionDigest.slice(7, 15)}…</tspan>${scenarios ? ` · ${scenarios}` : ''}</text>`
+    : html`${svgIcon(decl.state === 'not-declared' ? 'decl-gone' : 'decl-unreadable', 11, 51, 12, 'wb-cv-ico wb-cv-gstate')}<text class="wb-cv-meta wb-cv-gstate" x="27" y="61">${state}</text>`;
+  const ports = declared
+    ? html`${g.card.inputs.length ? html`<text class="wb-cv-glabel" x="14" y="${CARD.head + CARD.gap + 12}">${K.card.inputs}</text>` : ''}
+    ${g.card.inputs.map((/** @type {any} */ k, /** @type {number} */ i) => html`<g class="wb-cv-port is-in">${svgText('wb-cv-contract', 14, g.inputs[i] + 4, k.contractId, portMax)}<circle class="wb-cv-mark" cx="0" cy="${g.inputs[i]}" r="5.5"></circle></g>`)}
+    ${g.card.products.length ? html`<text class="wb-cv-glabel" x="${W - 14}" y="${g.products[0] - CARD.row / 2 - 4}" text-anchor="end">${K.card.products}</text>` : ''}
+    ${g.card.products.map((/** @type {any} */ k, /** @type {number} */ i) => html`<g class="wb-cv-port is-out">${svgText('wb-cv-contract', W - 14, g.products[i] + 4, k.contractId, portMax, 'end')}<circle class="wb-cv-mark" cx="${W}" cy="${g.products[i]}" r="5.5"></circle></g>`)}
+    <line class="wb-cv-rule" x1="0" y1="${g.footY}" x2="${W}" y2="${g.footY}"></line>
+    <text class="wb-cv-variants" x="12" y="${g.footY + 17}">${variantsLine(decl.variants ?? [], W)}</text>
+    ${decl.others ? html`<text class="wb-cv-more" x="${W - 12}" y="${g.footY + 17}" text-anchor="end">${fill(K.card.moreContracts, { count: decl.others })}</text>` : ''}`
+    : '';
+  const label = state ? `${fill(P.ghostPlace, { name })}, ${state}` : fill(P.ghostPlace, { name });
+  return html`<g class="${cx('wb-cv-card', 'wb-cv-ghost', 'is-proposed', decl.state === 'not-declared' && 'is-undeclared', decl.state === 'unavailable' && 'is-unread', dim && 'is-dim')}" transform="translate(${g.x} ${g.y})" role="img" aria-label="${label}">${tab('is-proposed', 'proposal', P.author)}<rect class="wb-cv-box" width="${W}" height="${g.h}" rx="${CARD.radius}"></rect>
+    ${svgText('wb-cv-name', 12, 27, name, Math.floor((W - 24) / 7.2))}
+    ${svgText('wb-cv-id', 12, 44, op.capabilityId, Math.floor((W - 24) / 6.3))}
+    ${meta}
+    <line class="wb-cv-rule" x1="0" y1="${CARD.head}" x2="${W}" y2="${CARD.head}"></line>
+    ${ports}</g>`;
+}
+
+/**
+ * A card OV3's layout part moves (screen 22; core.js CC.canvas proposal moves): the card keeps its place; a dashed outline
+ * of its size shows where it would go, with a light line from where it sits and the proposal's mark on its edge (the
+ * bottom edge when it would go down, else the top). Drawn under the connectors and the cards, dimmed or muted as its card
+ * is. It names itself.
+ * @param {GhostMove} m @param {{dim: boolean, muted: boolean}} o
+ */
+function ghostMoveSvg(m, o) {
+  const a = m.from;
+  const x1 = r1(a.x + a.w / 2);
+  const y1 = r1(a.y + a.h / 2);
+  const x2 = r1(m.x + a.w / 2);
+  const y2 = r1(m.y + a.h / 2);
+  return html`<g class="${cx('wb-cv-moveto', 'wb-cv-ghost', o.dim && 'is-dim', o.muted && 'is-muted')}" role="img" aria-label="${fill(P.ghostMove, { card: nameOf(a.card) })}"><path d="M${x1} ${y1}L${x2} ${y2}"></path><rect x="${m.x}" y="${m.y}" width="${a.w}" height="${a.h}" rx="${CARD.radius}"></rect><circle cx="${x2}" cy="${y2}" r="3"></circle>${pill('wb-cv-proposed', m.x + a.w - 10, m.y + (m.y > a.y ? a.h : 0), 'move', M.move, 'end')}</g>`;
+}
+
+/**
+ * A binding OV3's meaning part adds (screen 22; core.js CC.canvas proposal binds): a dashed connector in OV3's colour
+ * between two marks, a claim like any other (CC4), with the proposal's mark at its middle; where an end's card draws no
+ * mark for its contract it meets that card's edge, dotted, and its mark says why (no such contract declared, or the
+ * declaration of the card it places not read just now). Each end is named as the proposal names it: its card's name,
+ * else its card. It names itself.
+ * @param {GhostBind} g
+ */
+function ghostBindSvg(g) {
+  /** @param {any} e */
+  const end = (e) => e.name ?? e.end.card;
+  const label = fill(P.ghostBind, { from: end(g.op.from), to: end(g.op.to) });
+  const why = g.unread ? M.unread : M.unresolved;
+  return html`<g class="${cx('wb-cv-bind', 'wb-cv-ghost', 'is-proposed', g.loose && 'is-unresolved')}" role="img" aria-label="${g.loose ? `${label} · ${why}` : label}"><path class="wb-cv-line" d="${g.w.d}"></path><path class="wb-cv-arrow" d="${g.w.arrow}"></path>${pill('wb-cv-proposed', g.w.mx, g.w.my, g.loose ? (g.unread ? 'decl-unreadable' : 'gap') : 'proposal', g.loose ? why : M.bind)}</g>`;
 }
 
 /**
@@ -388,14 +559,15 @@ function hrefOf(canvas, change) {
 }
 
 /**
- * The canvas's SVG (screens 2, 4, 6 to 8, 11 to 14). opts.overlay: a simulation drawn over it, for the simulate pages.
+ * The canvas's SVG (screens 2, 4, 6 to 8, 11 to 14, 22 to 24). opts.overlay: a simulation drawn over it, for the simulate
+ * pages. opts.proposal: OV3's proposals, the one shown drawn ghosted over the candidate (the composer page).
  * @param {any} canvas ctx.data.canvas @param {CanvasOpts} [opts]
  */
 export function canvasSvg(canvas, opts = {}) {
   const id = opts.id ?? 'wb-cv';
   const readonly = !!opts.readonly;
   const overlay = opts.overlay;
-  const { bounds, boxes, wires, extent } = geometry(canvas);
+  const { bounds, boxes, wires, ghosts, extent } = geometry(canvas, shownProposal(opts.proposal));
   const G = bounds.pixels;
   const { x: X, y: Y, w: W, h: H } = extent;
   const vp = canvas.viewpoint.key;
@@ -416,12 +588,22 @@ export function canvasSvg(canvas, opts = {}) {
   const connectors = drawn
     ? canvas.bindings.map((/** @type {any} */ b) => {
         const w = wires.get(b.id);
-        return w ? bindingSvg(b, w, { readonly, quiet: !!overlay, selected: sel.binding === b.id, contracts: vp === 'contracts', href: hrefOf(canvas, { binding: b.id }) }) : '';
+        return w ? bindingSvg(b, w, { readonly, quiet: !!overlay, selected: sel.binding === b.id, contracts: vp === 'contracts', href: hrefOf(canvas, { binding: b.id }), struck: !!ghosts?.unbinds.has(b.id) }) : '';
       })
     : '';
+  // OV3's proposal, ghosted (CC9): where cards would move, under everything; the bindings it adds with the connectors,
+  // in a viewpoint that draws connectors; the cards it places with the cards. Each is dimmed or muted as the cards are
+  // (inside one card's circuit; in a viewpoint not published).
+  const moved = ghosts ? ghosts.moves.map((m) => ghostMoveSvg(m, { dim: !!inCard && inCard !== m.from.card.id, muted: !drawn })) : [];
+  const added = ghosts && drawn ? ghosts.binds.map(ghostBindSvg) : [];
+  const placed = ghosts ? ghosts.cards.map((g) => ghostCardSvg(g, !!inCard)) : [];
+  const struck = ghosts && drawn ? canvas.bindings.filter((/** @type {any} */ b) => ghosts.unbinds.has(b.id) && wires.has(b.id)).length : 0;
+  // What the ghosts are, on the frame they are drawn over, as a simulation's kind is (CC9: named as OV3's).
+  const ghostTag = moved.length + added.length + placed.length + struck ? pill(cx('wb-cv-proposed', 'wb-cv-ghost'), X + W - 14, Y + 22, 'proposal', P.ghost, 'end') : '';
 
-  // The empty canvas (screen 2): where a capability is dropped, and on the page, the two ways to begin.
-  const empty = canvas.cards.length
+  // The empty canvas (screen 2): where a capability is dropped, and on the page, the two ways to begin; not while a
+  // proposal's cards are drawn on it.
+  const empty = canvas.cards.length || placed.length
     ? ''
     : html`<rect class="wb-cv-drop" x="${G}" y="${G}" width="${W - G * 2}" height="${H - G * 2}" rx="18"></rect>${svgIcon('place', G + 22, G + 20, 22, 'wb-cv-ico wb-cv-dropi')}<text class="wb-cv-droptext" x="${G + 52}" y="${G + 36}">${K.drop}</text>`;
   // What no read publishes is said where it would be drawn (CD17, 3.5): never a level of the canvas's own.
@@ -447,8 +629,8 @@ export function canvasSvg(canvas, opts = {}) {
   const title = fill(K.label, { title: canvas.title, cards: canvas.cards.length, bindings: canvas.bindings.length });
   // The SVG names itself (its title) and points to the outline, its accessible form, when one is drawn beside it (6.8).
   const details = opts.details === undefined ? OUTLINE_ID : opts.details;
-  const svg = html`<svg class="${cx('wb-cv', vp === 'contracts' && 'vp-contracts', readonly && 'is-readonly')}" viewBox="${X} ${Y} ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${opts.labelledBy ?? `${id}-t`}" aria-describedby="${id}-d"${details ? html` aria-details="${details}"` : ''} data-wb-canvas="${canvas.compositionId}" data-wb-grid="${G}"><title id="${id}-t">${title}</title><desc id="${id}-d">${K.describe}</desc><defs><pattern id="${id}-grid" width="${G}" height="${G}" patternUnits="userSpaceOnUse"><circle class="wb-cv-gdot" cx="${G / 2}" cy="${G / 2}" r="1"></circle></pattern></defs><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="url(#${id}-grid)"></rect>${empty}${ghost}<g class="wb-cv-wires">${connectors}</g><g class="${cx('wb-cv-cards', !drawn && 'is-muted')}">${cards}${readonly ? '' : resolvingSvg(bounds)}</g>${plates}${kindTag}${drawing}</svg>`;
-  if (canvas.cards.length || readonly) return svg;
+  const svg = html`<svg class="${cx('wb-cv', vp === 'contracts' && 'vp-contracts', readonly && 'is-readonly')}" viewBox="${X} ${Y} ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${opts.labelledBy ?? `${id}-t`}" aria-describedby="${id}-d"${details ? html` aria-details="${details}"` : ''} data-wb-canvas="${canvas.compositionId}" data-wb-grid="${G}"><title id="${id}-t">${title}</title><desc id="${id}-d">${K.describe}</desc><defs><pattern id="${id}-grid" width="${G}" height="${G}" patternUnits="userSpaceOnUse"><circle class="wb-cv-gdot" cx="${G / 2}" cy="${G / 2}" r="1"></circle></pattern></defs><rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="url(#${id}-grid)"></rect>${empty}${ghost}${moved}<g class="wb-cv-wires">${connectors}${added}</g><g class="${cx('wb-cv-cards', !drawn && 'is-muted')}">${cards}${readonly ? '' : resolvingSvg(bounds)}${placed}</g>${plates}${kindTag}${ghostTag}${drawing}</svg>`;
+  if (canvas.cards.length || readonly || placed.length) return svg;
   return html`${svg}<div class="wb-cc-begin"><h2>${K.emptyTitle}</h2><p>${K.emptyText}</p><div class="wb-row"><a class="wb-btn wb-btn-primary wb-btn-sm" href="${BEGIN.place}">${icon('place', 'wb-i-sm')}${K.place}</a><a class="wb-btn wb-btn-ghost wb-btn-sm" href="${BEGIN.ask}">${icon('ask', 'wb-i-sm')}${K.ask}</a></div></div>`;
 }
 

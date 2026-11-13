@@ -61,7 +61,7 @@ export default function render(ctx) {
         <section class="${cx('wb-cc-stage', d.outline && 'is-outline')}" aria-label="${R.canvas}">
           ${canvasToolbar(d)}
           ${deleteConfirm(d)}${sessionNote(d.run)}
-          <div class="wb-cc-canvas">${canvasSvg(d.canvas)}</div>
+          <div class="wb-cc-canvas">${canvasSvg(d.canvas, { proposal: d.proposal })}</div>
           ${outlineForm(d)}
         </section>
         ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
