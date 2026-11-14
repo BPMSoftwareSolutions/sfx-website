@@ -1,5 +1,6 @@
 {
   "caseId": "pr-refreshed-revision",
+  "corpora": [],
   "subject": "museum loan condition report",
   "description": "A profile check verifies the candidate against revision 1 of its profile; a later profile check delivers revision 2, which is retained and selected, and assesses the same candidate again. The new assessment is drawn verified; the earlier one, made against revision 1, is kept with its original subject and drawn stale: a refreshed revision needs its own assessment.",
   "submit": {

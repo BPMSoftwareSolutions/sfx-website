@@ -1,5 +1,6 @@
 {
   "caseId": "cold-chain-consignment",
+  "corpora": [],
   "subject": "cold-chain shipment routing",
   "description": "A complete document under a SQL execution profile, whose proof holds a valid case and two the declared input contract refuses: a top-level count written as text, and a nested probe reading written as text (the assessment's P01 reproduction). Its proof is checked by the estate exactly, then a change of meaning makes that evidence stale; its contracts check comes back about another input. Edits change the feature, remove a case, restore the first revision, rename, and save a feature that changes nothing.",
   "submit": {
@@ -346,7 +347,7 @@
         }
       },
       "requestContract": {
-        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v2.json#/$defs/proofRequest",
+        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v3.json#/$defs/proofRequest",
         "provenance": "Qualification snapshot of sfx-platform@1b56b2a92592085f5d3e81bfa19891bb918081f0 tools/capability-composition/components/proof.mjs:caseRow and composeProof. Source-derived compatibility, not a claim of live publication."
       },
       "transport": {

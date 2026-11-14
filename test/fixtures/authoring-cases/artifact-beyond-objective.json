@@ -1,5 +1,6 @@
 {
   "caseId": "artifact-beyond-objective",
+  "corpora": [],
   "subject": "document transformation",
   "description": "A source artifact fits the authoring document and import contracts but exceeds an objective. Transport must support it intact without reducing the authoring domain.",
   "submit": {

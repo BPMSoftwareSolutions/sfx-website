@@ -1,5 +1,6 @@
 {
   "caseId": "supplier-invoice-reconciliation",
+  "corpora": [],
   "subject": "accounts payable reconciliation",
   "description": "A document under a third profile with references inside its input contract ($ref to $defs), whose cases include a nested pattern refusal and a nested type refusal. Its contracts check is answered about exactly this candidate; its mechanic check is answered with a composed result that carries no fidelity documents (the assessment's P02): drawn as the estate's answer about this candidate, with no equivalence claimed. Its source artifact is then changed, which leaves that evidence about an earlier revision (stale), and it is copied under a new capability identity.",
   "submit": {
@@ -232,7 +233,7 @@
         }
       },
       "resultContract": {
-        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v2.json#/$defs/cloneFidelity",
+        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v3.json#/$defs/cloneFidelity",
         "provenance": "Target P02: a COMPOSED clone result needs nonempty comparative evidence. This qualification does not invent a Host API operation."
       }
     }

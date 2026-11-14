@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-malformed-required-duplicate",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: required with a duplicate",
   "description": "The elements of required must be unique.",
   "submit": {

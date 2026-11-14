@@ -205,8 +205,9 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
   // The request forms its checks use (draft state, not meaning): choosing the grammar's own, in use from the start.
   const formsPage = await expect('the draft with its request forms', paths.authorDraft(emptyId), 200);
   const forms = await send("use the grammar's own request forms", formsPage, paths.authorDraft(emptyId), { intent: 'author-forms', source: 'grammar' });
-  assert.equal(forms.res.status, 303, "choosing the grammar's own request forms is accepted");
-  assert.ok(['forms-selected', 'forms-unchanged'].includes(String(noticeIn(forms.location))), "choosing the grammar's own request forms answers what it did");
+  observe('observed/authoring-contract-fidelity.schema.json', "choosing the grammar's own request forms",
+    boundaryContract(emptyId, 'interaction', { id: `${schemaOf('observed/authoring-contract-fidelity.schema.json').$id}#/$defs/grammarFormsSelection` },
+      { status: forms.res.status, notice: noticeIn(forms.location) }));
   await expect('the delete confirmation', paths.withQuery(paths.authorDraft(emptyId), { confirm: 'delete' }), 200);
   await expect('a kept revision, read-only', paths.withQuery(paths.authorDraft(emptyId), { revision: '0' }), 200);
   const gone = await send('delete the empty draft', (await expect('the delete confirmation again', paths.withQuery(paths.authorDraft(emptyId), { confirm: 'delete' }), 200)), paths.authorDraft(emptyId), { intent: 'author-delete' });

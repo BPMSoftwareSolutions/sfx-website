@@ -1,5 +1,6 @@
 {
   "caseId": "pinned-verification",
+  "corpora": [],
   "subject": "pinned producer verification",
   "description": "A compatible executed contract is available before admission; a later source edit under the same profile must make verification stale. Both states need the consumer minimum and exact execution provenance.",
   "submit": {

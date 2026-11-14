@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-items-002",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "items: a schema given for prefixItems",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/items.json, \"a schema given for prefixItems\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

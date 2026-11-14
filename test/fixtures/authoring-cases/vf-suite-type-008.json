@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-type-008",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "type: null type matches only the null object",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/type.json, \"null type matches only the null object\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

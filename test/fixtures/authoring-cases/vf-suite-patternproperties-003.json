@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-patternproperties-003",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "patternProperties: regexes are not anchored by default and are case sensitive",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/patternProperties.json, \"regexes are not anchored by default and are case sensitive\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

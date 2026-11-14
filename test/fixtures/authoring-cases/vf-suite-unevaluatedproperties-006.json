@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-unevaluatedproperties-006",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "unevaluatedProperties: unevaluatedProperties with adjacent bool additionalProperties",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/unevaluatedProperties.json, \"unevaluatedProperties with adjacent bool additionalProperties\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

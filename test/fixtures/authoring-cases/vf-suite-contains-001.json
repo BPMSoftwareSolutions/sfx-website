@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-contains-001",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "contains: contains keyword validation",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/contains.json, \"contains keyword validation\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

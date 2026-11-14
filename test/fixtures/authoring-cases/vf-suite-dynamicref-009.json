@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-dynamicref-009",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "dynamicRef: $ref and $dynamicAnchor are independent of order - $ref first (2020)",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/dynamicRef.json, \"$ref and $dynamicAnchor are independent of order - $ref first (2020)\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

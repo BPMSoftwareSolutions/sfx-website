@@ -1,5 +1,6 @@
 {
   "caseId": "projection-expansion",
+  "corpora": [],
   "subject": "repeated artifact projection",
   "description": "A profile declaration supplies a data-only form that copies the entire source twice. The actual request must match that form. Admission accounting includes JSON escaping and the full envelope; a document-size allowance cannot prove delivery.",
   "submit": {

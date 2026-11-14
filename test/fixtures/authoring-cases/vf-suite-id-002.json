@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-id-002",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "id: base URI change - change folder",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/id.json, \"base URI change - change folder\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

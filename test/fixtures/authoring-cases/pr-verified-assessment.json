@@ -1,5 +1,6 @@
 {
   "caseId": "pr-verified-assessment",
+  "corpora": [],
   "subject": "harbour berth allocation",
   "description": "An approved profile check resolves the document's profile definition and verifies this candidate: the definition is retained and its forms selected, and the assessment is drawn verified with the obligation the producer claimed fulfilled (with its evidence) and the one it declares but did not claim pending. A rename changes no meaning, so the assessment stays verified.",
   "submit": {

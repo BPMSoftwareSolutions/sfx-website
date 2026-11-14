@@ -1,5 +1,6 @@
 {
   "caseId": "proof-without-expectation",
+  "corpora": [],
   "subject": "proof with absent expectation",
   "description": "Adverse source-profile input remains importable; an absent expectation must not be invented. This case measures local preservation, not conformance to a producer that requires an expectation.",
   "submit": {

@@ -1,5 +1,6 @@
 {
   "caseId": "clinic-referral-triage",
+  "corpora": [],
   "subject": "outpatient clinic scheduling",
   "description": "A document under another profile whose input contract uses a keyword outside the supported vocabulary (format): its cases are never called valid or invalid. Its feature's check finds the matching call without a result (incomplete), its mechanic's run fails without an output (ended), and its proof's check is left waiting for approval (proposed).",
   "submit": {
@@ -132,7 +133,7 @@
       "subject": "view",
       "pointer": "/profileVerification",
       "contract": {
-        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v2.json#/$defs/profileVerification",
+        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v3.json#/$defs/profileVerification",
         "provenance": "Target internal consumer view: resolved estate profile, revision, obligations and evidence. Not an external API schema or a claim of existing publication. Receipt shape alone does not prove origin."
       }
     }

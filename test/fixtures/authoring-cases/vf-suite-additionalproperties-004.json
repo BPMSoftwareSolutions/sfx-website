@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-additionalproperties-004",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "additionalProperties: additionalProperties can exist by itself",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/additionalProperties.json, \"additionalProperties can exist by itself\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

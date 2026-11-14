@@ -1,5 +1,6 @@
 {
   "caseId": "pasted-admission-receipt",
+  "corpora": [],
   "subject": "pasted admission receipt",
   "description": "A supported document carrying a receipt pasted into it (an owner, a preflight disposition and a recordable status, the assessment's P03): the grammar declares no such member, so the import is refused with its pointer and nothing is stored. A copied receipt grants no authority.",
   "submit": {

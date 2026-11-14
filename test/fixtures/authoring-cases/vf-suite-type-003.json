@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-type-003",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "type: number type matches numbers",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/type.json, \"number type matches numbers\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

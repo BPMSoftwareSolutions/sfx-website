@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-reference-pointer-missing",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: a pointer reference to nothing",
   "description": "A JSON pointer reference that points to no schema of the document is invalid.",
   "submit": {

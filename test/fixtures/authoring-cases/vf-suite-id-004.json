@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-id-004",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "id: refs with relative uris and defs",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/id.json, \"refs with relative uris and defs\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

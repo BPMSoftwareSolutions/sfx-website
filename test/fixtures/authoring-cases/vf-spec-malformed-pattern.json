@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-malformed-pattern",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: a pattern that is no regular expression",
   "description": "pattern must be a regular expression (ECMA-262): an unclosed group is not.",
   "submit": {

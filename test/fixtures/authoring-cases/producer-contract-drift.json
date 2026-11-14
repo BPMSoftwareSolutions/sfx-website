@@ -1,5 +1,6 @@
 {
   "caseId": "producer-contract-drift",
+  "corpora": [],
   "subject": "producer contract revisions",
   "description": "The producer schema changes or disappears after admission. The consumer must retain the executed revision and its own evidence minimum; current permissive metadata never upgrades an unverifiable result.",
   "submit": {

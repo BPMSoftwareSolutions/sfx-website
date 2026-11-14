@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-boolean-subschemas",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: boolean subschemas",
   "description": "true accepts every instance and false refuses every instance wherever a subschema may stand.",
   "submit": {

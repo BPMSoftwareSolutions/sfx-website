@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-ref-008",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "ref: property named $ref, containing an actual $ref",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/ref.json, \"property named $ref, containing an actual $ref\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

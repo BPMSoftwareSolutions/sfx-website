@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-unevaluatedproperties-039",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "unevaluatedProperties: unevaluatedProperties not affected by propertyNames",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/unevaluatedProperties.json, \"unevaluatedProperties not affected by propertyNames\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

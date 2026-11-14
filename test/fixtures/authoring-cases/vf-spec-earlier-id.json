@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-earlier-id",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: earlier-draft id",
   "description": "id was renamed $id: in Draft 2020-12 it is an annotation and identifies nothing.",
   "submit": {

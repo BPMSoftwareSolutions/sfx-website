@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-oneof-010",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "oneOf: oneOf with missing optional property",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/oneOf.json, \"oneOf with missing optional property\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

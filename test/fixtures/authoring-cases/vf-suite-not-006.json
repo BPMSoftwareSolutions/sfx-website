@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-not-006",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "not: forbid everything with boolean schema true",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/not.json, \"forbid everything with boolean schema true\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

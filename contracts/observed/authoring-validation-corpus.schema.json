@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v2.json",
   "title": "Capability authoring: validation qualification corpus",
   "description": "One required case of the validation qualification corpus (workbench/authoring/validation-corpus, listed independently of the case documents) as the crawl found it: the case document exists, its import was stored, and every proof case the manifest lists was evaluated (an observed/authoring-validation record exists for it) with an expectation, with that expectation's provenance, and without an unexpected unsupported or invalid schema state. Also one record for the manifest itself: it names the commit the evaluation profile pins and lists at least the cases its entries state. The lists are measured by test/helpers/authoring-measure.js from the records the generic driver observed; this schema decides acceptance, so a missing, skipped, unevaluated, unexpected or unjustified case is a violation, never a silent omission.",
   "type": "object",
@@ -42,7 +42,7 @@
           "items": {
             "type": "string"
           },
-          "$comment": "Case documents named like the corpus (vf-) that the manifest does not list."
+          "$comment": "Documents explicitly declaring this corpus that its manifest does not list, independent of their case names."
         }
       },
       "required": [
@@ -124,6 +124,9 @@
             "type": "string"
           },
           "$comment": "Proof cases the document carries that the manifest does not list: a case may not grow or shrink unnoticed."
+        },
+        "member": {
+          "const": true
         }
       },
       "required": [
@@ -138,7 +141,8 @@
         "withoutExpectation",
         "withoutProvenance",
         "unexpectedSchemaState",
-        "unlistedProofs"
+        "unlistedProofs",
+        "member"
       ],
       "additionalProperties": false
     }
@@ -164,7 +168,8 @@
       "withoutExpectation": [],
       "withoutProvenance": [],
       "unexpectedSchemaState": [],
-      "unlistedProofs": []
+      "unlistedProofs": [],
+      "member": true
     }
   ],
   "unevaluatedProperties": false

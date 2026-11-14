@@ -561,7 +561,7 @@
       "description": "The capability drafts' own words (src/content/workbench.js authorCopy; docs/capability-authoring-port-assessment.md): navigation, labels, states, one message per diagnostic and notice code, and the check objective template. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v4.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v5.json",
       "dir": "test/fixtures/authoring-cases",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
       "description": "The capability authoring conformance cases the generic driver submits through the consumer path (test/helpers/workbench-author.js): unrelated subjects, identities and profiles, and the assessment's adversarial cases (docs/capability-authoring-port-assessment.md). Fixtures: no case is shipped."
@@ -578,7 +578,7 @@
       "description": "The declared-schema evaluation profile: dialect, vocabularies, annotation behaviour, reference-resolution policy, the exact reference implementation with its version and options, and the pinned corpus revision; injected into the consumer's evaluator and read by the independent measurer (src/policy/authoring-evaluation.js, test/helpers/authoring-measure.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json",
       "file": "test/fixtures/authoring-validation-corpus.json",
       "description": "The required cases of the validation qualification, listed independently of the case documents (observed/authoring-validation-corpus). Fixture: not shipped."
     }
@@ -971,7 +971,7 @@
       "description": "Consumer Stability C09 target: exact structured outcome continuity from accepted API answers through stored turns to rendered Raw data, observed in the existing workbench crawl; initially red."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v2.json",
       "description": "Consumer Stability C05/C09 target: actual program progression and assessment claims carry estate decision receipts; initially red. Structural provenance is necessary but does not itself prove estate origin."
     },
     {
@@ -1495,7 +1495,7 @@
       "description": "Supported grammar: every case document imported through the consumer path (test/helpers/workbench-author.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v3.json",
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v4.json",
       "description": "Validation fidelity: every proof case's verdict beside the reference implementation's (configured by the evaluation profile) and the expectation its case document states with provenance (test/helpers/workbench-author.js, test/helpers/authoring-measure.js)"
     },
     {
@@ -1515,7 +1515,7 @@
       "description": "Consumer independence: the consumer artifact, the operations used and identity mentions across all cases (test/helpers/workbench-author.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v2.json",
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v3.json",
       "description": "Every declared qualification contract is evaluated against the actual request, retained result, stored draft or rendered view. A missing value or a schema violation is a failure, regardless of capability identity. These are offline qualification contracts, not proof of live estate publication."
     },
     {
@@ -1555,7 +1555,7 @@
       "description": "Every request form selection post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v2.json",
       "description": "Consumer Stability C05/C09 source verification (track PA, audit F02 migration step 2): every claim an actual program model shows with a receipt, proven in place against the delivery its binding names (workbench/decision-binding): the run admitted through the established admission, its output digest, one whole valid decision record at the place its contract fixes, and the claim's subject, state, evidence, revision and contract identity at their bound places in that record; values elsewhere in an output count for nothing (test/helpers/consumer-delivery.js, in the program crawl)."
     },
     {
@@ -1575,7 +1575,7 @@
       "description": "Consumer Stability C05/C09/C11 (track PA, the inspection fix): every program decision case the program crawl delivered, joined by its run to what the consumer kept and every claim a board then bound to it, decided by the case's own expectation (issued, not issued, refused)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v2.json",
       "description": "The validation qualification corpus (workbench/authoring/validation-corpus): every required case found, imported, evaluated with its expectation and provenance, and not unexpectedly unsupported (test/helpers/workbench-author.js)"
     },
     {

@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-malformed-unreached-defs",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: malformed keyword under an unreferenced $defs",
   "description": "A schema is valid only when every subschema is, reached by evaluation or not.",
   "submit": {

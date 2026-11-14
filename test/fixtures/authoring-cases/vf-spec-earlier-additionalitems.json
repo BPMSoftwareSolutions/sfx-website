@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-earlier-additionalitems",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: earlier-draft additionalItems",
   "description": "additionalItems was replaced by items beside prefixItems: in Draft 2020-12 it is an annotation.",
   "submit": {

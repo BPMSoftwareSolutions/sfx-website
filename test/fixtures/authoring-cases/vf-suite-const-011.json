@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-const-011",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "const: const with 0 does not match other zero-like types",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/const.json, \"const with 0 does not match other zero-like types\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

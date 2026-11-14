@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-unevaluatedproperties-043",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "unevaluatedProperties: Evaluated properties collection needs to consider instance location with patternProperties",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/unevaluatedProperties.json, \"Evaluated properties collection needs to consider instance location with patternProperties\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-dynamicref-018",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "dynamicRef: A $dynamicRef that initially resolves to a schema with a matching $dynamicAnchor resolves to the first $dynamicAnchor in the dynamic scope",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/dynamicRef.json, \"A $dynamicRef that initially resolves to a schema with a matching $dynamicAnchor resolves to the first $dynamicAnchor in the dynamic scope\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

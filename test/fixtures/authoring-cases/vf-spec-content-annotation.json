@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-content-annotation",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: content keywords are annotations",
   "description": "contentEncoding, contentMediaType and contentSchema are annotations: a string that is not base64 JSON is valid.",
   "submit": {

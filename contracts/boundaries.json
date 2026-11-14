@@ -37,7 +37,7 @@
       "carries": "Program models whose progression and assessment claims require estate decision provenance. Target C05/C09 structural gate; source verification remains a separate migration obligation.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v2.json",
           "enforcedBy": [
             "observed"
           ]
@@ -2519,7 +2519,7 @@
       "carries": "The authoring observations (grammar, validation fidelity, determinism, evidence binding, revisions, consumer independence) over contracted case documents through the real path",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v4.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v5.json",
           "enforcedBy": [
             "manifest-source"
           ]
@@ -2531,7 +2531,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v3.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v4.json",
           "enforcedBy": [
             "observed"
           ]
@@ -2561,7 +2561,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v2.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v3.json",
           "enforcedBy": [
             "observed"
           ]
@@ -2591,13 +2591,13 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json",
           "enforcedBy": [
             "manifest-source"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v2.json",
           "enforcedBy": [
             "observed"
           ]
@@ -2752,7 +2752,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v2.json",
           "enforcedBy": [
             "observed"
           ]

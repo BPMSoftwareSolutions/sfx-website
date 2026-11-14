@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-format-annotation",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: format is an annotation",
   "description": "Under the format-annotation vocabulary format is never asserted: a string that is no e-mail address and no date-time is valid.",
   "submit": {

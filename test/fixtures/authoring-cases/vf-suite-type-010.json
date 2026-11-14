@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-type-010",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "type: multiple types can be specified in an array",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/type.json, \"multiple types can be specified in an array\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

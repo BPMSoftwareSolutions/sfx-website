@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-vendor-async",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: vendor extension $async",
   "description": "$async is not a Draft 2020-12 keyword: an annotation. The schema is evaluated as any other.",
   "submit": {

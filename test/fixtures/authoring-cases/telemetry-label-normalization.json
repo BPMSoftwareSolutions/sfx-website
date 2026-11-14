@@ -1,5 +1,6 @@
 {
   "caseId": "telemetry-label-normalization",
+  "corpora": [],
   "subject": "telemetry label normalization",
   "description": "A document whose input contract uses only supported vocabulary but does not compile: its pattern is not a regular expression. No case is called valid or invalid against it. The contracts are then corrected, which makes a new revision, and a case is added through its form.",
   "submit": {

@@ -264,9 +264,16 @@ function browser(app, fetch, who) {
  *   onPost?: (intent: string, label: string, body: Record<string, string>) => void,
  *   onRedirect?: (label: string, location: string) => void,
  * }} ctx
- * @returns {Promise<{apps: any[], fakes: import('./sfx-api-fake.js').FakeSfxApi[], delivered: {caseId: string, expect: string, runId: string}[]}>}
+ * @returns {Promise<{apps: any[], fakes: import('./sfx-api-fake.js').FakeSfxApi[], delivered: {caseId: string, expect: string, runId: string}[], selectionChecks: {expectedUnit: string | null, offered: boolean, matches: boolean}[]}>}
  */
 async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect }) {
+  /** Facts about the unselected board's composer; consumer-program-authority decides acceptance. @type {{expectedUnit: string | null, offered: boolean, matches: boolean}[]} */
+  const selectionChecks = [];
+  /** @param {Response} page @param {string | null} expectedUnit */
+  const recordSelection = (page, expectedUnit) => {
+    const composer = composerOn(page);
+    selectionChecks.push({ expectedUnit, offered: composer !== null, matches: (composer?.get('unit') ?? null) === expectedUnit });
+  };
   assert.ok(PROJECT && PROGRAM && PROJECT.roles, 'a declared project runs a declared program and names the roles that see it');
   assert.ok(DECISION_ACTION, 'the policy contract permits an action that keeps a program decision');
   const project = PROJECT;
@@ -334,7 +341,7 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   // The board, nothing started and no decision: it picks no unit (C05), so it offers no composer; the person chooses a
   // unit by its Start link, and the composer starts that one, pre-filled.
   let page = await expect(b, 'program board (nothing started)', board, 200);
-  assert.equal(composerOn(page), null, 'with no unit named and no decision, the board chooses no unit and offers no composer (C05)');
+  recordSelection(page, null);
   const firstLink = startLinkOn(page);
   assert.ok(firstLink, "the board links each unit's Start");
   page = await expect(b, 'program board (a unit chosen by its Start link)', firstLink, 200);
@@ -433,7 +440,7 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   // never picks one itself, C05): read at the record's contract place in the latest case the consumer must issue.
   const latest = [...DECISION_CASES].reverse().find((c) => c.expect === 'issued');
   const named = latest ? valueAt(answerFor(latest), `${RECORD_AT}/next/unit`) : undefined;
-  if (named !== undefined) assert.equal(composerOn(page)?.get('unit'), named, 'the composer starts the unit the estate names next (C05)');
+  recordSelection(page, named ?? null);
   if (later[1]) await expect(b, 'program board (a unit named while the estate names another)', paths.withQuery(board, { unit: later[1] }), 200);
 
   await expect(b, 'after the MVP', paths.projectAfter(project.id), 200);
@@ -510,7 +517,7 @@ async function drive({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect })
   assert.ok(owner.fake.admissions.every((r) => /** @type {any} */ (r.body)?.subject === DECISION_SUBJECT), 'each admission is the declared decision action');
   for (const fake of [shipped.fake, pilot.fake]) assert.equal(fake.admissions.length, 0, 'nothing on these pages admits a run (X2)');
   assert.equal(inspectionReads(), 0, 'nothing on these pages read an inspection (GD10)');
-  return { apps: [owner.app, shipped.app, pilot.app, off], fakes: [owner.fake, shipped.fake, pilot.fake], delivered };
+  return { apps: [owner.app, shipped.app, pilot.app, off], fakes: [owner.fake, shipped.fake, pilot.fake], delivered, selectionChecks };
 }
 
 /**
@@ -543,7 +550,7 @@ export async function observeWorkbenchProgram({ t, add }) {
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
 
-  const { apps, fakes, delivered } = await drive({
+  const { apps, fakes, delivered, selectionChecks } = await drive({
     t,
     boot: startApp,
     bootOpts: { loadView: views.loadView, publicDir: PUBLIC_DIR, captureLogs: true },
@@ -589,7 +596,7 @@ export async function observeWorkbenchProgram({ t, add }) {
   // These board contexts are the server's actual decisions; the driver patches
   // only provider views. The additional contract governs decision provenance,
   // while the existing page-context contract still governs the emitted shape.
-  for (const board of boards) add('observed/consumer-program-authority.schema.json', `consumer authority: program ${board.id}`, board);
+  for (const board of boards) add('observed/consumer-program-authority.schema.json', `consumer authority: program ${board.id}`, { ...board, selectionChecks });
   // Source verification (C05/C09): every claim a board shows with a receipt, proven in place against the delivery its
   // binding names (test/helpers/consumer-delivery.js measures; observed/consumer-decision-delivery decides).
   /** Every claim of a board that carries a receipt: where it sits, what it shows, its receipt and its binding. @param {any} board */

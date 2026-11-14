@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-vendor-nullable",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: vendor extension nullable",
   "description": "nullable is not a Draft 2020-12 keyword: it is an unknown keyword, an annotation. A string that may be null is not declared by it.",
   "submit": {

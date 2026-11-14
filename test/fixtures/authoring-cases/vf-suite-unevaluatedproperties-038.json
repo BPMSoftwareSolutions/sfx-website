@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-unevaluatedproperties-038",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "unevaluatedProperties: unevaluatedProperties with null valued instance properties",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/unevaluatedProperties.json, \"unevaluatedProperties with null valued instance properties\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

@@ -399,7 +399,7 @@ export function validationCorpus() {
 
 /**
  * The facts observed/authoring-validation-corpus judges: for the manifest, whether it pins the commit the profile pins and
- * whether any case document named like the corpus is unlisted; for each required case, what the crawl found, evaluated and
+ * whether any case document declaring membership is unlisted; for each required case, what the crawl found, evaluated and
  * justified. Computed from the records the generic driver observed, never from an implementation's own claim.
  * @param {any} corpus the manifest @param {any[]} caseDocuments every case document the driver read
  * @param {Map<string, {imported: boolean, recorded: any[], proofs: string[]}>} validations by case id
@@ -415,7 +415,7 @@ export function validationCorpusFacts(corpus, caseDocuments, validations) {
     value: {
       subject: 'manifest', manifestCommit: corpus.corpus.commit, profileCommit: profile.corpus.commit,
       commitsEqual: corpus.corpus.commit === profile.corpus.commit, cases: corpus.cases.length,
-      caseDocumentsNotListed: caseDocuments.map((c) => c.caseId).filter((id) => /^vf-/.test(id) && !listed.has(id)),
+      caseDocumentsNotListed: caseDocuments.filter((c) => c.corpora.includes(corpus.id) && !listed.has(c.caseId)).map((c) => c.caseId),
     },
   }];
   for (const required of corpus.cases) {
@@ -428,7 +428,7 @@ export function validationCorpusFacts(corpus, caseDocuments, validations) {
     facts.push({
       label: `case ${required.caseId}`,
       value: {
-        subject: 'case', caseId: required.caseId, found: !!document, imported: seen?.imported === true,
+        subject: 'case', caseId: required.caseId, found: !!document, member: document?.corpora.includes(corpus.id) === true, imported: seen?.imported === true,
         proofsRequired: required.proofs.length, proofsEvaluated: required.proofs.filter((/** @type {string} */ p) => byName.has(p)).length,
         missingProofs: required.proofs.filter((/** @type {string} */ p) => !names.has(p)),
         unevaluatedProofs: required.proofs.filter((/** @type {string} */ p) => {

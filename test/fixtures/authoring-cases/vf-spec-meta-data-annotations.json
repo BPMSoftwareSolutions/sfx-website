@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-meta-data-annotations",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: meta-data keywords are annotations",
   "description": "title, description, default, examples, deprecated, readOnly and writeOnly assert nothing: a default that violates the schema does not make the schema refuse an instance.",
   "submit": {

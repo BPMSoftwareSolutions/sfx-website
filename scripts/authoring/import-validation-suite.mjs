@@ -96,7 +96,7 @@ function build(c) {
     if (c.expectSchema) expect.provenance.schema = c.schemaProvenance;
     if (verdicts.length) expect.provenance.cases = Object.fromEntries(verdicts.map((p) => [p.name, p.provenance]));
   }
-  return { caseId: c.caseId, subject: c.subject.slice(0, 200), description: c.description.slice(0, 1000), submit: { json: doc }, expect, checks: [] };
+  return { caseId: c.caseId, corpora: [profile.corpus.name], subject: c.subject.slice(0, 200), description: c.description.slice(0, 1000), submit: { json: doc }, expect, checks: [] };
 }
 
 /** @type {{caseId: string, proofs: string[]}[]} */
@@ -303,6 +303,6 @@ for (const a of adversarial) {
 manifest.sort((a, b) => (a.caseId < b.caseId ? -1 : a.caseId > b.caseId ? 1 : 0));
 fs.writeFileSync(
   path.join(ROOT, 'test/fixtures/authoring-validation-corpus.json'),
-  `${JSON.stringify({ corpus: { name: profile.corpus.name, commit: profile.corpus.commit }, cases: manifest }, null, 2)}\n`
+  `${JSON.stringify({ id: profile.corpus.name, corpus: { name: profile.corpus.name, commit: profile.corpus.commit }, cases: manifest }, null, 2)}\n`
 );
 console.log(`${groups} suite groups (${outside} refer outside their document), ${adversarial.length} specification cases, ${manifest.length} required cases`);

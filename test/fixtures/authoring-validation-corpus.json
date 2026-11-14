@@ -1375,5 +1375,6 @@
         "02 with an unevaluated property that exists at another location"
       ]
     }
-  ]
+  ],
+  "id": "JSON-Schema-Test-Suite"
 }

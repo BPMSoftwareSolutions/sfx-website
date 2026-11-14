@@ -1,5 +1,6 @@
 {
   "caseId": "repeated-checker-calls",
+  "corpora": [],
   "subject": "archive record reconciliation",
   "description": "The checker receives the requested input, then another input. The final invocationResult belongs to the latter call and must not bind to the former candidate.",
   "submit": {

@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-unknown-keyword-value",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: an unknown keyword holds no schema",
   "description": "The value of an unknown keyword is data: nothing in it is a schema, a keyword or an identifier.",
   "submit": {

@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-reference-outside",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: a reference outside the document",
   "description": "A reference to a resource the schema does not hold is never fetched: the schema is invalid.",
   "submit": {

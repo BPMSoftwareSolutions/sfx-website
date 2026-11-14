@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-patternproperties-001",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "patternProperties: patternProperties validates properties matching a regex",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/patternProperties.json, \"patternProperties validates properties matching a regex\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-pattern-001",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "pattern: pattern validation",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/pattern.json, \"pattern validation\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

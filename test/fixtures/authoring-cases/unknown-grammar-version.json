@@ -1,5 +1,6 @@
 {
   "caseId": "unknown-grammar-version",
+  "corpora": [],
   "subject": "authoring grammar migration",
   "description": "A document naming a grammar version the website does not support: an explicit unsupported result, nothing stored and nothing partly read.",
   "submit": {

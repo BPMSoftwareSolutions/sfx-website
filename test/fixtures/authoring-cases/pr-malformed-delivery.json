@@ -1,5 +1,6 @@
 {
   "caseId": "pr-malformed-delivery",
+  "corpora": [],
   "subject": "orchard harvest crate labelling",
   "description": "Three approved profile checks each answer with a definition the consumer refuses: one whose profile digest is not its definition's, one whose definition is not the profile it names, and one of another profile than the document names. Each answer still names the document's profile at execution and claims an obligation fulfilled; none is retained, the forms stay the grammar's, the page says why for each, and the candidate stays unresolved.",
   "submit": {

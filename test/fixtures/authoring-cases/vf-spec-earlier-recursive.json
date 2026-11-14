@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-earlier-recursive",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: earlier-draft $recursiveAnchor and $recursiveRef",
   "description": "$recursiveAnchor and $recursiveRef belong to Draft 2019-09: in Draft 2020-12 they are annotations.",
   "submit": {

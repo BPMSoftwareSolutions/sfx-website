@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-id-012",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "id: simple base URI using an arbitrary URI scheme with $ref to that URI",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/id.json, \"simple base URI using an arbitrary URI scheme with $ref to that URI\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-ref-023",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "ref: remote ref with ref to defs",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/ref.json, \"remote ref with ref to defs\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

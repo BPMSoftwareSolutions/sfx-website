@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-dialect-other",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: another dialect",
   "description": "A schema that names another dialect than the profile is unsupported: it is not evaluated as Draft 2020-12.",
   "submit": {

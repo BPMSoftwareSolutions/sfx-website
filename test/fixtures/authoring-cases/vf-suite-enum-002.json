@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-enum-002",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "enum: heterogeneous enum validation",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/enum.json, \"heterogeneous enum validation\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

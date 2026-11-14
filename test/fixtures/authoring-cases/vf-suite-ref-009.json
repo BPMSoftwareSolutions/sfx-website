@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-ref-009",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "ref: naive replacement of $ref with its destination is not correct",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/ref.json, \"naive replacement of $ref with its destination is not correct\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

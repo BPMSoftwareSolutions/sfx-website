@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-id-015",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "id: URN base URI with r-component",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/id.json, \"URN base URI with r-component\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

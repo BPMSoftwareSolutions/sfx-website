@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v2.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v3.json",
   "title": "Authoring boundary contract fidelity",
   "description": "Every declared qualification contract is evaluated against the actual request, retained result, stored draft or rendered view. A missing value or a schema violation is a failure, regardless of capability identity. These are offline qualification contracts, not proof of live estate publication. v2 preserves bad results and requires nonconforming/unavailable presentation instead of requiring the consumer to repair producer output.",
   "type": "object",
@@ -171,6 +171,35 @@
     },
     "profileVerification": {
       "$ref": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/profileState"
+    },
+    "grammarFormsSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "notice"
+      ],
+      "properties": {
+        "status": {
+          "const": 303
+        },
+        "notice": {
+          "enum": [
+            "forms-selected",
+            "forms-unchanged"
+          ]
+        }
+      },
+      "examples": [
+        {
+          "status": 303,
+          "notice": "forms-selected"
+        },
+        {
+          "status": 303,
+          "notice": "forms-unchanged"
+        }
+      ]
     }
   },
   "$comment": "Shared, versioned qualification definitions are authority. Case documents select their references; they do not carry mutable copies of the rules. Source-profile compatibility is distinct from universal authoring grammar.",

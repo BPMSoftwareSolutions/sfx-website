@@ -1,66 +1,262 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v2.json",
   "title": "Consumer program decisions carry estate authority",
   "description": "C05/C09: selecting a next unit, marking a demonstration done, or marking a question answered requires an estate decision receipt. Applied to actual program models emitted by the running server, alongside their existing shape contract. These are claims of progression/assessment, not local UI selection or the run's transport phase.",
   "$comment": "Target contract, intentionally red at introduction (2026-11-14). authority is a proposed consumer-facing receipt shape, not a claim that the Host API publishes a new operation. This structural gate cannot prove a receipt originated in the estate: admission/transport verification and evidence resolution remain required before this contract can be considered sufficient. Do not turn it green by stamping consumer calculations with estate metadata. See docs/consumer-stability-contract.md C05/C09 and the audit's coverage limits.",
   "type": "object",
-  "required": ["demonstrations", "questions"],
+  "required": [
+    "demonstrations",
+    "questions",
+    "selectionChecks"
+  ],
   "properties": {
-    "next": { "type": "string" },
-    "authority": { "$ref": "#/$defs/authorityReceipt" },
+    "next": {
+      "type": "string"
+    },
+    "authority": {
+      "$ref": "#/$defs/authorityReceipt"
+    },
     "demonstrations": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["state"],
+        "required": [
+          "state"
+        ],
         "properties": {
-          "state": { "type": "string" },
-          "authority": { "$ref": "#/$defs/authorityReceipt" }
+          "state": {
+            "type": "string"
+          },
+          "authority": {
+            "$ref": "#/$defs/authorityReceipt"
+          }
         },
-        "if": { "properties": { "state": { "const": "done" } }, "required": ["state"] },
-        "then": { "required": ["authority"] }
+        "if": {
+          "properties": {
+            "state": {
+              "const": "done"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "required": [
+            "authority"
+          ]
+        }
       }
     },
     "questions": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["state"],
+        "required": [
+          "state"
+        ],
         "properties": {
-          "state": { "type": "string" },
-          "authority": { "$ref": "#/$defs/authorityReceipt" }
+          "state": {
+            "type": "string"
+          },
+          "authority": {
+            "$ref": "#/$defs/authorityReceipt"
+          }
         },
-        "if": { "properties": { "state": { "const": "answered" } }, "required": ["state"] },
-        "then": { "required": ["authority"] }
+        "if": {
+          "properties": {
+            "state": {
+              "const": "answered"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "required": [
+            "authority"
+          ]
+        }
       }
+    },
+    "selectionChecks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/selection"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "expectedUnit"
+            ],
+            "properties": {
+              "expectedUnit": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": [
+              "expectedUnit"
+            ],
+            "properties": {
+              "expectedUnit": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Actual rendered composer availability and unit equality with the estate decision, with no explicit UI selection. Both absence and a delivered next unit must be exercised; empty coverage fails."
     }
   },
-  "dependentRequired": { "next": ["authority"] },
+  "dependentRequired": {
+    "next": [
+      "authority"
+    ]
+  },
   "$defs": {
     "authorityReceipt": {
       "description": "Reusable provenance requirement for an estate-owned decision. References must ultimately be verified against received estate evidence, not manufactured by the consumer.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["owner", "contractId", "revision", "evidenceRefs"],
+      "required": [
+        "owner",
+        "contractId",
+        "revision",
+        "evidenceRefs"
+      ],
       "properties": {
-        "owner": { "const": "estate" },
-        "contractId": { "type": "string", "minLength": 1 },
-        "revision": { "type": "string", "minLength": 1 },
+        "owner": {
+          "const": "estate"
+        },
+        "contractId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
         "evidenceRefs": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedUnit",
+        "offered",
+        "matches"
+      ],
+      "properties": {
+        "expectedUnit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "offered": {
+          "type": "boolean"
+        },
+        "matches": {
+          "const": true
+        }
+      },
+      "if": {
+        "properties": {
+          "expectedUnit": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "expectedUnit"
+        ]
+      },
+      "then": {
+        "properties": {
+          "offered": {
+            "const": false
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "offered": {
+            "const": true
+          }
         }
       }
     }
   },
   "examples": [
-    { "demonstrations": [{ "state": "not-started" }], "questions": [{ "state": "open" }] },
+    {
+      "demonstrations": [
+        {
+          "state": "not-started"
+        }
+      ],
+      "questions": [
+        {
+          "state": "open"
+        }
+      ],
+      "selectionChecks": [
+        {
+          "expectedUnit": null,
+          "offered": false,
+          "matches": true
+        },
+        {
+          "expectedUnit": "1.1",
+          "offered": true,
+          "matches": true
+        }
+      ]
+    },
     {
       "demonstrations": [],
-      "questions": [{ "state": "answered", "authority": { "owner": "estate", "contractId": "example-assessment.v1", "revision": "r1", "evidenceRefs": ["example-evidence"] } }]
+      "questions": [
+        {
+          "state": "answered",
+          "authority": {
+            "owner": "estate",
+            "contractId": "example-assessment.v1",
+            "revision": "r1",
+            "evidenceRefs": [
+              "example-evidence"
+            ]
+          }
+        }
+      ],
+      "selectionChecks": [
+        {
+          "expectedUnit": null,
+          "offered": false,
+          "matches": true
+        },
+        {
+          "expectedUnit": "1.1",
+          "offered": true,
+          "matches": true
+        }
+      ]
     }
   ]
 }

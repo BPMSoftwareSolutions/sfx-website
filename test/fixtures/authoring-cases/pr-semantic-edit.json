@@ -1,5 +1,6 @@
 {
   "caseId": "pr-semantic-edit",
+  "corpora": [],
   "subject": "tide gauge calibration",
   "description": "A profile check verifies the candidate; the feature is then changed, which makes a new candidate, so the assessment is drawn stale and keeps its original subject. A copy of the draft starts with no checks and no assessment.",
   "submit": {

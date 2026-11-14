@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-additionalproperties-003",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "additionalProperties: additionalProperties with schema",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/additionalProperties.json, \"additionalProperties with schema\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-type-007",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "type: boolean type matches booleans",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/type.json, \"boolean type matches booleans\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

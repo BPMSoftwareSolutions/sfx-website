@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-dynamicref-021",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "dynamicRef: $dynamicRef points to a boolean schema",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/dynamicRef.json, \"$dynamicRef points to a boolean schema\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-earlier-dependencies",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: earlier-draft dependencies",
   "description": "dependencies was replaced by dependentRequired and dependentSchemas: in Draft 2020-12 it is an annotation (the meta-schema keeps only its value shape).",
   "submit": {

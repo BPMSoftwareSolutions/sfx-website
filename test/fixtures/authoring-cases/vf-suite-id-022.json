@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-id-022",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "id: retrieved nested refs resolve relative to their URI not $id",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/id.json, \"retrieved nested refs resolve relative to their URI not $id\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

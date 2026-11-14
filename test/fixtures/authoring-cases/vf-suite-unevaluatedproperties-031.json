@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-unevaluatedproperties-031",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "unevaluatedProperties: property is evaluated in an uncle schema to unevaluatedProperties",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/unevaluatedProperties.json, \"property is evaluated in an uncle schema to unevaluatedProperties\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

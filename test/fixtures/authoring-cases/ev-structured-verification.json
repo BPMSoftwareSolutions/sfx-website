@@ -1,5 +1,6 @@
 {
   "caseId": "ev-structured-verification",
+  "corpora": [],
   "subject": "seed bank germination trial",
   "description": "Evidence binding and consumer verification with structured payloads: the final call receives the request as a structured JSON value. Verified (bound) when the final call's canonical payload is the request, its result conforms to the contract the run executed under (read back by revision and canonical digest) and the consumer minimum is met; an earlier call with another input is kept for inspection and never borrowed; a structured payload with another member is another input (unbound). A producer schema of true conforms, and the consumer minimum still applies: malformed obligation claims are refused (nonconforming, the result preserved).",
   "submit": {

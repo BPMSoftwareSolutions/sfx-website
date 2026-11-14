@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-required-005",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "required: required properties whose names are Javascript object property names",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/required.json, \"required properties whose names are Javascript object property names\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

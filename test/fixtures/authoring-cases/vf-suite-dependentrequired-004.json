@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-dependentrequired-004",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "dependentRequired: dependencies with escaped characters",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/dependentRequired.json, \"dependencies with escaped characters\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

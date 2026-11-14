@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-dynamicref-006",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "dynamicRef: strict-tree schema, guards against misspelled properties (2020)",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/dynamicRef.json, \"strict-tree schema, guards against misspelled properties (2020)\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

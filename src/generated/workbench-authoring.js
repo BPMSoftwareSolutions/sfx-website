@@ -4,13 +4,13 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_validation_corpus = validate1600;
-const schema2707 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json","title":"Validation qualification corpus","description":"The cases a qualification of the declared-schema evaluation (docs/authoring-conformance-plan.md 6.1) requires, listed independently of the case documents and of both implementations (test/fixtures/authoring-validation-corpus.json, a manifest source). Each entry names a case document of test/fixtures/authoring-cases and the proof cases it must evaluate. observed/authoring-validation-corpus fails when a listed case is missing, not imported, skipped, unevaluated, without an expectation or its provenance, or unexpectedly unsupported. The pinned corpus revision is the commit the evaluation profile names (policy/authoring-evaluation corpus.commit): the manifest states the same commit and the observation fails when they differ. The manifest is generated from the pinned corpus by scripts/authoring/import-validation-suite.mjs for the suite-derived cases; the specification-derived adversarial cases are listed by hand.","type":"object","additionalProperties":false,"required":["corpus","cases"],"properties":{"$schema":{"type":"string"},"corpus":{"type":"object","additionalProperties":false,"required":["name","commit"],"properties":{"name":{"const":"JSON-Schema-Test-Suite"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},"cases":{"type":"array","minItems":1,"x-uniqueBy":"caseId","items":{"type":"object","additionalProperties":false,"required":["caseId","proofs"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},"proofs":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200},"$comment":"The proof case names the case document must evaluate (workbench/authoring-defs case name)."}}}}}};
+const schema2707 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json","title":"Validation qualification corpus","description":"The cases a qualification of the declared-schema evaluation (docs/authoring-conformance-plan.md 6.1) requires, listed independently of the case documents and of both implementations (test/fixtures/authoring-validation-corpus.json, a manifest source). Each entry names a case document of test/fixtures/authoring-cases and the proof cases it must evaluate. observed/authoring-validation-corpus fails when a listed case is missing, not imported, skipped, unevaluated, without an expectation or its provenance, or unexpectedly unsupported. The pinned corpus revision is the commit the evaluation profile names (policy/authoring-evaluation corpus.commit): the manifest states the same commit and the observation fails when they differ. The manifest is generated from the pinned corpus by scripts/authoring/import-validation-suite.mjs for the suite-derived cases; the specification-derived adversarial cases are listed by hand.","type":"object","additionalProperties":false,"required":["corpus","cases","id"],"properties":{"$schema":{"type":"string"},"corpus":{"type":"object","additionalProperties":false,"required":["name","commit"],"properties":{"name":{"const":"JSON-Schema-Test-Suite"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},"cases":{"type":"array","minItems":1,"x-uniqueBy":"caseId","items":{"type":"object","additionalProperties":false,"required":["caseId","proofs"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},"proofs":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200},"$comment":"The proof case names the case document must evaluate (workbench/authoring-defs case name)."}}}},"id":{"type":"string","minLength":1,"description":"Identity referenced by each member case in corpora. Membership is checked in both directions."}}};
 const pattern1140 = new RegExp("^[0-9a-f]{40}$", "u");
 const pattern25 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
 function validate1600(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate1600.evaluated;
@@ -41,9 +41,8 @@ vErrors.push(err1);
 }
 errors++;
 }
-for(const key0 in data){
-if(!(((key0 === "$schema") || (key0 === "corpus")) || (key0 === "cases"))){
-const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(data.id === undefined){
+const err2 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "id"},message:"must have required property '"+"id"+"'"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -52,10 +51,9 @@ vErrors.push(err2);
 }
 errors++;
 }
-}
-if(data.$schema !== undefined){
-if(typeof data.$schema !== "string"){
-const err3 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/type",keyword:"type",params:{type: "string"},message:"must be string"};
+for(const key0 in data){
+if(!((((key0 === "$schema") || (key0 === "corpus")) || (key0 === "cases")) || (key0 === "id"))){
+const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -65,11 +63,9 @@ vErrors.push(err3);
 errors++;
 }
 }
-if(data.corpus !== undefined){
-let data1 = data.corpus;
-if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
-if(data1.name === undefined){
-const err4 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
+if(data.$schema !== undefined){
+if(typeof data.$schema !== "string"){
+const err4 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -78,8 +74,12 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(data1.commit === undefined){
-const err5 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "commit"},message:"must have required property '"+"commit"+"'"};
+}
+if(data.corpus !== undefined){
+let data1 = data.corpus;
+if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
+if(data1.name === undefined){
+const err5 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -88,9 +88,8 @@ vErrors.push(err5);
 }
 errors++;
 }
-for(const key1 in data1){
-if(!((key1 === "name") || (key1 === "commit"))){
-const err6 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
+if(data1.commit === undefined){
+const err6 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "commit"},message:"must have required property '"+"commit"+"'"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -99,10 +98,9 @@ vErrors.push(err6);
 }
 errors++;
 }
-}
-if(data1.name !== undefined){
-if("JSON-Schema-Test-Suite" !== data1.name){
-const err7 = {instancePath:instancePath+"/corpus/name",schemaPath:"#/properties/corpus/properties/name/const",keyword:"const",params:{allowedValue: "JSON-Schema-Test-Suite"},message:"must be equal to constant"};
+for(const key1 in data1){
+if(!((key1 === "name") || (key1 === "commit"))){
+const err7 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -112,11 +110,9 @@ vErrors.push(err7);
 errors++;
 }
 }
-if(data1.commit !== undefined){
-let data3 = data1.commit;
-if(typeof data3 === "string"){
-if(!pattern1140.test(data3)){
-const err8 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
+if(data1.name !== undefined){
+if("JSON-Schema-Test-Suite" !== data1.name){
+const err8 = {instancePath:instancePath+"/corpus/name",schemaPath:"#/properties/corpus/properties/name/const",keyword:"const",params:{allowedValue: "JSON-Schema-Test-Suite"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -126,8 +122,11 @@ vErrors.push(err8);
 errors++;
 }
 }
-else {
-const err9 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data1.commit !== undefined){
+let data3 = data1.commit;
+if(typeof data3 === "string"){
+if(!pattern1140.test(data3)){
+const err9 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -137,9 +136,8 @@ vErrors.push(err9);
 errors++;
 }
 }
-}
 else {
-const err10 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err10 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -149,11 +147,9 @@ vErrors.push(err10);
 errors++;
 }
 }
-if(data.cases !== undefined){
-let data4 = data.cases;
-if(Array.isArray(data4)){
-if(data4.length < 1){
-const err11 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+}
+else {
+const err11 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -162,12 +158,12 @@ vErrors.push(err11);
 }
 errors++;
 }
-const len0 = data4.length;
-for(let i0=0; i0<len0; i0++){
-let data5 = data4[i0];
-if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
-if(data5.caseId === undefined){
-const err12 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/required",keyword:"required",params:{missingProperty: "caseId"},message:"must have required property '"+"caseId"+"'"};
+}
+if(data.cases !== undefined){
+let data4 = data.cases;
+if(Array.isArray(data4)){
+if(data4.length < 1){
+const err12 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -176,8 +172,12 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(data5.proofs === undefined){
-const err13 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/required",keyword:"required",params:{missingProperty: "proofs"},message:"must have required property '"+"proofs"+"'"};
+const len0 = data4.length;
+for(let i0=0; i0<len0; i0++){
+let data5 = data4[i0];
+if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
+if(data5.caseId === undefined){
+const err13 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/required",keyword:"required",params:{missingProperty: "caseId"},message:"must have required property '"+"caseId"+"'"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -186,9 +186,8 @@ vErrors.push(err13);
 }
 errors++;
 }
-for(const key2 in data5){
-if(!((key2 === "caseId") || (key2 === "proofs"))){
-const err14 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
+if(data5.proofs === undefined){
+const err14 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/required",keyword:"required",params:{missingProperty: "proofs"},message:"must have required property '"+"proofs"+"'"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -197,12 +196,9 @@ vErrors.push(err14);
 }
 errors++;
 }
-}
-if(data5.caseId !== undefined){
-let data6 = data5.caseId;
-if(typeof data6 === "string"){
-if(!pattern25.test(data6)){
-const err15 = {instancePath:instancePath+"/cases/" + i0+"/caseId",schemaPath:"#/properties/cases/items/properties/caseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
+for(const key2 in data5){
+if(!((key2 === "caseId") || (key2 === "proofs"))){
+const err15 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -212,13 +208,27 @@ vErrors.push(err15);
 errors++;
 }
 }
-else {
-const err16 = {instancePath:instancePath+"/cases/" + i0+"/caseId",schemaPath:"#/properties/cases/items/properties/caseId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data5.caseId !== undefined){
+let data6 = data5.caseId;
+if(typeof data6 === "string"){
+if(!pattern25.test(data6)){
+const err16 = {instancePath:instancePath+"/cases/" + i0+"/caseId",schemaPath:"#/properties/cases/items/properties/caseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
 }
 else {
 vErrors.push(err16);
+}
+errors++;
+}
+}
+else {
+const err17 = {instancePath:instancePath+"/cases/" + i0+"/caseId",schemaPath:"#/properties/cases/items/properties/caseId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
 }
 errors++;
 }
@@ -231,17 +241,7 @@ for(let i1=0; i1<len1; i1++){
 let data8 = data7[i1];
 if(typeof data8 === "string"){
 if(func1(data8) > 200){
-const err17 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
-if(vErrors === null){
-vErrors = [err17];
-}
-else {
-vErrors.push(err17);
-}
-errors++;
-}
-if(func1(data8) < 1){
-const err18 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+const err18 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -250,14 +250,24 @@ vErrors.push(err18);
 }
 errors++;
 }
-}
-else {
-const err19 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(func1(data8) < 1){
+const err19 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err19];
 }
 else {
 vErrors.push(err19);
+}
+errors++;
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
 }
 errors++;
 }
@@ -273,12 +283,12 @@ continue;
 }
 if(typeof indices0[item0] == "number"){
 j0 = indices0[item0];
-const err20 = {instancePath:instancePath+"/cases/" + i0+"/proofs",schemaPath:"#/properties/cases/items/properties/proofs/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"};
+const err21 = {instancePath:instancePath+"/cases/" + i0+"/proofs",schemaPath:"#/properties/cases/items/properties/proofs/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"};
 if(vErrors === null){
-vErrors = [err20];
+vErrors = [err21];
 }
 else {
-vErrors.push(err20);
+vErrors.push(err21);
 }
 errors++;
 break;
@@ -288,19 +298,7 @@ indices0[item0] = i2;
 }
 }
 else {
-const err21 = {instancePath:instancePath+"/cases/" + i0+"/proofs",schemaPath:"#/properties/cases/items/properties/proofs/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err21];
-}
-else {
-vErrors.push(err21);
-}
-errors++;
-}
-}
-}
-else {
-const err22 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err22 = {instancePath:instancePath+"/cases/" + i0+"/proofs",schemaPath:"#/properties/cases/items/properties/proofs/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -310,8 +308,9 @@ vErrors.push(err22);
 errors++;
 }
 }
-if(new Set(data4.map((d) => d?.["caseId"])).size !== data4.length){
-const err23 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/x-uniqueBy",keyword:"x-uniqueBy",params:{},message:"items must have unique \"caseId\""};
+}
+else {
+const err23 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -321,8 +320,8 @@ vErrors.push(err23);
 errors++;
 }
 }
-else {
-const err24 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(new Set(data4.map((d) => d?.["caseId"])).size !== data4.length){
+const err24 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/x-uniqueBy",keyword:"x-uniqueBy",params:{},message:"items must have unique \"caseId\""};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -332,14 +331,50 @@ vErrors.push(err24);
 errors++;
 }
 }
-}
 else {
-const err25 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err25 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err25];
 }
 else {
 vErrors.push(err25);
+}
+errors++;
+}
+}
+if(data.id !== undefined){
+let data9 = data.id;
+if(typeof data9 === "string"){
+if(func1(data9) < 1){
+const err26 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+else {
+const err27 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+}
+else {
+const err28 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
 }
 errors++;
 }
@@ -467,14 +502,15 @@ validate1601.evaluated = {"dynamicProps":true,"dynamicItems":false};
 export const schemas = {
   "validation-corpus": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json",
+    "$id": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json",
     "title": "Validation qualification corpus",
     "description": "The cases a qualification of the declared-schema evaluation (docs/authoring-conformance-plan.md 6.1) requires, listed independently of the case documents and of both implementations (test/fixtures/authoring-validation-corpus.json, a manifest source). Each entry names a case document of test/fixtures/authoring-cases and the proof cases it must evaluate. observed/authoring-validation-corpus fails when a listed case is missing, not imported, skipped, unevaluated, without an expectation or its provenance, or unexpectedly unsupported. The pinned corpus revision is the commit the evaluation profile names (policy/authoring-evaluation corpus.commit): the manifest states the same commit and the observation fails when they differ. The manifest is generated from the pinned corpus by scripts/authoring/import-validation-suite.mjs for the suite-derived cases; the specification-derived adversarial cases are listed by hand.",
     "type": "object",
     "additionalProperties": false,
     "required": [
       "corpus",
-      "cases"
+      "cases",
+      "id"
     ],
     "properties": {
       "$schema": {
@@ -525,6 +561,11 @@ export const schemas = {
             }
           }
         }
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Identity referenced by each member case in corpora. Membership is checked in both directions."
       }
     }
   },

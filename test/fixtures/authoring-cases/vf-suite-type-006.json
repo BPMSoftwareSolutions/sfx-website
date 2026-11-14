@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-type-006",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "type: array type matches arrays",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/type.json, \"array type matches arrays\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

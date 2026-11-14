@@ -1,5 +1,6 @@
 {
   "caseId": "vf-spec-multipleof-exact",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "Qualification case: multipleOf is exact",
   "description": "multipleOf holds when division by the keyword value gives an integer: 0.07 is a multiple of 0.01 (seven times) whatever binary floating point makes of the quotient.",
   "submit": {

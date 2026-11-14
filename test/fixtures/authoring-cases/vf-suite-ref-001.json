@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-ref-001",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "ref: root pointer ref",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/ref.json, \"root pointer ref\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {

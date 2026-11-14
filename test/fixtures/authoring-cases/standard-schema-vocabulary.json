@@ -1,5 +1,6 @@
 {
   "caseId": "standard-schema-vocabulary",
+  "corpora": [],
   "subject": "stock level reporting",
   "description": "A standard Draft 2020-12 contract uses identity and unevaluated properties. Consumer vocabulary restrictions must not leave an accepted authoring input permanently unvalidated.",
   "submit": {

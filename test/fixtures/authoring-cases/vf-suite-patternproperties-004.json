@@ -1,5 +1,6 @@
 {
   "caseId": "vf-suite-patternproperties-004",
+  "corpora": ["JSON-Schema-Test-Suite"],
   "subject": "patternProperties: patternProperties with boolean schemas",
   "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/patternProperties.json, \"patternProperties with boolean schemas\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
   "submit": {
