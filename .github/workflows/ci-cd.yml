@@ -61,6 +61,10 @@ jobs:
       # docs/testing.md: the contract suite, the outage-critical checks and the Ring 0 guards.
       - name: Run tests (contracts, outage-critical checks, guards)
         run: npm test
+        env:
+          # The contract crawl holds every rendered page and observation until it validates them; Node 24's default heap on
+          # the runner (about a quarter of its memory) is too small for it. 4096 MB is what the suite passes with locally.
+          NODE_OPTIONS: --max-old-space-size=4096
 
       # Tool self-tests run only when the tool changes (docs/testing.md).
       - name: Did the contract tooling change?
