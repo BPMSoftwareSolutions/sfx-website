@@ -49,6 +49,7 @@ import { answerContract, testPolicy } from './sfx-api.js';
 import { startApp } from './server-harness.js';
 import { workbenchForm } from './workbench-forms.js';
 import { composeBrowser, composeViews, noticeIn } from './workbench-compose.js';
+import { continuityOf } from './consumer-continuity.js';
 import { driveRuns } from './workbench-ops-runs.js';
 import { driveHealth } from './workbench-ops-health.js';
 import { driveIncident } from './workbench-ops-incident.js';
@@ -302,7 +303,7 @@ export async function observeWorkbenchOperations({ t, add }) {
   const views = composeViews((key, ctx) => seen.push({ key, ctx }));
   /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
   // evaluations: the health track's kept evaluations (shared edit), observed against workbench/evaluation.
-  const kept = { captures: new Map(), 'run-accounts': new Map(), workbench: new Map(), evaluations: new Map() };
+  const kept = { captures: new Map(), 'run-accounts': new Map(), workbench: new Map(), evaluations: new Map(), 'retained-outcomes': new Map() };
   /** @param {string} label @param {string} location */
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
@@ -316,7 +317,7 @@ export async function observeWorkbenchOperations({ t, add }) {
     views,
     fetchFor: (app) => {
       const snapshot = async () => {
-        for (const collection of /** @type {const} */ (['captures', 'run-accounts', 'workbench', 'evaluations'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
+        for (const collection of /** @type {const} */ (['captures', 'run-accounts', 'workbench', 'evaluations', 'retained-outcomes'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
       };
       return async (label, req) => {
         await snapshot();
@@ -349,6 +350,13 @@ export async function observeWorkbenchOperations({ t, add }) {
   for (const [i, app] of apps.entries()) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench operations app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
   }
+  // C09: the runs of the consumer's own conversations, joined by run id across the API's answers, the stored turns, the kept
+  // outcomes and the pages that drew them (the run page's Data view among them).
+  const outputContract = contractValidator().getSchema(contractId('external/sfx-api/output.schema.json'));
+  const storedTurns = [...kept.workbench.values()];
+  const retainedOutcomes = new Map([...kept['retained-outcomes'].values()].map((doc) => [doc.id, doc]));
+  const accepted = fakes.flatMap((fake) => fake.answers.filter((a) => answerContract(a) === 'external/sfx-api/output.schema.json' && outputContract?.(a.body) && storedTurns.some((doc) => doc.turns.some((/** @type {any} */ turn) => turn.runId === /** @type {any} */ (a.body).runId))));
+  for (const { label, value } of continuityOf({ answers: accepted, stored: storedTurns, retained: retainedOutcomes, seen })) add('observed/consumer-outcome-continuity.schema.json', `workbench operations: ${label}`, value);
   const keys = new Set(seen.map((s) => s.key));
   for (const key of ['workbench-network-service-levels', 'workbench-network-signal', 'workbench-network-incidents', 'workbench-network-incident', 'workbench-network-rehearsals', 'workbench-network-rehearsal', 'workbench-network-runs', 'workbench-network-run']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench operations: ctx for view "${key}" at ${ctx.path}`, ctx);

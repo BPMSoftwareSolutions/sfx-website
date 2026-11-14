@@ -59,18 +59,21 @@ export function retainedTarget(doc, turn, retained) {
  * conversation's page or a composer's OV3 panel drew it (its Raw data: outcome.data); each views editor preview drawn with
  * the run's turn as its sample, for the outcome's own contract (preview.data: an editor previewing a nested contract's view
  * draws that object only, so it is not a drawing of the outcome); and each proposal the composer consumed from the run
- * (the item's record, as recognized; a violation carries none: nothing of it is consumed).
- * @param {{ctx: any}[]} seen @param {{runId: string, turnIds: Set<string>, contractId: string}} run
+ * (the item's record, as recognized; a violation carries none: nothing of it is consumed); and the run's own page, its Data view
+ * of the output the run answered (ctx.data.outcome.data).
+ * @param {{key?: string, ctx: any}[]} seen @param {{runId: string, turnIds: Set<string>, contractId: string}} run
  * @returns {unknown[]}
  */
 export function renderedTargets(seen, run) {
   /** @type {unknown[]} */
   const out = [];
-  for (const { ctx } of seen) {
+  for (const { key, ctx } of seen) {
     const d = ctx?.data ?? {};
     for (const turn of [...(d.conversation?.turns ?? []), ...(d.ov3?.thread?.conversation?.turns ?? [])]) {
       if (turn.runId === run.runId && turn.result) out.push(turn.outcome?.data);
     }
+    // A run's page draws the run's output whole in its Data view (the output the run answered, the outcome inside it).
+    if (key === 'workbench-network-run' && d.runId === run.runId && d.outcome) out.push(d.outcome.data);
     const e = d.editor;
     if (e?.preview && run.turnIds.has(e.selectedSample) && e.contractId === run.contractId) out.push(e.preview.data);
     for (const item of d.proposal?.items ?? []) if (item.runId === run.runId && item.record) out.push(item.record);
@@ -89,7 +92,7 @@ export function renderedTargets(seen, run) {
  *   answers: {body: unknown}[],
  *   stored: {principalId: string, turns: any[]}[],
  *   retained: Map<string, any>,
- *   seen: {ctx: any}[],
+ *   seen: {key?: string, ctx: any}[],
  * }} crawl answers: the accepted output answers only (the caller checks their contract)
  * @returns {{label: string, value: Record<string, unknown>}[]}
  */

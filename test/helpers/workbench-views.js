@@ -342,7 +342,7 @@ function result(runState, o = {}) {
 
 /**
  * @param {{title: string, turns: any[], projectId?: string | null, pinned?: boolean, archived?: boolean, polling?: boolean,
- *   confirmDelete?: boolean, notice?: any, run?: any, composer?: any, network?: string}} o
+ *   confirmDelete?: boolean, notice?: any, run?: any, composer?: any, network?: string, kept?: Map<string, any>}} o
  */
 function conversationData(o) {
   // Each finished turn's answer as the service draws it (src/server/workbench/outcomes.js): its kept structured outcome,
@@ -350,10 +350,12 @@ function conversationData(o) {
   /** @param {import('../../src/lib/outcome.js').ClassifiedOutcome} c */
   const resolve = (c) => resolveOutcome(c, { bounds: workbenchPolicy.outcomes, views: () => undefined });
   const turns = o.turns.map((t, i) => {
-    const found = t.outcome ? undefined : answerSources(t.result?.output, answerBounds(workbenchPolicy));
-    const outcome = t.outcome ?? (found ? resolve(found.answer) : undefined);
+    const ref = t.result?.output?.structured;
+    const kept = ref ? (o.kept?.get(t.turnId) ?? null) : undefined;
+    const found = t.outcome ? undefined : answerSources(t.result?.output, kept, answerBounds(workbenchPolicy));
+    const outcome = t.outcome ?? (found?.answer ? resolve(found.answer) : undefined);
     const reply = found?.reply ? resolve(found.reply) : undefined;
-    return { ...t, latest: i === o.turns.length - 1, ...(outcome ? { outcome } : {}), ...(reply ? { reply } : {}) };
+    return { ...t, latest: i === o.turns.length - 1, ...(outcome ? { outcome } : {}), ...(reply ? { reply } : {}), ...(found?.unread ? { structuredUnread: true } : {}) };
   });
   const conversation = { id: cid(), title: o.title, projectId: o.projectId ?? null, pinned: o.pinned ?? false, archived: o.archived ?? false, createdAt: ts(300), updatedAt: ts(2), turns };
   return {
@@ -399,11 +401,20 @@ function fixtures() {
   // The final capability's structured outcome (Consumer Stability C09; workbench/retained-result v1): kept whole and drawn as
   // the answer, OV3's reply beside it; and not kept, for each bound it can pass, with its run's page. The retained result's
   // own examples, each on a finished turn of this fixture run.
-  const [, kept, ...omitted] = schema('workbench/retained-result.schema.json').examples;
-  const bounds = { depth: workbenchPolicy.outcomes.parseMaxDepth, members: workbenchPolicy.outcomes.parseMaxMembers };
-  const notKept = [...omitted, { ...omitted[0], output: { ...omitted[0].output, structuredOmitted: { reason: 'depth', bound: bounds.depth } } }, { ...omitted[0], output: { ...omitted[0].output, structuredOmitted: { reason: 'value' } } }];
-  const structuredTurns = [kept, ...notKept].map((r, i) => turn('completed', { approvedAt: ts(70 - i * 5), admittedAt: ts(69 - i * 5), runId: runId(), result: { ...result('completed'), ...r, readAt: ts(66 - i * 5) } }));
-  const structuredData = conversationData({ title: 'The final capability’s structured outcome', turns: structuredTurns });
+  const [, keptResult] = schema('workbench/retained-result.schema.json').examples;
+  const [keptDoc] = schema('workbench/retained-outcome.schema.json').examples;
+  /** A kept outcome document for a JSON text (the same digest and bytes the turn references). @param {string} json */
+  const documentOf = (json) => ({ ...keptDoc, json, bytes: Buffer.byteLength(json), digest: `sha256:${createHash('sha256').update(json, 'utf8').digest('hex')}` });
+  const members = documentOf(JSON.stringify({ contractId: 'bulk-outcome.v1', rows: Array.from({ length: workbenchPolicy.outcomes.parseMaxMembers + 1 }, (_, i) => i) }));
+  const deep = documentOf(JSON.stringify({ contractId: 'deep-outcome.v1', nest: JSON.parse(`${'{"a":'.repeat(workbenchPolicy.outcomes.parseMaxDepth + 1)}1${'}'.repeat(workbenchPolicy.outcomes.parseMaxDepth + 1)}`) }));
+  /** @type {Map<string, any>} */
+  const keptByTurn = new Map();
+  const structuredTurns = [[keptDoc, keptDoc], [members, members], [deep, deep], [keptDoc, null]].map(([doc, given], i) => {
+    const t = turn('completed', { approvedAt: ts(70 - i * 5), admittedAt: ts(69 - i * 5), runId: runId(), result: { ...result('completed'), ...keptResult, output: { ...keptResult.output, structured: { digest: doc.digest, bytes: doc.bytes, contractId: JSON.parse(doc.json).contractId } }, readAt: ts(66 - i * 5) } });
+    keptByTurn.set(t.turnId, given);
+    return t;
+  });
+  const structuredData = conversationData({ title: 'The final capability’s structured outcome', turns: structuredTurns, kept: keptByTurn });
   out.push({ label: 'conversation (a structured outcome kept whole, and not kept)', key: 'workbench-conversation', path: paths.conversation(structuredData.conversation.id), data: structuredData, viewer: IDENTITY, title: structuredData.conversation.title });
 
   // The new-objective page: signed in, empty, every reason a viewer can't run, every composer error, every notice.

@@ -1563,6 +1563,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-cases/v1.json",
       "description": "Consumer Stability C05/C09/C11 (track PA, the inspection fix): every program decision case the program crawl delivered, joined by its run to what the consumer kept and every claim a board then bound to it, decided by the case's own expectation (issued, not issued, refused)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json",
+      "description": "Every retained structured outcome the content store held during the workbench crawl (test/helpers/workbench-admin.js): the final capability's whole outcome a finished turn keeps apart from its conversation, among them the 59,714-byte outcome past the members the views draw and the outcome at the API's delivery bound (Consumer Stability C09)."
     }
   ],
   "dispatches": [
