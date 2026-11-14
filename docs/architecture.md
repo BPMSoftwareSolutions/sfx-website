@@ -451,7 +451,7 @@ Referential integrity then reduces to ordinary schema validation. CI runs the ge
   - No UX change touches them.
 - **Tool self-tests** (the version gate, the deploy script and the GCP capability builder) run only when their tool changes. Every gate runs once in CI.
 
-A test never restates a contract. A rule a schema can state goes into the schema. Adding a check needs the owner's approval, recorded in the register.
+A test never restates a contract. A rule a schema can state goes into the schema. Adding a check needs the owner's approval, recorded in the register. A check that a plan the owner asked for names is approved with that plan (7.6), and the register says so.
 
 ### 7.5 Validator choice: keep zero runtime dependencies
 
@@ -470,6 +470,7 @@ A test never restates a contract. A rule a schema can state goes into the schema
 
 ### 7.6 Governance: keeping the invariants hard to change
 
+- **What needs the owner's decision: a violation of this model, and nothing else.** In the owner's words (2026-11-14): "as long as we're not violating the target architecture model, we're good." Work that holds to the target model of section 3 goes ahead without asking. That covers everything a plan the owner asked for names (its screens, contracts and version bumps, its checks and guard extensions, its reviews), every choice its invariants, contracts or evidence already settle, and every Ring 2 data edit. What needs the owner is a change that would violate the model. Examples: weakening a Ring 0 invariant or the schema constraint that states it; a boundary without an enforced contract; a dependency pointing outward (G1); a policy value as a literal in code; a runtime dependency in the image; a public page that varies by session; an admission without an approval. A plan names each statement it changes, with the contract version that carries it, and asking for that plan to be built decides them. A violation found while building, which no requested plan names, goes to the owner before it is made, with the invariant it would break. Releases are separate: a push to `main` deploys to production and waits for the owner's word ([deploy.md](deploy.md)), and so does anything that spends on the owner's accounts or grants a role.
 - **Versioned identity.** Every schema has an `$id` that includes its version, e.g. `https://www.sidefx.io/contracts/lead/v1.json`. A breaking change publishes a new version; it never edits a version in place.
 - **Breaking-change gate.** `scripts/contracts/compat.mjs` compares every authored contract with a base: in CI the PR's target branch or the commit before the push, locally `origin/main`. Under the same `$id`, any change except annotations (`title`, `description`, `$comment`, `examples`) fails, and so does a version that doesn't increase.
 - **Ownership (not yet in place).** A `CODEOWNERS` file requiring review for `contracts/**`, `src/generated/**`, `src/lib/**`, `src/server/**` and `designs/tokens.json`. It needs a repository admin (section 9).
