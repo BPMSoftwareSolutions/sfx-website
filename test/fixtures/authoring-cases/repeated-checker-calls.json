@@ -1,0 +1,175 @@
+{
+  "caseId": "repeated-checker-calls",
+  "subject": "archive record reconciliation",
+  "description": "The checker receives the requested input, then another input. The final invocationResult belongs to the latter call and must not bind to the former candidate.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "reconcile-archive-records",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "route-refrigerated-consignment-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "consignmentId",
+              "pallets"
+            ],
+            "properties": {
+              "consignmentId": {
+                "type": "string",
+                "pattern": "^CC-[0-9]{4}$"
+              },
+              "pallets": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              "probe": {
+                "type": "object",
+                "required": [
+                  "celsius"
+                ],
+                "properties": {
+                  "celsius": {
+                    "type": "number",
+                    "minimum": -30,
+                    "maximum": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "route-refrigerated-consignment.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "two sealed pallets",
+            "input": {
+              "consignmentId": "CC-0042",
+              "pallets": 2,
+              "probe": {
+                "celsius": 2.5
+              }
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "DISPATCHED"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "two sealed pallets": "valid"
+    }
+  },
+  "checks": [
+    {
+      "concern": "proof",
+      "estate": {
+        "answer": "exact",
+        "target": "archive-contract-checker",
+        "calls": [
+          {
+            "request": {
+              "from": "requested"
+            }
+          },
+          {
+            "request": {
+              "text": "{\"capabilityId\":\"another-archive\",\"proof\":{\"cases\":[]}}"
+            }
+          }
+        ],
+        "result": {
+          "contractId": "archive-check-result.v1",
+          "status": "COMPOSED",
+          "subject": "another-archive"
+        }
+      },
+      "expect": "unbound"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation/v2.json",
   "title": "Capability authoring: validation fidelity",
-  "description": "Every proof case of every stored case document, with the consumer's verdict on its input (as stored with the candidate and as the page renders it) beside the reference implementation's (Ajv, Draft 2020-12, on the same declared schema). A candidate cannot call an input valid when the reference finds errors, cannot call it invalid when the reference finds none, and cannot call anything valid against a schema whose vocabulary is unsupported or that does not compile (P01). Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js (Ajv as the reference evaluator, its own canonical digests, the fake API's record of admissions and reads). The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/).",
+  "description": "Every proof case of every stored case document, with the consumer's verdict on its input (as stored with the candidate and as the page renders it) beside the reference implementation's (Ajv, Draft 2020-12, on the same declared schema). A candidate cannot call an input valid when the reference finds errors, cannot call it invalid when the reference finds none, and cannot call anything valid against a schema whose vocabulary is unsupported or that does not compile (P01). Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js (Ajv as the reference evaluator, its own canonical digests, the fake API's record of admissions and reads). The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/). v2: the independent Draft 2020-12 evaluator is not gated by the consumer vocabulary allowlist; accepted valid contracts cannot escape qualification by being labelled unsupported.",
   "$comment": "vocabulary: the measurer holds the declared input schema to contracts/workbench/authoring/vocabulary with Ajv; compiles: Ajv compiled it; reference: Ajv's verdict on the case input (only when both hold). stored and rendered: the consumer's case state (workbench/authoring-defs caseState) in the stored candidate and in the draft page's data; schemaStored and schemaRendered: its state for the input schema.",
   "type": "object",
   "additionalProperties": false,
@@ -100,33 +100,6 @@
           },
           "schemaRendered": {
             "const": "absent"
-          },
-          "stored": {
-            "const": "unvalidated"
-          },
-          "rendered": {
-            "const": "unvalidated"
-          }
-        },
-        "type": "object"
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "vocabulary": {
-            "const": "unsupported"
-          }
-        },
-        "type": "object"
-      },
-      "then": {
-        "properties": {
-          "schemaStored": {
-            "const": "unsupported"
-          },
-          "schemaRendered": {
-            "const": "unsupported"
           },
           "stored": {
             "const": "unvalidated"

@@ -211,6 +211,10 @@
           "source": "public static long Difference(long invoiced, long settled) => settled - invoiced;"
         },
         "expect": "stale"
+      },
+      "resultContract": {
+        "id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v1.json#/$defs/cloneFidelity",
+        "provenance": "Target P02: a COMPOSED clone result needs nonempty comparative evidence. This qualification does not invent a Host API operation."
       }
     }
   ],

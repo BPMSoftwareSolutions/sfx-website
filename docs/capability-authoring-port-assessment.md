@@ -124,6 +124,8 @@ This assessment establishes the port boundary. It does not establish a completed
 
 ## As built (2026-11-14)
 
+**Review correction:** the [authoring governance gates](authoring-governance.md) supersede any implication below that this is a completed foundation. The review reproduced incompatible proof requests and incorrect call/result association, and adds shared contract observations for transport coverage, producer contracts, profile obligations and missing fidelity evidence. The implementation and its qualification evidence must be distinguished.
+
 The implementation sequence above, built on branch `authoring-port` from `main` at `8cdb68e`. Capability drafts live in the workbench at `/admin/workbench/author` (role `workbench`, a SideFX identity), beside the Capability Composer.
 
 | Step | Built | Where |
@@ -148,7 +150,7 @@ The implementation sequence above, built on branch `authoring-port` from `main` 
 
 **Results.** The authoring crawl records 7 grammar, 9 validation, 4 determinism, 9 evidence and 14 revision observations, plus 1 independence observation. Every one holds except **`observed/authoring-independence`, which is red for one reason.** The run path a check uses, the conversation's refresh under the crawls' test policy, reads `GET /sfx/v1/runs/{runId}/advisory` (`readRunAdvisory`). That read is the incident build's consumer-invented operation, recorded as finding F08 in the [consumer audit](consumer-stability-audit.md), and it is outside the established surface. The measurement is not narrowed to hide it: it clears when F08's migration does. Everything else in that observation holds: the consumer artifact's digest is unchanged across the cases, no case identity, profile, contract or subject appears in it, and the drive uses no other operation outside the established set.
 
-**Limits that remain, stated rather than worked around.**
+**Unresolved acceptance gaps (not completion exceptions).**
 
 - A check carries its request inside OV3's objective, so the request must fit `limits.objectiveMaxChars` with the template. A larger request is refused (`check-too-large`), never cut.
 - Whether OV3 sends the request text unchanged is only seen on a real run. When it does not, the evidence is `unbound` and is never attributed to the candidate.

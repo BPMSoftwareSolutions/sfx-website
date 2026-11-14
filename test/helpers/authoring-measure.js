@@ -62,8 +62,8 @@ export function grammarSupported(doc) {
 }
 
 /**
- * A declared schema against the vocabulary contract and the reference implementation: whether its vocabulary is
- * supported, whether Ajv compiles it, and Ajv's verdict on each instance (only when both hold).
+ * Evaluate the declared schema independently of the consumer's vocabulary subset. Otherwise a consumer could
+ * remove a keyword from its allowlist and suppress the very reference verdict that should expose that restriction.
  * @param {unknown} schema @param {unknown[]} instances
  * @returns {{vocabulary: 'absent'|'supported'|'unsupported', compiles: boolean, verdicts: ('valid'|'invalid'|'not-evaluated')[]}}
  */
@@ -71,14 +71,52 @@ export function reference(schema, instances) {
   const none = instances.map(() => /** @type {const} */ ('not-evaluated'));
   if (schema === undefined) return { vocabulary: 'absent', compiles: false, verdicts: none };
   const vocabulary = contractValidator().getSchema(contractId('workbench/authoring/vocabulary.schema.json'));
-  if (!vocabulary || !vocabulary(schema)) return { vocabulary: 'unsupported', compiles: true, verdicts: none };
+  const supported = !!vocabulary && vocabulary(schema);
   let validate;
   try {
     validate = new Ajv2020({ strict: false, allErrors: true }).compile(/** @type {any} */ (schema));
   } catch {
-    return { vocabulary: 'supported', compiles: false, verdicts: none };
+    return { vocabulary: supported ? 'supported' : 'unsupported', compiles: false, verdicts: none };
   }
-  return { vocabulary: 'supported', compiles: true, verdicts: instances.map((i) => (validate(i) ? 'valid' : 'invalid')) };
+  return { vocabulary: supported ? 'supported' : 'unsupported', compiles: true, verdicts: instances.map((i) => (validate(i) ? 'valid' : 'invalid')) };
+}
+
+/** Read a JSON pointer without interpreting capability identities. @param {any} value @param {string} pointer */
+export function atPointer(value, pointer) {
+  if (pointer === '') return value;
+  for (const part of pointer.slice(1).split('/').map((s) => s.replace(/~1/g, '/').replace(/~0/g, '~'))) {
+    if (value === null || typeof value !== 'object' || !Object.hasOwn(value, part)) return undefined;
+    value = value[part];
+  }
+  return value;
+}
+
+/**
+ * Evaluate a qualified contract against a value observed at a real consumer boundary. Acceptance lives in the
+ * qualification schema and observed/authoring-contract-fidelity, never in a case-specific assertion.
+ * @param {string} caseId @param {string} boundary @param {{id: string}} contract @param {unknown} value
+ */
+export function boundaryContract(caseId, boundary, contract, value) {
+  const validate = contractValidator().getSchema(contract.id);
+  if (!validate) throw new Error(`Unknown authoring qualification contract: ${contract.id}`);
+  validate(value);
+  return { caseId, boundary, contractId: contract.id, present: value !== undefined, errors: structuredClone(validate.errors ?? []) };
+}
+
+/**
+ * The output contract identifies invocationResult as the final CALL's result. Measure its input and target against
+ * the check, including later calls without a usable input. Do not search backward for a convenient matching call.
+ * @param {any} output @param {string} requestText @param {string | undefined} retainedTarget
+ */
+export function resultAssociation(output, requestText, retainedTarget) {
+  const call = Array.isArray(output?.turns) ? output.turns.filter((/** @type {any} */ t) => t?.action === 'CALL').at(-1) : undefined;
+  const sent = typeof call?.input?.input === 'string' ? call.input.input : call?.input?.payload?.input;
+  const target = output?.invocationResult?.executionTarget;
+  return {
+    resultRequestDigests: typeof sent === 'string' && target ? [...new Set([sha(requestText), sha(sent)])] : [],
+    resultTargets: typeof target === 'string' && typeof call?.capability === 'string' && retainedTarget
+      ? [...new Set([target, call.capability, retainedTarget])] : [],
+  };
 }
 
 /**

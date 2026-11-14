@@ -22,7 +22,15 @@ test('every observed contract holds for everything the running site emits', asyn
     await t.test(schema, () => {
       const observations = seen.get(schema) ?? [];
       assert.ok(observations.length > 0, `${schema}: the crawl observed nothing it governs`);
-      for (const { label, value } of observations) assertContract(schema, value, label);
+      const failures = [];
+      for (const { label, value } of observations) {
+        try {
+          assertContract(schema, value, label);
+        } catch (error) {
+          failures.push(error instanceof Error ? error.message : String(error));
+        }
+      }
+      assert.equal(failures.length, 0, failures.join('\n\n'));
     });
   }
 });

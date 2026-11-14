@@ -2,6 +2,10 @@
 
 **Contract schemas are the authority. Tests are not.**
 
+**Registered 2026-11-14, owner requested after reviewing the authoring port:** [authoring governance](authoring-governance.md) adds `observed/authoring-contract-fidelity` and `observed/authoring-transport`, and versions `authoring-evidence`, `authoring-validation` and `workbench/authoring-case` to v2. The same authoring crawl supplies actual boundary values, form/proposal availability and call/result associations. Versioned qualification schemas own the acceptance rules; JSON case documents reference them. The independent schema evaluator no longer accepts the consumer's vocabulary list as a reason to omit a verdict. These are intended red implementation gates, not waived failures, bespoke unit tests or a separate test runner. The earlier registration's assertion that advisory transport was the only authoring failure is superseded by these observations.
+
+`npm test` runs `node --test test`, restricting discovery to this checkout's registered test classes. The generic observed suite reports all violations of each contract. Other checkouts under `.claude/worktrees` and separately governed tool self-tests are not implicitly discovered by this command.
+
 A rule that a JSON Schema can state lives in a schema and is enforced by the generic contract suite. No test restates it. Hand-written tests carry maintenance cost and can drift, so they are kept to the minimum below. Every check that exists is listed in this file. One that isn't listed doesn't belong.
 
 Decided 2026-11-10. This file is the decision record: it resolves every open point in [test-analysis.md](test-analysis.md).

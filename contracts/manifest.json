@@ -549,7 +549,7 @@
       "description": "The capability drafts' own words (src/content/workbench.js authorCopy; docs/capability-authoring-port-assessment.md): navigation, labels, states, one message per diagnostic and notice code, and the check objective template. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v2.json",
       "dir": "test/fixtures/authoring-cases",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
       "description": "The capability authoring conformance cases the generic driver submits through the consumer path (test/helpers/workbench-author.js): unrelated subjects, identities and profiles, and the assessment's adversarial cases (docs/capability-authoring-port-assessment.md). Fixtures: no case is shipped."
@@ -1475,7 +1475,7 @@
       "description": "Supported grammar: every case document imported through the consumer path (test/helpers/workbench-author.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v2.json",
       "description": "Validation fidelity: every proof case's verdict beside the reference implementation's (test/helpers/workbench-author.js, test/helpers/authoring-measure.js)"
     },
     {
@@ -1483,7 +1483,7 @@
       "description": "Deterministic construction: every case constructed more than once, with independent digests (test/helpers/workbench-author.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-evidence/v1.json",
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-evidence/v2.json",
       "description": "Evidence completeness and binding: every estate check as drawn, beside its admissions, reads and request digests (test/helpers/workbench-author.js)"
     },
     {
@@ -1493,6 +1493,14 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-independence/v1.json",
       "description": "Consumer independence: the consumer artifact, the operations used and identity mentions across all cases (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v1.json",
+      "description": "Every declared qualification contract is evaluated against the actual request, retained result, stored draft or rendered view. A missing value or a schema violation is a failure, regardless of capability identity. These are offline qualification contracts, not proof of live estate publication."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-transport/v1.json",
+      "description": "Every requested check of an accepted authoring document must be offered and proposed intact. An objective prose limit cannot reduce the authoring document domain. Resource budgets remain; larger artifacts require the established authorized transport or retained references, not truncation or a consumer-only refusal."
     }
   ],
   "dispatches": [

@@ -36,7 +36,7 @@ import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, signIn } from './id
 import { startApp } from './server-harness.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
 import { composeBrowser, composeViews, noticeIn, schemaOf } from './workbench-compose.js';
-import { canonical, canonicalDigest, consumerDigest, difference, grammarSupported, mentionsOf, operationsOf, reference, requestTextOf, sha } from './authoring-measure.js';
+import { atPointer, boundaryContract, canonical, canonicalDigest, consumerDigest, difference, grammarSupported, mentionsOf, operationsOf, reference, requestTextOf, resultAssociation, sha } from './authoring-measure.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -70,7 +70,7 @@ const PICKS = new Set(['case', 'to']);
 /**
  * The run output the fake answers for a check, as the case's estate answer says: the output contract's own
  * route-shaped example, with the call the estate's record names and that capability's result.
- * @param {{answer: string, target?: string, result?: Record<string, unknown>}} estate @param {string} requestText
+ * @param {{answer: string, target?: string, result?: Record<string, unknown>, calls?: {target?: string, request: {from?: string, text?: string}}[]}} estate @param {string} requestText
  */
 function estateOutput(estate, requestText) {
   const routed = structuredClone(schemaOf('external/sfx-api/output.schema.json').examples.find((/** @type {any} */ e) => e.output.invocationResult)).output;
@@ -82,6 +82,13 @@ function estateOutput(estate, requestText) {
   // Another input: the same request with one character more, as an agent that rewrote it would send it.
   const sent = estate.answer === 'other-input' ? `${requestText} ` : requestText;
   const output = { ...routed, turnCount: 2, turns: [{ turn: 1, action: 'CONTROL' }, call(sent)], capabilityId: target };
+  if (estate.calls) {
+    output.turns = [{ turn: 1, action: 'CONTROL' }, ...estate.calls.map((c, i) => ({
+      ...call(c.request.from === 'requested' ? requestText : /** @type {string} */ (c.request.text)),
+      turn: i + 2, capability: c.target ?? target,
+    }))];
+    output.turnCount = output.turns.length;
+  }
   if (estate.answer === 'exact' && estate.result) output.invocationResult = { executionTarget: target, disposition: 'terminated', result: structuredClone(estate.result) };
   return { output, sent: estate.answer === 'no-result' || estate.answer === 'exact' || estate.answer === 'other-input' ? sent : undefined };
 }
@@ -187,8 +194,9 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
    * Observe one check as drawn now.
    * @param {any} c the case @param {string} id the draft @param {string} checkId @param {{concern: string}} k
    * @param {string | undefined} expected @param {number} approved @param {string | undefined} received the text the estate's call received
+   * @param {any} delivered the output actually supplied to the fake's run
    */
-  async function observeCheck(c, id, checkId, k, expected, approved, received) {
+  async function observeCheck(c, id, checkId, k, expected, approved, received, delivered) {
     const { data } = await draftPage(`${c.caseId}: the ${k.concern} check drawn`, id);
     const doc = await draftDoc(id);
     const view = data.checks.find((/** @type {any} */ x) => x.checkId === checkId);
@@ -211,7 +219,12 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       reads,
       requestDigests: unique([check.requestDigest, ...(kept ? [sha(requestTextOf(kept.document, check.concern))] : []), ...(received !== undefined ? [sha(received)] : [])]),
       candidateDigests: unique([check.candidateDigest, doc.candidate.digest]),
+      ...resultAssociation(delivered, kept ? requestTextOf(kept.document, check.concern) : '', check.evidence?.target),
     });
+    if (/** @type {any} */ (k).resultContract && check.evidence) {
+      observe('observed/authoring-contract-fidelity.schema.json', `${c.caseId}: retained ${k.concern} result`,
+        boundaryContract(c.caseId, 'result', /** @type {any} */ (k).resultContract, check.evidence.result));
+    }
   }
 
   /**
@@ -279,6 +292,11 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
 
     // Validation fidelity: each case beside the reference implementation.
     const { data } = await draftPage(`${c.caseId}: the imported draft`, id);
+    for (const requirement of c.requirements ?? []) {
+      const value = atPointer(requirement.subject === 'stored' ? doc : data, requirement.pointer);
+      observe('observed/authoring-contract-fidelity.schema.json', `${c.caseId}: ${requirement.boundary}`,
+        boundaryContract(c.caseId, requirement.boundary, requirement.contract, value));
+    }
     const inputs = doc.document.proof.cases.map((/** @type {any} */ k) => k.input);
     const ref = reference(doc.document.contracts.input.schema, inputs);
     doc.document.proof.cases.forEach((/** @type {any} */ k, /** @type {number} */ i) => {
@@ -324,20 +342,33 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
     for (const k of c.checks ?? []) {
       const { page, data: shown } = await draftPage(`${c.caseId}: before the ${k.concern} check`, id);
       const request = shown.requests.find((/** @type {any} */ r) => r.concern === k.concern);
+      if (k.requestContract) {
+        observe('observed/authoring-contract-fidelity.schema.json', `${c.caseId}: ${k.concern} request`,
+          boundaryContract(c.caseId, 'request', k.requestContract, request ? JSON.parse(request.text) : undefined));
+      }
+      const offered = !!workbenchForm(page.text, paths.authorDraft(id), { intent: 'author-check', concern: k.concern });
+      const transport = { caseId: c.caseId, concern: k.concern, documentBytes: Buffer.byteLength(canonical((await draftDoc(id)).document)), requestBytes: Buffer.byteLength(request?.text ?? ''), offered };
+      if (!offered) {
+        observe('observed/authoring-transport.schema.json', `${c.caseId}: ${k.concern} not offered`, { ...transport, proposed: false });
+        continue;
+      }
       const admitted = owner.fake.admissions.length;
       const asked = await send(`${c.caseId}: ask the estate to check the ${k.concern}`, page, paths.authorDraft(id), { intent: 'author-check', concern: k.concern });
       const conversationId = conversationIn(asked.location);
-      assert.ok(conversationId, `${c.caseId}: the ${k.concern} check is proposed in a conversation`);
+      observe('observed/authoring-transport.schema.json', `${c.caseId}: ${k.concern} proposal`, { ...transport, proposed: !!conversationId });
       assert.equal(owner.fake.admissions.length, admitted, `${c.caseId}: asking for a check admits nothing (X2, W1)`);
+      if (!conversationId) continue;
       const checkId = (await draftDoc(id)).checks.at(-1).checkId;
       let approved = 0;
       /** @type {string | undefined} */
       let received;
+      let delivered;
       if (k.approve !== false) {
         const scripted = k.estate.answer === 'failed' ? null : estateOutput(k.estate, request.text);
         if (scripted) {
           owner.fake.planRuns({ given: scripted.output });
           received = scripted.sent;
+          delivered = scripted.output;
         } else owner.fake.planRuns({ states: [null, 'running', 'failed'], output: 'not-found' });
         const at = paths.conversation(/** @type {string} */ (conversationId));
         const turn = workbenchForms(asked.page.text, at, 'approve').at(-1)?.get('turn');
@@ -352,10 +383,10 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         }
         owner.fake.planRuns();
       }
-      await observeCheck(c, id, checkId, k, k.expect, approved, received);
+      await observeCheck(c, id, checkId, k, k.expect, approved, received, delivered);
       if (k.then) {
         await edit(c, id, { edit: k.then.edit, fields: k.then.fields });
-        await observeCheck(c, id, checkId, k, k.then.expect, approved, received);
+        await observeCheck(c, id, checkId, k, k.then.expect, approved, received, delivered);
       }
     }
 

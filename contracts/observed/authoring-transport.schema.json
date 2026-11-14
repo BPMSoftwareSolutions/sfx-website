@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-transport/v1.json",
+  "title": "Authoring transport covers accepted documents",
+  "description": "Every requested check of an accepted authoring document must be offered and proposed intact. An objective prose limit cannot reduce the authoring document domain. Resource budgets remain; larger artifacts require the established authorized transport or retained references, not truncation or a consumer-only refusal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "concern",
+    "documentBytes",
+    "requestBytes",
+    "offered",
+    "proposed"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "concern": {
+      "type": "string",
+      "minLength": 1
+    },
+    "documentBytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "requestBytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "offered": {
+      "const": true
+    },
+    "proposed": {
+      "const": true
+    }
+  },
+  "examples": [
+    {
+      "caseId": "example",
+      "concern": "proof",
+      "documentBytes": 200,
+      "requestBytes": 100,
+      "offered": true,
+      "proposed": true
+    }
+  ]
+}

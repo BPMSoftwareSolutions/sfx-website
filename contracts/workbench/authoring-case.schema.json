@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/authoring-case/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-case/v2.json",
   "title": "Capability authoring conformance case",
-  "description": "One case the generic authoring driver submits through the consumer path (test/fixtures/authoring-cases/, a manifest directory source; docs/capability-authoring-port-assessment.md, Contract-driven qualification): an authoring document as JSON (or raw text that is not JSON), the business subject it stands for, its expected import classification, the expected validity of its proof cases, the edits to make, and the estate checks to ask for with the answer the fake estate gives each and the state the page must draw. Variation lives here, never in code.",
+  "description": "One case the generic authoring driver submits through the consumer path (test/fixtures/authoring-cases/, a manifest directory source; docs/capability-authoring-port-assessment.md, Contract-driven qualification): an authoring document as JSON (or raw text that is not JSON), the business subject it stands for, its expected import classification, the expected validity of its proof cases, the edits to make, and the estate checks to ask for with the answer the fake estate gives each and the state the page must draw. Variation lives here, never in code. v2: qualified boundary contracts, generic JSON-pointer requirements and multiple calls to the same capability expose transport, request, profile and result-association gaps.",
   "$comment": "The document is deliberately unconstrained: adversarial cases submit unknown grammars, members outside the grammar and wrong nested types. The estate answer is what the fake API's run output carries for the check's run: exact (a call that received exactly the check's request text, with the capability's result), other-input (a call that received another text), no-call, no-result (the matching call without a result), failed (the run fails without an output). target and result are the estate capability's identity and result as data.",
   "type": "object",
   "additionalProperties": false,
@@ -155,6 +155,51 @@
               },
               "result": {
                 "type": "object"
+              },
+              "calls": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "request"
+                  ],
+                  "properties": {
+                    "target": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "request": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "from"
+                          ],
+                          "properties": {
+                            "from": {
+                              "const": "requested"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "text"
+                          ],
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           },
@@ -215,6 +260,44 @@
               }
             },
             "$comment": "An edit after the evidence is kept, and the state the check must be drawn in afterwards (stale after a change of meaning)."
+          },
+          "requestContract": {
+            "$ref": "#/$defs/qualificationContract"
+          },
+          "resultContract": {
+            "$ref": "#/$defs/qualificationContract"
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "boundary",
+          "subject",
+          "pointer",
+          "contract"
+        ],
+        "properties": {
+          "boundary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subject": {
+            "enum": [
+              "stored",
+              "view"
+            ]
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+          },
+          "contract": {
+            "$ref": "#/$defs/qualificationContract"
           }
         }
       }
@@ -253,5 +336,26 @@
         "import": "stored"
       }
     }
-  ]
+  ],
+  "$defs": {
+    "qualificationContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^https://www\\.sidefx\\.io/contracts/[^ ]+/v[1-9][0-9]*\\.json(?:#.*)?$"
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    }
+  }
 }
