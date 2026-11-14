@@ -673,7 +673,14 @@
       "digest": "Digest",
       "mediaType": "Media type",
       "bytes": "Size",
-      "draftRevision": "Draft preview"
+      "draftRevision": "Draft preview",
+      "structuredOmitted": {
+        "value": "The final capability’s structured outcome holds a value JSON can’t keep exactly, so the workbench didn’t keep it.",
+        "depth": "The final capability’s structured outcome is nested deeper than the workbench keeps ({bound} levels), so it wasn’t kept.",
+        "members": "The final capability’s structured outcome has more members than the workbench keeps ({bound}), so it wasn’t kept.",
+        "bytes": "The final capability’s structured outcome ({size}) is larger than the workbench keeps ({bound}), so it wasn’t kept."
+      },
+      "inspectRun": "Read it on the run’s page"
     },
     "review": {
       "label": "The review",

@@ -3,14 +3,14 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate714;
-const schema885 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/incident-state/v1.json","title":"Incident state answer","description":"GET <adminWorkbench>/network/incidents/{incidentId}/state: what an active incident's page polls every policy/workbench operations.pollSeconds (docs/incident-operations-plan.md 7.2, RD7): the read's revision and whether the read held. When the revision changes, the page fetches itself again and swaps in what the server rendered.","$comment":"GD9: no code, label or identifier of anyone's request, and nothing else: additionalProperties false, so none can be added. The server reads the incident with the viewer's own bearer at most once per operations.readCacheSeconds, for that person only (RD7). Validated before it is sent. The boundary correction of 2026-11-14: the revision is how many read-incident outcomes are kept for the incident (workbench/query-capture), and held whether a kept outcome (its own, or the latest list's row) names it; the answer reads the store only, so a poll observes what an approved run kept and never admits or reads anything (X2).","type":"object","additionalProperties":false,"required":["revision","held"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"The website's count of the distinct answers this person's reads of the incident returned: it changes whenever the incident changed."},"held":{"type":"boolean","$comment":"Whether the last read held (answered within its contract). false: the page says the read is unavailable and shows what was last read as last read."}},"examples":[{"revision":4,"held":true},{"revision":4,"held":false}]};
+export const validate = validate716;
+const schema888 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/incident-state/v1.json","title":"Incident state answer","description":"GET <adminWorkbench>/network/incidents/{incidentId}/state: what an active incident's page polls every policy/workbench operations.pollSeconds (docs/incident-operations-plan.md 7.2, RD7): the read's revision and whether the read held. When the revision changes, the page fetches itself again and swaps in what the server rendered.","$comment":"GD9: no code, label or identifier of anyone's request, and nothing else: additionalProperties false, so none can be added. The server reads the incident with the viewer's own bearer at most once per operations.readCacheSeconds, for that person only (RD7). Validated before it is sent. The boundary correction of 2026-11-14: the revision is how many read-incident outcomes are kept for the incident (workbench/query-capture), and held whether a kept outcome (its own, or the latest list's row) names it; the answer reads the store only, so a poll observes what an approved run kept and never admits or reads anything (X2).","type":"object","additionalProperties":false,"required":["revision","held"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":999999999,"$comment":"The website's count of the distinct answers this person's reads of the incident returned: it changes whenever the incident changed."},"held":{"type":"boolean","$comment":"Whether the last read held (answered within its contract). false: the page says the read is unavailable and shows what was last read as last read."}},"examples":[{"revision":4,"held":true},{"revision":4,"held":false}]};
 
-function validate714(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate716(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/incident-state/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate714.evaluated;
+const evaluated0 = validate716.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -108,7 +108,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate714.errors = vErrors;
+validate716.errors = vErrors;
 return errors === 0;
 }
-validate714.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate716.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

@@ -8,7 +8,7 @@
 import { IN_FLIGHT, latestOf } from './service.js';
 
 /** @typedef {import('./service.js').Live} Live */
-/** @typedef {import('../../lib/outcome-view.js').OutcomeModel} OutcomeModel */
+/** @typedef {import('./outcomes.js').DrawnAnswer} DrawnAnswer */
 /** @typedef {{id: string, name: string, color: string, description?: string}} Project */
 
 const DAY_MS = 86_400_000;
@@ -116,9 +116,10 @@ function journeyOf(turn, live, scope, names) {
 /**
  * One turn as the conversation view shows it: never its idempotency key.
  * @param {any} turn @param {boolean} latest @param {Live | undefined} live @param {Record<string, any> | undefined} scope
- * @param {Readonly<Record<string, string>>} names @param {OutcomeModel | undefined} outcome the answer as drawn (./outcomes.js)
+ * @param {Readonly<Record<string, string>>} names @param {DrawnAnswer | undefined} drawn the answer as drawn (./outcomes.js): the turn's kept
+ *   structured outcome when it kept one, with OV3's reply drawn beside it (view v8 reply), else the reply
  */
-function turnOf(turn, latest, live, scope, names, outcome) {
+function turnOf(turn, latest, live, scope, names, drawn) {
   return {
     turnId: turn.turnId,
     ...(turn.objective !== undefined ? { objective: turn.objective } : {}),
@@ -132,7 +133,7 @@ function turnOf(turn, latest, live, scope, names, outcome) {
     ...(turn.uncertain ? { uncertain: turn.uncertain } : {}),
     ...(live ? { live: liveOf(live) } : {}),
     ...(turn.result ? { result: turn.result } : {}),
-    ...(outcome ? { outcome } : {}),
+    ...(drawn ? { outcome: drawn.outcome, ...(drawn.reply ? { reply: drawn.reply } : {}) } : {}),
     ...journeyOf(turn, live, scope, names),
   };
 }
@@ -151,7 +152,7 @@ function liveOf(live) {
  * A conversation with its turns (view conversation.conversation).
  * @param {any} doc @param {Map<string, Live>} live @param {Map<string, Record<string, any>>} [scopes] each ready service turn's scope
  * @param {Readonly<Record<string, string>>} [names] declared names by capability id (the service chip's name)
- * @param {Map<string, OutcomeModel>} [outcomes] each finished turn's answer as drawn (./outcomes.js)
+ * @param {Map<string, DrawnAnswer>} [outcomes] each finished turn's answer as drawn (./outcomes.js)
  * @param {{id: string, title: string}} [composition] the composition whose own conversation this is, while the person
  *   still has it (docs/capability-composer-plan.md 6.8: back to its composition)
  */

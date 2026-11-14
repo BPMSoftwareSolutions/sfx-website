@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/operations-view/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations-view/v3.json",
   "title": "Incident operations view data",
   "description": "What each incident operations page receives as ctx.data (docs/incident-operations-plan.md 6.3, 7.2, 7.8 and 8; page-context v14): the network's Service levels, Incidents, Rehearsals and Runs tabs, one signal, one incident, one rehearsal and one run. Each page is the common chrome (the form token, the sidebar, the network's state, the notice, the network's tab bar) plus its region's part (contracts/workbench/operations/*.schema.json), so a region's data changes in its part only.",
-  "$comment": "X8, 6.4: every block has its state (workbench/operations-defs absence). RI12: the frame knows only the three facts of 3.4, the cohort and the signal kinds; every word about a record arrives as data and is drawn through the record's outcome view. Views receive this and never a credential (H5). Paths are not data: views build them with src/lib/workbench-paths.js.",
+  "$comment": "X8, 6.4: every block has its state (workbench/operations-defs absence). RI12: the frame knows only the three facts of 3.4, the cohort and the signal kinds; every word about a record arrives as data and is drawn through the record's outcome view. Views receive this and never a credential (H5). Paths are not data: views build them with src/lib/workbench-paths.js. v3: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed.",
   "$defs": {
     "serviceLevels": {
       "type": "object",
@@ -17,19 +17,19 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/notice"
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkTabs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkTabs"
         },
         "serviceLevels": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/health/v2.json#/$defs/serviceLevels"
@@ -49,19 +49,19 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/notice"
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkTabs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkTabs"
         },
         "signal": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/health/v2.json#/$defs/signal"
@@ -81,19 +81,19 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/notice"
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkTabs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkTabs"
         },
         "incidents": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v2.json#/$defs/incidents"
@@ -113,19 +113,19 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/notice"
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkTabs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkTabs"
         },
         "incident": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v2.json#/$defs/incident"
@@ -145,19 +145,19 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/notice"
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkTabs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkTabs"
         },
         "rehearsals": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/rehearsals/v2.json#/$defs/rehearsals"
@@ -177,19 +177,19 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/notice"
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkTabs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkTabs"
         },
         "rehearsal": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/rehearsals/v2.json#/$defs/rehearsal"
@@ -209,19 +209,19 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/notice"
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkTabs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkTabs"
         },
         "runs": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/runs"
@@ -241,19 +241,19 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "notice": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/notice"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/notice"
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkTabs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkTabs"
         },
         "run": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/run"

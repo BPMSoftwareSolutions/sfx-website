@@ -184,7 +184,7 @@ function violation(item, contractId) {
  * @param {any} d ctx.data @param {any} item its proposal (compose/proposal item) @param {any} turn @param {unknown} answer the answer as drawn
  */
 export function proposalAnswer(d, item, turn, answer) {
-  if (item.state === 'violation') return html`${violation(item, turn.outcome?.contractId)}${answer}`;
+  if (item.state === 'violation') return html`${violation(item, item.contractId)}${answer}`;
   return tray(d, item);
 }
 
@@ -283,8 +283,7 @@ export function proposalInspector(d, o = {}) {
   const item = (d.proposal.items ?? []).find((/** @type {any} */ i) => i.turn === d.selection.turn);
   const kicker = fillHtml(P.ofProposal, { turn: html`<a href="#turn-${d.selection.turn}">${shortId(d.selection.turn)}</a>` });
   if (!item || item.state === 'violation') {
-    const turn = d.ov3.thread.conversation?.turns.find((/** @type {any} */ t) => t.turnId === d.selection.turn);
-    return panel(d, { ic: 'meaning', title: P.meaningPart, kicker, body: html`<section class="wb-cc-section">${item ? violation(item, turn?.outcome?.contractId) : ''}</section>` });
+    return panel(d, { ic: 'meaning', title: P.meaningPart, kicker, body: html`<section class="wb-cc-section">${item ? violation(item, item.contractId) : ''}</section>` });
   }
   const stale = item.state === 'stale';
   const proposed = item.state === 'proposed';

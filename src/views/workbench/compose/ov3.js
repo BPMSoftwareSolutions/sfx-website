@@ -118,13 +118,14 @@ export function ov3Panel(d, ctx, o = {}) {
   const conversation = t.state === 'ok' ? t.conversation : null;
   const busy = Boolean(conversation && t.polling);
   // Each turn as the conversation's page draws it: the same data (workbench/view conversation) and the same renderer;
-  // a turn that answered with OV3's proposal contract draws its proposal there (CC9: ./proposal.js).
+  // a turn that answered with OV3's proposal contract draws its proposal there in place of that answer (CC9:
+  // ./proposal.js), and any other answer it kept (its structured outcome, or OV3's reply beside it) as drawn.
   const page = { token: d.token, run: d.run, network: d.network, conversation };
   const proposals = new Map((d.proposal?.items ?? []).map((/** @type {any} */ i) => [i.turn, i]));
-  /** @param {any} turn @param {unknown} answer */
-  const answerOf = (turn, answer) => {
+  /** @param {any} turn @param {unknown} answer @param {any} model the answer's model, as drawn */
+  const answerOf = (turn, answer, model) => {
     const item = proposals.get(turn.turnId);
-    return item ? proposalAnswer(d, item, turn, answer) : undefined;
+    return item && model?.kind !== 'prose' && model?.contractId === item.contractId ? proposalAnswer(d, item, turn, answer) : undefined;
   };
   const where = { inComposition: { max: p.size.max, checkAt: { action: paths.composition(d.composition.id), fields: selectionOf(d) }, answerOf } };
   const turns = conversation

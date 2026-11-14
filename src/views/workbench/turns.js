@@ -14,7 +14,9 @@
  *   completed, failed     the outcome as answered: the run's declared outcome and the review it opens
  *                         (./outcome.js), OV3's fulfillment and dispositions, the steps, OV3's turns, the failure,
  *                         the answer as drawn (its published view, the generic view or Markdown, with the exact data a
- *                         tab away: ./outcome/index.js, docs/outcome-views-plan.md 4.4), and the receipts (run id,
+ *                         tab away: ./outcome/index.js, docs/outcome-views-plan.md 4.4): the final capability's
+ *                         structured outcome the turn kept, whole, with OV3's reply drawn beside it, or the note that
+ *                         it was not kept, which bound it passed and its run's page (C09); and the receipts (run id,
  *                         digest, read)
  *   uncertain, refused,   honest notes; an uncertain run may exist (W2)
  *   cancelled, superseded
@@ -39,7 +41,7 @@ import { icon } from './icons.js';
 import { post, hidden } from './forms.js';
 import { miniEmblem } from './art.js';
 import { paths } from './menus.js';
-import { time, duration, secondsBetween, shortDigest } from './format.js';
+import { time, duration, secondsBetween, shortDigest, bytes } from './format.js';
 import { fromChip } from './services.js';
 import { scopeBlocks } from './scope.js';
 import { observationLine, progressBody, routeList, keptList, truncatedNote, announcement } from './progress.js';
@@ -55,11 +57,11 @@ import { aboutChip } from './incidents.js';
 /** @typedef {import('../layout.js').PageContext} PageContext */
 /**
  * Where a turn is drawn.
- * @typedef {{inComposition?: {max: number, checkAt: {action: string, fields: Record<string, string>}, answerOf?: (turn: any, answer: unknown) => unknown}}} TurnOptions
+ * @typedef {{inComposition?: {max: number, checkAt: {action: string, fields: Record<string, string>}, answerOf?: (turn: any, answer: unknown, model: any) => unknown}}} TurnOptions
  *   inComposition: in its composition's OV3 panel (src/views/workbench/compose/ov3.js): max, the objective's bound;
  *   checkAt, the GET "Check now" makes there (the composer, with its selection), so it never leaves the composer;
- *   answerOf, the answer area of a turn that answered with OV3's proposal contract (the proposal tray, or what the answer
- *   violates: src/views/workbench/compose/proposal.js), undefined for any other answer.
+ *   answerOf, the answer area of one answer a turn drew (with its model) that names OV3's proposal contract (the proposal
+ *   tray, or what the answer violates: src/views/workbench/compose/proposal.js), undefined for any other answer.
  */
 
 /** The instruction box an Edit of a composed turn goes to (src/views/workbench/compose/ov3.js). */
@@ -260,25 +262,42 @@ function followed(p) {
 }
 
 /**
- * A composed turn's answer in its composition's OV3 panel, in OV3's own frame (CC9; the design's screens 22, 25 and
- * 26): one that answered with the proposal contract as its proposal (TurnOptions answerOf); for "why" (a card or a
- * binding) an explanation, marked as inference and as not the estate's finding; otherwise an answer, not a proposal:
- * nothing in it can change the canvas.
- * @param {any} turn @param {unknown} answer the answer as drawn @param {TurnOptions} o
+ * A composed turn's answers in its composition's OV3 panel, in OV3's own frame (CC9; the design's screens 22, 25 and
+ * 26): an answer that named the proposal contract as its proposal (TurnOptions answerOf), in place of that answer only;
+ * the rest (the turn's kept structured outcome, or OV3's reply beside it, C09) for "why" (a card or a binding) as an
+ * explanation, marked as inference and as not the estate's finding; otherwise as an answer, not a proposal: nothing in
+ * it can change the canvas.
+ * @param {any} turn @param {{model: any, html: unknown}[]} parts the answers as drawn, each with its model @param {TurnOptions} o
  */
-function inferenceFrame(turn, answer, o) {
-  const proposal = o.inComposition?.answerOf?.(turn, answer);
-  if (proposal) return proposal;
+function inferenceFrame(turn, parts, o) {
+  const drawn = parts.map((p) => ({ html: p.html, proposal: o.inComposition?.answerOf?.(turn, p.html, p.model) }));
+  const proposals = drawn.flatMap((p) => (p.proposal ? [p.proposal] : []));
+  const rest = drawn.flatMap((p) => (p.proposal ? [] : [p.html]));
+  if (!rest.length) return proposals;
+  const answer = html`${rest}`;
   const T = cc.ask.turn;
   const c = turn.compose;
   if (c.card || c.binding) {
-    return html`<section class="wb-inf" aria-label="${T.explanation}">
+    return html`${proposals}<section class="wb-inf" aria-label="${T.explanation}">
       <header class="wb-inf-h"><span class="wb-inf-ava" aria-hidden="true">${miniEmblem(false)}</span><div><b>${icon('explanation', 'wb-i-xs')}${T.explanation}</b><span>${T.by} · ${time(turn.result.readAt)}</span></div></header>
       <p class="wb-inf-note">${T.notFinding}</p>
       <div class="wb-inf-b">${answer}</div>
     </section>`;
   }
-  return html`<div class="wb-nap">${icon('info', 'wb-i-sm')}<div><b>${T.answer}</b><p>${T.answerText}</p></div></div>${answer}`;
+  return html`${proposals}<div class="wb-nap">${icon('info', 'wb-i-sm')}<div><b>${T.answer}</b><p>${T.answerText}</p></div></div>${answer}`;
+}
+
+/**
+ * The final capability's structured outcome a turn did not keep (workbench/retained-result output.structuredOmitted;
+ * Consumer Stability C09): which bound it passed, the contract it named, and its run's page, which reads the run's output
+ * again (src/server/workbench/runs.js). Nothing of the document is shown here: the turn kept none of it.
+ * @param {any} turn @param {{reason: string, bound?: number, bytes?: number, contractId?: string}} omitted
+ */
+function structuredOmitted(turn, omitted) {
+  const S = ui.outcome.structuredOmitted;
+  const bound = omitted.bound === undefined ? '' : omitted.reason === 'bytes' ? bytes(omitted.bound) : num(omitted.bound);
+  const text = fill(S[omitted.reason] ?? S.value, { bound, size: omitted.bytes === undefined ? '' : bytes(omitted.bytes) });
+  return html`<p class="wb-out-cut">${icon('info', 'wb-i-xs')}<span>${text}${omitted.contractId ? html` <code>${omitted.contractId}</code>` : ''}${turn.runId ? html` <a href="${paths.networkRun(turn.runId)}">${ui.outcome.inspectRun}</a>` : ''}</span></p>`;
 }
 
 /**
@@ -295,9 +314,15 @@ function runResult(ctx, d, turn, o) {
   const id = `run-${turn.turnId}`;
   const took = secondsBetween(r.startedAt, r.endedAt);
   const model = turn.outcome;
-  const editorHref = ctx.viewer?.roles.includes('views') && isViewContractId(model?.contractId)
-    ? paths.withQuery(paths.view(model.contractId), { sample: turn.turnId })
+  /** "Edit view" or "Design a view" for a viewer holding the views role, with this turn as its sample. @param {any} m */
+  const editorHrefOf = (m) => ctx.viewer?.roles.includes('views') && isViewContractId(m?.contractId)
+    ? paths.withQuery(paths.view(m.contractId), { sample: turn.turnId })
     : undefined;
+  // The answers as drawn (C09): OV3's reply drawn beside the structured outcome the turn kept, then the answer.
+  const parts = [
+    ...(turn.reply ? [{ model: turn.reply, html: outcomeCard(turn.reply, { id: `reply-${turn.turnId}`, editorHref: editorHrefOf(turn.reply) }) }] : []),
+    ...(model ? [{ model, html: outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref: editorHrefOf(model) }) }] : []),
+  ];
   const steps = out?.steps ?? [];
   const counts = [
     out?.turnCount !== undefined ? [ui.turn.steps, out.turnCount] : null,
@@ -329,7 +354,8 @@ function runResult(ctx, d, turn, o) {
       ${counts.length ? html`<div class="wb-run-foot">${counts.map(([label, n]) => html`<span>${label} <b>${n}</b></span>`)}</div>` : ''}
     </section>
     ${failed ? failure(r.failure) : ''}
-    ${model ? (turn.compose && o.inComposition ? inferenceFrame(turn, outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref }), o) : outcomeCard(model, { id: `outcome-${turn.turnId}`, editorHref })) : ''}
+    ${out?.structuredOmitted ? structuredOmitted(turn, out.structuredOmitted) : ''}
+    ${parts.length ? (turn.compose && o.inComposition ? inferenceFrame(turn, parts, o) : parts.map((p) => p.html)) : ''}
     <div class="wb-receipts" aria-label="${ui.turn.receipts}">
       ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
       ${r.digest ? html`<span class="wb-rc" title="${r.digest}">${icon('shield', 'wb-i-xs')}${ui.turn.digest} <code>${shortDigest(r.digest)}</code>${copyButton(r.digest, ui.turn.digest)}</span>` : ''}

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/view/v7.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/view/v8.json",
   "title": "Workbench view data",
-  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own.",
+  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own. v8 (Consumer Stability C09; docs/consumer-stability-audit.md F03): a finished turn's result is workbench/retained-result v1, and the answer as drawn is its kept structured outcome when it kept one, with OV3's reply drawn beside it (reply).",
   "$defs": {
     "token": {
       "type": "string",
@@ -385,7 +385,7 @@
           }
         },
         "result": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/result"
+          "$ref": "https://www.sidefx.io/contracts/workbench/retained-result/v1.json"
         },
         "kind": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"
@@ -404,7 +404,11 @@
         },
         "outcome": {
           "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
-          "$comment": "The answer as drawn (docs/outcome-views-plan.md 4.4): the kept reply classified and resolved against its published view, or the generic view, or Markdown."
+          "$comment": "The answer as drawn (docs/outcome-views-plan.md 4.4, V1): the turn's kept structured outcome (retained-result output.structured) whole, through its published view or the generic view, its Data tab its exact JSON (v8, C09); else the kept reply classified and resolved against its published view, or the generic view, or Markdown."
+        },
+        "reply": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+          "$comment": "v8 (C09, F03): OV3's reply as drawn, classified and resolved like any answer, when the answer as drawn (outcome) is the turn's kept structured outcome, so neither replaces the other. Absent when the reply is the answer."
         },
         "declaredOutcome": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/outcome",
@@ -463,6 +467,11 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v2.json#/$defs/about",
           "$comment": "v6 (RD6): the incident an act's turn is about (src/server/workbench/incidents.js)."
         }
+      },
+      "dependentRequired": {
+        "reply": [
+          "outcome"
+        ]
       }
     },
     "base": {
@@ -2224,13 +2233,13 @@
       }
     },
     "views": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v6.json#/$defs/views"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/views"
     },
     "view-editor": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v6.json#/$defs/view-editor"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/view-editor"
     },
     "view-history": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v6.json#/$defs/view-history"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/view-history"
     }
   },
   "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\"). v4 (docs/capability-composer-plan.md 6.8, CD8): a conversation started from a composition links back to it, and an objective composed from one shows its instruction and the candidate revision it carried. v5: references the notice codes of query/workbench v5 (the Capability Composer's proposal notices, CC9). v6 (docs/incident-operations-plan.md 6.7, 7.2, 7.8, 8): the network's tab bar is one data-driven list (networkTabs items, from policy/workbench surfaces); the Service levels tab's data moved to the health part (workbench/operations/health, through workbench/operations-view); nav carries the incident pill and the palette's operations entries (operations); a turn carries its advisory (person part), the run it continues (runs part) and the incident an act is about (incident part); a conversation names the incident it was started from. References query/workbench v6, workbench/conversation v5, workbench/views-page v5 and workbench/outcome-model v2."

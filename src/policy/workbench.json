@@ -39,7 +39,9 @@
   "retained": {
     "replyMaxChars": 64000,
     "stepsMax": 60,
-    "reasonMaxChars": 400
+    "reasonMaxChars": 400,
+    "structuredPointer": "/invocationResult/result",
+    "structuredMaxBytes": 65536
   },
   "observe": {
     "maxEventBytes": 1048576,

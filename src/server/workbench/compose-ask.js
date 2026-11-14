@@ -30,8 +30,8 @@ import { conversationOf, pollingOf } from './view.js';
 /**
  * The composition's own conversation as one page reads it (threadOf): the panel's thread (ask.schema.json thread); the
  * conversation as stored, or null while the composition has none; and each finished turn's answer as drawn
- * (./outcomes.js), by turn.
- * @typedef {{thread: Record<string, any>, conversation: any | null, outcomes: Map<string, import('../../lib/outcome-view.js').OutcomeModel>}} Thread
+ * (./outcomes.js: its kept structured outcome, with OV3's reply beside it, else the reply), by turn.
+ * @typedef {{thread: Record<string, any>, conversation: any | null, outcomes: Map<string, import('./outcomes.js').DrawnAnswer>}} Thread
  */
 
 /** Write attempts before recording the composition's conversation is given up as a conflict. */

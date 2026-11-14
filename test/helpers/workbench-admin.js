@@ -27,7 +27,8 @@
  * The journey (J1–J4, M1): the declared services (one the catalog lists, one it does not), the composer's service,
  * a service post (started, refused not-declared, an input outside its rule) and its scope; a run followed by its
  * stream (following, reconnecting after a drop, unavailable after retrySeconds, ended by session-ended, a stream that
- * never ends stopped at maxSeconds); route-shaped outcomes with and without a declared meaning; evidence ok, partial,
+ * never ends stopped at maxSeconds); route-shaped outcomes with and without a declared meaning, and one whose final
+ * capability's structured outcome is as large as the turn keeps whole (C09); evidence ok, partial,
  * unavailable and with no events retained; the review panel's tabs with the page offered, retrieving (the retrieve post
  * proposing one action turn, approved on its card), verified, unverified, unavailable, not found and none; a provider's inspection captured, and the capture while the API is down. Followed and polled
  * as they are, no run is admitted but by an approval (X2).
@@ -105,6 +106,27 @@ export async function until(ready, label, ms = 8000) {
     assert.ok(Date.now() < deadline, `timed out waiting until ${label}`);
     await new Promise((r) => setTimeout(r, 20));
   }
+}
+
+/** Every member a JSON value holds: each object member and array element, at every depth. @param {unknown} v @returns {number} */
+const membersIn = (v) => (v !== null && typeof v === 'object' ? Object.values(v).reduce((n, child) => n + 1 + membersIn(child), 0) : 0);
+
+/**
+ * OV3's route-shaped output (the output contract's example that carries the final capability's outcome) whose structured
+ * outcome is as large as a finished turn keeps whole (Consumer Stability C09): its result grows by the outcome model's
+ * sample outcomes, in turn, while it stays within policy/workbench retained.structuredMaxBytes (its JSON's UTF-8 bytes)
+ * and outcomes.parseMaxMembers, so one more would pass a bound. Measured here, independently of the consumer's rule.
+ */
+function largeStructuredOutput() {
+  const routed = structuredClone(examples('external/sfx-api/output.schema.json').find((/** @type {any} */ e) => e.output?.invocationResult?.result)).output;
+  const samples = examples('workbench/outcome-model.schema.json', '#/$defs/sample');
+  const within = (/** @type {unknown} */ doc) => Buffer.byteLength(JSON.stringify(doc)) <= workbenchPolicy.retained.structuredMaxBytes && membersIn(doc) <= workbenchPolicy.outcomes.parseMaxMembers;
+  /** @type {unknown[]} */
+  const grown = [];
+  for (let i = 0; within({ ...routed.invocationResult.result, samples: [...grown, samples[i % samples.length]] }); i++) grown.push(samples[i % samples.length]);
+  assert.ok(grown.length > 1, 'the sample outcomes fit the structured bound more than once');
+  routed.invocationResult.result = { ...routed.invocationResult.result, samples: grown };
+  return routed;
 }
 
 /**
@@ -487,6 +509,8 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   // Outcomes and evidence: a variant the declaration gives no meaning; evidence partial, unavailable, no events kept.
   for (const [label, plan] of /** @type {const} */ ([
     ['an outcome variant without a declared meaning', { output: 'route', variant: 'NOT_RETAINED' }],
+    // C09: the final capability's structured outcome as large as a turn keeps whole, retained and drawn exactly.
+    ['a structured outcome as large as the turn keeps', { given: largeStructuredOutput() }],
     ['evidence partial', { events: 'digest' }],
     ['evidence unavailable', { events: 'digest', graph: 'unavailable' }],
     ['no events retained', { events: 'none' }],
@@ -502,9 +526,9 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     if ('artifact' in plan) await retrieve(b, label, id, delivered);
     for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, ${label})`, paths.withQuery(paths.review(id), { tab, turn: delivered }));
   }
-  // Every admission was an approval: 4 streams, 8 outcomes and evidence, the declared service's run and its retrieval, and 4
+  // Every admission was an approval: 4 streams, 9 outcomes and evidence, the declared service's run and its retrieval, and 4
   // retrievals of the page as the estate answers it.
-  const approvals = journeyStart + 12 + (declared ? 2 : 0) + 4;
+  const approvals = journeyStart + 13 + (declared ? 2 : 0) + 4;
   assert.equal(admitted(), approvals, 'following streams, polling, reading declarations and evidence, and viewing the Page tab admit nothing (X2)');
   fake.planRuns();
 
@@ -615,6 +639,17 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     turnId: `t${i.toString(36).padStart(10, '0')}`,
     result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, reply } },
   })) };
+  // C09: a turn that kept the final capability's structured outcome whole (the second sample outcome), OV3's reply beside
+  // it, and turns that did not keep theirs (the retained result's examples): the editor's samples and the conversation's
+  // page draw them as kept.
+  const keptResults = examples('workbench/retained-result.schema.json');
+  const structuredSample = samples[samples.length - 1];
+  const notKept = keptResults.filter((/** @type {any} */ r) => r.output?.structuredOmitted);
+  retained.turns.push(
+    { ...exampleTurn, turnId: `t${retained.turns.length.toString(36).padStart(10, '0')}`, result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, structured: structuredSample } } },
+    ...notKept.map((/** @type {any} */ r, /** @type {number} */ i) => ({ ...exampleTurn, turnId: `t${(retained.turns.length + 1 + i).toString(36).padStart(10, '0')}`, result: { ...exampleTurn.result, ...r } })),
+  );
+  const structuredTurn = retained.turns[retained.turns.length - 1 - notKept.length];
   await editor.app.content.put('workbench', retained.id, retained);
   const foreign = { ...example, turns: [{ ...exampleTurn, result: { ...exampleTurn.result, output: { ...exampleTurn.result.output, reply: replies[0] } } }] };
   await editor.app.content.put('workbench', foreign.id, foreign);
@@ -641,6 +676,10 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     const stale = await submit(edit, 'save from a stale editor', fresh, action, { intent: save }, { set: { declaration: JSON.stringify(declaration) } });
     assert.equal(noticeIn(stale.location), 'view-conflict');
   }
+  // A view previewed against a turn's kept structured outcome as its sample (C09: the editor's sample is the outcome the
+  // conversation draws, whole).
+  const structuredView = viewExamples.find((/** @type {any} */ v) => v.contractId === structuredSample.contractId);
+  if (structuredView) assert.equal((await edit.get('view editor (a kept structured outcome as its sample)', paths.withQuery(paths.view(structuredView.contractId), { sample: structuredTurn.turnId }))).status, 200, 'a turn\'s kept structured outcome is a preview sample');
   await edit.get('Views (published)', paths.views());
   await edit.get('outcomes after publication', paths.conversation(keptId));
 
@@ -854,6 +893,7 @@ export async function observeWorkbenchAdmin({ t, add }) {
         outcomes.add(turn.outcome.kind);
         add('workbench/outcome-model.schema.json', `workbench: outcome for turn ${turn.turnId}`, turn.outcome);
       }
+      if (turn.reply) add('workbench/outcome-model.schema.json', `workbench: reply beside the structured outcome of turn ${turn.turnId}`, turn.reply);
     }
   }
   const model = /** @type {any} */ (contractValidator().getSchema(contractId('workbench/outcome-model.schema.json')))?.schema;

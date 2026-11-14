@@ -1,11 +1,12 @@
 // @ts-check
 /** The views editor. Samples come from the workbench's owner-scoped conversation list, never from a post. */
-import { classifyOutcome, isObject, isViewContractId, outcomeContract, outcomeFields } from '../../lib/outcome.js';
+import { isObject, isViewContractId, outcomeContract, outcomeFields } from '../../lib/outcome.js';
 import { inspectOutcomeView, resolveOutcome, validateViewBounds } from '../../lib/outcome-view.js';
 import { validate as validateDeclaration } from '../../generated/validators/workbench-outcome-view.js';
 import { validate as validateOutcomeModel } from '../../generated/validators/workbench-outcome-model.js';
 import { actorOf } from '../viewer.js';
 import { NEW_VIEW_ETAG } from './views.js';
+import { answerSources } from './outcomes.js';
 
 /** @typedef {import('./views.js').Declaration} Declaration */
 /** @typedef {import('./views.js').Row} Row */
@@ -50,24 +51,39 @@ function namedObjects(value) {
   return found;
 }
 
-/** @param {any[]} docs @param {Viewer} viewer @param {Policy} policy @param {string} [target] */
-function ownSamples(docs, viewer, policy, target) {
+/**
+ * The editor's own retained turns as preview samples, by the contracts they name: each turn's kept answer as every
+ * surface classifies it (./outcomes.js answerSources: its kept structured outcome whole, and its reply), so a structured
+ * outcome a turn kept is a sample exactly as the conversation draws it (C09). One sample per turn and contract: the
+ * objects of that contract its answers carry, and the top-level one's exact data.
+ * @param {any[]} docs @param {Viewer} viewer @param {import('../../lib/outcome.js').ParseBounds} bounds @param {string} [target]
+ */
+function ownSamples(docs, viewer, bounds, target) {
   /** @type {Map<string, Sample[]>} */
   const samples = new Map();
   if (viewer.kind !== 'identity') return samples;
   for (const doc of docs) {
     if (doc.principalId !== viewer.principalId.toLowerCase()) continue;
     for (const turn of doc.turns) {
-      const output = turn.result?.output;
-      if (!output) continue;
-      const answer = classifyOutcome(output.reply ?? '', policy, { replyOmitted: output.replyOmitted });
-      if (answer.kind !== 'outcome') continue;
-      const named = namedObjects(answer.value);
-      for (const [id, values] of named) {
-        if (target && id !== target) continue;
+      const found = answerSources(turn.result?.output, bounds);
+      if (!found) continue;
+      /** @type {Map<string, Sample>} */
+      const own = new Map();
+      for (const answer of [found.answer, found.reply]) {
+        if (answer?.kind !== 'outcome') continue;
+        for (const [id, values] of namedObjects(answer.value)) {
+          if (target && id !== target) continue;
+          const at = turn.result.endedAt ?? turn.result.readAt;
+          /** @type {Sample} */
+          const sample = own.get(id) ?? { id: turn.turnId, conversationId: doc.conversationId, at, values: [] };
+          if (target) sample.values.push(...values);
+          if (target === answer.contractId && sample.topData === undefined) sample.topData = answer.data;
+          own.set(id, sample);
+        }
+      }
+      for (const [id, sample] of own) {
         if (!samples.has(id)) samples.set(id, []);
-        const at = turn.result.endedAt ?? turn.result.readAt;
-        samples.get(id)?.push({ id: turn.turnId, conversationId: doc.conversationId, at, values: target ? values : [], ...(target === answer.contractId ? { topData: answer.data } : {}) });
+        samples.get(id)?.push(sample);
       }
     }
   }
@@ -141,6 +157,7 @@ function revisionSummary({ revision, action, by, at, restoredFrom, view }) {
  *   paths: import('../../lib/workbench-paths.js').WorkbenchPaths,
  *   lifecycle: import('./views.js').OutcomeViews,
  *   policy: Policy,
+ *   answerBounds: import('../../lib/outcome.js').ParseBounds,
  *   renderer: import('../render.js').Renderer,
  *   render: (req: Req, res: Res, url: URL, viewer: Viewer, kind: Route['kind'], data: Record<string, any>, options?: {status?: number, title?: string}) => Promise<void>,
  *   done: (res: Res, path: string, notice: string, more?: Record<string, string>) => void,
@@ -148,11 +165,12 @@ function revisionSummary({ revision, action, by, at, restoredFrom, view }) {
  * }} deps
  *   keptRecords: every record of the kept incidents (src/server/workbench/incidents.js keptRecords), none for an editor
  *   without the operations role: the Views tab lists their contracts and the editor previews a draft against one of them
- *   (docs/incident-operations-plan.md 4.5, V8; workbench/views-page v5 sample).
+ *   (docs/incident-operations-plan.md 4.5, V8; workbench/views-page v5 sample). answerBounds: the bounds a turn's kept
+ *   answer is classified with on every surface (./outcomes.js answerBounds), so a sample is the answer as the turn draws it.
  */
-export function createOutcomeViewsAdmin({ paths, lifecycle, policy, renderer, render, done, keptRecords }) {
+export function createOutcomeViewsAdmin({ paths, lifecycle, policy, answerBounds, renderer, render, done, keptRecords }) {
   /** The editor's samples: their own retained turns and, holding operations, the kept incidents' records. @param {any[]} docs @param {Viewer} viewer @param {string} [target] */
-  const samplesOf = async (docs, viewer, target) => allSamples(ownSamples(docs, viewer, policy, target), keptSamples(keptRecords ? await keptRecords(viewer) : [], target));
+  const samplesOf = async (docs, viewer, target) => allSamples(ownSamples(docs, viewer, answerBounds, target), keptSamples(keptRecords ? await keptRecords(viewer) : [], target));
   /** @param {Declaration} view @param {Sample[]} samples @param {Sample | undefined} selected @param {Viewer} viewer */
   async function check(view, samples, selected, viewer) {
     const values = samples.flatMap((sample) => sample.values);
