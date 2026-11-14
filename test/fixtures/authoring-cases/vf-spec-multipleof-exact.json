@@ -1,0 +1,141 @@
+{
+  "caseId": "vf-spec-multipleof-exact",
+  "subject": "Qualification case: multipleOf is exact",
+  "description": "multipleOf holds when division by the keyword value gives an integer: 0.07 is a multiple of 0.01 (seven times) whatever binary floating point makes of the quotient.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-spec-multipleof-exact",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-spec-multipleof-exact-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-spec-multipleof-exact-request.v1",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "number",
+                "multipleOf": 0.01
+              }
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 0.07",
+            "input": {
+              "n": 0.07
+            }
+          },
+          {
+            "name": "02 0.075",
+            "input": {
+              "n": 0.075
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 0.07": "valid",
+      "02 0.075": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 0.07": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.1",
+          "note": "the value is valid when division by the keyword value results in an integer"
+        },
+        "02 0.075": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.1",
+          "note": "7.5 is not an integer"
+        }
+      }
+    }
+  },
+  "checks": []
+}

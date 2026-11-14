@@ -3,21 +3,17 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_vocabulary = validate1599;
-const schema2700 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v1.json","title":"Supported declared-schema vocabulary","description":"The JSON Schema (Draft 2020-12) vocabulary the website evaluates in a declared input or outcome contract of a capability draft (docs/capability-authoring-port-assessment.md P01; grammar sidefx-capability-authoring v1). A declared schema that this contract accepts is evaluated completely by src/lib/json-schema.js: every keyword it allows is asserted, annotations included only as annotations. A declared schema it refuses uses vocabulary the website does not evaluate: the draft says which keyword and where (diagnostic schema-unsupported), and no proof input is called valid against it. Nothing is silently ignored.","$comment":"Runtime-validated (src/generated/validators/workbench-authoring-vocabulary.js) before any evaluation. The keyword list is this contract's `properties`, which the server hands to the evaluator: the contract is the one statement of what is supported. Excluded on purpose, each an explicit unsupported result: $id, $anchor, $dynamicRef, $dynamicAnchor and $vocabulary (they change how references resolve), unevaluatedProperties and unevaluatedItems (annotation collection), format and the content* keywords (assertion behaviour differs by implementation), and the draft-07 spellings definitions and dependencies. A $ref names a JSON pointer inside the same declared schema only. The observed contract observed/authoring-validation holds the evaluator to the reference implementation (Ajv, Draft 2020-12) on every case the crawl submits.","$ref":"#/$defs/schema","$defs":{"schema":{"anyOf":[{"type":"boolean"},{"$ref":"#/$defs/object"}]},"schemaArray":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/schema"}},"schemaMap":{"type":"object","additionalProperties":{"$ref":"#/$defs/schema"}},"count":{"type":"integer","minimum":0},"typeName":{"enum":["array","boolean","integer","null","number","object","string"]},"object":{"type":"object","additionalProperties":false,"properties":{"$schema":{"const":"https://json-schema.org/draft/2020-12/schema"},"$comment":{"type":"string"},"title":{"type":"string"},"description":{"type":"string"},"examples":{"type":"array"},"default":true,"deprecated":{"type":"boolean"},"readOnly":{"type":"boolean"},"writeOnly":{"type":"boolean"},"$defs":{"$ref":"#/$defs/schemaMap"},"$ref":{"type":"string","pattern":"^#(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer into this declared schema (# is its root)."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/typeName"}}]},"enum":{"type":"array","minItems":1},"const":true,"multipleOf":{"type":"number","exclusiveMinimum":0},"maximum":{"type":"number"},"exclusiveMaximum":{"type":"number"},"minimum":{"type":"number"},"exclusiveMinimum":{"type":"number"},"maxLength":{"$ref":"#/$defs/count"},"minLength":{"$ref":"#/$defs/count"},"pattern":{"type":"string"},"maxItems":{"$ref":"#/$defs/count"},"minItems":{"$ref":"#/$defs/count"},"uniqueItems":{"type":"boolean"},"contains":{"$ref":"#/$defs/schema"},"maxContains":{"$ref":"#/$defs/count"},"minContains":{"$ref":"#/$defs/count"},"items":{"$ref":"#/$defs/schema"},"prefixItems":{"$ref":"#/$defs/schemaArray"},"maxProperties":{"$ref":"#/$defs/count"},"minProperties":{"$ref":"#/$defs/count"},"required":{"type":"array","uniqueItems":true,"items":{"type":"string"}},"dependentRequired":{"type":"object","additionalProperties":{"type":"array","uniqueItems":true,"items":{"type":"string"}}},"properties":{"$ref":"#/$defs/schemaMap"},"patternProperties":{"$ref":"#/$defs/schemaMap"},"additionalProperties":{"$ref":"#/$defs/schema"},"propertyNames":{"$ref":"#/$defs/schema"},"dependentSchemas":{"$ref":"#/$defs/schemaMap"},"allOf":{"$ref":"#/$defs/schemaArray"},"anyOf":{"$ref":"#/$defs/schemaArray"},"oneOf":{"$ref":"#/$defs/schemaArray"},"not":{"$ref":"#/$defs/schema"},"if":{"$ref":"#/$defs/schema"},"then":{"$ref":"#/$defs/schema"},"else":{"$ref":"#/$defs/schema"}}}},"examples":[{"type":"object","additionalProperties":false,"required":["sku","quantity"],"properties":{"sku":{"type":"string","pattern":"^[A-Z]{3}-[0-9]{4}$"},"quantity":{"type":"integer","minimum":1},"lines":{"type":"array","items":{"$ref":"#/$defs/line"}}},"$defs":{"line":{"type":"object","required":["bin"],"properties":{"bin":{"type":"string"}}}}},true]};
-const schema2701 = {"anyOf":[{"type":"boolean"},{"$ref":"#/$defs/object"}]};
-const schema2702 = {"type":"object","additionalProperties":false,"properties":{"$schema":{"const":"https://json-schema.org/draft/2020-12/schema"},"$comment":{"type":"string"},"title":{"type":"string"},"description":{"type":"string"},"examples":{"type":"array"},"default":true,"deprecated":{"type":"boolean"},"readOnly":{"type":"boolean"},"writeOnly":{"type":"boolean"},"$defs":{"$ref":"#/$defs/schemaMap"},"$ref":{"type":"string","pattern":"^#(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer into this declared schema (# is its root)."},"type":{"anyOf":[{"$ref":"#/$defs/typeName"},{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/typeName"}}]},"enum":{"type":"array","minItems":1},"const":true,"multipleOf":{"type":"number","exclusiveMinimum":0},"maximum":{"type":"number"},"exclusiveMaximum":{"type":"number"},"minimum":{"type":"number"},"exclusiveMinimum":{"type":"number"},"maxLength":{"$ref":"#/$defs/count"},"minLength":{"$ref":"#/$defs/count"},"pattern":{"type":"string"},"maxItems":{"$ref":"#/$defs/count"},"minItems":{"$ref":"#/$defs/count"},"uniqueItems":{"type":"boolean"},"contains":{"$ref":"#/$defs/schema"},"maxContains":{"$ref":"#/$defs/count"},"minContains":{"$ref":"#/$defs/count"},"items":{"$ref":"#/$defs/schema"},"prefixItems":{"$ref":"#/$defs/schemaArray"},"maxProperties":{"$ref":"#/$defs/count"},"minProperties":{"$ref":"#/$defs/count"},"required":{"type":"array","uniqueItems":true,"items":{"type":"string"}},"dependentRequired":{"type":"object","additionalProperties":{"type":"array","uniqueItems":true,"items":{"type":"string"}}},"properties":{"$ref":"#/$defs/schemaMap"},"patternProperties":{"$ref":"#/$defs/schemaMap"},"additionalProperties":{"$ref":"#/$defs/schema"},"propertyNames":{"$ref":"#/$defs/schema"},"dependentSchemas":{"$ref":"#/$defs/schemaMap"},"allOf":{"$ref":"#/$defs/schemaArray"},"anyOf":{"$ref":"#/$defs/schemaArray"},"oneOf":{"$ref":"#/$defs/schemaArray"},"not":{"$ref":"#/$defs/schema"},"if":{"$ref":"#/$defs/schema"},"then":{"$ref":"#/$defs/schema"},"else":{"$ref":"#/$defs/schema"}}};
-const schema2704 = {"enum":["array","boolean","integer","null","number","object","string"]};
-const schema2706 = {"type":"integer","minimum":0};
-const func52 = Object.prototype.hasOwnProperty;
-const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const schema2703 = {"type":"object","additionalProperties":{"$ref":"#/$defs/schema"}};
-const wrapper10 = {validate: validate1600};
+export const validate_validation_corpus = validate1599;
+const schema2700 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json","title":"Validation qualification corpus","description":"The cases a qualification of the declared-schema evaluation (docs/authoring-conformance-plan.md 6.1) requires, listed independently of the case documents and of both implementations (test/fixtures/authoring-validation-corpus.json, a manifest source). Each entry names a case document of test/fixtures/authoring-cases and the proof cases it must evaluate. observed/authoring-validation-corpus fails when a listed case is missing, not imported, skipped, unevaluated, without an expectation or its provenance, or unexpectedly unsupported. The pinned corpus revision is the commit the evaluation profile names (policy/authoring-evaluation corpus.commit): the manifest states the same commit and the observation fails when they differ. The manifest is generated from the pinned corpus by scripts/authoring/import-validation-suite.mjs for the suite-derived cases; the specification-derived adversarial cases are listed by hand.","type":"object","additionalProperties":false,"required":["corpus","cases"],"properties":{"$schema":{"type":"string"},"corpus":{"type":"object","additionalProperties":false,"required":["name","commit"],"properties":{"name":{"const":"JSON-Schema-Test-Suite"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},"cases":{"type":"array","minItems":1,"x-uniqueBy":"caseId","items":{"type":"object","additionalProperties":false,"required":["caseId","proofs"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},"proofs":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200},"$comment":"The proof case names the case document must evaluate (workbench/authoring-defs case name)."}}}}}};
+const pattern1131 = new RegExp("^[0-9a-f]{40}$", "u");
+const pattern25 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
+const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
-function validate1602(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1599(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1602.evaluated;
+const evaluated0 = validate1599.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -25,15 +21,8 @@ if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
 if(data && typeof data == "object" && !Array.isArray(data)){
-for(const key0 in data){
-if(!(wrapper10.validate(data[key0], {instancePath:instancePath+"/" + key0.replace(/~/g, "~0").replace(/\//g, "~1"),parentData:data,parentDataProperty:key0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err0 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.corpus === undefined){
+const err0 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "corpus"},message:"must have required property '"+"corpus"+"'"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -42,44 +31,8 @@ vErrors.push(err0);
 }
 errors++;
 }
-validate1602.errors = vErrors;
-return errors === 0;
-}
-validate1602.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
-
-const schema2712 = {"type":"array","minItems":1,"items":{"$ref":"#/$defs/schema"}};
-
-function validate1604(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-let vErrors = null;
-let errors = 0;
-const evaluated0 = validate1604.evaluated;
-if(evaluated0.dynamicProps){
-evaluated0.props = undefined;
-}
-if(evaluated0.dynamicItems){
-evaluated0.items = undefined;
-}
-if(Array.isArray(data)){
-if(data.length < 1){
-const err0 = {instancePath,schemaPath:"#/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
-if(vErrors === null){
-vErrors = [err0];
-}
-else {
-vErrors.push(err0);
-}
-errors++;
-}
-const len0 = data.length;
-for(let i0=0; i0<len0; i0++){
-if(!(wrapper10.validate(data[i0], {instancePath:instancePath+"/" + i0,parentData:data,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err1 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(data.cases === undefined){
+const err1 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "cases"},message:"must have required property '"+"cases"+"'"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -88,51 +41,9 @@ vErrors.push(err1);
 }
 errors++;
 }
-validate1604.errors = vErrors;
-return errors === 0;
-}
-validate1604.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
-
-const pattern1781 = new RegExp("^#(?:/(?:[^~/]|~[01])*)*$", "u");
-
-function validate1601(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-let vErrors = null;
-let errors = 0;
-const evaluated0 = validate1601.evaluated;
-if(evaluated0.dynamicProps){
-evaluated0.props = undefined;
-}
-if(evaluated0.dynamicItems){
-evaluated0.items = undefined;
-}
-if(data && typeof data == "object" && !Array.isArray(data)){
 for(const key0 in data){
-if(!(func52.call(schema2702.properties, key0))){
-const err0 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err0];
-}
-else {
-vErrors.push(err0);
-}
-errors++;
-}
-}
-if(data.$schema !== undefined){
-if("https://json-schema.org/draft/2020-12/schema" !== data.$schema){
-const err1 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/const",keyword:"const",params:{allowedValue: "https://json-schema.org/draft/2020-12/schema"},message:"must be equal to constant"};
-if(vErrors === null){
-vErrors = [err1];
-}
-else {
-vErrors.push(err1);
-}
-errors++;
-}
-}
-if(data.$comment !== undefined){
-if(typeof data.$comment !== "string"){
-const err2 = {instancePath:instancePath+"/$comment",schemaPath:"#/properties/%24comment/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!(((key0 === "$schema") || (key0 === "corpus")) || (key0 === "cases"))){
+const err2 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -142,9 +53,9 @@ vErrors.push(err2);
 errors++;
 }
 }
-if(data.title !== undefined){
-if(typeof data.title !== "string"){
-const err3 = {instancePath:instancePath+"/title",schemaPath:"#/properties/title/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.$schema !== undefined){
+if(typeof data.$schema !== "string"){
+const err3 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -154,9 +65,11 @@ vErrors.push(err3);
 errors++;
 }
 }
-if(data.description !== undefined){
-if(typeof data.description !== "string"){
-const err4 = {instancePath:instancePath+"/description",schemaPath:"#/properties/description/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.corpus !== undefined){
+let data1 = data.corpus;
+if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
+if(data1.name === undefined){
+const err4 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -165,10 +78,8 @@ vErrors.push(err4);
 }
 errors++;
 }
-}
-if(data.examples !== undefined){
-if(!(Array.isArray(data.examples))){
-const err5 = {instancePath:instancePath+"/examples",schemaPath:"#/properties/examples/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(data1.commit === undefined){
+const err5 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "commit"},message:"must have required property '"+"commit"+"'"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -177,10 +88,9 @@ vErrors.push(err5);
 }
 errors++;
 }
-}
-if(data.deprecated !== undefined){
-if(typeof data.deprecated !== "boolean"){
-const err6 = {instancePath:instancePath+"/deprecated",schemaPath:"#/properties/deprecated/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+for(const key1 in data1){
+if(!((key1 === "name") || (key1 === "commit"))){
+const err6 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -190,9 +100,9 @@ vErrors.push(err6);
 errors++;
 }
 }
-if(data.readOnly !== undefined){
-if(typeof data.readOnly !== "boolean"){
-const err7 = {instancePath:instancePath+"/readOnly",schemaPath:"#/properties/readOnly/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(data1.name !== undefined){
+if("JSON-Schema-Test-Suite" !== data1.name){
+const err7 = {instancePath:instancePath+"/corpus/name",schemaPath:"#/properties/corpus/properties/name/const",keyword:"const",params:{allowedValue: "JSON-Schema-Test-Suite"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -202,9 +112,11 @@ vErrors.push(err7);
 errors++;
 }
 }
-if(data.writeOnly !== undefined){
-if(typeof data.writeOnly !== "boolean"){
-const err8 = {instancePath:instancePath+"/writeOnly",schemaPath:"#/properties/writeOnly/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(data1.commit !== undefined){
+let data3 = data1.commit;
+if(typeof data3 === "string"){
+if(!pattern1131.test(data3)){
+const err8 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -214,17 +126,8 @@ vErrors.push(err8);
 errors++;
 }
 }
-if(data.$defs !== undefined){
-if(!(validate1602(data.$defs, {instancePath:instancePath+"/$defs",parentData:data,parentDataProperty:"$defs",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1602.errors : vErrors.concat(validate1602.errors);
-errors = vErrors.length;
-}
-}
-if(data.$ref !== undefined){
-let data9 = data.$ref;
-if(typeof data9 === "string"){
-if(!pattern1781.test(data9)){
-const err9 = {instancePath:instancePath+"/$ref",schemaPath:"#/properties/%24ref/pattern",keyword:"pattern",params:{pattern: "^#(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^#(?:/(?:[^~/]|~[01])*)*$"+"\""};
+else {
+const err9 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -234,8 +137,9 @@ vErrors.push(err9);
 errors++;
 }
 }
+}
 else {
-const err10 = {instancePath:instancePath+"/$ref",schemaPath:"#/properties/%24ref/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err10 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -245,13 +149,11 @@ vErrors.push(err10);
 errors++;
 }
 }
-if(data.type !== undefined){
-let data10 = data.type;
-const _errs22 = errors;
-let valid1 = false;
-const _errs23 = errors;
-if(!(((((((data10 === "array") || (data10 === "boolean")) || (data10 === "integer")) || (data10 === "null")) || (data10 === "number")) || (data10 === "object")) || (data10 === "string"))){
-const err11 = {instancePath:instancePath+"/type",schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema2704.enum},message:"must be equal to one of the allowed values"};
+if(data.cases !== undefined){
+let data4 = data.cases;
+if(Array.isArray(data4)){
+if(data4.length < 1){
+const err11 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -260,12 +162,12 @@ vErrors.push(err11);
 }
 errors++;
 }
-var _valid0 = _errs23 === errors;
-valid1 = valid1 || _valid0;
-const _errs25 = errors;
-if(Array.isArray(data10)){
-if(data10.length < 1){
-const err12 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/1/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+const len0 = data4.length;
+for(let i0=0; i0<len0; i0++){
+let data5 = data4[i0];
+if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
+if(data5.caseId === undefined){
+const err12 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/required",keyword:"required",params:{missingProperty: "caseId"},message:"must have required property '"+"caseId"+"'"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -274,11 +176,8 @@ vErrors.push(err12);
 }
 errors++;
 }
-const len0 = data10.length;
-for(let i0=0; i0<len0; i0++){
-let data11 = data10[i0];
-if(!(((((((data11 === "array") || (data11 === "boolean")) || (data11 === "integer")) || (data11 === "null")) || (data11 === "number")) || (data11 === "object")) || (data11 === "string"))){
-const err13 = {instancePath:instancePath+"/type/" + i0,schemaPath:"#/$defs/typeName/enum",keyword:"enum",params:{allowedValues: schema2704.enum},message:"must be equal to one of the allowed values"};
+if(data5.proofs === undefined){
+const err13 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/required",keyword:"required",params:{missingProperty: "proofs"},message:"must have required property '"+"proofs"+"'"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -287,15 +186,9 @@ vErrors.push(err13);
 }
 errors++;
 }
-}
-let i1 = data10.length;
-let j0;
-if(i1 > 1){
-outer0:
-for(;i1--;){
-for(j0 = i1; j0--;){
-if(func0(data10[i1], data10[j0])){
-const err14 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/1/uniqueItems",keyword:"uniqueItems",params:{i: i1, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i1+" are identical)"};
+for(const key2 in data5){
+if(!((key2 === "caseId") || (key2 === "proofs"))){
+const err14 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -303,14 +196,13 @@ else {
 vErrors.push(err14);
 }
 errors++;
-break outer0;
 }
 }
-}
-}
-}
-else {
-const err15 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf/1/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(data5.caseId !== undefined){
+let data6 = data5.caseId;
+if(typeof data6 === "string"){
+if(!pattern25.test(data6)){
+const err15 = {instancePath:instancePath+"/cases/" + i0+"/caseId",schemaPath:"#/properties/cases/items/properties/caseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -319,10 +211,9 @@ vErrors.push(err15);
 }
 errors++;
 }
-var _valid0 = _errs25 === errors;
-valid1 = valid1 || _valid0;
-if(!valid1){
-const err16 = {instancePath:instancePath+"/type",schemaPath:"#/properties/type/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+}
+else {
+const err16 = {instancePath:instancePath+"/cases/" + i0+"/caseId",schemaPath:"#/properties/cases/items/properties/caseId/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -331,23 +222,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-else {
-errors = _errs22;
-if(vErrors !== null){
-if(_errs22){
-vErrors.length = _errs22;
 }
-else {
-vErrors = null;
-}
-}
-}
-}
-if(data.enum !== undefined){
-let data12 = data.enum;
-if(Array.isArray(data12)){
-if(data12.length < 1){
-const err17 = {instancePath:instancePath+"/enum",schemaPath:"#/properties/enum/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
+if(data5.proofs !== undefined){
+let data7 = data5.proofs;
+if(Array.isArray(data7)){
+const len1 = data7.length;
+for(let i1=0; i1<len1; i1++){
+let data8 = data7[i1];
+if(typeof data8 === "string"){
+if(func1(data8) > 200){
+const err17 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -356,9 +240,8 @@ vErrors.push(err17);
 }
 errors++;
 }
-}
-else {
-const err18 = {instancePath:instancePath+"/enum",schemaPath:"#/properties/enum/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(func1(data8) < 1){
+const err18 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -368,11 +251,8 @@ vErrors.push(err18);
 errors++;
 }
 }
-if(data.multipleOf !== undefined){
-let data13 = data.multipleOf;
-if((typeof data13 == "number") && (isFinite(data13))){
-if(data13 <= 0 || isNaN(data13)){
-const err19 = {instancePath:instancePath+"/multipleOf",schemaPath:"#/properties/multipleOf/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+else {
+const err19 = {instancePath:instancePath+"/cases/" + i0+"/proofs/" + i1,schemaPath:"#/properties/cases/items/properties/proofs/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err19];
 }
@@ -382,8 +262,18 @@ vErrors.push(err19);
 errors++;
 }
 }
-else {
-const err20 = {instancePath:instancePath+"/multipleOf",schemaPath:"#/properties/multipleOf/type",keyword:"type",params:{type: "number"},message:"must be number"};
+let i2 = data7.length;
+let j0;
+if(i2 > 1){
+const indices0 = {};
+for(;i2--;){
+let item0 = data7[i2];
+if(typeof item0 !== "string"){
+continue;
+}
+if(typeof indices0[item0] == "number"){
+j0 = indices0[item0];
+const err20 = {instancePath:instancePath+"/cases/" + i0+"/proofs",schemaPath:"#/properties/cases/items/properties/proofs/uniqueItems",keyword:"uniqueItems",params:{i: i2, j: j0},message:"must NOT have duplicate items (items ## "+j0+" and "+i2+" are identical)"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -391,12 +281,14 @@ else {
 vErrors.push(err20);
 }
 errors++;
+break;
+}
+indices0[item0] = i2;
 }
 }
-if(data.maximum !== undefined){
-let data14 = data.maximum;
-if(!((typeof data14 == "number") && (isFinite(data14)))){
-const err21 = {instancePath:instancePath+"/maximum",schemaPath:"#/properties/maximum/type",keyword:"type",params:{type: "number"},message:"must be number"};
+}
+else {
+const err21 = {instancePath:instancePath+"/cases/" + i0+"/proofs",schemaPath:"#/properties/cases/items/properties/proofs/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -406,10 +298,9 @@ vErrors.push(err21);
 errors++;
 }
 }
-if(data.exclusiveMaximum !== undefined){
-let data15 = data.exclusiveMaximum;
-if(!((typeof data15 == "number") && (isFinite(data15)))){
-const err22 = {instancePath:instancePath+"/exclusiveMaximum",schemaPath:"#/properties/exclusiveMaximum/type",keyword:"type",params:{type: "number"},message:"must be number"};
+}
+else {
+const err22 = {instancePath:instancePath+"/cases/" + i0,schemaPath:"#/properties/cases/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -419,10 +310,8 @@ vErrors.push(err22);
 errors++;
 }
 }
-if(data.minimum !== undefined){
-let data16 = data.minimum;
-if(!((typeof data16 == "number") && (isFinite(data16)))){
-const err23 = {instancePath:instancePath+"/minimum",schemaPath:"#/properties/minimum/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(new Set(data4.map((d) => d?.["caseId"])).size !== data4.length){
+const err23 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/x-uniqueBy",keyword:"x-uniqueBy",params:{},message:"items must have unique \"caseId\""};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -432,10 +321,8 @@ vErrors.push(err23);
 errors++;
 }
 }
-if(data.exclusiveMinimum !== undefined){
-let data17 = data.exclusiveMinimum;
-if(!((typeof data17 == "number") && (isFinite(data17)))){
-const err24 = {instancePath:instancePath+"/exclusiveMinimum",schemaPath:"#/properties/exclusiveMinimum/type",keyword:"type",params:{type: "number"},message:"must be number"};
+else {
+const err24 = {instancePath:instancePath+"/cases",schemaPath:"#/properties/cases/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -445,10 +332,9 @@ vErrors.push(err24);
 errors++;
 }
 }
-if(data.maxLength !== undefined){
-let data18 = data.maxLength;
-if(!(((typeof data18 == "number") && (!(data18 % 1) && !isNaN(data18))) && (isFinite(data18)))){
-const err25 = {instancePath:instancePath+"/maxLength",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+}
+else {
+const err25 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -457,448 +343,21 @@ vErrors.push(err25);
 }
 errors++;
 }
-if((typeof data18 == "number") && (isFinite(data18))){
-if(data18 < 0 || isNaN(data18)){
-const err26 = {instancePath:instancePath+"/maxLength",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err26];
-}
-else {
-vErrors.push(err26);
-}
-errors++;
-}
-}
-}
-if(data.minLength !== undefined){
-let data19 = data.minLength;
-if(!(((typeof data19 == "number") && (!(data19 % 1) && !isNaN(data19))) && (isFinite(data19)))){
-const err27 = {instancePath:instancePath+"/minLength",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err27];
-}
-else {
-vErrors.push(err27);
-}
-errors++;
-}
-if((typeof data19 == "number") && (isFinite(data19))){
-if(data19 < 0 || isNaN(data19)){
-const err28 = {instancePath:instancePath+"/minLength",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err28];
-}
-else {
-vErrors.push(err28);
-}
-errors++;
-}
-}
-}
-if(data.pattern !== undefined){
-if(typeof data.pattern !== "string"){
-const err29 = {instancePath:instancePath+"/pattern",schemaPath:"#/properties/pattern/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err29];
-}
-else {
-vErrors.push(err29);
-}
-errors++;
-}
-}
-if(data.maxItems !== undefined){
-let data21 = data.maxItems;
-if(!(((typeof data21 == "number") && (!(data21 % 1) && !isNaN(data21))) && (isFinite(data21)))){
-const err30 = {instancePath:instancePath+"/maxItems",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err30];
-}
-else {
-vErrors.push(err30);
-}
-errors++;
-}
-if((typeof data21 == "number") && (isFinite(data21))){
-if(data21 < 0 || isNaN(data21)){
-const err31 = {instancePath:instancePath+"/maxItems",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err31];
-}
-else {
-vErrors.push(err31);
-}
-errors++;
-}
-}
-}
-if(data.minItems !== undefined){
-let data22 = data.minItems;
-if(!(((typeof data22 == "number") && (!(data22 % 1) && !isNaN(data22))) && (isFinite(data22)))){
-const err32 = {instancePath:instancePath+"/minItems",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err32];
-}
-else {
-vErrors.push(err32);
-}
-errors++;
-}
-if((typeof data22 == "number") && (isFinite(data22))){
-if(data22 < 0 || isNaN(data22)){
-const err33 = {instancePath:instancePath+"/minItems",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err33];
-}
-else {
-vErrors.push(err33);
-}
-errors++;
-}
-}
-}
-if(data.uniqueItems !== undefined){
-if(typeof data.uniqueItems !== "boolean"){
-const err34 = {instancePath:instancePath+"/uniqueItems",schemaPath:"#/properties/uniqueItems/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
-if(vErrors === null){
-vErrors = [err34];
-}
-else {
-vErrors.push(err34);
-}
-errors++;
-}
-}
-if(data.contains !== undefined){
-if(!(wrapper10.validate(data.contains, {instancePath:instancePath+"/contains",parentData:data,parentDataProperty:"contains",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-if(data.maxContains !== undefined){
-let data25 = data.maxContains;
-if(!(((typeof data25 == "number") && (!(data25 % 1) && !isNaN(data25))) && (isFinite(data25)))){
-const err35 = {instancePath:instancePath+"/maxContains",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err35];
-}
-else {
-vErrors.push(err35);
-}
-errors++;
-}
-if((typeof data25 == "number") && (isFinite(data25))){
-if(data25 < 0 || isNaN(data25)){
-const err36 = {instancePath:instancePath+"/maxContains",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err36];
-}
-else {
-vErrors.push(err36);
-}
-errors++;
-}
-}
-}
-if(data.minContains !== undefined){
-let data26 = data.minContains;
-if(!(((typeof data26 == "number") && (!(data26 % 1) && !isNaN(data26))) && (isFinite(data26)))){
-const err37 = {instancePath:instancePath+"/minContains",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err37];
-}
-else {
-vErrors.push(err37);
-}
-errors++;
-}
-if((typeof data26 == "number") && (isFinite(data26))){
-if(data26 < 0 || isNaN(data26)){
-const err38 = {instancePath:instancePath+"/minContains",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err38];
-}
-else {
-vErrors.push(err38);
-}
-errors++;
-}
-}
-}
-if(data.items !== undefined){
-if(!(wrapper10.validate(data.items, {instancePath:instancePath+"/items",parentData:data,parentDataProperty:"items",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-if(data.prefixItems !== undefined){
-if(!(validate1604(data.prefixItems, {instancePath:instancePath+"/prefixItems",parentData:data,parentDataProperty:"prefixItems",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1604.errors : vErrors.concat(validate1604.errors);
-errors = vErrors.length;
-}
-}
-if(data.maxProperties !== undefined){
-let data29 = data.maxProperties;
-if(!(((typeof data29 == "number") && (!(data29 % 1) && !isNaN(data29))) && (isFinite(data29)))){
-const err39 = {instancePath:instancePath+"/maxProperties",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err39];
-}
-else {
-vErrors.push(err39);
-}
-errors++;
-}
-if((typeof data29 == "number") && (isFinite(data29))){
-if(data29 < 0 || isNaN(data29)){
-const err40 = {instancePath:instancePath+"/maxProperties",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err40];
-}
-else {
-vErrors.push(err40);
-}
-errors++;
-}
-}
-}
-if(data.minProperties !== undefined){
-let data30 = data.minProperties;
-if(!(((typeof data30 == "number") && (!(data30 % 1) && !isNaN(data30))) && (isFinite(data30)))){
-const err41 = {instancePath:instancePath+"/minProperties",schemaPath:"#/$defs/count/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err41];
-}
-else {
-vErrors.push(err41);
-}
-errors++;
-}
-if((typeof data30 == "number") && (isFinite(data30))){
-if(data30 < 0 || isNaN(data30)){
-const err42 = {instancePath:instancePath+"/minProperties",schemaPath:"#/$defs/count/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
-if(vErrors === null){
-vErrors = [err42];
-}
-else {
-vErrors.push(err42);
-}
-errors++;
-}
-}
-}
-if(data.required !== undefined){
-let data31 = data.required;
-if(Array.isArray(data31)){
-const len1 = data31.length;
-for(let i2=0; i2<len1; i2++){
-if(typeof data31[i2] !== "string"){
-const err43 = {instancePath:instancePath+"/required/" + i2,schemaPath:"#/properties/required/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err43];
-}
-else {
-vErrors.push(err43);
-}
-errors++;
-}
-}
-let i3 = data31.length;
-let j1;
-if(i3 > 1){
-const indices0 = {};
-for(;i3--;){
-let item0 = data31[i3];
-if(typeof item0 !== "string"){
-continue;
-}
-if(typeof indices0[item0] == "number"){
-j1 = indices0[item0];
-const err44 = {instancePath:instancePath+"/required",schemaPath:"#/properties/required/uniqueItems",keyword:"uniqueItems",params:{i: i3, j: j1},message:"must NOT have duplicate items (items ## "+j1+" and "+i3+" are identical)"};
-if(vErrors === null){
-vErrors = [err44];
-}
-else {
-vErrors.push(err44);
-}
-errors++;
-break;
-}
-indices0[item0] = i3;
-}
-}
-}
-else {
-const err45 = {instancePath:instancePath+"/required",schemaPath:"#/properties/required/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err45];
-}
-else {
-vErrors.push(err45);
-}
-errors++;
-}
-}
-if(data.dependentRequired !== undefined){
-let data33 = data.dependentRequired;
-if(data33 && typeof data33 == "object" && !Array.isArray(data33)){
-for(const key1 in data33){
-let data34 = data33[key1];
-if(Array.isArray(data34)){
-const len2 = data34.length;
-for(let i4=0; i4<len2; i4++){
-if(typeof data34[i4] !== "string"){
-const err46 = {instancePath:instancePath+"/dependentRequired/" + key1.replace(/~/g, "~0").replace(/\//g, "~1")+"/" + i4,schemaPath:"#/properties/dependentRequired/additionalProperties/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
-if(vErrors === null){
-vErrors = [err46];
-}
-else {
-vErrors.push(err46);
-}
-errors++;
-}
-}
-let i5 = data34.length;
-let j2;
-if(i5 > 1){
-const indices1 = {};
-for(;i5--;){
-let item1 = data34[i5];
-if(typeof item1 !== "string"){
-continue;
-}
-if(typeof indices1[item1] == "number"){
-j2 = indices1[item1];
-const err47 = {instancePath:instancePath+"/dependentRequired/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/dependentRequired/additionalProperties/uniqueItems",keyword:"uniqueItems",params:{i: i5, j: j2},message:"must NOT have duplicate items (items ## "+j2+" and "+i5+" are identical)"};
-if(vErrors === null){
-vErrors = [err47];
-}
-else {
-vErrors.push(err47);
-}
-errors++;
-break;
-}
-indices1[item1] = i5;
-}
-}
-}
-else {
-const err48 = {instancePath:instancePath+"/dependentRequired/" + key1.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/dependentRequired/additionalProperties/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err48];
-}
-else {
-vErrors.push(err48);
-}
-errors++;
-}
-}
-}
-else {
-const err49 = {instancePath:instancePath+"/dependentRequired",schemaPath:"#/properties/dependentRequired/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err49];
-}
-else {
-vErrors.push(err49);
-}
-errors++;
-}
-}
-if(data.properties !== undefined){
-if(!(validate1602(data.properties, {instancePath:instancePath+"/properties",parentData:data,parentDataProperty:"properties",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1602.errors : vErrors.concat(validate1602.errors);
-errors = vErrors.length;
-}
-}
-if(data.patternProperties !== undefined){
-if(!(validate1602(data.patternProperties, {instancePath:instancePath+"/patternProperties",parentData:data,parentDataProperty:"patternProperties",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1602.errors : vErrors.concat(validate1602.errors);
-errors = vErrors.length;
-}
-}
-if(data.additionalProperties !== undefined){
-if(!(wrapper10.validate(data.additionalProperties, {instancePath:instancePath+"/additionalProperties",parentData:data,parentDataProperty:"additionalProperties",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-if(data.propertyNames !== undefined){
-if(!(wrapper10.validate(data.propertyNames, {instancePath:instancePath+"/propertyNames",parentData:data,parentDataProperty:"propertyNames",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-if(data.dependentSchemas !== undefined){
-if(!(validate1602(data.dependentSchemas, {instancePath:instancePath+"/dependentSchemas",parentData:data,parentDataProperty:"dependentSchemas",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1602.errors : vErrors.concat(validate1602.errors);
-errors = vErrors.length;
-}
-}
-if(data.allOf !== undefined){
-if(!(validate1604(data.allOf, {instancePath:instancePath+"/allOf",parentData:data,parentDataProperty:"allOf",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1604.errors : vErrors.concat(validate1604.errors);
-errors = vErrors.length;
-}
-}
-if(data.anyOf !== undefined){
-if(!(validate1604(data.anyOf, {instancePath:instancePath+"/anyOf",parentData:data,parentDataProperty:"anyOf",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1604.errors : vErrors.concat(validate1604.errors);
-errors = vErrors.length;
-}
-}
-if(data.oneOf !== undefined){
-if(!(validate1604(data.oneOf, {instancePath:instancePath+"/oneOf",parentData:data,parentDataProperty:"oneOf",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1604.errors : vErrors.concat(validate1604.errors);
-errors = vErrors.length;
-}
-}
-if(data.not !== undefined){
-if(!(wrapper10.validate(data.not, {instancePath:instancePath+"/not",parentData:data,parentDataProperty:"not",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-if(data.if !== undefined){
-if(!(wrapper10.validate(data.if, {instancePath:instancePath+"/if",parentData:data,parentDataProperty:"if",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-if(data.then !== undefined){
-if(!(wrapper10.validate(data.then, {instancePath:instancePath+"/then",parentData:data,parentDataProperty:"then",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-if(data.else !== undefined){
-if(!(wrapper10.validate(data.else, {instancePath:instancePath+"/else",parentData:data,parentDataProperty:"else",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? wrapper10.validate.errors : vErrors.concat(wrapper10.validate.errors);
-errors = vErrors.length;
-}
-}
-}
-else {
-const err50 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err50];
-}
-else {
-vErrors.push(err50);
-}
-errors++;
-}
-validate1601.errors = vErrors;
+validate1599.errors = vErrors;
 return errors === 0;
 }
-validate1601.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1599.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
+/** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
+export const validate_vocabulary = validate1600;
+const schema2701 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v2.json","title":"Declared-schema vocabulary","description":"What a capability draft's declared input or outcome contract may be (docs/capability-authoring-port-assessment.md P01; docs/authoring-conformance-plan.md 6.1): a JSON Schema of the dialect the evaluation profile names (policy/authoring-evaluation, Draft 2020-12), a boolean or an object. Every keyword of that dialect is evaluated by src/lib/json-schema.js under the profile, and every other keyword (a vendor extension, a keyword of an earlier draft, a keyword nobody defined) is an annotation, accepted and never asserted. The only thing this contract refuses is a root $schema that names another dialect, which the draft reports as schema-unsupported (the draft says where) and against which no proof input is called valid. v2: the v1 allowlist of keywords is gone: it refused schemas the independent reference compiles and judges (identifiers, anchors, dynamic references, unevaluated* locations, format and content annotations, definitions), so a valid contract could not be proved. This contract now holds reusable semantics only (the dialect gate and the shape of what may be declared); case-specific qualification lives in the corpus manifest and the case documents.","$comment":"Runtime-validated (src/generated/validators/workbench-authoring-vocabulary.js) before any evaluation. The evaluator takes the dialect and every keyword it applies from the evaluation profile (policy/authoring-evaluation); a root $schema may name the dialect with or without its empty fragment (Core 8.1.1). Malformed keyword values, unresolved references and the other states of an evaluable schema are the evaluator's, not this gate's: they are schema-invalid, never unsupported.","$ref":"#/$defs/schema","$defs":{"schema":{"anyOf":[{"type":"boolean"},{"$ref":"#/$defs/object"}]},"object":{"type":"object","properties":{"$schema":{"enum":["https://json-schema.org/draft/2020-12/schema","https://json-schema.org/draft/2020-12/schema#"]}}}},"examples":[{"type":"object","required":["sku"],"properties":{"sku":{"type":"string","nullable":true}},"unevaluatedProperties":false},{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"urn:example:request","$defs":{"line":{"$anchor":"line","type":"integer"}},"properties":{"quantity":{"$ref":"#line"}}},true]};
+const schema2702 = {"anyOf":[{"type":"boolean"},{"$ref":"#/$defs/object"}]};
+const schema2703 = {"type":"object","properties":{"$schema":{"enum":["https://json-schema.org/draft/2020-12/schema","https://json-schema.org/draft/2020-12/schema#"]}}};
 
-function validate1600(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1601(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1600.evaluated;
+const evaluated0 = validate1601.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -921,22 +380,44 @@ errors++;
 var _valid0 = _errs1 === errors;
 valid0 = valid0 || _valid0;
 const _errs3 = errors;
-if(!(validate1601(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1601.errors : vErrors.concat(validate1601.errors);
-errors = vErrors.length;
-}
-var _valid0 = _errs3 === errors;
-valid0 = valid0 || _valid0;
-if(_valid0){
-var props0 = true;
-}
-if(!valid0){
-const err1 = {instancePath,schemaPath:"#/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.$schema !== undefined){
+let data0 = data.$schema;
+if(!((data0 === "https://json-schema.org/draft/2020-12/schema") || (data0 === "https://json-schema.org/draft/2020-12/schema#"))){
+const err1 = {instancePath:instancePath+"/$schema",schemaPath:"#/$defs/object/properties/%24schema/enum",keyword:"enum",params:{allowedValues: schema2703.properties.$schema.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err1];
 }
 else {
 vErrors.push(err1);
+}
+errors++;
+}
+}
+}
+else {
+const err2 = {instancePath,schemaPath:"#/$defs/object/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+var _valid0 = _errs3 === errors;
+valid0 = valid0 || _valid0;
+if(_valid0){
+var props0 = {};
+props0.$schema = true;
+}
+if(!valid0){
+const err3 = {instancePath,schemaPath:"#/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
 }
 errors++;
 }
@@ -951,45 +432,108 @@ vErrors = null;
 }
 }
 }
-validate1600.errors = vErrors;
+validate1601.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1600.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1601.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 
-function validate1599(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v1.json" */;
+function validate1600(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1599.evaluated;
+const evaluated0 = validate1600.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate1600(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1600.errors : vErrors.concat(validate1600.errors);
+if(!(validate1601(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1601.errors : vErrors.concat(validate1601.errors);
 errors = vErrors.length;
 }
 else {
-var props0 = validate1600.evaluated.props;
+var props0 = validate1601.evaluated.props;
 }
-validate1599.errors = vErrors;
+validate1600.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate1599.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate1600.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/workbench/authoring). */
 export const schemas = {
+  "validation-corpus": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json",
+    "title": "Validation qualification corpus",
+    "description": "The cases a qualification of the declared-schema evaluation (docs/authoring-conformance-plan.md 6.1) requires, listed independently of the case documents and of both implementations (test/fixtures/authoring-validation-corpus.json, a manifest source). Each entry names a case document of test/fixtures/authoring-cases and the proof cases it must evaluate. observed/authoring-validation-corpus fails when a listed case is missing, not imported, skipped, unevaluated, without an expectation or its provenance, or unexpectedly unsupported. The pinned corpus revision is the commit the evaluation profile names (policy/authoring-evaluation corpus.commit): the manifest states the same commit and the observation fails when they differ. The manifest is generated from the pinned corpus by scripts/authoring/import-validation-suite.mjs for the suite-derived cases; the specification-derived adversarial cases are listed by hand.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "corpus",
+      "cases"
+    ],
+    "properties": {
+      "$schema": {
+        "type": "string"
+      },
+      "corpus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "commit"
+        ],
+        "properties": {
+          "name": {
+            "const": "JSON-Schema-Test-Suite"
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          }
+        }
+      },
+      "cases": {
+        "type": "array",
+        "minItems": 1,
+        "x-uniqueBy": "caseId",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "caseId",
+            "proofs"
+          ],
+          "properties": {
+            "caseId": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "proofs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "$comment": "The proof case names the case document must evaluate (workbench/authoring-defs case name)."
+            }
+          }
+        }
+      }
+    }
+  },
   "vocabulary": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v1.json",
-    "title": "Supported declared-schema vocabulary",
-    "description": "The JSON Schema (Draft 2020-12) vocabulary the website evaluates in a declared input or outcome contract of a capability draft (docs/capability-authoring-port-assessment.md P01; grammar sidefx-capability-authoring v1). A declared schema that this contract accepts is evaluated completely by src/lib/json-schema.js: every keyword it allows is asserted, annotations included only as annotations. A declared schema it refuses uses vocabulary the website does not evaluate: the draft says which keyword and where (diagnostic schema-unsupported), and no proof input is called valid against it. Nothing is silently ignored.",
-    "$comment": "Runtime-validated (src/generated/validators/workbench-authoring-vocabulary.js) before any evaluation. The keyword list is this contract's `properties`, which the server hands to the evaluator: the contract is the one statement of what is supported. Excluded on purpose, each an explicit unsupported result: $id, $anchor, $dynamicRef, $dynamicAnchor and $vocabulary (they change how references resolve), unevaluatedProperties and unevaluatedItems (annotation collection), format and the content* keywords (assertion behaviour differs by implementation), and the draft-07 spellings definitions and dependencies. A $ref names a JSON pointer inside the same declared schema only. The observed contract observed/authoring-validation holds the evaluator to the reference implementation (Ajv, Draft 2020-12) on every case the crawl submits.",
+    "$id": "https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v2.json",
+    "title": "Declared-schema vocabulary",
+    "description": "What a capability draft's declared input or outcome contract may be (docs/capability-authoring-port-assessment.md P01; docs/authoring-conformance-plan.md 6.1): a JSON Schema of the dialect the evaluation profile names (policy/authoring-evaluation, Draft 2020-12), a boolean or an object. Every keyword of that dialect is evaluated by src/lib/json-schema.js under the profile, and every other keyword (a vendor extension, a keyword of an earlier draft, a keyword nobody defined) is an annotation, accepted and never asserted. The only thing this contract refuses is a root $schema that names another dialect, which the draft reports as schema-unsupported (the draft says where) and against which no proof input is called valid. v2: the v1 allowlist of keywords is gone: it refused schemas the independent reference compiles and judges (identifiers, anchors, dynamic references, unevaluated* locations, format and content annotations, definitions), so a valid contract could not be proved. This contract now holds reusable semantics only (the dialect gate and the shape of what may be declared); case-specific qualification lives in the corpus manifest and the case documents.",
+    "$comment": "Runtime-validated (src/generated/validators/workbench-authoring-vocabulary.js) before any evaluation. The evaluator takes the dialect and every keyword it applies from the evaluation profile (policy/authoring-evaluation); a root $schema may name the dialect with or without its empty fragment (Core 8.1.1). Malformed keyword values, unresolved references and the other states of an evaluable schema are the evaluator's, not this gate's: they are schema-invalid, never unsupported.",
     "$ref": "#/$defs/schema",
     "$defs": {
       "schema": {
@@ -1002,198 +546,14 @@ export const schemas = {
           }
         ]
       },
-      "schemaArray": {
-        "type": "array",
-        "minItems": 1,
-        "items": {
-          "$ref": "#/$defs/schema"
-        }
-      },
-      "schemaMap": {
-        "type": "object",
-        "additionalProperties": {
-          "$ref": "#/$defs/schema"
-        }
-      },
-      "count": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "typeName": {
-        "enum": [
-          "array",
-          "boolean",
-          "integer",
-          "null",
-          "number",
-          "object",
-          "string"
-        ]
-      },
       "object": {
         "type": "object",
-        "additionalProperties": false,
         "properties": {
           "$schema": {
-            "const": "https://json-schema.org/draft/2020-12/schema"
-          },
-          "$comment": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "examples": {
-            "type": "array"
-          },
-          "default": true,
-          "deprecated": {
-            "type": "boolean"
-          },
-          "readOnly": {
-            "type": "boolean"
-          },
-          "writeOnly": {
-            "type": "boolean"
-          },
-          "$defs": {
-            "$ref": "#/$defs/schemaMap"
-          },
-          "$ref": {
-            "type": "string",
-            "pattern": "^#(?:/(?:[^~/]|~[01])*)*$",
-            "$comment": "A JSON pointer into this declared schema (# is its root)."
-          },
-          "type": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/typeName"
-              },
-              {
-                "type": "array",
-                "minItems": 1,
-                "uniqueItems": true,
-                "items": {
-                  "$ref": "#/$defs/typeName"
-                }
-              }
+            "enum": [
+              "https://json-schema.org/draft/2020-12/schema",
+              "https://json-schema.org/draft/2020-12/schema#"
             ]
-          },
-          "enum": {
-            "type": "array",
-            "minItems": 1
-          },
-          "const": true,
-          "multipleOf": {
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          "maximum": {
-            "type": "number"
-          },
-          "exclusiveMaximum": {
-            "type": "number"
-          },
-          "minimum": {
-            "type": "number"
-          },
-          "exclusiveMinimum": {
-            "type": "number"
-          },
-          "maxLength": {
-            "$ref": "#/$defs/count"
-          },
-          "minLength": {
-            "$ref": "#/$defs/count"
-          },
-          "pattern": {
-            "type": "string"
-          },
-          "maxItems": {
-            "$ref": "#/$defs/count"
-          },
-          "minItems": {
-            "$ref": "#/$defs/count"
-          },
-          "uniqueItems": {
-            "type": "boolean"
-          },
-          "contains": {
-            "$ref": "#/$defs/schema"
-          },
-          "maxContains": {
-            "$ref": "#/$defs/count"
-          },
-          "minContains": {
-            "$ref": "#/$defs/count"
-          },
-          "items": {
-            "$ref": "#/$defs/schema"
-          },
-          "prefixItems": {
-            "$ref": "#/$defs/schemaArray"
-          },
-          "maxProperties": {
-            "$ref": "#/$defs/count"
-          },
-          "minProperties": {
-            "$ref": "#/$defs/count"
-          },
-          "required": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "type": "string"
-            }
-          },
-          "dependentRequired": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "uniqueItems": true,
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          "properties": {
-            "$ref": "#/$defs/schemaMap"
-          },
-          "patternProperties": {
-            "$ref": "#/$defs/schemaMap"
-          },
-          "additionalProperties": {
-            "$ref": "#/$defs/schema"
-          },
-          "propertyNames": {
-            "$ref": "#/$defs/schema"
-          },
-          "dependentSchemas": {
-            "$ref": "#/$defs/schemaMap"
-          },
-          "allOf": {
-            "$ref": "#/$defs/schemaArray"
-          },
-          "anyOf": {
-            "$ref": "#/$defs/schemaArray"
-          },
-          "oneOf": {
-            "$ref": "#/$defs/schemaArray"
-          },
-          "not": {
-            "$ref": "#/$defs/schema"
-          },
-          "if": {
-            "$ref": "#/$defs/schema"
-          },
-          "then": {
-            "$ref": "#/$defs/schema"
-          },
-          "else": {
-            "$ref": "#/$defs/schema"
           }
         }
       }
@@ -1201,38 +561,29 @@ export const schemas = {
     "examples": [
       {
         "type": "object",
-        "additionalProperties": false,
         "required": [
-          "sku",
-          "quantity"
+          "sku"
         ],
         "properties": {
           "sku": {
             "type": "string",
-            "pattern": "^[A-Z]{3}-[0-9]{4}$"
-          },
-          "quantity": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/line"
-            }
+            "nullable": true
           }
         },
+        "unevaluatedProperties": false
+      },
+      {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:example:request",
         "$defs": {
           "line": {
-            "type": "object",
-            "required": [
-              "bin"
-            ],
-            "properties": {
-              "bin": {
-                "type": "string"
-              }
-            }
+            "$anchor": "line",
+            "type": "integer"
+          }
+        },
+        "properties": {
+          "quantity": {
+            "$ref": "#line"
           }
         }
       },
@@ -1242,4 +593,4 @@ export const schemas = {
 };
 
 /** Compiled validators by name. */
-export const validators = { "vocabulary": validate_vocabulary };
+export const validators = { "validation-corpus": validate_validation_corpus, "vocabulary": validate_vocabulary };

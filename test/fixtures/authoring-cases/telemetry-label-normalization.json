@@ -94,6 +94,12 @@
         "expectPath": "$.label",
         "expectEquals": "\"zone\""
       }
+    },
+    {
+      "edit": "mechanic",
+      "fields": {
+        "source": "select label from telemetry_labels order by label"
+      }
     }
   ],
   "estateModes": [

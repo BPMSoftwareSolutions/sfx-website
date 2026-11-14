@@ -178,6 +178,7 @@ export function conformanceOf(result, schema, judges) {
   if (typeof schema !== 'boolean' && !judges.vocabulary(schema).ok) return { state: 'unavailable', reason: 'schema-unsupported' };
   const evaluation = judges.evaluate(schema, [result]);
   if (evaluation.state === 'invalid') return { state: 'unavailable', reason: 'schema-invalid' };
+  if (evaluation.state === 'unsupported') return { state: 'unavailable', reason: 'schema-unsupported' };
   if (evaluation.state === 'unavailable') return { state: 'unavailable', reason: 'evaluation-unavailable' };
   const verdict = evaluation.results[0];
   if (verdict?.valid) return { state: 'conforms' };

@@ -1,0 +1,248 @@
+{
+  "caseId": "vf-suite-properties-002",
+  "subject": "properties: properties, patternProperties, additionalProperties interaction",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/properties.json, \"properties, patternProperties, additionalProperties interaction\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-properties-002",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-properties-002-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-properties-002-request.v1",
+          "schema": {
+            "properties": {
+              "foo": {
+                "type": "array",
+                "maxItems": 3
+              },
+              "bar": {
+                "type": "array"
+              }
+            },
+            "patternProperties": {
+              "f.o": {
+                "minItems": 2
+              }
+            },
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 property validates property",
+            "input": {
+              "foo": [
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "02 property invalidates property",
+            "input": {
+              "foo": [
+                1,
+                2,
+                3,
+                4
+              ]
+            }
+          },
+          {
+            "name": "03 patternProperty invalidates property",
+            "input": {
+              "foo": []
+            }
+          },
+          {
+            "name": "04 patternProperty validates nonproperty",
+            "input": {
+              "fxo": [
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "05 patternProperty invalidates nonproperty",
+            "input": {
+              "fxo": []
+            }
+          },
+          {
+            "name": "06 additionalProperty ignores property",
+            "input": {
+              "bar": []
+            }
+          },
+          {
+            "name": "07 additionalProperty validates others",
+            "input": {
+              "quux": 3
+            }
+          },
+          {
+            "name": "08 additionalProperty invalidates others",
+            "input": {
+              "quux": "foo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 property validates property": "valid",
+      "02 property invalidates property": "invalid",
+      "03 patternProperty invalidates property": "invalid",
+      "04 patternProperty validates nonproperty": "valid",
+      "05 patternProperty invalidates nonproperty": "invalid",
+      "06 additionalProperty ignores property": "valid",
+      "07 additionalProperty validates others": "valid",
+      "08 additionalProperty invalidates others": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 property validates property": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "properties.json",
+          "group": "properties, patternProperties, additionalProperties interaction",
+          "test": "property validates property"
+        },
+        "02 property invalidates property": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "properties.json",
+          "group": "properties, patternProperties, additionalProperties interaction",
+          "test": "property invalidates property"
+        },
+        "03 patternProperty invalidates property": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "properties.json",
+          "group": "properties, patternProperties, additionalProperties interaction",
+          "test": "patternProperty invalidates property"
+        },
+        "04 patternProperty validates nonproperty": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "properties.json",
+          "group": "properties, patternProperties, additionalProperties interaction",
+          "test": "patternProperty validates nonproperty"
+        },
+        "05 patternProperty invalidates nonproperty": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "properties.json",
+          "group": "properties, patternProperties, additionalProperties interaction",
+          "test": "patternProperty invalidates nonproperty"
+        },
+        "06 additionalProperty ignores property": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "properties.json",
+          "group": "properties, patternProperties, additionalProperties interaction",
+          "test": "additionalProperty ignores property"
+        },
+        "07 additionalProperty validates others": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "properties.json",
+          "group": "properties, patternProperties, additionalProperties interaction",
+          "test": "additionalProperty validates others"
+        },
+        "08 additionalProperty invalidates others": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "properties.json",
+          "group": "properties, patternProperties, additionalProperties interaction",
+          "test": "additionalProperty invalidates others"
+        }
+      }
+    }
+  },
+  "checks": []
+}

@@ -571,6 +571,16 @@
       "dir": "test/fixtures/decision-cases",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
       "description": "The program decision cases the program crawl delivers through the established transport, in file order (test/helpers/workbench-program.js; track PA): estate answers that issue a decision, one that issues none, and the adverse counterexample of an answer holding only unrelated diagnostic fields, each with what the consumer must do with it. Fixtures: no case is shipped."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/authoring-evaluation/v1.json",
+      "file": "src/policy/authoring-evaluation.json",
+      "description": "The declared-schema evaluation profile: dialect, vocabularies, annotation behaviour, reference-resolution policy, the exact reference implementation with its version and options, and the pinned corpus revision; injected into the consumer's evaluator and read by the independent measurer (src/policy/authoring-evaluation.js, test/helpers/authoring-measure.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v1.json",
+      "file": "test/fixtures/authoring-validation-corpus.json",
+      "description": "The required cases of the validation qualification, listed independently of the case documents (observed/authoring-validation-corpus). Fixture: not shipped."
     }
   ],
   "enums": [
@@ -1480,8 +1490,8 @@
       "description": "Supported grammar: every case document imported through the consumer path (test/helpers/workbench-author.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v2.json",
-      "description": "Validation fidelity: every proof case's verdict beside the reference implementation's (test/helpers/workbench-author.js, test/helpers/authoring-measure.js)"
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v3.json",
+      "description": "Validation fidelity: every proof case's verdict beside the reference implementation's (configured by the evaluation profile) and the expectation its case document states with provenance (test/helpers/workbench-author.js, test/helpers/authoring-measure.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-determinism/v1.json",
@@ -1558,6 +1568,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-cases/v1.json",
       "description": "Consumer Stability C05/C09/C11 (track PA, the inspection fix): every program decision case the program crawl delivered, joined by its run to what the consumer kept and every claim a board then bound to it, decided by the case's own expectation (issued, not issued, refused)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v1.json",
+      "description": "The validation qualification corpus (workbench/authoring/validation-corpus): every required case found, imported, evaluated with its expectation and provenance, and not unexpectedly unsupported (test/helpers/workbench-author.js)"
     }
   ],
   "dispatches": [

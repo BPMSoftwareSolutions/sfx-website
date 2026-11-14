@@ -127,7 +127,8 @@ export function createRequests({ policy, profiles, judges = null }) {
     if (typeof schema !== 'boolean' && !judges.vocabulary(schema).ok) return { state: 'unavailable', reason: 'schema-unsupported' };
     const evaluation = judges.evaluate(schema, [request]);
     if (evaluation.state === 'invalid') return { state: 'unavailable', reason: 'schema-invalid' };
-    if (evaluation.state !== 'supported') return { state: 'unavailable', reason: evaluation.problem };
+    if (evaluation.state === 'unsupported') return { state: 'unavailable', reason: 'schema-unsupported' };
+    if (evaluation.state !== 'supported') return { state: 'unavailable', reason: /** @type {'time'|'depth'} */ (evaluation.problem) };
     const [verdict] = evaluation.results;
     return verdict.valid ? { state: 'conforms' } : { state: 'violates', errors: verdict.errors.slice(0, 50).map(({ at, keyword }) => ({ at, keyword })) };
   }

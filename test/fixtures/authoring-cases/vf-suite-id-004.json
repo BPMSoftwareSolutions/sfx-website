@@ -1,0 +1,176 @@
+{
+  "caseId": "vf-suite-id-004",
+  "subject": "id: refs with relative uris and defs",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/id.json, \"refs with relative uris and defs\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-id-004",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-id-004-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-id-004-request.v1",
+          "schema": {
+            "$id": "http://example.com/schema-relative-uri-defs1.json",
+            "properties": {
+              "foo": {
+                "$id": "schema-relative-uri-defs2.json",
+                "$defs": {
+                  "inner": {
+                    "properties": {
+                      "bar": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "$ref": "#/$defs/inner"
+              }
+            },
+            "$ref": "schema-relative-uri-defs2.json"
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 invalid on inner field",
+            "input": {
+              "foo": {
+                "bar": 1
+              },
+              "bar": "a"
+            }
+          },
+          {
+            "name": "02 invalid on outer field",
+            "input": {
+              "foo": {
+                "bar": "a"
+              },
+              "bar": 1
+            }
+          },
+          {
+            "name": "03 valid on both fields",
+            "input": {
+              "foo": {
+                "bar": "a"
+              },
+              "bar": "a"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 invalid on inner field": "invalid",
+      "02 invalid on outer field": "invalid",
+      "03 valid on both fields": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "01 invalid on inner field": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "id.json",
+          "group": "refs with relative uris and defs",
+          "test": "invalid on inner field"
+        },
+        "02 invalid on outer field": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "id.json",
+          "group": "refs with relative uris and defs",
+          "test": "invalid on outer field"
+        },
+        "03 valid on both fields": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "id.json",
+          "group": "refs with relative uris and defs",
+          "test": "valid on both fields"
+        }
+      }
+    }
+  },
+  "checks": []
+}

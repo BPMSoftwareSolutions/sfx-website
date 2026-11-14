@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/workbench/authoring-case/v4.json",
   "title": "Capability authoring conformance case",
-  "description": "One case the generic authoring driver submits through the consumer path (test/fixtures/authoring-cases/, a manifest directory source; docs/capability-authoring-port-assessment.md, Contract-driven qualification): an authoring document as JSON (or raw text that is not JSON), the business subject it stands for, its expected import classification, the expected validity of its proof cases, the edits to make, and the estate checks to ask for with the answer the fake estate gives each and the state the page must draw. Variation lives here, never in code. v2: qualified boundary contracts, generic JSON-pointer requirements and multiple calls to the same capability expose transport, request, profile and result-association gaps. v4 (docs/authoring-conformance-plan.md): a check may expect correlated (exact correlation, unverified) or nonconforming (a kept result its pinned schema or the consumer minimum refuses), and the estate may deliver the final call's request as a structured payload.",
+  "description": "One case the generic authoring driver submits through the consumer path (test/fixtures/authoring-cases/, a manifest directory source; docs/capability-authoring-port-assessment.md, Contract-driven qualification): an authoring document as JSON (or raw text that is not JSON), the business subject it stands for, its expected import classification, the expected validity of its proof cases, the edits to make, and the estate checks to ask for with the answer the fake estate gives each and the state the page must draw. Variation lives here, never in code. v2: qualified boundary contracts, generic JSON-pointer requirements and multiple calls to the same capability expose transport, request, profile and result-association gaps. v4 (docs/authoring-conformance-plan.md): a check may expect correlated (exact correlation, unverified) or nonconforming (a kept result its pinned schema or the consumer minimum refuses), and the estate may deliver the final call's request as a structured payload. v4 (docs/authoring-conformance-plan.md 6.1, 6.7; contract-driven qualification): a case that qualifies the evaluation semantics states each verdict it expects (expect.cases) and the state of its input schema (expect.schema) together with where the expectation comes from (expect.provenance): a section of the specification, a group and test of the pinned corpus (the JSON-Schema-Test-Suite revision the evaluation profile names), or the evaluation profile itself. Neither the consumer nor the reference implementation supplies an expectation; observed/authoring-validation holds the reference, the stored and the rendered verdicts to it.",
   "$comment": "The document is deliberately unconstrained: adversarial cases submit unknown grammars, members outside the grammar and wrong nested types. The estate answer is what the fake API's run output carries for the check's run: exact (a call that received exactly the check's request text, with the capability's result), other-input (a call that received another text), no-call, no-result (the matching call without a result), failed (the run fails without an output). target and result are the estate capability's identity and result as data.",
   "type": "object",
   "additionalProperties": false,
@@ -83,6 +83,31 @@
             ]
           },
           "$comment": "By case name: the input's validity against the declared input contract."
+        },
+        "schema": {
+          "enum": [
+            "evaluable",
+            "invalid",
+            "unsupported"
+          ],
+          "$comment": "The expected state of the declared input schema under the evaluation profile (policy/authoring-evaluation): evaluable (it is a Draft 2020-12 schema the evaluator can apply), invalid (it is not one, or a reference in it resolves to nothing in the document) or unsupported (another dialect)."
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "schema": {
+              "$ref": "#/$defs/provenance"
+            },
+            "cases": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/provenance"
+              },
+              "$comment": "By case name, for each verdict in expect.cases."
+            }
+          },
+          "$comment": "Every expectation names its independent justification (observed/authoring-validation requires one wherever an expectation is stated)."
         }
       }
     },
@@ -492,6 +517,92 @@
           "maxLength": 2000
         }
       }
+    },
+    "provenance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "document",
+            "section"
+          ],
+          "properties": {
+            "kind": {
+              "const": "specification"
+            },
+            "document": {
+              "enum": [
+                "draft-bhutton-json-schema-01",
+                "draft-bhutton-json-schema-validation-01"
+              ]
+            },
+            "section": {
+              "type": "string",
+              "pattern": "^[0-9]+(?:.[0-9]+)*$"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "$comment": "A section of JSON Schema Draft 2020-12: Core (draft-bhutton-json-schema-01) or Validation (draft-bhutton-json-schema-validation-01)."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "commit",
+            "file",
+            "group",
+            "test"
+          ],
+          "properties": {
+            "kind": {
+              "const": "suite"
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+.json$"
+            },
+            "group": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "test": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "$comment": "The JSON-Schema-Test-Suite at a commit: the file under validation/tests, the test case (group) description and the test description, exactly as the suite writes them."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "pointer"
+          ],
+          "properties": {
+            "kind": {
+              "const": "profile"
+            },
+            "pointer": {
+              "type": "string",
+              "pattern": "^(?:/[^/]+)+$"
+            }
+          },
+          "$comment": "A declared behaviour of the evaluation profile (policy/authoring-evaluation) that the specification leaves to the implementation, as a JSON pointer into it (for example /references/unresolved)."
+        }
+      ]
     }
   }
 }

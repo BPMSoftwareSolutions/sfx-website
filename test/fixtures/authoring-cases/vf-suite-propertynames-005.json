@@ -1,0 +1,151 @@
+{
+  "caseId": "vf-suite-propertynames-005",
+  "subject": "propertyNames: propertyNames with const",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/propertyNames.json, \"propertyNames with const\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-propertynames-005",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-propertynames-005-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-propertynames-005-request.v1",
+          "schema": {
+            "propertyNames": {
+              "const": "foo"
+            }
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 object with property foo is valid",
+            "input": {
+              "foo": 1
+            }
+          },
+          {
+            "name": "02 object with any other property is invalid",
+            "input": {
+              "bar": 1
+            }
+          },
+          {
+            "name": "03 empty object is valid",
+            "input": {}
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 object with property foo is valid": "valid",
+      "02 object with any other property is invalid": "invalid",
+      "03 empty object is valid": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "01 object with property foo is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "propertyNames.json",
+          "group": "propertyNames with const",
+          "test": "object with property foo is valid"
+        },
+        "02 object with any other property is invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "propertyNames.json",
+          "group": "propertyNames with const",
+          "test": "object with any other property is invalid"
+        },
+        "03 empty object is valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "propertyNames.json",
+          "group": "propertyNames with const",
+          "test": "empty object is valid"
+        }
+      }
+    }
+  },
+  "checks": []
+}

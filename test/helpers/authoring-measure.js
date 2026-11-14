@@ -3,7 +3,8 @@
  * The capability authoring's measurements (docs/capability-authoring-port-assessment.md, Contract-driven qualification):
  * the facts the observed contracts observed/authoring-* judge, taken independently of the consumer's own code. It
  * computes digests itself (its own canonical JSON and SHA-256), evaluates declared schemas with the reference
- * implementation (Ajv, Draft 2020-12) and holds them to the vocabulary contract with Ajv, digests the consumer artifact
+ * implementation the evaluation profile declares (src/policy/authoring-evaluation.json: @hyperjump/json-schema, its exact version),
+ * digests the consumer artifact
  * (every file the image ships), maps the fake API's requests onto the established operation surface
  * (contracts/architecture/sfx-api-boundary) and searches the consumer artifact for identities. Nothing here decides
  * what is acceptable: the schemas do. Nothing imports src/lib/authoring.js or src/lib/json-schema.js.
@@ -62,24 +63,85 @@ export function grammarSupported(doc) {
   return !!doc && typeof doc === 'object' && !!validate && validate(/** @type {any} */ (doc).grammar) === true;
 }
 
+/** The evaluation profile (policy authoring-evaluation) as shipped, held to its contract: the one statement of the semantics. */
+export function evaluationProfile() {
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'src/policy/authoring-evaluation.json'), 'utf8'));
+  const validate = contractValidator().getSchema('https://www.sidefx.io/contracts/policy/authoring-evaluation/v1.json');
+  if (!validate || !validate(data)) throw new Error(`The evaluation profile violates its contract: ${JSON.stringify(validate?.errors ?? 'unknown contract')}`);
+  return data;
+}
+
+/** The reference implementation's installed version and the version the lockfile locks, read from the files themselves. @param {string} name */
+function installedVersions(name) {
+  const installed = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'node_modules', name, 'package.json'), 'utf8')).version;
+  const lock = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package-lock.json'), 'utf8')).packages?.[`node_modules/${name}`]?.version;
+  return { installed, lock };
+}
+
+/** @type {{profile: any, hyperjump: any} | undefined} */
+let configured;
+
 /**
- * Evaluate the declared schema independently of the consumer's vocabulary subset. Otherwise a consumer could
- * remove a keyword from its allowlist and suppress the very reference verdict that should expose that restriction.
- * @param {unknown} schema @param {unknown[]} instances
- * @returns {{vocabulary: 'absent'|'supported'|'unsupported', compiles: boolean, verdicts: ('valid'|'invalid'|'not-evaluated')[]}}
+ * The reference evaluator, configured exactly as the evaluation profile declares: its package at the declared version
+ * (the installed one and the lockfile's must both equal it: a mismatch fails the measurement, it is never tolerated),
+ * loaded from the declared module, with no retrieval of any kind (see reference()).
  */
-export function reference(schema, instances) {
-  const none = instances.map(() => /** @type {const} */ ('not-evaluated'));
-  if (schema === undefined) return { vocabulary: 'absent', compiles: false, verdicts: none };
-  const vocabulary = contractValidator().getSchema(contractId('workbench/authoring/vocabulary.schema.json'));
-  const supported = !!vocabulary && vocabulary(schema);
-  let validate;
-  try {
-    validate = new Ajv2020({ strict: false, allErrors: true }).compile(/** @type {any} */ (schema));
-  } catch {
-    return { vocabulary: supported ? 'supported' : 'unsupported', compiles: false, verdicts: none };
+export async function referenceConfiguration() {
+  if (configured) return configured;
+  const profile = evaluationProfile();
+  const declared = profile.reference;
+  const { installed, lock } = installedVersions(declared.package);
+  if (installed !== declared.version || lock !== declared.version) {
+    throw new Error(`Reference configuration mismatch: the profile declares ${declared.package}@${declared.version}, node_modules holds ${installed}, package-lock.json locks ${lock}`);
   }
-  return { vocabulary: supported ? 'supported' : 'unsupported', compiles: true, verdicts: instances.map((i) => (validate(i) ? 'valid' : 'invalid')) };
+  const hyperjump = await import(declared.module);
+  configured = { profile, hyperjump };
+  return configured;
+}
+
+let registered = 0;
+
+/**
+ * Evaluate the declared schema with the profile's reference implementation, independently of the consumer. The states
+ * are the profile's: absent; unsupported (a dialect the profile does not name); invalid (the reference cannot evaluate
+ * it: a malformed keyword value, a reference to anything outside the document, ...); evaluable, with a verdict per
+ * instance. The reference never fetches: the schema is registered locally under a private URI, the global fetch is
+ * replaced by a refusal while it runs, and a reference to any other resource is therefore unresolved (invalid). A verdict
+ * is a boolean; anything else is a configuration mismatch and throws.
+ * @param {unknown} schema @param {unknown[]} instances
+ * @returns {Promise<{schema: 'absent'|'evaluable'|'invalid'|'unsupported', compiles: boolean, verdicts: ('valid'|'invalid'|'not-evaluated')[]}>}
+ */
+export async function reference(schema, instances) {
+  const none = instances.map(() => /** @type {const} */ ('not-evaluated'));
+  if (schema === undefined) return { schema: 'absent', compiles: false, verdicts: none };
+  const { profile, hyperjump } = await referenceConfiguration();
+  const dialect = profile.dialect.id;
+  const named = schema !== null && typeof schema === 'object' && !Array.isArray(schema) ? /** @type {any} */ (schema).$schema : undefined;
+  if (named !== undefined && named !== dialect && named !== `${dialect}#`) return { schema: 'unsupported', compiles: false, verdicts: none };
+  const uri = `https://qualification.invalid/schema-${registered++}`;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = /** @type {any} */ (async () => { throw new Error('retrieval is not permitted by the evaluation profile'); });
+  try {
+    /** @type {any} */
+    let check;
+    try {
+      hyperjump.registerSchema(structuredClone(schema), uri, dialect);
+      check = await hyperjump.validate(uri);
+    } catch {
+      return { schema: 'invalid', compiles: false, verdicts: none };
+    }
+    const verdicts = [];
+    for (const instance of instances) {
+      const result = check(structuredClone(instance));
+      const verdict = typeof result === 'boolean' ? result : result?.valid;
+      if (typeof verdict !== 'boolean') throw new Error(`Reference configuration mismatch: the validator returned ${typeof result}, not a verdict`);
+      verdicts.push(/** @type {const} */ (verdict ? 'valid' : 'invalid'));
+    }
+    return { schema: 'evaluable', compiles: true, verdicts };
+  } finally {
+    globalThis.fetch = realFetch;
+    try { hyperjump.unregisterSchema(uri); } catch { /* nothing registered */ }
+  }
 }
 
 /** Read a JSON pointer without interpreting capability identities. @param {any} value @param {string} pointer */
@@ -328,4 +390,70 @@ export function finalCallAssociation(output, requestText, retainedTarget) {
     resultTargets: typeof target === 'string' && typeof call?.capability === 'string' && retainedTarget
       ? [...new Set([target, call.capability, retainedTarget])] : [],
   };
+}
+
+/** The validation qualification corpus manifest (workbench/authoring/validation-corpus) the profile points to, held to its contract. */
+export function validationCorpus() {
+  const profile = evaluationProfile();
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, profile.corpus.manifest), 'utf8'));
+  const validate = contractValidator().getSchema(contractId('workbench/authoring/validation-corpus.schema.json'));
+  if (!validate || !validate(data)) throw new Error(`The validation corpus manifest violates its contract: ${JSON.stringify(validate?.errors ?? 'unknown contract')}`);
+  return data;
+}
+
+/**
+ * The facts observed/authoring-validation-corpus judges: for the manifest, whether it pins the commit the profile pins and
+ * whether any case document named like the corpus is unlisted; for each required case, what the crawl found, evaluated and
+ * justified. Computed from the records the generic driver observed, never from an implementation's own claim.
+ * @param {any} corpus the manifest @param {any[]} caseDocuments every case document the driver read
+ * @param {Map<string, {imported: boolean, recorded: any[], proofs: string[]}>} validations by case id
+ * @returns {{label: string, value: Record<string, unknown>}[]}
+ */
+export function validationCorpusFacts(corpus, caseDocuments, validations) {
+  const profile = evaluationProfile();
+  const listed = new Set(corpus.cases.map((/** @type {any} */ c) => c.caseId));
+  const mapped = { supported: 'evaluable', invalid: 'invalid', unsupported: 'unsupported', absent: 'absent' };
+  /** @type {{label: string, value: Record<string, unknown>}[]} */
+  const facts = [{
+    label: 'the corpus manifest',
+    value: {
+      subject: 'manifest', manifestCommit: corpus.corpus.commit, profileCommit: profile.corpus.commit,
+      commitsEqual: corpus.corpus.commit === profile.corpus.commit, cases: corpus.cases.length,
+      caseDocumentsNotListed: caseDocuments.map((c) => c.caseId).filter((id) => /^vf-/.test(id) && !listed.has(id)),
+    },
+  }];
+  for (const required of corpus.cases) {
+    const document = caseDocuments.find((c) => c.caseId === required.caseId);
+    const seen = validations.get(required.caseId);
+    const records = seen?.recorded ?? [];
+    const names = new Set(seen?.proofs ?? []);
+    const byName = new Map(records.map((/** @type {any} */ r) => [r.case, r]));
+    const expectedSchema = (/** @type {any} */ r) => r.expectedSchema ?? 'evaluable';
+    facts.push({
+      label: `case ${required.caseId}`,
+      value: {
+        subject: 'case', caseId: required.caseId, found: !!document, imported: seen?.imported === true,
+        proofsRequired: required.proofs.length, proofsEvaluated: required.proofs.filter((/** @type {string} */ p) => byName.has(p)).length,
+        missingProofs: required.proofs.filter((/** @type {string} */ p) => !names.has(p)),
+        unevaluatedProofs: required.proofs.filter((/** @type {string} */ p) => {
+          const r = byName.get(p);
+          return !r || (r.schema === 'evaluable' && !['valid', 'invalid'].includes(r.stored));
+        }),
+        withoutExpectation: required.proofs.filter((/** @type {string} */ p) => {
+          const r = byName.get(p);
+          return !!r && r.expected === undefined && !['invalid', 'unsupported'].includes(r.expectedSchema);
+        }),
+        withoutProvenance: required.proofs.filter((/** @type {string} */ p) => {
+          const r = byName.get(p);
+          return !!r && ((r.expected !== undefined && !r.provenance) || (r.expectedSchema !== undefined && !r.schemaProvenance));
+        }),
+        unexpectedSchemaState: required.proofs.filter((/** @type {string} */ p) => {
+          const r = byName.get(p);
+          return !!r && /** @type {any} */ (mapped)[r.schemaStored] !== expectedSchema(r);
+        }),
+        unlistedProofs: [...names].filter((n) => !required.proofs.includes(n)),
+      },
+    });
+  }
+  return facts;
 }

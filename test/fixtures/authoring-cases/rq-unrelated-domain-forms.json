@@ -139,6 +139,28 @@
       "a full window": "valid",
       "litres past the cap": "invalid",
       "valve without a number": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "a full window": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.2",
+          "note": "every declared keyword holds: the bounds and the pattern"
+        },
+        "litres past the cap": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.2",
+          "note": "900 exceeds the maximum of 400"
+        },
+        "valve without a number": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.3.3",
+          "note": "V-x does not match the pattern ^V-[0-9]{2}$"
+        }
+      }
     }
   },
   "checks": [

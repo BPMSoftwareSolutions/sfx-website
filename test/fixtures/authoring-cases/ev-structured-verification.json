@@ -134,6 +134,16 @@
     "import": "stored",
     "cases": {
       "one hundred seeds at twenty degrees": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "one hundred seeds at twenty degrees": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: member types, the pattern, the bounds and the required members"
+        }
+      }
     }
   },
   "checks": [

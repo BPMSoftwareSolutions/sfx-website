@@ -39,7 +39,7 @@ import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, signIn } from './id
 import { startApp } from './server-harness.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
 import { composeBrowser, composeViews, noticeIn, schemaOf } from './workbench-compose.js';
-import { atPointer, boundaryContract, canonical, canonicalDigest, carriedRequest, consumerDigest, difference, finalCallAssociation, grammarSupported, mentionsOf, obligationEvidenceMatches, operationsOf, projectedRequest, receivedText, reference, requestTextOf, sha, verificationFacts } from './authoring-measure.js';
+import { atPointer, boundaryContract, canonical, canonicalDigest, carriedRequest, consumerDigest, difference, finalCallAssociation, grammarSupported, mentionsOf, obligationEvidenceMatches, operationsOf, projectedRequest, receivedText, evaluationProfile, reference, requestTextOf, sha, validationCorpus, validationCorpusFacts, verificationFacts } from './authoring-measure.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -304,6 +304,7 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
     const done = await send(`${c.caseId}: ${e.edit}`, page, at, /** @type {URLSearchParams} */ (match), set);
     assert.equal(done.res.status, 303, `${c.caseId}: the ${e.edit} edit is accepted`);
     const into = e.edit === 'copy' ? /** @type {string} */ (draftIn(done.location)) : id;
+    draftsMade.add(into);
     const after = { doc: await draftDoc(into), revisions: await revisionsOf(into) };
     const earlier = new Map(before.revisions.map((r) => [r.revision, canonical(r)]));
     const later = new Map((e.edit === 'copy' ? await revisionsOf(id) : after.revisions).map((r) => [r.revision, canonical(r)]));
@@ -326,13 +327,26 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
     return into;
   }
 
-  for (const c of authoringCases()) {
+  /** The drafts the case in hand draftsMade (the policy keeps a person's drafts bounded, so each case clears its own). @type {Set<string>} */
+  const draftsMade = new Set();
+  /** Delete a draft through its own confirmation form. @param {any} c @param {string} draftId */
+  async function discard(c, draftId) {
+    const confirm = await expect(`${c.caseId}: the delete confirmation for ${draftId}`, paths.withQuery(paths.authorDraft(draftId), { confirm: 'delete' }), 200);
+    const deleted = await send(`${c.caseId}: delete ${draftId}`, confirm, paths.authorDraft(draftId), { intent: 'author-delete' });
+    assert.equal(noticeIn(deleted.location), 'draft-deleted', `${c.caseId}: the draft is deleted`);
+  }
+  /** The validation records each case produced, for the qualification corpus's own observation. @type {Map<string, any>} */
+  const validations = new Map();
+  const caseDocuments = authoringCases();
+  for (const c of caseDocuments) {
     list = await expect(`${c.caseId}: the drafts page`, paths.author(), 200);
     const text = 'json' in c.submit ? JSON.stringify(c.submit.json, null, 2) : c.submit.text;
     const imported = await send(`${c.caseId}: import`, list, paths.author(), { intent: 'author-import' }, { title: c.subject, document: text });
     const notice = imported.res.status === 303 ? noticeIn(imported.location) : lastData('workbench-author-list')?.notice?.code;
     const disposition = notice === 'draft-imported' ? 'stored' : ['unsupported-grammar', 'outside-grammar', 'not-json'].includes(String(notice)) ? notice : 'refused';
     const id = draftIn(imported.location);
+    draftsMade.clear();
+    if (id) draftsMade.add(id);
     const doc = id ? await draftDoc(id) : undefined;
     observe('observed/authoring-grammar.schema.json', `${c.caseId}: import (${disposition})`, {
       caseId: c.caseId,
@@ -356,26 +370,37 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         boundaryContract(c.caseId, requirement.boundary, requirement.contract, value));
     }
     const inputs = doc.document.proof.cases.map((/** @type {any} */ k) => k.input);
-    const ref = reference(doc.document.contracts.input.schema, inputs);
+    const ref = await reference(doc.document.contracts.input.schema, inputs);
+    const profile = evaluationProfile();
+    const recorded = [];
     doc.document.proof.cases.forEach((/** @type {any} */ k, /** @type {number} */ i) => {
       const expected = c.expect.cases?.[k.name];
-      observe('observed/authoring-validation.schema.json', `${c.caseId}: case "${k.name}"`, {
+      const provenance = c.expect.provenance?.cases?.[k.name];
+      const expectedSchema = c.expect.schema;
+      const schemaProvenance = c.expect.provenance?.schema;
+      const value = {
         caseId: c.caseId,
         case: k.name,
-        vocabulary: ref.vocabulary,
-        compiles: ref.compiles,
+        schema: ref.schema,
         reference: ref.verdicts[i],
         ...(expected ? { expected } : {}),
+        ...(provenance ? { provenance, provenancePinned: provenance.kind !== 'suite' || provenance.commit === profile.corpus.commit } : {}),
+        ...(expectedSchema ? { expectedSchema } : {}),
+        ...(schemaProvenance ? { schemaProvenance } : {}),
         stored: doc.candidate.cases[i].state,
         rendered: data.candidate.cases[i].state,
         schemaStored: doc.candidate.schemas.input,
         schemaRendered: data.candidate.schemas.input,
-      });
+      };
+      recorded.push(value);
+      observe('observed/authoring-validation.schema.json', `${c.caseId}: case "${k.name}"`, value);
     });
+    validations.set(c.caseId, { imported: disposition === 'stored', recorded, expectedSchema: c.expect.schema, proofs: doc.document.proof.cases.map((/** @type {any} */ k) => k.name) });
 
     // Deterministic construction: a second import, a rename, the kept revision and independent digests.
     const again = await send(`${c.caseId}: import again`, await expect(`${c.caseId}: the drafts page again`, paths.author(), 200), paths.author(), { intent: 'author-import' }, { title: c.subject, document: text });
     const doc2 = await draftDoc(/** @type {string} */ (draftIn(again.location)));
+    draftsMade.add(/** @type {string} */ (draftIn(again.location)));
     await edit(c, id, { edit: 'rename', fields: { title: `${c.subject} · ${c.caseId}` } });
     const renamed = await draftDoc(id);
     const kept = (await revisionsOf(id)).find((r) => r.revision === doc.revision);
@@ -402,6 +427,7 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       try {
         const repeated = await send(`${c.caseId}: import with estate ${mode}`, await expect(`${c.caseId}: drafts with estate ${mode}`, paths.author(), 200), paths.author(), { intent: 'author-import' }, { title: c.subject, document: text });
         const repeatedId = draftIn(repeated.location);
+        if (repeatedId) draftsMade.add(repeatedId);
         const actual = repeatedId ? await draftDoc(repeatedId) : undefined;
         observe('observed/authoring-local-stability.schema.json', `${c.caseId}: estate ${mode}`, {
           caseId: c.caseId, estateMode: mode, imported: !!actual,
@@ -503,6 +529,48 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
 
     // Revision preservation: each edit the case names.
     for (const e of c.edits ?? []) await edit(c, id, e);
+    // Local stability under every estate mode: the same edits, made with the estate in each mode, leave the same documents,
+    // candidates and kept revisions as with the estate normal; no run is admitted and the consumer artifact is unchanged.
+    if (c.estateModes?.length && c.edits?.length) {
+      /** Import the case's document afresh and make its edits with the estate in a mode. @param {string} mode */
+      const replay = async (mode) => {
+        const admissionsBefore = owner.fake.admissions.length;
+        owner.fake.setMode(mode);
+        try {
+          const fresh = await send(`${c.caseId}: import for edits with estate ${mode}`, await expect(`${c.caseId}: drafts for edits with estate ${mode}`, paths.author(), 200), paths.author(), { intent: 'author-import' }, { title: c.subject, document: text });
+          const first = /** @type {string} */ (draftIn(fresh.location));
+          draftsMade.add(first);
+          const drafts = [first];
+          for (const e of c.edits ?? []) {
+            const into = await edit(c, first, e);
+            if (!drafts.includes(into)) drafts.push(into);
+          }
+          const kept = [];
+          for (const d of drafts) kept.push({ doc: await draftDoc(d), revisions: (await revisionsOf(d)).sort((a, b) => a.revision - b.revision) });
+          return {
+            documents: canonicalDigest(kept.map((k) => ({ title: k.doc.title, document: k.doc.document }))),
+            candidates: canonicalDigest(kept.map((k) => ({ candidate: k.doc.candidate, revisions: k.revisions.map((r) => ({ revision: r.revision, by: r.by, from: r.from, document: r.document, candidate: r.candidate })) }))),
+            admissions: owner.fake.admissions.length - admissionsBefore,
+          };
+        } finally { owner.fake.setMode('normal'); }
+      };
+      const baseline = await replay('normal');
+      for (const mode of c.estateModes) {
+        const actual = await replay(mode);
+        observe('observed/authoring-local-stability.schema.json', `${c.caseId}: edits with estate ${mode}`, {
+          caseId: c.caseId, estateMode: mode, imported: true,
+          documentDigests: unique([baseline.documents, actual.documents]),
+          candidateDigests: unique([baseline.candidates, actual.candidates]),
+          consumerDigests: unique([consumerBefore, consumerDigest()]), admissions: baseline.admissions + actual.admissions,
+        });
+      }
+    }
+    for (const d of draftsMade) await discard(c, d);
+  }
+
+  // The qualification corpus: every required case found, imported, evaluated with its expectation and its provenance.
+  for (const { label, value } of validationCorpusFacts(validationCorpus(), caseDocuments, validations)) {
+    observe('observed/authoring-validation-corpus.schema.json', label, value);
   }
 
   // ------------------------------------------------------------------ W6, and a viewer without a SideFX session

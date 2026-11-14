@@ -1,0 +1,270 @@
+{
+  "caseId": "vf-suite-unevaluatedproperties-035",
+  "subject": "unevaluatedProperties: unevaluatedProperties + ref inside allOf / oneOf",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/unevaluatedProperties.json, \"unevaluatedProperties + ref inside allOf / oneOf\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-unevaluatedproperties-035",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-unevaluatedproperties-035-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-unevaluatedproperties-035-request.v1",
+          "schema": {
+            "$defs": {
+              "one": {
+                "properties": {
+                  "a": true
+                }
+              },
+              "two": {
+                "required": [
+                  "x"
+                ],
+                "properties": {
+                  "x": true
+                }
+              }
+            },
+            "allOf": [
+              {
+                "$ref": "#/$defs/one"
+              },
+              {
+                "properties": {
+                  "b": true
+                }
+              },
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/two"
+                  },
+                  {
+                    "required": [
+                      "y"
+                    ],
+                    "properties": {
+                      "y": true
+                    }
+                  }
+                ]
+              }
+            ],
+            "unevaluatedProperties": false
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 Empty is invalid no x or y",
+            "input": {}
+          },
+          {
+            "name": "02 a and b are invalid no x or y",
+            "input": {
+              "a": 1,
+              "b": 1
+            }
+          },
+          {
+            "name": "03 x and y are invalid",
+            "input": {
+              "x": 1,
+              "y": 1
+            }
+          },
+          {
+            "name": "04 a and x are valid",
+            "input": {
+              "a": 1,
+              "x": 1
+            }
+          },
+          {
+            "name": "05 a and y are valid",
+            "input": {
+              "a": 1,
+              "y": 1
+            }
+          },
+          {
+            "name": "06 a and b and x are valid",
+            "input": {
+              "a": 1,
+              "b": 1,
+              "x": 1
+            }
+          },
+          {
+            "name": "07 a and b and y are valid",
+            "input": {
+              "a": 1,
+              "b": 1,
+              "y": 1
+            }
+          },
+          {
+            "name": "08 a and b and x and y are invalid",
+            "input": {
+              "a": 1,
+              "b": 1,
+              "x": 1,
+              "y": 1
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 Empty is invalid no x or y": "invalid",
+      "02 a and b are invalid no x or y": "invalid",
+      "03 x and y are invalid": "invalid",
+      "04 a and x are valid": "valid",
+      "05 a and y are valid": "valid",
+      "06 a and b and x are valid": "valid",
+      "07 a and b and y are valid": "valid",
+      "08 a and b and x and y are invalid": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 Empty is invalid no x or y": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties + ref inside allOf / oneOf",
+          "test": "Empty is invalid (no x or y)"
+        },
+        "02 a and b are invalid no x or y": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties + ref inside allOf / oneOf",
+          "test": "a and b are invalid (no x or y)"
+        },
+        "03 x and y are invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties + ref inside allOf / oneOf",
+          "test": "x and y are invalid"
+        },
+        "04 a and x are valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties + ref inside allOf / oneOf",
+          "test": "a and x are valid"
+        },
+        "05 a and y are valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties + ref inside allOf / oneOf",
+          "test": "a and y are valid"
+        },
+        "06 a and b and x are valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties + ref inside allOf / oneOf",
+          "test": "a and b and x are valid"
+        },
+        "07 a and b and y are valid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties + ref inside allOf / oneOf",
+          "test": "a and b and y are valid"
+        },
+        "08 a and b and x and y are invalid": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "unevaluatedProperties.json",
+          "group": "unevaluatedProperties + ref inside allOf / oneOf",
+          "test": "a and b and x and y are invalid"
+        }
+      }
+    }
+  },
+  "checks": []
+}

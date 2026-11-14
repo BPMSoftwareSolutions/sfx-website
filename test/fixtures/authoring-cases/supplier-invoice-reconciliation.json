@@ -162,6 +162,28 @@
       "settled in full": "valid",
       "currency in lower case": "invalid",
       "amount finer than a minor unit": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "settled in full": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds through the $ref to the amount definition"
+        },
+        "currency in lower case": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.3.3",
+          "note": "eur does not match the pattern ^[A-Z]{3}$"
+        },
+        "amount finer than a minor unit": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "1000.5 has a fractional part and type integer refuses it"
+        }
+      }
     }
   },
   "checks": [
@@ -223,5 +245,9 @@
         "title": "Supplier invoice reconciliation by ledger"
       }
     }
+  ],
+  "estateModes": [
+    "down",
+    "garbage"
   ]
 }

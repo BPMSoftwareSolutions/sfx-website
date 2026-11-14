@@ -126,6 +126,22 @@
     "cases": {
       "a two week renewal": "valid",
       "a renewal past four weeks": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "a two week renewal": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.2",
+          "note": "14 is within the bounds; every other keyword holds"
+        },
+        "a renewal past four weeks": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.2.2",
+          "note": "60 exceeds the maximum of 28"
+        }
+      }
     }
   },
   "checks": [

@@ -1,0 +1,188 @@
+{
+  "caseId": "vf-suite-oneof-007",
+  "subject": "oneOf: oneOf complex types",
+  "description": "JSON-Schema-Test-Suite 38dea932b029, validation/tests/oneOf.json, \"oneOf complex types\": the group's schema as the suite writes it, with the suite's verdict for each of its object instances.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "vf-suite-oneof-007",
+        "intent": "Plan the legs of a refrigerated consignment between two depots",
+        "outcome": "A route whose legs keep the consignment within its temperature band",
+        "inquiries": [
+          "Which depots does the consignment pass through?",
+          "Which leg risks the temperature band?",
+          "When does it arrive?"
+        ],
+        "scenario": {
+          "given": "a consignment of two sealed pallets at two degrees",
+          "when": "its route is planned",
+          "then": "every leg names its depot and its expected temperature"
+        }
+      },
+      "contracts": {
+        "output": {
+          "contractId": "vf-suite-oneof-007-outcome.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status",
+              "legs"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "DISPATCHED",
+                  "HELD"
+                ]
+              },
+              "legs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "depot"
+                  ],
+                  "properties": {
+                    "depot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "DISPATCHED",
+            "classification": "success"
+          },
+          {
+            "variantId": "HELD",
+            "classification": "failure"
+          }
+        ],
+        "input": {
+          "contractId": "vf-suite-oneof-007-request.v1",
+          "schema": {
+            "oneOf": [
+              {
+                "properties": {
+                  "bar": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "bar"
+                ]
+              },
+              {
+                "properties": {
+                  "foo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "foo"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "cold-chain-routing-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select depot from consignment_legs where consignment_id = @consignmentId"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "cold-chain-routing-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "01 first oneOf valid complex",
+            "input": {
+              "bar": 2
+            }
+          },
+          {
+            "name": "02 second oneOf valid complex",
+            "input": {
+              "foo": "baz"
+            }
+          },
+          {
+            "name": "03 both oneOf valid complex",
+            "input": {
+              "foo": "baz",
+              "bar": 2
+            }
+          },
+          {
+            "name": "04 neither oneOf valid complex",
+            "input": {
+              "foo": 2,
+              "bar": "quux"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "01 first oneOf valid complex": "valid",
+      "02 second oneOf valid complex": "valid",
+      "03 both oneOf valid complex": "invalid",
+      "04 neither oneOf valid complex": "invalid"
+    },
+    "provenance": {
+      "cases": {
+        "01 first oneOf valid complex": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "oneOf.json",
+          "group": "oneOf complex types",
+          "test": "first oneOf valid (complex)"
+        },
+        "02 second oneOf valid complex": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "oneOf.json",
+          "group": "oneOf complex types",
+          "test": "second oneOf valid (complex)"
+        },
+        "03 both oneOf valid complex": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "oneOf.json",
+          "group": "oneOf complex types",
+          "test": "both oneOf valid (complex)"
+        },
+        "04 neither oneOf valid complex": {
+          "kind": "suite",
+          "commit": "38dea932b02986f496345bf007108277777630bf",
+          "file": "oneOf.json",
+          "group": "oneOf complex types",
+          "test": "neither oneOf valid (complex)"
+        }
+      }
+    }
+  },
+  "checks": []
+}

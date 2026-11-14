@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v1.json",
+  "title": "Capability authoring: validation qualification corpus",
+  "description": "One required case of the validation qualification corpus (workbench/authoring/validation-corpus, listed independently of the case documents) as the crawl found it: the case document exists, its import was stored, and every proof case the manifest lists was evaluated (an observed/authoring-validation record exists for it) with an expectation, with that expectation's provenance, and without an unexpected unsupported or invalid schema state. Also one record for the manifest itself: it names the commit the evaluation profile pins and lists at least the cases its entries state. The lists are measured by test/helpers/authoring-measure.js from the records the generic driver observed; this schema decides acceptance, so a missing, skipped, unevaluated, unexpected or unjustified case is a violation, never a silent omission.",
+  "type": "object",
+  "required": [
+    "subject"
+  ],
+  "properties": {
+    "subject": {
+      "enum": [
+        "manifest",
+        "case"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "subject": {
+          "const": "manifest"
+        },
+        "manifestCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "profileCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "commitsEqual": {
+          "const": true
+        },
+        "cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "caseDocumentsNotListed": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          },
+          "$comment": "Case documents named like the corpus (vf-) that the manifest does not list."
+        }
+      },
+      "required": [
+        "subject",
+        "manifestCommit",
+        "profileCommit",
+        "commitsEqual",
+        "cases",
+        "caseDocumentsNotListed"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "subject": {
+          "const": "case"
+        },
+        "caseId": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "found": {
+          "const": true
+        },
+        "imported": {
+          "const": true
+        },
+        "proofsRequired": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "proofsEvaluated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missingProofs": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          },
+          "$comment": "Listed proof cases the case document does not carry."
+        },
+        "unevaluatedProofs": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          },
+          "$comment": "Listed proof cases for which no validation record was observed, or whose consumer verdict was never reached (unvalidated or unavailable where an evaluable schema was expected)."
+        },
+        "withoutExpectation": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          },
+          "$comment": "Proof cases with no expected verdict (and, for a schema expected invalid or unsupported, none needed)."
+        },
+        "withoutProvenance": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          }
+        },
+        "unexpectedSchemaState": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          },
+          "$comment": "The consumer's schema state differs from the state the case expects (evaluable when it states none): unexpectedly unsupported or invalid."
+        },
+        "unlistedProofs": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          },
+          "$comment": "Proof cases the document carries that the manifest does not list: a case may not grow or shrink unnoticed."
+        }
+      },
+      "required": [
+        "subject",
+        "caseId",
+        "found",
+        "imported",
+        "proofsRequired",
+        "proofsEvaluated",
+        "missingProofs",
+        "unevaluatedProofs",
+        "withoutExpectation",
+        "withoutProvenance",
+        "unexpectedSchemaState",
+        "unlistedProofs"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "examples": [
+    {
+      "subject": "manifest",
+      "manifestCommit": "38dea932b02986f496345bf007108277777630bf",
+      "profileCommit": "38dea932b02986f496345bf007108277777630bf",
+      "commitsEqual": true,
+      "cases": 1,
+      "caseDocumentsNotListed": []
+    },
+    {
+      "subject": "case",
+      "caseId": "vf-example",
+      "found": true,
+      "imported": true,
+      "proofsRequired": 2,
+      "proofsEvaluated": 2,
+      "missingProofs": [],
+      "unevaluatedProofs": [],
+      "withoutExpectation": [],
+      "withoutProvenance": [],
+      "unexpectedSchemaState": [],
+      "unlistedProofs": []
+    }
+  ],
+  "unevaluatedProperties": false
+}

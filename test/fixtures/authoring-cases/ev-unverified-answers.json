@@ -122,6 +122,16 @@
     "import": "stored",
     "cases": {
       "three readings": "valid"
+    },
+    "provenance": {
+      "cases": {
+        "three readings": {
+          "kind": "specification",
+          "document": "draft-bhutton-json-schema-validation-01",
+          "section": "6.1.1",
+          "note": "every declared keyword holds: the readings are numbers and at least one is present"
+        }
+      }
     }
   },
   "checks": [
