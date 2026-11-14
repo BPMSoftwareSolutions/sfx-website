@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-place/v2.json",
+  "title": "Place a capability",
+  "description": "Placing a declared capability on the canvas (screens 3 and 4): the capability's id and namespace, and, from a drop, its first position. The server resolves the rest from the person's own validated catalog and details reads, never from the post, and answers 422 for a capability the catalog does not list (CC3).",
+  "$comment": "CC3: no member for a name, a digest, a contract or a port. CC2: the one post that carries both a capability and a position. q and section only say which catalog search to show again. v2: references query/workbench v5 (CC9).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "at",
+    "capability",
+    "namespace"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-place"
+    },
+    "at": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revisionField",
+      "$comment": "The candidate revision the form was rendered at: a form made for an earlier revision changes nothing and answers the conflict notice (plan 7.5)."
+    },
+    "capability": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+    },
+    "namespace": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+    },
+    "x": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"
+    },
+    "y": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridField"
+    },
+    "q": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench/v5.json#/properties/q"
+    },
+    "section": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+    }
+  },
+  "dependentRequired": {
+    "x": [
+      "y"
+    ],
+    "y": [
+      "x"
+    ]
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-place",
+      "at": "3",
+      "capability": "normalize-financial-position",
+      "namespace": "sidefx:capabilities",
+      "x": "17",
+      "y": "4"
+    }
+  ]
+}

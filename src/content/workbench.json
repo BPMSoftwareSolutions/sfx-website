@@ -56,6 +56,26 @@
     "project-after": {
       "title": "After the MVP",
       "description": "What comes after the first demonstrations, from the program's declared plan."
+    },
+    "compose-list": {
+      "title": "Capability Composer",
+      "description": "Your compositions of declared capabilities, and the assemblies the estate admits."
+    },
+    "compose": {
+      "title": "Composition",
+      "description": "A composition of declared capabilities: placed, connected and played, with the estate as the authority."
+    },
+    "compose-simulate": {
+      "title": "Simulate",
+      "description": "Three simulations of a composition, each with its own evidence basis: a walkthrough, a fixture test and an evidence replay."
+    },
+    "compose-review": {
+      "title": "Review",
+      "description": "A composition before admission: every capability at its revision and every binding with its finding."
+    },
+    "compose-assembly": {
+      "title": "Assembly",
+      "description": "An assembly the estate admitted, read-only, at its revision."
     }
   },
   "notices": {
@@ -74,7 +94,7 @@
     "deleted": "Conversation deleted.",
     "expired": "This page was open too long. Check it and try again.",
     "busy": "OV3 is still working on this conversation. Wait for the run to finish.",
-    "conflict": "This conversation changed in another tab. Check it and try again.",
+    "conflict": "This changed since you opened it, in another tab or by another edit. Check it as it is now and try again.",
     "limit-conversations": "You've reached the number of conversations you can keep, archived ones included. Delete one to start another.",
     "limit-turns": "This conversation has as many objectives as it can hold. Start a new conversation.",
     "limit-admissions": "You've started as many runs as you can this hour. Try again later.",
@@ -91,7 +111,42 @@
     "view-conflict": "This view changed in another tab. Review the latest revision and try again.",
     "not-found": "That conversation doesn't exist, or isn't yours.",
     "not-declared": "That service isn’t declared in the estate yet, so it can’t be started.",
-    "provider-read": "Read from the registry. The inspection below is the one you just read."
+    "provider-read": "Read from the registry. The inspection below is the one you just read.",
+    "composition-created": "Composition started.",
+    "composition-renamed": "Composition renamed.",
+    "composition-duplicated": "Composition duplicated. This is the copy.",
+    "composition-deleted": "Composition deleted.",
+    "card-placed": "Capability placed, pinned at the revision your read answered.",
+    "card-moved": "Card moved. Only the layout changed.",
+    "cards-arranged": "Cards arranged. Only the layout changed.",
+    "card-expanded": "Card expanded.",
+    "card-collapsed": "Card folded.",
+    "card-removed": "Card removed, with its bindings.",
+    "card-repinned": "Took the newer revision.",
+    "card-repinned-unbound": "Took the newer revision. The bindings its declaration no longer allows were removed.",
+    "bound": "Binding drawn. It stays unchecked until the estate answers.",
+    "unbound": "Binding removed.",
+    "already-bound": "Those two are already bound.",
+    "undone": "Undone.",
+    "redone": "Redone.",
+    "revision-restored": "Restored, as the next revision.",
+    "nothing-to-undo": "Nothing to undo.",
+    "nothing-to-redo": "Nothing to redo.",
+    "asked": "Your instruction is ready for approval. Nothing runs until you approve it.",
+    "too-large": "The candidate is too large to send to OV3, so nothing was proposed.",
+    "not-pinnable": "The catalog names no revision for that capability, so a card can’t pin it.",
+    "not-in-catalog": "Your catalog doesn’t list that capability, so it can’t be placed.",
+    "limit-compositions": "You keep as many compositions as you can. Delete one to start another.",
+    "limit-cards": "This composition holds as many cards as it can.",
+    "limit-bindings": "This composition holds as many bindings as it can.",
+    "off-canvas": "That position is outside the canvas.",
+    "canvas-full": "There’s no room left on the canvas. Arrange or move cards first.",
+    "unchanged": "Nothing changed.",
+    "proposal-layout-applied": "The proposal’s layout part is applied. Nothing else changed.",
+    "proposal-meaning-applied": "The proposal’s meaning part is applied: the candidate is at its next revision.",
+    "proposal-dismissed": "Proposal dismissed. Nothing on the canvas changed.",
+    "proposal-stale": "That proposal was made for an earlier revision of the candidate, so nothing was applied. Ask OV3 again for the candidate as it stands.",
+    "proposal-not-applicable": "Nothing was applied: that part of the proposal doesn’t fit the candidate as declared."
   },
   "ui": {
     "brand": "Workbench",
@@ -111,7 +166,8 @@
       "keys": "Keyboard shortcuts",
       "openSidebar": "Open sidebar",
       "closeSidebar": "Close sidebar",
-      "account": "Account: {name}"
+      "account": "Account: {name}",
+      "compose": "Compose · Capability Composer"
     },
     "side": {
       "label": "Sidebar",
@@ -144,7 +200,8 @@
       "starting": "Starting",
       "running": "Running",
       "moveHere": "Move here",
-      "moveOut": "Move out of project"
+      "moveOut": "Move out of project",
+      "compose": "Compose"
     },
     "account": {
       "menu": "Account",

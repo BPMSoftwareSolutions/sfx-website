@@ -1,17 +1,74 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v2.json",
   "title": "SideFX API circuit catalog",
-  "description": "What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). The website reads it, always with the signed-in person's own bearer and never while a public page renders (docs/sfx-api-integration-plan.md, H6): when an editor captures a reading (src/policy/estate-readings.json), and when a person opens the workbench's network page or home, whose declared services it resolves (docs/gcp-integration-plan.md section 5.1).",
-  "$comment": "Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). Other members (definitionDigest, name, mode, declaredRootCount, declaredRootScenarioId, scenarioCount, userStory as a string holding JSON, promise, circuitAvailable) are tolerated, typed or absent, since no reading uses them; a member whose value is null is left out, never sent as null. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB. Not yet observed with a real account (plan I0.1). An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero.",
+  "description": "What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). The website reads it, always with the signed-in person's own bearer and never while a public page renders (docs/sfx-api-integration-plan.md, H6): when an editor captures a reading (src/policy/estate-readings.json); when a person opens the workbench's network page, its home or a conversation, whose declared services it resolves (docs/gcp-integration-plan.md section 5.1); and in the Capability Composer, when its catalog panel opens or searches and when a card is placed, resolved or re-pinned (docs/capability-composer-plan.md CC3, CD14).",
+  "$comment": "Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). v2 (docs/capability-composer-plan.md 4.5, CD14): the members the Capability Composer's catalog panel shows are typed, each optional, with its type and a bound: name (the declared name; a row without one shows its id, X8), promise, definitionDigest (what a card pins, sha256 and 64 lower-case hex digits), scenarioCount, circuitAvailable; and the other members the sources record, typed as recorded: mode, declaredRootCount, declaredRootScenarioId and userStory (a string holding JSON, never parsed by the website). No minimum length: an empty string is a string, and the website shows an empty name or promise as absent. A member whose value is null is left out, never sent as null; any other member is still tolerated. Every answer v1 accepted whose rows carry these members with the types the sources record stays valid. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB; 836 entries in the catalogue baseline of 2026-11-11. Not yet observed with a real account (plan I0.1); EV4 (what a real account's catalog row carries, recorded as an example here) is pending: the owner's CLI session expired before the evidence read. An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero, and the catalog panel says the catalog could not be read. EV4 (2026-11-13, docs/records/compose-evidence-2026-11-13.json, 840 rows): every member typed here is carried with these types; a promise may be empty; circuitAvailable is false on every row although the scenario read answers for those capabilities, so the Capability Composer does not read it as whether a circuit can be read.",
   "type": "array",
   "maxItems": 100000,
   "items": {
     "type": "object",
-    "required": ["capabilityId", "namespaceId"],
+    "required": [
+      "capabilityId",
+      "namespaceId"
+    ],
     "properties": {
-      "capabilityId": { "type": "string", "minLength": 1, "maxLength": 200 },
-      "namespaceId": { "type": "string", "minLength": 1, "maxLength": 200 }
+      "capabilityId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "namespaceId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 2000,
+        "$comment": "v2: the capability's declared name, as declared. The catalog panel shows it; absent or blank, the panel shows the id and says it has no declared name (X8)."
+      },
+      "promise": {
+        "type": "string",
+        "maxLength": 20000,
+        "$comment": "v2: what the capability promises, as declared. The catalog panel shows it and searches it."
+      },
+      "definitionDigest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "$comment": "v2: the digest of the capability's definition: the revision a card pins (CC3, X6). A row without one is listed and cannot be pinned."
+      },
+      "scenarioCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000,
+        "$comment": "v2: how many scenarios the capability declares."
+      },
+      "circuitAvailable": {
+        "type": "boolean",
+        "$comment": "v2: whether the capability's circuit can be read (its scenario read)."
+      },
+      "mode": {
+        "type": "string",
+        "maxLength": 200,
+        "$comment": "v2: typed as recorded (capability); no reading uses it."
+      },
+      "declaredRootCount": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000,
+        "$comment": "v2: typed as recorded; no reading uses it."
+      },
+      "declaredRootScenarioId": {
+        "type": "string",
+        "maxLength": 400,
+        "$comment": "v2: typed as recorded; no reading uses it."
+      },
+      "userStory": {
+        "type": "string",
+        "maxLength": 20000,
+        "$comment": "v2: a string holding JSON (actor, intent, outcome), as recorded. The website never parses it."
+      }
     }
   },
   "examples": [

@@ -73,8 +73,8 @@ function nested(model, id) {
   </section>`;
 }
 
-/** @param {string} text @param {boolean} copy */
-function dataPanel(text, copy) {
+/** A record's exact data, pretty-printed, with its copy button (also a proposal's, in the composer). @param {string} text @param {boolean} copy */
+export function dataPanel(text, copy) {
   return html`
     <div class="wb-out-data-head">
       <span>${ui.outcome.dataCaption}</span>

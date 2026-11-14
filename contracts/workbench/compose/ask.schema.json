@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/ask/v2.json",
+  "title": "Capability Composer: the OV3 panel",
+  "description": "The OV3 panel: the composition's conversation, the instruction box, the approval card, the running card and the answer (screens 21, 25, 26) (docs/capability-composer-plan.md 6.7, CD8).",
+  "$comment": "CD8: the panel is the composition's own conversation, each turn as the conversation's page draws it (workbench/view conversation: one renderer). CD9: an ask's objective is composed on the server from the frame's template, the person's instruction and the candidate whole; one that does not fit the objective's bound is not sent, and the panel says by how much. W1: nothing runs until the person approves the turn, whose card shows exactly the composed text. CC9: an answer is an answer (no proposal contract is declared, U34), drawn in OV3's own frame, never the estate's finding's. CC13: every optional block has its state, and content members only when it is ok. v2: references workbench/view v5 (CC9).",
+  "$defs": {
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "thread",
+        "size"
+      ],
+      "$comment": "state: whether this viewer can ask OV3 here (ok), or why not (6.4: no SideFX session; SideFX sign-in off); the instruction box only when it is ok. thread: the composition's own conversation. size: what an ask carries against the objective's bound, always shown (CD9).",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "needs-identity",
+            "disabled"
+          ]
+        },
+        "thread": {
+          "$ref": "#/$defs/thread"
+        },
+        "size": {
+          "$ref": "#/$defs/size"
+        },
+        "ask": {
+          "$ref": "#/$defs/ask"
+        }
+      },
+      "if": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "ask"
+        ]
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "ask": false
+        }
+      },
+      "examples": [
+        {
+          "state": "needs-identity",
+          "thread": {
+            "state": "none"
+          },
+          "size": {
+            "chars": 1650,
+            "max": 4000,
+            "over": 0
+          }
+        },
+        {
+          "state": "disabled",
+          "thread": {
+            "state": "none"
+          },
+          "size": {
+            "chars": 5210,
+            "max": 4000,
+            "over": 1210
+          }
+        },
+        {
+          "state": "ok",
+          "thread": {
+            "state": "none"
+          },
+          "size": {
+            "chars": 1702,
+            "max": 4000,
+            "over": 0
+          },
+          "ask": {
+            "maxChars": 2000,
+            "instruction": "Why can’t these two connect?",
+            "error": "limit-conversations",
+            "binding": "b1"
+          }
+        }
+      ]
+    },
+    "thread": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "CD8: the composition's own conversation (none until the first ask starts it), each turn as its page draws it. polling: a turn is admitting or running, so the panel carries that page's poll hook (the conversation's state path, every pollSeconds) and keeps the run current as that page does; exactly then, never otherwise.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "none"
+          ]
+        },
+        "conversation": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/conversation/properties/conversation"
+        },
+        "polling": {
+          "type": "boolean"
+        },
+        "pollSeconds": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/conversation/properties/pollSeconds"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "const": "ok"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "conversation",
+              "polling",
+              "pollSeconds"
+            ]
+          },
+          "else": {
+            "type": "object",
+            "properties": {
+              "conversation": false,
+              "polling": false,
+              "pollSeconds": false
+            }
+          }
+        },
+        {
+          "$comment": "The poll hook while a turn is admitting or running.",
+          "if": {
+            "type": "object",
+            "required": [
+              "polling"
+            ],
+            "properties": {
+              "polling": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "conversation": {
+                "type": "object",
+                "properties": {
+                  "turns": {
+                    "type": "array",
+                    "contains": {
+                      "type": "object",
+                      "required": [
+                        "phase"
+                      ],
+                      "properties": {
+                        "phase": {
+                          "enum": [
+                            "admitting",
+                            "running"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "And never once every turn has settled.",
+          "if": {
+            "type": "object",
+            "required": [
+              "polling"
+            ],
+            "properties": {
+              "polling": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "conversation": {
+                "type": "object",
+                "properties": {
+                  "turns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "phase": {
+                          "not": {
+                            "enum": [
+                              "admitting",
+                              "running"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chars",
+        "max",
+        "over"
+      ],
+      "$comment": "CD9: chars, the objective an ask composes without the person's words (the frame's template, the candidate whole, what it is about), in code points; max, the objective's bound (policy/workbench limits.objectiveMaxChars); over, how far past the bound that already is (chars - max when positive, else 0). The room left for an instruction is max - chars. A candidate past the bound is not sent: nothing is proposed. Counts, never an estimate (WD3).",
+      "properties": {
+        "chars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8000
+        },
+        "over": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        }
+      }
+    },
+    "ask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxChars"
+      ],
+      "$comment": "The instruction box labeled Ask OV3 (6.7): its bound (policy/workbench compose.instructionMaxChars), and after a refused post what was typed, kept: the instruction, why it was refused, and the card or binding a \"why\" was about, so a corrected ask keeps its subject.",
+      "properties": {
+        "maxChars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8000
+        },
+        "instruction": {
+          "type": "string",
+          "maxLength": 8000,
+          "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+          "$comment": "As typed (line breaks as LF), at most the objective contract's 8,000 characters: blank when refused empty, past the policy's bound when refused too long."
+        },
+        "error": {
+          "enum": [
+            "empty",
+            "too-long",
+            "too-large",
+            "busy",
+            "limit-turns",
+            "limit-conversations"
+          ],
+          "$comment": "Why the ask was refused, with nothing proposed: blank; longer than the instruction's bound; too large with the candidate (CD9); a turn of the conversation admitting or running; the conversation's or the person's limit (W7)."
+        },
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+        },
+        "binding": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"
+        }
+      },
+      "not": {
+        "required": [
+          "card",
+          "binding"
+        ],
+        "type": "object"
+      },
+      "if": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "enum": [
+              "too-long",
+              "too-large",
+              "busy",
+              "limit-turns",
+              "limit-conversations"
+            ]
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "required": [
+          "instruction"
+        ]
+      }
+    }
+  }
+}

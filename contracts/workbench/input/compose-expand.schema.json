@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-expand/v1.json",
+  "title": "Expand or collapse a card",
+  "description": "Drawing a card's capability circuit in place, or folding it again (3.5): layout only.",
+  "$comment": "CC2: a card and a flag only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "card",
+    "expanded"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-expand"
+    },
+    "card": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+    },
+    "expanded": {
+      "enum": [
+        "true",
+        "false"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-expand",
+      "card": "c2",
+      "expanded": "true"
+    }
+  ]
+}

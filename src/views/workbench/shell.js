@@ -12,6 +12,7 @@
  */
 import { html, raw, cx } from '../../lib/html.js';
 import { layout } from '../layout.js';
+import { composeCopy } from '../../content/workbench.js';
 import { ui, notices, fill, conversationCount } from './copy.js';
 import { icon, iconSprite } from './icons.js';
 import { hidden, post, UNDO_FIELD } from './forms.js';
@@ -19,7 +20,7 @@ import { menu, conversationMenu, projectMenu, soonItem, paths } from './menus.js
 import { initials } from './format.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived', id?: string}} Where */
+/** @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose', id?: string}} Where */
 
 const CURRENT = raw(' aria-current="page"');
 
@@ -33,8 +34,16 @@ const ATTENTION = { ready: ui.side.needsApproval, admitting: ui.side.starting, r
 const TONE = {
   expired: 'warn', busy: 'warn', conflict: 'warn', 'limit-conversations': 'warn', 'limit-turns': 'warn', 'limit-admissions': 'warn',
   'needs-identity': 'warn', disabled: 'warn', ended: 'warn', refused: 'error', uncertain: 'warn', unavailable: 'error', 'not-found': 'error',
+  'proposal-stale': 'warn', 'proposal-not-applicable': 'warn',
 };
 const TONE_ICON = { ok: 'check-circle', warn: 'info', error: 'alert' };
+/**
+ * The Capability Composer's notices of a change of meaning that Undo takes back (docs/capability-composer-plan.md 6.8:
+ * "Delete removes with Undo"): its own page posts compose-undo at the candidate revision it shows (CD18).
+ */
+const COMPOSE_UNDO = new Set(['card-removed', 'unbound', 'card-placed', 'bound', 'card-repinned', 'card-repinned-unbound', 'revision-restored', 'proposal-meaning-applied']);
+/** The composer's own words for the palette (content/workbench-compose frame). @type {any} */
+const CF = composeCopy.frame;
 
 /** @param {Where} where @param {...Where['kind']} kinds */
 const at = (where, ...kinds) => kinds.includes(where.kind);
@@ -54,6 +63,7 @@ function rail(ctx, d, where, sideClosed) {
     <span class="wb-rail-div" aria-hidden="true"></span>
     ${railLink(paths.home(), 'home', ui.rail.home, at(where, 'home', 'conversation'))}
     ${railLink(paths.projects(), 'folders', ui.rail.projects, at(where, 'projects', 'project'), html`<span class="wb-rail-soon" aria-hidden="true"></span>`)}
+    ${railLink(paths.compose(), 'canvas', ui.rail.compose, at(where, 'compose'))}
     ${railLink(paths.capabilities(), 'hexagons', ui.rail.capabilities, at(where, 'capabilities'), html`<span class="wb-rail-soon" aria-hidden="true"></span>`)}
     ${railLink(paths.network(), 'network', ui.rail.network, at(where, 'network'), html`<span class="${cx('wb-rail-dot', `wb-state-${d.network.state}`)}" aria-hidden="true"></span>`)}
     ${railLink(paths.archived(), 'archive', ui.rail.archived, at(where, 'archived'))}
@@ -154,6 +164,7 @@ function sidebar(ctx, d, where) {
       </div>
       <nav class="wb-side-dest" aria-label="${ui.side.destinations}">
         ${destRow(paths.projects(), 'folders', ui.side.projects, at(where, 'projects', 'project'), soon)}
+        ${destRow(paths.compose(), 'canvas', ui.side.compose, at(where, 'compose'))}
         ${destRow(paths.capabilities(), 'hexagons', ui.side.capabilities, at(where, 'capabilities'), soon)}
         ${destRow(paths.network(), 'network', ui.side.network, at(where, 'network'))}
         ${destRow(paths.archived(), 'archive', ui.side.archived, at(where, 'archived'), n.archivedCount ? html`<span class="wb-end-count">${n.archivedCount}</span>` : '')}
@@ -182,18 +193,24 @@ function netPill(d, busy) {
 /* ---------------------------------------------------------------- notice */
 
 /**
- * The post's outcome as a toast. Undo is a one-click post where the view knows the conversation (its own page).
- * Dismiss is a link to the page without the notice, so it works without a script too.
- * @param {PageContext} ctx @param {any} d @param {string | undefined} conversationPath
+ * The post's outcome as a toast. Undo is a one-click post where the view knows what it undoes: on a conversation's own
+ * page, the notice's undo; on a composition's own page, a change of meaning its notice names, undone as the next
+ * revision (compose-undo at the candidate revision the page shows) while there is one to undo. Dismiss is a link to the
+ * page without the notice, so it works without a script too.
+ * @param {PageContext} ctx @param {any} d @param {string | undefined} conversationPath @param {string | undefined} compositionPath
  */
-function toast(ctx, d, conversationPath) {
+function toast(ctx, d, conversationPath, compositionPath) {
   const n = d.notice;
   if (!n) return '';
   const tone = TONE[n.code] ?? 'ok';
   const words = fill(notices[n.code] ?? n.code, { project: n.project ?? '' });
+  const act = html`<button class="wb-toast-act" type="submit">${icon('undo', 'wb-i-xs')}${ui.toast.undo}</button>`;
+  const c = d.composition;
   const undo = n.undo && conversationPath
-    ? post({ cls: 'wb-toast-undo', action: conversationPath, intent: n.undo.intent, token: d.token, undo: true, fields: { [UNDO_FIELD[n.undo.intent]]: n.undo.value }, body: html`<button class="wb-toast-act" type="submit">${icon('undo', 'wb-i-xs')}${ui.toast.undo}</button>` })
-    : '';
+    ? post({ cls: 'wb-toast-undo', action: conversationPath, intent: n.undo.intent, token: d.token, undo: true, fields: { [UNDO_FIELD[n.undo.intent]]: n.undo.value }, body: act })
+    : compositionPath && c?.canUndo && COMPOSE_UNDO.has(n.code)
+      ? post({ cls: 'wb-toast-undo', action: compositionPath, intent: 'compose-undo', token: d.token, undo: true, fields: { at: String(c.candidate.revision) }, body: act })
+      : '';
   return html`<div class="wb-toasts"><div class="${cx('wb-toast', `wb-tone-${tone}`)}" role="${tone === 'ok' ? 'status' : 'alert'}" data-wb-toast="${tone}">
     ${icon(TONE_ICON[tone], 'wb-i-sm wb-toast-i')}<span class="wb-toast-tx">${words}</span>${undo}<a class="wb-toast-x" href="${ctx.path}" aria-label="${ui.toast.dismiss}" title="${ui.toast.dismiss}" data-wb-dismiss>${icon('x', 'wb-i-xs')}</a>
   </div></div>`;
@@ -224,7 +241,13 @@ function shortcutsDialog() {
   </dialog>`;
 }
 
-/** The command palette: every destination, project and conversation of the sidebar, filtered by the script. @param {any} d */
+/**
+ * The command palette: every destination, project and conversation of the sidebar, filtered by the script; New
+ * composition and the latest composition on every page, and on a composition's pages its Walkthrough, Review and Check
+ * (docs/capability-composer-plan.md 6.8). Check is drawn unavailable, with why, while no check is published to this
+ * consumer (U31), as the menus draw what is not there yet.
+ * @param {any} d
+ */
 function palette(d) {
   const p = ui.palette;
   const n = d.nav;
@@ -232,6 +255,18 @@ function palette(d) {
   /** @param {string} href @param {string} ic @param {string} label @param {string} [hint] @param {string} [cls] */
   const item = (href, ic, label, hint, cls) =>
     html`<a class="${cx('wb-pal-item', cls)}" href="${href}" role="option" id="wb-pal-${i++}" tabindex="-1" aria-selected="false" data-wb-pal="${`${label} ${hint ?? ''}`.toLowerCase()}">${icon(ic, 'wb-i-sm')}<span class="wb-pal-t">${label}</span>${hint ? html`<span class="wb-pal-hint">${hint}</span>` : ''}</a>`;
+  /** An entry that is not there yet: no target, disabled, and why. @param {string} ic @param {string} label @param {string} why */
+  const unavailable = (ic, label, why) =>
+    html`<div class="wb-pal-item wb-mi-soon" role="option" id="wb-pal-${i++}" tabindex="-1" aria-selected="false" aria-disabled="true" data-wb-pal="${`${label} ${why}`.toLowerCase()}">${icon(ic, 'wb-i-sm')}<span class="wb-pal-t wb-muted">${label}</span><span class="wb-pal-hint">${why}</span></div>`;
+  // On a composition's pages: its Walkthrough, Review and Check (6.8).
+  const c = d.composition;
+  const composition = c
+    ? [
+        item(paths.withQuery(paths.composeSimulate(c.id), { kind: 'walkthrough' }), 'walkthrough', CF.palette.walkthrough, c.title),
+        item(paths.composeReview(c.id), 'checklist', CF.palette.review, c.title),
+        unavailable('check-ask', CF.palette.check, CF.palette.checkNone),
+      ]
+    : [];
   /** @param {string} label @param {unknown[]} items */
   const group = (label, items) => (items.length ? html`<div class="wb-pal-grp" role="group" aria-label="${label}"><p class="wb-pal-group" aria-hidden="true">${label}</p>${items}</div>` : '');
   /** @type {Map<string, {s: any, hint: string}>} */
@@ -243,14 +278,19 @@ function palette(d) {
   const reviewable = (d.conversation?.turns ?? []).filter((/** @type {any} */ t) => t.evidence);
   const latestReview = reviewable[reviewable.length - 1];
   return html`<dialog class="wb-pal" id="wb-pal" aria-label="${p.label}">
-    <div class="wb-pal-search">${icon('search')}<input class="wb-pal-input" type="text" role="combobox" aria-expanded="true" aria-controls="wb-pal-list" aria-autocomplete="list" aria-label="${p.placeholder}" placeholder="${p.placeholder}" autocomplete="off" spellcheck="false" data-wb-pal-input>${keys(ui.keys.esc)}</div>
+    <div class="wb-pal-search">${icon('search')}<input class="wb-pal-input" id="wb-pal-q" name="palette" type="text" role="combobox" aria-expanded="true" aria-controls="wb-pal-list" aria-autocomplete="list" aria-label="${p.placeholder}" placeholder="${p.placeholder}" autocomplete="off" spellcheck="false" data-wb-pal-input>${keys(ui.keys.esc)}</div>
     <div class="wb-pal-list" id="wb-pal-list" role="listbox" aria-label="${p.label}">
       ${group(p.actions, [
         item(paths.home(), 'compose', ui.side.newObjective),
+        // New composition: the compositions page's New form, by its title field's id (a palette entry is a link).
+        item(`${paths.compose()}#wb-cc-new`, 'plus', CF.newComposition),
+        ...composition,
         ...(latestReview ? [item(paths.withQuery(paths.review(d.conversation.id), { tab: 'page', turn: latestReview.turnId }), 'panel-right', p.review, d.conversation.title)] : []),
       ])}
       ${group(p.goTo, [
         item(paths.network(), 'network', ui.side.network),
+        item(paths.compose(), 'canvas', ui.side.compose),
+        item(paths.composeLatest(), 'canvas', CF.palette.latest),
         item(paths.projects(), 'folders', ui.side.projects, ui.soon),
         item(paths.capabilities(), 'hexagons', ui.side.capabilities, ui.soon),
         item(paths.archived(), 'archive', ui.side.archived, n.archivedCount ? String(n.archivedCount) : undefined),
@@ -276,15 +316,25 @@ function palette(d) {
  *   overlay?: unknown,
  *   busy?: boolean,
  *   conversationPath?: string,
+ *   compositionPath?: string,
  *   styles?: string[],
  *   scripts?: string[],
  *   panel?: unknown,
  *   sideClosed?: boolean,
+ *   mainClass?: string,
+ *   bar?: unknown,
+ *   raw?: boolean,
  * }} ShellPage
+ *   conversationPath: the conversation a notice's Undo posts to (its own page). compositionPath: the composition a
+ *   change of meaning's Undo posts to (its own page; docs/capability-composer-plan.md 6.8). busy: a run is in flight,
+ *   so the OV3 pill says running.
  *   styles: stylesheets a page adds after workbench.css (e.g. the machinery tabs' /css/workbench-machinery.css).
  *   scripts: scripts a page adds after workbench.js (the view editor's /js/workbench-views.js).
  *   panel: a panel beside the view and the dock (the review panel, docs/gcp-integration-plan.md 6.7).
  *   sideClosed: the sidebar starts folded (the review's page); the rail's toggle opens it as on any page.
+ *   mainClass: classes on the main column (the Capability Composer's wb-cc-main and its mode). bar: a band between the
+ *   top bar and the view (the composer's modes and status strip). raw: the body is the view itself and carries
+ *   id="wb-view" (the composer's regions), instead of being wrapped in one.
  */
 
 /**
@@ -307,7 +357,7 @@ ${iconSprite()}
   ${rail(ctx, d, p.where, p.sideClosed ?? false)}
   ${sidebar(ctx, d, p.where)}
   <a class="wb-scrim" href="#" tabindex="-1" aria-hidden="true" data-wb-scrim></a>
-  <div class="${cx('wb-main', p.panel && 'wb-reading')}" data-wb-route="${p.where.kind}">
+  <div class="${cx('wb-main', p.panel && 'wb-reading', p.mainClass)}" data-wb-route="${p.where.kind}">
     <div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>
     <header class="wb-top">
       <div class="wb-tb-left">
@@ -320,12 +370,13 @@ ${iconSprite()}
         <a class="wb-icon-btn wb-only-phone" href="${paths.home()}" aria-label="${ui.top.newObjective}">${icon('compose')}</a>
       </div>
     </header>
-    <div class="wb-view" id="wb-view" tabindex="-1">${p.body}</div>
+    ${p.bar ?? ''}
+    ${p.raw ? p.body : html`<div class="wb-view" id="wb-view" tabindex="-1">${p.body}</div>`}
     ${p.dock ? html`<div class="wb-dock">${p.dock}</div>` : ''}
     ${p.panel ?? ''}
   </div>
 </div>
-${toast(ctx, d, p.conversationPath)}
+${toast(ctx, d, p.conversationPath, p.compositionPath)}
 ${p.overlay ?? ''}
 ${shortcutsDialog()}
 ${palette(d)}`,

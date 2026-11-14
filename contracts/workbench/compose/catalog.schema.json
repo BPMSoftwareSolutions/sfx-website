@@ -1,0 +1,689 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/catalog/v3.json",
+  "title": "Capability Composer: compositions and catalog",
+  "description": "The compositions page's list (screen 1) and the catalog panel (screens 2 and 3) as their views receive them (docs/capability-composer-plan.md 6.3, CP2, CP3, CD14): the person's compositions with their size and their last check as read, and the person's own catalog read, its sections as the estate answers them, and the rows a plain search found.",
+  "$comment": "CC13: every block has a state, and content members only in the state that has them; a none, an unavailable read, a viewer with no SideFX session and SideFX sign-in off are each drawn, never a blank. CC14: every word about a capability (its declared name and promise, its id, its namespace, its digest) is data from the person's validated catalog read (external/sfx-api/circuits v2), never a word of the copy file. CD14: sections are the namespaces the catalog answers, never a website taxonomy, and the search is a plain filter over what the catalog answered (declared name, id, promise): finding by meaning is OV3's work. 4.3 rule 1: no collection here has minItems 1 (an empty list is the state none). CC4, 3.4: a kept check's holds and admissible are the estate's own booleans, members of their own. v2 (2026-11-13): finishing what docs/capability-composer-plan.md 6.3, 6.7 and 6.8 ask of this region. Also in v2: each composition's thumbnail (its cards at their stored positions and its bindings between them: geometry only, CC16); a row no longer carries circuitAvailable, since the catalog's flag is no promise about a circuit (EV4: false on every row while the scenario read answered for the same capabilities), so the panel says nothing about a circuit; a composition's last check counts its bindings through src/lib/composition.js bindingFacts (3.4: the one implementation every screen draws). v3: references query/workbench v5 (CC9).",
+  "$defs": {
+    "compositions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "items",
+        "limit"
+      ],
+      "$comment": "The person's compositions, newest change first: 0..n (4.3). none: read, and there are none. needs-identity: a viewer with no SideFX session (or with SideFX sign-in off) keeps none. limit: how many one person may keep (policy compose.compositionsPerPrincipal); at it, New composition answers limit-compositions.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "none",
+            "needs-identity"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/composition"
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "How many the person may keep (policy compose.compositionsPerPrincipal)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ok"
+              }
+            },
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "items": {
+                "maxItems": 0,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "state": "ok",
+          "items": [
+            {
+              "id": "m7k2q9x4c1v8b",
+              "title": "Executive financial position",
+              "updatedAt": "2026-11-09T09:39:40.000Z",
+              "revision": 8,
+              "digest": "sha256:c0850c0e8a0c4123667a310b78d1196a40b053934280388cca7b8a7f098aaae6",
+              "cards": 4,
+              "bindings": 3,
+              "check": {
+                "state": "checked",
+                "holds": true,
+                "held": 3,
+                "judged": 3,
+                "admissible": true,
+                "revision": 8,
+                "readAt": "2026-11-09T09:36:30.000Z",
+                "readBy": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "readByName": "Sidney Jones",
+                "mine": true
+              },
+              "thumb": {
+                "columns": 10,
+                "cards": [
+                  {
+                    "id": "c1",
+                    "x": 1,
+                    "y": 1,
+                    "rows": 9
+                  },
+                  {
+                    "id": "c2",
+                    "x": 17,
+                    "y": 4,
+                    "rows": 10
+                  },
+                  {
+                    "id": "c3",
+                    "x": 33,
+                    "y": 9,
+                    "rows": 9
+                  },
+                  {
+                    "id": "c4",
+                    "x": 1,
+                    "y": 12,
+                    "rows": 9
+                  }
+                ],
+                "bindings": [
+                  {
+                    "from": "c1",
+                    "to": "c2"
+                  },
+                  {
+                    "from": "c2",
+                    "to": "c3"
+                  },
+                  {
+                    "from": "c4",
+                    "to": "c2"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "m0000000000aa",
+              "title": "Untitled composition",
+              "updatedAt": "2026-11-13T10:00:00.000Z",
+              "revision": 0,
+              "digest": "sha256:9097afa20be280430ee5a82b4fef0fe8e30bcee4c990066c86e37ac58f781f61",
+              "cards": 0,
+              "bindings": 0,
+              "check": {
+                "state": "not-published"
+              },
+              "thumb": {
+                "columns": 10,
+                "cards": [],
+                "bindings": []
+              }
+            }
+          ],
+          "limit": 50
+        }
+      ]
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "updatedAt",
+        "revision",
+        "digest",
+        "cards",
+        "bindings",
+        "check",
+        "thumb"
+      ],
+      "$comment": "One composition as the list names it: its title, when it was last edited, its candidate's revision and digest, its size, the admitted assembly revision it derives from when it has one (written only once an assembly read is published, U30), its last check as read, and its thumbnail.",
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"
+        },
+        "updatedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/digest"
+        },
+        "cards": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "bindings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400
+        },
+        "basis": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/basis"
+        },
+        "check": {
+          "$ref": "#/$defs/lastCheck"
+        },
+        "thumb": {
+          "$ref": "#/$defs/thumb"
+        }
+      }
+    },
+    "lastCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "A composition's last check as kept (CC5), as the frame draws it (3.4): not-published (no usable check is kept, and none is published to this consumer yet: U31, today's truth for every composition; a check whose answer names another candidate is never used, H4), checked (kept for the candidate as it stands) or stale (kept for an earlier revision, shown as what it was, never as current). judged and held count the candidate's bindings through src/lib/composition.js bindingFacts, the one implementation of a binding's fact: judged, those the check judged; held, those that held (as checked, or as they were when stale); holds: every judged one held, each by the estate's own boolean (CC4). admissible: the estate's own answer about the whole. Whose read and when are always shown with it. unchecked joins the states once a check is published (U31), as a new version.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingState",
+          "enum": [
+            "not-published",
+            "checked",
+            "stale"
+          ],
+          "$comment": "compose-defs bindingState, as the frame draws a binding: a composition's last check is drawn with the same facts."
+        },
+        "holds": {
+          "type": "boolean"
+        },
+        "held": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400,
+          "$comment": "How many of the judged bindings held, each by the estate's own boolean (bindingFacts: checked and holds, or stale and held then)."
+        },
+        "judged": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400,
+          "$comment": "How many of the candidate's bindings the kept check judged (bindingFacts: checked or stale)."
+        },
+        "admissible": {
+          "type": "boolean"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/revision",
+          "$comment": "The candidate revision the check judged."
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "readBy": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+        },
+        "readByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+        },
+        "mine": {
+          "type": "boolean",
+          "$comment": "The read is the viewer's own."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "not-published"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "holds": false,
+              "held": false,
+              "judged": false,
+              "admissible": false,
+              "revision": false,
+              "readAt": false,
+              "readBy": false,
+              "readByName": false,
+              "mine": false
+            },
+            "type": "object"
+          },
+          "else": {
+            "required": [
+              "holds",
+              "held",
+              "judged",
+              "admissible",
+              "revision",
+              "readAt",
+              "readBy",
+              "mine"
+            ],
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "thumb": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns",
+        "cards",
+        "bindings"
+      ],
+      "$comment": "v2: the list's thumbnail (screen 1, the design's wb-comp-thumb): each card at its stored position on the grid (the layout's: CC2; a card the layout places nowhere sits at the origin, as the canvas draws it), as tall as it is drawn collapsed (src/lib/canvas-layout.js drawnRows: its head, inputs, products and foot) and as wide as a card's footprint (columns: policy/workbench compose.card), and each binding as a line from one card to the other. Geometry only, drawn as SVG geometry attributes (CC16): no word and no fact, which the row says. An empty composition has no card to draw.",
+      "properties": {
+        "columns": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 40
+        },
+        "cards": {
+          "type": "array",
+          "maxItems": 200,
+          "x-uniqueBy": "id",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "x",
+              "y",
+              "rows"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+              },
+              "x": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+              },
+              "y": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 400
+              }
+            }
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "maxItems": 400,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+              },
+              "to": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+              }
+            }
+          }
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "$comment": "The catalog panel (screen 3), read with the person's own bearer and reused for that person for policy declarationCacheSeconds, never stored (H6; src/server/workbench/declarations.js catalog). Reading it runs nothing (X2). state: ok (read), unavailable (the read failed just now; nothing from an earlier read is kept, so nothing is listed), needs-identity (no SideFX session to read as), disabled (SideFX sign-in is off). q and section are the search as asked (query/workbench v4), kept in every state so the field shows them. When ok: total is how many capabilities the catalog lists, sections are its namespaces with their counts, and results are what the search found: absent while nothing is asked (the idle panel), none when it found nothing. Rows are at most policy compose.catalogRowsShown; results.count says how many matched.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "unavailable",
+            "needs-identity",
+            "disabled"
+          ],
+          "$comment": "The members of compose-defs absence a read can be in. A search that found nothing is results.state none."
+        },
+        "q": {
+          "$ref": "https://www.sidefx.io/contracts/query/workbench/v5.json#/properties/q"
+        },
+        "section": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+          "$comment": "When this person's catalog read was made (it may be reused for declarationCacheSeconds)."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        "results": {
+          "$ref": "#/$defs/results"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ok"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "readAt",
+              "total",
+              "sections"
+            ],
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "readAt": false,
+              "total": false,
+              "sections": false,
+              "results": false
+            },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "Results answer exactly a search or a section asked; while nothing is asked, the panel is idle.",
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ok"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "q"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "section"
+                ],
+                "type": "object"
+              }
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "results"
+            ],
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "results": false
+            },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "While a search is asked, each section says how many of its capabilities match it.",
+          "if": {
+            "required": [
+              "q"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "sections": {
+                "items": {
+                  "required": [
+                    "matches"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "sections": {
+                "items": {
+                  "properties": {
+                    "matches": false
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "state": "ok",
+          "q": "financial",
+          "readAt": "2026-11-09T09:10:31.000Z",
+          "total": 836,
+          "sections": [
+            {
+              "namespaceId": "sidefx:capabilities",
+              "count": 818,
+              "matches": 1
+            },
+            {
+              "namespaceId": "sidefx:platform-capabilities",
+              "count": 18,
+              "matches": 0
+            }
+          ],
+          "results": {
+            "state": "ok",
+            "count": 1,
+            "items": [
+              {
+                "capabilityId": "read-yahoo-financial-statements",
+                "namespaceId": "sidefx:capabilities",
+                "name": "Read Yahoo Finance statements",
+                "definitionDigest": "sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b",
+                "scenarioCount": 1,
+                "onCanvas": [
+                  "c1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "state": "unavailable",
+          "q": "financial"
+        }
+      ]
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespaceId",
+        "count"
+      ],
+      "$comment": "A catalog section: a namespace as the catalog answers it (CD14), how many capabilities it lists, and while a search is asked, how many of them match.",
+      "properties": {
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "matches": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "count",
+        "items"
+      ],
+      "$comment": "What the search (and the section) found: ok with how many matched and the first rows (at most policy compose.catalogRowsShown), or none.",
+      "properties": {
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/absence",
+          "enum": [
+            "ok",
+            "none"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "none"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "count": {
+                "const": 0
+              },
+              "items": {
+                "maxItems": 0,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "namespaceId"
+      ],
+      "$comment": "A catalog row, as the person's read answered it (CC14): the capability's id and namespace, its declared name (absent: the panel shows the id and says it has none, X8), its promise, its definition digest (the revision a card pins; absent: listed, and its Add answers not-pinnable) and its scenario count, each only when the catalog answered it; and onCanvas, the cards of this composition that place it. Nothing about a circuit: the catalog's circuitAvailable is no promise about the circuit read (v2, EV4), and an expanded card reads its circuit itself. A row whose id or namespace the website could not name in a request is not listed.",
+      "properties": {
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"
+        },
+        "namespaceId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/label"
+        },
+        "promise": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+          "$comment": "The declared promise on one line, as read."
+        },
+        "definitionDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/definitionDigest"
+        },
+        "scenarioCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "onCanvas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"
+          },
+          "$comment": "Present only when the capability is on this composition's canvas: the cards that place it."
+        }
+      }
+    }
+  }
+}

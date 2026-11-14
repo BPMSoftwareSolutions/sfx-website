@@ -25,13 +25,21 @@
  *   readCatalog: (token: string) => Promise<EstateRead>,
  *   readDetails: (req: {capabilityId: string, token: string}) => Promise<EstateRead>,
  *   readInspection: (req: {providerId: string, token: string}) => Promise<EstateRead>,
+ *   readScenario?: (req: {capabilityId: string, token: string, detailId?: string}) => Promise<EstateRead>,
  * }} DeclarationReads
+ *   readScenario: a capability's circuit (external/sfx-api/scenario), for the Capability Composer's expanded cards (3.5).
  * @typedef {import('../../content/workbench.js').WorkbenchService} WorkbenchService
  * @typedef {import('../../content/workbench.js').WorkbenchProvider} WorkbenchProvider
  * @typedef {{
  *   status: string, namespaceId?: string, revision?: string, name?: string, promise?: string, intent?: string,
  *   scenarios: number, inputs: string[], variants: {status: string, meaning?: string}[], readAt: string,
+ *   contracts: {role: string, contractId: string}[], digest?: string, scenarioList: DeclaredScenario[],
  * }} Declaration
+ *   contracts: every contract row as answered (role and contract id), for a card's ports (docs/capability-composer-plan.md
+ *   CC3); which roles are inputs is policy/workbench compose.roles (CC14). digest: the SHA-256 of the details answer.
+ * @typedef {{id: string, name?: string, root?: boolean, given?: string, when?: string, then?: string}} DeclaredScenario
+ *   One scenario as declared (details v2 scenarios): its id and name, whether it is the root, and its given, when and
+ *   then as declared (EV2 confirmed the columns on every row), each text-bounded.
  */
 
 import { ContentConflictError } from '../../store/content/documents.js';
@@ -42,6 +50,9 @@ const LABEL_MAX = 200;
 const TEXT_MAX = 2000;
 const REVISION = /^[A-Za-z0-9][A-Za-z0-9:._+/=-]{0,159}$/;
 const CODE = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
+/** A contract role and a contract id as a card keeps them (contracts/workbench/compose-defs.schema.json contractRole, contractId). */
+const ROLE = /^[A-Z][A-Z0-9_]{0,39}$/;
+const CONTRACT = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/;
 /** Characters no stored word may hold (label: none; text: tabs and line breaks allowed). */
 const LABEL_CONTROLS = /[\u0000-\u001f\u007f]/g;
 const TEXT_CONTROLS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
@@ -65,10 +76,10 @@ const textOf = (v, max = TEXT_MAX) => {
 
 /**
  * A capability-details.v1 answer (external/sfx-api/details) as the words the workbench shows.
- * @param {any} body @param {string} readAt
+ * @param {any} body @param {string} readAt @param {{inputs: readonly string[]}} roles which contract roles are inputs (policy compose.roles)
  * @returns {Declaration}
  */
-function declarationFrom(body, readAt) {
+function declarationFrom(body, readAt, roles) {
   const sets = body.sets ?? {};
   /** @type {any[]} */
   const intent = Array.isArray(sets.capability_intent) ? sets.capability_intent : [];
@@ -88,11 +99,18 @@ function declarationFrom(body, readAt) {
   /** @type {any[]} */
   const contracts = Array.isArray(sets.contracts) ? sets.contracts : [];
   const inputs = contracts
-    .filter((r) => r.contract_role === 'INPUT' && labelOf(r.contract_id))
+    .filter((r) => roles.inputs.includes(r.contract_role) && labelOf(r.contract_id))
     .map((r) => /** @type {string} */ (labelOf(r.contract_id)))
     .filter((v, i, all) => all.indexOf(v) === i)
     // The scope's inputs are the service's own and these, at most the view's bound (scope.inputs, 20).
     .slice(0, 19);
+  // Every contract row as answered, for a card (CC3): its role (a code) and its contract id, each once, bounded as the
+  // stored card is (contracts/workbench/compose-defs.schema.json card.contracts, 40).
+  const rows = contracts
+    .filter((r) => typeof r.contract_role === 'string' && ROLE.test(r.contract_role) && typeof r.contract_id === 'string' && CONTRACT.test(r.contract_id))
+    .map((r) => ({ role: /** @type {string} */ (r.contract_role), contractId: /** @type {string} */ (r.contract_id) }))
+    .filter((r, i, all) => all.findIndex((x) => x.role === r.role && x.contractId === r.contractId) === i)
+    .slice(0, 40);
   /** @type {any[]} */
   const scenarios = Array.isArray(sets.scenarios) ? sets.scenarios : [];
   const revision = Number.isSafeInteger(body.capabilityVersionPk) ? String(body.capabilityVersionPk) : undefined;
@@ -104,9 +122,24 @@ function declarationFrom(body, readAt) {
     ...(textOf(capabilityField('experience_promise')) ? { promise: textOf(capabilityField('experience_promise')) } : {}),
     ...(textOf(capabilityField('intent')) ? { intent: textOf(capabilityField('intent')) } : {}),
     scenarios: scenarios.filter((r) => r.row_state !== 'EMPTY').length,
+    // Each scenario by its id and declared name, with its given, when and then as declared, the root first (details v2
+    // scenarios; docs/capability-composer-plan.md 3.5, screen 5): at most the bound of the variants beside them (20).
+    scenarioList: scenarios
+      .filter((r) => r.row_state !== 'EMPTY' && labelOf(r.scenario_id))
+      .map((r) => /** @type {DeclaredScenario} */ ({
+        id: /** @type {string} */ (labelOf(r.scenario_id)),
+        ...(labelOf(r.scenario_name) ? { name: labelOf(r.scenario_name) } : {}),
+        ...(typeof r.is_root === 'boolean' ? { root: r.is_root } : {}),
+        ...(textOf(r.given) ? { given: textOf(r.given) } : {}),
+        ...(textOf(r.when) ? { when: textOf(r.when) } : {}),
+        ...(textOf(r.then) ? { then: textOf(r.then) } : {}),
+      }))
+      .sort((a, b) => Number(b.root === true) - Number(a.root === true))
+      .slice(0, 20),
     inputs,
     variants,
     readAt,
+    contracts: rows,
   };
 }
 
@@ -200,7 +233,7 @@ export function createDeclarations({ store, reads, policy, services, providers, 
     if (hit) return hit.value;
     const read = await /** @type {DeclarationReads} */ (reads).readDetails({ capabilityId, token });
     /** @type {Declaration | 'not-found' | 'unavailable'} */
-    const value = read.disposition === 'answer' ? declarationFrom(read.body, new Date(now()).toISOString()) : read.disposition === 'not-found' ? 'not-found' : 'unavailable';
+    const value = read.disposition === 'answer' ? { ...declarationFrom(read.body, new Date(now()).toISOString(), policy.compose.roles), digest: read.digest } : read.disposition === 'not-found' ? 'not-found' : 'unavailable';
     if (read.disposition !== 'answer') logger.info('workbench declaration read', { capabilityId, disposition: read.disposition });
     // An answer (a declaration, or the estate saying it has none) is kept; a read that failed is not.
     if (value !== 'unavailable') declarations.set(key, { at: now(), value });
@@ -228,6 +261,25 @@ export function createDeclarations({ store, reads, policy, services, providers, 
   const inputOf = (s, value) => ({ name: s.input.name, maxLength: s.input.maxLength, ...(value ? { value } : {}) });
 
   return {
+    /**
+     * The person's catalog, as this module keeps it (cached per person for declarationCacheSeconds; a read that failed is
+     * not kept): every row by namespace and capability (rowKey). The Capability Composer's catalog panel and card
+     * resolution read it (docs/capability-composer-plan.md CC3, CD14). A read: it admits nothing.
+     * @param {string} principalId @param {string} token
+     */
+    catalog: (principalId, token) => (reads ? catalogOf(principalId, token) : Promise.resolve(/** @type {const} */ ({ state: 'unavailable' }))),
+
+    /** The key catalog rows are kept under. */
+    rowKey,
+
+    /**
+     * A capability's declaration, as this module keeps it (cached per person): the Capability Composer resolves a card's
+     * name, revision, contracts and variants from it (CC3). A read: it admits nothing.
+     * @param {string} capabilityId @param {string} principalId @param {string} token
+     * @returns {Promise<Declaration | 'not-found' | 'unavailable'>}
+     */
+    declaration: (capabilityId, principalId, token) => (reads ? declarationOf(capabilityId, principalId, token) : Promise.resolve(/** @type {const} */ ('unavailable'))),
+
     /**
      * The home's declared services (contracts/workbench/view.schema.json services).
      * @param {string | null} principalId @param {string | null} token

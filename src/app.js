@@ -46,7 +46,7 @@ import { sfxApiPolicy } from './policy/sfx-api.js';
 import { accessPolicy } from './policy/access.js';
 import { estateReadingsPolicy } from './policy/estate-readings.js';
 import { workbenchPolicy } from './policy/workbench.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms } from './content/workbench.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy } from './content/workbench.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
@@ -346,6 +346,8 @@ export function createApp(opts) {
           readCatalog: (token) => estate.read('readCircuits', token),
           readDetails: (req) => estate.readDetails(req),
           readInspection: (req) => estate.readInspection(req),
+          // The Capability Composer's expanded cards read a capability's circuit (docs/capability-composer-plan.md 3.5).
+          readScenario: (req) => estate.readScenario(req),
         }
       : null,
     review: evidenceReads
@@ -367,6 +369,7 @@ export function createApp(opts) {
     apiState: () => (apiClient ? apiClient.last() : 'disabled'),
     policy: activeWorkbenchPolicy,
     copy: workbenchCopy,
+    composeCopy,
     projects: workbenchProjects,
     services: workbenchServices,
     providers: workbenchProviders,

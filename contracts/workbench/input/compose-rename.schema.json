@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/compose-rename/v1.json",
+  "title": "Rename a composition",
+  "description": "Renaming the composition the route names. The policy's compose.titleMaxChars bounds the title further.",
+  "$comment": "A document edit: neither the candidate nor the layout changes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "title"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "compose-rename"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "compose-rename",
+      "title": "Executive financial position"
+    }
+  ]
+}

@@ -69,7 +69,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/workbench/v3.json",
+          "schema": "https://www.sidefx.io/contracts/query/workbench/v5.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -104,7 +104,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v10.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v13.json",
           "enforcedBy": [
             "observed"
           ]
@@ -240,7 +240,7 @@
       "carries": "JSON log records written to stdout (App Service console logs)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/log-record/v5.json",
+          "schema": "https://www.sidefx.io/contracts/observed/log-record/v6.json",
           "enforcedBy": [
             "observed"
           ]
@@ -359,7 +359,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v4.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -381,6 +381,20 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/inspection/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/composition/v3.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -451,7 +465,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v3.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/conversation/v4.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -473,6 +487,20 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/inspection/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/composition/v3.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -707,7 +735,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench/v3.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench/v5.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -756,6 +784,14 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-compose/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -830,7 +866,7 @@
       "carries": "The classes and DOM hooks rendered markup, the stylesheets and public/js/site.js share",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/ui/hooks/v3.json",
+          "schema": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"
@@ -1114,7 +1150,7 @@
       "carries": "Estate reads an editor captures readings with, through the declared SideFX API with the editor's own session: every answer the website reads, and the kinds of reading it may capture",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1134,7 +1170,7 @@
       "id": "workbench-input",
       "from": "admin",
       "to": "server",
-      "carries": "Workbench form posts: objectives and declared services, approvals of turns and actions, cancel, restore, rename, move, pin, archive, delete, and reading a provider from the registry (docs/workbench-plan.md, docs/gcp-integration-plan.md)",
+      "carries": "Workbench form posts: objectives and services, approvals and turn edits, conversation edits, provider reads, and the Capability Composer's document, edit and ask posts (docs/workbench-plan.md, docs/capability-composer-plan.md)",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/objective/v2.json",
@@ -1246,6 +1282,132 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-arrange/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-ask/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-bind/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-delete/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-duplicate/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-expand/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-move/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-new/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v2.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-redo/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-remove/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-rename/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-repin/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-restore/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-unbind/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-undo/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-apply/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/compose-dismiss/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -1320,11 +1482,18 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/workbench/v3.json",
+          "schema": "https://www.sidefx.io/contracts/policy/workbench/v5.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
             "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/composition-proposal/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
           ]
         }
       ]
@@ -1386,7 +1555,7 @@
       "carries": "The declarations the workbench shows, read with the person's session and cached per person: a service capability's details and scenario, and a provider's inspection, captured on the inspect post",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/external/sfx-api/details/v1.json",
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/details/v2.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1724,6 +1893,21 @@
       ]
     },
     {
+      "id": "compose-evidence",
+      "from": "sfx-api",
+      "to": "operator",
+      "carries": "The Capability Composer's dated first evidence (EV1 to EV6) from GET reads: counts, member, set and kind names, codes, published ids and digests, declared contracts' structure, answer verdicts; never a token or anyone's words",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source"
+          ]
+        }
+      ]
+    },
+    {
       "id": "gcp-answers",
       "from": "gcp",
       "to": "operator",
@@ -1861,7 +2045,7 @@
       "id": "p0-2-cli-session",
       "from": "sfx-cli",
       "to": "operator",
-      "carries": "The installed SideFX CLI's user session (its endpoint and bearer), opened in the P0.2 script with --cli-session from the module the sfx-api command launches; the bearer never printed, logged or written",
+      "carries": "The installed SideFX CLI's user session (its endpoint and bearer), opened with --cli-session in the P0.2 and composer evidence scripts from the module the sfx-api command launches; the bearer never printed, logged or written",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/records/cli-session/v1.json",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v10.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v13.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -575,7 +575,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/home"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/home"
           }
         }
       }
@@ -607,7 +607,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/conversation"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/conversation"
           }
         }
       }
@@ -639,7 +639,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/project"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/project"
           }
         }
       }
@@ -671,7 +671,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/projects"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/projects"
           }
         }
       }
@@ -703,7 +703,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/capabilities"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/capabilities"
           }
         }
       }
@@ -735,7 +735,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/network"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/network"
           }
         }
       }
@@ -767,7 +767,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/archived"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/archived"
           }
         }
       }
@@ -799,7 +799,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/views"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/views"
           }
         }
       }
@@ -831,7 +831,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/view-editor"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/view-editor"
           }
         }
       }
@@ -863,7 +863,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/view-history"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/view-history"
           }
         }
       }
@@ -895,7 +895,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/reviewView"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/reviewView"
           }
         }
       }
@@ -927,7 +927,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/networkProviders"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/networkProviders"
           }
         }
       }
@@ -959,7 +959,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/networkServiceLevels"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/networkServiceLevels"
           }
         }
       }
@@ -991,7 +991,167 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/view/v3.json#/$defs/projectAfter"
+            "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/projectAfter"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v11: the Capability Composer's view workbench-compose-list receives data in its own shape (docs/capability-composer-plan.md 6.3).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-compose-list"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/list"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v11: the Capability Composer's view workbench-compose receives data in its own shape (docs/capability-composer-plan.md 6.3).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-compose"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/composer"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v11: the Capability Composer's view workbench-compose-simulate receives data in its own shape (docs/capability-composer-plan.md 6.3).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-compose-simulate"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/simulate"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v11: the Capability Composer's view workbench-compose-review receives data in its own shape (docs/capability-composer-plan.md 6.3).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-compose-review"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/review"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v11: the Capability Composer's view workbench-compose-assembly receives data in its own shape (docs/capability-composer-plan.md 6.3).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-compose-assembly"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-view/v3.json#/$defs/assembly"
           }
         }
       }
@@ -1040,7 +1200,12 @@
                         "workbench-review",
                         "workbench-network-providers",
                         "workbench-network-service-levels",
-                        "workbench-project-after"
+                        "workbench-project-after",
+                        "workbench-compose-list",
+                        "workbench-compose",
+                        "workbench-compose-simulate",
+                        "workbench-compose-review",
+                        "workbench-compose-assembly"
                       ]
                     }
                   }
@@ -1765,7 +1930,12 @@
             "workbench-review",
             "workbench-network-providers",
             "workbench-network-service-levels",
-            "workbench-project-after"
+            "workbench-project-after",
+            "workbench-compose-list",
+            "workbench-compose",
+            "workbench-compose-simulate",
+            "workbench-compose-review",
+            "workbench-compose-assembly"
           ]
         },
         "title": {
@@ -1787,5 +1957,5 @@
       }
     }
   },
-  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor."
+  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it. v12: the Capability Composer's pages receive workbench/compose-view v2. v13: the Capability Composer's view data at compose-view v3 (OV3's proposals, CC9)."
 }

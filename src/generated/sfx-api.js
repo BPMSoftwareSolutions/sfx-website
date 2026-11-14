@@ -3,18 +3,18 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_admission = validate445;
-const schema588 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json","title":"Objective admission request","description":"The body the website sends to POST /sfx/v1/runs (operation admitRun) to admit a person's approved objective to OV3, the estate's objective entry (docs/workbench-plan.md section 2). Everything but the objective is fixed, as the admission sfx-platform's browser client sent was recorded on 2026-10-26 (read on 2026-11-11); that is provenance only, and P0.2 confirms it against the API itself. The client validates it before anything is sent (plan H3, H4).","type":"object","additionalProperties":false,"required":["object","operation","subject","namespace","input"],"properties":{"object":{"const":"capability"},"operation":{"const":"observe"},"subject":{"const":"request-capability-from-objective-v3"},"namespace":{"const":"sidefx:capabilities"},"input":{"type":"object","additionalProperties":false,"required":["contractId","payload"],"properties":{"contractId":{"const":"agent-objective-request.v1"},"payload":{"type":"object","additionalProperties":false,"required":["objective"],"properties":{"objective":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective","$comment":"Verbatim, as the person approved it (OI-02)."}}}}}},"examples":[{"object":"capability","operation":"observe","subject":"request-capability-from-objective-v3","namespace":"sidefx:capabilities","input":{"contractId":"agent-objective-request.v1","payload":{"objective":"Map the declared capabilities by namespace and flag any without an owner."}}}]};
-const schema590 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"What the person asked, verbatim: tabs and line breaks allowed, other control characters not, never blank. Two linear patterns rather than one with a required non-space, so a long blank post can't backtrack. The policy's objectiveMaxChars bounds it further."};
+export const validate_admission = validate493;
+const schema706 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json","title":"Objective admission request","description":"The body the website sends to POST /sfx/v1/runs (operation admitRun) to admit a person's approved objective to OV3, the estate's objective entry (docs/workbench-plan.md section 2). Everything but the objective is fixed, as the admission sfx-platform's browser client sent was recorded on 2026-10-26 (read on 2026-11-11); that is provenance only, and P0.2 confirms it against the API itself. The client validates it before anything is sent (plan H3, H4).","type":"object","additionalProperties":false,"required":["object","operation","subject","namespace","input"],"properties":{"object":{"const":"capability"},"operation":{"const":"observe"},"subject":{"const":"request-capability-from-objective-v3"},"namespace":{"const":"sidefx:capabilities"},"input":{"type":"object","additionalProperties":false,"required":["contractId","payload"],"properties":{"contractId":{"const":"agent-objective-request.v1"},"payload":{"type":"object","additionalProperties":false,"required":["objective"],"properties":{"objective":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/objective","$comment":"Verbatim, as the person approved it (OI-02)."}}}}}},"examples":[{"object":"capability","operation":"observe","subject":"request-capability-from-objective-v3","namespace":"sidefx:capabilities","input":{"contractId":"agent-objective-request.v1","payload":{"objective":"Map the declared capabilities by namespace and flag any without an owner."}}}]};
+const schema708 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","not":{"pattern":"^\\s*$"},"$comment":"What the person asked, verbatim: tabs and line breaks allowed, other control characters not, never blank. Two linear patterns rather than one with a required non-space, so a long blank post can't backtrack. The policy's objectiveMaxChars bounds it further."};
 const pattern123 = new RegExp("^\\s*$", "u");
 const pattern44 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
-function validate445(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate493(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate445.evaluated;
+const evaluated0 = validate493.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -320,22 +320,22 @@ vErrors.push(err24);
 }
 errors++;
 }
-validate445.errors = vErrors;
+validate493.errors = vErrors;
 return errors === 0;
 }
-validate445.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate493.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_admitted = validate447;
-const schema591 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json","title":"Run admitted","description":"The answer to POST /sfx/v1/runs (operation admitRun): 202 (or 200) with the id the run store minted under the caller's session (sfx-platform clients/api/sfx-api.mjs reads exactly runId; its gateway test answers 202 {runId}). Strict on the run id the workbench keeps; tolerant of anything else the API adds (state, admission time).","type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"}},"examples":[{"runId":"6f891600-ebec-8848-b8b9-22a780323cce"}]};
-const schema592 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
+export const validate_admitted = validate495;
+const schema709 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json","title":"Run admitted","description":"The answer to POST /sfx/v1/runs (operation admitRun): 202 (or 200) with the id the run store minted under the caller's session (sfx-platform clients/api/sfx-api.mjs reads exactly runId; its gateway test answers 202 {runId}). Strict on the run id the workbench keeps; tolerant of anything else the API adds (state, admission time).","type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"}},"examples":[{"runId":"6f891600-ebec-8848-b8b9-22a780323cce"}]};
+const schema710 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 
-function validate447(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate495(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/admitted/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate447.evaluated;
+const evaluated0 = validate495.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -389,20 +389,21 @@ vErrors.push(err3);
 }
 errors++;
 }
-validate447.errors = vErrors;
+validate495.errors = vErrors;
 return errors === 0;
 }
-validate447.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate495.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_circuits = validate448;
-const schema593 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json","title":"SideFX API circuit catalog","description":"What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). The website reads it, always with the signed-in person's own bearer and never while a public page renders (docs/sfx-api-integration-plan.md, H6): when an editor captures a reading (src/policy/estate-readings.json), and when a person opens the workbench's network page or home, whose declared services it resolves (docs/gcp-integration-plan.md section 5.1).","$comment":"Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). Other members (definitionDigest, name, mode, declaredRootCount, declaredRootScenarioId, scenarioCount, userStory as a string holding JSON, promise, circuitAvailable) are tolerated, typed or absent, since no reading uses them; a member whose value is null is left out, never sent as null. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB. Not yet observed with a real account (plan I0.1). An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero.","type":"array","maxItems":100000,"items":{"type":"object","required":["capabilityId","namespaceId"],"properties":{"capabilityId":{"type":"string","minLength":1,"maxLength":200},"namespaceId":{"type":"string","minLength":1,"maxLength":200}}},"examples":[[{"capabilityId":"admit-canonical-circuit-blueprint","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:eac40d649a770f104853afb899453b377a09a13f1cf3f051e4461b9afb621781","name":"admit-canonical-circuit-blueprint","mode":"capability","declaredRootCount":1,"declaredRootScenarioId":"admit-canonical-circuit-blueprint","scenarioCount":5,"userStory":"{\"actor\":\"role\",\"intent\":\"admit one canonical circuit blueprint\",\"outcome\":\"immutable blueprint authority with a stable digest is emitted\"}","promise":"immutable blueprint authority is emitted only when every obligation closes","circuitAvailable":false},{"capabilityId":"list-capabilities","namespaceId":"sidefx:platform-capabilities","declaredRootCount":0,"scenarioCount":0,"circuitAvailable":true}]]};
+export const validate_circuits = validate496;
+const schema711 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/circuits/v2.json","title":"SideFX API circuit catalog","description":"What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). The website reads it, always with the signed-in person's own bearer and never while a public page renders (docs/sfx-api-integration-plan.md, H6): when an editor captures a reading (src/policy/estate-readings.json); when a person opens the workbench's network page, its home or a conversation, whose declared services it resolves (docs/gcp-integration-plan.md section 5.1); and in the Capability Composer, when its catalog panel opens or searches and when a card is placed, resolved or re-pinned (docs/capability-composer-plan.md CC3, CD14).","$comment":"Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). v2 (docs/capability-composer-plan.md 4.5, CD14): the members the Capability Composer's catalog panel shows are typed, each optional, with its type and a bound: name (the declared name; a row without one shows its id, X8), promise, definitionDigest (what a card pins, sha256 and 64 lower-case hex digits), scenarioCount, circuitAvailable; and the other members the sources record, typed as recorded: mode, declaredRootCount, declaredRootScenarioId and userStory (a string holding JSON, never parsed by the website). No minimum length: an empty string is a string, and the website shows an empty name or promise as absent. A member whose value is null is left out, never sent as null; any other member is still tolerated. Every answer v1 accepted whose rows carry these members with the types the sources record stays valid. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB; 836 entries in the catalogue baseline of 2026-11-11. Not yet observed with a real account (plan I0.1); EV4 (what a real account's catalog row carries, recorded as an example here) is pending: the owner's CLI session expired before the evidence read. An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero, and the catalog panel says the catalog could not be read. EV4 (2026-11-13, docs/records/compose-evidence-2026-11-13.json, 840 rows): every member typed here is carried with these types; a promise may be empty; circuitAvailable is false on every row although the scenario read answers for those capabilities, so the Capability Composer does not read it as whether a circuit can be read.","type":"array","maxItems":100000,"items":{"type":"object","required":["capabilityId","namespaceId"],"properties":{"capabilityId":{"type":"string","minLength":1,"maxLength":200},"namespaceId":{"type":"string","minLength":1,"maxLength":200},"name":{"type":"string","maxLength":2000,"$comment":"v2: the capability's declared name, as declared. The catalog panel shows it; absent or blank, the panel shows the id and says it has no declared name (X8)."},"promise":{"type":"string","maxLength":20000,"$comment":"v2: what the capability promises, as declared. The catalog panel shows it and searches it."},"definitionDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"v2: the digest of the capability's definition: the revision a card pins (CC3, X6). A row without one is listed and cannot be pinned."},"scenarioCount":{"type":"integer","minimum":0,"maximum":1000000,"$comment":"v2: how many scenarios the capability declares."},"circuitAvailable":{"type":"boolean","$comment":"v2: whether the capability's circuit can be read (its scenario read)."},"mode":{"type":"string","maxLength":200,"$comment":"v2: typed as recorded (capability); no reading uses it."},"declaredRootCount":{"type":"integer","minimum":0,"maximum":1000000,"$comment":"v2: typed as recorded; no reading uses it."},"declaredRootScenarioId":{"type":"string","maxLength":400,"$comment":"v2: typed as recorded; no reading uses it."},"userStory":{"type":"string","maxLength":20000,"$comment":"v2: a string holding JSON (actor, intent, outcome), as recorded. The website never parses it."}}},"examples":[[{"capabilityId":"admit-canonical-circuit-blueprint","namespaceId":"sidefx:capabilities","definitionDigest":"sha256:eac40d649a770f104853afb899453b377a09a13f1cf3f051e4461b9afb621781","name":"admit-canonical-circuit-blueprint","mode":"capability","declaredRootCount":1,"declaredRootScenarioId":"admit-canonical-circuit-blueprint","scenarioCount":5,"userStory":"{\"actor\":\"role\",\"intent\":\"admit one canonical circuit blueprint\",\"outcome\":\"immutable blueprint authority with a stable digest is emitted\"}","promise":"immutable blueprint authority is emitted only when every obligation closes","circuitAvailable":false},{"capabilityId":"list-capabilities","namespaceId":"sidefx:platform-capabilities","declaredRootCount":0,"scenarioCount":0,"circuitAvailable":true}]]};
+const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 
-function validate448(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json" */;
+function validate496(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/circuits/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate448.evaluated;
+const evaluated0 = validate496.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -514,9 +515,11 @@ vErrors.push(err8);
 errors++;
 }
 }
-}
-else {
-const err9 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data0.name !== undefined){
+let data3 = data0.name;
+if(typeof data3 === "string"){
+if(func1(data3) > 2000){
+const err9 = {instancePath:instancePath+"/" + i0+"/name",schemaPath:"#/items/properties/name/maxLength",keyword:"maxLength",params:{limit: 2000},message:"must NOT have more than 2000 characters"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -526,9 +529,8 @@ vErrors.push(err9);
 errors++;
 }
 }
-}
 else {
-const err10 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err10 = {instancePath:instancePath+"/" + i0+"/name",schemaPath:"#/items/properties/name/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -537,22 +539,253 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate448.errors = vErrors;
+}
+if(data0.promise !== undefined){
+let data4 = data0.promise;
+if(typeof data4 === "string"){
+if(func1(data4) > 20000){
+const err11 = {instancePath:instancePath+"/" + i0+"/promise",schemaPath:"#/items/properties/promise/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+else {
+const err12 = {instancePath:instancePath+"/" + i0+"/promise",schemaPath:"#/items/properties/promise/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
+}
+if(data0.definitionDigest !== undefined){
+let data5 = data0.definitionDigest;
+if(typeof data5 === "string"){
+if(!pattern112.test(data5)){
+const err13 = {instancePath:instancePath+"/" + i0+"/definitionDigest",schemaPath:"#/items/properties/definitionDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err13];
+}
+else {
+vErrors.push(err13);
+}
+errors++;
+}
+}
+else {
+const err14 = {instancePath:instancePath+"/" + i0+"/definitionDigest",schemaPath:"#/items/properties/definitionDigest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+}
+if(data0.scenarioCount !== undefined){
+let data6 = data0.scenarioCount;
+if(!(((typeof data6 == "number") && (!(data6 % 1) && !isNaN(data6))) && (isFinite(data6)))){
+const err15 = {instancePath:instancePath+"/" + i0+"/scenarioCount",schemaPath:"#/items/properties/scenarioCount/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+if((typeof data6 == "number") && (isFinite(data6))){
+if(data6 > 1000000 || isNaN(data6)){
+const err16 = {instancePath:instancePath+"/" + i0+"/scenarioCount",schemaPath:"#/items/properties/scenarioCount/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000000},message:"must be <= 1000000"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+if(data6 < 0 || isNaN(data6)){
+const err17 = {instancePath:instancePath+"/" + i0+"/scenarioCount",schemaPath:"#/items/properties/scenarioCount/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
+}
+errors++;
+}
+}
+}
+if(data0.circuitAvailable !== undefined){
+if(typeof data0.circuitAvailable !== "boolean"){
+const err18 = {instancePath:instancePath+"/" + i0+"/circuitAvailable",schemaPath:"#/items/properties/circuitAvailable/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err18];
+}
+else {
+vErrors.push(err18);
+}
+errors++;
+}
+}
+if(data0.mode !== undefined){
+let data8 = data0.mode;
+if(typeof data8 === "string"){
+if(func1(data8) > 200){
+const err19 = {instancePath:instancePath+"/" + i0+"/mode",schemaPath:"#/items/properties/mode/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/" + i0+"/mode",schemaPath:"#/items/properties/mode/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data0.declaredRootCount !== undefined){
+let data9 = data0.declaredRootCount;
+if(!(((typeof data9 == "number") && (!(data9 % 1) && !isNaN(data9))) && (isFinite(data9)))){
+const err21 = {instancePath:instancePath+"/" + i0+"/declaredRootCount",schemaPath:"#/items/properties/declaredRootCount/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+if((typeof data9 == "number") && (isFinite(data9))){
+if(data9 > 1000000 || isNaN(data9)){
+const err22 = {instancePath:instancePath+"/" + i0+"/declaredRootCount",schemaPath:"#/items/properties/declaredRootCount/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1000000},message:"must be <= 1000000"};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+if(data9 < 0 || isNaN(data9)){
+const err23 = {instancePath:instancePath+"/" + i0+"/declaredRootCount",schemaPath:"#/items/properties/declaredRootCount/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+}
+if(data0.declaredRootScenarioId !== undefined){
+let data10 = data0.declaredRootScenarioId;
+if(typeof data10 === "string"){
+if(func1(data10) > 400){
+const err24 = {instancePath:instancePath+"/" + i0+"/declaredRootScenarioId",schemaPath:"#/items/properties/declaredRootScenarioId/maxLength",keyword:"maxLength",params:{limit: 400},message:"must NOT have more than 400 characters"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+}
+else {
+const err25 = {instancePath:instancePath+"/" + i0+"/declaredRootScenarioId",schemaPath:"#/items/properties/declaredRootScenarioId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+if(data0.userStory !== undefined){
+let data11 = data0.userStory;
+if(typeof data11 === "string"){
+if(func1(data11) > 20000){
+const err26 = {instancePath:instancePath+"/" + i0+"/userStory",schemaPath:"#/items/properties/userStory/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+else {
+const err27 = {instancePath:instancePath+"/" + i0+"/userStory",schemaPath:"#/items/properties/userStory/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+}
+else {
+const err28 = {instancePath:instancePath+"/" + i0,schemaPath:"#/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
+}
+errors++;
+}
+}
+}
+else {
+const err29 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err29];
+}
+else {
+vErrors.push(err29);
+}
+errors++;
+}
+validate496.errors = vErrors;
 return errors === 0;
 }
-validate448.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate496.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_details = validate449;
-const schema594 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/details/v1.json","title":"Capability details read","description":"The answer to GET /sfx/v1/circuits/{capabilityId}/details (operation readCircuitDetails): a capability's declaration as the estate reads it (read-capability-details, capability-details.v1). 200 when status is READ, NOT_SELECTED or NAMESPACE_MISMATCH; the same document with status NOT_FOUND answers 404, which the client reads as not found. Only READ carries sets: 45 named arrays of rows, each row with every column (null as null), an empty set being one row whose row_state is EMPTY.","$comment":"Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative.","type":"object","additionalProperties":true,"required":["contractId","status","capabilityId"],"properties":{"contractId":{"const":"capability-details.v1"},"status":{"enum":["READ","NOT_FOUND","NOT_SELECTED","NAMESPACE_MISMATCH"]},"capabilityId":{"type":"string","minLength":1,"maxLength":400},"namespaceId":{"type":"string","minLength":1,"maxLength":400},"estateModelPk":{"type":"integer"},"capabilityVersionPk":{"type":"integer","minimum":0},"readingDefinitionSha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"readAt":{"type":"string","maxLength":40},"sets":{"type":"object","additionalProperties":{"type":"array","items":{"type":"object"}},"properties":{"capability_intent":{"type":"array","maxItems":2000,"items":{"type":"object","additionalProperties":true,"properties":{"scope":{"$ref":"#/$defs/cell"},"field":{"$ref":"#/$defs/cell"},"ordinal":{"anyOf":[{"type":"null"},{"type":"integer"}]},"value":{"$ref":"#/$defs/cell"},"classification":{"$ref":"#/$defs/cell"}}}},"contracts":{"type":"array","maxItems":2000,"items":{"type":"object","additionalProperties":true,"properties":{"contract_role":{"$ref":"#/$defs/cell"},"contract_id":{"$ref":"#/$defs/cell"}}}},"scenarios":{"type":"array","maxItems":5000,"items":{"type":"object"}},"scenario_outputs":{"type":"array","maxItems":2000,"items":{"type":"object","additionalProperties":true,"properties":{"outcome_id":{"$ref":"#/$defs/cell"},"name":{"$ref":"#/$defs/cell"},"experience":{"$ref":"#/$defs/cell"}}},"$comment":"Each declared outcome of a scenario with what it means for the person (experience): the meaning the workbench shows beside an outcome variant."}}}},"allOf":[{"$comment":"Only a READ document carries sets.","if":{"type":"object","required":["status"],"properties":{"status":{"const":"READ"}}},"then":{"type":"object","required":["sets"]}}],"$defs":{"cell":{"anyOf":[{"type":"null"},{"type":"string","maxLength":20000}],"$comment":"A row's text column: present on every row, null when empty."}},"examples":[{"contractId":"capability-details.v1","status":"READ","capabilityId":"render-markdown-html-page","namespaceId":"sidefx:capabilities","estateModelPk":34,"capabilityVersionPk":5173113,"readingDefinitionSha256":"0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf","readAt":"2026-11-11T18:58:13.2717446Z","sets":{"capability_intent":[{"result_set":"capability_intent","row_state":"ROW","capability_id":"render-markdown-html-page","scope":"CAPABILITY","field":"name","ordinal":0,"value":"render-markdown-html-page","terminal":null,"classification":null},{"result_set":"capability_intent","row_state":"ROW","capability_id":"render-markdown-html-page","scope":"CAPABILITY","field":"intent","ordinal":0,"value":"Render Markdown text or a retained Markdown digest to a complete styled standalone HTML page using the approved Python-Markdown and nh3 presentation profile. Publish the HTML and verify the source and output digests.","terminal":null,"classification":null},{"result_set":"capability_intent","row_state":"ROW","capability_id":"render-markdown-html-page","scope":"CAPABILITY","field":"outcome","ordinal":0,"value":"A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.","terminal":null,"classification":null},{"result_set":"capability_intent","row_state":"ROW","capability_id":"render-markdown-html-page","scope":"ROOT_SCENARIO","field":"variant","ordinal":0,"value":"COMPLETE","terminal":true,"classification":"success"}],"contracts":[{"result_set":"contracts","row_state":"ROW","capability_id":"render-markdown-html-page","contract_role":"INPUT","contract_id":"render-markdown-html-page-request.v1","definition_digest":"60dd571ceb3f80dbe8610760bb476af071a8c46f1d3cb0a7852c78044ae9772f","schema_digest":"83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4","scenario_id":"render-markdown-html-page"},{"result_set":"contracts","row_state":"ROW","capability_id":"render-markdown-html-page","contract_role":"OUTCOME","contract_id":"markdown-page-publication.v1","definition_digest":"d031f118594eb2ac8a94c14a0d74de253b59e7d3e622dcb222b97dbccb0f4aa7","schema_digest":"808cada957978136870cf067657beb676f35650fa52ecc376444b32fdaa39ab0","scenario_id":"render-markdown-html-page"}],"scenarios":[{"result_set":"scenarios","row_state":"ROW","capability_id":"render-markdown-html-page","scenario_id":"render-markdown-html-page","is_root":true,"scenario_name":"render-markdown-html-page","variants":"COMPLETE"}],"scenario_outputs":[{"result_set":"scenario_outputs","row_state":"ROW","capability_id":"render-markdown-html-page","scenario_id":"render-markdown-html-page","ordinal":0,"outcome_id":"COMPLETE","name":"COMPLETE","experience":"A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.","terminal":true,"terminal_disposition":"COMPLETE","outcome_contract_ids":"markdown-page-publication.v1"}]}},{"contractId":"capability-details.v1","status":"NOT_FOUND","capabilityId":"no-such-capability-for-details","estateModelPk":34,"readingDefinitionSha256":"0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf","readAt":"2026-11-12T09:00:00.0000000Z"}]};
-const schema595 = {"anyOf":[{"type":"null"},{"type":"string","maxLength":20000}],"$comment":"A row's text column: present on every row, null when empty."};
-const pattern296 = new RegExp("^[a-f0-9]{64}$", "u");
+export const validate_details = validate497;
+const schema712 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/details/v2.json","title":"Capability details read","description":"The answer to GET /sfx/v1/circuits/{capabilityId}/details (operation readCircuitDetails): a capability's declaration as the estate reads it (read-capability-details, capability-details.v1). 200 when status is READ, NOT_SELECTED or NAMESPACE_MISMATCH; the same document with status NOT_FOUND answers 404, which the client reads as not found. Only READ carries sets: 45 named arrays of rows, each row with every column (null as null), an empty set being one row whose row_state is EMPTY.","$comment":"Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted, and each named with its given, when and then) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative. v2: the scenarios set's scenario_id, scenario_name, is_root, given, when and then typed (each optional), so a declaration's scenarios can be named and read as declared (EV2 confirmed the columns); every answer v1 accepted with those columns as the reader writes them stays valid.","type":"object","additionalProperties":true,"required":["contractId","status","capabilityId"],"properties":{"contractId":{"const":"capability-details.v1"},"status":{"enum":["READ","NOT_FOUND","NOT_SELECTED","NAMESPACE_MISMATCH"]},"capabilityId":{"type":"string","minLength":1,"maxLength":400},"namespaceId":{"type":"string","minLength":1,"maxLength":400},"estateModelPk":{"type":"integer"},"capabilityVersionPk":{"type":"integer","minimum":0},"readingDefinitionSha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"readAt":{"type":"string","maxLength":40},"sets":{"type":"object","additionalProperties":{"type":"array","items":{"type":"object"}},"properties":{"capability_intent":{"type":"array","maxItems":2000,"items":{"type":"object","additionalProperties":true,"properties":{"scope":{"$ref":"#/$defs/cell"},"field":{"$ref":"#/$defs/cell"},"ordinal":{"anyOf":[{"type":"null"},{"type":"integer"}]},"value":{"$ref":"#/$defs/cell"},"classification":{"$ref":"#/$defs/cell"}}}},"contracts":{"type":"array","maxItems":2000,"items":{"type":"object","additionalProperties":true,"properties":{"contract_role":{"$ref":"#/$defs/cell"},"contract_id":{"$ref":"#/$defs/cell"}}}},"scenarios":{"type":"array","maxItems":5000,"$comment":"v2: each scenario row's id, name, whether it is the root scenario, and its given, when and then, the members the Capability Composer shows (its inspector's scenarios and an expanded card's Event: docs/capability-composer-plan.md 3.5, screen 5), typed as the reader's columns are (cells: a string or null; is_root a boolean or null); every other column tolerated. First evidence (EV2, docs/records/compose-evidence-2026-11-13.json) confirmed the columns on every row of the set: capability_id, event_ids, given, input_contract_ids, input_ids, is_root, outcome_contract_ids, outcome_ids, result_set, row_state, scenario_id, scenario_name, scenario_pk, scenario_version_pk, terminals, then, variants, when.","items":{"type":"object","additionalProperties":true,"properties":{"scenario_id":{"$ref":"#/$defs/cell"},"scenario_name":{"$ref":"#/$defs/cell"},"given":{"$ref":"#/$defs/cell"},"when":{"$ref":"#/$defs/cell"},"then":{"$ref":"#/$defs/cell"},"is_root":{"anyOf":[{"type":"null"},{"type":"boolean"}]}}}},"scenario_outputs":{"type":"array","maxItems":2000,"items":{"type":"object","additionalProperties":true,"properties":{"outcome_id":{"$ref":"#/$defs/cell"},"name":{"$ref":"#/$defs/cell"},"experience":{"$ref":"#/$defs/cell"}}},"$comment":"Each declared outcome of a scenario with what it means for the person (experience): the meaning the workbench shows beside an outcome variant."}}}},"allOf":[{"$comment":"Only a READ document carries sets.","if":{"type":"object","required":["status"],"properties":{"status":{"const":"READ"}}},"then":{"type":"object","required":["sets"]}}],"$defs":{"cell":{"anyOf":[{"type":"null"},{"type":"string","maxLength":20000}],"$comment":"A row's text column: present on every row, null when empty."}},"examples":[{"contractId":"capability-details.v1","status":"READ","capabilityId":"render-markdown-html-page","namespaceId":"sidefx:capabilities","estateModelPk":34,"capabilityVersionPk":5173113,"readingDefinitionSha256":"0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf","readAt":"2026-11-11T18:58:13.2717446Z","sets":{"capability_intent":[{"result_set":"capability_intent","row_state":"ROW","capability_id":"render-markdown-html-page","scope":"CAPABILITY","field":"name","ordinal":0,"value":"render-markdown-html-page","terminal":null,"classification":null},{"result_set":"capability_intent","row_state":"ROW","capability_id":"render-markdown-html-page","scope":"CAPABILITY","field":"intent","ordinal":0,"value":"Render Markdown text or a retained Markdown digest to a complete styled standalone HTML page using the approved Python-Markdown and nh3 presentation profile. Publish the HTML and verify the source and output digests.","terminal":null,"classification":null},{"result_set":"capability_intent","row_state":"ROW","capability_id":"render-markdown-html-page","scope":"CAPABILITY","field":"outcome","ordinal":0,"value":"A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.","terminal":null,"classification":null},{"result_set":"capability_intent","row_state":"ROW","capability_id":"render-markdown-html-page","scope":"ROOT_SCENARIO","field":"variant","ordinal":0,"value":"COMPLETE","terminal":true,"classification":"success"}],"contracts":[{"result_set":"contracts","row_state":"ROW","capability_id":"render-markdown-html-page","contract_role":"INPUT","contract_id":"render-markdown-html-page-request.v1","definition_digest":"60dd571ceb3f80dbe8610760bb476af071a8c46f1d3cb0a7852c78044ae9772f","schema_digest":"83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4","scenario_id":"render-markdown-html-page"},{"result_set":"contracts","row_state":"ROW","capability_id":"render-markdown-html-page","contract_role":"OUTCOME","contract_id":"markdown-page-publication.v1","definition_digest":"d031f118594eb2ac8a94c14a0d74de253b59e7d3e622dcb222b97dbccb0f4aa7","schema_digest":"808cada957978136870cf067657beb676f35650fa52ecc376444b32fdaa39ab0","scenario_id":"render-markdown-html-page"}],"scenarios":[{"result_set":"scenarios","row_state":"ROW","capability_id":"render-markdown-html-page","scenario_id":"render-markdown-html-page","is_root":true,"scenario_name":"render-markdown-html-page","variants":"COMPLETE"}],"scenario_outputs":[{"result_set":"scenario_outputs","row_state":"ROW","capability_id":"render-markdown-html-page","scenario_id":"render-markdown-html-page","ordinal":0,"outcome_id":"COMPLETE","name":"COMPLETE","experience":"A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt.","terminal":true,"terminal_disposition":"COMPLETE","outcome_contract_ids":"markdown-page-publication.v1"}]}},{"contractId":"capability-details.v1","status":"NOT_FOUND","capabilityId":"no-such-capability-for-details","estateModelPk":34,"readingDefinitionSha256":"0decec6451db3a562453f5dcf38fa4b5c9c85d2fabb25dcdcff05b25fe7db6bf","readAt":"2026-11-12T09:00:00.0000000Z"}]};
+const schema713 = {"anyOf":[{"type":"null"},{"type":"string","maxLength":20000}],"$comment":"A row's text column: present on every row, null when empty."};
+const pattern381 = new RegExp("^[a-f0-9]{64}$", "u");
 
-function validate449(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/details/v1.json" */;
+function validate497(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+/*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/details/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate449.evaluated;
+const evaluated0 = validate497.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -694,7 +927,7 @@ errors++;
 if(data.status !== undefined){
 let data2 = data.status;
 if(!((((data2 === "READ") || (data2 === "NOT_FOUND")) || (data2 === "NOT_SELECTED")) || (data2 === "NAMESPACE_MISMATCH"))){
-const err10 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema594.properties.status.enum},message:"must be equal to one of the allowed values"};
+const err10 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema712.properties.status.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -815,7 +1048,7 @@ errors++;
 if(data.readingDefinitionSha256 !== undefined){
 let data7 = data.readingDefinitionSha256;
 if(typeof data7 === "string"){
-if(!pattern296.test(data7)){
+if(!pattern381.test(data7)){
 const err20 = {instancePath:instancePath+"/readingDefinitionSha256",schemaPath:"#/properties/readingDefinitionSha256/pattern",keyword:"pattern",params:{pattern: "^[a-f0-9]{64}$"},message:"must match pattern \""+"^[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -1430,8 +1663,14 @@ errors++;
 const len3 = data23.length;
 for(let i3=0; i3<len3; i3++){
 let data24 = data23[i3];
-if(!(data24 && typeof data24 == "object" && !Array.isArray(data24))){
-const err60 = {instancePath:instancePath+"/sets/scenarios/" + i3,schemaPath:"#/properties/sets/properties/scenarios/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data24 && typeof data24 == "object" && !Array.isArray(data24)){
+if(data24.scenario_id !== undefined){
+let data25 = data24.scenario_id;
+const _errs105 = errors;
+let valid31 = false;
+const _errs106 = errors;
+if(data25 !== null){
+const err60 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/scenario_id",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
 if(vErrors === null){
 vErrors = [err60];
 }
@@ -1440,10 +1679,12 @@ vErrors.push(err60);
 }
 errors++;
 }
-}
-}
-else {
-const err61 = {instancePath:instancePath+"/sets/scenarios",schemaPath:"#/properties/sets/properties/scenarios/type",keyword:"type",params:{type: "array"},message:"must be array"};
+var _valid8 = _errs106 === errors;
+valid31 = valid31 || _valid8;
+const _errs108 = errors;
+if(typeof data25 === "string"){
+if(func1(data25) > 20000){
+const err61 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/scenario_id",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -1453,11 +1694,8 @@ vErrors.push(err61);
 errors++;
 }
 }
-if(data9.scenario_outputs !== undefined){
-let data25 = data9.scenario_outputs;
-if(Array.isArray(data25)){
-if(data25.length > 2000){
-const err62 = {instancePath:instancePath+"/sets/scenario_outputs",schemaPath:"#/properties/sets/properties/scenario_outputs/maxItems",keyword:"maxItems",params:{limit: 2000},message:"must NOT have more than 2000 items"};
+else {
+const err62 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/scenario_id",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -1466,17 +1704,10 @@ vErrors.push(err62);
 }
 errors++;
 }
-const len4 = data25.length;
-for(let i4=0; i4<len4; i4++){
-let data26 = data25[i4];
-if(data26 && typeof data26 == "object" && !Array.isArray(data26)){
-if(data26.outcome_id !== undefined){
-let data27 = data26.outcome_id;
-const _errs109 = errors;
-let valid33 = false;
-const _errs110 = errors;
-if(data27 !== null){
-const err63 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/outcome_id",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+var _valid8 = _errs108 === errors;
+valid31 = valid31 || _valid8;
+if(!valid31){
+const err63 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/scenario_id",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
 if(vErrors === null){
 vErrors = [err63];
 }
@@ -1485,12 +1716,25 @@ vErrors.push(err63);
 }
 errors++;
 }
-var _valid8 = _errs110 === errors;
-valid33 = valid33 || _valid8;
-const _errs112 = errors;
-if(typeof data27 === "string"){
-if(func1(data27) > 20000){
-const err64 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/outcome_id",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
+else {
+errors = _errs105;
+if(vErrors !== null){
+if(_errs105){
+vErrors.length = _errs105;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data24.scenario_name !== undefined){
+let data26 = data24.scenario_name;
+const _errs113 = errors;
+let valid33 = false;
+const _errs114 = errors;
+if(data26 !== null){
+const err64 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/scenario_name",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
 if(vErrors === null){
 vErrors = [err64];
 }
@@ -1499,9 +1743,12 @@ vErrors.push(err64);
 }
 errors++;
 }
-}
-else {
-const err65 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/outcome_id",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+var _valid9 = _errs114 === errors;
+valid33 = valid33 || _valid9;
+const _errs116 = errors;
+if(typeof data26 === "string"){
+if(func1(data26) > 20000){
+const err65 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/scenario_name",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -1510,10 +1757,9 @@ vErrors.push(err65);
 }
 errors++;
 }
-var _valid8 = _errs112 === errors;
-valid33 = valid33 || _valid8;
-if(!valid33){
-const err66 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/outcome_id",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+}
+else {
+const err66 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/scenario_name",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err66];
 }
@@ -1522,25 +1768,10 @@ vErrors.push(err66);
 }
 errors++;
 }
-else {
-errors = _errs109;
-if(vErrors !== null){
-if(_errs109){
-vErrors.length = _errs109;
-}
-else {
-vErrors = null;
-}
-}
-}
-}
-if(data26.name !== undefined){
-let data28 = data26.name;
-const _errs117 = errors;
-let valid35 = false;
-const _errs118 = errors;
-if(data28 !== null){
-const err67 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/name",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+var _valid9 = _errs116 === errors;
+valid33 = valid33 || _valid9;
+if(!valid33){
+const err67 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/scenario_name",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
 if(vErrors === null){
 vErrors = [err67];
 }
@@ -1549,12 +1780,25 @@ vErrors.push(err67);
 }
 errors++;
 }
-var _valid9 = _errs118 === errors;
-valid35 = valid35 || _valid9;
-const _errs120 = errors;
-if(typeof data28 === "string"){
-if(func1(data28) > 20000){
-const err68 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/name",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
+else {
+errors = _errs113;
+if(vErrors !== null){
+if(_errs113){
+vErrors.length = _errs113;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data24.given !== undefined){
+let data27 = data24.given;
+const _errs121 = errors;
+let valid35 = false;
+const _errs122 = errors;
+if(data27 !== null){
+const err68 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/given",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
 if(vErrors === null){
 vErrors = [err68];
 }
@@ -1563,9 +1807,12 @@ vErrors.push(err68);
 }
 errors++;
 }
-}
-else {
-const err69 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/name",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+var _valid10 = _errs122 === errors;
+valid35 = valid35 || _valid10;
+const _errs124 = errors;
+if(typeof data27 === "string"){
+if(func1(data27) > 20000){
+const err69 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/given",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
 if(vErrors === null){
 vErrors = [err69];
 }
@@ -1574,10 +1821,9 @@ vErrors.push(err69);
 }
 errors++;
 }
-var _valid9 = _errs120 === errors;
-valid35 = valid35 || _valid9;
-if(!valid35){
-const err70 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/name",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+}
+else {
+const err70 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/given",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err70];
 }
@@ -1586,25 +1832,10 @@ vErrors.push(err70);
 }
 errors++;
 }
-else {
-errors = _errs117;
-if(vErrors !== null){
-if(_errs117){
-vErrors.length = _errs117;
-}
-else {
-vErrors = null;
-}
-}
-}
-}
-if(data26.experience !== undefined){
-let data29 = data26.experience;
-const _errs125 = errors;
-let valid37 = false;
-const _errs126 = errors;
-if(data29 !== null){
-const err71 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/experience",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+var _valid10 = _errs124 === errors;
+valid35 = valid35 || _valid10;
+if(!valid35){
+const err71 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/given",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
 if(vErrors === null){
 vErrors = [err71];
 }
@@ -1613,12 +1844,25 @@ vErrors.push(err71);
 }
 errors++;
 }
-var _valid10 = _errs126 === errors;
-valid37 = valid37 || _valid10;
-const _errs128 = errors;
-if(typeof data29 === "string"){
-if(func1(data29) > 20000){
-const err72 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/experience",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
+else {
+errors = _errs121;
+if(vErrors !== null){
+if(_errs121){
+vErrors.length = _errs121;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data24.when !== undefined){
+let data28 = data24.when;
+const _errs129 = errors;
+let valid37 = false;
+const _errs130 = errors;
+if(data28 !== null){
+const err72 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/when",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
 if(vErrors === null){
 vErrors = [err72];
 }
@@ -1627,9 +1871,12 @@ vErrors.push(err72);
 }
 errors++;
 }
-}
-else {
-const err73 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/experience",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+var _valid11 = _errs130 === errors;
+valid37 = valid37 || _valid11;
+const _errs132 = errors;
+if(typeof data28 === "string"){
+if(func1(data28) > 20000){
+const err73 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/when",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
 if(vErrors === null){
 vErrors = [err73];
 }
@@ -1638,10 +1885,9 @@ vErrors.push(err73);
 }
 errors++;
 }
-var _valid10 = _errs128 === errors;
-valid37 = valid37 || _valid10;
-if(!valid37){
-const err74 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/experience",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+}
+else {
+const err74 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/when",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err74];
 }
@@ -1650,21 +1896,10 @@ vErrors.push(err74);
 }
 errors++;
 }
-else {
-errors = _errs125;
-if(vErrors !== null){
-if(_errs125){
-vErrors.length = _errs125;
-}
-else {
-vErrors = null;
-}
-}
-}
-}
-}
-else {
-const err75 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4,schemaPath:"#/properties/sets/properties/scenario_outputs/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+var _valid11 = _errs132 === errors;
+valid37 = valid37 || _valid11;
+if(!valid37){
+const err75 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/when",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
 if(vErrors === null){
 vErrors = [err75];
 }
@@ -1673,10 +1908,25 @@ vErrors.push(err75);
 }
 errors++;
 }
-}
+else {
+errors = _errs129;
+if(vErrors !== null){
+if(_errs129){
+vErrors.length = _errs129;
 }
 else {
-const err76 = {instancePath:instancePath+"/sets/scenario_outputs",schemaPath:"#/properties/sets/properties/scenario_outputs/type",keyword:"type",params:{type: "array"},message:"must be array"};
+vErrors = null;
+}
+}
+}
+}
+if(data24.then !== undefined){
+let data29 = data24.then;
+const _errs137 = errors;
+let valid39 = false;
+const _errs138 = errors;
+if(data29 !== null){
+const err76 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/then",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
 if(vErrors === null){
 vErrors = [err76];
 }
@@ -1685,10 +1935,12 @@ vErrors.push(err76);
 }
 errors++;
 }
-}
-}
-else {
-const err77 = {instancePath:instancePath+"/sets",schemaPath:"#/properties/sets/type",keyword:"type",params:{type: "object"},message:"must be object"};
+var _valid12 = _errs138 === errors;
+valid39 = valid39 || _valid12;
+const _errs140 = errors;
+if(typeof data29 === "string"){
+if(func1(data29) > 20000){
+const err77 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/then",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
 if(vErrors === null){
 vErrors = [err77];
 }
@@ -1698,9 +1950,8 @@ vErrors.push(err77);
 errors++;
 }
 }
-}
 else {
-const err78 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err78 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/then",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -1709,25 +1960,381 @@ vErrors.push(err78);
 }
 errors++;
 }
-validate449.errors = vErrors;
+var _valid12 = _errs140 === errors;
+valid39 = valid39 || _valid12;
+if(!valid39){
+const err79 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/then",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err79];
+}
+else {
+vErrors.push(err79);
+}
+errors++;
+}
+else {
+errors = _errs137;
+if(vErrors !== null){
+if(_errs137){
+vErrors.length = _errs137;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data24.is_root !== undefined){
+let data30 = data24.is_root;
+const _errs143 = errors;
+let valid40 = false;
+const _errs144 = errors;
+if(data30 !== null){
+const err80 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/is_root",schemaPath:"#/properties/sets/properties/scenarios/items/properties/is_root/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err80];
+}
+else {
+vErrors.push(err80);
+}
+errors++;
+}
+var _valid13 = _errs144 === errors;
+valid40 = valid40 || _valid13;
+const _errs146 = errors;
+if(typeof data30 !== "boolean"){
+const err81 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/is_root",schemaPath:"#/properties/sets/properties/scenarios/items/properties/is_root/anyOf/1/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err81];
+}
+else {
+vErrors.push(err81);
+}
+errors++;
+}
+var _valid13 = _errs146 === errors;
+valid40 = valid40 || _valid13;
+if(!valid40){
+const err82 = {instancePath:instancePath+"/sets/scenarios/" + i3+"/is_root",schemaPath:"#/properties/sets/properties/scenarios/items/properties/is_root/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err82];
+}
+else {
+vErrors.push(err82);
+}
+errors++;
+}
+else {
+errors = _errs143;
+if(vErrors !== null){
+if(_errs143){
+vErrors.length = _errs143;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+}
+else {
+const err83 = {instancePath:instancePath+"/sets/scenarios/" + i3,schemaPath:"#/properties/sets/properties/scenarios/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err83];
+}
+else {
+vErrors.push(err83);
+}
+errors++;
+}
+}
+}
+else {
+const err84 = {instancePath:instancePath+"/sets/scenarios",schemaPath:"#/properties/sets/properties/scenarios/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err84];
+}
+else {
+vErrors.push(err84);
+}
+errors++;
+}
+}
+if(data9.scenario_outputs !== undefined){
+let data31 = data9.scenario_outputs;
+if(Array.isArray(data31)){
+if(data31.length > 2000){
+const err85 = {instancePath:instancePath+"/sets/scenario_outputs",schemaPath:"#/properties/sets/properties/scenario_outputs/maxItems",keyword:"maxItems",params:{limit: 2000},message:"must NOT have more than 2000 items"};
+if(vErrors === null){
+vErrors = [err85];
+}
+else {
+vErrors.push(err85);
+}
+errors++;
+}
+const len4 = data31.length;
+for(let i4=0; i4<len4; i4++){
+let data32 = data31[i4];
+if(data32 && typeof data32 == "object" && !Array.isArray(data32)){
+if(data32.outcome_id !== undefined){
+let data33 = data32.outcome_id;
+const _errs157 = errors;
+let valid45 = false;
+const _errs158 = errors;
+if(data33 !== null){
+const err86 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/outcome_id",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err86];
+}
+else {
+vErrors.push(err86);
+}
+errors++;
+}
+var _valid14 = _errs158 === errors;
+valid45 = valid45 || _valid14;
+const _errs160 = errors;
+if(typeof data33 === "string"){
+if(func1(data33) > 20000){
+const err87 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/outcome_id",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
+if(vErrors === null){
+vErrors = [err87];
+}
+else {
+vErrors.push(err87);
+}
+errors++;
+}
+}
+else {
+const err88 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/outcome_id",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err88];
+}
+else {
+vErrors.push(err88);
+}
+errors++;
+}
+var _valid14 = _errs160 === errors;
+valid45 = valid45 || _valid14;
+if(!valid45){
+const err89 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/outcome_id",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err89];
+}
+else {
+vErrors.push(err89);
+}
+errors++;
+}
+else {
+errors = _errs157;
+if(vErrors !== null){
+if(_errs157){
+vErrors.length = _errs157;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data32.name !== undefined){
+let data34 = data32.name;
+const _errs165 = errors;
+let valid47 = false;
+const _errs166 = errors;
+if(data34 !== null){
+const err90 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/name",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err90];
+}
+else {
+vErrors.push(err90);
+}
+errors++;
+}
+var _valid15 = _errs166 === errors;
+valid47 = valid47 || _valid15;
+const _errs168 = errors;
+if(typeof data34 === "string"){
+if(func1(data34) > 20000){
+const err91 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/name",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
+if(vErrors === null){
+vErrors = [err91];
+}
+else {
+vErrors.push(err91);
+}
+errors++;
+}
+}
+else {
+const err92 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/name",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err92];
+}
+else {
+vErrors.push(err92);
+}
+errors++;
+}
+var _valid15 = _errs168 === errors;
+valid47 = valid47 || _valid15;
+if(!valid47){
+const err93 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/name",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err93];
+}
+else {
+vErrors.push(err93);
+}
+errors++;
+}
+else {
+errors = _errs165;
+if(vErrors !== null){
+if(_errs165){
+vErrors.length = _errs165;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+if(data32.experience !== undefined){
+let data35 = data32.experience;
+const _errs173 = errors;
+let valid49 = false;
+const _errs174 = errors;
+if(data35 !== null){
+const err94 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/experience",schemaPath:"#/$defs/cell/anyOf/0/type",keyword:"type",params:{type: "null"},message:"must be null"};
+if(vErrors === null){
+vErrors = [err94];
+}
+else {
+vErrors.push(err94);
+}
+errors++;
+}
+var _valid16 = _errs174 === errors;
+valid49 = valid49 || _valid16;
+const _errs176 = errors;
+if(typeof data35 === "string"){
+if(func1(data35) > 20000){
+const err95 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/experience",schemaPath:"#/$defs/cell/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 20000},message:"must NOT have more than 20000 characters"};
+if(vErrors === null){
+vErrors = [err95];
+}
+else {
+vErrors.push(err95);
+}
+errors++;
+}
+}
+else {
+const err96 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/experience",schemaPath:"#/$defs/cell/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err96];
+}
+else {
+vErrors.push(err96);
+}
+errors++;
+}
+var _valid16 = _errs176 === errors;
+valid49 = valid49 || _valid16;
+if(!valid49){
+const err97 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4+"/experience",schemaPath:"#/$defs/cell/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err97];
+}
+else {
+vErrors.push(err97);
+}
+errors++;
+}
+else {
+errors = _errs173;
+if(vErrors !== null){
+if(_errs173){
+vErrors.length = _errs173;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+}
+else {
+const err98 = {instancePath:instancePath+"/sets/scenario_outputs/" + i4,schemaPath:"#/properties/sets/properties/scenario_outputs/items/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err98];
+}
+else {
+vErrors.push(err98);
+}
+errors++;
+}
+}
+}
+else {
+const err99 = {instancePath:instancePath+"/sets/scenario_outputs",schemaPath:"#/properties/sets/properties/scenario_outputs/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(vErrors === null){
+vErrors = [err99];
+}
+else {
+vErrors.push(err99);
+}
+errors++;
+}
+}
+}
+else {
+const err100 = {instancePath:instancePath+"/sets",schemaPath:"#/properties/sets/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err100];
+}
+else {
+vErrors.push(err100);
+}
+errors++;
+}
+}
+}
+else {
+const err101 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err101];
+}
+else {
+vErrors.push(err101);
+}
+errors++;
+}
+validate497.errors = vErrors;
 return errors === 0;
 }
-validate449.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate497.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_event = validate450;
-const schema604 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/event/v1.json","title":"Run event","description":"One event of a run: the data of an event frame of GET /sfx/v1/runs/{runId}/events/stream (operation streamRunEvents), and each element a chunk of GET …/events decodes to (operation readRunEvents). sfx-api's projection project-api-run-events (api-run-events.v1) shapes every one: the lifecycle kinds run.admitted, run.started and run.exited are the facade's; observation.malformed is a line that was not JSON; every other kind is the kernel's observationType passed through verbatim, or observation for a cell or edge testimony (docs/gcp-integration-plan.md section 3.1).","$comment":"Strict on what the follower and the evidence read (src/server/workbench/observe.js and review.js): the envelope (eventId names the run and the cursor, which counts from 1), the lifecycle payloads (6.5 rule 1), and the members of a nested capability's admission and return that open and close a step (6.5 rule 2), each typed where it is present. Tolerant of everything else, because the kernel's records change with its declarations: kind is a pattern, not an enum, since every new observationType passes through, and payloads keep their other members. There is no runId member: the run is in eventId. No event carries a step message (the telemetry allowlist strips failureMessage), so none is read (6.5 rule 4). Sources: sfx-api declarations/26-project-api-run-events.dsl (the envelope and the lifecycle kinds) and host/serve.py (the frames); the SDA kernel at 29355da (nested-capability-invocation.v1, execution-outcome-returned.v1, execution-failure-testimony.v1); the recorded trace of OV3 run 709daa0e (sfx-platform docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-resumed/msft-events.json), from which the examples are taken: the graph capture is trimmed to one cell (its digest recomputed over what is kept) and the provider testimony is assembled from the declared telemetry allowlist (providerEvidence), since no recorded sfx-api trace carries one; the completed run.exited is run a6d41ad0 (…/2026-11-08-msft-ev2-regression).","type":"object","additionalProperties":true,"required":["eventId","cursor","at","kind","payload"],"properties":{"eventId":{"type":"string","pattern":"^urn:sfx-api:run-event:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,15}$","$comment":"urn:sfx-api:run-event:<runId>:<cursor>. The reader checks that it names the run it asked for and the event's own cursor: an event about another run, or another position, is never used (H4)."},"cursor":{"type":"integer","minimum":1,"maximum":9007199254740991,"$comment":"Contiguous per run from 1; a resume asks for the events after it (after=<cursor>, exclusive)."},"at":{"$ref":"#/$defs/instant","$comment":"When the facade received the item, not the kernel's own time."},"kind":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},"payload":{"type":"object"},"rootExecutionId":{"type":"string","minLength":1,"maxLength":4000,"$comment":"Copied up from payload.rootExecutionId when the payload names one."}},"allOf":[{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"run.admitted"}}},"then":{"type":"object","properties":{"payload":{"type":"object","properties":{"admittedAt":{"$ref":"#/$defs/instant"},"capability":{"type":"object"}}}}}},{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"run.started"}}},"then":{"type":"object","properties":{"payload":{"type":"object","properties":{"startedAt":{"$ref":"#/$defs/instant"},"pid":{"type":"integer"}}}}}},{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"run.exited"}}},"then":{"type":"object","properties":{"payload":{"type":"object","required":["state"],"properties":{"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"completed or failed."},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"endedAt":{"$ref":"#/$defs/instant"},"failure":{"type":"object","properties":{"code":{"type":"string","maxLength":200},"message":{"anyOf":[{"type":"null"},{"type":"string","maxLength":4000}]}}},"droppedEvents":{"type":"integer","minimum":0},"capture":{"type":"object"}}}}}},{"$comment":"A nested capability's admission, before the child runs: the only live signal that a step started (6.5 rule 2).","if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"nested-capability-invocation.v1"}}},"then":{"type":"object","properties":{"payload":{"type":"object","required":["capabilityId","rootExecutionId"],"properties":{"capabilityId":{"type":"string","minLength":1,"maxLength":200},"namespaceId":{"type":"string","minLength":1,"maxLength":200},"rootExecutionId":{"type":"string","minLength":1,"maxLength":4000},"parentRootExecutionId":{"type":"string","minLength":1,"maxLength":4000}}}}}},{"$comment":"A root's declared outcome resolved: it closes the step its admission opened, matched by rootExecutionId. It carries no digest and no payload.","if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"execution-outcome-returned.v1"}}},"then":{"type":"object","properties":{"payload":{"type":"object","required":["rootExecutionId"],"properties":{"rootExecutionId":{"type":"string","minLength":1,"maxLength":4000},"disposition":{"type":"string","maxLength":200},"outcomeVariant":{"type":"string","maxLength":200},"outcomeContractId":{"type":"string","maxLength":200}}}}}},{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"execution-failure-testimony.v1"}}},"then":{"type":"object","properties":{"payload":{"type":"object","properties":{"rootExecutionId":{"type":"string","minLength":1,"maxLength":4000},"disposition":{"type":"string","maxLength":200}}}}}}],"$defs":{"instant":{"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"UTC with up to nine fractional digits: the facade writes three, the run store and the kernel's testimony seven."}},"examples":[{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:1","cursor":1,"at":"2026-11-09T00:19:41.228Z","kind":"run.admitted","payload":{"capability":{"object":"capability","operation":"observe","subject":"request-capability-from-objective-v3","namespace":"sidefx:capabilities","probeInput":null},"admittedAt":"2026-11-09T00:19:41.1276850Z"}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:2","cursor":2,"at":"2026-11-09T00:19:41.228Z","kind":"run.started","payload":{"startedAt":"2026-11-09T00:19:41.228Z","pid":424341}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:18","cursor":18,"at":"2026-11-09T00:19:46.351Z","kind":"nested-capability-invocation.v1","payload":{"observationType":"nested-capability-invocation.v1","observedAt":"2026-11-09T00:19:46.351Z","rootExecutionId":"nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1","scenarioId":"ask-system-one","capabilityId":"ask-system-one","namespaceId":"sidefx:capabilities","parentRootExecutionId":"execution:graph:request-capability-from-objective-v3","invokingCellId":"cell:mechanic:request-capability-from-objective-v3.intent-ask","invokingCellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1","kind":"admission","occurredAt":"2026-11-09T00:19:46.351Z"},"rootExecutionId":"nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1"},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:4","cursor":4,"at":"2026-11-09T00:19:41.360Z","kind":"delivery-phase","payload":{"observationType":"delivery-phase","phase":"readExecutionDelivery","status":"completed","observedAt":"2026-11-09T00:19:41.360Z","durationMilliseconds":0.035887}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:128","cursor":128,"at":"2026-11-09T00:20:21.846Z","kind":"run.exited","payload":{"state":"failed","exitCode":1,"endedAt":"2026-11-09T00:20:21.846Z","failure":{"code":"RUN_FAILED","message":"failed"},"capture":{"records":125,"dropped":0}}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:39","cursor":39,"at":"2026-11-09T00:19:47.102Z","kind":"execution-graph-captured.v1","payload":{"observationType":"execution-graph-captured.v1","graphId":"graph:http-exchange","canonicalGraphDigest":"sha256:fc232b48e9cd450a8ef90d781c0d4bcece715b7ab84c6fdb2e2c18cbc4a41daa","cells":[{"cellId":"cell:mechanic:http-exchange.assign","altitude":"mechanic","kind":"mechanic","authorityId":"operation:sda-embodiment-plan-port.v1","parentCellId":"cell:scenario:http-exchange","semanticAddress":"http-exchange/scenario/http-exchange/operation/http-exchange.assign","ports":{"input":{"portId":"cell:mechanic:http-exchange.assign:input","contractId":"semantic-value.v1"},"outcome":{"portId":"cell:mechanic:http-exchange.assign:outcome","contractId":"semantic-value.v1","variants":["CANCELLED","FAILURE","SUCCESS"]}}}],"edges":[],"rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1","kind":"activity","occurredAt":"2026-11-09T00:19:47.102Z"},"rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1"},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:10","cursor":10,"at":"2026-11-09T00:19:44.385Z","kind":"observation","payload":{"testimonyType":"cell-execution-testimony.v1","observedAt":"2026-11-09T00:19:44.385Z","cellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-vault:1","rootExecutionId":"execution:graph:request-capability-from-objective-v3","parentCellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3:1","logicalOrder":0,"cellId":"cell:mechanic:request-capability-from-objective-v3.intent-vault","cellAltitude":"mechanic","durationMilliseconds":1.469969,"startedAt":"2026-11-09T00:19:44.3841888Z","completedAt":"2026-11-09T00:19:44.3856585Z","outcomeContractId":"semantic-value.v1","semanticAddress":"request-capability-from-objective-v3/scenario/request-capability-from-objective-v3/operation/request-capability-from-objective-v3.intent-vault","disposition":"completed","outcomeVariant":"SUCCESS","occurrenceId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-vault:1","providerProfileId":"sfx-vault-file-host","kind":"testimony","occurredAt":"2026-11-09T00:19:44.385Z","display":{"entry":{"status":"completed","text":"request-capability-from-objective-v3/scenario/request-capability-from-objective-v3/operation/request-capability-from-objective-v3.intent-vault"}},"outcomeShape":{"contractId":"semantic-value.v1","payloadRef":{"digest":"sha256:e616832ebd63486d14554f2d8c4edabdf0d34b927cb37fdac20425e4a2f9c97c","byteLength":4867}}},"rootExecutionId":"execution:graph:request-capability-from-objective-v3"},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:64","cursor":64,"at":"2026-11-09T00:19:49.234Z","kind":"execution-outcome-returned.v1","payload":{"observationType":"execution-outcome-returned.v1","rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1","disposition":"completed","outcomeVariant":"completed","kind":"return","occurredAt":"2026-11-09T00:19:49.234Z"},"rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1"},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:121","cursor":121,"at":"2026-11-09T00:20:19.594Z","kind":"execution-failure-testimony.v1","payload":{"observationType":"execution-failure-testimony.v1","phase":"cell-execution","observedAt":"2026-11-09T00:20:19.594Z","cellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.compose:1","rootExecutionId":"execution:graph:request-capability-from-objective-v3","cellId":"cell:mechanic:request-capability-from-objective-v3.compose","cellAltitude":"mechanic","semanticAddress":"request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.compose","disposition":"failed","outcomeVariant":"FAILURE","kind":"failure","occurredAt":"2026-11-09T00:20:19.594Z"},"rootExecutionId":"execution:graph:request-capability-from-objective-v3"},{"eventId":"urn:sfx-api:run-event:a6d41ad0-a9c7-8afd-f050-d15b7a07fada:1195","cursor":1195,"at":"2026-11-05T20:58:51.822Z","kind":"run.exited","payload":{"state":"completed","exitCode":0,"endedAt":"2026-11-05T20:58:51.822Z","capture":{"records":1192,"dropped":0}}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:42","cursor":42,"at":"2026-11-09T00:19:48.017Z","kind":"observation","payload":{"testimonyType":"cell-execution-testimony.v1","observedAt":"2026-11-09T00:19:48.017Z","cellExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1:cell:provider:http-exchange.send:1","rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1","parentCellExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1:cell:scenario:http-exchange:1","logicalOrder":6,"cellId":"cell:provider:http-exchange.send","cellAltitude":"provider","durationMilliseconds":812.4,"startedAt":"2026-11-09T00:19:47.2046110Z","completedAt":"2026-11-09T00:19:48.0170350Z","outcomeContractId":"semantic-value.v1","semanticAddress":"http-exchange/scenario/http-exchange/operation/http-exchange.send","disposition":"completed","outcomeVariant":"SUCCESS","providerProfileId":"http-client-vault-exchange","providerEvidence":{"reachedStage":"response","exchangeCount":1,"transportDisposition":"completed","redactionVerified":true,"httpStatus":200},"kind":"testimony","occurredAt":"2026-11-09T00:19:48.017Z"},"rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1"}]};
-const schema605 = {"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"UTC with up to nine fractional digits: the facade writes three, the run store and the kernel's testimony seven."};
-const pattern297 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
-const pattern267 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
-const pattern301 = new RegExp("^urn:sfx-api:run-event:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,15}$", "u");
+export const validate_event = validate498;
+const schema727 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/event/v1.json","title":"Run event","description":"One event of a run: the data of an event frame of GET /sfx/v1/runs/{runId}/events/stream (operation streamRunEvents), and each element a chunk of GET …/events decodes to (operation readRunEvents). sfx-api's projection project-api-run-events (api-run-events.v1) shapes every one: the lifecycle kinds run.admitted, run.started and run.exited are the facade's; observation.malformed is a line that was not JSON; every other kind is the kernel's observationType passed through verbatim, or observation for a cell or edge testimony (docs/gcp-integration-plan.md section 3.1).","$comment":"Strict on what the follower and the evidence read (src/server/workbench/observe.js and review.js): the envelope (eventId names the run and the cursor, which counts from 1), the lifecycle payloads (6.5 rule 1), and the members of a nested capability's admission and return that open and close a step (6.5 rule 2), each typed where it is present. Tolerant of everything else, because the kernel's records change with its declarations: kind is a pattern, not an enum, since every new observationType passes through, and payloads keep their other members. There is no runId member: the run is in eventId. No event carries a step message (the telemetry allowlist strips failureMessage), so none is read (6.5 rule 4). Sources: sfx-api declarations/26-project-api-run-events.dsl (the envelope and the lifecycle kinds) and host/serve.py (the frames); the SDA kernel at 29355da (nested-capability-invocation.v1, execution-outcome-returned.v1, execution-failure-testimony.v1); the recorded trace of OV3 run 709daa0e (sfx-platform docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-resumed/msft-events.json), from which the examples are taken: the graph capture is trimmed to one cell (its digest recomputed over what is kept) and the provider testimony is assembled from the declared telemetry allowlist (providerEvidence), since no recorded sfx-api trace carries one; the completed run.exited is run a6d41ad0 (…/2026-11-08-msft-ev2-regression).","type":"object","additionalProperties":true,"required":["eventId","cursor","at","kind","payload"],"properties":{"eventId":{"type":"string","pattern":"^urn:sfx-api:run-event:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,15}$","$comment":"urn:sfx-api:run-event:<runId>:<cursor>. The reader checks that it names the run it asked for and the event's own cursor: an event about another run, or another position, is never used (H4)."},"cursor":{"type":"integer","minimum":1,"maximum":9007199254740991,"$comment":"Contiguous per run from 1; a resume asks for the events after it (after=<cursor>, exclusive)."},"at":{"$ref":"#/$defs/instant","$comment":"When the facade received the item, not the kernel's own time."},"kind":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$"},"payload":{"type":"object"},"rootExecutionId":{"type":"string","minLength":1,"maxLength":4000,"$comment":"Copied up from payload.rootExecutionId when the payload names one."}},"allOf":[{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"run.admitted"}}},"then":{"type":"object","properties":{"payload":{"type":"object","properties":{"admittedAt":{"$ref":"#/$defs/instant"},"capability":{"type":"object"}}}}}},{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"run.started"}}},"then":{"type":"object","properties":{"payload":{"type":"object","properties":{"startedAt":{"$ref":"#/$defs/instant"},"pid":{"type":"integer"}}}}}},{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"run.exited"}}},"then":{"type":"object","properties":{"payload":{"type":"object","required":["state"],"properties":{"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"completed or failed."},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"endedAt":{"$ref":"#/$defs/instant"},"failure":{"type":"object","properties":{"code":{"type":"string","maxLength":200},"message":{"anyOf":[{"type":"null"},{"type":"string","maxLength":4000}]}}},"droppedEvents":{"type":"integer","minimum":0},"capture":{"type":"object"}}}}}},{"$comment":"A nested capability's admission, before the child runs: the only live signal that a step started (6.5 rule 2).","if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"nested-capability-invocation.v1"}}},"then":{"type":"object","properties":{"payload":{"type":"object","required":["capabilityId","rootExecutionId"],"properties":{"capabilityId":{"type":"string","minLength":1,"maxLength":200},"namespaceId":{"type":"string","minLength":1,"maxLength":200},"rootExecutionId":{"type":"string","minLength":1,"maxLength":4000},"parentRootExecutionId":{"type":"string","minLength":1,"maxLength":4000}}}}}},{"$comment":"A root's declared outcome resolved: it closes the step its admission opened, matched by rootExecutionId. It carries no digest and no payload.","if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"execution-outcome-returned.v1"}}},"then":{"type":"object","properties":{"payload":{"type":"object","required":["rootExecutionId"],"properties":{"rootExecutionId":{"type":"string","minLength":1,"maxLength":4000},"disposition":{"type":"string","maxLength":200},"outcomeVariant":{"type":"string","maxLength":200},"outcomeContractId":{"type":"string","maxLength":200}}}}}},{"if":{"type":"object","required":["kind"],"properties":{"kind":{"const":"execution-failure-testimony.v1"}}},"then":{"type":"object","properties":{"payload":{"type":"object","properties":{"rootExecutionId":{"type":"string","minLength":1,"maxLength":4000},"disposition":{"type":"string","maxLength":200}}}}}}],"$defs":{"instant":{"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"UTC with up to nine fractional digits: the facade writes three, the run store and the kernel's testimony seven."}},"examples":[{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:1","cursor":1,"at":"2026-11-09T00:19:41.228Z","kind":"run.admitted","payload":{"capability":{"object":"capability","operation":"observe","subject":"request-capability-from-objective-v3","namespace":"sidefx:capabilities","probeInput":null},"admittedAt":"2026-11-09T00:19:41.1276850Z"}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:2","cursor":2,"at":"2026-11-09T00:19:41.228Z","kind":"run.started","payload":{"startedAt":"2026-11-09T00:19:41.228Z","pid":424341}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:18","cursor":18,"at":"2026-11-09T00:19:46.351Z","kind":"nested-capability-invocation.v1","payload":{"observationType":"nested-capability-invocation.v1","observedAt":"2026-11-09T00:19:46.351Z","rootExecutionId":"nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1","scenarioId":"ask-system-one","capabilityId":"ask-system-one","namespaceId":"sidefx:capabilities","parentRootExecutionId":"execution:graph:request-capability-from-objective-v3","invokingCellId":"cell:mechanic:request-capability-from-objective-v3.intent-ask","invokingCellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1","kind":"admission","occurredAt":"2026-11-09T00:19:46.351Z"},"rootExecutionId":"nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1"},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:4","cursor":4,"at":"2026-11-09T00:19:41.360Z","kind":"delivery-phase","payload":{"observationType":"delivery-phase","phase":"readExecutionDelivery","status":"completed","observedAt":"2026-11-09T00:19:41.360Z","durationMilliseconds":0.035887}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:128","cursor":128,"at":"2026-11-09T00:20:21.846Z","kind":"run.exited","payload":{"state":"failed","exitCode":1,"endedAt":"2026-11-09T00:20:21.846Z","failure":{"code":"RUN_FAILED","message":"failed"},"capture":{"records":125,"dropped":0}}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:39","cursor":39,"at":"2026-11-09T00:19:47.102Z","kind":"execution-graph-captured.v1","payload":{"observationType":"execution-graph-captured.v1","graphId":"graph:http-exchange","canonicalGraphDigest":"sha256:fc232b48e9cd450a8ef90d781c0d4bcece715b7ab84c6fdb2e2c18cbc4a41daa","cells":[{"cellId":"cell:mechanic:http-exchange.assign","altitude":"mechanic","kind":"mechanic","authorityId":"operation:sda-embodiment-plan-port.v1","parentCellId":"cell:scenario:http-exchange","semanticAddress":"http-exchange/scenario/http-exchange/operation/http-exchange.assign","ports":{"input":{"portId":"cell:mechanic:http-exchange.assign:input","contractId":"semantic-value.v1"},"outcome":{"portId":"cell:mechanic:http-exchange.assign:outcome","contractId":"semantic-value.v1","variants":["CANCELLED","FAILURE","SUCCESS"]}}}],"edges":[],"rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1","kind":"activity","occurredAt":"2026-11-09T00:19:47.102Z"},"rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1"},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:10","cursor":10,"at":"2026-11-09T00:19:44.385Z","kind":"observation","payload":{"testimonyType":"cell-execution-testimony.v1","observedAt":"2026-11-09T00:19:44.385Z","cellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-vault:1","rootExecutionId":"execution:graph:request-capability-from-objective-v3","parentCellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3:1","logicalOrder":0,"cellId":"cell:mechanic:request-capability-from-objective-v3.intent-vault","cellAltitude":"mechanic","durationMilliseconds":1.469969,"startedAt":"2026-11-09T00:19:44.3841888Z","completedAt":"2026-11-09T00:19:44.3856585Z","outcomeContractId":"semantic-value.v1","semanticAddress":"request-capability-from-objective-v3/scenario/request-capability-from-objective-v3/operation/request-capability-from-objective-v3.intent-vault","disposition":"completed","outcomeVariant":"SUCCESS","occurrenceId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-vault:1","providerProfileId":"sfx-vault-file-host","kind":"testimony","occurredAt":"2026-11-09T00:19:44.385Z","display":{"entry":{"status":"completed","text":"request-capability-from-objective-v3/scenario/request-capability-from-objective-v3/operation/request-capability-from-objective-v3.intent-vault"}},"outcomeShape":{"contractId":"semantic-value.v1","payloadRef":{"digest":"sha256:e616832ebd63486d14554f2d8c4edabdf0d34b927cb37fdac20425e4a2f9c97c","byteLength":4867}}},"rootExecutionId":"execution:graph:request-capability-from-objective-v3"},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:64","cursor":64,"at":"2026-11-09T00:19:49.234Z","kind":"execution-outcome-returned.v1","payload":{"observationType":"execution-outcome-returned.v1","rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1","disposition":"completed","outcomeVariant":"completed","kind":"return","occurredAt":"2026-11-09T00:19:49.234Z"},"rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1"},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:121","cursor":121,"at":"2026-11-09T00:20:19.594Z","kind":"execution-failure-testimony.v1","payload":{"observationType":"execution-failure-testimony.v1","phase":"cell-execution","observedAt":"2026-11-09T00:20:19.594Z","cellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.compose:1","rootExecutionId":"execution:graph:request-capability-from-objective-v3","cellId":"cell:mechanic:request-capability-from-objective-v3.compose","cellAltitude":"mechanic","semanticAddress":"request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.compose","disposition":"failed","outcomeVariant":"FAILURE","kind":"failure","occurredAt":"2026-11-09T00:20:19.594Z"},"rootExecutionId":"execution:graph:request-capability-from-objective-v3"},{"eventId":"urn:sfx-api:run-event:a6d41ad0-a9c7-8afd-f050-d15b7a07fada:1195","cursor":1195,"at":"2026-11-05T20:58:51.822Z","kind":"run.exited","payload":{"state":"completed","exitCode":0,"endedAt":"2026-11-05T20:58:51.822Z","capture":{"records":1192,"dropped":0}}},{"eventId":"urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:42","cursor":42,"at":"2026-11-09T00:19:48.017Z","kind":"observation","payload":{"testimonyType":"cell-execution-testimony.v1","observedAt":"2026-11-09T00:19:48.017Z","cellExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1:cell:provider:http-exchange.send:1","rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1","parentCellExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1:cell:scenario:http-exchange:1","logicalOrder":6,"cellId":"cell:provider:http-exchange.send","cellAltitude":"provider","durationMilliseconds":812.4,"startedAt":"2026-11-09T00:19:47.2046110Z","completedAt":"2026-11-09T00:19:48.0170350Z","outcomeContractId":"semantic-value.v1","semanticAddress":"http-exchange/scenario/http-exchange/operation/http-exchange.send","disposition":"completed","outcomeVariant":"SUCCESS","providerProfileId":"http-client-vault-exchange","providerEvidence":{"reachedStage":"response","exchangeCount":1,"transportDisposition":"completed","redactionVerified":true,"httpStatus":200},"kind":"testimony","occurredAt":"2026-11-09T00:19:48.017Z"},"rootExecutionId":"nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1"}]};
+const schema728 = {"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"UTC with up to nine fractional digits: the facade writes three, the run store and the kernel's testimony seven."};
+const pattern382 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
+const pattern274 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
+const pattern386 = new RegExp("^urn:sfx-api:run-event:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,15}$", "u");
 const pattern135 = new RegExp("^[A-Za-z][A-Za-z0-9_.:-]{0,63}$", "u");
 
-function validate450(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate498(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/event/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate450.evaluated;
+const evaluated0 = validate498.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1805,7 +2412,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern297.test(data2)){
+if(!pattern382.test(data2)){
 const err4 = {instancePath:instancePath+"/payload/admittedAt",schemaPath:"#/$defs/instant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -1952,7 +2559,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern297.test(data6)){
+if(!pattern382.test(data6)){
 const err14 = {instancePath:instancePath+"/payload/startedAt",schemaPath:"#/$defs/instant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -2108,7 +2715,7 @@ errors++;
 if(data9.state !== undefined){
 let data10 = data9.state;
 if(typeof data10 === "string"){
-if(!pattern267.test(data10)){
+if(!pattern274.test(data10)){
 const err24 = {instancePath:instancePath+"/payload/state",schemaPath:"#/allOf/2/then/properties/payload/properties/state/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z_-]{0,30}$"},message:"must match pattern \""+"^[a-z][a-z_-]{0,30}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -2195,7 +2802,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern297.test(data12)){
+if(!pattern382.test(data12)){
 const err30 = {instancePath:instancePath+"/payload/endedAt",schemaPath:"#/$defs/instant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -3127,7 +3734,7 @@ errors++;
 if(data.eventId !== undefined){
 let data34 = data.eventId;
 if(typeof data34 === "string"){
-if(!pattern301.test(data34)){
+if(!pattern386.test(data34)){
 const err97 = {instancePath:instancePath+"/eventId",schemaPath:"#/properties/eventId/pattern",keyword:"pattern",params:{pattern: "^urn:sfx-api:run-event:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,15}$"},message:"must match pattern \""+"^urn:sfx-api:run-event:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,15}$"+"\""};
 if(vErrors === null){
 vErrors = [err97];
@@ -3197,7 +3804,7 @@ vErrors.push(err102);
 }
 errors++;
 }
-if(!pattern297.test(data36)){
+if(!pattern382.test(data36)){
 const err103 = {instancePath:instancePath+"/at",schemaPath:"#/$defs/instant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err103];
@@ -3303,23 +3910,23 @@ vErrors.push(err111);
 }
 errors++;
 }
-validate450.errors = vErrors;
+validate498.errors = vErrors;
 return errors === 0;
 }
-validate450.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate498.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_events = validate451;
-const schema609 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/events/v1.json","title":"Run events read","description":"The answer to GET /sfx/v1/runs/{runId}/events (operation readRunEvents): the run's retained trace as the run store keeps it (read-run-trace-chunks). Each chunk is a contiguous run of events: their JSON array, UTF-8, brotli-compressed, in base64, with the lowercase hex SHA-256 of the compressed bytes. The read never answers NOT_FOUND: a running run (chunks are written when the run ends), an unknown run and another principal's run all answer READ with no chunks, so a run that ended with none means no events were retained, which is shown as such and is not a failure.","$comment":"Strict on everything the reader uses, since each chunk is decoded (src/sfx-api/events.js): the status, the run echoed (checked against the run asked for), and each chunk's cursors, count, digest and base64 content. What the content expands to cannot be bounded here, because the digest covers the compressed bytes only: the reader is given policy/sfx-api readRunEvents.maxDecodedBytes and stops at it, and a chunk whose digest differs, whose cursors break contiguity from 1, or that passes the bound makes the whole read unavailable (H4). lastCursor is present only when there are chunks. after, limit and kinds are not read by the API, so none is sent. Sources: the read's SQL (sfx-embody sql/migrations/vault-reference-passing.sql, read-trace-chunks), the store (sfx-dal identity/sql/migrations/002-run-evidence.commit.sql), the encoder (sfx-api providers/sfx-api-run-trace.dependency.json), sfx-platform's decoder (clients/api/run-response.mjs); the empty answer recorded on sfx-api-test on 2026-10-31. The second example was generated locally from two recorded events of run 709daa0e with Node's brotli; it decodes and verifies by the same rule.","type":"object","additionalProperties":true,"required":["status","runId","chunkCount","chunks"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"chunkCount":{"type":"integer","minimum":0},"lastCursor":{"type":"integer","minimum":1,"maximum":9007199254740991},"chunks":{"type":"array","maxItems":20000,"items":{"type":"object","additionalProperties":true,"required":["firstCursor","lastCursor","recordCount","sha256","content"],"properties":{"firstCursor":{"type":"integer","minimum":1,"maximum":9007199254740991},"lastCursor":{"type":"integer","minimum":1,"maximum":9007199254740991},"recordCount":{"type":"integer","minimum":1},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$","$comment":"The SHA-256 of the compressed bytes (base64-decoded content), lowercase hex."},"content":{"type":"string","minLength":4,"pattern":"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$","$comment":"Standard base64, padded: the store's varbinary as FOR JSON renders it."}}}}},"examples":[{"status":"READ","runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","chunkCount":0,"chunks":[]},{"status":"READ","runId":"709daa0e-d0d9-8310-396e-3b5b99c41f7f","chunkCount":1,"lastCursor":2,"chunks":[{"firstCursor":1,"lastCursor":2,"recordCount":2,"sha256":"7d5b2b65192473fde7f2bd8ba39341fd11cbd1da1b2e9d342e2fb90c1e9a9174","content":"Gy8CIIzTFfOihHXPnp9b6pd5+yZtkU4aaWqYtA5LV9/Bm66job9b+C5YFEfnY8qBlUpiGNTcCtHZUDe4f0IxOX9x+96xAtwvS7w2L8q3Pl7uCx2+GB0PVZ7zmipeBfJKcFLB1qQKU4RQatG4JgqEyX3oAuKA/AaQXFoSgng4cR5FiFokUvoMQZFvAJf7kuTV3N9udYWw5e9pzSv4wsU4QYmeYAehrwzgWBSMRQYgMKB3muD45MYWPRQCQwIuBuC6NK+oEC6tuaxF/Z8S2oDk/1D4orTX3yCks97wDH+YQQlPMsF7guXXpGp1t74CLbVa8f8D"}]}]};
+export const validate_events = validate499;
+const schema732 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/events/v1.json","title":"Run events read","description":"The answer to GET /sfx/v1/runs/{runId}/events (operation readRunEvents): the run's retained trace as the run store keeps it (read-run-trace-chunks). Each chunk is a contiguous run of events: their JSON array, UTF-8, brotli-compressed, in base64, with the lowercase hex SHA-256 of the compressed bytes. The read never answers NOT_FOUND: a running run (chunks are written when the run ends), an unknown run and another principal's run all answer READ with no chunks, so a run that ended with none means no events were retained, which is shown as such and is not a failure.","$comment":"Strict on everything the reader uses, since each chunk is decoded (src/sfx-api/events.js): the status, the run echoed (checked against the run asked for), and each chunk's cursors, count, digest and base64 content. What the content expands to cannot be bounded here, because the digest covers the compressed bytes only: the reader is given policy/sfx-api readRunEvents.maxDecodedBytes and stops at it, and a chunk whose digest differs, whose cursors break contiguity from 1, or that passes the bound makes the whole read unavailable (H4). lastCursor is present only when there are chunks. after, limit and kinds are not read by the API, so none is sent. Sources: the read's SQL (sfx-embody sql/migrations/vault-reference-passing.sql, read-trace-chunks), the store (sfx-dal identity/sql/migrations/002-run-evidence.commit.sql), the encoder (sfx-api providers/sfx-api-run-trace.dependency.json), sfx-platform's decoder (clients/api/run-response.mjs); the empty answer recorded on sfx-api-test on 2026-10-31. The second example was generated locally from two recorded events of run 709daa0e with Node's brotli; it decodes and verifies by the same rule.","type":"object","additionalProperties":true,"required":["status","runId","chunkCount","chunks"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"chunkCount":{"type":"integer","minimum":0},"lastCursor":{"type":"integer","minimum":1,"maximum":9007199254740991},"chunks":{"type":"array","maxItems":20000,"items":{"type":"object","additionalProperties":true,"required":["firstCursor","lastCursor","recordCount","sha256","content"],"properties":{"firstCursor":{"type":"integer","minimum":1,"maximum":9007199254740991},"lastCursor":{"type":"integer","minimum":1,"maximum":9007199254740991},"recordCount":{"type":"integer","minimum":1},"sha256":{"type":"string","pattern":"^[0-9a-f]{64}$","$comment":"The SHA-256 of the compressed bytes (base64-decoded content), lowercase hex."},"content":{"type":"string","minLength":4,"pattern":"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$","$comment":"Standard base64, padded: the store's varbinary as FOR JSON renders it."}}}}},"examples":[{"status":"READ","runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","chunkCount":0,"chunks":[]},{"status":"READ","runId":"709daa0e-d0d9-8310-396e-3b5b99c41f7f","chunkCount":1,"lastCursor":2,"chunks":[{"firstCursor":1,"lastCursor":2,"recordCount":2,"sha256":"7d5b2b65192473fde7f2bd8ba39341fd11cbd1da1b2e9d342e2fb90c1e9a9174","content":"Gy8CIIzTFfOihHXPnp9b6pd5+yZtkU4aaWqYtA5LV9/Bm66job9b+C5YFEfnY8qBlUpiGNTcCtHZUDe4f0IxOX9x+96xAtwvS7w2L8q3Pl7uCx2+GB0PVZ7zmipeBfJKcFLB1qQKU4RQatG4JgqEyX3oAuKA/AaQXFoSgng4cR5FiFokUvoMQZFvAJf7kuTV3N9udYWw5e9pzSv4wsU4QYmeYAehrwzgWBSMRQYgMKB3muD45MYWPRQCQwIuBuC6NK+oEC6tuaxF/Z8S2oDk/1D4orTX3yCks97wDH+YQQlPMsF7guXXpGp1t74CLbVa8f8D"}]}]};
 const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
-const pattern305 = new RegExp("^[0-9a-f]{64}$", "u");
-const pattern306 = new RegExp("^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "u");
+const pattern390 = new RegExp("^[0-9a-f]{64}$", "u");
+const pattern391 = new RegExp("^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "u");
 
-function validate451(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate499(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/events/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate451.evaluated;
+const evaluated0 = validate499.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3629,7 +4236,7 @@ errors++;
 if(data5.sha256 !== undefined){
 let data9 = data5.sha256;
 if(typeof data9 === "string"){
-if(!pattern305.test(data9)){
+if(!pattern390.test(data9)){
 const err26 = {instancePath:instancePath+"/chunks/" + i0+"/sha256",schemaPath:"#/properties/chunks/items/properties/sha256/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -3664,7 +4271,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern306.test(data10)){
+if(!pattern391.test(data10)){
 const err29 = {instancePath:instancePath+"/chunks/" + i0+"/content",schemaPath:"#/properties/chunks/items/properties/content/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -3721,20 +4328,20 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate451.errors = vErrors;
+validate499.errors = vErrors;
 return errors === 0;
 }
-validate451.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate499.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_graph = validate452;
-const schema611 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/graph/v1.json","title":"Run graph read","description":"The answer to GET /sfx/v1/runs/{runId}/graph (operation readRunGraph): the run store's execution graphs of a run, one per execution root (read-run-graphs over read-run-evidence). graphs is null for every run the declared API executes, the website's included, because complete-api-run stores no graph: null is a valid answer, not an unavailable one, and nothing the workbench shows claims a graph from it. Only runs the legacy circuit host captured carry an array. A run the caller does not own answers 404 {status: NOT_FOUND}.","$comment":"Strict on the envelope (the status, the run echoed and checked against the run asked for, graphs null or an array of roots); tolerant inside each root, whose projection is the kernel's execution-graph-captured.v1. The run's graphs reach the evidence only through the events read (each root's execution-graph-captured.v1 event). Sources: sfx-api declarations/04-run-views.sql and sej/read-run-graphs.sej.json; declarations/13-complete-api-run.dsl and sfx-dal identity/sql/migrations/007-run-output-stage.commit.sql (no graph stored); sfx-dal identity/sql/verify-per-root-run-graphs.sql (the array's form, the second example's fixture values); the keys recorded on sfx-api-test on 2026-10-31.","type":"object","additionalProperties":true,"required":["status","runId","graphs"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"graphs":{"anyOf":[{"type":"null"},{"type":"array","maxItems":2000,"items":{"type":"object","additionalProperties":true,"properties":{"rootExecutionId":{"type":"string","maxLength":4000},"graphId":{"type":"string","maxLength":400},"canonicalGraphDigest":{"type":"string","maxLength":200},"projection":{"type":"object"}}}}]}},"examples":[{"status":"READ","runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","graphs":null},{"status":"READ","runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","graphs":[{"rootExecutionId":"root-a","graphId":"graph:shared","canonicalGraphDigest":"digest-a","projection":{"rootExecutionId":"root-a","graphId":"graph:shared","cells":[{"cellId":"a"}]}},{"rootExecutionId":"root-b","graphId":"graph:shared","canonicalGraphDigest":"digest-b","projection":{"rootExecutionId":"root-b","graphId":"graph:shared","cells":[{"cellId":"b"}]}}]}]};
+export const validate_graph = validate500;
+const schema734 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/graph/v1.json","title":"Run graph read","description":"The answer to GET /sfx/v1/runs/{runId}/graph (operation readRunGraph): the run store's execution graphs of a run, one per execution root (read-run-graphs over read-run-evidence). graphs is null for every run the declared API executes, the website's included, because complete-api-run stores no graph: null is a valid answer, not an unavailable one, and nothing the workbench shows claims a graph from it. Only runs the legacy circuit host captured carry an array. A run the caller does not own answers 404 {status: NOT_FOUND}.","$comment":"Strict on the envelope (the status, the run echoed and checked against the run asked for, graphs null or an array of roots); tolerant inside each root, whose projection is the kernel's execution-graph-captured.v1. The run's graphs reach the evidence only through the events read (each root's execution-graph-captured.v1 event). Sources: sfx-api declarations/04-run-views.sql and sej/read-run-graphs.sej.json; declarations/13-complete-api-run.dsl and sfx-dal identity/sql/migrations/007-run-output-stage.commit.sql (no graph stored); sfx-dal identity/sql/verify-per-root-run-graphs.sql (the array's form, the second example's fixture values); the keys recorded on sfx-api-test on 2026-10-31.","type":"object","additionalProperties":true,"required":["status","runId","graphs"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"graphs":{"anyOf":[{"type":"null"},{"type":"array","maxItems":2000,"items":{"type":"object","additionalProperties":true,"properties":{"rootExecutionId":{"type":"string","maxLength":4000},"graphId":{"type":"string","maxLength":400},"canonicalGraphDigest":{"type":"string","maxLength":200},"projection":{"type":"object"}}}}]}},"examples":[{"status":"READ","runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","graphs":null},{"status":"READ","runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","graphs":[{"rootExecutionId":"root-a","graphId":"graph:shared","canonicalGraphDigest":"digest-a","projection":{"rootExecutionId":"root-a","graphId":"graph:shared","cells":[{"cellId":"a"}]}},{"rootExecutionId":"root-b","graphId":"graph:shared","canonicalGraphDigest":"digest-b","projection":{"rootExecutionId":"root-b","graphId":"graph:shared","cells":[{"cellId":"b"}]}}]}]};
 
-function validate452(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate500(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/graph/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate452.evaluated;
+const evaluated0 = validate500.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3988,21 +4595,21 @@ vErrors.push(err18);
 }
 errors++;
 }
-validate452.errors = vErrors;
+validate500.errors = vErrors;
 return errors === 0;
 }
-validate452.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate500.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_inspection = validate453;
-const schema613 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/inspection/v1.json","title":"Provider inspection read","description":"The answer to GET /sfx/v1/providers/{providerId}/inspection (operation readProviderInspection): a provider as the registry declares it (read-provider-inspection, provider-inspection.v1): every result set of the reader, each with its name, its columns and its rows, every row value a string and a null column left out of its row. An unknown provider is answered too, with provider_state ABSENT. The whole answer for sfx-vault-file-host was 1,119,182 bytes in 11 sets, read in 18.5 s, and two of its sets carry raw SQL statements and model system prompts.","$comment":"Strict on what the capture projects (src/server/workbench/declarations.js): the status, the provider echoed and checked against the one asked for, and each set's name, columns and string rows. Only the sets policy/workbench inspection.resultSets allows are ever kept, stored or shown (GD10, X1): the others are read past and dropped. Sources: the answer recorded on 2026-11-04 (sfx-api .tmp/vault-provider-inspection.json, git-ignored), from which the example is trimmed to three sets; sfx-embody sql/migrations/declare-provider-details-screen-read.sql (the sets and their columns); sfx-api README (200, 11 result sets, 18.5 s).","type":"object","additionalProperties":true,"required":["contractId","status","providerId","resultSets"],"properties":{"contractId":{"const":"provider-inspection.v1"},"status":{"const":"READ"},"providerId":{"type":"string","minLength":1,"maxLength":400},"resultSets":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":true,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"type":"array","items":{"type":"object","additionalProperties":{"type":"string"}}}}}}},"examples":[{"contractId":"provider-inspection.v1","status":"READ","providerId":"sfx-vault-file-host","reader":"analysis.read_provider_details","identityResultSet":"provider_identity","resultSets":[{"name":"provider_identity","columns":["result_set","provider_id","provider_state","provider_pk","object_kind","namespace_id","declared_name","definition_digest","engagement_kinds","engagements","reference_joins","shared_authority_references"],"rows":[{"result_set":"provider_identity","provider_id":"sfx-vault-file-host","provider_state":"DECLARED","provider_pk":"597","object_kind":"PROVIDER","namespace_id":"sidefx:providers","declared_name":"Host vault file read (declared dependency provider)","definition_digest":"5006b788c308c5fce3424a2a1164f7ccf588c0391401370425c3a9ddccc5c8c1","engagement_kinds":"OVERLAY","engagements":"142","reference_joins":"142","shared_authority_references":"0"}]},{"name":"provider_summary","columns":["result_set","measure","value"],"rows":[{"result_set":"provider_summary","measure":"engagements","value":"142"},{"result_set":"provider_summary","measure":"update_targets","value":"853"}]},{"name":"provider_credentials","columns":["result_set","reference_name","value_state","disclosure"],"rows":[{"result_set":"provider_credentials","reference_name":"ABSENT","value_state":"ABSENT","disclosure":"No credential reference declared for this provider."}]}]}]};
+export const validate_inspection = validate501;
+const schema736 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/inspection/v1.json","title":"Provider inspection read","description":"The answer to GET /sfx/v1/providers/{providerId}/inspection (operation readProviderInspection): a provider as the registry declares it (read-provider-inspection, provider-inspection.v1): every result set of the reader, each with its name, its columns and its rows, every row value a string and a null column left out of its row. An unknown provider is answered too, with provider_state ABSENT. The whole answer for sfx-vault-file-host was 1,119,182 bytes in 11 sets, read in 18.5 s, and two of its sets carry raw SQL statements and model system prompts.","$comment":"Strict on what the capture projects (src/server/workbench/declarations.js): the status, the provider echoed and checked against the one asked for, and each set's name, columns and string rows. Only the sets policy/workbench inspection.resultSets allows are ever kept, stored or shown (GD10, X1): the others are read past and dropped. Sources: the answer recorded on 2026-11-04 (sfx-api .tmp/vault-provider-inspection.json, git-ignored), from which the example is trimmed to three sets; sfx-embody sql/migrations/declare-provider-details-screen-read.sql (the sets and their columns); sfx-api README (200, 11 result sets, 18.5 s).","type":"object","additionalProperties":true,"required":["contractId","status","providerId","resultSets"],"properties":{"contractId":{"const":"provider-inspection.v1"},"status":{"const":"READ"},"providerId":{"type":"string","minLength":1,"maxLength":400},"resultSets":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":true,"required":["name","columns","rows"],"properties":{"name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},"columns":{"type":"array","maxItems":200,"items":{"type":"string","minLength":1,"maxLength":200}},"rows":{"type":"array","items":{"type":"object","additionalProperties":{"type":"string"}}}}}}},"examples":[{"contractId":"provider-inspection.v1","status":"READ","providerId":"sfx-vault-file-host","reader":"analysis.read_provider_details","identityResultSet":"provider_identity","resultSets":[{"name":"provider_identity","columns":["result_set","provider_id","provider_state","provider_pk","object_kind","namespace_id","declared_name","definition_digest","engagement_kinds","engagements","reference_joins","shared_authority_references"],"rows":[{"result_set":"provider_identity","provider_id":"sfx-vault-file-host","provider_state":"DECLARED","provider_pk":"597","object_kind":"PROVIDER","namespace_id":"sidefx:providers","declared_name":"Host vault file read (declared dependency provider)","definition_digest":"5006b788c308c5fce3424a2a1164f7ccf588c0391401370425c3a9ddccc5c8c1","engagement_kinds":"OVERLAY","engagements":"142","reference_joins":"142","shared_authority_references":"0"}]},{"name":"provider_summary","columns":["result_set","measure","value"],"rows":[{"result_set":"provider_summary","measure":"engagements","value":"142"},{"result_set":"provider_summary","measure":"update_targets","value":"853"}]},{"name":"provider_credentials","columns":["result_set","reference_name","value_state","disclosure"],"rows":[{"result_set":"provider_credentials","reference_name":"ABSENT","value_state":"ABSENT","disclosure":"No credential reference declared for this provider."}]}]}]};
 const pattern178 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
 
-function validate453(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate501(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/inspection/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate453.evaluated;
+const evaluated0 = validate501.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4320,20 +4927,20 @@ vErrors.push(err25);
 }
 errors++;
 }
-validate453.errors = vErrors;
+validate501.errors = vErrors;
 return errors === 0;
 }
-validate453.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate501.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_output = validate454;
-const schema614 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/output/v1.json","title":"Run output","description":"The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).","$comment":"The second example is a route-shaped output, assembled from OV3 output members recorded on 2026-11-09 (sfx-platform docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/msft-run.json: calls, invocationResult carrying the last call's whole outcome, CALL turns with disposition terminated) and the members a consumer reads of markdown-page-publication.v1 (sfx-embody examples/json-authoring/read-principal-html-receipts.dsl); its page digest is the delivered page of external/sfx-api/page's example, and its renderer and profile digests are illustrative.","type":"object","additionalProperties":true,"required":["status","runId","output"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"output":{"type":"object","additionalProperties":true,"properties":{"contractId":{"type":"string","maxLength":100},"turnCount":{"type":"integer","minimum":0},"turns":{"type":"array","items":{"type":"object"}}}}},"examples":[{"status":"READ","runId":"6f891600-ebec-8848-b8b9-22a780323cce","output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.","callsFailed":0,"callsDeviated":0,"turnCount":2,"turns":[{"turn":1,"action":"CALL","capability":"list-capabilities","input":{},"disposition":"RETURNED","status":"SUCCEEDED","reason":"The catalog answers every declared capability."},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}]}},{"status":"READ","runId":"737ba2e5-1de1-caf0-90b3-d64a4ed0f219","output":{"contractId":"objective-pursuit.v1","conversationId":"e80a7608-df81-4020-bbc9-9cd85711a06c","status":"RETURNED","pursuitDisposition":"ANSWERED","disposition":"RETURNED","objectiveFulfillment":"FULFILLED","reply":"The review page is published and verified.","callsFailed":0,"callsDeviated":0,"calls":[{"turn":2,"capabilityId":"render-markdown-html-page","status":"COMPLETE","outcome":"RETURNED"}],"capabilityId":"render-markdown-html-page","invocationDisposition":"terminated","childStatus":"COMPLETE","invocationResult":{"executionTarget":"render-markdown-html-page","disposition":"terminated","result":{"contractId":"markdown-page-publication.v1","status":"COMPLETE","contentDigest":"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4","filename":"executive-financial-review.html","rendererId":"python-markdown-page-libraries-v1","rendererDigest":"sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a","profileDigest":"sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59","verification":{"status":"VERIFIED","outputDigest":"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4","utf8Bytes":332}}},"turnCount":2,"turns":[{"turn":1,"action":"CONTROL"},{"turn":2,"action":"CALL","capability":"render-markdown-html-page","input":{"contractId":"render-markdown-html-page-request.v1","payload":{"title":"Executive financial review","lang":"en","profile":"technical-report-v1","filename":"executive-financial-review.html"}},"disposition":"terminated","status":"COMPLETE","reason":"The objective asks for the review page."}],"remembered":[]}}]};
+export const validate_output = validate502;
+const schema737 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/output/v1.json","title":"Run output","description":"The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).","$comment":"The second example is a route-shaped output, assembled from OV3 output members recorded on 2026-11-09 (sfx-platform docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/msft-run.json: calls, invocationResult carrying the last call's whole outcome, CALL turns with disposition terminated) and the members a consumer reads of markdown-page-publication.v1 (sfx-embody examples/json-authoring/read-principal-html-receipts.dsl); its page digest is the delivered page of external/sfx-api/page's example, and its renderer and profile digests are illustrative.","type":"object","additionalProperties":true,"required":["status","runId","output"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"output":{"type":"object","additionalProperties":true,"properties":{"contractId":{"type":"string","maxLength":100},"turnCount":{"type":"integer","minimum":0},"turns":{"type":"array","items":{"type":"object"}}}}},"examples":[{"status":"READ","runId":"6f891600-ebec-8848-b8b9-22a780323cce","output":{"contractId":"objective-pursuit.v1","conversationId":"capabilities-by-namespace-20261111","disposition":"RETURNED","pursuitDisposition":"ANSWERED","objectiveFulfillment":"FULFILLED","reply":"The catalog declares 740 capabilities in 3 namespaces. Every capability names an owner.","callsFailed":0,"callsDeviated":0,"turnCount":2,"turns":[{"turn":1,"action":"CALL","capability":"list-capabilities","input":{},"disposition":"RETURNED","status":"SUCCEEDED","reason":"The catalog answers every declared capability."},{"turn":2,"action":"ANSWER","disposition":"RETURNED"}]}},{"status":"READ","runId":"737ba2e5-1de1-caf0-90b3-d64a4ed0f219","output":{"contractId":"objective-pursuit.v1","conversationId":"e80a7608-df81-4020-bbc9-9cd85711a06c","status":"RETURNED","pursuitDisposition":"ANSWERED","disposition":"RETURNED","objectiveFulfillment":"FULFILLED","reply":"The review page is published and verified.","callsFailed":0,"callsDeviated":0,"calls":[{"turn":2,"capabilityId":"render-markdown-html-page","status":"COMPLETE","outcome":"RETURNED"}],"capabilityId":"render-markdown-html-page","invocationDisposition":"terminated","childStatus":"COMPLETE","invocationResult":{"executionTarget":"render-markdown-html-page","disposition":"terminated","result":{"contractId":"markdown-page-publication.v1","status":"COMPLETE","contentDigest":"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4","filename":"executive-financial-review.html","rendererId":"python-markdown-page-libraries-v1","rendererDigest":"sha256:5546209d0b6f2c8a4e1d7f3b9c0a6e2d4f8b1c3a5e7d9f0b2c4a6e8d0f1b3c5a","profileDigest":"sha256:cd359023a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b59","verification":{"status":"VERIFIED","outputDigest":"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4","utf8Bytes":332}}},"turnCount":2,"turns":[{"turn":1,"action":"CONTROL"},{"turn":2,"action":"CALL","capability":"render-markdown-html-page","input":{"contractId":"render-markdown-html-page-request.v1","payload":{"title":"Executive financial review","lang":"en","profile":"technical-report-v1","filename":"executive-financial-review.html"}},"disposition":"terminated","status":"COMPLETE","reason":"The objective asks for the review page."}],"remembered":[]}}]};
 
-function validate454(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate502(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/output/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate454.evaluated;
+const evaluated0 = validate502.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4513,21 +5120,20 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate454.errors = vErrors;
+validate502.errors = vErrors;
 return errors === 0;
 }
-validate454.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate502.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_page = validate455;
-const schema616 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/page/v1.json","title":"Delivered page bytes","description":"The answer of a delivered page's read (operation readRunPage), in the declared API's own non-executable byte carrier, content-bytes.v1: the page's original bytes as canonical base64, with their SHA-256, their length, their media type and their encoding. The privileged API serves HTML only this way, never as an executable document (sfx-api features/read-api-content-body.feature).","$comment":"No such read is published yet (upstream request U8, docs/gcp-integration-plan.md section 11): GET /sfx/v1/runs/{runId}/delivery is the run's execution delivery, not its page, and answers 501. So the shipped policy declares no readRunPage, the review's Page tab answers not-published without any call, and the page route serves nothing. The fake API serves this carrier so the verification path is built and guarded before U8 lands (X3, G14): the reader decodes the base64, requires its canonical form, the declared length and the declared digest, and the review serves bytes only when their SHA-256 also equals a digest the retained outcome named. Strict on every member, since the reader uses each one. Source: sfx-api providers/hosted/ContentProjection.cs (content-bytes.v1, contentDigest sha256:<hex>, at most 8 MiB, text/html in utf-8); the example is a page made for this contract, with its own digest.","type":"object","additionalProperties":true,"required":["contractId","contentDigest","byteLength","mediaType","encoding","base64"],"properties":{"contractId":{"const":"content-bytes.v1"},"contentDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"byteLength":{"type":"integer","minimum":1,"maximum":8388608},"mediaType":{"const":"text/html","$comment":"A delivered page is HTML; any other media type is not a page the review frames."},"encoding":{"const":"utf-8"},"base64":{"type":"string","minLength":4,"pattern":"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"}},"examples":[{"contractId":"content-bytes.v1","contentDigest":"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4","byteLength":332,"mediaType":"text/html","encoding":"utf-8","base64":"PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj48aGVhZD48bWV0YSBjaGFyc2V0PSJ1dGYtOCI+PHRpdGxlPkV4ZWN1dGl2ZSBmaW5hbmNpYWwgcmV2aWV3PC90aXRsZT48c3R5bGU+Ym9keXtmb250LWZhbWlseTpHZW9yZ2lhLHNlcmlmO21hcmdpbjoycmVtfWgxe2ZvbnQtc2l6ZToxLjZyZW19PC9zdHlsZT48L2hlYWQ+PGJvZHk+PGgxPkV4ZWN1dGl2ZSBmaW5hbmNpYWwgcmV2aWV3PC9oMT48cD5QcmVwYXJlZCBmcm9tIHRoZSByZXRhaW5lZCByZXZpZXcuIFJlbmRlcmVkIHdpdGggdGhlIGFwcHJvdmVkIHByZXNlbnRhdGlvbiBwcm9maWxlLjwvcD48L2JvZHk+PC9odG1sPgo="}]};
-const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
+export const validate_page = validate503;
+const schema739 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/page/v1.json","title":"Delivered page bytes","description":"The answer of a delivered page's read (operation readRunPage), in the declared API's own non-executable byte carrier, content-bytes.v1: the page's original bytes as canonical base64, with their SHA-256, their length, their media type and their encoding. The privileged API serves HTML only this way, never as an executable document (sfx-api features/read-api-content-body.feature).","$comment":"No such read is published yet (upstream request U8, docs/gcp-integration-plan.md section 11): GET /sfx/v1/runs/{runId}/delivery is the run's execution delivery, not its page, and answers 501. So the shipped policy declares no readRunPage, the review's Page tab answers not-published without any call, and the page route serves nothing. The fake API serves this carrier so the verification path is built and guarded before U8 lands (X3, G14): the reader decodes the base64, requires its canonical form, the declared length and the declared digest, and the review serves bytes only when their SHA-256 also equals a digest the retained outcome named. Strict on every member, since the reader uses each one. Source: sfx-api providers/hosted/ContentProjection.cs (content-bytes.v1, contentDigest sha256:<hex>, at most 8 MiB, text/html in utf-8); the example is a page made for this contract, with its own digest.","type":"object","additionalProperties":true,"required":["contractId","contentDigest","byteLength","mediaType","encoding","base64"],"properties":{"contractId":{"const":"content-bytes.v1"},"contentDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"byteLength":{"type":"integer","minimum":1,"maximum":8388608},"mediaType":{"const":"text/html","$comment":"A delivered page is HTML; any other media type is not a page the review frames."},"encoding":{"const":"utf-8"},"base64":{"type":"string","minLength":4,"pattern":"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"}},"examples":[{"contractId":"content-bytes.v1","contentDigest":"sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4","byteLength":332,"mediaType":"text/html","encoding":"utf-8","base64":"PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj48aGVhZD48bWV0YSBjaGFyc2V0PSJ1dGYtOCI+PHRpdGxlPkV4ZWN1dGl2ZSBmaW5hbmNpYWwgcmV2aWV3PC90aXRsZT48c3R5bGU+Ym9keXtmb250LWZhbWlseTpHZW9yZ2lhLHNlcmlmO21hcmdpbjoycmVtfWgxe2ZvbnQtc2l6ZToxLjZyZW19PC9zdHlsZT48L2hlYWQ+PGJvZHk+PGgxPkV4ZWN1dGl2ZSBmaW5hbmNpYWwgcmV2aWV3PC9oMT48cD5QcmVwYXJlZCBmcm9tIHRoZSByZXRhaW5lZCByZXZpZXcuIFJlbmRlcmVkIHdpdGggdGhlIGFwcHJvdmVkIHByZXNlbnRhdGlvbiBwcm9maWxlLjwvcD48L2JvZHk+PC9odG1sPgo="}]};
 
-function validate455(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate503(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/page/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate455.evaluated;
+const evaluated0 = validate503.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4704,7 +5310,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern306.test(data5)){
+if(!pattern391.test(data5)){
 const err15 = {instancePath:instancePath+"/base64",schemaPath:"#/properties/base64/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -4737,22 +5343,22 @@ vErrors.push(err17);
 }
 errors++;
 }
-validate455.errors = vErrors;
+validate503.errors = vErrors;
 return errors === 0;
 }
-validate455.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate503.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_refusal = validate456;
-const schema617 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/refusal/v2.json","title":"SideFX API refusal","description":"A refusal the API answers with a 4xx or 5xx status and a JSON body. Two shapes exist: {status: CODE}, which the sign-in answers (LOGIN_INPUT_INVALID, AUTHENTICATION_REJECTED, THROTTLED, IDENTITY_UNAVAILABLE) and which a declared outcome whose status is NOT_FOUND takes on its 404 (a run view's {status: NOT_FOUND}, the stream's {status: NOT_FOUND, runId}, a capability's whole capability-details.v1 document); and {error: {code, message?}}, which the declared frontdoor answers (CALLER_REQUIRED, OPERATION_NOT_DECLARED, OPERATION_DISPATCH_NOT_DECLARED, ...) and a failed dispatch takes with the generic code CELL_EXECUTION_FAILED and its reason in message (IDEMPOTENCY_KEY_CONFLICT, EVIDENCE_SESSION_REQUIRED, LIVE_CIRCUIT_CAPABILITY_NOT_FOUND, ...). The client maps the HTTP status and code to a typed outcome; a refusal body that matches neither shape counts as the API being unavailable.","$comment":"v2: message may be null. The frontdoor composes a failed dispatch's body as {error: {code: result.code, message: result.message}} with SEJ's object operator, which writes a missing member as null, so a failure without a message arrives with message null (sfx-api serve-api-request respond stage; SDA SemanticTransformationEngine.cs). Under v1 such a refusal broke its contract and an admission refused that way showed as uncertain instead of refused. The runs client records message as the refusal's code only when it is shaped like a code (src/sfx-api/runs.js). Observed on sfx-api-test on 2026-11-11 (plan I0.1): the frontdoor's own refusals carry no message, so message stays optional. A 502 from App Service's front end, when a kernel fails, has a body that is not JSON; the client never validates it here.","type":"object","oneOf":[{"type":"object","required":["status"],"not":{"required":["error"]},"properties":{"status":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code"}}},{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["code"],"properties":{"code":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code"},"message":{"anyOf":[{"type":"null"},{"type":"string","maxLength":2000}]}}}}}],"examples":[{"status":"LOGIN_INPUT_INVALID"},{"status":"AUTHENTICATION_REJECTED"},{"error":{"code":"CALLER_REQUIRED"}},{"error":{"code":"OPERATION_NOT_DECLARED"}},{"error":{"code":"CELL_EXECUTION_FAILED","message":"IDEMPOTENCY_KEY_CONFLICT"}},{"error":{"code":"CELL_EXECUTION_FAILED","message":null}},{"status":"NOT_FOUND","runId":"709daa0e-d0d9-8310-396e-3b5b99c41f7f"}]};
-const schema618 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"A refusal or disposition code, e.g. CALLER_REQUIRED, AUTHENTICATION_REJECTED.","examples":["CALLER_REQUIRED"]};
-const pattern312 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+export const validate_refusal = validate504;
+const schema740 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/refusal/v2.json","title":"SideFX API refusal","description":"A refusal the API answers with a 4xx or 5xx status and a JSON body. Two shapes exist: {status: CODE}, which the sign-in answers (LOGIN_INPUT_INVALID, AUTHENTICATION_REJECTED, THROTTLED, IDENTITY_UNAVAILABLE) and which a declared outcome whose status is NOT_FOUND takes on its 404 (a run view's {status: NOT_FOUND}, the stream's {status: NOT_FOUND, runId}, a capability's whole capability-details.v1 document); and {error: {code, message?}}, which the declared frontdoor answers (CALLER_REQUIRED, OPERATION_NOT_DECLARED, OPERATION_DISPATCH_NOT_DECLARED, ...) and a failed dispatch takes with the generic code CELL_EXECUTION_FAILED and its reason in message (IDEMPOTENCY_KEY_CONFLICT, EVIDENCE_SESSION_REQUIRED, LIVE_CIRCUIT_CAPABILITY_NOT_FOUND, ...). The client maps the HTTP status and code to a typed outcome; a refusal body that matches neither shape counts as the API being unavailable.","$comment":"v2: message may be null. The frontdoor composes a failed dispatch's body as {error: {code: result.code, message: result.message}} with SEJ's object operator, which writes a missing member as null, so a failure without a message arrives with message null (sfx-api serve-api-request respond stage; SDA SemanticTransformationEngine.cs). Under v1 such a refusal broke its contract and an admission refused that way showed as uncertain instead of refused. The runs client records message as the refusal's code only when it is shaped like a code (src/sfx-api/runs.js). Observed on sfx-api-test on 2026-11-11 (plan I0.1): the frontdoor's own refusals carry no message, so message stays optional. A 502 from App Service's front end, when a kernel fails, has a body that is not JSON; the client never validates it here.","type":"object","oneOf":[{"type":"object","required":["status"],"not":{"required":["error"]},"properties":{"status":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code"}}},{"type":"object","required":["error"],"properties":{"error":{"type":"object","required":["code"],"properties":{"code":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code"},"message":{"anyOf":[{"type":"null"},{"type":"string","maxLength":2000}]}}}}}],"examples":[{"status":"LOGIN_INPUT_INVALID"},{"status":"AUTHENTICATION_REJECTED"},{"error":{"code":"CALLER_REQUIRED"}},{"error":{"code":"OPERATION_NOT_DECLARED"}},{"error":{"code":"CELL_EXECUTION_FAILED","message":"IDEMPOTENCY_KEY_CONFLICT"}},{"error":{"code":"CELL_EXECUTION_FAILED","message":null}},{"status":"NOT_FOUND","runId":"709daa0e-d0d9-8310-396e-3b5b99c41f7f"}]};
+const schema741 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"A refusal or disposition code, e.g. CALLER_REQUIRED, AUTHENTICATION_REJECTED.","examples":["CALLER_REQUIRED"]};
+const pattern397 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
 
-function validate456(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate504(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/refusal/v2.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate456.evaluated;
+const evaluated0 = validate504.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4824,7 +5430,7 @@ errors++;
 if(data.status !== undefined){
 let data0 = data.status;
 if(typeof data0 === "string"){
-if(!pattern312.test(data0)){
+if(!pattern397.test(data0)){
 const err4 = {instancePath:instancePath+"/status",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -4892,7 +5498,7 @@ errors++;
 if(data1.code !== undefined){
 let data2 = data1.code;
 if(typeof data2 === "string"){
-if(!pattern312.test(data2)){
+if(!pattern397.test(data2)){
 const err9 = {instancePath:instancePath+"/error/code",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -5037,21 +5643,21 @@ vErrors = null;
 }
 }
 }
-validate456.errors = vErrors;
+validate504.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate456.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate504.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_retained = validate457;
-const schema620 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/retained/v1.json","title":"Retained run read","description":"The answer to GET /sfx/v1/retained-runs/{runId} (operation readRetainedRun, user callers only): a run of the caller as the run store retains it (read-run-evidence): the capability admitted, when, the capture's status and completeness, the digest of the completion material, the run, its graphs and output, and the trust evaluation. An unknown run or another principal's answers 404 {status: NOT_FOUND}.","$comment":"Strict on the members a reader of a retained run relies on (the status, the run echoed and checked, the capture's status and the material digest when present); tolerant of the rest, whose content is the run's own. sessionId is the admitting session's id: the website never shows, stores or logs it. Used by the P0.2 evidence script (scripts/records/p0-2-evidence.mjs, item (g)); the workbench shows retained verifications only from runs the person approved (GD14). Sources: sfx-embody sql/migrations/vault-reference-passing.sql (the read-run-evidence statement), sfx-dal identity/sql/migrations/002-run-evidence.commit.sql (capture status and digest rules); the example was recorded on sfx-api-test on 2026-10-31 (sfx-api docs/azure-test-2026-10-31/public-test.json), for a run of the retired synchronous path.","type":"object","additionalProperties":true,"required":["status","runId"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"captureStatus":{"enum":["capturing","complete","incomplete"]},"traceComplete":{"anyOf":[{"type":"null"},{"type":"boolean"}]},"latestCursor":{"anyOf":[{"type":"null"},{"type":"integer","minimum":0}]},"materialDigest":{"anyOf":[{"type":"null"},{"type":"string","pattern":"^[0-9a-f]{64}$"}]},"run":{"anyOf":[{"type":"null"},{"type":"object"}]}},"examples":[{"status":"READ","runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","capabilityId":"say-hello-world","namespaceId":"sidefx:capabilities","admittedAt":"2026-10-31T04:04:41.6035533Z","sessionId":"91acd063-397a-4884-b750-249e9a503488","captureStatus":"incomplete","traceComplete":false,"latestCursor":0,"materialDigest":"4740eb95ddd76614dcb44e0966a7a7eda46270fede9f5bfad92a2508d439645f","run":{"runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","state":"completed","capability":{"object":"capability","operation":"invoke","subject":"say-hello-world"},"exitCode":0,"partial":false,"output":{"available":true}},"graph":null,"graphs":null,"output":{"contractId":"hello-world-greeting.v1","payload":{"message":"Hello, World!"}},"trust":"NOT_EVALUATED"}]};
+export const validate_retained = validate505;
+const schema743 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/retained/v1.json","title":"Retained run read","description":"The answer to GET /sfx/v1/retained-runs/{runId} (operation readRetainedRun, user callers only): a run of the caller as the run store retains it (read-run-evidence): the capability admitted, when, the capture's status and completeness, the digest of the completion material, the run, its graphs and output, and the trust evaluation. An unknown run or another principal's answers 404 {status: NOT_FOUND}.","$comment":"Strict on the members a reader of a retained run relies on (the status, the run echoed and checked, the capture's status and the material digest when present); tolerant of the rest, whose content is the run's own. sessionId is the admitting session's id: the website never shows, stores or logs it. Used by the P0.2 evidence script (scripts/records/p0-2-evidence.mjs, item (g)); the workbench shows retained verifications only from runs the person approved (GD14). Sources: sfx-embody sql/migrations/vault-reference-passing.sql (the read-run-evidence statement), sfx-dal identity/sql/migrations/002-run-evidence.commit.sql (capture status and digest rules); the example was recorded on sfx-api-test on 2026-10-31 (sfx-api docs/azure-test-2026-10-31/public-test.json), for a run of the retired synchronous path.","type":"object","additionalProperties":true,"required":["status","runId"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"captureStatus":{"enum":["capturing","complete","incomplete"]},"traceComplete":{"anyOf":[{"type":"null"},{"type":"boolean"}]},"latestCursor":{"anyOf":[{"type":"null"},{"type":"integer","minimum":0}]},"materialDigest":{"anyOf":[{"type":"null"},{"type":"string","pattern":"^[0-9a-f]{64}$"}]},"run":{"anyOf":[{"type":"null"},{"type":"object"}]}},"examples":[{"status":"READ","runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","capabilityId":"say-hello-world","namespaceId":"sidefx:capabilities","admittedAt":"2026-10-31T04:04:41.6035533Z","sessionId":"91acd063-397a-4884-b750-249e9a503488","captureStatus":"incomplete","traceComplete":false,"latestCursor":0,"materialDigest":"4740eb95ddd76614dcb44e0966a7a7eda46270fede9f5bfad92a2508d439645f","run":{"runId":"ba94da98-9684-491a-a2b0-3f370e0b8db6","state":"completed","capability":{"object":"capability","operation":"invoke","subject":"say-hello-world"},"exitCode":0,"partial":false,"output":{"available":true}},"graph":null,"graphs":null,"output":{"contractId":"hello-world-greeting.v1","payload":{"message":"Hello, World!"}},"trust":"NOT_EVALUATED"}]};
 
-function validate457(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate505(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/retained/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate457.evaluated;
+const evaluated0 = validate505.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5119,7 +5725,7 @@ errors++;
 if(data.captureStatus !== undefined){
 let data2 = data.captureStatus;
 if(!(((data2 === "capturing") || (data2 === "complete")) || (data2 === "incomplete"))){
-const err5 = {instancePath:instancePath+"/captureStatus",schemaPath:"#/properties/captureStatus/enum",keyword:"enum",params:{allowedValues: schema620.properties.captureStatus.enum},message:"must be equal to one of the allowed values"};
+const err5 = {instancePath:instancePath+"/captureStatus",schemaPath:"#/properties/captureStatus/enum",keyword:"enum",params:{allowedValues: schema743.properties.captureStatus.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -5264,7 +5870,7 @@ var _valid2 = _errs23 === errors;
 valid4 = valid4 || _valid2;
 const _errs25 = errors;
 if(typeof data5 === "string"){
-if(!pattern305.test(data5)){
+if(!pattern390.test(data5)){
 const err14 = {instancePath:instancePath+"/materialDigest",schemaPath:"#/properties/materialDigest/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -5372,21 +5978,21 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate457.errors = vErrors;
+validate505.errors = vErrors;
 return errors === 0;
 }
-validate457.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate505.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_run = validate458;
-const schema622 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/run/v1.json","title":"Run read","description":"The answer to GET /sfx/v1/runs/{runId} (operation readRun): the run store's view of one run (sfx-platform clients/api/run-response.mjs). `run` is null while the run is registered but its document isn't written yet. The service checks that both run ids are the one it asked for. Strict on what the workbench shows (state, times, exit code, whether output is available, the failure); tolerant of the rest.","type":"object","additionalProperties":true,"required":["status","runId","run"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"run":{"anyOf":[{"type":"null"},{"$ref":"#/$defs/run"}]}},"$defs":{"instant":{"anyOf":[{"type":"null"},{"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"}],"$comment":"UTC with up to nine fractional digits (the API writes three or seven); normalized before it is stored."},"run":{"type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"completed and failed end a run; any other state is still running."},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"startedAt":{"$ref":"#/$defs/instant"},"endedAt":{"$ref":"#/$defs/instant"},"partial":{"type":"boolean"},"output":{"type":"object","additionalProperties":true,"properties":{"available":{"type":"boolean"}}},"failure":{"type":"object","additionalProperties":true,"properties":{"code":{"type":"string","maxLength":100},"message":{"type":"string","maxLength":4000}}}}}},"examples":[{"status":"READ","runId":"6f891600-ebec-8848-b8b9-22a780323cce","run":{"runId":"6f891600-ebec-8848-b8b9-22a780323cce","state":"completed","capability":{"object":"capability","operation":"observe","subject":"request-capability-from-objective-v3","namespace":"sidefx:capabilities","probeInput":null},"exitCode":0,"startedAt":"2026-11-08T18:08:47.848Z","endedAt":"2026-11-08T18:10:23.965Z","partial":false,"output":{"available":true}}}]};
-const schema624 = {"type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"completed and failed end a run; any other state is still running."},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"startedAt":{"$ref":"#/$defs/instant"},"endedAt":{"$ref":"#/$defs/instant"},"partial":{"type":"boolean"},"output":{"type":"object","additionalProperties":true,"properties":{"available":{"type":"boolean"}}},"failure":{"type":"object","additionalProperties":true,"properties":{"code":{"type":"string","maxLength":100},"message":{"type":"string","maxLength":4000}}}}};
-const schema626 = {"anyOf":[{"type":"null"},{"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"}],"$comment":"UTC with up to nine fractional digits (the API writes three or seven); normalized before it is stored."};
+export const validate_run = validate506;
+const schema745 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/run/v1.json","title":"Run read","description":"The answer to GET /sfx/v1/runs/{runId} (operation readRun): the run store's view of one run (sfx-platform clients/api/run-response.mjs). `run` is null while the run is registered but its document isn't written yet. The service checks that both run ids are the one it asked for. Strict on what the workbench shows (state, times, exit code, whether output is available, the failure); tolerant of the rest.","type":"object","additionalProperties":true,"required":["status","runId","run"],"properties":{"status":{"const":"READ"},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"run":{"anyOf":[{"type":"null"},{"$ref":"#/$defs/run"}]}},"$defs":{"instant":{"anyOf":[{"type":"null"},{"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"}],"$comment":"UTC with up to nine fractional digits (the API writes three or seven); normalized before it is stored."},"run":{"type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"completed and failed end a run; any other state is still running."},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"startedAt":{"$ref":"#/$defs/instant"},"endedAt":{"$ref":"#/$defs/instant"},"partial":{"type":"boolean"},"output":{"type":"object","additionalProperties":true,"properties":{"available":{"type":"boolean"}}},"failure":{"type":"object","additionalProperties":true,"properties":{"code":{"type":"string","maxLength":100},"message":{"type":"string","maxLength":4000}}}}}},"examples":[{"status":"READ","runId":"6f891600-ebec-8848-b8b9-22a780323cce","run":{"runId":"6f891600-ebec-8848-b8b9-22a780323cce","state":"completed","capability":{"object":"capability","operation":"observe","subject":"request-capability-from-objective-v3","namespace":"sidefx:capabilities","probeInput":null},"exitCode":0,"startedAt":"2026-11-08T18:08:47.848Z","endedAt":"2026-11-08T18:10:23.965Z","partial":false,"output":{"available":true}}}]};
+const schema747 = {"type":"object","additionalProperties":true,"required":["runId"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v1.json#/$defs/runId"},"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$","$comment":"completed and failed end a run; any other state is still running."},"exitCode":{"anyOf":[{"type":"null"},{"type":"integer"}]},"startedAt":{"$ref":"#/$defs/instant"},"endedAt":{"$ref":"#/$defs/instant"},"partial":{"type":"boolean"},"output":{"type":"object","additionalProperties":true,"properties":{"available":{"type":"boolean"}}},"failure":{"type":"object","additionalProperties":true,"properties":{"code":{"type":"string","maxLength":100},"message":{"type":"string","maxLength":4000}}}}};
+const schema749 = {"anyOf":[{"type":"null"},{"type":"string","maxLength":40,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"}],"$comment":"UTC with up to nine fractional digits (the API writes three or seven); normalized before it is stored."};
 
-function validate459(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate507(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate459.evaluated;
+const evaluated0 = validate507.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5432,7 +6038,7 @@ errors++;
 if(data.state !== undefined){
 let data1 = data.state;
 if(typeof data1 === "string"){
-if(!pattern267.test(data1)){
+if(!pattern274.test(data1)){
 const err3 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z_-]{0,30}$"},message:"must match pattern \""+"^[a-z][a-z_-]{0,30}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -5535,7 +6141,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern297.test(data3)){
+if(!pattern382.test(data3)){
 const err10 = {instancePath:instancePath+"/startedAt",schemaPath:"#/$defs/instant/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -5609,7 +6215,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern297.test(data4)){
+if(!pattern382.test(data4)){
 const err15 = {instancePath:instancePath+"/endedAt",schemaPath:"#/$defs/instant/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -5769,17 +6375,17 @@ vErrors.push(err26);
 }
 errors++;
 }
-validate459.errors = vErrors;
+validate507.errors = vErrors;
 return errors === 0;
 }
-validate459.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate507.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate458(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate506(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/run/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate458.evaluated;
+const evaluated0 = validate506.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5872,8 +6478,8 @@ errors++;
 var _valid0 = _errs9 === errors;
 valid2 = valid2 || _valid0;
 const _errs11 = errors;
-if(!(validate459(data2, {instancePath:instancePath+"/run",parentData:data,parentDataProperty:"run",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate459.errors : vErrors.concat(validate459.errors);
+if(!(validate507(data2, {instancePath:instancePath+"/run",parentData:data,parentDataProperty:"run",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate507.errors : vErrors.concat(validate507.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs11 === errors;
@@ -5911,20 +6517,20 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate458.errors = vErrors;
+validate506.errors = vErrors;
 return errors === 0;
 }
-validate458.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate506.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_scenario = validate461;
-const schema628 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/scenario/v1.json","title":"Capability scenario read","description":"The answer to GET /sfx/v1/circuits/{capabilityId}/scenario (operation readCircuitScenario): a capability's live scenario circuit (read-live-scenario-circuit, live-scenario-circuit.v1): its identity with the definition digest, its scenarios, the navigation items (each declared contract among them, as contract:<pk>), and with ?detailId=<item id> the item's declaration in detail.body, which for a contract is its JSON Schema. Refusals arrive as {error: {code: CELL_EXECUTION_FAILED, message}}: LIVE_CIRCUIT_CAPABILITY_NOT_FOUND and LIVE_CIRCUIT_DETAIL_NOT_FOUND answer 404.","$comment":"Strict on what a reader of a declaration's contracts uses (the P0.2 evidence script, scripts/records/p0-2-evidence.mjs, records the input contracts of the declared actions through it): the status and the capability echoed, the identity's definition digest, the navigation items, and the detail; tolerant of the rest (slides, nodes, edges, the observation map), which the workbench does not show. Sources: sfx-embody sql/migrations/repair-provider-inspection.sql (the latest full reader) and declare-live-scenario-circuit.sql, sfx-platform clients/api/workspace.mjs; the example is the document recorded for ui-page-landing on 2026-10-09 (sfx-platform docs/ui-landing-acceptance/scene.json), trimmed, without the three members the legacy host added.","type":"object","additionalProperties":true,"required":["contractId","status","capabilityId"],"properties":{"contractId":{"const":"live-scenario-circuit.v1"},"status":{"enum":["AVAILABLE","DECLARATION_INCOMPLETE"]},"capabilityId":{"type":"string","minLength":1,"maxLength":400},"namespaceId":{"type":"string","maxLength":400},"snapshotDigest":{"type":"string","pattern":"^[a-f0-9]{64}$"},"identity":{"type":"object","additionalProperties":true,"properties":{"definitionDigest":{"type":"string","pattern":"^[a-f0-9]{64}$"},"capabilityVersionPk":{"type":"string","maxLength":40}}},"navigation":{"type":"object","additionalProperties":true,"properties":{"items":{"type":"array","maxItems":20000,"items":{"type":"object","additionalProperties":true,"required":["id","kind"],"properties":{"id":{"type":"string","maxLength":1000},"kind":{"type":"string","maxLength":100},"label":{"type":"string","maxLength":1000},"definitionDigest":{"type":"string","maxLength":200}}}}}},"detail":{"type":"object","additionalProperties":true,"required":["id","kind"],"properties":{"id":{"type":"string","maxLength":1000},"kind":{"type":"string","maxLength":100},"label":{"type":"string","maxLength":1000}}}},"examples":[{"contractId":"live-scenario-circuit.v1","status":"AVAILABLE","capabilityId":"ui-page-landing","namespaceId":"sidefx:capabilities","rootScenarioId":"ui-page-landing","scenarioId":"ui-page-landing","snapshotDigest":"e58673474e52a02ce9bed0baf6988f2419264d45de60b3980dd254876400b110","id":"e58673474e52a02ce9bed0baf6988f2419264d45de60b3980dd254876400b110","readAt":"2026-10-09T18:49:53.6647012Z","presentationDigest":"2b37410a32657a1f7ed62970f5712b4062f8bcf33afe5a5205f9dd9357b89c04","identity":{"capabilityId":"ui-page-landing","namespaceId":"sidefx:capabilities","capabilityVersionPk":"3781914","definitionDigest":"74f2b1251c9cab4dc41431b5ec3b413466d890a69745c66770f00fc863559906","estateModelId":"34","rootScenarioId":"ui-page-landing"},"scenarios":[{"id":"ui-page-landing","name":"Read and drive the landing circuit","versionPk":"103126","definitionDigest":"7e4b5b8dec07761679829fb287a0ab530c45a23e1103a65df28dc2644fdfba1d","owned":true,"isRoot":true}],"scenarioCount":7,"operationCount":6,"providerCallCount":1,"providerCount":1,"navigation":{"items":[{"id":"capability:101079","kind":"capability","label":"ui-page-landing","status":"DECLARED","namespaceId":"sidefx:capabilities","definitionPk":"226439","definitionDigest":"74f2b1251c9cab4dc41431b5ec3b413466d890a69745c66770f00fc863559906"},{"id":"contract:113858","kind":"contract","label":"ui-page-request.v1","status":"DECLARED","namespaceId":"sidefx:contracts","definitionPk":"226417","definitionDigest":"5cfddb8d98d7fe82614e1d24474b8d49165f12fe8523eca3d4616de7235775b4"},{"id":"variant:ui-page-landing:READ","kind":"variant","label":"READ","status":"DECLARED"}],"links":[]},"nodes":[{"id":"input:ui-page-landing","kind":"input","label":"ui-page-request","scenarioId":"ui-page-landing","contractId":"ui-page-request.v1","ref":"model:scenario_input/103126"}],"edges":[],"slides":[],"verificationScope":"Database-selected declarations. Provider association does not prove installation or execution. No exported deck is required."}]};
+export const validate_scenario = validate509;
+const schema751 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/scenario/v1.json","title":"Capability scenario read","description":"The answer to GET /sfx/v1/circuits/{capabilityId}/scenario (operation readCircuitScenario): a capability's live scenario circuit (read-live-scenario-circuit, live-scenario-circuit.v1): its identity with the definition digest, its scenarios, the navigation items (each declared contract among them, as contract:<pk>), and with ?detailId=<item id> the item's declaration in detail.body, which for a contract is its JSON Schema. Refusals arrive as {error: {code: CELL_EXECUTION_FAILED, message}}: LIVE_CIRCUIT_CAPABILITY_NOT_FOUND and LIVE_CIRCUIT_DETAIL_NOT_FOUND answer 404.","$comment":"Strict on what a reader of a declaration's contracts uses (the P0.2 evidence script, scripts/records/p0-2-evidence.mjs, records the input contracts of the declared actions through it): the status and the capability echoed, the identity's definition digest, the navigation items, and the detail; tolerant of the rest (slides, nodes, edges, the observation map), which the workbench does not show. Sources: sfx-embody sql/migrations/repair-provider-inspection.sql (the latest full reader) and declare-live-scenario-circuit.sql, sfx-platform clients/api/workspace.mjs; the example is the document recorded for ui-page-landing on 2026-10-09 (sfx-platform docs/ui-landing-acceptance/scene.json), trimmed, without the three members the legacy host added.","type":"object","additionalProperties":true,"required":["contractId","status","capabilityId"],"properties":{"contractId":{"const":"live-scenario-circuit.v1"},"status":{"enum":["AVAILABLE","DECLARATION_INCOMPLETE"]},"capabilityId":{"type":"string","minLength":1,"maxLength":400},"namespaceId":{"type":"string","maxLength":400},"snapshotDigest":{"type":"string","pattern":"^[a-f0-9]{64}$"},"identity":{"type":"object","additionalProperties":true,"properties":{"definitionDigest":{"type":"string","pattern":"^[a-f0-9]{64}$"},"capabilityVersionPk":{"type":"string","maxLength":40}}},"navigation":{"type":"object","additionalProperties":true,"properties":{"items":{"type":"array","maxItems":20000,"items":{"type":"object","additionalProperties":true,"required":["id","kind"],"properties":{"id":{"type":"string","maxLength":1000},"kind":{"type":"string","maxLength":100},"label":{"type":"string","maxLength":1000},"definitionDigest":{"type":"string","maxLength":200}}}}}},"detail":{"type":"object","additionalProperties":true,"required":["id","kind"],"properties":{"id":{"type":"string","maxLength":1000},"kind":{"type":"string","maxLength":100},"label":{"type":"string","maxLength":1000}}}},"examples":[{"contractId":"live-scenario-circuit.v1","status":"AVAILABLE","capabilityId":"ui-page-landing","namespaceId":"sidefx:capabilities","rootScenarioId":"ui-page-landing","scenarioId":"ui-page-landing","snapshotDigest":"e58673474e52a02ce9bed0baf6988f2419264d45de60b3980dd254876400b110","id":"e58673474e52a02ce9bed0baf6988f2419264d45de60b3980dd254876400b110","readAt":"2026-10-09T18:49:53.6647012Z","presentationDigest":"2b37410a32657a1f7ed62970f5712b4062f8bcf33afe5a5205f9dd9357b89c04","identity":{"capabilityId":"ui-page-landing","namespaceId":"sidefx:capabilities","capabilityVersionPk":"3781914","definitionDigest":"74f2b1251c9cab4dc41431b5ec3b413466d890a69745c66770f00fc863559906","estateModelId":"34","rootScenarioId":"ui-page-landing"},"scenarios":[{"id":"ui-page-landing","name":"Read and drive the landing circuit","versionPk":"103126","definitionDigest":"7e4b5b8dec07761679829fb287a0ab530c45a23e1103a65df28dc2644fdfba1d","owned":true,"isRoot":true}],"scenarioCount":7,"operationCount":6,"providerCallCount":1,"providerCount":1,"navigation":{"items":[{"id":"capability:101079","kind":"capability","label":"ui-page-landing","status":"DECLARED","namespaceId":"sidefx:capabilities","definitionPk":"226439","definitionDigest":"74f2b1251c9cab4dc41431b5ec3b413466d890a69745c66770f00fc863559906"},{"id":"contract:113858","kind":"contract","label":"ui-page-request.v1","status":"DECLARED","namespaceId":"sidefx:contracts","definitionPk":"226417","definitionDigest":"5cfddb8d98d7fe82614e1d24474b8d49165f12fe8523eca3d4616de7235775b4"},{"id":"variant:ui-page-landing:READ","kind":"variant","label":"READ","status":"DECLARED"}],"links":[]},"nodes":[{"id":"input:ui-page-landing","kind":"input","label":"ui-page-request","scenarioId":"ui-page-landing","contractId":"ui-page-request.v1","ref":"model:scenario_input/103126"}],"edges":[],"slides":[],"verificationScope":"Database-selected declarations. Provider association does not prove installation or execution. No exported deck is required."}]};
 
-function validate461(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate509(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/scenario/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate461.evaluated;
+const evaluated0 = validate509.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5977,7 +6583,7 @@ errors++;
 if(data.status !== undefined){
 let data1 = data.status;
 if(!((data1 === "AVAILABLE") || (data1 === "DECLARATION_INCOMPLETE"))){
-const err4 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema628.properties.status.enum},message:"must be equal to one of the allowed values"};
+const err4 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/enum",keyword:"enum",params:{allowedValues: schema751.properties.status.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -6050,7 +6656,7 @@ errors++;
 if(data.snapshotDigest !== undefined){
 let data4 = data.snapshotDigest;
 if(typeof data4 === "string"){
-if(!pattern296.test(data4)){
+if(!pattern381.test(data4)){
 const err10 = {instancePath:instancePath+"/snapshotDigest",schemaPath:"#/properties/snapshotDigest/pattern",keyword:"pattern",params:{pattern: "^[a-f0-9]{64}$"},message:"must match pattern \""+"^[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -6078,7 +6684,7 @@ if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
 if(data5.definitionDigest !== undefined){
 let data6 = data5.definitionDigest;
 if(typeof data6 === "string"){
-if(!pattern296.test(data6)){
+if(!pattern381.test(data6)){
 const err12 = {instancePath:instancePath+"/identity/definitionDigest",schemaPath:"#/properties/identity/properties/definitionDigest/pattern",keyword:"pattern",params:{pattern: "^[a-f0-9]{64}$"},message:"must match pattern \""+"^[a-f0-9]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -6434,26 +7040,26 @@ vErrors.push(err40);
 }
 errors++;
 }
-validate461.errors = vErrors;
+validate509.errors = vErrors;
 return errors === 0;
 }
-validate461.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate509.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_session = validate462;
-const schema629 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/session/v1.json","title":"SideFX API sign-in answer","description":"What POST /sfx/v1/session answers with status 200: an authenticated session and its bearer. Any other 200 body is a contract violation, and the client treats it as the API being unavailable (plan H4).","$comment":"Members the website uses are required and typed; other members are tolerated, because the API changes by estate declaration with no release the website can see. The client copies only the members named here. Shape from sfx-api features/open-api-session.feature and sfx-platform gateway.mjs; not yet observed with a real account (plan I0.1).","type":"object","required":["status","tokenType","token","sessionId","principalId","expiresAt"],"properties":{"status":{"const":"AUTHENTICATED"},"tokenType":{"const":"Bearer"},"token":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"expiresAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant"}},"examples":[{"status":"AUTHENTICATED","tokenType":"Bearer","token":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","expiresAt":"2026-11-12T06:00:00.1234567Z"}]};
+export const validate_session = validate510;
+const schema752 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/session/v1.json","title":"SideFX API sign-in answer","description":"What POST /sfx/v1/session answers with status 200: an authenticated session and its bearer. Any other 200 body is a contract violation, and the client treats it as the API being unavailable (plan H4).","$comment":"Members the website uses are required and typed; other members are tolerated, because the API changes by estate declaration with no release the website can see. The client copies only the members named here. Shape from sfx-api features/open-api-session.feature and sfx-platform gateway.mjs; not yet observed with a real account (plan I0.1).","type":"object","required":["status","tokenType","token","sessionId","principalId","expiresAt"],"properties":{"status":{"const":"AUTHENTICATED"},"tokenType":{"const":"Bearer"},"token":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/bearer"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"expiresAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant"}},"examples":[{"status":"AUTHENTICATED","tokenType":"Bearer","token":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","expiresAt":"2026-11-12T06:00:00.1234567Z"}]};
 const schema120 = {"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$","$comment":"The session bearer: base64 of 32 random bytes. It is a credential: never logged, rendered or returned to a browser in the clear (plan H5).","examples":["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="]};
 const schema77 = {"type":"string","pattern":"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$","$comment":"Principal and session ids are UUIDs (sfx-identity).","examples":["565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31"]};
-const schema633 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$","$comment":"An ISO 8601 date-time with an explicit zone. Tolerant of fractional-second precision because the identity database writes more digits than JavaScript does.","examples":["2026-11-12T06:00:00.1234567Z"]};
+const schema756 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$","$comment":"An ISO 8601 date-time with an explicit zone. Tolerant of fractional-second precision because the identity database writes more digits than JavaScript does.","examples":["2026-11-12T06:00:00.1234567Z"]};
 const pattern17 = new RegExp("^[A-Za-z0-9+/]{43}=$", "u");
 const pattern13 = new RegExp("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", "u");
-const pattern326 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$", "u");
+const pattern411 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$", "u");
 
-function validate462(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate510(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/session/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate462.evaluated;
+const evaluated0 = validate510.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6623,7 +7229,7 @@ errors++;
 if(data.expiresAt !== undefined){
 let data5 = data.expiresAt;
 if(typeof data5 === "string"){
-if(!pattern326.test(data5)){
+if(!pattern411.test(data5)){
 const err14 = {instancePath:instancePath+"/expiresAt",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -6656,20 +7262,20 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate462.errors = vErrors;
+validate510.errors = vErrors;
 return errors === 0;
 }
-validate462.evaluated = {"props":{"status":true,"tokenType":true,"token":true,"sessionId":true,"principalId":true,"expiresAt":true},"dynamicProps":false,"dynamicItems":false};
+validate510.evaluated = {"props":{"status":true,"tokenType":true,"token":true,"sessionId":true,"principalId":true,"expiresAt":true},"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_sessionend = validate463;
-const schema634 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/sessionend/v1.json","title":"Run stream session ended","description":"The data of the frame GET /sfx/v1/runs/{runId}/events/stream ends with when the caller's session ends (`event: session-ended`, no id line): at the session's expiry, at the first recheck (every 5 s, shared by the session's streams) that cannot confirm it, or at once when the expiry cannot be read. cursor is the last cursor written on the connection, else the starting cursor.","$comment":"The follower stops at this frame and never reconnects after it (X11), whatever its data holds: a frame outside this contract ends following just the same, as unavailable. Sources: sfx-api declarations/12-open-api-run-stream.dsl (sessionEnded, with {cursor} filled by the facade) and host/serve.py session_ended().","type":"object","additionalProperties":true,"required":["runId","cursor"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"cursor":{"type":"integer","minimum":0,"maximum":9007199254740991}},"examples":[{"runId":"709daa0e-d0d9-8310-396e-3b5b99c41f7f","cursor":57}]};
+export const validate_sessionend = validate511;
+const schema757 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/sessionend/v1.json","title":"Run stream session ended","description":"The data of the frame GET /sfx/v1/runs/{runId}/events/stream ends with when the caller's session ends (`event: session-ended`, no id line): at the session's expiry, at the first recheck (every 5 s, shared by the session's streams) that cannot confirm it, or at once when the expiry cannot be read. cursor is the last cursor written on the connection, else the starting cursor.","$comment":"The follower stops at this frame and never reconnects after it (X11), whatever its data holds: a frame outside this contract ends following just the same, as unavailable. Sources: sfx-api declarations/12-open-api-run-stream.dsl (sessionEnded, with {cursor} filled by the facade) and host/serve.py session_ended().","type":"object","additionalProperties":true,"required":["runId","cursor"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"cursor":{"type":"integer","minimum":0,"maximum":9007199254740991}},"examples":[{"runId":"709daa0e-d0d9-8310-396e-3b5b99c41f7f","cursor":57}]};
 
-function validate463(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate511(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/sessionend/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate463.evaluated;
+const evaluated0 = validate511.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6768,24 +7374,24 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate463.errors = vErrors;
+validate511.errors = vErrors;
 return errors === 0;
 }
-validate463.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate511.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_signin = validate464;
-const schema636 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json","title":"SideFX API sign-in request","description":"The JSON body the website sends to POST /sfx/v1/session (operation openSession in src/policy/sfx-api.json). The client validates it before sending, so the website never sends what the API's edge refuses.","$comment":"The HTTP edge's shape, not the internal capability input: sfx-api maps {identifier, password} to {login: {realm, identifier, sourceKey}, password} itself.","type":"object","additionalProperties":false,"required":["identifier","password"],"properties":{"identifier":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier"},"password":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password"}},"examples":[{"identifier":"editor@example.com","password":"correct horse battery staple"}]};
-const schema637 = {"type":"string","pattern":"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$","$comment":"The sign-in identifier, exactly as sfx-api's edge accepts it: 1-254 characters, no control characters, not blank.","examples":["editor@example.com"]};
-const schema638 = {"type":"string","pattern":"^[^\\x00]{1,1024}$","$comment":"The password, exactly as sfx-api's edge accepts it: 1-1024 characters, no NUL. Sent once to the API and never stored, logged or rendered again (plan H5).","examples":["correct horse battery staple"]};
-const pattern328 = new RegExp("^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$", "u");
-const pattern329 = new RegExp("^[^\\x00]{1,1024}$", "u");
+export const validate_signin = validate512;
+const schema759 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json","title":"SideFX API sign-in request","description":"The JSON body the website sends to POST /sfx/v1/session (operation openSession in src/policy/sfx-api.json). The client validates it before sending, so the website never sends what the API's edge refuses.","$comment":"The HTTP edge's shape, not the internal capability input: sfx-api maps {identifier, password} to {login: {realm, identifier, sourceKey}, password} itself.","type":"object","additionalProperties":false,"required":["identifier","password"],"properties":{"identifier":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier"},"password":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password"}},"examples":[{"identifier":"editor@example.com","password":"correct horse battery staple"}]};
+const schema760 = {"type":"string","pattern":"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$","$comment":"The sign-in identifier, exactly as sfx-api's edge accepts it: 1-254 characters, no control characters, not blank.","examples":["editor@example.com"]};
+const schema761 = {"type":"string","pattern":"^[^\\x00]{1,1024}$","$comment":"The password, exactly as sfx-api's edge accepts it: 1-1024 characters, no NUL. Sent once to the API and never stored, logged or rendered again (plan H5).","examples":["correct horse battery staple"]};
+const pattern413 = new RegExp("^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$", "u");
+const pattern414 = new RegExp("^[^\\x00]{1,1024}$", "u");
 
-function validate464(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate512(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate464.evaluated;
+const evaluated0 = validate512.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6828,7 +7434,7 @@ errors++;
 if(data.identifier !== undefined){
 let data0 = data.identifier;
 if(typeof data0 === "string"){
-if(!pattern328.test(data0)){
+if(!pattern413.test(data0)){
 const err3 = {instancePath:instancePath+"/identifier",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$"},message:"must match pattern \""+"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -6853,7 +7459,7 @@ errors++;
 if(data.password !== undefined){
 let data1 = data.password;
 if(typeof data1 === "string"){
-if(!pattern329.test(data1)){
+if(!pattern414.test(data1)){
 const err5 = {instancePath:instancePath+"/password",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password/pattern",keyword:"pattern",params:{pattern: "^[^\\x00]{1,1024}$"},message:"must match pattern \""+"^[^\\x00]{1,1024}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -6886,20 +7492,20 @@ vErrors.push(err7);
 }
 errors++;
 }
-validate464.errors = vErrors;
+validate512.errors = vErrors;
 return errors === 0;
 }
-validate464.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate512.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_signout = validate465;
-const schema639 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json","title":"SideFX API sign-out answer","description":"What POST /sfx/v1/session/logout answers with status 200 when it revoked the session. Anything else means the revocation is unconfirmed, and the website says so (plan H10).","$comment":"revoke-api-session answers what sfx-identity answered; sfx-platform's gateway accepts REVOKED under either `status` or `disposition`, so this contract does too. Not yet observed with a real account (plan I0.1).","type":"object","anyOf":[{"type":"object","required":["status"],"properties":{"status":{"const":"REVOKED"}}},{"type":"object","required":["disposition"],"properties":{"disposition":{"const":"REVOKED"}}}],"examples":[{"status":"REVOKED"}]};
+export const validate_signout = validate513;
+const schema762 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json","title":"SideFX API sign-out answer","description":"What POST /sfx/v1/session/logout answers with status 200 when it revoked the session. Anything else means the revocation is unconfirmed, and the website says so (plan H10).","$comment":"revoke-api-session answers what sfx-identity answered; sfx-platform's gateway accepts REVOKED under either `status` or `disposition`, so this contract does too. Not yet observed with a real account (plan I0.1).","type":"object","anyOf":[{"type":"object","required":["status"],"properties":{"status":{"const":"REVOKED"}}},{"type":"object","required":["disposition"],"properties":{"disposition":{"const":"REVOKED"}}}],"examples":[{"status":"REVOKED"}]};
 
-function validate465(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate513(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/signout/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate465.evaluated;
+const evaluated0 = validate513.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7023,21 +7629,21 @@ vErrors = null;
 }
 }
 }
-validate465.errors = vErrors;
+validate513.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate465.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate513.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_streamend = validate466;
-const schema640 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/streamend/v1.json","title":"Run stream end","description":"The data of the last frame of GET /sfx/v1/runs/{runId}/events/stream when the run has ended (`event: end`, no id line): {runId, state, cursor}. For a run the host holds it follows run.exited, once the run store holds the completion, so the run, output and events reads agree by then; for a run the host no longer holds (past its 64 most recent ended runs, or after a restart) it comes at once, with the run store's state and the starting cursor, and nothing is replayed.","$comment":"Strict on what the follower reads: the run it names (checked against the run asked for, H4), the state and the cursor. state may be a non-terminal admitted when the host does not hold the run, so the follower treats end as the end of following and the run-state read decides the turn's phase. Sources: sfx-api declarations/12-open-api-run-stream.dsl (the end frame of a run the host does not hold) and 26-project-api-run-events.dsl (`event: end\\ndata: {d}`), host/serve.py stream().","type":"object","additionalProperties":true,"required":["runId","state","cursor"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$"},"cursor":{"type":"integer","minimum":0,"maximum":9007199254740991}},"examples":[{"runId":"709daa0e-d0d9-8310-396e-3b5b99c41f7f","state":"failed","cursor":128},{"runId":"a6d41ad0-a9c7-8afd-f050-d15b7a07fada","state":"completed","cursor":0}]};
+export const validate_streamend = validate514;
+const schema763 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/streamend/v1.json","title":"Run stream end","description":"The data of the last frame of GET /sfx/v1/runs/{runId}/events/stream when the run has ended (`event: end`, no id line): {runId, state, cursor}. For a run the host holds it follows run.exited, once the run store holds the completion, so the run, output and events reads agree by then; for a run the host no longer holds (past its 64 most recent ended runs, or after a restart) it comes at once, with the run store's state and the starting cursor, and nothing is replayed.","$comment":"Strict on what the follower reads: the run it names (checked against the run asked for, H4), the state and the cursor. state may be a non-terminal admitted when the host does not hold the run, so the follower treats end as the end of following and the run-state read decides the turn's phase. Sources: sfx-api declarations/12-open-api-run-stream.dsl (the end frame of a run the host does not hold) and 26-project-api-run-events.dsl (`event: end\\ndata: {d}`), host/serve.py stream().","type":"object","additionalProperties":true,"required":["runId","state","cursor"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"state":{"type":"string","pattern":"^[a-z][a-z_-]{0,30}$"},"cursor":{"type":"integer","minimum":0,"maximum":9007199254740991}},"examples":[{"runId":"709daa0e-d0d9-8310-396e-3b5b99c41f7f","state":"failed","cursor":128},{"runId":"a6d41ad0-a9c7-8afd-f050-d15b7a07fada","state":"completed","cursor":0}]};
 
-function validate466(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate514(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/streamend/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate466.evaluated;
+const evaluated0 = validate514.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7103,7 +7709,7 @@ errors++;
 if(data.state !== undefined){
 let data1 = data.state;
 if(typeof data1 === "string"){
-if(!pattern267.test(data1)){
+if(!pattern274.test(data1)){
 const err5 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z_-]{0,30}$"},message:"must match pattern \""+"^[a-z][a-z_-]{0,30}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -7171,20 +7777,20 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate466.errors = vErrors;
+validate514.errors = vErrors;
 return errors === 0;
 }
-validate466.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate514.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_whoami = validate467;
-const schema642 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json","title":"SideFX API session read","description":"What GET /sfx/v1/session answers with status 200 for the bearer it was given: the live session of a user. The website rechecks a signed-in editor's session with it (plan H9) and compares sessionId and principalId with the sealed session.","$comment":"kind is const user: a machine caller is never an editor. Other members are tolerated. Shape from sfx-api sej/read-api-session.sej.json; not yet observed with a real account (plan I0.1).","type":"object","required":["status","kind","principalId","sessionId","sessionExpiresAt"],"properties":{"status":{"const":"READ"},"kind":{"const":"user"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"sessionExpiresAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant"}},"examples":[{"status":"READ","kind":"user","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","sessionExpiresAt":"2026-11-12T06:00:00.1234567Z"}]};
+export const validate_whoami = validate515;
+const schema765 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json","title":"SideFX API session read","description":"What GET /sfx/v1/session answers with status 200 for the bearer it was given: the live session of a user. The website rechecks a signed-in editor's session with it (plan H9) and compares sessionId and principalId with the sealed session.","$comment":"kind is const user: a machine caller is never an editor. Other members are tolerated. Shape from sfx-api sej/read-api-session.sej.json; not yet observed with a real account (plan I0.1).","type":"object","required":["status","kind","principalId","sessionId","sessionExpiresAt"],"properties":{"status":{"const":"READ"},"kind":{"const":"user"},"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"sessionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/uuid"},"sessionExpiresAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant"}},"examples":[{"status":"READ","kind":"user","principalId":"565de6d4-0b8e-4c4f-9d1a-2f6c0a7e9b31","sessionId":"ca674d69-5f0e-4d6b-8a7e-0c9b3d2e1f40","sessionExpiresAt":"2026-11-12T06:00:00.1234567Z"}]};
 
-function validate467(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate515(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-api/whoami/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate467.evaluated;
+const evaluated0 = validate515.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -7319,7 +7925,7 @@ errors++;
 if(data.sessionExpiresAt !== undefined){
 let data4 = data.sessionExpiresAt;
 if(typeof data4 === "string"){
-if(!pattern326.test(data4)){
+if(!pattern411.test(data4)){
 const err11 = {instancePath:instancePath+"/sessionExpiresAt",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/instant/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -7352,10 +7958,10 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate467.errors = vErrors;
+validate515.errors = vErrors;
 return errors === 0;
 }
-validate467.evaluated = {"props":{"status":true,"kind":true,"principalId":true,"sessionId":true,"sessionExpiresAt":true},"dynamicProps":false,"dynamicItems":false};
+validate515.evaluated = {"props":{"status":true,"kind":true,"principalId":true,"sessionId":true,"sessionExpiresAt":true},"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/external/sfx-api). */
 export const schemas = {
@@ -7451,10 +8057,10 @@ export const schemas = {
   },
   "circuits": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v1.json",
+    "$id": "https://www.sidefx.io/contracts/external/sfx-api/circuits/v2.json",
     "title": "SideFX API circuit catalog",
-    "description": "What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). The website reads it, always with the signed-in person's own bearer and never while a public page renders (docs/sfx-api-integration-plan.md, H6): when an editor captures a reading (src/policy/estate-readings.json), and when a person opens the workbench's network page or home, whose declared services it resolves (docs/gcp-integration-plan.md section 5.1).",
-    "$comment": "Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). Other members (definitionDigest, name, mode, declaredRootCount, declaredRootScenarioId, scenarioCount, userStory as a string holding JSON, promise, circuitAvailable) are tolerated, typed or absent, since no reading uses them; a member whose value is null is left out, never sent as null. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB. Not yet observed with a real account (plan I0.1). An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero.",
+    "description": "What GET /sfx/v1/circuits answers with status 200 for a signed-in caller: the estate's declared capabilities, one element per capability across every namespace, as a bare array sorted by capabilityId (sfx-api operation read-circuit-catalog, estate capability list-capabilities). The website reads it, always with the signed-in person's own bearer and never while a public page renders (docs/sfx-api-integration-plan.md, H6): when an editor captures a reading (src/policy/estate-readings.json); when a person opens the workbench's network page, its home or a conversation, whose declared services it resolves (docs/gcp-integration-plan.md section 5.1); and in the Capability Composer, when its catalog panel opens or searches and when a card is placed, resolved or re-pinned (docs/capability-composer-plan.md CC3, CD14).",
+    "$comment": "Strict on what the website uses, tolerant of the rest, because the API owns its variability (plan section 5): the answer is an array, and every element is a capability, named by the members every row carries, capabilityId and namespaceId (one element per pair: the estate's key). v2 (docs/capability-composer-plan.md 4.5, CD14): the members the Capability Composer's catalog panel shows are typed, each optional, with its type and a bound: name (the declared name; a row without one shows its id, X8), promise, definitionDigest (what a card pins, sha256 and 64 lower-case hex digits), scenarioCount, circuitAvailable; and the other members the sources record, typed as recorded: mode, declaredRootCount, declaredRootScenarioId and userStory (a string holding JSON, never parsed by the website). No minimum length: an empty string is a string, and the website shows an empty name or promise as absent. A member whose value is null is left out, never sent as null; any other member is still tolerated. Every answer v1 accepted whose rows carry these members with the types the sources record stays valid. The body states no count: a reading counts the array. Sources: sfx-api at f97bd66 (operation read-circuit-catalog, input {}, no paging), sfx-platform's client (clients/api/workspace.mjs refuses anything but an array) and a catalog recorded in sfx-embody (2026-09-30); 740 capabilities on 2026-10-31, about 0.6 MB; 836 entries in the catalogue baseline of 2026-11-11. Not yet observed with a real account (plan I0.1); EV4 (what a real account's catalog row carries, recorded as an example here) is pending: the owner's CLI session expired before the evidence read. An empty estate may answer null rather than []: that violates this contract, so a capture reports the API unavailable rather than storing a zero, and the catalog panel says the catalog could not be read. EV4 (2026-11-13, docs/records/compose-evidence-2026-11-13.json, 840 rows): every member typed here is carried with these types; a promise may be empty; circuitAvailable is false on every row although the scenario read answers for those capabilities, so the Capability Composer does not read it as whether a circuit can be read.",
     "type": "array",
     "maxItems": 100000,
     "items": {
@@ -7473,6 +8079,52 @@ export const schemas = {
           "type": "string",
           "minLength": 1,
           "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 2000,
+          "$comment": "v2: the capability's declared name, as declared. The catalog panel shows it; absent or blank, the panel shows the id and says it has no declared name (X8)."
+        },
+        "promise": {
+          "type": "string",
+          "maxLength": 20000,
+          "$comment": "v2: what the capability promises, as declared. The catalog panel shows it and searches it."
+        },
+        "definitionDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "$comment": "v2: the digest of the capability's definition: the revision a card pins (CC3, X6). A row without one is listed and cannot be pinned."
+        },
+        "scenarioCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "$comment": "v2: how many scenarios the capability declares."
+        },
+        "circuitAvailable": {
+          "type": "boolean",
+          "$comment": "v2: whether the capability's circuit can be read (its scenario read)."
+        },
+        "mode": {
+          "type": "string",
+          "maxLength": 200,
+          "$comment": "v2: typed as recorded (capability); no reading uses it."
+        },
+        "declaredRootCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "$comment": "v2: typed as recorded; no reading uses it."
+        },
+        "declaredRootScenarioId": {
+          "type": "string",
+          "maxLength": 400,
+          "$comment": "v2: typed as recorded; no reading uses it."
+        },
+        "userStory": {
+          "type": "string",
+          "maxLength": 20000,
+          "$comment": "v2: a string holding JSON (actor, intent, outcome), as recorded. The website never parses it."
         }
       }
     },
@@ -7503,10 +8155,10 @@ export const schemas = {
   },
   "details": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/external/sfx-api/details/v1.json",
+    "$id": "https://www.sidefx.io/contracts/external/sfx-api/details/v2.json",
     "title": "Capability details read",
     "description": "The answer to GET /sfx/v1/circuits/{capabilityId}/details (operation readCircuitDetails): a capability's declaration as the estate reads it (read-capability-details, capability-details.v1). 200 when status is READ, NOT_SELECTED or NAMESPACE_MISMATCH; the same document with status NOT_FOUND answers 404, which the client reads as not found. Only READ carries sets: 45 named arrays of rows, each row with every column (null as null), an empty set being one row whose row_state is EMPTY.",
-    "$comment": "Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative.",
+    "$comment": "Strict on the members the workbench shows from a declaration (src/server/workbench/declarations.js; X1): the status and the capability echoed, its namespace and version, and the rows of capability_intent (name, promise, user story, the root scenario's outcome variants with their classification), contracts (the input and outcome contract ids), scenarios (counted, and each named with its given, when and then) and scenario_outputs (each outcome's declared meaning); every other set and column is tolerated. The answer carries no definition digest of the capability (readingDefinitionSha256 is the reader procedure's own digest): the workbench takes the capability's digest from the catalog and its revision from capabilityVersionPk. No set carries a contract's schema body: that is the scenario read's (?detailId=contract:<pk>). Sources: sfx-embody sql/migrations/declare-capability-details-reading.sql (the document, the status rule, the sets and their columns), sfx-platform clients/api/workspace.mjs; the first example is the envelope recorded for render-markdown-html-page on 2026-11-11 (sfx-platform docs/gcp-integration/catalogue-baseline-2026-11-11.json) with its recorded contracts row, and capability_intent and scenario_outputs rows assembled from the reader's columns and that baseline's intent and outcome text; the second is a NOT_FOUND document from the code, readAt illustrative. v2: the scenarios set's scenario_id, scenario_name, is_root, given, when and then typed (each optional), so a declaration's scenarios can be named and read as declared (EV2 confirmed the columns); every answer v1 accepted with those columns as the reader writes them stays valid.",
     "type": "object",
     "additionalProperties": true,
     "required": [
@@ -7611,8 +8263,37 @@ export const schemas = {
           "scenarios": {
             "type": "array",
             "maxItems": 5000,
+            "$comment": "v2: each scenario row's id, name, whether it is the root scenario, and its given, when and then, the members the Capability Composer shows (its inspector's scenarios and an expanded card's Event: docs/capability-composer-plan.md 3.5, screen 5), typed as the reader's columns are (cells: a string or null; is_root a boolean or null); every other column tolerated. First evidence (EV2, docs/records/compose-evidence-2026-11-13.json) confirmed the columns on every row of the set: capability_id, event_ids, given, input_contract_ids, input_ids, is_root, outcome_contract_ids, outcome_ids, result_set, row_state, scenario_id, scenario_name, scenario_pk, scenario_version_pk, terminals, then, variants, when.",
             "items": {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "scenario_id": {
+                  "$ref": "#/$defs/cell"
+                },
+                "scenario_name": {
+                  "$ref": "#/$defs/cell"
+                },
+                "given": {
+                  "$ref": "#/$defs/cell"
+                },
+                "when": {
+                  "$ref": "#/$defs/cell"
+                },
+                "then": {
+                  "$ref": "#/$defs/cell"
+                },
+                "is_root": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              }
             }
           },
           "scenario_outputs": {

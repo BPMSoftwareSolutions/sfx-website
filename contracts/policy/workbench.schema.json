@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v3.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v5.json",
   "title": "Workbench policy",
-  "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1).",
+  "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -21,7 +21,8 @@
     "review",
     "declarationCacheSeconds",
     "inspection",
-    "actions"
+    "actions",
+    "compose"
   ],
   "properties": {
     "$schema": {
@@ -477,6 +478,195 @@
       "additionalProperties": false,
       "$comment": "v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1). Source of the generated enum workbench-action-ids.",
       "properties": {}
+    },
+    "compose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roles",
+        "compositionsPerPrincipal",
+        "cardsMax",
+        "bindingsMax",
+        "revisionsKept",
+        "historyMax",
+        "titleMaxChars",
+        "searchMaxChars",
+        "catalogRowsShown",
+        "instructionMaxChars",
+        "walkthroughStepsMax",
+        "grid",
+        "card",
+        "gridPixels",
+        "circuitItemsShown",
+        "replayRunsShown",
+        "proposal",
+        "proposalsKept"
+      ],
+      "$comment": "v4 (docs/capability-composer-plan.md 7.3, CC15): every bound of the Capability Composer, each within the stored contracts' own (workbench/composition, workbench/compose-defs), so a value here can only tighten them. A check's timeout and how long its answer is reused join with the check (U31); the proposal contract OV3's answer must name to change a canvas joins as compose.proposal, const, when the estate declares it (CC9).",
+      "properties": {
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inputs",
+            "products"
+          ],
+          "$comment": "CC14: which contract roles, as the details read answers them (contract_role), are a card's inputs and which its products. A role in neither list is a declared contract of the card, not a port (V5). The literal `INPUT` that src/server/workbench/declarations.js held moved here. Values from the catalogue baseline of 2026-11-11 (every recorded contract row is INPUT or OUTCOME); EV2 confirmed them on 2026-11-13: every contract row of 31 capabilities' details reads is INPUT or OUTCOME.",
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            },
+            "products": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+              }
+            }
+          }
+        },
+        "compositionsPerPrincipal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Compositions one person keeps."
+        },
+        "cardsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Cards per candidate: at most the stored contract's 200."
+        },
+        "bindingsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 400,
+          "$comment": "Bindings per candidate: at most the stored contract's 400."
+        },
+        "revisionsKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "$comment": "Candidate revisions kept per composition (the trail); older ones are removed."
+        },
+        "historyMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Undo and redo steps kept: at most the stored history's 200."
+        },
+        "titleMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 200,
+          "$comment": "A composition's title: at most the stored contract's 200."
+        },
+        "searchMaxChars": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 80,
+          "$comment": "The catalog search text: at most query/workbench q's 80."
+        },
+        "catalogRowsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Catalog rows the panel shows for one search."
+        },
+        "instructionMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 8000,
+          "$comment": "An instruction to OV3: at most the post contract's 8000. The composed objective is bounded by limits.objectiveMaxChars (CD9)."
+        },
+        "walkthroughStepsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "A walkthrough's steps shown (U32)."
+        },
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "$comment": "The canvas's extent, in grid units: at most the stored coordinate's 999.",
+          "properties": {
+            "columns": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 999
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 999
+            }
+          }
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "$comment": "A card's footprint in grid units, for placing and arranging: the renderer draws within it.",
+          "properties": {
+            "columns": {
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 40
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 40
+            }
+          }
+        },
+        "gridPixels": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 64,
+          "$comment": "The size of one grid unit when the canvas is drawn, in CSS pixels."
+        },
+        "circuitItemsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "The deeper items an expanded card draws from its circuit read (the navigation's items, by kind; docs/capability-composer-plan.md 3.5). The read may answer thousands; the rest are counted, never dropped silently (V5)."
+        },
+        "replayRunsShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "The person's finished runs an evidence replay lists to choose from, newest first (RP2): at most the simulate view's 200; how many older ones are not listed is said (X4)."
+        },
+        "proposal": {
+          "const": "composition-change-proposal.v1",
+          "$comment": "v5, CC9: the outcome contract id that makes an OV3 answer a proposal for a composition: the composed objective names it to OV3 (content/workbench-compose ask.format {contract}), and an answer naming it is validated against workbench/composition-proposal v1, whose contractId is the same const. No module names it (plan 4.5). The estate declares no outcome contract for a change proposal yet (U34), so the website declares this one; when the estate declares its own, this pin moves to it, a schema change."
+        },
+        "proposalsKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "v5, CC15: how many proposals' dispositions a composition keeps (workbench/composition proposals; at most its maxItems), the newest kept."
+        }
+      }
     }
-  }
+  },
+  "$comment": "v5: compose.proposal, the outcome contract id that makes an OV3 answer a composition's proposal (CC9), and compose.proposalsKept."
 }

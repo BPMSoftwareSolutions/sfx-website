@@ -49,7 +49,12 @@
     "stepsMax": 60,
     "keptMax": 20,
     "retrySeconds": 30,
-    "reconnectDelaysMs": [250, 500, 1000, 2000],
+    "reconnectDelaysMs": [
+      250,
+      500,
+      1000,
+      2000
+    ],
     "maxFollowers": 20
   },
   "evidence": {
@@ -78,5 +83,38 @@
       "provider_reference_joins"
     ]
   },
-  "actions": {}
+  "actions": {},
+  "compose": {
+    "roles": {
+      "inputs": [
+        "INPUT"
+      ],
+      "products": [
+        "OUTCOME"
+      ]
+    },
+    "compositionsPerPrincipal": 50,
+    "cardsMax": 40,
+    "bindingsMax": 80,
+    "revisionsKept": 100,
+    "historyMax": 50,
+    "titleMaxChars": 80,
+    "searchMaxChars": 80,
+    "catalogRowsShown": 50,
+    "instructionMaxChars": 2000,
+    "walkthroughStepsMax": 40,
+    "grid": {
+      "columns": 120,
+      "rows": 80
+    },
+    "card": {
+      "columns": 10,
+      "rows": 8
+    },
+    "gridPixels": 24,
+    "circuitItemsShown": 12,
+    "replayRunsShown": 20,
+    "proposal": "composition-change-proposal.v1",
+    "proposalsKept": 20
+  }
 }

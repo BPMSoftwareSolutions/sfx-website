@@ -1,0 +1,4766 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-compose/v3.json",
+  "title": "Capability Composer copy",
+  "description": "src/content/workbench-compose.json: the Capability Composer's own words (docs/capability-composer-plan.md 6.6 and 8): the frame's, and each region's (the compositions page, the catalog panel, the canvas and its status strip, the inspector and the outline, the simulate and review pages, the OV3 panel), every empty state, and the template that composes an ask. Page titles and notices are content/workbench's. v2: the frame's facts worded once (frame.facts).",
+  "$comment": "CC14 (X1, V1): the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: \"Composer\" alone is the objective's text box, never this surface (CD16). v3: ask.format and the template that asks for a proposal; the proposal's words (CC9).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "frame",
+    "list",
+    "catalog",
+    "canvas",
+    "edits",
+    "simulate",
+    "ask",
+    "proposal"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface",
+        "rail",
+        "modes",
+        "menu",
+        "confirm",
+        "newComposition",
+        "defaultTitle",
+        "regions",
+        "session",
+        "compose",
+        "copyTitle",
+        "panels",
+        "facts",
+        "palette",
+        "replay",
+        "announce"
+      ],
+      "$comment": "The page's frame (6.7): its name, the modes, the composition's menu and delete confirmation, the regions' names, and what a viewer with no SideFX session is told. The command palette's composer entries, the replay link from a finished turn, and what the canvas announces while a card is moved or a connector drawn (6.8).",
+      "properties": {
+        "surface": {
+          "$ref": "#/$defs/text"
+        },
+        "rail": {
+          "$ref": "#/$defs/text"
+        },
+        "compose": {
+          "$ref": "#/$defs/text",
+          "$comment": "The breadcrumb's first step."
+        },
+        "modes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "compose",
+            "simulate",
+            "review"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "compose": {
+              "$ref": "#/$defs/text"
+            },
+            "simulate": {
+              "$ref": "#/$defs/text"
+            },
+            "review": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "menu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "rename",
+            "duplicate",
+            "delete",
+            "title",
+            "save"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "rename": {
+              "$ref": "#/$defs/text"
+            },
+            "duplicate": {
+              "$ref": "#/$defs/text"
+            },
+            "delete": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "save": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "confirm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text",
+            "delete",
+            "cancel"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "delete": {
+              "$ref": "#/$defs/text"
+            },
+            "cancel": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "newComposition": {
+          "$ref": "#/$defs/text"
+        },
+        "defaultTitle": {
+          "$ref": "#/$defs/text",
+          "$comment": "The title a composition started without one takes."
+        },
+        "regions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalog",
+            "canvas",
+            "inspector",
+            "outline",
+            "ov3",
+            "status"
+          ],
+          "$comment": "Each region's accessible name.",
+          "properties": {
+            "catalog": {
+              "$ref": "#/$defs/text"
+            },
+            "canvas": {
+              "$ref": "#/$defs/text"
+            },
+            "inspector": {
+              "$ref": "#/$defs/text"
+            },
+            "outline": {
+              "$ref": "#/$defs/text"
+            },
+            "ov3": {
+              "$ref": "#/$defs/text"
+            },
+            "status": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "session": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "needsIdentity",
+            "needsIdentityText",
+            "disabled",
+            "disabledText"
+          ],
+          "properties": {
+            "needsIdentity": {
+              "$ref": "#/$defs/text"
+            },
+            "needsIdentityText": {
+              "$ref": "#/$defs/text"
+            },
+            "disabled": {
+              "$ref": "#/$defs/text"
+            },
+            "disabledText": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "copyTitle": {
+          "$ref": "#/$defs/text",
+          "$comment": "A duplicate's title: {title} is the original's."
+        },
+        "panels": {
+          "$ref": "#/$defs/text",
+          "$comment": "The phone's panel bar: its accessible name."
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "declaration",
+            "simulation"
+          ],
+          "$comment": "v2: the words of the three facts the frame draws itself (docs/capability-composer-plan.md 3.4, 6.5: they look the same on every screen): a binding's state, a card's declaration, a simulation's kind. Every region draws them from here.",
+          "properties": {
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unchecked",
+                "holds",
+                "fails",
+                "stale",
+                "unavailable",
+                "notPublished",
+                "was",
+                "wasHolds",
+                "wasFails",
+                "staleHeld",
+                "staleFailed",
+                "text"
+              ],
+              "properties": {
+                "unchecked": {
+                  "$ref": "#/$defs/text"
+                },
+                "holds": {
+                  "$ref": "#/$defs/text"
+                },
+                "fails": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "was": {
+                  "$ref": "#/$defs/text"
+                },
+                "wasHolds": {
+                  "$ref": "#/$defs/text"
+                },
+                "wasFails": {
+                  "$ref": "#/$defs/text"
+                },
+                "staleHeld": {
+                  "$ref": "#/$defs/text"
+                },
+                "staleFailed": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "unchecked",
+                    "holds",
+                    "fails",
+                    "stale",
+                    "unavailable",
+                    "notPublished"
+                  ],
+                  "properties": {
+                    "unchecked": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "holds": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "fails": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "stale": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "notPublished": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            },
+            "declaration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "current",
+                "newer",
+                "gone",
+                "unreadable",
+                "text"
+              ],
+              "properties": {
+                "current": {
+                  "$ref": "#/$defs/text"
+                },
+                "newer": {
+                  "$ref": "#/$defs/text"
+                },
+                "gone": {
+                  "$ref": "#/$defs/text"
+                },
+                "unreadable": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "current",
+                    "newer",
+                    "gone",
+                    "unreadable"
+                  ],
+                  "properties": {
+                    "current": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "newer": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "gone": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "unreadable": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            },
+            "simulation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "walkthrough",
+                "fixtures",
+                "replay"
+              ],
+              "properties": {
+                "walkthrough": {
+                  "$ref": "#/$defs/text"
+                },
+                "fixtures": {
+                  "$ref": "#/$defs/text"
+                },
+                "replay": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "latest",
+            "walkthrough",
+            "review",
+            "check",
+            "checkNone"
+          ],
+          "$comment": "The command palette's composer entries (6.8): the latest composition (every page), and the open composition's Walkthrough, Review and Check, drawn unavailable while no check is published to this consumer (U31). New composition is newComposition.",
+          "properties": {
+            "latest": {
+              "$ref": "#/$defs/text"
+            },
+            "walkthrough": {
+              "$ref": "#/$defs/text"
+            },
+            "review": {
+              "$ref": "#/$defs/text"
+            },
+            "check": {
+              "$ref": "#/$defs/text"
+            },
+            "checkNone": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "replay": {
+          "$ref": "#/$defs/text",
+          "$comment": "From a finished turn of a composition's own conversation that kept evidence (6.8): its link to the evidence replay over the composition."
+        },
+        "announce": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "move",
+            "drag",
+            "at",
+            "placed",
+            "stays",
+            "connect",
+            "connectNone",
+            "draw",
+            "over",
+            "bind",
+            "cancelled"
+          ],
+          "$comment": "What the canvas's polite status line says while a card is moved or a connector drawn, by the keyboard's modes (6.8) or a pointer: when it starts, moves, ends or is cancelled. Carried in the composer page's data attributes; public/js/workbench-compose.js fills {card} (the card's accessible name as the canvas renders it), {x} and {y} (its column and row), and {contract} (an input's contract id, as drawn): every word about a capability or a contract is data (CC14).",
+          "properties": {
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "drag": {
+              "$ref": "#/$defs/text"
+            },
+            "at": {
+              "$ref": "#/$defs/text"
+            },
+            "placed": {
+              "$ref": "#/$defs/text"
+            },
+            "stays": {
+              "$ref": "#/$defs/text"
+            },
+            "connect": {
+              "$ref": "#/$defs/text"
+            },
+            "connectNone": {
+              "$ref": "#/$defs/text"
+            },
+            "draw": {
+              "$ref": "#/$defs/text"
+            },
+            "over": {
+              "$ref": "#/$defs/text"
+            },
+            "bind": {
+              "$ref": "#/$defs/text"
+            },
+            "cancelled": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    "list": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "lede",
+        "titleLabel",
+        "yours",
+        "count",
+        "empty",
+        "emptyText",
+        "needsIdentity",
+        "needsIdentityText",
+        "limit",
+        "limitText",
+        "draft",
+        "derived",
+        "cardOne",
+        "cards",
+        "bindingOne",
+        "bindings",
+        "revision",
+        "edited",
+        "options",
+        "checkNotPublished",
+        "held",
+        "heldOne",
+        "admissible",
+        "notAdmissible",
+        "checked",
+        "yourRead",
+        "readBy",
+        "assemblies",
+        "assembliesSub"
+      ],
+      "$comment": "The compositions page (screen 1): its heading and lede, the New composition form, the list's size, its empty states and its limit, and each row's last check as read (its fact in the frame's words, frame.facts, v2).",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "lede": {
+          "$ref": "#/$defs/text"
+        },
+        "titleLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "yours": {
+          "$ref": "#/$defs/text"
+        },
+        "count": {
+          "$ref": "#/$defs/text",
+          "$comment": "How many the person keeps, of the most one person may: {count} and {limit}."
+        },
+        "empty": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyText": {
+          "$ref": "#/$defs/text"
+        },
+        "needsIdentity": {
+          "$ref": "#/$defs/text"
+        },
+        "needsIdentityText": {
+          "$ref": "#/$defs/text"
+        },
+        "limit": {
+          "$ref": "#/$defs/text",
+          "$comment": "At the limit: {limit} is policy compose.compositionsPerPrincipal."
+        },
+        "limitText": {
+          "$ref": "#/$defs/text"
+        },
+        "draft": {
+          "$ref": "#/$defs/text"
+        },
+        "derived": {
+          "$ref": "#/$defs/text",
+          "$comment": "A composition derived from an admitted assembly: {name} is the assembly as answered, {revision} its revision."
+        },
+        "cardOne": {
+          "$ref": "#/$defs/text"
+        },
+        "cards": {
+          "$ref": "#/$defs/text"
+        },
+        "bindingOne": {
+          "$ref": "#/$defs/text"
+        },
+        "bindings": {
+          "$ref": "#/$defs/text"
+        },
+        "revision": {
+          "$ref": "#/$defs/text"
+        },
+        "edited": {
+          "$ref": "#/$defs/text",
+          "$comment": "{time} is when the composition was last changed."
+        },
+        "options": {
+          "$ref": "#/$defs/text",
+          "$comment": "The row menu's accessible name: {title} is the composition's."
+        },
+        "checkNotPublished": {
+          "$ref": "#/$defs/text"
+        },
+        "held": {
+          "$ref": "#/$defs/text",
+          "$comment": "{held} of {count} judged bindings hold, each by the estate's own answer."
+        },
+        "heldOne": {
+          "$ref": "#/$defs/text"
+        },
+        "admissible": {
+          "$ref": "#/$defs/text"
+        },
+        "notAdmissible": {
+          "$ref": "#/$defs/text"
+        },
+        "checked": {
+          "$ref": "#/$defs/text"
+        },
+        "yourRead": {
+          "$ref": "#/$defs/text"
+        },
+        "readBy": {
+          "$ref": "#/$defs/text",
+          "$comment": "Someone else's read: {name} is their name, or their principal shortened."
+        },
+        "assemblies": {
+          "$ref": "#/$defs/text",
+          "$comment": "The heading of the admitted assemblies the simulate track lists below the compositions."
+        },
+        "assembliesSub": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "search",
+        "placeholder",
+        "submit",
+        "sections",
+        "all",
+        "total",
+        "count",
+        "more",
+        "read",
+        "idle",
+        "idleText",
+        "add",
+        "addTo",
+        "noName",
+        "noRevision",
+        "scenarioOne",
+        "scenarios",
+        "onCanvas",
+        "none",
+        "noneSection",
+        "noneText",
+        "unavailable",
+        "unavailableHead",
+        "unavailableText",
+        "retry",
+        "signin",
+        "signinText",
+        "disabled",
+        "disabledText",
+        "close",
+        "open"
+      ],
+      "$comment": "The catalog panel (screens 2 and 3): the search, the sections as the estate answers them, a row's facts and Add, and its states: idle, none found, unavailable, a SideFX sign-in needed, sign-in off (6.4).",
+      "properties": {
+        "search": {
+          "$ref": "#/$defs/text"
+        },
+        "placeholder": {
+          "$ref": "#/$defs/text"
+        },
+        "submit": {
+          "$ref": "#/$defs/text"
+        },
+        "sections": {
+          "$ref": "#/$defs/text"
+        },
+        "all": {
+          "$ref": "#/$defs/text"
+        },
+        "total": {
+          "$ref": "#/$defs/text",
+          "$comment": "{total} is how many capabilities the person's catalog lists."
+        },
+        "count": {
+          "$ref": "#/$defs/text",
+          "$comment": "While a search is shown: {count} matched, of {total}."
+        },
+        "more": {
+          "$ref": "#/$defs/text",
+          "$comment": "More matched than the panel shows (policy compose.catalogRowsShown)."
+        },
+        "read": {
+          "$ref": "#/$defs/text",
+          "$comment": "{time} is when the person's catalog read was made."
+        },
+        "idle": {
+          "$ref": "#/$defs/text"
+        },
+        "idleText": {
+          "$ref": "#/$defs/text",
+          "$comment": "CD14: the search is a plain filter; finding by meaning is OV3's work."
+        },
+        "add": {
+          "$ref": "#/$defs/text"
+        },
+        "addTo": {
+          "$ref": "#/$defs/text",
+          "$comment": "The Add button's accessible name: {name} is the declared name, or the id."
+        },
+        "noName": {
+          "$ref": "#/$defs/text",
+          "$comment": "X8: a row the catalog names no declared name for shows its id."
+        },
+        "noRevision": {
+          "$ref": "#/$defs/text",
+          "$comment": "A row with no definition digest: listed, and a card cannot pin it."
+        },
+        "scenarioOne": {
+          "$ref": "#/$defs/text"
+        },
+        "scenarios": {
+          "$ref": "#/$defs/text"
+        },
+        "onCanvas": {
+          "$ref": "#/$defs/text",
+          "$comment": "{cards} are the cards of this composition that place the capability."
+        },
+        "none": {
+          "$ref": "#/$defs/text",
+          "$comment": "{query} is the search text as asked."
+        },
+        "noneSection": {
+          "$ref": "#/$defs/text",
+          "$comment": "{section} is the namespace asked."
+        },
+        "noneText": {
+          "$ref": "#/$defs/text"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/text"
+        },
+        "unavailableHead": {
+          "$ref": "#/$defs/text"
+        },
+        "unavailableText": {
+          "$ref": "#/$defs/text",
+          "$comment": "The catalog is never stored and a failed read is not kept, so no earlier read is shown."
+        },
+        "retry": {
+          "$ref": "#/$defs/text"
+        },
+        "signin": {
+          "$ref": "#/$defs/text"
+        },
+        "signinText": {
+          "$ref": "#/$defs/text"
+        },
+        "disabled": {
+          "$ref": "#/$defs/text"
+        },
+        "disabledText": {
+          "$ref": "#/$defs/text"
+        },
+        "close": {
+          "$ref": "#/$defs/text"
+        },
+        "open": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "describe",
+        "drop",
+        "emptyTitle",
+        "emptyText",
+        "place",
+        "ask",
+        "card",
+        "binding",
+        "tools",
+        "viewpoints",
+        "altitudes",
+        "viewpointBar",
+        "altitudeBar",
+        "status"
+      ],
+      "$comment": "The canvas track's words (docs/capability-composer-plan.md 6.3 screens 2, 4, 6 to 8, 11 to 14; 6.6; 6.7): the canvas, its cards and connectors, its toolbar, the viewpoint and altitude bars, and the status strip. The three facts the frame draws itself are frame.facts's, worded once (v2). The words about a capability, a contract or a finding are data, never here (CC14). The altitudes are named in plain words except Capability circuit until a published read confirms the estate's names for them (3.5, EV5).",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "describe": {
+          "$ref": "#/$defs/text"
+        },
+        "drop": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyText": {
+          "$ref": "#/$defs/text"
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "ask": {
+          "$ref": "#/$defs/text"
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "inputs",
+            "products",
+            "scenarios",
+            "scenario",
+            "moreContracts",
+            "pins",
+            "resolving",
+            "circuit",
+            "circuitIn",
+            "circuitEvent",
+            "circuitOut",
+            "circuitRead",
+            "circuitNone",
+            "circuitOther",
+            "circuitMore",
+            "circuitIncomplete",
+            "root",
+            "eventMore"
+          ],
+          "$comment": "A card (screen 4): its parts, the card being read, and an expanded card's capability circuit (screen 11).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "inputs": {
+              "$ref": "#/$defs/text"
+            },
+            "products": {
+              "$ref": "#/$defs/text"
+            },
+            "scenarios": {
+              "$ref": "#/$defs/text"
+            },
+            "scenario": {
+              "$ref": "#/$defs/text"
+            },
+            "moreContracts": {
+              "$ref": "#/$defs/text"
+            },
+            "pins": {
+              "$ref": "#/$defs/text"
+            },
+            "resolving": {
+              "$ref": "#/$defs/text"
+            },
+            "circuit": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitIn": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitEvent": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitOut": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitRead": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitNone": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitOther": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitMore": {
+              "$ref": "#/$defs/text"
+            },
+            "circuitIncomplete": {
+              "$ref": "#/$defs/text"
+            },
+            "root": {
+              "$ref": "#/$defs/text"
+            },
+            "eventMore": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "between",
+            "drawing"
+          ],
+          "$comment": "A connector's fact (3.4, frame fact 1): each state's word and what it says, never a lighter kind of valid for unchecked (CC4).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "between": {
+              "$ref": "#/$defs/text"
+            },
+            "drawing": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "zoomIn",
+            "zoomOut",
+            "fit",
+            "zoomNote",
+            "arrange",
+            "undo",
+            "redo",
+            "outline",
+            "viewpoint",
+            "altitude",
+            "notPublished",
+            "here"
+          ],
+          "$comment": "The canvas toolbar (6.7, 6.9).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomIn": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomOut": {
+              "$ref": "#/$defs/text"
+            },
+            "fit": {
+              "$ref": "#/$defs/text"
+            },
+            "zoomNote": {
+              "$ref": "#/$defs/text"
+            },
+            "arrange": {
+              "$ref": "#/$defs/text"
+            },
+            "undo": {
+              "$ref": "#/$defs/text"
+            },
+            "redo": {
+              "$ref": "#/$defs/text"
+            },
+            "outline": {
+              "$ref": "#/$defs/text"
+            },
+            "viewpoint": {
+              "$ref": "#/$defs/text"
+            },
+            "altitude": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "here": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "viewpoints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilities",
+            "contracts",
+            "providers",
+            "workflow",
+            "orchestration"
+          ],
+          "$comment": "Exactly one entry per value of the referenced enum (CD17).",
+          "properties": {
+            "capabilities": {
+              "$ref": "#/$defs/text"
+            },
+            "contracts": {
+              "$ref": "#/$defs/text"
+            },
+            "providers": {
+              "$ref": "#/$defs/text"
+            },
+            "workflow": {
+              "$ref": "#/$defs/text"
+            },
+            "orchestration": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"
+          }
+        },
+        "altitudes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "domain",
+            "assembly",
+            "capability",
+            "detail"
+          ],
+          "$comment": "Exactly one entry per value of the referenced enum (3.5: the names are the plan's, EV5 pending).",
+          "properties": {
+            "domain": {
+              "$ref": "#/$defs/text"
+            },
+            "assembly": {
+              "$ref": "#/$defs/text"
+            },
+            "capability": {
+              "$ref": "#/$defs/text"
+            },
+            "detail": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+          }
+        },
+        "viewpointBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "note",
+            "same",
+            "none",
+            "what"
+          ],
+          "$comment": "Screen 13: what a viewpoint draws, and that the candidate is the same in each.",
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "same": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "what": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capabilities",
+                "contracts",
+                "providers",
+                "workflow",
+                "orchestration"
+              ],
+              "properties": {
+                "capabilities": {
+                  "$ref": "#/$defs/text"
+                },
+                "contracts": {
+                  "$ref": "#/$defs/text"
+                },
+                "providers": {
+                  "$ref": "#/$defs/text"
+                },
+                "workflow": {
+                  "$ref": "#/$defs/text"
+                },
+                "orchestration": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/viewpoint"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            }
+          }
+        },
+        "altitudeBar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note",
+            "sub",
+            "from",
+            "inCard",
+            "back",
+            "domainNone",
+            "domainPlate",
+            "dimmed"
+          ],
+          "$comment": "Screen 12: where you are, what each altitude is read from, and the way back.",
+          "properties": {
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "sub": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "domain",
+                "assembly",
+                "capability",
+                "detail"
+              ],
+              "properties": {
+                "domain": {
+                  "$ref": "#/$defs/text"
+                },
+                "assembly": {
+                  "$ref": "#/$defs/text"
+                },
+                "capability": {
+                  "$ref": "#/$defs/text"
+                },
+                "detail": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            },
+            "from": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "domain",
+                "assembly",
+                "capability",
+                "detail"
+              ],
+              "properties": {
+                "domain": {
+                  "$ref": "#/$defs/text"
+                },
+                "assembly": {
+                  "$ref": "#/$defs/text"
+                },
+                "capability": {
+                  "$ref": "#/$defs/text"
+                },
+                "detail": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/altitude"
+              },
+              "$comment": "Exactly one entry per value of the referenced enum."
+            },
+            "inCard": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            },
+            "domainNone": {
+              "$ref": "#/$defs/text"
+            },
+            "domainPlate": {
+              "$ref": "#/$defs/text"
+            },
+            "dimmed": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "draft",
+            "derived",
+            "candidate",
+            "digest",
+            "layout",
+            "checked",
+            "yourRead",
+            "readBy",
+            "otherRead",
+            "current",
+            "stale",
+            "unchecked",
+            "notPublished",
+            "unavailable",
+            "admissible",
+            "notAdmissible",
+            "moved",
+            "movedOne",
+            "checkNow",
+            "checkNote"
+          ],
+          "$comment": "The status strip (6.7): draft or derived, the candidate and layout revisions, the last check as kept, and Check now, not available until a check is published (U31).",
+          "properties": {
+            "draft": {
+              "$ref": "#/$defs/text"
+            },
+            "derived": {
+              "$ref": "#/$defs/text"
+            },
+            "candidate": {
+              "$ref": "#/$defs/text"
+            },
+            "digest": {
+              "$ref": "#/$defs/text"
+            },
+            "layout": {
+              "$ref": "#/$defs/text"
+            },
+            "checked": {
+              "$ref": "#/$defs/text"
+            },
+            "yourRead": {
+              "$ref": "#/$defs/text"
+            },
+            "readBy": {
+              "$ref": "#/$defs/text"
+            },
+            "otherRead": {
+              "$ref": "#/$defs/text"
+            },
+            "current": {
+              "$ref": "#/$defs/text"
+            },
+            "stale": {
+              "$ref": "#/$defs/text"
+            },
+            "unchecked": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "admissible": {
+              "$ref": "#/$defs/text"
+            },
+            "notAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "moved": {
+              "$ref": "#/$defs/text"
+            },
+            "movedOne": {
+              "$ref": "#/$defs/text"
+            },
+            "checkNow": {
+              "$ref": "#/$defs/text"
+            },
+            "checkNote": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    "edits": {
+      "type": "object",
+      "additionalProperties": false,
+      "$comment": "The inspector, the outline form and the trail: the edits track's. The words of the frame's facts (3.4) are frame.facts, worded once for every region (6.5). whyInstruction: the instruction Ask OV3 why sends about a binding (the ask track composes it into the objective, CD8).",
+      "required": [
+        "revision",
+        "inspector",
+        "card",
+        "binding",
+        "whyInstruction",
+        "findings",
+        "trail",
+        "outline"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/text"
+        },
+        "inspector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "close",
+            "noneTitle",
+            "noneText",
+            "findings",
+            "trail"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "close": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            },
+            "findings": {
+              "$ref": "#/$defs/text"
+            },
+            "trail": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "pins",
+            "read",
+            "you",
+            "answer",
+            "keptTitle",
+            "keptGone",
+            "keptUnreadable",
+            "keptUndeclared",
+            "declared",
+            "declaredNow",
+            "newerWords",
+            "promise",
+            "story",
+            "promiseNone",
+            "storyNone",
+            "more",
+            "less",
+            "newer",
+            "newerText",
+            "diff",
+            "changed",
+            "same",
+            "members",
+            "drops",
+            "dropsOne",
+            "dropsNone",
+            "takeUnavailable",
+            "take",
+            "takeNote",
+            "contracts",
+            "inputs",
+            "products",
+            "others",
+            "othersNote",
+            "contractsNote",
+            "none",
+            "from",
+            "to",
+            "scenarios",
+            "scenariosNow",
+            "scenariosKept",
+            "given",
+            "when",
+            "then",
+            "variants",
+            "meaningNone",
+            "meaningKept",
+            "revision",
+            "expand",
+            "collapse",
+            "service",
+            "serviceNote",
+            "remove",
+            "undoNote"
+          ],
+          "properties": {
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "pins": {
+              "$ref": "#/$defs/text"
+            },
+            "read": {
+              "$ref": "#/$defs/text"
+            },
+            "you": {
+              "$ref": "#/$defs/text"
+            },
+            "answer": {
+              "$ref": "#/$defs/text"
+            },
+            "keptTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "keptGone": {
+              "$ref": "#/$defs/text"
+            },
+            "keptUnreadable": {
+              "$ref": "#/$defs/text"
+            },
+            "keptUndeclared": {
+              "$ref": "#/$defs/text"
+            },
+            "declared": {
+              "$ref": "#/$defs/text"
+            },
+            "declaredNow": {
+              "$ref": "#/$defs/text"
+            },
+            "newerWords": {
+              "$ref": "#/$defs/text"
+            },
+            "promise": {
+              "$ref": "#/$defs/text"
+            },
+            "story": {
+              "$ref": "#/$defs/text"
+            },
+            "promiseNone": {
+              "$ref": "#/$defs/text"
+            },
+            "storyNone": {
+              "$ref": "#/$defs/text"
+            },
+            "more": {
+              "$ref": "#/$defs/text"
+            },
+            "less": {
+              "$ref": "#/$defs/text"
+            },
+            "newer": {
+              "$ref": "#/$defs/text"
+            },
+            "newerText": {
+              "$ref": "#/$defs/text"
+            },
+            "diff": {
+              "$ref": "#/$defs/text"
+            },
+            "changed": {
+              "$ref": "#/$defs/text"
+            },
+            "same": {
+              "$ref": "#/$defs/text"
+            },
+            "members": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "contracts",
+                "scenarios",
+                "variants"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/text"
+                },
+                "contracts": {
+                  "$ref": "#/$defs/text"
+                },
+                "scenarios": {
+                  "$ref": "#/$defs/text"
+                },
+                "variants": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "drops": {
+              "$ref": "#/$defs/text"
+            },
+            "dropsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "dropsNone": {
+              "$ref": "#/$defs/text"
+            },
+            "takeUnavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "take": {
+              "$ref": "#/$defs/text"
+            },
+            "takeNote": {
+              "$ref": "#/$defs/text"
+            },
+            "contracts": {
+              "$ref": "#/$defs/text"
+            },
+            "inputs": {
+              "$ref": "#/$defs/text"
+            },
+            "products": {
+              "$ref": "#/$defs/text"
+            },
+            "others": {
+              "$ref": "#/$defs/text"
+            },
+            "othersNote": {
+              "$ref": "#/$defs/text"
+            },
+            "contractsNote": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "from": {
+              "$ref": "#/$defs/text"
+            },
+            "to": {
+              "$ref": "#/$defs/text"
+            },
+            "scenarios": {
+              "$ref": "#/$defs/text"
+            },
+            "scenariosNow": {
+              "$ref": "#/$defs/text"
+            },
+            "scenariosKept": {
+              "$ref": "#/$defs/text"
+            },
+            "given": {
+              "$ref": "#/$defs/text"
+            },
+            "when": {
+              "$ref": "#/$defs/text"
+            },
+            "then": {
+              "$ref": "#/$defs/text"
+            },
+            "variants": {
+              "$ref": "#/$defs/text"
+            },
+            "meaningNone": {
+              "$ref": "#/$defs/text"
+            },
+            "meaningKept": {
+              "$ref": "#/$defs/text"
+            },
+            "revision": {
+              "$ref": "#/$defs/text"
+            },
+            "expand": {
+              "$ref": "#/$defs/text"
+            },
+            "collapse": {
+              "$ref": "#/$defs/text"
+            },
+            "service": {
+              "$ref": "#/$defs/text"
+            },
+            "serviceNote": {
+              "$ref": "#/$defs/text"
+            },
+            "remove": {
+              "$ref": "#/$defs/text"
+            },
+            "undoNote": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "ends",
+            "from",
+            "to",
+            "endsNote",
+            "drawn",
+            "by",
+            "finding",
+            "read",
+            "forRev",
+            "asItStands",
+            "answer",
+            "notJudged",
+            "notPublishedText",
+            "noneTitle",
+            "noneText",
+            "ask",
+            "askNote",
+            "remove",
+            "findings"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "ends": {
+              "$ref": "#/$defs/text"
+            },
+            "from": {
+              "$ref": "#/$defs/text"
+            },
+            "to": {
+              "$ref": "#/$defs/text"
+            },
+            "endsNote": {
+              "$ref": "#/$defs/text"
+            },
+            "drawn": {
+              "$ref": "#/$defs/text"
+            },
+            "by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "edit",
+                "remedy",
+                "proposal"
+              ],
+              "properties": {
+                "edit": {
+                  "$ref": "#/$defs/text"
+                },
+                "remedy": {
+                  "$ref": "#/$defs/text"
+                },
+                "proposal": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "finding": {
+              "$ref": "#/$defs/text"
+            },
+            "read": {
+              "$ref": "#/$defs/text"
+            },
+            "forRev": {
+              "$ref": "#/$defs/text"
+            },
+            "asItStands": {
+              "$ref": "#/$defs/text"
+            },
+            "answer": {
+              "$ref": "#/$defs/text"
+            },
+            "notJudged": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublishedText": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            },
+            "ask": {
+              "$ref": "#/$defs/text"
+            },
+            "askNote": {
+              "$ref": "#/$defs/text"
+            },
+            "remove": {
+              "$ref": "#/$defs/text"
+            },
+            "findings": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "whyInstruction": {
+          "$ref": "#/$defs/text"
+        },
+        "findings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "kicker",
+            "kickerStale",
+            "kickerNone",
+            "notPublished",
+            "notPublishedText",
+            "checked",
+            "judged",
+            "answer",
+            "asItStands",
+            "staleFor",
+            "staleNote",
+            "admissible",
+            "notAdmissible",
+            "wasAdmissible",
+            "wasNotAdmissible",
+            "summary",
+            "summaryOne",
+            "each",
+            "noBindings",
+            "departed",
+            "inspect",
+            "whole",
+            "wholeNone",
+            "notAnswered"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "kickerStale": {
+              "$ref": "#/$defs/text"
+            },
+            "kickerNone": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "notPublishedText": {
+              "$ref": "#/$defs/text"
+            },
+            "checked": {
+              "$ref": "#/$defs/text"
+            },
+            "judged": {
+              "$ref": "#/$defs/text"
+            },
+            "answer": {
+              "$ref": "#/$defs/text"
+            },
+            "asItStands": {
+              "$ref": "#/$defs/text"
+            },
+            "staleFor": {
+              "$ref": "#/$defs/text"
+            },
+            "staleNote": {
+              "$ref": "#/$defs/text"
+            },
+            "admissible": {
+              "$ref": "#/$defs/text"
+            },
+            "notAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "wasAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "wasNotAdmissible": {
+              "$ref": "#/$defs/text"
+            },
+            "summary": {
+              "$ref": "#/$defs/text"
+            },
+            "summaryOne": {
+              "$ref": "#/$defs/text"
+            },
+            "each": {
+              "$ref": "#/$defs/text"
+            },
+            "noBindings": {
+              "$ref": "#/$defs/text"
+            },
+            "departed": {
+              "$ref": "#/$defs/text"
+            },
+            "inspect": {
+              "$ref": "#/$defs/text"
+            },
+            "whole": {
+              "$ref": "#/$defs/text"
+            },
+            "wholeNone": {
+              "$ref": "#/$defs/text"
+            },
+            "notAnswered": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "trail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "kicker",
+            "kickerOne",
+            "now",
+            "current",
+            "meaning",
+            "layout",
+            "layoutText",
+            "restore",
+            "restoreLabel",
+            "undo",
+            "redo",
+            "intents",
+            "by",
+            "ref",
+            "older",
+            "none"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "kickerOne": {
+              "$ref": "#/$defs/text"
+            },
+            "now": {
+              "$ref": "#/$defs/text"
+            },
+            "current": {
+              "$ref": "#/$defs/text"
+            },
+            "meaning": {
+              "$ref": "#/$defs/text"
+            },
+            "layout": {
+              "$ref": "#/$defs/text"
+            },
+            "layoutText": {
+              "$ref": "#/$defs/text"
+            },
+            "restore": {
+              "$ref": "#/$defs/text"
+            },
+            "restoreLabel": {
+              "$ref": "#/$defs/text"
+            },
+            "undo": {
+              "$ref": "#/$defs/text"
+            },
+            "redo": {
+              "$ref": "#/$defs/text"
+            },
+            "intents": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "new",
+                "duplicate",
+                "derive",
+                "place",
+                "bind",
+                "unbind",
+                "remove",
+                "repin",
+                "apply",
+                "undo",
+                "redo",
+                "restore"
+              ],
+              "properties": {
+                "new": {
+                  "$ref": "#/$defs/text"
+                },
+                "duplicate": {
+                  "$ref": "#/$defs/text"
+                },
+                "derive": {
+                  "$ref": "#/$defs/text"
+                },
+                "place": {
+                  "$ref": "#/$defs/text"
+                },
+                "bind": {
+                  "$ref": "#/$defs/text"
+                },
+                "unbind": {
+                  "$ref": "#/$defs/text"
+                },
+                "remove": {
+                  "$ref": "#/$defs/text"
+                },
+                "repin": {
+                  "$ref": "#/$defs/text"
+                },
+                "apply": {
+                  "$ref": "#/$defs/text"
+                },
+                "undo": {
+                  "$ref": "#/$defs/text"
+                },
+                "redo": {
+                  "$ref": "#/$defs/text"
+                },
+                "restore": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "edit",
+                "remedy",
+                "proposal"
+              ],
+              "properties": {
+                "edit": {
+                  "$ref": "#/$defs/text"
+                },
+                "remedy": {
+                  "$ref": "#/$defs/text"
+                },
+                "proposal": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "ref": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "revision",
+                "composition",
+                "remedy",
+                "part"
+              ],
+              "properties": {
+                "revision": {
+                  "$ref": "#/$defs/text"
+                },
+                "composition": {
+                  "$ref": "#/$defs/text"
+                },
+                "remedy": {
+                  "$ref": "#/$defs/text"
+                },
+                "part": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "older": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "outline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "note",
+            "back",
+            "tools",
+            "cards",
+            "cardsOne",
+            "bindings",
+            "bindingsOne",
+            "inputs",
+            "products",
+            "none",
+            "from",
+            "to",
+            "offer",
+            "offerNote",
+            "choose",
+            "bind",
+            "noTargets",
+            "unbind",
+            "remove",
+            "inspect",
+            "move",
+            "position",
+            "column",
+            "row",
+            "expand",
+            "collapse",
+            "repin",
+            "menu",
+            "place",
+            "placeNote",
+            "empty",
+            "others",
+            "scenarios",
+            "scenario",
+            "arrange",
+            "undo",
+            "redo",
+            "trail",
+            "findings",
+            "keysTitle",
+            "keys",
+            "modes"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            },
+            "tools": {
+              "$ref": "#/$defs/text"
+            },
+            "cards": {
+              "$ref": "#/$defs/text"
+            },
+            "cardsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "bindings": {
+              "$ref": "#/$defs/text"
+            },
+            "bindingsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "inputs": {
+              "$ref": "#/$defs/text"
+            },
+            "products": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "from": {
+              "$ref": "#/$defs/text"
+            },
+            "to": {
+              "$ref": "#/$defs/text"
+            },
+            "offer": {
+              "$ref": "#/$defs/text"
+            },
+            "offerNote": {
+              "$ref": "#/$defs/text"
+            },
+            "choose": {
+              "$ref": "#/$defs/text"
+            },
+            "bind": {
+              "$ref": "#/$defs/text"
+            },
+            "noTargets": {
+              "$ref": "#/$defs/text"
+            },
+            "unbind": {
+              "$ref": "#/$defs/text"
+            },
+            "remove": {
+              "$ref": "#/$defs/text"
+            },
+            "inspect": {
+              "$ref": "#/$defs/text"
+            },
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "position": {
+              "$ref": "#/$defs/text"
+            },
+            "column": {
+              "$ref": "#/$defs/text"
+            },
+            "row": {
+              "$ref": "#/$defs/text"
+            },
+            "expand": {
+              "$ref": "#/$defs/text"
+            },
+            "collapse": {
+              "$ref": "#/$defs/text"
+            },
+            "repin": {
+              "$ref": "#/$defs/text"
+            },
+            "menu": {
+              "$ref": "#/$defs/text"
+            },
+            "place": {
+              "$ref": "#/$defs/text"
+            },
+            "placeNote": {
+              "$ref": "#/$defs/text"
+            },
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "others": {
+              "$ref": "#/$defs/text"
+            },
+            "scenarios": {
+              "$ref": "#/$defs/text"
+            },
+            "scenario": {
+              "$ref": "#/$defs/text"
+            },
+            "arrange": {
+              "$ref": "#/$defs/text"
+            },
+            "undo": {
+              "$ref": "#/$defs/text"
+            },
+            "redo": {
+              "$ref": "#/$defs/text"
+            },
+            "trail": {
+              "$ref": "#/$defs/text"
+            },
+            "findings": {
+              "$ref": "#/$defs/text"
+            },
+            "keysTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "keys": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "$comment": "The canvas's keyboard (6.8), as public/js/workbench-compose.js implements it: each key (a keycap's words, the shell's Ctrl and Shift among them) and what it does.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "keys",
+                  "what"
+                ],
+                "properties": {
+                  "keys": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 12,
+                      "pattern": "^[^\\u0000-\\u001f\\u007f\\s]+$"
+                    }
+                  },
+                  "what": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              }
+            },
+            "modes": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "move",
+                "connect"
+              ],
+              "properties": {
+                "move": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "what"
+                  ],
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "what": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                },
+                "connect": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "what"
+                  ],
+                  "properties": {
+                    "name": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "what": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "simulate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "states",
+        "overview",
+        "kinds",
+        "controls",
+        "replay",
+        "data",
+        "review",
+        "assembly",
+        "assemblies"
+      ],
+      "$comment": "The simulate, review and assembly pages: the simulate track's. The three simulations (3.6): the overview's rows, each kind's name, its basis, its control and why it waits; the replay's frame (and the badge a kept step puts on a card in the outline); review before admission (what blocks, the layout apart, proposing for admission); an assembly and the assemblies list. The three facts the frame draws itself (a binding's, a declaration's, a simulation's kind) are frame.facts's, worded once (v2). Every word about a capability, a contract, a finding or a step is data, never here (CC14).",
+      "properties": {
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "notPublished",
+            "notDeclared"
+          ],
+          "properties": {
+            "notPublished": {
+              "$ref": "#/$defs/text"
+            },
+            "notDeclared": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "overview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "lede",
+            "rows"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "rows": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "basis",
+                "invokes",
+                "approval",
+                "waits"
+              ],
+              "properties": {
+                "basis": {
+                  "$ref": "#/$defs/text"
+                },
+                "invokes": {
+                  "$ref": "#/$defs/text"
+                },
+                "approval": {
+                  "$ref": "#/$defs/text"
+                },
+                "waits": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "walkthrough",
+            "fixtures",
+            "replay"
+          ],
+          "properties": {
+            "walkthrough": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "basis",
+                "what",
+                "rows",
+                "act",
+                "note",
+                "absent",
+                "page"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "$ref": "#/$defs/text"
+                },
+                "what": {
+                  "$ref": "#/$defs/text"
+                },
+                "rows": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "basis",
+                    "invokes",
+                    "approval",
+                    "waits"
+                  ],
+                  "properties": {
+                    "basis": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "invokes": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "approval": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "waits": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                },
+                "act": {
+                  "$ref": "#/$defs/text"
+                },
+                "note": {
+                  "$ref": "#/$defs/text"
+                },
+                "absent": {
+                  "$ref": "#/$defs/text"
+                },
+                "page": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "fixtures": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "basis",
+                "what",
+                "rows",
+                "act",
+                "note",
+                "absent",
+                "page"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "$ref": "#/$defs/text"
+                },
+                "what": {
+                  "$ref": "#/$defs/text"
+                },
+                "rows": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "basis",
+                    "invokes",
+                    "approval",
+                    "waits"
+                  ],
+                  "properties": {
+                    "basis": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "invokes": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "approval": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "waits": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                },
+                "act": {
+                  "$ref": "#/$defs/text"
+                },
+                "note": {
+                  "$ref": "#/$defs/text"
+                },
+                "absent": {
+                  "$ref": "#/$defs/text"
+                },
+                "page": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "replay": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text",
+                "basis",
+                "what",
+                "rows",
+                "act"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "$ref": "#/$defs/text"
+                },
+                "what": {
+                  "$ref": "#/$defs/text"
+                },
+                "rows": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "basis",
+                    "invokes",
+                    "approval",
+                    "waits"
+                  ],
+                  "properties": {
+                    "basis": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "invokes": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "approval": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "waits": {
+                      "$ref": "#/$defs/text"
+                    }
+                  }
+                },
+                "act": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "controls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "off",
+            "restart",
+            "back",
+            "play",
+            "forward"
+          ],
+          "properties": {
+            "off": {
+              "$ref": "#/$defs/text"
+            },
+            "restart": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            },
+            "play": {
+              "$ref": "#/$defs/text"
+            },
+            "forward": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "replay": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kicker",
+            "choose",
+            "runs",
+            "runsSub",
+            "finished",
+            "read",
+            "keptOne",
+            "kept",
+            "keptNone",
+            "moreOne",
+            "more",
+            "noneTitle",
+            "noneText",
+            "noneNote",
+            "chooseNote",
+            "chooseText",
+            "stepNote",
+            "steps",
+            "summary",
+            "on",
+            "noCard",
+            "notYet",
+            "keptStep",
+            "timing",
+            "truncated",
+            "stepsNoneTitle",
+            "stepsNoneText",
+            "noEvidenceText",
+            "stepsUnavailableTitle",
+            "stepsUnavailableText",
+            "noGraph",
+            "noGraphText",
+            "open",
+            "record",
+            "run",
+            "digest",
+            "events"
+          ],
+          "properties": {
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "choose": {
+              "$ref": "#/$defs/text"
+            },
+            "runs": {
+              "$ref": "#/$defs/text"
+            },
+            "runsSub": {
+              "$ref": "#/$defs/text"
+            },
+            "finished": {
+              "$ref": "#/$defs/text"
+            },
+            "read": {
+              "$ref": "#/$defs/text"
+            },
+            "keptOne": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "keptNone": {
+              "$ref": "#/$defs/text"
+            },
+            "moreOne": {
+              "$ref": "#/$defs/text"
+            },
+            "more": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            },
+            "noneNote": {
+              "$ref": "#/$defs/text"
+            },
+            "chooseNote": {
+              "$ref": "#/$defs/text"
+            },
+            "chooseText": {
+              "$ref": "#/$defs/text"
+            },
+            "stepNote": {
+              "$ref": "#/$defs/text"
+            },
+            "steps": {
+              "$ref": "#/$defs/text"
+            },
+            "summary": {
+              "$ref": "#/$defs/text"
+            },
+            "on": {
+              "$ref": "#/$defs/text"
+            },
+            "noCard": {
+              "$ref": "#/$defs/text"
+            },
+            "notYet": {
+              "$ref": "#/$defs/text"
+            },
+            "keptStep": {
+              "$ref": "#/$defs/text"
+            },
+            "timing": {
+              "$ref": "#/$defs/text"
+            },
+            "truncated": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsNoneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsNoneText": {
+              "$ref": "#/$defs/text"
+            },
+            "noEvidenceText": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsUnavailableTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsUnavailableText": {
+              "$ref": "#/$defs/text"
+            },
+            "noGraph": {
+              "$ref": "#/$defs/text"
+            },
+            "noGraphText": {
+              "$ref": "#/$defs/text"
+            },
+            "open": {
+              "$ref": "#/$defs/text"
+            },
+            "record": {
+              "$ref": "#/$defs/text"
+            },
+            "run": {
+              "$ref": "#/$defs/text"
+            },
+            "digest": {
+              "$ref": "#/$defs/text"
+            },
+            "events": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "caption",
+            "copy"
+          ],
+          "properties": {
+            "caption": {
+              "$ref": "#/$defs/text"
+            },
+            "copy": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "kicker",
+            "title",
+            "lede",
+            "candidate",
+            "check",
+            "blocks",
+            "caps",
+            "binds",
+            "whole",
+            "layout",
+            "act"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "candidate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "candidate",
+                "digest",
+                "contains",
+                "capabilitiesOne",
+                "capabilities",
+                "bindingsOne",
+                "bindings",
+                "check",
+                "admissible",
+                "graph"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "candidate": {
+                  "$ref": "#/$defs/text"
+                },
+                "digest": {
+                  "$ref": "#/$defs/text"
+                },
+                "contains": {
+                  "$ref": "#/$defs/text"
+                },
+                "capabilitiesOne": {
+                  "$ref": "#/$defs/text"
+                },
+                "capabilities": {
+                  "$ref": "#/$defs/text"
+                },
+                "bindingsOne": {
+                  "$ref": "#/$defs/text"
+                },
+                "bindings": {
+                  "$ref": "#/$defs/text"
+                },
+                "check": {
+                  "$ref": "#/$defs/text"
+                },
+                "admissible": {
+                  "$ref": "#/$defs/text"
+                },
+                "graph": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "check": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "notPublished",
+                "checked",
+                "yourRead",
+                "readBy",
+                "anotherRead",
+                "current",
+                "stale",
+                "answer",
+                "answerDigest",
+                "admissible",
+                "notAdmissible",
+                "staleAnswer"
+              ],
+              "properties": {
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "checked": {
+                  "$ref": "#/$defs/text"
+                },
+                "yourRead": {
+                  "$ref": "#/$defs/text"
+                },
+                "readBy": {
+                  "$ref": "#/$defs/text"
+                },
+                "anotherRead": {
+                  "$ref": "#/$defs/text"
+                },
+                "current": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "answer": {
+                  "$ref": "#/$defs/text"
+                },
+                "answerDigest": {
+                  "$ref": "#/$defs/text"
+                },
+                "admissible": {
+                  "$ref": "#/$defs/text"
+                },
+                "notAdmissible": {
+                  "$ref": "#/$defs/text"
+                },
+                "staleAnswer": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "blocks": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "stale",
+                "notPublished",
+                "candidateNotPublished",
+                "candidateStale",
+                "notDeclared",
+                "why",
+                "whyNotPublished"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "stale": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "candidateNotPublished": {
+                  "$ref": "#/$defs/text"
+                },
+                "candidateStale": {
+                  "$ref": "#/$defs/text"
+                },
+                "notDeclared": {
+                  "$ref": "#/$defs/text"
+                },
+                "why": {
+                  "$ref": "#/$defs/text"
+                },
+                "whyNotPublished": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "caps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "pins",
+                "revision",
+                "read",
+                "newer",
+                "noneTitle",
+                "noneText"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "pins": {
+                  "$ref": "#/$defs/text"
+                },
+                "revision": {
+                  "$ref": "#/$defs/text"
+                },
+                "read": {
+                  "$ref": "#/$defs/text"
+                },
+                "newer": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneTitle": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneText": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "binds": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "noneTitle",
+                "noneText",
+                "judged",
+                "noFindings"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneTitle": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneText": {
+                  "$ref": "#/$defs/text"
+                },
+                "judged": {
+                  "$ref": "#/$defs/text"
+                },
+                "noFindings": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "whole": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "notPublishedText",
+                "staleText",
+                "noneTitle",
+                "noneText"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "notPublishedText": {
+                  "$ref": "#/$defs/text"
+                },
+                "staleText": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneTitle": {
+                  "$ref": "#/$defs/text"
+                },
+                "noneText": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "layout": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "act": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "sub",
+                "candidate",
+                "check",
+                "noCheck",
+                "absentText"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "sub": {
+                  "$ref": "#/$defs/text"
+                },
+                "candidate": {
+                  "$ref": "#/$defs/text"
+                },
+                "check": {
+                  "$ref": "#/$defs/text"
+                },
+                "noCheck": {
+                  "$ref": "#/$defs/text"
+                },
+                "absentText": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "assembly": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "page",
+            "kicker",
+            "title",
+            "lede",
+            "absentTitle",
+            "absentText",
+            "meanwhile",
+            "back"
+          ],
+          "properties": {
+            "page": {
+              "$ref": "#/$defs/text"
+            },
+            "kicker": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "absentTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "absentText": {
+              "$ref": "#/$defs/text"
+            },
+            "meanwhile": {
+              "$ref": "#/$defs/text"
+            },
+            "back": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "assemblies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "sub",
+            "absentTitle",
+            "absentText"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "sub": {
+              "$ref": "#/$defs/text"
+            },
+            "absentTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "absentText": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    "ask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "sub",
+        "full",
+        "label",
+        "placeholder",
+        "send",
+        "note",
+        "none",
+        "noneText",
+        "needsIdentity",
+        "needsIdentityText",
+        "disabled",
+        "disabledText",
+        "errors",
+        "tooLarge",
+        "size",
+        "notSent",
+        "notSentText",
+        "byReference",
+        "turn",
+        "subject",
+        "template",
+        "close",
+        "format"
+      ],
+      "$comment": "The OV3 panel (screens 21, 25, 26; designs/capability-composer core.js CC.ov3Panel, CC.inference, collaborate.js): its head, the instruction box labeled Ask OV3 and its note, why nothing can be asked, each reason an ask is refused (one per contracts/workbench/compose/ask.schema.json ask.error), what an ask carries against the objective's bound (CD9), a composed turn's parts and its answer in OV3's own frame (CC9), and the template that composes an ask: the frame's words only (CC14).",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "sub": {
+          "$ref": "#/$defs/text"
+        },
+        "full": {
+          "$ref": "#/$defs/text",
+          "$comment": "The link to the composition's full conversation (6.8)."
+        },
+        "label": {
+          "$ref": "#/$defs/text",
+          "$comment": "The instruction box's label: Ask OV3 (6.7)."
+        },
+        "placeholder": {
+          "$ref": "#/$defs/text"
+        },
+        "send": {
+          "$ref": "#/$defs/text"
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        },
+        "none": {
+          "$ref": "#/$defs/text"
+        },
+        "noneText": {
+          "$ref": "#/$defs/text"
+        },
+        "needsIdentity": {
+          "$ref": "#/$defs/text"
+        },
+        "needsIdentityText": {
+          "$ref": "#/$defs/text"
+        },
+        "disabled": {
+          "$ref": "#/$defs/text"
+        },
+        "disabledText": {
+          "$ref": "#/$defs/text"
+        },
+        "errors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "empty",
+            "too-long",
+            "too-large",
+            "busy",
+            "limit-turns",
+            "limit-conversations"
+          ],
+          "$comment": "One message per reason the instruction box shows an ask refused, with what was typed kept ({max}: the bound it broke; {chars}: what the candidate takes).",
+          "properties": {
+            "empty": {
+              "$ref": "#/$defs/text"
+            },
+            "too-long": {
+              "$ref": "#/$defs/text"
+            },
+            "too-large": {
+              "$ref": "#/$defs/text"
+            },
+            "busy": {
+              "$ref": "#/$defs/text"
+            },
+            "limit-turns": {
+              "$ref": "#/$defs/text"
+            },
+            "limit-conversations": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "tooLarge": {
+          "$ref": "#/$defs/text",
+          "$comment": "CD9: a candidate past the objective's bound is not sent, and the panel says by how much."
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "candidate",
+            "cards",
+            "cardsOne",
+            "bindings",
+            "bindingsOne",
+            "composed",
+            "chars",
+            "room",
+            "roomChars",
+            "over",
+            "overChars"
+          ],
+          "$comment": "What an ask carries (CD9): the candidate whole, its size composed against the objective's bound, the room left for the instruction or how far it is over. Counts only: no estimate (WD3).",
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/text"
+            },
+            "candidate": {
+              "$ref": "#/$defs/text"
+            },
+            "cards": {
+              "$ref": "#/$defs/text"
+            },
+            "cardsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "bindings": {
+              "$ref": "#/$defs/text"
+            },
+            "bindingsOne": {
+              "$ref": "#/$defs/text"
+            },
+            "composed": {
+              "$ref": "#/$defs/text"
+            },
+            "chars": {
+              "$ref": "#/$defs/text"
+            },
+            "room": {
+              "$ref": "#/$defs/text"
+            },
+            "roomChars": {
+              "$ref": "#/$defs/text"
+            },
+            "over": {
+              "$ref": "#/$defs/text"
+            },
+            "overChars": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "notSent": {
+          "$ref": "#/$defs/text"
+        },
+        "notSentText": {
+          "$ref": "#/$defs/text"
+        },
+        "byReference": {
+          "$ref": "#/$defs/text",
+          "$comment": "A candidate sent by reference waits on EV6 and U34 (CD9, LC3)."
+        },
+        "turn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "candidate",
+            "about",
+            "composed",
+            "chars",
+            "template",
+            "instruction",
+            "whole",
+            "wholeText",
+            "approvedAt",
+            "approved",
+            "asComposed",
+            "answer",
+            "answerText",
+            "explanation",
+            "by",
+            "notFinding"
+          ],
+          "$comment": "A turn composed from a composition, wherever it is drawn (the OV3 panel, its conversation's page): the instruction and the candidate it carried, how the objective was composed and the objective as approved (W1), and its answer in OV3's own frame, never the finding's (CC9). Today an answer is never a proposal: none is declared (U34).",
+          "properties": {
+            "from": {
+              "$ref": "#/$defs/text"
+            },
+            "candidate": {
+              "$ref": "#/$defs/text"
+            },
+            "about": {
+              "$ref": "#/$defs/text"
+            },
+            "composed": {
+              "$ref": "#/$defs/text"
+            },
+            "chars": {
+              "$ref": "#/$defs/text"
+            },
+            "template": {
+              "$ref": "#/$defs/text"
+            },
+            "instruction": {
+              "$ref": "#/$defs/text"
+            },
+            "whole": {
+              "$ref": "#/$defs/text"
+            },
+            "wholeText": {
+              "$ref": "#/$defs/text"
+            },
+            "approvedAt": {
+              "$ref": "#/$defs/text"
+            },
+            "approved": {
+              "$ref": "#/$defs/text"
+            },
+            "asComposed": {
+              "$ref": "#/$defs/text"
+            },
+            "answer": {
+              "$ref": "#/$defs/text"
+            },
+            "answerText": {
+              "$ref": "#/$defs/text"
+            },
+            "explanation": {
+              "$ref": "#/$defs/text"
+            },
+            "by": {
+              "$ref": "#/$defs/text"
+            },
+            "notFinding": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "whole",
+            "card",
+            "binding"
+          ],
+          "$comment": "What an ask is about, as the composed objective says it to OV3, in the candidate's own identifiers (the server fills {id}, {capability}, {from} and {to} from the candidate, each exactly once).",
+          "properties": {
+            "whole": {
+              "$ref": "#/$defs/text"
+            },
+            "card": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "pattern": "^(?=(?:(?!\\{id\\})[\\s\\S])*\\{id\\}(?:(?!\\{id\\})[\\s\\S])*$)(?=(?:(?!\\{capability\\})[\\s\\S])*\\{capability\\}(?:(?!\\{capability\\})[\\s\\S])*$)(?![\\s\\S]*\\{(?!(?:id|capability)\\}))"
+            },
+            "binding": {
+              "type": "string",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/text"
+                }
+              ],
+              "pattern": "^(?=(?:(?!\\{id\\})[\\s\\S])*\\{id\\}(?:(?!\\{id\\})[\\s\\S])*$)(?=(?:(?!\\{from\\})[\\s\\S])*\\{from\\}(?:(?!\\{from\\})[\\s\\S])*$)(?=(?:(?!\\{to\\})[\\s\\S])*\\{to\\}(?:(?!\\{to\\})[\\s\\S])*$)(?![\\s\\S]*\\{(?!(?:id|from|to)\\}))"
+            }
+          }
+        },
+        "template": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "#/$defs/passage"
+            }
+          ],
+          "pattern": "^(?=(?:(?!\\{title\\})[\\s\\S])*\\{title\\}(?:(?!\\{title\\})[\\s\\S])*$)(?=(?:(?!\\{revision\\})[\\s\\S])*\\{revision\\}(?:(?!\\{revision\\})[\\s\\S])*$)(?=(?:(?!\\{digest\\})[\\s\\S])*\\{digest\\}(?:(?!\\{digest\\})[\\s\\S])*$)(?=(?:(?!\\{candidate\\})[\\s\\S])*\\{candidate\\}(?:(?!\\{candidate\\})[\\s\\S])*$)(?=(?:(?!\\{subject\\})[\\s\\S])*\\{subject\\}(?:(?!\\{subject\\})[\\s\\S])*$)(?=(?:(?!\\{instruction\\})[\\s\\S])*\\{instruction\\}(?:(?!\\{instruction\\})[\\s\\S])*$)(?=(?:(?!\\{format\\})[\\s\\S])*\\{format\\}(?:(?!\\{format\\})[\\s\\S])*$)(?=(?:(?!\\{cardColumns\\})[\\s\\S])*\\{cardColumns\\}(?:(?!\\{cardColumns\\})[\\s\\S])*$)(?=(?:(?!\\{cardRows\\})[\\s\\S])*\\{cardRows\\}(?:(?!\\{cardRows\\})[\\s\\S])*$)(?=(?:(?!\\{maxX\\})[\\s\\S])*\\{maxX\\}(?:(?!\\{maxX\\})[\\s\\S])*$)(?=(?:(?!\\{maxY\\})[\\s\\S])*\\{maxY\\}(?:(?!\\{maxY\\})[\\s\\S])*$)(?![\\s\\S]*\\{(?!(?:title|revision|digest|candidate|subject|instruction|format|cardColumns|cardRows|maxX|maxY)\\}))",
+          "not": {
+            "type": "string",
+            "pattern": "[a-z0-9]\\.v[1-9]",
+            "$comment": "CC14: the template names no contract; the proposal contract id is filled into format from policy/workbench compose.proposal."
+          },
+          "$comment": "The template that composes an ask's objective on the server (4.5, CD9): each placeholder exactly once and no other ({title}: the composition's; {revision} and {digest}: the candidate's; {candidate}: its canonical form, whole, whose SHA-256 is that digest, never the layout (CC2); {subject}: what it is about; {instruction}: the person's words; {format}: ask.format, filled; {cardColumns}, {cardRows}: a card's footprint and {maxX}, {maxY}: the furthest a card may sit, from policy/workbench compose). v3: it asks for a proposal in the form ask.format gives (CC9), or prose."
+        },
+        "close": {
+          "$ref": "#/$defs/text"
+        },
+        "format": {
+          "type": "string",
+          "allOf": [
+            {
+              "$ref": "#/$defs/passage"
+            }
+          ],
+          "pattern": "^(?=(?:(?!\\{contract\\})[\\s\\S])*\\{contract\\}(?:(?!\\{contract\\})[\\s\\S])*$)(?=(?:(?!\\{product\\})[\\s\\S])*\\{product\\}(?:(?!\\{product\\})[\\s\\S])*$)(?=(?:(?!\\{input\\})[\\s\\S])*\\{input\\}(?:(?!\\{input\\})[\\s\\S])*$)(?![\\s\\S]*\\{(?!(?:contract|product|input)\\})[A-Za-z]+\\})",
+          "not": {
+            "type": "string",
+            "pattern": "[a-z0-9]\\.v[1-9]",
+            "$comment": "CC14: no contract id; {contract} is filled from policy/workbench compose.proposal."
+          },
+          "$comment": "v3 (CC9): the form of a proposal the template shows OV3: one JSON object as workbench/composition-proposal v1 admits it, each placeholder exactly once ({contract}: policy/workbench compose.proposal; {product}, {input}: the first role policy/workbench compose.roles names for each). Literal braces are the JSON's own."
+        }
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "note",
+        "noteStale",
+        "noteApplied",
+        "noteDismissed",
+        "madeFor",
+        "madeForOther",
+        "author",
+        "turn",
+        "run",
+        "asItStands",
+        "staleFor",
+        "layout",
+        "layoutHint",
+        "meaning",
+        "meaningHint",
+        "moves",
+        "move1",
+        "ops",
+        "op1",
+        "withMeaning",
+        "apply",
+        "applyLayout",
+        "applyMeaning",
+        "applied",
+        "inspect",
+        "dismiss",
+        "dismissAll",
+        "data",
+        "staleApply",
+        "staleApplyOther",
+        "askAgain",
+        "claim",
+        "contracts",
+        "contractsNote",
+        "resolved",
+        "notDeclared",
+        "notDeclaredText",
+        "unavailable",
+        "unavailableText",
+        "blocked",
+        "applyNote",
+        "asAnswered",
+        "meaningPart",
+        "ofProposal",
+        "op",
+        "from",
+        "to",
+        "product",
+        "input",
+        "revision",
+        "outcomes",
+        "scenarios",
+        "violates",
+        "violatesText",
+        "problems",
+        "actual",
+        "ghost",
+        "ghostMove",
+        "ghostPlace",
+        "ghostBind",
+        "ghostUnbind",
+        "marks",
+        "at",
+        "outline",
+        "trail"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text",
+          "$comment": "The heading of OV3’s own frame around a proposal (CC9: drawn as a proposal, naming its author)."
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        },
+        "noteStale": {
+          "$ref": "#/$defs/text"
+        },
+        "noteApplied": {
+          "$ref": "#/$defs/text"
+        },
+        "noteDismissed": {
+          "$ref": "#/$defs/text"
+        },
+        "madeFor": {
+          "$ref": "#/$defs/text"
+        },
+        "madeForOther": {
+          "$ref": "#/$defs/text"
+        },
+        "author": {
+          "$ref": "#/$defs/text"
+        },
+        "turn": {
+          "$ref": "#/$defs/text"
+        },
+        "run": {
+          "$ref": "#/$defs/text"
+        },
+        "asItStands": {
+          "$ref": "#/$defs/text"
+        },
+        "staleFor": {
+          "$ref": "#/$defs/text"
+        },
+        "layout": {
+          "$ref": "#/$defs/text"
+        },
+        "layoutHint": {
+          "$ref": "#/$defs/text"
+        },
+        "meaning": {
+          "$ref": "#/$defs/text"
+        },
+        "meaningHint": {
+          "$ref": "#/$defs/text"
+        },
+        "moves": {
+          "$ref": "#/$defs/text"
+        },
+        "move1": {
+          "$ref": "#/$defs/text"
+        },
+        "ops": {
+          "$ref": "#/$defs/text"
+        },
+        "op1": {
+          "$ref": "#/$defs/text"
+        },
+        "withMeaning": {
+          "$ref": "#/$defs/text"
+        },
+        "apply": {
+          "$ref": "#/$defs/text"
+        },
+        "applyLayout": {
+          "$ref": "#/$defs/text"
+        },
+        "applyMeaning": {
+          "$ref": "#/$defs/text"
+        },
+        "applied": {
+          "$ref": "#/$defs/text"
+        },
+        "inspect": {
+          "$ref": "#/$defs/text"
+        },
+        "dismiss": {
+          "$ref": "#/$defs/text"
+        },
+        "dismissAll": {
+          "$ref": "#/$defs/text"
+        },
+        "data": {
+          "$ref": "#/$defs/text"
+        },
+        "staleApply": {
+          "$ref": "#/$defs/text"
+        },
+        "staleApplyOther": {
+          "$ref": "#/$defs/text"
+        },
+        "askAgain": {
+          "$ref": "#/$defs/text"
+        },
+        "claim": {
+          "$ref": "#/$defs/text"
+        },
+        "contracts": {
+          "$ref": "#/$defs/text"
+        },
+        "contractsNote": {
+          "$ref": "#/$defs/text"
+        },
+        "resolved": {
+          "$ref": "#/$defs/text"
+        },
+        "notDeclared": {
+          "$ref": "#/$defs/text"
+        },
+        "notDeclaredText": {
+          "$ref": "#/$defs/text"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/text"
+        },
+        "unavailableText": {
+          "$ref": "#/$defs/text"
+        },
+        "blocked": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not-declared",
+            "unavailable",
+            "limit-cards",
+            "limit-bindings",
+            "canvas-full"
+          ],
+          "properties": {
+            "not-declared": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            },
+            "limit-cards": {
+              "$ref": "#/$defs/text"
+            },
+            "limit-bindings": {
+              "$ref": "#/$defs/text"
+            },
+            "canvas-full": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "applyNote": {
+          "$ref": "#/$defs/text"
+        },
+        "asAnswered": {
+          "$ref": "#/$defs/text"
+        },
+        "meaningPart": {
+          "$ref": "#/$defs/text"
+        },
+        "ofProposal": {
+          "$ref": "#/$defs/text"
+        },
+        "op": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "move",
+            "place",
+            "bind",
+            "unbind"
+          ],
+          "properties": {
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "place": {
+              "$ref": "#/$defs/text"
+            },
+            "bind": {
+              "$ref": "#/$defs/text"
+            },
+            "unbind": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "from": {
+          "$ref": "#/$defs/text"
+        },
+        "to": {
+          "$ref": "#/$defs/text"
+        },
+        "product": {
+          "$ref": "#/$defs/text"
+        },
+        "input": {
+          "$ref": "#/$defs/text"
+        },
+        "revision": {
+          "$ref": "#/$defs/text"
+        },
+        "outcomes": {
+          "$ref": "#/$defs/text"
+        },
+        "scenarios": {
+          "$ref": "#/$defs/text"
+        },
+        "violates": {
+          "$ref": "#/$defs/text"
+        },
+        "violatesText": {
+          "$ref": "#/$defs/text"
+        },
+        "problems": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required",
+            "additionalProperties",
+            "type",
+            "const",
+            "enum",
+            "pattern",
+            "bounds",
+            "oneOf",
+            "anyOf",
+            "refers",
+            "other"
+          ],
+          "properties": {
+            "required": {
+              "$ref": "#/$defs/text"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/text"
+            },
+            "type": {
+              "$ref": "#/$defs/text"
+            },
+            "const": {
+              "$ref": "#/$defs/text"
+            },
+            "enum": {
+              "$ref": "#/$defs/text"
+            },
+            "pattern": {
+              "$ref": "#/$defs/text"
+            },
+            "bounds": {
+              "$ref": "#/$defs/text"
+            },
+            "oneOf": {
+              "$ref": "#/$defs/text"
+            },
+            "anyOf": {
+              "$ref": "#/$defs/text"
+            },
+            "refers": {
+              "$ref": "#/$defs/text"
+            },
+            "other": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "actual": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "absent",
+            "null",
+            "boolean",
+            "number",
+            "string",
+            "array",
+            "object"
+          ],
+          "properties": {
+            "absent": {
+              "$ref": "#/$defs/text"
+            },
+            "null": {
+              "$ref": "#/$defs/text"
+            },
+            "boolean": {
+              "$ref": "#/$defs/text"
+            },
+            "number": {
+              "$ref": "#/$defs/text"
+            },
+            "string": {
+              "$ref": "#/$defs/text"
+            },
+            "array": {
+              "$ref": "#/$defs/text"
+            },
+            "object": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "ghost": {
+          "$ref": "#/$defs/text"
+        },
+        "ghostMove": {
+          "$ref": "#/$defs/text"
+        },
+        "ghostPlace": {
+          "$ref": "#/$defs/text"
+        },
+        "ghostBind": {
+          "$ref": "#/$defs/text"
+        },
+        "ghostUnbind": {
+          "$ref": "#/$defs/text"
+        },
+        "marks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "move",
+            "bind",
+            "unbind",
+            "unresolved",
+            "unread"
+          ],
+          "$comment": "The marks a proposal's ghosts carry on the canvas (designs/capability-composer core.js CC.canvas proposal): a card it moves, a binding it adds, a binding it removes, and a binding whose end meets its card's edge, because that card declares no such contract or its capability is not declared (unresolved), or because the declaration of the card it places could not be read just now (unread). The outline's chips use the same words.",
+          "properties": {
+            "move": {
+              "$ref": "#/$defs/text"
+            },
+            "bind": {
+              "$ref": "#/$defs/text"
+            },
+            "unbind": {
+              "$ref": "#/$defs/text"
+            },
+            "unresolved": {
+              "$ref": "#/$defs/text"
+            },
+            "unread": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "at": {
+          "$ref": "#/$defs/text",
+          "$comment": "A place on the grid, in the outline: where a proposed move puts a card, and where it sat."
+        },
+        "outline": {
+          "$ref": "#/$defs/text"
+        },
+        "trail": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "v3 (CC9; screens 22 to 24, 26; designs/capability-composer collaborate.js W): the proposal tray in the OV3 panel (made for which revision, the author, the layout part and the meaning part each with its Apply, Dismiss, the record as answered), the meaning part in the inspector (each operation, each capability resolved against the catalog, the contracts involved), why a part cannot be applied, a violation worded from its keyword and what was received, the ghosted proposal's labels on the canvas and in the outline, and the trail's entry. The frame's words only (CC14)."
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$",
+            "$comment": "X1: shaped like a capability id."
+          },
+          {
+            "pattern": "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$",
+            "$comment": "V1: shaped like a contract id."
+          }
+        ]
+      },
+      "$comment": "One line of the frame's words. {name} placeholders are filled by the views (src/views/workbench/copy.js fill)."
+    },
+    "passage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*\\S[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$"
+          },
+          {
+            "pattern": "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"
+          }
+        ]
+      },
+      "$comment": "A longer passage with line breaks (the ask's template)."
+    }
+  },
+  "examples": [
+    {
+      "$schema": "../../contracts/editor/content/workbench-compose.schema.json",
+      "frame": {
+        "surface": "Capability Composer",
+        "rail": "Compose",
+        "compose": "Compose",
+        "modes": {
+          "label": "Mode",
+          "compose": "Compose",
+          "simulate": "Simulate",
+          "review": "Review"
+        },
+        "menu": {
+          "label": "Composition options",
+          "rename": "Rename",
+          "duplicate": "Duplicate",
+          "delete": "Delete",
+          "title": "Title",
+          "save": "Save the title"
+        },
+        "confirm": {
+          "title": "Delete this composition?",
+          "text": "Its candidate, its layout and its kept revisions are deleted. Its conversation stays.",
+          "delete": "Delete the composition",
+          "cancel": "Keep it"
+        },
+        "newComposition": "New composition",
+        "defaultTitle": "Untitled composition",
+        "regions": {
+          "catalog": "Catalog",
+          "canvas": "Canvas",
+          "inspector": "Inspector",
+          "outline": "Outline",
+          "ov3": "OV3",
+          "status": "The composition, as kept"
+        },
+        "session": {
+          "needsIdentity": "No SideFX session",
+          "needsIdentityText": "Compositions open from the store; nothing can be read from the estate or asked of OV3 without a SideFX sign-in.",
+          "disabled": "SideFX sign-in is off",
+          "disabledText": "Nothing can be read from the estate or asked of OV3 while SideFX sign-in is off."
+        },
+        "copyTitle": "{title} (copy)",
+        "panels": "Panels",
+        "facts": {
+          "binding": {
+            "unchecked": "Unchecked",
+            "holds": "Holds",
+            "fails": "Does not hold",
+            "stale": "Stale",
+            "unavailable": "Unavailable",
+            "notPublished": "Not published",
+            "was": "was: {state} at r{revision}",
+            "wasHolds": "holds",
+            "wasFails": "does not hold",
+            "staleHeld": "Stale · held at r{revision}",
+            "staleFailed": "Stale · did not hold at r{revision}",
+            "text": {
+              "unchecked": "A claim the estate has not judged as the candidate stands.",
+              "holds": "The estate answered that this binding holds.",
+              "fails": "The estate answered that this binding does not hold.",
+              "stale": "The finding was made for an earlier revision. Shown as what it was, never as current.",
+              "unavailable": "The check couldn’t be read just now. What was last read is shown as last read.",
+              "notPublished": "No check is published to this consumer yet, so the estate has not judged it."
+            }
+          },
+          "declaration": {
+            "current": "Current",
+            "newer": "Newer revision",
+            "gone": "No longer declared",
+            "unreadable": "Unreadable",
+            "text": {
+              "current": "The revision this card pins is the one the catalog declares now.",
+              "newer": "The estate declares a later revision than this card pins.",
+              "gone": "The catalog does not list this capability any more. Only you remove the card.",
+              "unreadable": "Its declaration couldn’t be read just now. What was last read is shown as last read."
+            }
+          },
+          "simulation": {
+            "walkthrough": "Projected · nothing ran",
+            "fixtures": "On fixtures",
+            "replay": "Replayed"
+          }
+        },
+        "palette": {
+          "latest": "The latest composition",
+          "walkthrough": "Walkthrough",
+          "review": "Review",
+          "check": "Check",
+          "checkNone": "No check is published to this consumer yet"
+        },
+        "replay": "Replay over this composition",
+        "announce": {
+          "move": "Moving {card}. The arrow keys move it on the grid, Shift by five; Enter places it, Esc cancels.",
+          "drag": "Moving {card}. Drop it where it goes; Esc cancels.",
+          "at": "Column {x}, row {y}.",
+          "placed": "Placing {card} at column {x}, row {y}.",
+          "stays": "{card} stays at column {x}, row {y}.",
+          "connect": "Connecting from {card}: choose an input from its list, then Bind. Esc cancels.",
+          "connectNone": "Nothing to connect from {card} yet: its outline entry says why.",
+          "draw": "Drawing a connector from {card}. Drop it on an input; Esc cancels.",
+          "over": "Over an input of {card}: {contract}.",
+          "bind": "Binding a product of {card} to the input chosen.",
+          "cancelled": "Connecting cancelled. Nothing was bound."
+        }
+      },
+      "list": {
+        "title": "Compositions",
+        "lede": "Place declared capabilities on a canvas, connect what each produces to what another takes, and see what the estate answers about it. A composition is yours to change; only the estate admits an assembly.",
+        "titleLabel": "Title",
+        "yours": "Your compositions",
+        "count": "{count} of {limit}",
+        "empty": "No compositions yet",
+        "emptyText": "Start one, then place a capability from the catalog, or ask OV3 to propose one.",
+        "needsIdentity": "No compositions without a SideFX session",
+        "needsIdentityText": "Compositions are kept for a SideFX account. Sign in with SideFX to start one and to open yours.",
+        "limit": "You keep {limit} compositions, the most one person may",
+        "limitText": "Delete one to start another.",
+        "draft": "Draft",
+        "derived": "Derived from {name} r{revision}",
+        "cardOne": "1 card",
+        "cards": "{count} cards",
+        "bindingOne": "1 binding",
+        "bindings": "{count} bindings",
+        "revision": "r{revision}",
+        "edited": "Edited {time}",
+        "options": "Options for {title}",
+        "checkNotPublished": "No check is published to this consumer yet",
+        "held": "{held} of {count} bindings hold",
+        "heldOne": "{held} of 1 binding holds",
+        "admissible": "Admissible, as answered",
+        "notAdmissible": "Not admissible, as answered",
+        "checked": "Checked {time}",
+        "yourRead": "your read",
+        "readBy": "{name}’s read",
+        "assemblies": "Admitted assemblies",
+        "assembliesSub": "As the estate declares them"
+      },
+      "catalog": {
+        "search": "Search the catalog",
+        "placeholder": "Search capabilities",
+        "submit": "Search",
+        "sections": "Sections",
+        "all": "All sections",
+        "total": "{total} capabilities",
+        "count": "{count} of {total} capabilities",
+        "more": "Showing the first {shown} of {count}. Narrow the search to see the rest.",
+        "read": "Read {time} · your read",
+        "idle": "Search across {total} capabilities",
+        "idleText": "By declared name, id or promise. Sections are the estate’s namespaces, as it answers them. Finding by meaning is OV3’s work: ask it.",
+        "add": "Add",
+        "addTo": "Add {name} to the canvas",
+        "noName": "No declared name",
+        "noRevision": "No revision named",
+        "scenarioOne": "1 scenario",
+        "scenarios": "{count} scenarios",
+        "onCanvas": "On the canvas as {cards}",
+        "none": "No capability matches “{query}”",
+        "noneSection": "Nothing is listed in {section}",
+        "noneText": "The search is a plain filter over what the catalog answered. Finding by meaning is OV3’s work: ask it.",
+        "unavailable": "The catalog couldn’t be read just now",
+        "unavailableHead": "Not read just now",
+        "unavailableText": "Nothing from an earlier read is kept, so nothing is listed. Read it again, or try shortly.",
+        "retry": "Read it again",
+        "signin": "A SideFX sign-in is needed",
+        "signinText": "The catalog is read with your own SideFX session. Sign in with SideFX to search and place capabilities.",
+        "disabled": "SideFX sign-in is off",
+        "disabledText": "The catalog is read with your own SideFX session, so it can’t be read while SideFX sign-in is off.",
+        "close": "Close the catalog",
+        "open": "Open the catalog"
+      },
+      "canvas": {
+        "label": "Canvas: {title}. {cards} cards, {bindings} bindings.",
+        "describe": "The outline lists the same composition, with a form for every edit.",
+        "drop": "Drop a capability here",
+        "emptyTitle": "Nothing on the canvas yet",
+        "emptyText": "Place a capability from the catalog, or ask OV3 to propose one.",
+        "place": "Place a capability",
+        "ask": "Ask OV3",
+        "card": {
+          "label": "{name}, {id}, {state}",
+          "inputs": "Inputs",
+          "products": "Products",
+          "scenarios": "{count} scenarios",
+          "scenario": "1 scenario",
+          "moreContracts": "+{count} declared",
+          "pins": "Pins {digest}",
+          "resolving": "Reading its declaration…",
+          "circuit": "Capability circuit",
+          "circuitIn": "Input",
+          "circuitEvent": "Event",
+          "circuitOut": "Outcome",
+          "circuitRead": "Its circuit, as read {time}",
+          "circuitNone": "Its circuit’s items aren’t available to read.",
+          "circuitOther": "Read now: the card pins another revision.",
+          "circuitMore": "+{count} more, as its circuit answers",
+          "circuitIncomplete": "Its declaration is incomplete, as the estate answers it: what it declares is shown.",
+          "root": "{scenario} · root",
+          "eventMore": "+{count} more scenarios"
+        },
+        "binding": {
+          "label": "{state}: {from} to {to}",
+          "between": "{from} to {to}",
+          "drawing": "Drop on an input"
+        },
+        "tools": {
+          "label": "Canvas tools",
+          "zoomIn": "Zoom in",
+          "zoomOut": "Zoom out",
+          "fit": "Fit",
+          "zoomNote": "Zoom is only size",
+          "arrange": "Arrange",
+          "undo": "Undo",
+          "redo": "Redo",
+          "outline": "Outline",
+          "viewpoint": "Viewpoint",
+          "altitude": "Altitude",
+          "notPublished": "Not published",
+          "here": "Here"
+        },
+        "viewpoints": {
+          "capabilities": "Capabilities",
+          "contracts": "Contracts",
+          "providers": "Providers",
+          "workflow": "Workflow",
+          "orchestration": "Orchestration"
+        },
+        "altitudes": {
+          "domain": "Domains",
+          "assembly": "This composition",
+          "capability": "Capability circuit",
+          "detail": "Its circuit’s items"
+        },
+        "viewpointBar": {
+          "title": "Viewpoint: {viewpoint}",
+          "note": "A viewpoint changes what is drawn, never the candidate.",
+          "same": "The same in every viewpoint",
+          "none": "Not published: the estate publishes no {viewpoint} view of an assembly to this consumer yet.",
+          "what": {
+            "capabilities": "Each card’s capability: its declared name, id and revision.",
+            "contracts": "The contracts each card takes and produces, and the claim each binding makes.",
+            "providers": "The provider behind each capability, as the estate declares it.",
+            "workflow": "The order the estate declares for the assembly.",
+            "orchestration": "How the estate declares the assembly is run."
+          }
+        },
+        "altitudeBar": {
+          "note": "How far in. The canvas never invents a level; zoom is only size.",
+          "sub": {
+            "domain": "The domains an assembly takes part in",
+            "assembly": "Capabilities connected by bindings: this canvas",
+            "capability": "One capability: Input → Event → Outcome",
+            "detail": "Its scenario network, as its circuit answers"
+          },
+          "from": {
+            "domain": "Not published",
+            "assembly": "From the composition, as kept",
+            "capability": "From its details read",
+            "detail": "From its circuit read"
+          },
+          "inCard": "In {card}",
+          "back": "Back to this composition",
+          "domainNone": "Not published: the estate publishes no read of the domains an assembly takes part in to this consumer yet. The canvas draws no level of its own.",
+          "domainPlate": "Not published: no read of domains is published to this consumer yet.",
+          "dimmed": "The rest of the composition stays in place, dimmed."
+        },
+        "status": {
+          "draft": "Draft",
+          "derived": "Derived from {name} r{revision}",
+          "candidate": "Candidate r{revision}",
+          "digest": "the candidate’s digest",
+          "layout": "Layout r{revision}",
+          "checked": "Checked {time}",
+          "yourRead": "your read",
+          "readBy": "{name}’s read",
+          "otherRead": "another person’s read",
+          "current": "for r{revision}, as it stands",
+          "stale": "for r{revision}: stale, the candidate is at r{now}",
+          "unchecked": "Not checked yet",
+          "notPublished": "No check is published to this consumer yet",
+          "unavailable": "The check couldn’t be read just now",
+          "admissible": "Admissible, as answered",
+          "notAdmissible": "Not admissible, as answered",
+          "moved": "{count} moved since the check (layout only)",
+          "movedOne": "1 card moved since the check (layout only)",
+          "checkNow": "Check now",
+          "checkNote": "Asks the estate and runs nothing. No check is published to this consumer yet."
+        }
+      },
+      "edits": {
+        "revision": "r{revision}",
+        "inspector": {
+          "title": "Inspector",
+          "close": "Close the inspector",
+          "noneTitle": "Nothing selected",
+          "noneText": "Select a card or a binding on the canvas or in the outline, and it opens here.",
+          "findings": "The candidate’s findings",
+          "trail": "The trail"
+        },
+        "card": {
+          "kicker": "Card {card}",
+          "pins": "pins",
+          "read": "Read {time} · {who}",
+          "you": "your read",
+          "answer": "answer",
+          "keptTitle": "Shown as the card kept it",
+          "keptGone": "Its identity, the revision it pins, its contracts as answered and its outcome codes, as kept when it was placed. The catalog no longer lists it, so its promise, user story and outcome meanings aren’t read.",
+          "keptUnreadable": "Its identity, the revision it pins, its contracts as answered and its outcome codes, as kept when it was placed. Its promise, user story and outcome meanings couldn’t be read just now.",
+          "keptUndeclared": "The estate answered that it declares no such capability now. The card shows what it kept when it was placed.",
+          "declared": "Intent, as declared",
+          "declaredNow": "As the estate declares it now · read {time}",
+          "newerWords": "These are the newer revision’s words: the card still pins the earlier one.",
+          "promise": "Promise",
+          "story": "User story",
+          "promiseNone": "No promise is declared.",
+          "storyNone": "No user story is declared.",
+          "more": "Show all",
+          "less": "Show less",
+          "newer": "A newer revision is declared",
+          "newerText": "The catalog declares {digest}. This card keeps the revision it pins until you take the newer one.",
+          "diff": "What differs, member by member",
+          "changed": "Changed",
+          "same": "The same",
+          "members": {
+            "name": "Declared name",
+            "contracts": "Contracts by role",
+            "scenarios": "Scenarios",
+            "variants": "Outcome variants"
+          },
+          "drops": "Taking it removes {count} bindings whose ends its new declaration no longer declares:",
+          "dropsOne": "Taking it removes 1 binding whose end its new declaration no longer declares:",
+          "dropsNone": "Every binding stays: its new declaration declares each of their ends.",
+          "takeUnavailable": "The newer revision couldn’t be read just now. Taking it reads it again.",
+          "take": "Take the newer revision",
+          "takeNote": "A change of meaning: the candidate takes a new revision, and its findings go stale until the estate checks it again.",
+          "contracts": "Contracts by role",
+          "inputs": "Inputs",
+          "products": "Products",
+          "others": "In another role",
+          "othersNote": "Declared by the capability; drawn as neither an input nor a product.",
+          "contractsNote": "As your read answered them when the card was placed. Which roles are inputs and which are products is policy.",
+          "none": "Bound to nothing",
+          "from": "from",
+          "to": "to",
+          "scenarios": "Scenarios",
+          "scenariosNow": "{count} declared now.",
+          "scenariosKept": "{count} declared when it was placed.",
+          "given": "Given",
+          "when": "When",
+          "then": "Then",
+          "variants": "Outcome variants",
+          "meaningNone": "No meaning is declared for it.",
+          "meaningKept": "Its declared meaning isn’t read now.",
+          "revision": "Declared revision {revision}",
+          "expand": "Expand its circuit in place",
+          "collapse": "Collapse its circuit",
+          "service": "Start from its declared service: {name}",
+          "serviceNote": "On the workbench’s home, with its one input. Nothing runs until you approve it.",
+          "remove": "Remove the card",
+          "undoNote": "An edit like any other: Undo brings it back, and the trail keeps it."
+        },
+        "binding": {
+          "title": "Binding {id}",
+          "ends": "Its two ends, as declared",
+          "from": "From a product",
+          "to": "To an input",
+          "endsNote": "Side by side, as declared. The page compares nothing: whether it holds is the estate’s answer.",
+          "drawn": "Drawn at r{revision}, {time} · {by}",
+          "by": {
+            "edit": "your edit",
+            "remedy": "a remedy the estate named, applied by you",
+            "proposal": "OV3’s proposal, applied by you"
+          },
+          "finding": "The estate’s finding",
+          "read": "Checked {time} · {who}",
+          "forRev": "for r{revision}",
+          "asItStands": "for r{revision}, as it stands",
+          "answer": "answer",
+          "notJudged": "Not judged",
+          "notPublishedText": "No check is published to this consumer yet, so every binding stays a claim. Your edits are kept all the same.",
+          "noneTitle": "Not judged by the last check",
+          "noneText": "The last check kept did not judge this binding: it was drawn after.",
+          "ask": "Ask OV3 why",
+          "askNote": "Your question becomes an objective with the candidate inside. Nothing runs until you approve it.",
+          "remove": "Remove the binding",
+          "findings": "The candidate’s findings"
+        },
+        "whyInstruction": "Why can’t these two connect?",
+        "findings": {
+          "title": "The candidate’s findings",
+          "kicker": "The last check, as kept",
+          "kickerStale": "The last check: stale",
+          "kickerNone": "No check is published yet",
+          "notPublished": "No check is published to this consumer yet",
+          "notPublishedText": "Whether a binding holds is the estate’s answer, and it publishes no check to the workbench yet. Until it does, every binding stays a claim, unchecked. The page judges none.",
+          "checked": "Checked",
+          "judged": "Judged",
+          "answer": "Answer",
+          "asItStands": "as it stands",
+          "staleFor": "stale: the candidate is at r{now}",
+          "staleNote": "This check was made for r{revision}. The candidate is at r{now}, so each finding below is shown as what it was, never as current.",
+          "admissible": "Admissible, as answered",
+          "notAdmissible": "Not admissible, as answered",
+          "wasAdmissible": "Was admissible at r{revision}",
+          "wasNotAdmissible": "Was not admissible at r{revision}",
+          "summary": "{held} of {all} bindings hold",
+          "summaryOne": "{held} of 1 binding holds",
+          "each": "Each binding",
+          "noBindings": "No bindings yet.",
+          "departed": "Judged by this check, no longer on the candidate",
+          "inspect": "Inspect the binding",
+          "whole": "About the whole candidate",
+          "wholeNone": "The estate named nothing about the whole candidate.",
+          "notAnswered": "Admissibility: not answered"
+        },
+        "trail": {
+          "title": "The trail",
+          "kicker": "{count} revisions kept",
+          "kickerOne": "1 revision kept",
+          "now": "Now",
+          "current": "Candidate r{revision}",
+          "meaning": "Meaning: the candidate’s revisions",
+          "layout": "Layout: its own revision",
+          "layoutText": "Layout r{revision}: where the cards sit and which are expanded. Moving, arranging and expanding change no revision of the candidate, so none is listed here.",
+          "restore": "Restore",
+          "restoreLabel": "Restore r{revision}",
+          "undo": "Undo",
+          "redo": "Redo",
+          "intents": {
+            "new": "Started",
+            "duplicate": "Duplicated",
+            "derive": "Derived from an assembly",
+            "place": "A card placed",
+            "bind": "A binding drawn",
+            "unbind": "A binding removed",
+            "remove": "A card removed",
+            "repin": "A newer revision taken",
+            "apply": "Applied",
+            "undo": "Undo",
+            "redo": "Redo",
+            "restore": "Restored"
+          },
+          "by": {
+            "edit": "your edit",
+            "remedy": "a remedy the estate named, applied by you",
+            "proposal": "OV3’s proposal, applied by you"
+          },
+          "ref": {
+            "revision": "copies r{revision}",
+            "composition": "from another composition’s r{revision}",
+            "remedy": "for {binding}",
+            "part": "its {part} part"
+          },
+          "older": "Older revisions are no longer kept.",
+          "none": "No revision of this composition is kept."
+        },
+        "outline": {
+          "title": "Outline",
+          "note": "The same composition as a list, with the forms that move, bind and remove. It works without a script, and a screen reader reads it as the canvas’s accessible form.",
+          "back": "Back to the canvas",
+          "tools": "Outline tools",
+          "cards": "{count} cards",
+          "cardsOne": "1 card",
+          "bindings": "{count} bindings",
+          "bindingsOne": "1 binding",
+          "inputs": "Inputs",
+          "products": "Products",
+          "none": "Bound to nothing",
+          "from": "from",
+          "to": "to",
+          "offer": "Offer to an input",
+          "offerNote": "Every input is listed. None is pre-judged.",
+          "choose": "Choose an input",
+          "bind": "Bind",
+          "noTargets": "No other card has an input to offer it to yet.",
+          "unbind": "Remove the binding",
+          "remove": "Remove the card",
+          "inspect": "Inspect",
+          "move": "Move",
+          "position": "Position",
+          "column": "Column",
+          "row": "Row",
+          "expand": "Expand",
+          "collapse": "Collapse",
+          "repin": "Take the newer revision",
+          "menu": "Card options: {name}",
+          "place": "Place a capability",
+          "placeNote": "From the catalog panel: search it, then Add.",
+          "empty": "No cards yet. Place a capability to begin.",
+          "others": "+{count} declared",
+          "scenarios": "{count} scenarios",
+          "scenario": "1 scenario",
+          "arrange": "Arrange",
+          "undo": "Undo",
+          "redo": "Redo",
+          "trail": "The trail",
+          "findings": "The candidate’s findings",
+          "keysTitle": "Keyboard, on the canvas",
+          "keys": [
+            {
+              "keys": [
+                "↑",
+                "↓",
+                "←",
+                "→"
+              ],
+              "what": "Focus moves card to card along the bindings"
+            },
+            {
+              "keys": [
+                "Enter"
+              ],
+              "what": "Opens the focused card in the inspector"
+            },
+            {
+              "keys": [
+                "M"
+              ],
+              "what": "Moves the focused card: the arrows nudge it on the grid, Shift by five; Enter places it, Esc cancels"
+            },
+            {
+              "keys": [
+                "C"
+              ],
+              "what": "Connects from the focused card: its product’s list of every input opens here"
+            },
+            {
+              "keys": [
+                "Delete"
+              ],
+              "what": "Removes the focused card or binding; Undo brings it back"
+            },
+            {
+              "keys": [
+                "Ctrl",
+                "Z"
+              ],
+              "what": "Undo"
+            },
+            {
+              "keys": [
+                "Ctrl",
+                "Shift",
+                "Z"
+              ],
+              "what": "Redo"
+            },
+            {
+              "keys": [
+                "Esc"
+              ],
+              "what": "Cancels a drag, or closes the inspector"
+            }
+          ],
+          "modes": {
+            "move": {
+              "name": "Move",
+              "what": "From a card’s menu here, or M on the canvas: a position on the grid."
+            },
+            "connect": {
+              "name": "Connect",
+              "what": "From a product: its target is picked from a list of every input. None is pre-judged."
+            }
+          }
+        }
+      },
+      "simulate": {
+        "states": {
+          "notPublished": "Not published",
+          "notDeclared": "Not declared"
+        },
+        "overview": {
+          "title": "Three simulations",
+          "lede": "Each plays candidate r{revision} on its own evidence, and none of them changes it. Only the fixture test runs anything, once you approve it.",
+          "rows": {
+            "basis": "Evidence basis",
+            "invokes": "Invokes",
+            "approval": "Approval",
+            "waits": "Waits on"
+          }
+        },
+        "kinds": {
+          "walkthrough": {
+            "title": "Walkthrough",
+            "basis": "Evidence basis: declared topology and contracts",
+            "what": "The estate’s projection of this candidate, played step by step over the canvas.",
+            "rows": {
+              "basis": "Declared topology and contracts",
+              "invokes": "Nothing: it is a read",
+              "approval": "None",
+              "waits": "The estate’s projection of this candidate"
+            },
+            "act": "Play the walkthrough",
+            "note": "Nothing ran, and nothing is played: no projection is published to the workbench yet.",
+            "absent": "The estate publishes no projection of a candidate to the workbench yet, so there is nothing to play.",
+            "page": "The walkthrough plays the estate’s projection of a candidate, and never an order the page works out from the bindings. The estate publishes none to the workbench yet."
+          },
+          "fixtures": {
+            "title": "Fixture test",
+            "basis": "Evidence basis: declared fixtures",
+            "what": "One run of this candidate on the fixtures its scenarios declare, followed over the canvas.",
+            "rows": {
+              "basis": "Declared fixtures",
+              "invokes": "One run on fixtures. No production provider",
+              "approval": "An approval card, once, as you",
+              "waits": "Your approval, then the run, followed like any turn"
+            },
+            "act": "Propose a fixture test",
+            "note": "No capability that runs a candidate on fixtures is declared yet, so nothing can be proposed and nothing runs.",
+            "absent": "The estate declares no capability that runs a candidate on its fixtures yet, so none can be proposed.",
+            "page": "The estate declares no capability that runs a candidate on its fixtures yet. No fixture test can be proposed until it does, and nothing on this page runs."
+          },
+          "replay": {
+            "title": "Evidence replay",
+            "text": "What a finished run kept, played over the canvas. Nothing runs.",
+            "basis": "Evidence basis: a run you finished",
+            "what": "What one of your finished runs kept, played over the cards whose capability it names.",
+            "rows": {
+              "basis": "A run you finished",
+              "invokes": "Nothing: it is a read",
+              "approval": "None",
+              "waits": "Nothing: your runs’ kept steps are in your store. Its graph, when the estate keeps one"
+            },
+            "act": "Choose a run to replay"
+          }
+        },
+        "controls": {
+          "off": "Restart, step back, play and step forward: unavailable, there is nothing to play",
+          "restart": "Restart",
+          "back": "Step back",
+          "play": "Play",
+          "forward": "Step forward"
+        },
+        "replay": {
+          "kicker": "Over r{revision} · nothing runs",
+          "choose": "Choose a run",
+          "runs": "Your finished runs",
+          "runsSub": "Only your own runs, from what their turns kept.",
+          "finished": "Finished {time}",
+          "read": "Read {time}",
+          "keptOne": "1 kept step",
+          "kept": "{count} kept steps",
+          "keptNone": "No kept steps",
+          "moreOne": "1 earlier run isn’t listed.",
+          "more": "{count} earlier runs aren’t listed.",
+          "noneTitle": "No runs to replay",
+          "noneText": "A run you finish, from this composition’s conversation or any other, is listed here. A replay reads what it kept; nothing runs.",
+          "noneNote": "You have no finished run to replay yet.",
+          "chooseNote": "Choose one of your finished runs to replay over this composition. Nothing runs.",
+          "chooseText": "A replay lights each card whose capability a kept step names, in the order kept, and lists the steps with no card here.",
+          "stepNote": "Kept step {n} of {count}, played over the canvas. Nothing runs.",
+          "steps": "Kept steps, in the order kept",
+          "summary": "{lit} over a card here · {none} with no card here",
+          "on": "On {card}",
+          "noCard": "No card here",
+          "notYet": "Not reached yet",
+          "keptStep": "Kept step {n}",
+          "timing": "Started {start} in · took {seconds}",
+          "truncated": "Its evidence reached a bound when it was kept; what was kept is shown.",
+          "stepsNoneTitle": "No step was kept",
+          "stepsNoneText": "Its evidence names no capability the run invoked, so nothing is drawn over the canvas.",
+          "noEvidenceText": "This run kept no evidence when it finished, so no step can be drawn over the canvas.",
+          "stepsUnavailableTitle": "Its steps couldn’t be read when it finished",
+          "stepsUnavailableText": "The run’s events couldn’t be read when it ended, so no step was kept. Nothing is read again here.",
+          "noGraph": "No graph was kept for this run.",
+          "noGraphText": "Its kept steps are drawn in the order its turn kept them. A graph joins when the estate keeps one for a run.",
+          "open": "Open its conversation",
+          "record": "The kept record",
+          "run": "Run",
+          "digest": "Digest",
+          "events": "Events"
+        },
+        "data": {
+          "caption": "Record data, pretty-printed",
+          "copy": "data"
+        },
+        "review": {
+          "label": "Review before admission",
+          "kicker": "Candidate r{revision}",
+          "title": "Review before admission",
+          "lede": "Exactly what you would propose: the candidate at its digest, each capability at its exact revision, and each binding with the estate’s finding for the candidate as it stands. Its layout is not part of it.",
+          "candidate": {
+            "title": "The candidate",
+            "candidate": "Candidate",
+            "digest": "candidate digest",
+            "contains": "Contains",
+            "capabilitiesOne": "1 capability",
+            "capabilities": "{count} capabilities",
+            "bindingsOne": "1 binding",
+            "bindings": "{count} bindings",
+            "check": "Check",
+            "admissible": "Admissible",
+            "graph": "Graph identity"
+          },
+          "check": {
+            "notPublished": "No check is published to this consumer yet",
+            "checked": "Checked {time}",
+            "yourRead": "your read",
+            "readBy": "{name}’s read",
+            "anotherRead": "another person’s read",
+            "current": "for r{revision}, as it stands",
+            "stale": "for r{revision}: stale, the candidate is at r{now}",
+            "answer": "Answer",
+            "answerDigest": "answer digest",
+            "admissible": "Admissible, as answered",
+            "notAdmissible": "Not admissible, as answered",
+            "staleAnswer": "Answered for r{revision}, so stale"
+          },
+          "blocks": {
+            "title": "What blocks a proposal",
+            "stale": "made for r{revision}; the candidate is at r{now}.",
+            "notPublished": "not judged: no check is published to this consumer yet.",
+            "candidateNotPublished": "No check is published to this consumer yet, so the estate has not judged the candidate.",
+            "candidateStale": "The kept check was made for r{revision}; the candidate is at r{now}.",
+            "notDeclared": "The estate declares no capability that plans an admission yet, so proposing for admission is not offered.",
+            "why": "A proposal carries the digest of a current check, so every binding needs the estate’s finding for the candidate as it stands.",
+            "whyNotPublished": "Until a check is published, nothing can be proposed."
+          },
+          "caps": {
+            "title": "Each capability, at its exact revision",
+            "pins": "definition digest",
+            "revision": "Revision {revision}",
+            "read": "Read {time}",
+            "newer": "The catalog declares {digest} now.",
+            "noneTitle": "No capabilities",
+            "noneText": "The candidate places no capability yet, so there is nothing to propose."
+          },
+          "binds": {
+            "title": "Each binding, with its finding",
+            "noneTitle": "No bindings",
+            "noneText": "The candidate binds nothing to anything.",
+            "judged": "For r{revision} · {whose} · read {time}",
+            "noFindings": "The estate’s answer named no record for this binding."
+          },
+          "whole": {
+            "title": "About the whole candidate",
+            "notPublishedText": "Once a check is published, what the estate says about the whole candidate is shown here, as answered.",
+            "staleText": "What the estate said about the whole was for an earlier revision. It is shown here again once the estate answers for r{now}.",
+            "noneTitle": "The estate said nothing about the whole candidate",
+            "noneText": "Its answer named no finding beyond the bindings."
+          },
+          "layout": {
+            "title": "Not part of it: the layout, r{revision}",
+            "text": "Where the cards sit and which are expanded. No check, projection or promotion reads it, so moving a card after this review changes nothing here."
+          },
+          "act": {
+            "title": "Propose for admission",
+            "sub": "The estate’s change lifecycle",
+            "candidate": "Candidate",
+            "check": "Check",
+            "noCheck": "None current",
+            "absentText": "The estate declares no capability that plans an admission from a candidate yet, so proposing for admission is not offered, and no change can be followed here. Nothing on this page runs."
+          }
+        },
+        "assembly": {
+          "page": "Assembly",
+          "kicker": "Admitted assembly",
+          "title": "This assembly can’t be read here yet",
+          "lede": "The estate keeps its admitted assemblies and publishes no read of them to this consumer yet. Once it does, this page draws one read-only: its revision, digest and graph identity, its circuits and bindings, and the compositions derived from it.",
+          "absentTitle": "Not published to the workbench yet",
+          "absentText": "Asked for assembly {id}. Nothing is drawn from memory or guessed: without the estate’s read there is no canvas, no revision and no way to change it.",
+          "meanwhile": "Meanwhile",
+          "back": "Your compositions"
+        },
+        "assemblies": {
+          "title": "Admitted assemblies",
+          "sub": "As the estate declares them",
+          "absentTitle": "Not published to the workbench yet",
+          "absentText": "The estate keeps its admitted assemblies, and publishes no read of them to this consumer yet. Once it does, each one is listed here as the estate declares it."
+        }
+      },
+      "ask": {
+        "title": "OV3",
+        "sub": "This composition’s conversation",
+        "full": "Open the full conversation",
+        "label": "Ask OV3",
+        "placeholder": "Ask OV3 about this composition…",
+        "send": "Compose the objective",
+        "note": "Your instruction becomes an objective with the candidate inside. Nothing runs until you approve it.",
+        "none": "No turns yet",
+        "noneText": "Your first ask starts this composition’s own conversation. Every ask about it is a turn there.",
+        "needsIdentity": "Asking OV3 needs a SideFX session",
+        "needsIdentityText": "Sign in with SideFX to ask OV3 about this composition and to approve what it runs.",
+        "disabled": "SideFX sign-in is off",
+        "disabledText": "OV3 can’t be asked anything while SideFX sign-in is off.",
+        "errors": {
+          "empty": "Write an instruction first.",
+          "too-long": "That instruction is longer than {max} characters.",
+          "too-large": "Your instruction doesn’t fit beside the candidate: an objective carries at most {max} characters, and the candidate takes {chars} of them.",
+          "busy": "OV3 is still working in this composition’s conversation. Ask again when the run finishes.",
+          "limit-turns": "This composition’s conversation holds as many turns as it can. Delete it from its page, and your next ask starts a new one.",
+          "limit-conversations": "You’ve reached the number of conversations you can keep, archived ones included. Delete one to ask OV3 here."
+        },
+        "tooLarge": "The candidate is {over} characters over what an objective may carry ({chars} of {max}), so it isn’t sent.",
+        "size": {
+          "label": "What an ask carries",
+          "candidate": "Candidate r{revision}, whole",
+          "cards": "{count} cards",
+          "cardsOne": "1 card",
+          "bindings": "{count} bindings",
+          "bindingsOne": "1 binding",
+          "composed": "Composed, without your words",
+          "chars": "{chars} of {max} characters",
+          "room": "Room for your words",
+          "roomChars": "{room} characters",
+          "over": "Over the bound by",
+          "overChars": "{over} characters"
+        },
+        "notSent": "The candidate does not fit an objective",
+        "notSentText": "An objective carries the candidate whole, or not at all, so nothing can be asked about it as it stands. Remove cards to bring it within the bound.",
+        "byReference": "OV3 takes no candidate by reference yet, so a composition this large cannot be sent in part.",
+        "turn": {
+          "from": "From the composition",
+          "candidate": "Candidate r{revision}",
+          "about": "About {subject}",
+          "composed": "The objective, as composed",
+          "chars": "{chars} of {max} characters",
+          "template": "Template",
+          "instruction": "Your instruction",
+          "whole": "Candidate r{revision}, whole",
+          "wholeText": "The candidate travels whole, or not at all: nothing is shortened, and its layout is not sent.",
+          "approvedAt": "Approved {time}",
+          "approved": "the objective, exactly as approved",
+          "asComposed": "the objective, as composed",
+          "answer": "An answer, not a proposal",
+          "answerText": "OV3 answered without a proposal, so nothing on the canvas changes and there is nothing to apply.",
+          "explanation": "Explanation",
+          "by": "By OV3 · inference",
+          "notFinding": "OV3’s account, not the estate’s finding: a finding comes only from the estate’s check."
+        },
+        "subject": {
+          "whole": "the whole candidate",
+          "card": "card {id} ({capability})",
+          "binding": "binding {id}: {from} offered to {to}"
+        },
+        "template": "You are helping a person with a composition in the SideFX Capability Composer. You propose; the person applies every change.\nTo propose changes, answer with exactly one JSON object in this form and nothing else, no prose and no code fence:\n{format}\nThe candidateDigest is the digest below. A move puts a card at grid column x and row y from the top left: a card is {cardColumns} columns by {cardRows} rows, x is at most {maxX} and y at most {maxY}. A new card or binding takes an id the candidate does not use, and a new card takes a move too. A part you do not change is an empty list. Name only capabilities the SideFX catalog declares, and only the contracts their declarations name. To answer without proposing, answer in prose.\n\nInstruction: {instruction}\nAbout: {subject}\n\nComposition: {title}\nCandidate revision {revision}, digest {digest} (the SHA-256 of the JSON below):\n{candidate}",
+        "close": "Close the OV3 panel",
+        "format": "{\"contractId\":\"{contract}\",\"candidateDigest\":\"<the digest below>\",\"summary\":\"<what it does, in a sentence or two>\",\"layout\":[{\"op\":\"move\",\"card\":\"c1\",\"x\":1,\"y\":1}],\"meaning\":[{\"op\":\"place\",\"card\":\"c9\",\"capabilityId\":\"<a capability the catalog declares>\",\"namespaceId\":\"<its namespace>\"},{\"op\":\"bind\",\"binding\":\"b9\",\"from\":{\"card\":\"c9\",\"role\":\"{product}\",\"contractId\":\"<a contract it declares>\"},\"to\":{\"card\":\"c1\",\"role\":\"{input}\",\"contractId\":\"<a contract it declares>\"}},{\"op\":\"unbind\",\"binding\":\"b1\"}]}"
+      },
+      "proposal": {
+        "title": "Proposal",
+        "note": "Not yet yours: nothing changes until you apply a part.",
+        "noteStale": "OV3’s suggestion for an earlier revision. Shown as what it was; it cannot be applied.",
+        "noteApplied": "Applied by you: the trail names it.",
+        "noteDismissed": "Dismissed by you: nothing more of it can be applied.",
+        "madeFor": "Made for r{revision}",
+        "madeForOther": "Made for another candidate",
+        "author": "Proposed by OV3",
+        "turn": "turn",
+        "run": "run",
+        "asItStands": "as it stands",
+        "staleFor": "stale: the candidate is at r{now}",
+        "layout": "Layout",
+        "layoutHint": "{count}: where cards sit, and nothing else.",
+        "meaning": "Meaning",
+        "meaningHint": "{count}: a new revision of the candidate.",
+        "moves": "{count} moves",
+        "move1": "1 move",
+        "ops": "{count} operations",
+        "op1": "1 operation",
+        "withMeaning": "placed by the meaning part",
+        "apply": "Apply",
+        "applyLayout": "Apply the layout part",
+        "applyMeaning": "Apply the meaning part",
+        "applied": "Applied {time}",
+        "inspect": "Inspect each operation",
+        "dismiss": "Dismiss",
+        "dismissAll": "Dismiss the proposal",
+        "data": "The proposal, as answered",
+        "staleApply": "It was made for r{revision}, and the candidate is at r{now}. Ask OV3 again to have it propose for r{now}.",
+        "staleApplyOther": "It was made for another candidate than r{now}. Ask OV3 again to have it propose for r{now}.",
+        "askAgain": "Ask again for r{now}",
+        "claim": "A claim: the estate judges it once the meaning part is applied.",
+        "contracts": "The contracts involved",
+        "contractsNote": "As each declaration answers them. The page compares none of them: the estate checks each binding once the part is applied.",
+        "resolved": "Resolved against the catalog",
+        "notDeclared": "Not declared",
+        "notDeclaredText": "The catalog read of {time} lists no capability {id} in {ns}. A capability the catalog does not list cannot be placed.",
+        "unavailable": "Not read just now",
+        "unavailableText": "Its declaration could not be read just now, so the meaning part cannot be applied yet. Open the composition again to read it.",
+        "blocked": {
+          "not-declared": "The meaning part cannot be applied: {card} names a capability the catalog does not list.",
+          "unavailable": "The meaning part cannot be applied yet: the declaration {card} names could not be read just now.",
+          "limit-cards": "The meaning part cannot be applied: it would pass the cards a composition may hold.",
+          "limit-bindings": "The meaning part cannot be applied: it would pass the bindings a composition may hold.",
+          "canvas-full": "The meaning part cannot be applied: the canvas has no room left for the cards it places."
+        },
+        "applyNote": "Applying it makes r{next} of the candidate.",
+        "asAnswered": "as OV3 answered it; no declaration carries it",
+        "meaningPart": "The meaning part",
+        "ofProposal": "Of OV3’s proposal, turn {turn}",
+        "op": {
+          "move": "Move",
+          "place": "Place",
+          "bind": "Bind",
+          "unbind": "Unbind"
+        },
+        "from": "From",
+        "to": "To",
+        "product": "product",
+        "input": "input",
+        "revision": "Revision",
+        "outcomes": "Outcomes",
+        "scenarios": "Scenarios",
+        "violates": "It names the proposal contract, and does not meet it",
+        "violatesText": "At {pointer}, {problem}; received {actual}. It is shown as an answer: nothing on the canvas changes, and there is nothing to apply.",
+        "problems": {
+          "required": "a required member is missing: {member}",
+          "additionalProperties": "{member} is not a member the contract allows",
+          "type": "the contract gives another type",
+          "const": "the contract fixes another value",
+          "enum": "the contract lists other values",
+          "pattern": "the contract gives another form",
+          "bounds": "the contract’s bounds are passed",
+          "oneOf": "none of the operations the contract defines matches",
+          "anyOf": "the contract asks for at least one operation",
+          "refers": "{member} is no card or binding of the candidate it was made for",
+          "other": "the contract asks for something else"
+        },
+        "actual": {
+          "absent": "nothing",
+          "null": "null",
+          "boolean": "a boolean",
+          "number": "a number",
+          "string": "a string",
+          "array": "a list",
+          "object": "an object"
+        },
+        "ghost": "Proposed by OV3, not yet yours",
+        "ghostMove": "Proposed move: {card}",
+        "ghostPlace": "Proposed card: {name}",
+        "ghostBind": "Proposed binding: {from} to {to}",
+        "ghostUnbind": "Proposed removal: {binding}",
+        "marks": {
+          "move": "Proposed move",
+          "bind": "Proposed binding",
+          "unbind": "Proposed: remove",
+          "unresolved": "Proposed · end not declared",
+          "unread": "Proposed · end not read just now"
+        },
+        "at": "column {x}, row {y}",
+        "outline": "OV3’s proposal, not yet yours",
+        "trail": "OV3’s proposal, its {part} part, applied by you"
+      }
+    }
+  ]
+}
