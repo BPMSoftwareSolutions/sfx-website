@@ -214,8 +214,14 @@
       "$comment": "v4: which panel the composer shows as its sheet on a phone: URL state, so it works without a script (6.7). Above a phone's width the OV3 panel is always shown, and the inspector beside it while something is selected or it is asked for."
     },
     "run": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
-      "$comment": "v6 (docs/incident-operations-plan.md 7.8): \"Inspect a run by its id\" on the Runs tab: the id, by policy/sfx-api's runId pattern (the same as workbench/defs runId), answered 303 to its page. An invalid one is ignored."
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "$comment": "v6 (docs/incident-operations-plan.md 7.8): what was typed in \"Inspect a run by its id\" on the Runs tab. The runs track (shared edit, for the lead to merge): a value of policy/sfx-api's runId pattern (the same as workbench/defs runId) is answered 303 to its page; any other is answered with the Runs tab and its inspect state invalid (workbench/operations/runs), never echoed, so an invalid id is the notice rather than ignored (TRACKS runs). Bounded so a long value is refused by the contract."
+    },
+    "filter": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/filter",
+      "$comment": "v6 (7.8, screen 23; the runs track's shared edit): the Runs tab's filter, a link per filter so it works without a script; all when absent."
     }
   },
   "examples": [

@@ -166,7 +166,28 @@
           "available": true
         }
       }
+    },
+    {
+      "status": "READ",
+      "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+      "run": {
+        "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "fly-flight-plan",
+          "namespace": "sidefx:capabilities"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-12-03T19:16:58.740Z",
+        "endedAt": "2026-12-03T19:19:12.604Z",
+        "partial": false,
+        "output": {
+          "available": true
+        }
+      }
     }
   ],
-  "$comment": "Examples 2 and 3: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8)."
+  "$comment": "Examples 2 and 3: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8). Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view. Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view. Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view."
 }

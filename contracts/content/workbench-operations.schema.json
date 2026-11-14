@@ -396,11 +396,57 @@
       "required": [
         "tabs",
         "tabsLabel",
+        "lede",
         "inspect",
+        "filters",
+        "filterTitles",
+        "filtersLabel",
+        "listLabel",
+        "tally",
+        "tallyOne",
+        "more",
         "empty",
+        "emptyFilter",
+        "showAll",
+        "facetsLabel",
+        "facets",
+        "origins",
+        "asLastRead",
+        "evidenceKept",
+        "evidenceNotKept",
+        "outcomeNone",
+        "noView",
         "run",
+        "runOf",
+        "startedFrom",
+        "inspectedLede",
         "continues",
-        "continueAct"
+        "continuesRun",
+        "continuedBy",
+        "continueAct",
+        "readsLabel",
+        "readStates",
+        "checkNow",
+        "checkedAt",
+        "completedNote",
+        "sections",
+        "facet",
+        "stopped",
+        "counted",
+        "repeat",
+        "cannot",
+        "keptItems",
+        "continueCard",
+        "askCard",
+        "noAct",
+        "verbatim",
+        "cellsTable",
+        "partial",
+        "unavailable",
+        "turns",
+        "ledger",
+        "timing",
+        "data"
       ],
       "properties": {
         "tabs": {
@@ -418,9 +464,12 @@
           "additionalProperties": {
             "$ref": "#/$defs/text"
           },
-          "$comment": "Exactly one entry per value of workbench/operations-defs runTab (section 8: a list two contracts share is declared once)."
+          "$comment": "Exactly one entry per value of the list it is keyed by (section 8: a list two contracts share is declared once)."
         },
         "tabsLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "lede": {
           "$ref": "#/$defs/text"
         },
         "inspect": {
@@ -428,18 +477,34 @@
           "additionalProperties": false,
           "required": [
             "label",
+            "hint",
+            "field",
             "placeholder",
+            "format",
             "submit",
+            "invalid",
             "notFound"
           ],
           "properties": {
             "label": {
               "$ref": "#/$defs/text"
             },
+            "hint": {
+              "$ref": "#/$defs/text"
+            },
+            "field": {
+              "$ref": "#/$defs/text"
+            },
             "placeholder": {
               "$ref": "#/$defs/text"
             },
+            "format": {
+              "$ref": "#/$defs/text"
+            },
             "submit": {
+              "$ref": "#/$defs/text"
+            },
+            "invalid": {
               "$ref": "#/$defs/text"
             },
             "notFound": {
@@ -447,20 +512,1214 @@
             }
           }
         },
+        "filters": {
+          "type": "object",
+          "required": [
+            "all",
+            "not-fulfilled",
+            "failed",
+            "not-kept",
+            "running"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/filter"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of the list it is keyed by (section 8: a list two contracts share is declared once)."
+        },
+        "filterTitles": {
+          "type": "object",
+          "required": [
+            "all",
+            "not-fulfilled",
+            "failed",
+            "not-kept",
+            "running"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/filter"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of the list it is keyed by (section 8: a list two contracts share is declared once)."
+        },
+        "filtersLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "listLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "tally": {
+          "$ref": "#/$defs/text"
+        },
+        "tallyOne": {
+          "$ref": "#/$defs/text"
+        },
+        "more": {
+          "$ref": "#/$defs/text"
+        },
         "empty": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyFilter": {
+          "$ref": "#/$defs/text"
+        },
+        "showAll": {
+          "$ref": "#/$defs/text"
+        },
+        "facetsLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run",
+            "outcome",
+            "evidence"
+          ],
+          "properties": {
+            "run": {
+              "$ref": "#/$defs/text"
+            },
+            "outcome": {
+              "$ref": "#/$defs/text"
+            },
+            "evidence": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "origins": {
+          "type": "object",
+          "required": [
+            "conversation",
+            "unit",
+            "incident",
+            "inspected"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/origin/properties/kind"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of the list it is keyed by (section 8: a list two contracts share is declared once)."
+        },
+        "asLastRead": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceKept": {
+          "$ref": "#/$defs/text"
+        },
+        "evidenceNotKept": {
+          "$ref": "#/$defs/text"
+        },
+        "outcomeNone": {
+          "$ref": "#/$defs/text"
+        },
+        "noView": {
           "$ref": "#/$defs/text"
         },
         "run": {
           "$ref": "#/$defs/text"
         },
+        "runOf": {
+          "$ref": "#/$defs/text"
+        },
+        "startedFrom": {
+          "$ref": "#/$defs/text"
+        },
+        "inspectedLede": {
+          "$ref": "#/$defs/text"
+        },
         "continues": {
+          "$ref": "#/$defs/text"
+        },
+        "continuesRun": {
+          "$ref": "#/$defs/text"
+        },
+        "continuedBy": {
           "$ref": "#/$defs/text"
         },
         "continueAct": {
           "$ref": "#/$defs/text"
+        },
+        "readsLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "readStates": {
+          "type": "object",
+          "required": [
+            "ok",
+            "kept",
+            "none",
+            "unavailable",
+            "not-read"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/run/properties/reads/items/properties/state"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per value of the list it is keyed by (section 8: a list two contracts share is declared once)."
+        },
+        "checkNow": {
+          "$ref": "#/$defs/text"
+        },
+        "checkedAt": {
+          "$ref": "#/$defs/text"
+        },
+        "completedNote": {
+          "$ref": "#/$defs/text"
+        },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stopped",
+            "facets",
+            "facetsSub",
+            "counted",
+            "countedSub",
+            "order",
+            "outcome",
+            "outcomeSub",
+            "failure",
+            "failureSub",
+            "cells",
+            "cellsSub",
+            "cannot",
+            "kept",
+            "acts",
+            "actsSub",
+            "exists",
+            "missing",
+            "disagree",
+            "disagreeSub",
+            "change"
+          ],
+          "properties": {
+            "stopped": {
+              "$ref": "#/$defs/text"
+            },
+            "facets": {
+              "$ref": "#/$defs/text"
+            },
+            "facetsSub": {
+              "$ref": "#/$defs/text"
+            },
+            "counted": {
+              "$ref": "#/$defs/text"
+            },
+            "countedSub": {
+              "$ref": "#/$defs/text"
+            },
+            "order": {
+              "$ref": "#/$defs/text"
+            },
+            "outcome": {
+              "$ref": "#/$defs/text"
+            },
+            "outcomeSub": {
+              "$ref": "#/$defs/text"
+            },
+            "failure": {
+              "$ref": "#/$defs/text"
+            },
+            "failureSub": {
+              "$ref": "#/$defs/text"
+            },
+            "cells": {
+              "$ref": "#/$defs/text"
+            },
+            "cellsSub": {
+              "$ref": "#/$defs/text"
+            },
+            "cannot": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "acts": {
+              "$ref": "#/$defs/text"
+            },
+            "actsSub": {
+              "$ref": "#/$defs/text"
+            },
+            "exists": {
+              "$ref": "#/$defs/text"
+            },
+            "missing": {
+              "$ref": "#/$defs/text"
+            },
+            "disagree": {
+              "$ref": "#/$defs/text"
+            },
+            "disagreeSub": {
+              "$ref": "#/$defs/text"
+            },
+            "change": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "facet": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "exitCode",
+            "noExit",
+            "took",
+            "fromAdmission",
+            "capture",
+            "trace",
+            "traceComplete",
+            "traceIncomplete",
+            "events",
+            "eventsLine",
+            "payloads",
+            "payloadsLine",
+            "notReported",
+            "noDocument",
+            "noOutcome",
+            "noOutcomeYet",
+            "nothingRetained",
+            "unavailable"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "#/$defs/text"
+            },
+            "exitCode": {
+              "$ref": "#/$defs/text"
+            },
+            "noExit": {
+              "$ref": "#/$defs/text"
+            },
+            "took": {
+              "$ref": "#/$defs/text"
+            },
+            "fromAdmission": {
+              "$ref": "#/$defs/text"
+            },
+            "capture": {
+              "$ref": "#/$defs/text"
+            },
+            "trace": {
+              "$ref": "#/$defs/text"
+            },
+            "traceComplete": {
+              "$ref": "#/$defs/text"
+            },
+            "traceIncomplete": {
+              "$ref": "#/$defs/text"
+            },
+            "events": {
+              "$ref": "#/$defs/text"
+            },
+            "eventsLine": {
+              "$ref": "#/$defs/text"
+            },
+            "payloads": {
+              "$ref": "#/$defs/text"
+            },
+            "payloadsLine": {
+              "$ref": "#/$defs/text"
+            },
+            "notReported": {
+              "$ref": "#/$defs/text"
+            },
+            "noDocument": {
+              "$ref": "#/$defs/text"
+            },
+            "noOutcome": {
+              "$ref": "#/$defs/text"
+            },
+            "noOutcomeYet": {
+              "$ref": "#/$defs/text"
+            },
+            "nothingRetained": {
+              "$ref": "#/$defs/text"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "stopped": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turn",
+            "end",
+            "after",
+            "noTurn",
+            "continuation"
+          ],
+          "properties": {
+            "turn": {
+              "$ref": "#/$defs/text"
+            },
+            "end": {
+              "$ref": "#/$defs/text"
+            },
+            "after": {
+              "$ref": "#/$defs/text"
+            },
+            "noTurn": {
+              "$ref": "#/$defs/text"
+            },
+            "continuation": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "counted": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "turns",
+            "nested",
+            "events",
+            "byCode",
+            "answered"
+          ],
+          "properties": {
+            "turns": {
+              "$ref": "#/$defs/text"
+            },
+            "nested": {
+              "$ref": "#/$defs/text"
+            },
+            "events": {
+              "$ref": "#/$defs/text"
+            },
+            "byCode": {
+              "$ref": "#/$defs/text"
+            },
+            "answered": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "repeat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "same",
+            "then",
+            "tail",
+            "fine",
+            "none"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "same": {
+              "$ref": "#/$defs/text"
+            },
+            "then": {
+              "$ref": "#/$defs/text"
+            },
+            "tail": {
+              "$ref": "#/$defs/text"
+            },
+            "fine": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "cannot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "payloads",
+            "pairing",
+            "reason",
+            "flight",
+            "truncated"
+          ],
+          "properties": {
+            "payloads": {
+              "$ref": "#/$defs/text"
+            },
+            "pairing": {
+              "$ref": "#/$defs/text"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            },
+            "flight": {
+              "$ref": "#/$defs/text"
+            },
+            "truncated": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "keptItems": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reply",
+            "continuation",
+            "reason",
+            "nextObligation",
+            "resumeWith",
+            "cut"
+          ],
+          "properties": {
+            "reply": {
+              "$ref": "#/$defs/text"
+            },
+            "continuation": {
+              "$ref": "#/$defs/text"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            },
+            "nextObligation": {
+              "$ref": "#/$defs/text"
+            },
+            "resumeWith": {
+              "$ref": "#/$defs/text"
+            },
+            "cut": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "continueCard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text",
+            "what",
+            "on",
+            "onValue",
+            "authority",
+            "authorityValue",
+            "as",
+            "asValue",
+            "effect",
+            "effectValue",
+            "repeats",
+            "repeatsValue",
+            "where",
+            "whereHome",
+            "whereNew",
+            "proposed",
+            "noObjective"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "what": {
+              "$ref": "#/$defs/text"
+            },
+            "on": {
+              "$ref": "#/$defs/text"
+            },
+            "onValue": {
+              "$ref": "#/$defs/text"
+            },
+            "authority": {
+              "$ref": "#/$defs/text"
+            },
+            "authorityValue": {
+              "$ref": "#/$defs/text"
+            },
+            "as": {
+              "$ref": "#/$defs/text"
+            },
+            "asValue": {
+              "$ref": "#/$defs/text"
+            },
+            "effect": {
+              "$ref": "#/$defs/text"
+            },
+            "effectValue": {
+              "$ref": "#/$defs/text"
+            },
+            "repeats": {
+              "$ref": "#/$defs/text"
+            },
+            "repeatsValue": {
+              "$ref": "#/$defs/text"
+            },
+            "where": {
+              "$ref": "#/$defs/text"
+            },
+            "whereHome": {
+              "$ref": "#/$defs/text"
+            },
+            "whereNew": {
+              "$ref": "#/$defs/text"
+            },
+            "proposed": {
+              "$ref": "#/$defs/text"
+            },
+            "noObjective": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "askCard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text",
+            "open",
+            "start"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "open": {
+              "$ref": "#/$defs/text"
+            },
+            "start": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "noAct": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "verbatim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "chars",
+            "bound",
+            "noneCut",
+            "someCut",
+            "emptyDigest",
+            "noneTitle",
+            "noneText"
+          ],
+          "properties": {
+            "chars": {
+              "$ref": "#/$defs/text"
+            },
+            "bound": {
+              "$ref": "#/$defs/text"
+            },
+            "noneCut": {
+              "$ref": "#/$defs/text"
+            },
+            "someCut": {
+              "$ref": "#/$defs/text"
+            },
+            "emptyDigest": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "cellsTable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cell",
+            "altitude",
+            "times",
+            "took",
+            "variant",
+            "payload",
+            "kept",
+            "notKept",
+            "some"
+          ],
+          "properties": {
+            "cell": {
+              "$ref": "#/$defs/text"
+            },
+            "altitude": {
+              "$ref": "#/$defs/text"
+            },
+            "times": {
+              "$ref": "#/$defs/text"
+            },
+            "took": {
+              "$ref": "#/$defs/text"
+            },
+            "variant": {
+              "$ref": "#/$defs/text"
+            },
+            "payload": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "notKept": {
+              "$ref": "#/$defs/text"
+            },
+            "some": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "partial": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text",
+            "runSince",
+            "storeRow",
+            "followerRow",
+            "followerCount",
+            "endRow",
+            "outputRow",
+            "outputNote",
+            "eventsRow",
+            "eventsNote",
+            "captureRow",
+            "askedRow",
+            "followerVs",
+            "retainedVs",
+            "endedVs",
+            "captureVs",
+            "agree",
+            "fine",
+            "change",
+            "changeNow"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "runSince": {
+              "$ref": "#/$defs/text"
+            },
+            "storeRow": {
+              "$ref": "#/$defs/text"
+            },
+            "followerRow": {
+              "$ref": "#/$defs/text"
+            },
+            "followerCount": {
+              "$ref": "#/$defs/text"
+            },
+            "endRow": {
+              "$ref": "#/$defs/text"
+            },
+            "outputRow": {
+              "$ref": "#/$defs/text"
+            },
+            "outputNote": {
+              "$ref": "#/$defs/text"
+            },
+            "eventsRow": {
+              "$ref": "#/$defs/text"
+            },
+            "eventsNote": {
+              "$ref": "#/$defs/text"
+            },
+            "captureRow": {
+              "$ref": "#/$defs/text"
+            },
+            "askedRow": {
+              "$ref": "#/$defs/text"
+            },
+            "followerVs": {
+              "$ref": "#/$defs/text"
+            },
+            "retainedVs": {
+              "$ref": "#/$defs/text"
+            },
+            "endedVs": {
+              "$ref": "#/$defs/text"
+            },
+            "captureVs": {
+              "$ref": "#/$defs/text"
+            },
+            "agree": {
+              "$ref": "#/$defs/text"
+            },
+            "fine": {
+              "$ref": "#/$defs/text"
+            },
+            "change": {
+              "$ref": "#/$defs/text"
+            },
+            "changeNow": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "unavailable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "turns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "counted",
+            "countedSub",
+            "turns",
+            "rows",
+            "distinct",
+            "list",
+            "listSub",
+            "turn",
+            "codes",
+            "times",
+            "grouped",
+            "fine",
+            "nested",
+            "nestedSub",
+            "capability",
+            "invocations",
+            "noneTitle",
+            "noneText"
+          ],
+          "properties": {
+            "counted": {
+              "$ref": "#/$defs/text"
+            },
+            "countedSub": {
+              "$ref": "#/$defs/text"
+            },
+            "turns": {
+              "$ref": "#/$defs/text"
+            },
+            "rows": {
+              "$ref": "#/$defs/text"
+            },
+            "distinct": {
+              "$ref": "#/$defs/text"
+            },
+            "list": {
+              "$ref": "#/$defs/text"
+            },
+            "listSub": {
+              "$ref": "#/$defs/text"
+            },
+            "turn": {
+              "$ref": "#/$defs/text"
+            },
+            "codes": {
+              "$ref": "#/$defs/text"
+            },
+            "times": {
+              "$ref": "#/$defs/text"
+            },
+            "grouped": {
+              "$ref": "#/$defs/text"
+            },
+            "fine": {
+              "$ref": "#/$defs/text"
+            },
+            "nested": {
+              "$ref": "#/$defs/text"
+            },
+            "nestedSub": {
+              "$ref": "#/$defs/text"
+            },
+            "capability": {
+              "$ref": "#/$defs/text"
+            },
+            "invocations": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "counted",
+            "countedSub",
+            "pieces",
+            "title",
+            "titleSub",
+            "store",
+            "capture",
+            "events",
+            "payloads",
+            "graph",
+            "output",
+            "continuation",
+            "flight",
+            "trust",
+            "follower",
+            "reads",
+            "admitted",
+            "started",
+            "ended",
+            "partialRun",
+            "yes",
+            "no",
+            "latestCursor",
+            "materialDigest",
+            "cursors",
+            "cursorsLine",
+            "dropped",
+            "captureRecords",
+            "kinds",
+            "kind",
+            "count",
+            "otherKinds",
+            "keptFrom",
+            "keptSpan",
+            "without",
+            "withoutLine",
+            "graphNone",
+            "outputDigest",
+            "asData",
+            "flightNone",
+            "readBy",
+            "readsNote",
+            "stateWords"
+          ],
+          "properties": {
+            "counted": {
+              "$ref": "#/$defs/text"
+            },
+            "countedSub": {
+              "$ref": "#/$defs/text"
+            },
+            "pieces": {
+              "$ref": "#/$defs/text"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "titleSub": {
+              "$ref": "#/$defs/text"
+            },
+            "store": {
+              "$ref": "#/$defs/text"
+            },
+            "capture": {
+              "$ref": "#/$defs/text"
+            },
+            "events": {
+              "$ref": "#/$defs/text"
+            },
+            "payloads": {
+              "$ref": "#/$defs/text"
+            },
+            "graph": {
+              "$ref": "#/$defs/text"
+            },
+            "output": {
+              "$ref": "#/$defs/text"
+            },
+            "continuation": {
+              "$ref": "#/$defs/text"
+            },
+            "flight": {
+              "$ref": "#/$defs/text"
+            },
+            "trust": {
+              "$ref": "#/$defs/text"
+            },
+            "follower": {
+              "$ref": "#/$defs/text"
+            },
+            "reads": {
+              "$ref": "#/$defs/text"
+            },
+            "admitted": {
+              "$ref": "#/$defs/text"
+            },
+            "started": {
+              "$ref": "#/$defs/text"
+            },
+            "ended": {
+              "$ref": "#/$defs/text"
+            },
+            "partialRun": {
+              "$ref": "#/$defs/text"
+            },
+            "yes": {
+              "$ref": "#/$defs/text"
+            },
+            "no": {
+              "$ref": "#/$defs/text"
+            },
+            "latestCursor": {
+              "$ref": "#/$defs/text"
+            },
+            "materialDigest": {
+              "$ref": "#/$defs/text"
+            },
+            "cursors": {
+              "$ref": "#/$defs/text"
+            },
+            "cursorsLine": {
+              "$ref": "#/$defs/text"
+            },
+            "dropped": {
+              "$ref": "#/$defs/text"
+            },
+            "captureRecords": {
+              "$ref": "#/$defs/text"
+            },
+            "kinds": {
+              "$ref": "#/$defs/text"
+            },
+            "kind": {
+              "$ref": "#/$defs/text"
+            },
+            "count": {
+              "$ref": "#/$defs/text"
+            },
+            "otherKinds": {
+              "$ref": "#/$defs/text"
+            },
+            "keptFrom": {
+              "$ref": "#/$defs/text"
+            },
+            "keptSpan": {
+              "$ref": "#/$defs/text"
+            },
+            "without": {
+              "$ref": "#/$defs/text"
+            },
+            "withoutLine": {
+              "$ref": "#/$defs/text"
+            },
+            "graphNone": {
+              "$ref": "#/$defs/text"
+            },
+            "outputDigest": {
+              "$ref": "#/$defs/text"
+            },
+            "asData": {
+              "$ref": "#/$defs/text"
+            },
+            "flightNone": {
+              "$ref": "#/$defs/text"
+            },
+            "readBy": {
+              "$ref": "#/$defs/text"
+            },
+            "readsNote": {
+              "$ref": "#/$defs/text"
+            },
+            "stateWords": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kept",
+                "partial",
+                "as-read",
+                "none",
+                "unavailable"
+              ],
+              "properties": {
+                "kept": {
+                  "$ref": "#/$defs/text"
+                },
+                "partial": {
+                  "$ref": "#/$defs/text"
+                },
+                "as-read": {
+                  "$ref": "#/$defs/text"
+                },
+                "none": {
+                  "$ref": "#/$defs/text"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "timing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "before",
+            "inside",
+            "after",
+            "where",
+            "whereSub",
+            "steps",
+            "stepsSub",
+            "stepsFine",
+            "startsAt",
+            "notIn",
+            "notInText",
+            "noSpans",
+            "unendedTitle",
+            "unendedText",
+            "hasTime",
+            "what",
+            "at",
+            "afterAdmission",
+            "admitted",
+            "lastSeen",
+            "thisRead"
+          ],
+          "properties": {
+            "total": {
+              "$ref": "#/$defs/text"
+            },
+            "before": {
+              "$ref": "#/$defs/text"
+            },
+            "inside": {
+              "$ref": "#/$defs/text"
+            },
+            "after": {
+              "$ref": "#/$defs/text"
+            },
+            "where": {
+              "$ref": "#/$defs/text"
+            },
+            "whereSub": {
+              "$ref": "#/$defs/text"
+            },
+            "steps": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsSub": {
+              "$ref": "#/$defs/text"
+            },
+            "stepsFine": {
+              "$ref": "#/$defs/text"
+            },
+            "startsAt": {
+              "$ref": "#/$defs/text"
+            },
+            "notIn": {
+              "$ref": "#/$defs/text"
+            },
+            "notInText": {
+              "$ref": "#/$defs/text"
+            },
+            "noSpans": {
+              "$ref": "#/$defs/text"
+            },
+            "unendedTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "unendedText": {
+              "$ref": "#/$defs/text"
+            },
+            "hasTime": {
+              "$ref": "#/$defs/text"
+            },
+            "what": {
+              "$ref": "#/$defs/text"
+            },
+            "at": {
+              "$ref": "#/$defs/text"
+            },
+            "afterAdmission": {
+              "$ref": "#/$defs/text"
+            },
+            "admitted": {
+              "$ref": "#/$defs/text"
+            },
+            "lastSeen": {
+              "$ref": "#/$defs/text"
+            },
+            "thisRead": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "outcome",
+            "outcomeNone",
+            "account",
+            "accountCaption",
+            "notKept"
+          ],
+          "properties": {
+            "outcome": {
+              "$ref": "#/$defs/text"
+            },
+            "outcomeNone": {
+              "$ref": "#/$defs/text"
+            },
+            "account": {
+              "$ref": "#/$defs/text"
+            },
+            "accountCaption": {
+              "$ref": "#/$defs/text"
+            },
+            "notKept": {
+              "$ref": "#/$defs/text"
+            }
+          }
         }
       },
-      "$comment": "Owned by the runs track: its words change here only."
+      "$comment": "Owned by the runs track: its words change here only. The frame’s words of the Runs tab and a run’s page (screens 23 to 29); every word about a run’s outcome comes from its published view (W10), never from here."
     },
     "person": {
       "type": "object",
