@@ -56,8 +56,8 @@ import { createComposeRecords } from './compose-records.js';
  *   state: (r: OpsRequest, incidentId: string) => Promise<{revision: number, held: boolean} | null>,
  *   propose: (r: OpsRequest, incidentId: string, input: {act: string, action: string}) => Promise<{notice: string, conversationId?: string}>,
  *   navOf: (r: OpsRequest) => Promise<Record<string, any>>,
- *   aboutOf: (turn: any) => Record<string, any> | undefined,
- *   startedFromOf: (doc: any) => Record<string, any> | undefined,
+ *   aboutOf: (turn: any, linked?: boolean) => Record<string, any> | undefined,
+ *   startedFromOf: (doc: any, linked?: boolean) => Record<string, any> | undefined,
  *   keptRecords: (r: OpsRequest) => Promise<{ref: string, incidentId: string, at: string, record: Record<string, any>}[]>,
  * }} Incidents
  */
@@ -111,10 +111,12 @@ function summaryOf(m) {
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
  *   published?: import('./compose-records.js').PublishedView,
+ *   conversations?: (principalId: string) => Promise<any[]>,
+ *   latestRehearsal?: (principalId: string) => string | undefined,
  * }} deps
  * @returns {Incidents}
  */
-export function createIncidents({ reads, store, proposeTurn, policy, logger, now, published }) {
+export function createIncidents({ reads, store, proposeTurn, policy, logger, now, published, conversations, latestRehearsal }) {
   const ops = policy.operations;
   const drawing = createComposeRecords({ policy, ...(published ? { published } : {}) });
   /**
@@ -167,6 +169,7 @@ export function createIncidents({ reads, store, proposeTurn, policy, logger, now
         ...(Number.isSafeInteger(body.revision) ? { revision: body.revision } : {}),
         record: body.record,
         records,
+        ...(body.obligations?.length ? { obligations: body.obligations.map((/** @type {any} */ o) => ({ runId: o.runId })) } : {}),
         acts: (body.acts ?? []).map((/** @type {any} */ a) => ({ actId: a.actId, ...(a.label ? { label: a.label } : {}), capability: a.capability, delegated: a.delegated })),
         ...(bounded.length !== body.records.length || bounded.length > ops.recordsKept ? { truncated: true } : {}),
       };
@@ -204,6 +207,9 @@ export function createIncidents({ reads, store, proposeTurn, policy, logger, now
     return entry;
   }
 
+  /** What an act's card names, as the plan answered it (RI3). @param {Record<string, any>} a */
+  const actFacts = (a) => ({ ...(a.on ? { on: a.on } : {}), ...(a.effect ? { effect: a.effect } : {}), ...(a.mayRepeat ? { mayRepeat: a.mayRepeat } : {}), ...(a.planDigest ? { planDigest: a.planDigest } : {}) });
+
   /**
    * What a section draws of an answer or a kept capture (both carry the members the frame reads): the frame's members,
    * the incident's own record summarized by its view, and the section's records through their views.
@@ -216,6 +222,10 @@ export function createIncidents({ reads, store, proposeTurn, policy, logger, now
     const parts = SECTION_PARTS[tab];
     const inSection = shown.filter((x) => parts.includes(x.part));
     const [incident, ...models] = await drawing.modelsOf([src.record, ...inSection.map((x) => x.record)], r.principalId ?? '');
+    // 6.7: the viewer's own conversations only (W6): those started from this incident, and the turn a request ran in.
+    const docs = r.principalId && conversations ? await conversations(r.principalId) : [];
+    const turnOf = (/** @type {string} */ runId) => { for (const doc of docs) for (const t of doc.turns) if (t.runId === runId) return { conversationId: doc.conversationId, turnId: t.turnId }; return undefined; };
+    const started = docs.filter((doc) => doc.incidentId === src.incidentId).slice(0, 50).map((doc) => ({ conversationId: doc.conversationId, title: doc.title }));
     /** @type {Record<string, number>} */
     const counts = {};
     for (const [section, list] of Object.entries(SECTION_PARTS)) if (list.length && section !== 'overview') counts[section] = shown.filter((x) => list.includes(x.part)).length;
@@ -233,10 +243,12 @@ export function createIncidents({ reads, store, proposeTurn, policy, logger, now
       ...(tab === 'response' ? {
         acts: /** @type {any[]} */ (src.acts ?? []).map((a) => {
           const action = offer && !a.delegated ? actionFor(a.capability) : undefined;
-          return { actId: a.actId, ...(a.label ? { label: a.label } : {}), capability: a.capability, delegated: a.delegated, ...(action ? { action } : {}) };
+          return { actId: a.actId, ...(a.label ? { label: a.label } : {}), capability: a.capability, delegated: a.delegated, ...actFacts(a), ...(action ? { action } : {}) };
         }),
       } : {}),
       counts,
+      ...(src.obligations?.length ? { obligations: /** @type {any[]} */ (src.obligations).slice(0, 200).map((o) => { const review = turnOf(o.runId); return { runId: o.runId, ...(review ? { review } : {}) }; }) } : {}),
+      ...(started.length ? { conversations: started } : {}),
       ...(src.truncated || shown.length !== all.length ? { truncated: /** @type {const} */ (true) } : {}),
     };
   }
@@ -333,8 +345,12 @@ export function createIncidents({ reads, store, proposeTurn, policy, logger, now
       if (read.kind !== 'answer') return { notice: read.kind === 'not-published' ? 'not-declared' : read.kind === 'ended' ? 'ended' : 'unavailable' };
       if (read.body.closed === true) return { notice: 'conflict' };
       const planned = /** @type {any[]} */ (read.body.acts ?? []).find((a) => a.actId === act);
-      if (!planned || planned.delegated || actionFor(planned.capability) !== action) return { notice: 'not-declared' };
-      const proposed = await proposeTurn(r.principalId, { action: { actionId: action, payload: { incidentId, act } }, about: { incidentId }, incidentId, title: planned.label ?? act });
+      if (!planned || planned.delegated || !planned.input || actionFor(planned.capability) !== action) return { notice: 'not-declared' };
+      // The payload is the declared input's values exactly as the plan answered them, with the approver's own principal
+      // (the session's); the turn keeps what its card names about the act (operations-defs aboutAct).
+      const payload = { ...planned.input, principalId: r.principalId };
+      const about = { incidentId, act: { actId: planned.actId, ...(planned.label ? { label: planned.label } : {}), ...actFacts(planned) } };
+      const proposed = await proposeTurn(r.principalId, { action: { actionId: action, payload }, about, incidentId, title: planned.label ?? act });
       logger.info('workbench incident act proposed', { incidentId, act, disposition: proposed.disposition });
       if (proposed.disposition === 'proposed') return { notice: 'act-proposed', conversationId: proposed.conversationId };
       return { notice: ['not-declared', 'conflict', 'limit-conversations', 'limit-turns'].includes(proposed.disposition) ? proposed.disposition : 'busy' };
@@ -343,14 +359,20 @@ export function createIncidents({ reads, store, proposeTurn, policy, logger, now
     async navOf(r) {
       const last = r.principalId ? lastRead.get(r.principalId) : undefined;
       const open = last && !last.facts.closed ? last : undefined;
+      // 6.7: the latest rehearsal of the viewer's own last rehearsals read, never a live probe.
+      const rehearsal = r.principalId && latestRehearsal ? latestRehearsal(r.principalId) : undefined;
       return {
         ...(open ? { pill: { incidentId: open.incidentId, facts: open.facts, at: open.at, ...(open.title ? { title: open.title } : {}) } } : {}),
-        palette: [...(open ? [{ kind: 'incident', incidentId: open.incidentId, ...(open.title ? { title: open.title } : {}) }] : []), { kind: 'service-levels' }],
+        palette: [
+          ...(open ? [{ kind: 'incident', incidentId: open.incidentId, ...(open.title ? { title: open.title } : {}) }] : []),
+          { kind: 'service-levels' },
+          ...(rehearsal ? [{ kind: 'rehearsal', rehearsalId: rehearsal }] : []),
+        ],
       };
     },
 
-    aboutOf: (turn) => (turn?.about ? { incidentId: turn.about.incidentId } : undefined),
-    startedFromOf: (doc) => (doc?.incidentId ? { incidentId: doc.incidentId } : undefined),
+    aboutOf: (turn, linked) => (turn?.about ? { incidentId: turn.about.incidentId, ...(turn.about.act ? { act: turn.about.act } : {}), ...(linked ? { linked: /** @type {const} */ (true) } : {}) } : undefined),
+    startedFromOf: (doc, linked) => (doc?.incidentId ? { incidentId: doc.incidentId, ...(linked ? { linked: /** @type {const} */ (true) } : {}) } : undefined),
 
     async keptRecords(r) {
       void r;

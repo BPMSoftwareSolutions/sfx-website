@@ -155,6 +155,24 @@
         }
       },
       "$comment": "The acts the plan permitted, as answered (external/sfx-api/incident act, kept closed): a closed incident offers none to propose, and its Response section shows them as they stood."
+    },
+    "obligations": {
+      "type": "array",
+      "maxItems": 200,
+      "x-uniqueBy": "runId",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "runId"
+        ],
+        "properties": {
+          "runId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+          }
+        }
+      },
+      "$comment": "The obligations by their request's run, as answered (6.7: the page links the viewer's own to the review's Timing)."
     }
   },
   "if": {
@@ -1038,6 +1056,11 @@
           "label": "Switch the page capability to the in-kernel renderer",
           "capability": "approve-flight-plan",
           "delegated": false
+        }
+      ],
+      "obligations": [
+        {
+          "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845"
         }
       ]
     }

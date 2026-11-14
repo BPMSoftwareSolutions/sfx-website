@@ -9,6 +9,7 @@ import { operationsPage } from '../workbench/operations-frame.js';
 import { signalBody, signalCrumbs } from '../workbench/signals.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
+// Shared edit (incident track, fix pass): the body draws its own h1, so the frame draws no second one.
 export default function render(ctx) {
-  return operationsPage(ctx, { page: 'network-signal', top: signalCrumbs(/** @type {any} */ (ctx.data)), body: signalBody(/** @type {any} */ (ctx.data)) });
+  return operationsPage(ctx, { page: 'network-signal', ownHeading: true, top: signalCrumbs(/** @type {any} */ (ctx.data)), body: signalBody(/** @type {any} */ (ctx.data)) });
 }

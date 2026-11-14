@@ -139,7 +139,6 @@ a.wb-rowcard:hover{border-color:var(--line-2);background:var(--panel-2);color:va
 .wb-triple-compact{margin-top:0;gap:6px}
 .wb-triple-compact .wb-tri{gap:4px;padding:7px 10px;border-radius:10px}
 .wb-triple-compact .wb-tri-v .wb-out-chip{min-height:22px;padding:1px 8px;font-size:12px}
-.wb-triple-compact .wb-tri-at{display:none}
 
 /* ============================================================== signal kinds
  * A shape,never a tone: service evidence a circle,physical evidence a square,provider-reported a diamond. */
@@ -1553,8 +1552,6 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
 .wb-hl-cohort-service{margin-top:8px}
 .wb-hl-hatch{pointer-events:none}
 .wb-hl-cond-v .wb-triple{margin-top:0}
-/* RI5: an unobserved fact always says since when, also in the compact facts (the frame hides .wb-tri-at there). */
-.wb-triple-compact .wb-tri-fact .wb-tri-at{display:inline}
 .wb-hl-sighead .wb-triple{margin-top:2px}
 .wb-hl-sigpage{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;max-width:1080px;margin-top:16px}
 .wb-hl-sighead{grid-template-columns:minmax(0,1fr)}
@@ -1583,9 +1580,19 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
 .wb-in-row-main .wb-out-status{margin-top:8px}
 .wb-rp-act-end .wb-inline-form{display:inline-flex}
 .wb-in-data .wb-data-digest code{overflow-wrap:anywhere}
+.wb-in-obls{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.wb-in-obl{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12.5px}
+/* The head’s states and owner fold on a phone (the design’s DS3 finding); elsewhere the fold is always open. */
+.wb-inc-fold-s{display:none}
 @media (max-width:600px){
   .wb-in-split{grid-template-columns:minmax(0,1fr)}
   .wb-inc-head{align-items:flex-start}
+  .wb-inc-fold{margin-top:10px}
+  .wb-inc-fold-s{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--muted);cursor:pointer;list-style:none}
+  .wb-inc-fold-s::-webkit-details-marker{display:none}
+  .wb-inc-fold-s .wb-in-fault{margin-left:auto}
+  .wb-inc-fold[open]>.wb-inc-fold-s>.wb-i{transform:rotate(180deg)}
+  .wb-inc-fold[open]>.wb-inc-grid{margin-top:8px}
 }
 
 /* === track: views === */

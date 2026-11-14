@@ -950,6 +950,12 @@
         "lastRead",
         "truncated",
         "standing",
+        "obligations",
+        "obligationsNone",
+        "ownRequest",
+        "otherRequest",
+        "fold",
+        "startedFrom",
         "openSignal",
         "parts",
         "ledes",
@@ -1175,6 +1181,37 @@
           "$ref": "#/$defs/text"
         },
         "standing": {
+          "$ref": "#/$defs/text"
+        },
+        "obligations": {
+          "$ref": "#/$defs/text"
+        },
+        "obligationsNone": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "ownRequest": {
+          "$ref": "#/$defs/text"
+        },
+        "otherRequest": {
+          "$ref": "#/$defs/text"
+        },
+        "fold": {
+          "$ref": "#/$defs/text"
+        },
+        "startedFrom": {
           "$ref": "#/$defs/text"
         },
         "openSignal": {
@@ -1421,7 +1458,16 @@
             "propose",
             "proposeHint",
             "notDeclared",
-            "notCurrent"
+            "notCurrent",
+            "authorityFlight",
+            "authorityStage",
+            "mayRepeat",
+            "on",
+            "authority",
+            "effect",
+            "notNamed",
+            "ran",
+            "ranNone"
           ],
           "properties": {
             "head": {
@@ -1476,6 +1522,46 @@
             },
             "notCurrent": {
               "$ref": "#/$defs/text"
+            },
+            "authorityFlight": {
+              "$ref": "#/$defs/text"
+            },
+            "authorityStage": {
+              "$ref": "#/$defs/text"
+            },
+            "mayRepeat": {
+              "$ref": "#/$defs/text"
+            },
+            "on": {
+              "$ref": "#/$defs/text"
+            },
+            "authority": {
+              "$ref": "#/$defs/text"
+            },
+            "effect": {
+              "$ref": "#/$defs/text"
+            },
+            "notNamed": {
+              "$ref": "#/$defs/text"
+            },
+            "ran": {
+              "$ref": "#/$defs/text"
+            },
+            "ranNone": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
             }
           }
         },

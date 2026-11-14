@@ -303,6 +303,15 @@
     "lastRead": "Your last read that held, from {time}: shown as last read, never as current.",
     "truncated": "Some of this incident’s records were past their bound, and are not shown or kept.",
     "standing": "Where it stands",
+    "obligations": "The obligations",
+    "obligationsNone": {
+      "title": "No obligation affected",
+      "text": "The read names no request this incident affects."
+    },
+    "ownRequest": "Your request: its timing",
+    "otherRequest": "Another person’s request: a row, never a link",
+    "fold": "Its states and who holds it",
+    "startedFrom": "From incident {id}",
     "openSignal": "Open the signal",
     "parts": {
       "condition": "The condition",
@@ -379,7 +388,19 @@
         "title": "Not declared",
         "text": "No declared action pins this act’s capability, so nothing can be proposed from here. Approving one act is the owner’s decision: record-owner-decision for a stage of a running response, or approve-flight-plan at the plan’s digest when the act is its own flight."
       },
-      "notCurrent": "Nothing is proposed from a read that is not current."
+      "notCurrent": "Nothing is proposed from a read that is not current.",
+      "authorityFlight": "The accountable owner’s decision: {capability} at the plan’s digest",
+      "authorityStage": "The accountable owner’s decision: {capability}, for a stage of the running response",
+      "mayRepeat": "What may repeat",
+      "on": "On what",
+      "authority": "Under which authority",
+      "effect": "Expected effect",
+      "notNamed": "Not named by the plan",
+      "ran": "Where its acts ran",
+      "ranNone": {
+        "title": "No act proposed by you yet",
+        "text": "An act you propose from this incident opens a conversation of your own, listed here."
+      }
     },
     "undeclared": {
       "communications": {

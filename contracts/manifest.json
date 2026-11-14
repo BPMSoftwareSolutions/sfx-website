@@ -1321,6 +1321,10 @@
       "description": "Every continue post the run pages' forms make during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files)"
     },
     {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/propose/v1.json",
+      "description": "Every propose post an incident's response section makes during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files): the declared act the crawl's policy offers, and the same post on the shipped policy, which declares none"
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/conditions/v1.json",
       "description": "Every conditions answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
     },

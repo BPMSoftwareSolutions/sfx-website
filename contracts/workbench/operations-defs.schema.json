@@ -280,9 +280,24 @@
       "additionalProperties": false,
       "required": ["incidentId"],
       "properties": {
-        "incidentId": { "$ref": "#/$defs/incidentId" }
+        "incidentId": { "$ref": "#/$defs/incidentId" },
+        "act": { "$ref": "#/$defs/aboutAct" }
       },
-      "$comment": "RD6: an act's turn is about an incident, by its identifier (an action's about may be an incident, 4.5)."
+      "$comment": "RD6: an act's turn is about an incident, by its identifier (an action's about may be an incident, 4.5), and names the act of its response plan it proposes, as the plan answered it when it was proposed."
+    },
+    "aboutAct": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actId"],
+      "properties": {
+        "actId": { "$ref": "#/$defs/actId" },
+        "label": { "$ref": "#/$defs/label" },
+        "on": { "$ref": "#/$defs/label" },
+        "effect": { "$ref": "#/$defs/text" },
+        "mayRepeat": { "$ref": "#/$defs/label" },
+        "planDigest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest" }
+      },
+      "$comment": "RI2, RI3, 7.5: the act an incident's act turn proposes, as the response plan answered it at the propose post (external/sfx-api/incident act), kept with the turn so its approval card names exactly what runs on what, under which authority (FE2: the accountable owner's decision; approve-flight-plan at planDigest when the act is its own flight), its expected effect and what may repeat. Nothing in it comes from the post."
     },
     "captureId": {
       "type": "string",

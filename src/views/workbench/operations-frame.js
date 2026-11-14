@@ -17,7 +17,7 @@
 import { html, cx, raw } from '../../lib/html.js';
 import { operationsCopy } from '../../content/workbench.js';
 import { workbenchPage, pageTitle } from './shell.js';
-import { networkHead } from './network-tabs.js';
+import { networkHead, networkTabs } from './network-tabs.js';
 import { pageCopy, ui, fill, fillHtml } from './copy.js';
 import { icon } from './icons.js';
 import { time, shortDigest } from './format.js';
@@ -35,7 +35,9 @@ const STATE_ICON = {
 /**
  * A network page of the incident operations: the shell, the network's head and its tab bar (ctx.data.tabs), the body.
  * @param {import('../layout.js').PageContext} ctx
- * @param {{page: string, body: unknown, top?: unknown, title?: string}} p page: its key in content/workbench pages
+ * One h1 per page: a page whose body draws its own heading (an incident, a signal, a rehearsal: ownHeading) gets the
+ * network's tab bar without the network's head, whose title its crumbs already name.
+ * @param {{page: string, body: unknown, top?: unknown, title?: string, ownHeading?: boolean}} p page: its key in content/workbench pages
  */
 export function operationsPage(ctx, p) {
   const d = /** @type {any} */ (ctx.data);
@@ -45,7 +47,7 @@ export function operationsPage(ctx, p) {
     styles: ['/css/workbench-machinery.css'],
     scripts: ['/js/workbench-operations.js'],
     top: p.top ?? pageTitle('network', ui.side.network),
-    body: html`<div class="wb-page">${networkHead(d)}${p.body}</div>`,
+    body: html`<div class="wb-page">${p.ownHeading ? networkTabs(d.tabs) : networkHead(d)}${p.body}</div>`,
   });
 }
 

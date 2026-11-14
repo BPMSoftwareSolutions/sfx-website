@@ -23,6 +23,9 @@
  *                             d.nav.operations.pill: the viewer's own last read, never a live probe (6.7)
  *   operationsPalette(d, item, group)  the command palette's operations entries (shell.js palette)
  *   aboutChip(about)          an act's turn about an incident (src/views/workbench/turns.js)
+ *   aboutBlocks(about, capability)  an incident act's approval card blocks: on what, under which authority (FE2), its
+ *                             expected effect, what may repeat (src/views/workbench/actions.js, the card's grid)
+ *   startedFromCrumb(incident)  a conversation started from an incident, in its top bar (src/views/workbench/conversation.js)
  */
 import { html, cx } from '../../lib/html.js';
 import { icon } from './icons.js';
@@ -32,6 +35,7 @@ import { fill, fillHtml, ui } from './copy.js';
 import { post } from './forms.js';
 import { crumb, pageTitle } from './shell.js';
 import { outcomeCard, dataPanel } from './outcome/index.js';
+import { reviewHref } from './outcome.js';
 import { renderBlocks } from './outcome/blocks.js';
 import { absence, asRead, cohortMark, facts, opsCopy, rehearsalBand, sectionTabs, stateMark } from './operations-frame.js';
 
@@ -67,6 +71,15 @@ function ownerOf(owner, full) {
   if (owner.state === 'named') return html`<span class="wb-in-who"><b>${owner.name}</b></span>`;
   return html`<span class="wb-in-fault">${icon('alert', 'wb-i-xs')}<b>${C().ownerNone.title}</b><span>${full ? C().ownerFault : C().ownerNone.text}</span></span>`;
 }
+
+/**
+ * An act's authority in FE2's words: approving one act is the accountable owner's decision, at the plan's digest when the
+ * act is its own flight, else for a stage of the running response.
+ * @param {string} capability @param {string} [planDigest]
+ */
+const authorityOf = (capability, planDigest) => planDigest
+  ? html`<span>${fillHtml(C().acts.authorityFlight, { capability: html`<code>${capability}</code>` })}</span> <code title="${planDigest}">${planDigest.slice(0, 19)}…</code>`
+  : html`<span>${fillHtml(C().acts.authorityStage, { capability: html`<code>${capability}</code>` })}</span>`;
 
 /* ================================================================ 4 · the Incidents tab */
 
@@ -141,10 +154,28 @@ function actItem(d, a, i, current) {
       : html`${stateMark('not-declared')}<p class="wb-rp-hint">${current ? A.notDeclared.text : A.notCurrent}</p>`;
   return html`<li class="wb-rp-act" aria-label="${a.label ?? a.actId}">
     <span class="wb-rp-act-n" aria-hidden="true">${i + 1}</span>
-    <div class="wb-rp-act-main"><p class="wb-rp-act-kind">${icon(a.delegated ? 'delegated' : 'person-required', 'wb-i-xs')}${a.delegated ? A.delegatedKind : A.approval}</p><h3 class="wb-rp-act-t">${a.label ?? a.actId}</h3><p class="wb-rp-act-cap"><code>${a.capability}</code></p></div>
+    <div class="wb-rp-act-main"><p class="wb-rp-act-kind">${icon(a.delegated ? 'delegated' : 'person-required', 'wb-i-xs')}${a.delegated ? A.delegatedKind : A.approval}</p><h3 class="wb-rp-act-t">${a.label ?? a.actId}</h3><p class="wb-rp-act-cap"><code>${a.capability}</code></p>
+      ${a.delegated ? '' : html`<p class="wb-rp-act-rep">${icon('person-required', 'wb-i-xs')}${authorityOf(a.capability, a.planDigest)}</p>`}
+      ${a.mayRepeat ? html`<p class="wb-rp-act-rep">${icon('loop', 'wb-i-xs')}<span><b>${A.mayRepeat}</b> ${a.mayRepeat}</span></p>` : ''}</div>
     <div class="wb-rp-act-end">${end}</div>
   </li>`;
 }
+
+/**
+ * The incident's obligations by their request's run (6.7, RI11): the viewer's own request links to the review's Timing;
+ * another person's is a row, never a link.
+ * @param {any} x
+ */
+const obligationsOf = (x) => html`<section class="wb-in-recd" aria-label="${C().obligations}"><h3 class="wb-in-k">${icon('user', 'wb-i-xs')}${C().obligations}</h3>
+  ${(x.obligations ?? []).length ? html`<ul class="wb-in-obls">${x.obligations.map((/** @type {any} */ o) => html`<li class="wb-in-obl">${o.review
+    ? html`<a class="wb-in-go" href="${reviewHref(o.review.conversationId, o.review.turnId, 'timing')}">${icon('stopwatch', 'wb-i-xs')}${C().ownRequest}</a>`
+    : html`<span class="wb-in-meta">${icon('lock', 'wb-i-xs')}${C().otherRequest}</span>`}${shortId(o.runId)}</li>`)}</ul>` : absence('none', C().obligationsNone)}
+</section>`;
+
+/** The viewer's own conversations started from this incident, where its acts ran (6.7, W6). @param {any} x */
+const ranIn = (x) => html`<section class="wb-rp-sec" aria-label="${C().acts.ran}"><div class="wb-rp-h"><h2>${icon('chat', 'wb-i-sm')}<span>${C().acts.ran}</span></h2></div>
+  ${(x.conversations ?? []).length ? html`<ul class="wb-in-obls">${x.conversations.map((/** @type {any} */ c) => html`<li class="wb-in-obl"><a class="wb-in-go" href="${paths.conversation(c.conversationId)}">${icon('chat', 'wb-i-xs')}${c.title}</a></li>`)}</ul>` : absence('none', C().acts.ranNone)}
+</section>`;
 
 /** The body of the selected section. @param {any} d */
 function sectionBody(d) {
@@ -157,6 +188,7 @@ function sectionBody(d) {
       return html`<div class="wb-in-split">
         <div class="wb-in-main">${x.record ? recordCard(x.record, 'inc-record', C().record) : ''}</div>
         <aside class="wb-in-side" aria-label="${C().standing}"><h2 class="wb-in-k">${C().standing}</h2>
+          ${obligationsOf(x)}
           ${recs.length ? recs.map((/** @type {any} */ r, /** @type {number} */ n) => recordCard(r, `inc-ov-${n}`)) : absence('none', C().empty.overview)}
         </aside>
       </div>`;
@@ -170,6 +202,7 @@ function sectionBody(d) {
           <div class="wb-rp-h"><h2>${icon('act', 'wb-i-sm')}<span>${C().acts.head}</span></h2></div>
           ${acts.length ? html`<ol class="wb-rp-acts">${acts.map((/** @type {any} */ a, /** @type {number} */ i) => actItem(d, a, i, current))}</ol>` : html`${absence('none', C().acts.none)}${undeclared(C().undeclared.handover)}`}
         </section>
+        ${ranIn(x)}
         <section class="wb-rp-sec" aria-label="${C().sectionsLabel}">${recordsOf(recs, 'response', C().empty.response, true)}</section>`;
     }
     case 'communications':
@@ -179,7 +212,7 @@ function sectionBody(d) {
       return html`${lede}<div class="wb-in-apart">
           ${col('recovery', C().columns.recovery, recordsOf(of(['act']), 'phys', C().empty.recovery))}
           ${col('restoration', C().columns.restoration, recordsOf(of(['restoration']), 'rest', C().empty.restoration))}
-        </div>${undeclared(C().undeclared.recovery)}`;
+        </div>${obligationsOf(x)}${undeclared(C().undeclared.recovery)}`;
     }
     case 'learning':
       return html`${lede}${recordsOf(recs, 'learning', C().empty.learning)}${undeclared(C().undeclared.learning)}`;
@@ -214,11 +247,12 @@ export function incidentBody(d) {
       ${x.asRead ? asRead(x.asRead) : ''}
     </header>`;
   const frame = content ? html`${facts(x.facts)}
+      <details class="wb-inc-fold" open data-wb-incident-fold><summary class="wb-inc-fold-s">${icon('chev-down', 'wb-i-xs')}<span>${C().fold}</span>${x.owner?.state === 'none' ? html`<span class="wb-in-fault">${icon('alert', 'wb-i-xs')}<b>${C().ownerNone.title}</b></span>` : ''}</summary>
       <div class="wb-inc-grid">
         <section class="wb-inc-box" aria-label="${C().states}"><h2 class="wb-inc-h">${C().states}</h2>${statusOf(x.summary, 'inc-head')}</section>
         <section class="wb-inc-box" aria-label="${C().owner}"><h2 class="wb-inc-h">${C().owner}</h2>${ownerOf(x.owner, true)}</section>
       </div>
-      <p class="wb-inc-note">${icon('info', 'wb-i-xs')}<span>${C().frameNote}</span></p>` : '';
+      <p class="wb-inc-note">${icon('info', 'wb-i-xs')}<span>${C().frameNote}</span></p></details>` : '';
   const status = x.read
     ? readBar({ at: x.read.at, href: here, following: follow })
     : x.asRead
@@ -276,8 +310,40 @@ export function operationsPalette(d, item, group) {
         : item(paths.networkServiceLevels(), 'target', p.serviceLevels)));
 }
 
-/** An act's turn about an incident (RD6): from the incident, by its short id. @param {{incidentId: string, title?: string} | undefined} about */
+/**
+ * An act's turn about an incident (RD6): from the incident, by its short id; a link only for a viewer holding the
+ * incident's role (about.linked).
+ * @param {{incidentId: string, title?: string, linked?: true} | undefined} about
+ */
 export function aboutChip(about) {
   if (!about) return '';
-  return html`<a class="wb-mchip" href="${paths.networkIncident(about.incidentId)}"${about.title ? html` title="${about.title}"` : ''}>${icon('siren', 'wb-i-xs')}<span>${C().about}</span>${shortId(about.incidentId)}</a>`;
+  const inner = html`${icon('siren', 'wb-i-xs')}<span>${C().about}</span>${shortId(about.incidentId)}`;
+  return about.linked ? html`<a class="wb-mchip" href="${paths.networkIncident(about.incidentId)}">${inner}</a>` : html`<span class="wb-mchip">${inner}</span>`;
+}
+
+/**
+ * An incident act's approval card blocks (7.5, RI3), inside the action card's grid: on what, under which authority (FE2's
+ * words: the accountable owner's decision, at the plan's digest when the act is its own flight), its expected effect and
+ * what may repeat, each as the response plan answered it when the act was proposed (the turn's about.act). What runs and
+ * as whom are the card's own blocks.
+ * @param {any} about the view turn's about @param {string} capability the turn's action's capability
+ */
+export function aboutBlocks(about, capability) {
+  const a = about?.act;
+  if (!a) return '';
+  const A = C().acts;
+  const block = (/** @type {string} */ h, /** @type {string} */ ic, /** @type {unknown} */ body, /** @type {boolean} */ wide = false) =>
+    html`<div class="${cx('wb-plan-block', wide && 'wb-span2')}"><p class="wb-plan-h">${h}</p><p class="wb-plan-row">${icon(ic, 'wb-i-sm')}${body}</p></div>`;
+  const said = (/** @type {string | undefined} */ v) => (v ? html`<span>${v}</span>` : html`<span class="wb-muted">${A.notNamed}</span>`);
+  return html`${block(A.on, 'workload', said(a.on))}${block(A.authority, 'delegated', authorityOf(capability, a.planDigest))}${block(A.effect, 'restoration', said(a.effect), true)}${block(A.mayRepeat, 'loop', said(a.mayRepeat), true)}`;
+}
+
+/**
+ * A conversation started from an incident, in its top bar (6.7): a crumb back to it for a viewer holding its role.
+ * @param {{incidentId: string, linked?: true} | undefined} incident
+ */
+export function startedFromCrumb(incident) {
+  if (!incident) return '';
+  const label = fill(C().startedFrom, { id: incident.incidentId.length > 8 ? incident.incidentId.slice(0, 8) : incident.incidentId });
+  return incident.linked ? crumb(paths.networkIncident(incident.incidentId), 'siren', label) : html`<span class="wb-mchip">${icon('siren', 'wb-i-xs')}<span>${label}</span></span>`;
 }
