@@ -132,6 +132,13 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
   const clock = { t: START };
   /** Runs admitted by an approval the crawl posted through a rendered form: the only admissions X2 allows. */
   let approvals = 0;
+  /** When each approval admitted its run, on the crawl's clock: the person's admissions per hour are a policy bound (W7). */
+  const admittedAt = /** @type {number[]} */ ([]);
+  /** Let the crawl's clock pass the policy's hour when the next approval would exceed it, as a person's would. */
+  const withinAdmissionBound = () => {
+    const hour = 3600 * 1000;
+    while (admittedAt.filter((at) => clock.t - at < hour).length >= workbenchPolicy.limits.admissionsPerHour) clock.t = Math.min(...admittedAt.filter((at) => clock.t - at < hour)) + hour;
+  };
   const consumerBefore = consumerDigest();
   const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
   const requestsBefore = owner.fake.requests.length;
@@ -446,8 +453,10 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         } else owner.fake.planRuns({ states: [null, 'running', 'failed'], output: 'not-found' });
         const at = paths.conversation(/** @type {string} */ (conversationId));
         const turn = workbenchForms(asked.page.text, at, 'approve').at(-1)?.get('turn');
+        withinAdmissionBound();
         const done = await send(`${c.caseId}: approve the ${k.concern} check`, asked.page, at, { intent: 'approve', turn: String(turn) });
         assert.equal(noticeIn(done.location), 'admitted', `${c.caseId}: the ${k.concern} check is admitted by its approval`);
+        admittedAt.push(clock.t);
         approved = 1;
         if (Object.hasOwn(k.estate, 'currentContract')) {
           const current = k.estate.currentContract;
