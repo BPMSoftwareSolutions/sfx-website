@@ -1,6 +1,8 @@
 # Authoring governance and review gates
 
-**2026-11-14. Status: enforced target requirements; built on `authoring-conformance` (integration tip `249334b`, with the evaluator and outcome-retention follow-ups); no claim of full consumer conformance, deployment or push.** The [conformance plan, draft 3](authoring-conformance-plan.md) resolves all five review findings, and its stages are built (see "The build" below). This record supersedes the completion implications of the port at `70ed3b9` and the earlier “only advisory is red” statement. The first revision changed contracts, shared qualification and governing documents only; the build below adopts them in runtime source.
+**2026-11-14. Status: consumer foundation deployed; live lifecycle qualification open.** The foundation and generic-test cleanup reached production at `14ca30b786195b976a5ba8f5a9f702aba26165b2` ([successful CI/CD](https://github.com/BPMSoftwareSolutions/sfx-website/actions/runs/43643361248)); production health reported build `14ca30b78619`. The [conformance plan, draft 4](authoring-conformance-plan.md) preserves all five findings' acceptance and tracks the remaining lifecycle work. The build history below records the earlier integration, not an assertion that every lifecycle connection is complete.
+
+The [capability authoring lifecycle and flywheel](capability-authoring-lifecycle.md) governs users, responsibilities, OV3's proposing role, deterministic checker delivery, admission/discovery and subsequent reuse. Completion requires two real cycles with traceable evidence and an unchanged consumer artifact and Host surface. LC1–LC4 remain open. Documenting these requirements does not establish their executable enforcement; extend registered JSON Schemas and the existing generic observations, never per-capability guardrails.
 
 ## Governing invariant
 
@@ -22,7 +24,7 @@ Producer contracts add constraints; they never replace the minimum. A producer s
 
 ## One qualification mechanism
 
-`workbench/authoring-case` v3 governs JSON documents under `test/fixtures/authoring-cases/`. The existing `test/helpers/workbench-author.js` drives real HTTP forms, approval, storage and views against the fake API. `authoring-measure.js` independently computes canonical digests, evaluates schemas and projections, and compares actual boundary values. The fake serves variable declarations on the existing scenario operation and records raw admission bytes; no new HTTP operation is introduced.
+`workbench/authoring-case` v5 governs JSON documents under `test/fixtures/authoring-cases/`, including explicit corpus membership. The existing `test/helpers/workbench-author.js` drives real HTTP forms, approval, storage and views against the fake API. `authoring-measure.js` independently computes canonical digests, evaluates schemas and projections, and compares actual boundary values. The fake serves variable declarations on the existing scenario operation and records raw admission bytes; no new HTTP operation is introduced.
 
 Cases select versioned qualification contracts and supply variation: estate availability, producer schema before/after admission, profile pins, result bodies, multiple calls, forms, wire budgets, edits and requirement timing. Case identities never select helper behavior. All observed contracts are registered in `contracts/manifest.json` and `contracts/boundaries.json`; the existing generic source and observed suites enforce them. No new guard, test class, per-finding unit test, skip, expected failure or allowlist is introduced.
 
@@ -64,10 +66,14 @@ Fake execution metadata establishes the target qualification scenarios, not live
 
 The G3/G7/G11/G12 post-coverage work remains separate and is not claimed by this revision. Audit F02, F03 and F08 are built on this branch and the other findings stay as the [audit](consumer-stability-audit.md) records them. Required red gates block a conformance claim; no fixed number of tolerated failures establishes completion.
 
-## Verified result
+## Historical integration result
 
 The earlier baseline at `d41f806` was **459 tests, 449 passing, 10 failing, zero skipped**. The updated run at the first revision reported 466 tests, 454 passing, 12 failing; that is history. After the build, `node --test test` reports **675 tests, 675 passing, 0 failing, 0 skipped/cancelled/todo**; no observation fails, the owner's two consumer-stability migration checks (continuity, program authority) and the API boundary's three checks included.
 
 Schema generation, versioning against `main` (**427 authored contracts**), TypeScript and whitespace checks: **pass**. The source/registration contract suites pass within the 675. The live transport runs are in the plan's section 6.6: delivery through OV3 is not a qualified path, which is estate work kept apart from these invariants. Pushed to main at the owner's word on 2026-11-14.
 
-Use `node --test test` (the repository's `npm test` target). Unqualified discovery can include other checkouts under `.claude/worktrees`; those are not this checkout's qualification.
+## Deployed foundation result
+
+The subsequent main-workspace cleanup qualified the package's nine test files: **633 passed, 0 failed, 0 skipped**, with generation, typechecking, schema versioning and whitespace checks passing. The [testing record](testing.md) identifies the contract changes and direct probes. CI/CD passed for deployed revision `14ca30b78619`; production liveness and storage readiness were healthy. This supersedes the earlier no-push/no-deployment status, without claiming qualified live transport or full consumer conformance.
+
+Use the package's `npm test` target (`node --test test/*/*.test.js`); on local Node 20 explicitly expand the same nine files. Do not discover tests from other checkouts. Lifecycle evidence and coverage still required are recorded in [the lifecycle decision](capability-authoring-lifecycle.md#5-proof-and-generic-enforcement).

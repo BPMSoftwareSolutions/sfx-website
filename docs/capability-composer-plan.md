@@ -5,6 +5,8 @@
 
 **How to read it.** For the design pass: sections 1, 3, 4, 5 and 6. For the build: sections 7 to 11. Section 2 is the evidence both rest on.
 
+**Lifecycle clarification, 2026-11-14:** the [capability authoring lifecycle and flywheel](capability-authoring-lifecycle.md) governs users, OV3's role and completion across both surfaces. This graph composer connects existing declared capabilities; `/admin/workbench/author` constructs a new capability declaration. OV3 proposes, the person reviews/applies changes and approves execution, and declared estate operations supply authoritative checks and admission. The original first-slice criteria below remain required for this composer; the complete lifecycle additionally requires two real cycles proving subsequent reuse without consumer or Host surface changes. Historical discovery below is not current availability evidence.
+
 ## 1. Goal
 
 > The canvas is not the workflow engine. The canvas is an interactive projection of a governed capability composition that SideFX can validate, simulate, admit, execute, and observe. (The source.)

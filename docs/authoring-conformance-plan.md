@@ -1,8 +1,10 @@
 # Capability authoring conformance: build plan
 
-**Status:** draft 3, 2026-11-14; built on branch `authoring-conformance` (integration tip `249334b`, plus the evaluator and outcome-retention follow-ups merged after it). The build adopts the foundation at runtime and keeps the governance gates; the results and the open items are in [authoring governance](authoring-governance.md), and the table in section 8 gives each stage's commits. No claim of full consumer conformance, no deployment and no push follows from this build. **Owner:** Sidney Jones. **Baseline:** `d41f806`, which includes the port and the earlier red governance gates. Draft 2's consumer-ownership correction is retained and made binding throughout this plan.
+**Status:** draft 4, 2026-11-14. The consumer foundation and generic-test cleanup are deployed on `main` at `14ca30b78619`; [authoring governance](authoring-governance.md) records the evidence. Live checker delivery and the complete authoring-to-reuse lifecycle remain open. Section 8 preserves the implementation history; section 8.1 tracks the four remaining lifecycle connections. **Owner:** Sidney Jones. **Historical baseline:** `d41f806`, with the port and earlier red governance gates; the foundation integrated through `249334b` and follow-ups. Draft 2's consumer ownership and draft 3's acceptance requirements remain binding.
 
 Governing sources: [architecture](architecture.md), [consumer stability contract](consumer-stability-contract.md), [testing policy](testing.md), [authoring governance](authoring-governance.md), and the [component assessment](capability-authoring-port-assessment.md). H1–H12, W1–W10, X1–X11, V1–V9 and C01–C12 continue to apply. No new Host API operation is authorized.
+
+The [capability authoring lifecycle](capability-authoring-lifecycle.md) governs users, handoffs, OV3's role and end-to-end completion. Its two-cycle proof supplements the foundation gates below; a deployed editor or green controlled suite cannot establish live admission and subsequent reuse.
 
 ## 1. Goal
 
@@ -36,7 +38,7 @@ These are additional governance findings over the original six implementation ga
 
 The earlier governance run recorded **459 tests: 449 passing, 10 failing, zero skipped**. Four observation failures covered the six authoring gaps; existing API surface, continuity, program-authority and authoring-independence failures also remained. The failed parent was included. This is historical evidence, not the expected count after adding observations. Current results belong in [authoring governance](authoring-governance.md).
 
-The earlier review recorded failed CI deployments after `fbd2d8f`. This revision makes no fresh deployment or production-storage claim. Stored-contract evolution must remain additive regardless of what was deployed.
+The earlier review recorded failed CI deployments after `fbd2d8f` and established no production-storage claim. The later successful deployment is recorded in [authoring governance](authoring-governance.md#deployed-foundation-result). Stored-contract evolution must remain additive regardless of what was deployed.
 
 ### 2.3 Measurement corrections
 
@@ -156,13 +158,15 @@ Release qualification must include source-verified forwarding behavior and an au
 
 ### 6.7 Case documents and shared observations
 
-`workbench/authoring-case` v3 supplies estate modes, producer schema revisions before and after admission, profile pins, request forms, complete-wire budgets and requirement timing. The existing HTTP driver consumes these as data. It records facts; the registered observed schemas decide acceptance.
+`workbench/authoring-case` v5 supplies estate modes, producer schema revisions before and after admission, profile pins, request forms, complete-wire budgets, requirement timing and explicit corpus membership. The existing HTTP driver consumes these as data. It records facts; the registered observed schemas decide acceptance.
 
 Current cases include unrelated domains, unsupported grammar, pasted receipt, invalid JSON, standard schema vocabulary, repeated calls, absent expectations, missing fidelity, declaration drift/removal, an execution-pinned positive case followed by a same-profile semantic edit, and an expanding projection. Local stability reimports the same document with normal, disconnected and malformed API responses and compares complete constructed candidates and shipped files.
 
 Implementation qualification must extend those same data contracts and generic observations for changed/malformed profile definitions, all semantic edit types, copy/restore, bounded projection expansion and retained-reference retrieval. This revision does not claim that those planned paths already exist. Add coverage through JSON cases and shared boundary measurements, never case-ID branches or one test per finding.
 
 ## 7. Contracts
+
+The table records the initial governance revision. Runtime adoption and later versions are recorded in section 8, [authoring governance](authoring-governance.md) and [testing](testing.md); it is not the current implementation status. LC1–LC4 must extend these registered mechanisms as specified in the [lifecycle decision](capability-authoring-lifecycle.md#5-proof-and-generic-enforcement).
 
 | Contract | Status in this revision | Enforcement |
 |---|---|---|
@@ -189,11 +193,24 @@ Existing validation v2, grammar, determinism, revisions and independence constra
 | PR | Separate profile definition from candidate assessment | Import unresolved; verified/stale provenance; semantic-edit/copy cases pass | Built, `9ced0c2`, merged `a27cfc6`; finished `3ec7bdf`: the verification record is accepted by its run, not by a digest of other bytes (the two digests belong to different domains and were never equal, so every real profile check had stayed unresolved). Positive cases: `pr-verified-assessment`, `pr-semantic-edit`, `pr-refreshed-revision`, `pr-malformed-delivery` |
 | RQ | Generic projection and pinned request forms | Unrelated forms, changes, omissions and expansion measured independently | Built, `354c619`, merged `dd50aee`: one data-only projection, grammar forms as data that reproduce the earlier request texts, forms pinned per check, diagnostics (`rq-refused-forms` cases) |
 | TR | Complete delivery and reference path where needed | Full wire-budget and approved/final-call agreement; source and authorized readback evidence | Built, `6f4e9fa`, merged `249334b` (section 6.6). Release qualification is open: the first live run recorded `qualified: false`; the second run is recorded in 6.6 |
-| CLOSE | Integrate and qualify the target | All required authoring and governing architecture gates pass, documentation matches observed behavior | In progress: the tracks are integrated on `authoring-conformance`; this documentation matches the build; the final verified result is in [authoring governance](authoring-governance.md) |
+| CLOSE | Integrate and qualify the target | All required authoring and governing architecture gates pass, documentation matches observed behavior | Foundation deployed at `14ca30b78619`; live delivery and lifecycle qualification remain open under LC1–LC4. See [authoring governance](authoring-governance.md) for the verified scope |
 
 The build also carried two consumer-stability findings the owner named: F02 (progression and assessment are the estate's; `0f4f32f`, `447149c`, merged `8265417`) and F03 (a structured outcome kept whole; `a36f8a1`, merged `bb14369`, with a follow-up on `ac-co` after the inspection showed the first pass did not close it), and the F08 boundary correction (merged `3432ecf`). See the [audit](consumer-stability-audit.md).
 
 Dependency order: GOV, FD; then VF/EB; then RS/PR/RQ; then TR and CLOSE. Evidence-driven sequencing may overlap independent work but does not waive any gate.
+
+### 8.1 Lifecycle closure
+
+The [lifecycle decision](capability-authoring-lifecycle.md#4-open-connections-and-ownership) is authoritative for ownership and evidence. These are implementation obligations, not new claims of live estate availability. Verify current declarations/session first. Register and enforce the generic contracts before claiming each connection complete; preserve existing acceptance and expose missing coverage through the existing suite.
+
+| ID | Work | Closure evidence | Status |
+|---|---|---|---|
+| LC1 | Connect OV3-produced documents/revision proposals to the same reviewed authoring path | Shared grammar and revision fidelity, including stale-target refusal | Open; human editing/import/copy are built |
+| LC2 | Qualify generic authorized checker invocation through existing Host operations | Exact approved target/input executed, complete delivery and execution-associated verification | Open; recorded OV3 forwarding is unqualified |
+| LC3 | Connect checked candidate, governed admission and rediscovery | Estate decision binds the checked artifacts to the admitted revision actually discovered | Open; integrated lifecycle proof not recorded |
+| LC4 | Run a subsequent objective that reuses the admitted result | Two real cycles, traceable successful reuse, unchanged consumer artifact and Host surface, generic observations passing | Open; no two-cycle qualification record |
+
+Dependency order: confirm current declarations and establish the contracts; implement LC1 and LC2; prove LC3; qualify LC4. The [proof specification](capability-authoring-lifecycle.md#5-proof-and-generic-enforcement) requires both live evidence and controlled JSON cases over unrelated declarations. Local foundation availability remains independent of estate execution.
 
 ## 9. Checks
 

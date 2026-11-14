@@ -8,6 +8,7 @@ This repository is worked on by people and by several agentic coding platforms. 
 - [docs/sfx-api-foundation-boundary.md](docs/sfx-api-foundation-boundary.md): sfx-api is a stable foundation, never a feature backlog.
 - [docs/consumer-stability-contract.md](docs/consumer-stability-contract.md) and its [audit](docs/consumer-stability-audit.md): the consumer stays independent of the estate's variability.
 - [docs/testing.md](docs/testing.md): the testing policy and the register of every check.
+- For authoring or composition work, [docs/capability-authoring-lifecycle.md](docs/capability-authoring-lifecycle.md): users, OV3's role, lifecycle ownership and the two-cycle proof required for completion. The [conformance plan](docs/authoring-conformance-plan.md#81-lifecycle-closure) tracks the open connections.
 
 ## Rules
 

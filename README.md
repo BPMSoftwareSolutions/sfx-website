@@ -50,6 +50,8 @@ The [Consumer Stability Contract](docs/consumer-stability-contract.md) defines t
 
 The [capability authoring port assessment](docs/capability-authoring-port-assessment.md) identifies which platform composition mechanisms became the website's generic authoring foundation (capability drafts, `/admin/workbench/author`, built 2026-11-14), which stay outside the consumer, and the six contract-driven observations that qualify it.
 
+The [capability authoring lifecycle and flywheel](docs/capability-authoring-lifecycle.md) governs who uses authoring and composition, OV3's role, the four open integration connections and the two real cycles required to prove reusable capability delivery without a consumer change.
+
 These rules are mandatory, and tests and CI enforce them. The model behind them is in [docs/architecture.md](docs/architecture.md): Ring 0 holds the foundational invariants, Ring 1 the contracts (JSON Schemas), and Ring 2 the variability (content). Variability depends on invariants, never the reverse.
 
 1. **Every boundary has a JSON Schema contract. No exceptions.** This covers:
