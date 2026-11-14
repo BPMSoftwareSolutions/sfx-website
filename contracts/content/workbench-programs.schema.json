@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-programs/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-programs/v2.json",
   "title": "Workbench programs",
   "description": "src/content/workbench-programs.json: a plan run from the workbench as a project (docs/gcp-integration-plan.md GD7, section 6.10): its source, what done means, the questions it must answer, its demonstrations with their units, the owner inputs, and what comes after the MVP. Declared data, written from the plan it names, in the plan's own words: nothing the plan does not say is added, except that a unit's request also says which unit it is and where the plan is kept (a request cannot attach the plan yet). The states on the board are never typed here: they are derived from the conversations started for each unit (src/server/workbench/programs.js).",
-  "$comment": "Which programs exist is a fact about the world, so the list is 0..n (architecture rule 9). Source of the generated enum workbench-program-ids.",
+  "$comment": "Which programs exist is a fact about the world, so the list is 0..n (architecture rule 9). Source of the generated enum workbench-program-ids. v2 (docs/incident-operations-plan.md PG1): a second program is a data edit and nothing else. A unit may name its plan item (id), its kind (E, G, W) and what it waits on; the After tab's words that assumed the first program (its label, the verticals' heading, what is in scope) are the program's own data.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -179,6 +179,33 @@
                           "$ref": "#/$defs/evidence"
                         },
                         "$comment": "Owner units only: a workbench unit's evidence is its own conversation's runs."
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{1,3}[0-9]{1,2}(?:\\.[0-9]{1,2})?$",
+                        "$comment": "v2: the plan item the unit is (SL1, IN2), as the plan names it."
+                      },
+                      "kind": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 3,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "E",
+                            "G",
+                            "W"
+                          ]
+                        },
+                        "$comment": "v2: who does the unit, in the plan’s letters: an estate unit (E), a revision of the environment (G), the website’s work (W). The board’s legend words each letter."
+                      },
+                      "waits": {
+                        "type": "array",
+                        "maxItems": 12,
+                        "items": {
+                          "$ref": "#/$defs/line"
+                        },
+                        "$comment": "v2: what the unit waits on, as the plan names it (another item, an upstream request, an owner input)."
                       }
                     },
                     "if": {
@@ -256,12 +283,13 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
+              "label",
               "stages",
               "tracks",
               "verticals",
               "fixed"
             ],
-            "$comment": "After the MVP (R2): the progression's stages, the tracks beside them, the provider verticals and what stays fixed.",
+            "$comment": "What follows the program’s first goal (R2, PG1): its stages, the tracks beside them, its verticals and what stays fixed; any of them may be empty, and the tab says so when all are (4.3 rule 1).",
             "properties": {
               "intro": {
                 "$ref": "#/$defs/passage"
@@ -383,8 +411,42 @@
                     }
                   }
                 }
+              },
+              "label": {
+                "$ref": "#/$defs/line",
+                "$comment": "v2: the tab’s name for this program (“After the MVP”, “After the first proof”): the program’s word, not the board’s."
+              },
+              "verticalsTitle": {
+                "$ref": "#/$defs/line",
+                "$comment": "v2: the verticals’ heading in this program’s words, required with any vertical."
+              },
+              "inScope": {
+                "$ref": "#/$defs/line",
+                "$comment": "v2: what a vertical’s in-scope line is called in this program (“In the MVP”), required with any vertical."
               }
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "type": "object",
+                  "required": [
+                    "verticals"
+                  ],
+                  "properties": {
+                    "verticals": {
+                      "type": "array",
+                      "minItems": 1
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "verticalsTitle",
+                    "inScope"
+                  ]
+                }
+              }
+            ]
           }
         }
       }

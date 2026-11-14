@@ -6,9 +6,9 @@
  * ctx.data: contracts/workbench/operations-view.schema.json#/$defs/signal.
  */
 import { operationsPage } from '../workbench/operations-frame.js';
-import { signalBody } from '../workbench/signals.js';
+import { signalBody, signalCrumbs } from '../workbench/signals.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
-  return operationsPage(ctx, { page: 'network-signal', body: signalBody(/** @type {any} */ (ctx.data)) });
+  return operationsPage(ctx, { page: 'network-signal', top: signalCrumbs(/** @type {any} */ (ctx.data)), body: signalBody(/** @type {any} */ (ctx.data)) });
 }

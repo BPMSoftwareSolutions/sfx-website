@@ -95,6 +95,15 @@
           }
         },
         {
+          "label": "Unobserved since",
+          "value": {
+            "pointer": "/unobservedSince",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Observed"
+          }
+        },
+        {
           "label": "Verification",
           "value": {
             "pointer": "/verification",

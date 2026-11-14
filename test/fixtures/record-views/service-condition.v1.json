@@ -111,6 +111,16 @@
       ]
     },
     {
+      "primitive": "list",
+      "label": "The evaluations it rests on",
+      "style": "chips",
+      "items": {
+        "pointer": "/evaluations",
+        "optional": true,
+        "absence": "None: it rests on its signals"
+      }
+    },
+    {
       "primitive": "evidence",
       "label": "Classified by",
       "items": [

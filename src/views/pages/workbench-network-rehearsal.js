@@ -6,9 +6,9 @@
  * ctx.data: contracts/workbench/operations-view.schema.json#/$defs/rehearsal.
  */
 import { operationsPage } from '../workbench/operations-frame.js';
-import { rehearsalBody } from '../workbench/rehearsals.js';
+import { rehearsalBody, rehearsalCrumbs } from '../workbench/rehearsals.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
-  return operationsPage(ctx, { page: 'network-rehearsal', body: rehearsalBody(/** @type {any} */ (ctx.data)) });
+  return operationsPage(ctx, { page: 'network-rehearsal', top: rehearsalCrumbs(/** @type {any} */ (ctx.data)), body: rehearsalBody(/** @type {any} */ (ctx.data)) });
 }

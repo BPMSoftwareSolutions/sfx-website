@@ -1,9 +1,11 @@
 // @ts-check
 /**
- * A project's program (docs/gcp-integration-plan.md GD7, section 6.10; R1, screen 16): the plan it is written from,
- * the program's tabs (Demonstrations, After the MVP, and the board's Conversations), and the board: done when; the
+ * A project's program (docs/gcp-integration-plan.md GD7, section 6.10; R1, screen 16; docs/incident-operations-plan.md
+ * PG1, screen 21): the plan it is written from, the program's tabs (Demonstrations, the After tab under the program's own
+ * name, and the board's Conversations), and the board: done when; the
  * questions, each answered or "No answer yet"; the demonstrations with their depths and units, each unit with its
- * state (derived from the viewer's own conversations, never typed) and a link to its conversation or a way to start
+ * state (derived from the viewer's own conversations, never typed), its plan item, kind and what it waits on when the
+ * program declares them, and a link to its conversation or a way to start
  * it; the owner inputs; and a composer that starts a unit, pre-filled with its request. Every word about the
  * program is ctx.data, the program's declared data (X1); the chrome's words are src/content/workbench-machinery.json.
  * ctx.data: contracts/workbench/view.schema.json#/$defs/project with program, and #/$defs/projectAfter.
@@ -61,11 +63,13 @@ export function programHero(d, source) {
 export function programTabs(d, active) {
   const m = machineryCopy.program;
   const id = d.project.id;
+  // PG1: the After tab's name is the program's own word (the board's afterLabel, the After page's label).
+  const afterLabel = d.program?.afterLabel ?? d.after?.label;
   /** @param {string} key @param {string} href @param {string} ic @param {string} label @param {unknown} [end] */
   const tab = (key, href, ic, label, end) => html`<a class="wbm-tab" href="${href}"${active === key ? CURRENT : ''}>${icon(ic, 'wb-i-sm')}<span>${label}</span>${end ?? ''}</a>`;
   return html`<nav class="wbm-tabs" aria-label="${m.tabsLabel}">
     ${tab('demonstrations', paths.project(id), 'sparkle', m.tabs.demonstrations)}
-    ${tab('after', paths.projectAfter(id), 'route', m.tabs.after)}
+    ${tab('after', paths.projectAfter(id), 'route', afterLabel)}
     ${tab('conversations', `${paths.project(id)}#wbm-conversations`, 'chat', m.tabs.conversations, d.conversations ? html`<small>${d.conversations.length}</small>` : '')}
   </nav>`;
 }
@@ -102,6 +106,8 @@ function unitRow(d, u) {
     <span class="wbm-unit-n"><span class="visually-hidden">${fill(m.unit, { number: u.number })}</span><span aria-hidden="true">${u.number}</span></span>
     <div class="wbm-unit-main">
       <b>${u.title}</b>
+      ${u.id || u.kind ? html`<p class="wb-hl-unit-id">${u.id ? html`<code>${u.id}</code>` : ''}${(u.kind ?? []).map((/** @type {string} */ k) => html`<span class="wbm-tag wbm-tag-muted" title="${m.kinds[k]}">${k}</span>`)}</p>` : ''}
+      ${u.waits?.length ? html`<p class="wb-hl-waits">${icon('hourglass', 'wb-i-xs')}<span>${m.waits}</span>${u.waits.map((/** @type {string} */ w) => (/^[A-Z]{1,3}[0-9]{1,2}(?:\.[0-9]{1,2})?$/.test(w) ? html`<code>${w}</code>` : html`<span class="wb-hl-wait">${w}</span>`))}</p>` : ''}
       ${u.detail ? html`<details class="wbm-more"><summary>${m.details}</summary><p>${u.detail}</p></details>` : ''}
       ${u.evidence?.length ? evidenceOf(u.evidence) : ''}
       <p class="wbm-unit-foot"><span class="wbm-unit-state">${m.unitState[u.state]}</span>${go}</p>
@@ -203,6 +209,16 @@ function conversations(d) {
 }
 
 /**
+ * The legend of the kind letters the program's units use (PG1), only for the letters in use.
+ * @param {any} g the board
+ */
+function kindsLegend(g) {
+  const m = machineryCopy.program;
+  const used = /** @type {string[]} */ (['E', 'G', 'W']).filter((k) => g.demonstrations.some((/** @type {any} */ x) => x.units.some((/** @type {any} */ u) => (u.kind ?? []).includes(k))));
+  return used.length ? html`<p class="wbm-hint wb-hl-kinds">${used.map((k) => html`${tag(k, 'muted')} ${m.kinds[k]} `)}</p>` : '';
+}
+
+/**
  * The program's board, below the project's head and tabs.
  * @param {any} d ctx.data (project, program, composer, run, conversations, token)
  */
@@ -211,6 +227,7 @@ export function programBoard(d) {
   const g = d.program;
   return html`${doneWhen(g)}
     <div class="wb-section-h wbm-wrap"><h2>${m.demonstrations}</h2><span class="wb-muted">${m.statesHint}</span></div>
+    ${kindsLegend(g)}
     <div class="wbm-demos">${g.demonstrations.map((/** @type {any} */ x) => demonstration(d, x))}</div>
     ${g.inputs.length ? inputs(g) : ''}
     ${start(d)}

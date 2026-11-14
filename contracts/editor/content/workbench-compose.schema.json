@@ -4695,7 +4695,8 @@
         "observatory",
         "reporting-flights",
         "sidefx-website",
-        "gcp-integration"
+        "gcp-integration",
+        "reliability"
       ]
     },
     "bundled:identity.defs.v1": {

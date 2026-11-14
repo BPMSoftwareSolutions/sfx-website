@@ -207,8 +207,10 @@ export function createWorkbenchAdmin(deps) {
   const operationsReads = api.operations ?? null;
   const advisories = createAdvisories({ reads: operationsReads, policy, logger, now });
   const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, advisories, policy, logger, now });
-  const conditions = createConditions({ reads: operationsReads, policy, logger, now });
-  const rehearsals = createRehearsals({ reads: operationsReads, policy, logger, now });
+  // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
+  // through (RD5); both modules still hold read functions only (X2).
+  const conditions = createConditions({ reads: operationsReads, store, published: lifecycle.published, policy, logger, now });
+  const rehearsals = createRehearsals({ reads: operationsReads, published: lifecycle.published, policy, logger, now });
   const proposeTurn = service.proposeTurn.bind(service);
   // Shared edit (incident track): an incident's records are drawn through their published outcome views (RI12, W10).
   const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now, published: lifecycle.published });

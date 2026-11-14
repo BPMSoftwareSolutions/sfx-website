@@ -1501,7 +1501,43 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
 /* The runs track's own rules go here. */
 
 /* === track: health === */
-/* The health track's own rules go here. */
+/* The health track's own rules go here. Service levels: the tab's body, the services the condition read covers (each a
+ * link with its observed fact, the frame's), the act that is not offered, and the hatch over a rehearsal's columns. */
+.wb-hl-tab{display:grid;gap:4px;min-width:0;margin-top:14px}
+.wb-hl-tab>.wbm-tabs{margin-bottom:6px}
+.wb-hl-tab>.wb-hl-subsvc{margin:4px 0 0}
+.wb-hl-tab>.wb-asread{margin-top:2px}
+.wb-hl-services{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.wb-hl-svc{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:38px;max-width:100%;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--muted);transition:border-color .15s,background .15s}
+.wb-hl-svc>.wb-i{flex:none;color:var(--muted-2)}
+.wb-hl-svc code{min-width:0;font-size:12.5px;color:var(--text);overflow-wrap:anywhere}
+.wb-hl-svc .wb-triple{display:inline-flex;flex-wrap:wrap;margin-top:0}
+.wb-hl-sec .wb-hl-cond+.wb-rec{margin-top:12px}
+.wb-hl-sec>.wb-rec+.wb-hl-rules{margin-top:12px}
+.wb-hl-svc:hover{border-color:var(--line-2);background:var(--panel-2)}
+.wb-hl-svc-on{border-color:rgba(var(--accent-2-rgb),.45);background:rgba(var(--accent-rgb),.08)}
+.wb-hl-act{margin-top:14px}
+.wb-hl-cohort-service{margin-top:8px}
+.wb-hl-hatch{pointer-events:none}
+.wb-hl-cond-v .wb-triple{margin-top:0}
+/* RI5: an unobserved fact always says since when, also in the compact facts (the frame hides .wb-tri-at there). */
+.wb-triple-compact .wb-tri-fact .wb-tri-at{display:inline}
+.wb-hl-sighead .wb-triple{margin-top:2px}
+.wb-hl-sigpage{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;min-width:0;max-width:1080px;margin-top:16px}
+.wb-hl-sighead{grid-template-columns:minmax(0,1fr)}
+.wb-hl-sigfacts .wb-rc,.wb-pn-ids .wb-rc{flex-wrap:wrap;max-width:100%;min-width:0;white-space:normal}
+.wb-hl-sigfacts .wb-rc code,.wb-pn-ids .wb-rc code{min-width:0;overflow-wrap:anywhere;word-break:break-all}
+.wb-hl-sec .wb-asread+.wb-rec,.wb-hl-sec .wb-hl-ctx+.wb-asread{margin-top:8px}
+.wb-hl-sec .wb-asread+.wb-rec{margin-top:14px}
+.wb-pn-rh-page{display:grid;gap:4px;min-width:0;margin-top:16px}
+.wb-pn-rh-page>.wb-rh-band{margin-bottom:6px}
+.wb-pn-rhtab>.wbm-tab-lede{margin-top:14px}
+@media (max-width:600px){
+  .wb-hl-services{display:grid;grid-template-columns:minmax(0,1fr)}
+  .wb-hl-svc{width:100%}
+  .wb-pn-facets{grid-template-columns:minmax(0,1fr)}
+  .wb-hl-sigtitle code{overflow-wrap:anywhere}
+}
 
 /* === track: incident === */
 /* The incident track (src/views/workbench/incidents.js): a record under its part's heading, drawn through its outcome view

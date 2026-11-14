@@ -9,6 +9,7 @@
     "observatory",
     "reporting-flights",
     "sidefx-website",
-    "gcp-integration"
+    "gcp-integration",
+    "reliability"
   ]
 }

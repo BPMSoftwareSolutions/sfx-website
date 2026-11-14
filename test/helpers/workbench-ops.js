@@ -87,8 +87,8 @@ const OBSERVED_ANSWERS = new Set(['conditions', 'incidents', 'incident', 'rehear
  *   submit: (b: Browser, label: string, page: Response, action: string, match: Record<string, string>, opts?: {set?: Record<string, string>, status?: number, observe?: boolean}) => Promise<{fields: URLSearchParams, page: Response, location: string}>,
  *   postBody: (b: Browser, label: string, page: Response, action: string, body: Record<string, string>, opts?: {status?: number, observe?: boolean}) => Promise<{page: Response, location: string}>,
  *   state: (b: Browser, label: string, incidentId: string, status?: number) => Promise<any>,
- *   stored: (collection: 'incidents'|'run-accounts'|'workbench') => Promise<any[]>,
- *   seed: (collection: 'incidents'|'run-accounts'|'workbench', doc: any) => Promise<void>,
+ *   stored: (collection: 'incidents'|'run-accounts'|'workbench'|'evaluations') => Promise<any[]>,
+ *   seed: (collection: 'incidents'|'run-accounts'|'workbench'|'evaluations', doc: any) => Promise<void>,
  *   approved: () => void,
  *   heldRuns: readonly string[],
  *   bootViewer: (roles: string[]) => Promise<{app: any, fake: import('./sfx-api-fake.js').FakeSfxApi, principalId: string, browser: Browser}>,
@@ -270,7 +270,8 @@ export async function observeWorkbenchOperations({ t, add }) {
   const seen = [];
   const views = composeViews((key, ctx) => seen.push({ key, ctx }));
   /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
-  const kept = { incidents: new Map(), 'run-accounts': new Map(), workbench: new Map() };
+  // evaluations: the health track's kept evaluations (shared edit), observed against workbench/evaluation.
+  const kept = { incidents: new Map(), 'run-accounts': new Map(), workbench: new Map(), evaluations: new Map() };
   /** @param {string} label @param {string} location */
   const query = (label, location) =>
     add('query/workbench.schema.json', label, readQuery(/** @type {any} */ (querySchemas).workbench, /** @type {any} */ (queryValidators).workbench, new URL(location, 'http://redirect.invalid').searchParams));
@@ -284,7 +285,7 @@ export async function observeWorkbenchOperations({ t, add }) {
     views,
     fetchFor: (app) => {
       const snapshot = async () => {
-        for (const collection of /** @type {const} */ (['incidents', 'run-accounts', 'workbench'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
+        for (const collection of /** @type {const} */ (['incidents', 'run-accounts', 'workbench', 'evaluations'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
       };
       return async (label, req) => {
         await snapshot();
@@ -305,6 +306,7 @@ export async function observeWorkbenchOperations({ t, add }) {
   [...kept.incidents.values()].forEach((doc, i) => add('workbench/incident-capture.schema.json', `workbench operations: kept incident ${i + 1} (${doc.id})`, doc));
   [...kept['run-accounts'].values()].forEach((doc, i) => add('workbench/run-account.schema.json', `workbench operations: kept run account ${i + 1} (${doc.runId})`, doc));
   [...kept.workbench.values()].forEach((doc, i) => add('workbench/conversation.schema.json', `workbench operations: stored conversation ${i + 1} (${doc.conversationId})`, doc));
+  [...kept.evaluations.values()].forEach((doc, i) => add('workbench/evaluation.schema.json', `workbench operations: kept evaluation ${i + 1} (${doc.id})`, doc));
   for (const [i, fake] of fakes.entries()) {
     fake.answers.forEach((a, n) => {
       const contract = answerContract(a);

@@ -28,9 +28,10 @@ import { validate as validateComposition } from '../../generated/validators/work
 import { validate as validateCompositionRevision } from '../../generated/validators/workbench-composition-revision.js';
 import { validate as validateIncidentCapture } from '../../generated/validators/workbench-incident-capture.js';
 import { validate as validateRunAccount } from '../../generated/validators/workbench-run-account.js';
+import { validate as validateEvaluation } from '../../generated/validators/workbench-evaluation.js';
 import { describeErrors } from '../../lib/validate.js';
 
-/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'incidents'|'run-accounts'} Collection */
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'incidents'|'run-accounts'|'evaluations'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -57,6 +58,9 @@ export const COLLECTIONS = Object.freeze({
   // 7.3, RD7, RI7), and each person's kept run accounts, create-only under p<principal>.<runId> (7.8, RN2).
   incidents: { contract: 'https://www.sidefx.io/contracts/workbench/incident-capture/v1.json', validate: /** @type {Validator} */ (validateIncidentCapture) },
   'run-accounts': { contract: 'https://www.sidefx.io/contracts/workbench/run-account/v1.json', validate: /** @type {Validator} */ (validateRunAccount) },
+  // Kept service-level evaluations, each what an approved run of the evaluate act answered, create-only under
+  // <service>.<sequence> (docs/gcp-integration-plan.md GD10, M2; docs/incident-operations-plan.md 7.3). The health track's.
+  evaluations: { contract: 'https://www.sidefx.io/contracts/workbench/evaluation/v1.json', validate: /** @type {Validator} */ (validateEvaluation) },
 });
 
 /** @type {readonly Collection[]} */

@@ -228,11 +228,83 @@
       "required": [
         "sections",
         "sectionsLabel",
+        "serviceLevels",
         "services",
+        "serviceShown",
         "noServices",
+        "notPublishedTitle",
+        "notPublishedText",
+        "readAt",
+        "lastRead",
+        "lastReadLabel",
+        "recordTooLarge",
+        "condition",
+        "restsOn",
+        "signalsOne",
+        "signalsMany",
+        "toSignals",
+        "noCondition",
+        "conditionSection",
+        "conditionAside",
+        "conditionRecord",
+        "objectivesSection",
+        "objectivesAside",
+        "noEvaluationTitle",
+        "noEvaluationText",
+        "evaluateTitle",
+        "evaluateText",
+        "evaluatedIn",
+        "keptOne",
+        "keptMany",
+        "window",
+        "evaluationRecord",
+        "rules",
+        "channelsSection",
+        "channelsAside",
+        "channelsHint",
+        "noChannels",
+        "signalsSection",
+        "signalsAside",
+        "more",
+        "noSignalsTitle",
         "noSignals",
+        "unobservedTitle",
+        "unobservedText",
+        "from",
+        "firstObserved",
+        "repeatsOne",
+        "repeatsMany",
+        "sourceIdentity",
+        "partOfIncident",
+        "signal",
+        "signalCrumb",
+        "signalTitle",
+        "payload",
+        "repeatsSection",
+        "repeatsHeadOne",
+        "repeatsHeadMany",
+        "repeatsText",
+        "repeatsAt",
+        "asGivenSection",
+        "pairSection",
+        "pairAside",
+        "pairWhy",
+        "pairWhyText",
+        "thisSignal",
+        "openIt",
+        "unresolvedTitle",
+        "unresolvedText",
+        "classifiedSection",
+        "classifiedNone",
+        "classifiedNoneText",
+        "itsIncident",
+        "alsoSection",
+        "alsoAside",
+        "alsoText",
+        "mayAffect",
+        "signalHint",
         "noMeasures",
-        "signal"
+        "measures"
       ],
       "properties": {
         "sections": {
@@ -253,23 +325,367 @@
         "sectionsLabel": {
           "$ref": "#/$defs/text"
         },
+        "serviceLevels": {
+          "$ref": "#/$defs/text"
+        },
         "services": {
+          "$ref": "#/$defs/text"
+        },
+        "serviceShown": {
           "$ref": "#/$defs/text"
         },
         "noServices": {
           "$ref": "#/$defs/text"
         },
+        "notPublishedTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "notPublishedText": {
+          "$ref": "#/$defs/text"
+        },
+        "readAt": {
+          "$ref": "#/$defs/text"
+        },
+        "lastRead": {
+          "$ref": "#/$defs/text"
+        },
+        "lastReadLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "recordTooLarge": {
+          "$ref": "#/$defs/text"
+        },
+        "condition": {
+          "$ref": "#/$defs/text"
+        },
+        "restsOn": {
+          "$ref": "#/$defs/text"
+        },
+        "signalsOne": {
+          "$ref": "#/$defs/text"
+        },
+        "signalsMany": {
+          "$ref": "#/$defs/text"
+        },
+        "toSignals": {
+          "$ref": "#/$defs/text"
+        },
+        "noCondition": {
+          "$ref": "#/$defs/text"
+        },
+        "conditionSection": {
+          "$ref": "#/$defs/text"
+        },
+        "conditionAside": {
+          "$ref": "#/$defs/text"
+        },
+        "conditionRecord": {
+          "$ref": "#/$defs/text"
+        },
+        "objectivesSection": {
+          "$ref": "#/$defs/text"
+        },
+        "objectivesAside": {
+          "$ref": "#/$defs/text"
+        },
+        "noEvaluationTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "noEvaluationText": {
+          "$ref": "#/$defs/text"
+        },
+        "evaluateTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "evaluateText": {
+          "$ref": "#/$defs/text"
+        },
+        "evaluatedIn": {
+          "$ref": "#/$defs/text"
+        },
+        "keptOne": {
+          "$ref": "#/$defs/text"
+        },
+        "keptMany": {
+          "$ref": "#/$defs/text"
+        },
+        "window": {
+          "$ref": "#/$defs/text"
+        },
+        "evaluationRecord": {
+          "$ref": "#/$defs/text"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "The counting rules the Objectives section states under the evaluation (RD10, RI5, RI7)."
+        },
+        "channelsSection": {
+          "$ref": "#/$defs/text"
+        },
+        "channelsAside": {
+          "$ref": "#/$defs/text"
+        },
+        "channelsHint": {
+          "$ref": "#/$defs/text"
+        },
+        "noChannels": {
+          "$ref": "#/$defs/text"
+        },
+        "signalsSection": {
+          "$ref": "#/$defs/text"
+        },
+        "signalsAside": {
+          "$ref": "#/$defs/text"
+        },
+        "more": {
+          "$ref": "#/$defs/text"
+        },
+        "noSignalsTitle": {
+          "$ref": "#/$defs/text"
+        },
         "noSignals": {
+          "$ref": "#/$defs/text"
+        },
+        "unobservedTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "unobservedText": {
+          "$ref": "#/$defs/text"
+        },
+        "from": {
+          "$ref": "#/$defs/text"
+        },
+        "firstObserved": {
+          "$ref": "#/$defs/text"
+        },
+        "repeatsOne": {
+          "$ref": "#/$defs/text"
+        },
+        "repeatsMany": {
+          "$ref": "#/$defs/text"
+        },
+        "sourceIdentity": {
+          "$ref": "#/$defs/text"
+        },
+        "partOfIncident": {
+          "$ref": "#/$defs/text"
+        },
+        "signal": {
+          "$ref": "#/$defs/text"
+        },
+        "signalCrumb": {
+          "$ref": "#/$defs/text"
+        },
+        "signalTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "payload": {
+          "$ref": "#/$defs/text"
+        },
+        "repeatsSection": {
+          "$ref": "#/$defs/text"
+        },
+        "repeatsHeadOne": {
+          "$ref": "#/$defs/text"
+        },
+        "repeatsHeadMany": {
+          "$ref": "#/$defs/text"
+        },
+        "repeatsText": {
+          "$ref": "#/$defs/text"
+        },
+        "repeatsAt": {
+          "$ref": "#/$defs/text"
+        },
+        "asGivenSection": {
+          "$ref": "#/$defs/text"
+        },
+        "pairSection": {
+          "$ref": "#/$defs/text"
+        },
+        "pairAside": {
+          "$ref": "#/$defs/text"
+        },
+        "pairWhy": {
+          "$ref": "#/$defs/text"
+        },
+        "pairWhyText": {
+          "$ref": "#/$defs/text"
+        },
+        "thisSignal": {
+          "$ref": "#/$defs/text"
+        },
+        "openIt": {
+          "$ref": "#/$defs/text"
+        },
+        "unresolvedTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "unresolvedText": {
+          "$ref": "#/$defs/text"
+        },
+        "classifiedSection": {
+          "$ref": "#/$defs/text"
+        },
+        "classifiedNone": {
+          "$ref": "#/$defs/text"
+        },
+        "classifiedNoneText": {
+          "$ref": "#/$defs/text"
+        },
+        "itsIncident": {
+          "$ref": "#/$defs/text"
+        },
+        "alsoSection": {
+          "$ref": "#/$defs/text"
+        },
+        "alsoAside": {
+          "$ref": "#/$defs/text"
+        },
+        "alsoText": {
+          "$ref": "#/$defs/text"
+        },
+        "mayAffect": {
+          "$ref": "#/$defs/text"
+        },
+        "signalHint": {
           "$ref": "#/$defs/text"
         },
         "noMeasures": {
           "$ref": "#/$defs/text"
         },
-        "signal": {
-          "$ref": "#/$defs/text"
+        "measures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lede",
+            "noneTitle",
+            "notAnsweredTitle",
+            "notAnswered",
+            "window",
+            "cohorts",
+            "six",
+            "ofEligible",
+            "share",
+            "emptyCohort",
+            "countOne",
+            "countMany",
+            "eachShown",
+            "overTime",
+            "overTimeAside",
+            "evaluation",
+            "evaluationN",
+            "windowEnds",
+            "noMeasuresRow",
+            "asTable",
+            "chartAria"
+          ],
+          "properties": {
+            "lede": {
+              "$ref": "#/$defs/text"
+            },
+            "noneTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "notAnsweredTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "notAnswered": {
+              "$ref": "#/$defs/text"
+            },
+            "window": {
+              "$ref": "#/$defs/text"
+            },
+            "cohorts": {
+              "type": "object",
+              "required": [
+                "service",
+                "rehearsal"
+              ],
+              "propertyNames": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/cohort"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/text"
+              },
+              "$comment": "Exactly one entry per cohort (workbench/operations-defs cohort): the two are worded apart, never summed (RI15)."
+            },
+            "six": {
+              "type": "object",
+              "required": [
+                "attainment",
+                "recognition",
+                "response",
+                "restoration",
+                "repeated",
+                "rehearsals"
+              ],
+              "propertyNames": {
+                "enum": [
+                  "attainment",
+                  "recognition",
+                  "response",
+                  "restoration",
+                  "repeated",
+                  "rehearsals"
+                ]
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/text"
+              },
+              "$comment": "Exactly the six measures of workbench/evaluation measures (RI15)."
+            },
+            "ofEligible": {
+              "$ref": "#/$defs/text"
+            },
+            "share": {
+              "$ref": "#/$defs/text"
+            },
+            "emptyCohort": {
+              "$ref": "#/$defs/text"
+            },
+            "countOne": {
+              "$ref": "#/$defs/text"
+            },
+            "countMany": {
+              "$ref": "#/$defs/text"
+            },
+            "eachShown": {
+              "$ref": "#/$defs/text"
+            },
+            "overTime": {
+              "$ref": "#/$defs/text"
+            },
+            "overTimeAside": {
+              "$ref": "#/$defs/text"
+            },
+            "evaluation": {
+              "$ref": "#/$defs/text"
+            },
+            "evaluationN": {
+              "$ref": "#/$defs/text"
+            },
+            "windowEnds": {
+              "$ref": "#/$defs/text"
+            },
+            "noMeasuresRow": {
+              "$ref": "#/$defs/text"
+            },
+            "asTable": {
+              "$ref": "#/$defs/text"
+            },
+            "chartAria": {
+              "$ref": "#/$defs/text"
+            }
+          }
         }
       },
-      "$comment": "Owned by the health track: its words change here only."
+      "$comment": "Owned by the health track: its words change here only. The Service levels tab, one signal and the measures (screens 1 to 3, 20)."
     },
     "rehearsals": {
       "type": "object",
@@ -277,9 +693,57 @@
       "required": [
         "scenarios",
         "rehearsals",
+        "rehearsal",
+        "lede",
+        "notPublishedTitle",
+        "notPublishedOneTitle",
+        "notPublishedText",
+        "noScenariosTitle",
         "noScenarios",
         "noRehearsals",
-        "rehearsal"
+        "countsLabel",
+        "scenariosDeclared",
+        "scenariosRehearsed",
+        "rehearsalsRun",
+        "cohortNote",
+        "toMeasures",
+        "scenario",
+        "revision",
+        "rehearsalsOne",
+        "rehearsalsMany",
+        "scenarioRecord",
+        "notRehearsedTitle",
+        "notRehearsedText",
+        "unmatched",
+        "unmatchedAside",
+        "more",
+        "row",
+        "itsRun",
+        "record",
+        "rehearseSection",
+        "rehearseTitle",
+        "rehearseText",
+        "crumb",
+        "title",
+        "ranAt",
+        "facetsLabel",
+        "verdict",
+        "verdictGeneric",
+        "verdictNote",
+        "cohortLabel",
+        "cohortFacet",
+        "produced",
+        "producedNote",
+        "comparisonSection",
+        "comparisonAside",
+        "scenarioSection",
+        "producedSection",
+        "producedNoneTitle",
+        "producedNone",
+        "othersSection",
+        "othersNoneTitle",
+        "othersNone",
+        "allRehearsals"
       ],
       "properties": {
         "scenarios": {
@@ -288,17 +752,161 @@
         "rehearsals": {
           "$ref": "#/$defs/text"
         },
+        "rehearsal": {
+          "$ref": "#/$defs/text"
+        },
+        "lede": {
+          "$ref": "#/$defs/text"
+        },
+        "notPublishedTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "notPublishedOneTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "notPublishedText": {
+          "$ref": "#/$defs/text"
+        },
+        "noScenariosTitle": {
+          "$ref": "#/$defs/text"
+        },
         "noScenarios": {
           "$ref": "#/$defs/text"
         },
         "noRehearsals": {
           "$ref": "#/$defs/text"
         },
-        "rehearsal": {
+        "countsLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "scenariosDeclared": {
+          "$ref": "#/$defs/text"
+        },
+        "scenariosRehearsed": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsalsRun": {
+          "$ref": "#/$defs/text"
+        },
+        "cohortNote": {
+          "$ref": "#/$defs/text"
+        },
+        "toMeasures": {
+          "$ref": "#/$defs/text"
+        },
+        "scenario": {
+          "$ref": "#/$defs/text"
+        },
+        "revision": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsalsOne": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsalsMany": {
+          "$ref": "#/$defs/text"
+        },
+        "scenarioRecord": {
+          "$ref": "#/$defs/text"
+        },
+        "notRehearsedTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "notRehearsedText": {
+          "$ref": "#/$defs/text"
+        },
+        "unmatched": {
+          "$ref": "#/$defs/text"
+        },
+        "unmatchedAside": {
+          "$ref": "#/$defs/text"
+        },
+        "more": {
+          "$ref": "#/$defs/text"
+        },
+        "row": {
+          "$ref": "#/$defs/text"
+        },
+        "itsRun": {
+          "$ref": "#/$defs/text"
+        },
+        "record": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearseSection": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearseTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearseText": {
+          "$ref": "#/$defs/text"
+        },
+        "crumb": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "ranAt": {
+          "$ref": "#/$defs/text"
+        },
+        "facetsLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "verdict": {
+          "$ref": "#/$defs/text"
+        },
+        "verdictGeneric": {
+          "$ref": "#/$defs/text"
+        },
+        "verdictNote": {
+          "$ref": "#/$defs/text"
+        },
+        "cohortLabel": {
+          "$ref": "#/$defs/text"
+        },
+        "cohortFacet": {
+          "$ref": "#/$defs/text"
+        },
+        "produced": {
+          "$ref": "#/$defs/text"
+        },
+        "producedNote": {
+          "$ref": "#/$defs/text"
+        },
+        "comparisonSection": {
+          "$ref": "#/$defs/text"
+        },
+        "comparisonAside": {
+          "$ref": "#/$defs/text"
+        },
+        "scenarioSection": {
+          "$ref": "#/$defs/text"
+        },
+        "producedSection": {
+          "$ref": "#/$defs/text"
+        },
+        "producedNoneTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "producedNone": {
+          "$ref": "#/$defs/text"
+        },
+        "othersSection": {
+          "$ref": "#/$defs/text"
+        },
+        "othersNoneTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "othersNone": {
+          "$ref": "#/$defs/text"
+        },
+        "allRehearsals": {
           "$ref": "#/$defs/text"
         }
       },
-      "$comment": "Owned by the health track: its words change here only."
+      "$comment": "Owned by the health track: its words change here only. The Rehearsals tab and one rehearsal (screens 18, 19)."
     },
     "incident": {
       "type": "object",
