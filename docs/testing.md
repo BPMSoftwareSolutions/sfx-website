@@ -6,6 +6,8 @@ A rule that a JSON Schema can state lives in a schema and is enforced by the gen
 
 Decided 2026-11-10. This file is the decision record: it resolves every open point in [test-analysis.md](test-analysis.md).
 
+**Registered 2026-11-14, owner requested:** [Consumer Stability](consumer-stability-contract.md) adds initially red JSON Schema observations to the existing contract suite: `observed/consumer-outcome-continuity` measures structured outcomes across actual API delivery, storage and rendered Raw data; `observed/consumer-program-authority` requires estate decision receipts for emitted progression/assessment claims. The existing workbench crawl supplies observations; `consumer-continuity.js` measures exact JSON matches without domain-specific acceptance rules. There is no new test class, guard or per-case unit test. These run in `npm test` and intentionally block the release gate while the target fails. Receipt shape alone does not prove estate authority; the [audit](consumer-stability-audit.md) records that and the remaining unimplemented conformance proofs.
+
 ---
 
 ## 1. What runs

@@ -1,5 +1,7 @@
 # SideFX website: architecture analysis
 
+**Consumer target (2026-11-14):** [Consumer Stability Contract v1](consumer-stability-contract.md) establishes the stronger estate/Host API/consumer ownership boundary. The [gap audit](consumer-stability-audit.md) measures the current consumer against it and registers initially red contract observations. The as-built claims below do not establish conformance to that target.
+
 **Scope:** the web app in this repo (server, views, content, styles), its storage and its delivery path; and, outside the image, the repository's operator tooling (the GCP integration's scripts and the P0.2 evidence script), the GCP environment's OpenTofu profile and the records they keep, whose boundaries are contracted like every other (section 3, Classification).
 **Lens:** separate **foundational invariants**, which are stable and enable everything downstream, from **variability**, where the end-user experience is expected to keep changing. Then define the **boundaries** and **contracts** between them.
 **Method:** four independent analyses (boundaries and modules, invariants, variability, contracts), cross-checked against a computed import graph. Every defect listed under "Defects found" was re-verified against the code or the running app.
