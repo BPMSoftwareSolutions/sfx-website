@@ -161,7 +161,7 @@
     "ledes": {
       "overview": "The incident record as answered, through its view, beside the condition and the signals it stands on.",
       "impact": "What the condition affects, as the impact assessment answered: the capabilities from the service down to the workload, the obligations and the consumers, and the severity with the criteria that set it. The workbench draws the answer; it assesses nothing.",
-      "response": "The protocol that applies and the plan the estate resolved from it. A delegated act is run by the estate under its response profile and shown as run under it; an act that needs a person is proposed into that person’s own conversation and waits there for their approval. Nothing on this page runs anything.",
+      "response": "The protocol that applies and the plan the estate resolved from it. A delegated act is run by the estate under its response profile and shown as run under it; an act that needs the accountable owner’s decision is proposed into their own conversation and waits there for their approval on its card. Nothing on this page runs anything.",
       "communications": "Each update the response sent, who it reached and when, and each statement with the evidence it rests on. A drafted update is a proposal: nothing is sent until its exact text is approved.",
       "recovery": "Recovery is the physical result of the acts; restoration is the promised experience observed again. They are kept apart: a ready workload is not a restored service, and only a verified restoration shows as one.",
       "learning": "What was learned from this incident’s retained evidence, as answered. Each hypothesis keeps its author and its result; a correction enters only through the governed change.",
@@ -214,13 +214,13 @@
         "text": "The plan permits no act: a person is required."
       },
       "delegated": "Run by the estate under its delegation. There is nothing to approve here.",
-      "approval": "Needs a person’s approval",
+      "approval": "Needs the accountable owner’s decision",
       "delegatedKind": "Delegated in advance",
       "propose": "Propose this act",
       "proposeHint": "Puts it in your own conversation, waiting for your approval there. Proposing runs nothing.",
       "notDeclared": {
         "title": "Not declared",
-        "text": "No declared action pins this act’s capability, so nothing can be proposed from here."
+        "text": "No declared action pins this act’s capability, so nothing can be proposed from here. Approving one act is the owner’s decision: record-owner-decision for a stage of a running response, or approve-flight-plan at the plan’s digest when the act is its own flight."
       },
       "notCurrent": "Nothing is proposed from a read that is not current."
     },
