@@ -214,7 +214,8 @@ export function createWorkbenchAdmin(deps) {
   const proposeTurn = service.proposeTurn.bind(service);
   // Shared edit (incident track): an incident's records are drawn through their published outcome views (RI12, W10).
   const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now, published: lifecycle.published });
-  const runsInspected = createRunsInspected({ reads: api.runReads ?? null, store, conversations: (principalId) => service.list(principalId), proposeTurn, policy, logger, now });
+  // The runs track (shared edit): a run's outcome is drawn through the view published for its contract (W10).
+  const runsInspected = createRunsInspected({ reads: api.runReads ?? null, store, conversations: (principalId) => service.list(principalId), proposeTurn, published: lifecycle.published, policy, logger, now });
   // Shared edit (views track, V8 as docs/incident-operations-plan.md 4.5 restates it; RI11): a kept incident's records are
   // preview samples only for an editor who also holds the incidents surface's role.
   const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done, keptRecords: async (viewer) => (holds(viewer, 'incidents') ? incidents.keptRecords(opsRequest(viewer, null, {})) : []) });
@@ -620,9 +621,9 @@ export function createWorkbenchAdmin(deps) {
   async function showOperations(req, res, url, viewer, route, query) {
     const r = opsRequest(viewer, req, query);
     const tab = /** @param {readonly string[]} list @param {string} fallback */ (list, fallback) => (query.tab && list.includes(query.tab) ? query.tab : fallback);
-    /** @param {PageKind} kind @param {import('../../policy/workbench.js').Surface} surface @param {Record<string, any>} part @param {string} [title] */
-    const page = async (kind, surface, part, title) =>
-      render(req, res, url, viewer, kind, { ...(await baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer))), tabs: tabsOf(viewer, surface), ...part }, title ? { title } : {});
+    /** @param {PageKind} kind @param {import('../../policy/workbench.js').Surface} surface @param {Record<string, any>} part @param {string} [title] @param {number} [status] */
+    const page = async (kind, surface, part, title, status) =>
+      render(req, res, url, viewer, kind, { ...(await baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer))), tabs: tabsOf(viewer, surface), ...part }, { ...(title ? { title } : {}), ...(status ? { status } : {}) });
     switch (route.kind) {
       case 'network-service-levels':
         return page('network-service-levels', 'service-levels', { serviceLevels: await conditions.serviceLevels(r, { tab: /** @type {any} */ (tab(SERVICE_LEVELS_TABS, 'objectives')), ...(query.service ? { service: query.service } : {}) }) });
@@ -651,13 +652,18 @@ export function createWorkbenchAdmin(deps) {
         const rehearsal = await rehearsals.one(r, route.id);
         return rehearsal ? page('network-rehearsal', 'rehearsals', { rehearsal }) : renderer.notFound(req, res, url);
       }
-      case 'network-runs':
-        // "Inspect a run by its id" (7.8): a valid id answers 303 to its page; an invalid one was ignored by the query contract.
-        if (query.run) return http.redirect(res, 303, paths.networkRun(query.run));
-        return page('network-runs', 'runs', { runs: await runsInspected.list(r) });
+      case 'network-runs': {
+        // "Inspect a run by its id" (7.8; the runs track's shared edit): a run id (policy/sfx-api's runId pattern) answers
+        // 303 to its page; anything else answers the Runs tab saying it is not a run id, never echoed.
+        const asked = query.run ? runsInspected.inspected(query.run) : null;
+        if (asked) return http.redirect(res, 303, paths.networkRun(asked));
+        return page('network-runs', 'runs', { runs: await runsInspected.list(r, query.run ? { state: 'invalid' } : undefined) });
+      }
       case 'network-run': {
         const run = await runsInspected.page(r, route.id, /** @type {any} */ (tab(RUN_TABS, 'summary')));
-        return run ? page('network-run', 'runs', { run }) : renderer.notFound(req, res, url);
+        // Not one of the person's runs (the API answered 404, as it does for another principal's, W6): the Runs tab says
+        // so, answering 404 (the runs track's shared edit).
+        return run ? page('network-run', 'runs', { run }) : page('network-runs', 'runs', { runs: await runsInspected.list(r, { state: 'not-found', runId: route.id }) }, undefined, 404);
       }
       default:
         return renderer.notFound(req, res, url);

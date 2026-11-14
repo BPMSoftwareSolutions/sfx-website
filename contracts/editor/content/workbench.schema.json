@@ -3105,8 +3105,14 @@
           "$comment": "v4: which panel the composer shows as its sheet on a phone: URL state, so it works without a script (6.7). Above a phone's width the OV3 panel is always shown, and the inspector beside it while something is selected or it is asked for."
         },
         "run": {
-          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
-          "$comment": "v6 (docs/incident-operations-plan.md 7.8): \"Inspect a run by its id\" on the Runs tab: the id, by policy/sfx-api's runId pattern (the same as workbench/defs runId), answered 303 to its page. An invalid one is ignored."
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "$comment": "v6 (docs/incident-operations-plan.md 7.8): what was typed in \"Inspect a run by its id\" on the Runs tab. The runs track (shared edit, for the lead to merge): a value of policy/sfx-api's runId pattern (the same as workbench/defs runId) is answered 303 to its page; any other is answered with the Runs tab and its inspect state invalid (workbench/operations/runs), never echoed, so an invalid id is the notice rather than ignored (TRACKS runs). Bounded so a long value is refused by the contract."
+        },
+        "filter": {
+          "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/filter",
+          "$comment": "v6 (7.8, screen 23; the runs track's shared edit): the Runs tab's filter, a link per filter so it works without a script; all when absent."
         }
       },
       "examples": [
@@ -8134,6 +8140,822 @@
         }
       }
     },
+    "bundled:workbench.operations.runs.v1": {
+      "title": "Incident operations view data: runs, inspected",
+      "description": "The Runs tab (screen 23: the person's own runs, its filters and \"Inspect a run by its id\"), a run's page and its tabs (screens 24 to 29: summary, turns, evidence, timing, data), and a turn that continues a kept continuation (docs/incident-operations-plan.md 7.8, RN1 to RN3).",
+      "$comment": "The runs track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions). New in this build (v1): it changes freely until it merges. 6.4: every block has its state. 7.8: the run (the run store's state and exit code), the outcome (what the capability answered) and the evidence (capture, trace, events, payloads) are three facets kept apart, and \"completed\" never reads as success. X1, W10: every code arrives as answered, with its words only when the outcome's published view maps it (word); the workbench diagnoses nothing. RI16: what a page shows of a kept account is counts, codes, times, digests and spans; the outcome's own texts (a failure verbatim, the reply, a continuation's next obligation) come from the outcome read with the person's own session when the page is viewed, each bounded by policy/workbench runs.textMaxChars. H4: a read that failed, broke its contract or passed its bound is unavailable and the page says which (reads); nothing of it is used.",
+      "$defs": {
+        "read": {
+          "enum": [
+            "readRun",
+            "readRunOutput",
+            "readRunEvents",
+            "readRetainedRun"
+          ],
+          "$comment": "The four published run reads (policy/sfx-api), by their operation names: every fact on a run's page names the read that answered it."
+        },
+        "word": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "label": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label"
+            },
+            "tone": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/tone"
+            }
+          },
+          "dependentRequired": {
+            "label": [
+              "tone"
+            ],
+            "tone": [
+              "label"
+            ]
+          },
+          "$comment": "A code as answered, and its label and tone when the outcome's published view maps it (W10, V7). Without them the page shows the code as itself, neutral, and says no published view labels it."
+        },
+        "named": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "word"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/name"
+            },
+            "word": {
+              "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/word"
+            }
+          }
+        },
+        "filter": {
+          "enum": [
+            "all",
+            "not-fulfilled",
+            "failed",
+            "not-kept",
+            "running"
+          ],
+          "$comment": "The Runs tab's filters (query/workbench filter), declared once here: all; not-fulfilled (an outcome its published view marks caution or negative); failed (the run store says failed); not-kept (no account is kept: its evidence was incomplete or is not read yet); running (no end is recorded)."
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "conversation",
+                "unit",
+                "incident",
+                "inspected"
+              ],
+              "$comment": "Where it started: a conversation of the person's; a program board's unit (the conversation records it); an incident's act (the conversation records the incident, or the turn is an act about it); inspected: reached by its id and kept, started outside the workbench (the SideFX CLI, another consumer: no read says which, U25)."
+            },
+            "conversationId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/conversationId"
+            },
+            "turnId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/turnId"
+            },
+            "title": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/label",
+              "$comment": "The conversation's title, as the person keeps it."
+            },
+            "unit": {
+              "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/unitRef"
+            },
+            "incidentId": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/incidentId"
+            },
+            "incidentLink": {
+              "const": true,
+              "$comment": "RI11: the viewer holds the incidents surface's role, so the incident links."
+            }
+          }
+        },
+        "runs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "filter",
+            "counts",
+            "runs",
+            "more"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/absence"
+            },
+            "filter": {
+              "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/filter"
+            },
+            "counts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "required": [
+                "all",
+                "not-fulfilled",
+                "failed",
+                "not-kept",
+                "running"
+              ],
+              "propertyNames": {
+                "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/filter"
+              },
+              "$comment": "How many of the person's runs each filter shows."
+            },
+            "runs": {
+              "type": "array",
+              "maxItems": 200,
+              "x-uniqueBy": "runId",
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/row"
+              },
+              "$comment": "The person's runs the filter shows, newest first (0..n), at most policy/workbench runs.runsShown. No published read lists a person's runs (U25): those started elsewhere appear once inspected by their id and kept."
+            },
+            "more": {
+              "type": "integer",
+              "minimum": 0,
+              "$comment": "How many more runs the filter shows than are listed."
+            },
+            "inspect": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "invalid",
+                    "not-found"
+                  ],
+                  "$comment": "invalid: ?run= was not a run id (policy/sfx-api's runId pattern), and it is never echoed. not-found: the API answered that run's read 404: it is not one of the person's own (another principal's answers the same, W6)."
+                },
+                "runId": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
+                  "$comment": "With not-found: the id asked for."
+                }
+              }
+            }
+          },
+          "examples": [
+            {
+              "state": "ok",
+              "filter": "all",
+              "counts": {
+                "all": 2,
+                "not-fulfilled": 1,
+                "failed": 0,
+                "not-kept": 1,
+                "running": 0
+              },
+              "more": 0,
+              "runs": [
+                {
+                  "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+                  "at": "2026-11-12T20:10:10.210Z",
+                  "what": "Demonstration 1, unit 3: The provider service",
+                  "capabilityId": "request-capability-from-objective-v3",
+                  "origin": {
+                    "kind": "unit",
+                    "conversationId": "c5h1d3u7n9b2q",
+                    "turnId": "t0a1b2c3d4e",
+                    "title": "Demonstration 1, unit 3: The provider service",
+                    "unit": {
+                      "programId": "gcp-integration",
+                      "demonstration": 1,
+                      "unit": 3
+                    }
+                  },
+                  "run": {
+                    "state": "completed",
+                    "exitCode": 0
+                  },
+                  "outcome": {
+                    "code": "NOT_FULFILLED",
+                    "label": "Not fulfilled",
+                    "tone": "negative"
+                  },
+                  "kept": true
+                },
+                {
+                  "runId": "5f9df689-cb27-3654-1e40-336d7ea741c1",
+                  "at": "2026-11-12T17:42:07.351Z",
+                  "capabilityId": "plan-gcp-infrastructure",
+                  "origin": {
+                    "kind": "inspected"
+                  },
+                  "run": {
+                    "phase": "running"
+                  }
+                }
+              ]
+            },
+            {
+              "state": "none",
+              "filter": "all",
+              "counts": {
+                "all": 0,
+                "not-fulfilled": 0,
+                "failed": 0,
+                "not-kept": 0,
+                "running": 0
+              },
+              "more": 0,
+              "runs": [],
+              "inspect": {
+                "state": "not-found",
+                "runId": "00000000-0000-4000-8000-000000000000"
+              }
+            }
+          ]
+        },
+        "row": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runId",
+            "origin",
+            "run"
+          ],
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
+            },
+            "at": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp",
+              "$comment": "When it was admitted (or, for a turn, approved), as the workbench or the kept account knows it."
+            },
+            "what": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/label",
+              "$comment": "The first line of what the person asked, bounded; absent for a run reached by its id."
+            },
+            "capabilityId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/capabilityId"
+            },
+            "origin": {
+              "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/origin"
+            },
+            "run": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "state": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
+                  "$comment": "The run store's state as last read (the kept account's, or the finished turn's result)."
+                },
+                "exitCode": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "phase": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/phase",
+                  "$comment": "The conversation turn's phase when the run store's state was not read at its end (running, uncertain): the workbench's word, never the run store's."
+                }
+              },
+              "minProperties": 1
+            },
+            "outcome": {
+              "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/word",
+              "$comment": "The outcome's status as its view's outcomeStatus pointer reads it, with the view's words when it maps it."
+            },
+            "kept": {
+              "const": true,
+              "$comment": "A kept account exists: its evidence was complete when read (RN2)."
+            }
+          }
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run",
+            "outcome",
+            "evidence"
+          ],
+          "properties": {
+            "run": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ok",
+                    "none",
+                    "unavailable"
+                  ],
+                  "$comment": "none: the run store has no document for it yet."
+                },
+                "run": {
+                  "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/run"
+                }
+              }
+            },
+            "outcome": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ok",
+                    "none",
+                    "unavailable"
+                  ],
+                  "$comment": "none: the run answered no output (it has not ended, or its output is not available)."
+                },
+                "contractId": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                },
+                "status": {
+                  "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/word"
+                }
+              }
+            },
+            "evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ok",
+                    "none",
+                    "unavailable"
+                  ],
+                  "$comment": "none: the run store retains nothing for it yet."
+                },
+                "captureStatus": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                },
+                "traceComplete": {
+                  "type": "boolean"
+                },
+                "retained": {
+                  "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/retained"
+                }
+              }
+            }
+          },
+          "$comment": "The three facets, apart (7.8)."
+        },
+        "run": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runId",
+            "tab",
+            "state"
+          ],
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
+            },
+            "tab": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/runTab"
+            },
+            "state": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/absence",
+              "$comment": "as-read: drawn from the kept account (whose read it is and when). partial: read now, its evidence incomplete, so nothing is kept and Check now reads it again. unavailable: a read failed (reads says which). needs-identity, disabled: no read could be made."
+            },
+            "readAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp",
+              "$comment": "When the account was read (as-read), or when this page read the run (partial, unavailable)."
+            },
+            "kept": {
+              "const": true
+            },
+            "reads": {
+              "type": "array",
+              "maxItems": 4,
+              "x-uniqueBy": "read",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "read",
+                  "state"
+                ],
+                "properties": {
+                  "read": {
+                    "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/read"
+                  },
+                  "state": {
+                    "enum": [
+                      "ok",
+                      "kept",
+                      "none",
+                      "unavailable",
+                      "not-read"
+                    ],
+                    "$comment": "ok: it answered just now. kept: what it answered is in the kept account. none: it answered nothing yet (no document, no output, no chunks). unavailable: it failed, broke its contract or passed its bound, and nothing of it is used (H4). not-read: this page did not need it."
+                  }
+                }
+              },
+              "$comment": "What each of the four reads answered for this page."
+            },
+            "origin": {
+              "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/origin"
+            },
+            "what": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/text",
+              "$comment": "What the person asked, as their conversation keeps it (their own words), bounded by policy/workbench runs.textMaxChars."
+            },
+            "continues": {
+              "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/continues"
+            },
+            "continuedBy": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "conversationId",
+                  "turnId",
+                  "phase"
+                ],
+                "properties": {
+                  "conversationId": {
+                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/conversationId"
+                  },
+                  "turnId": {
+                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/turnId"
+                  },
+                  "phase": {
+                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/phase"
+                  },
+                  "runId": {
+                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
+                  }
+                }
+              },
+              "$comment": "The person's turns that continue this run's kept continuation (RN3), ready, running or finished."
+            },
+            "facets": {
+              "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/facets"
+            },
+            "events": {
+              "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/events"
+            },
+            "payloads": {
+              "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/payloads"
+            },
+            "codes": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/named"
+              },
+              "$comment": "The outcome's codes as answered, with the view's words."
+            },
+            "counts": {
+              "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/outcome/properties/counts"
+            },
+            "nested": {
+              "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/nested"
+            },
+            "iterations": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "turn",
+                  "codes"
+                ],
+                "properties": {
+                  "turn": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "codes": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/named"
+                    }
+                  }
+                }
+              },
+              "$comment": "The outcome's own turns, each code with the view's words (the view's binding of that member inside its rows)."
+            },
+            "spans": {
+              "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/spans"
+            },
+            "outcome": {
+              "$ref": "#/$defs/bundled:workbench.outcome-model.v2",
+              "$comment": "The outcome as answered, drawn through its published view or generically, with its Data tab (RI12, W10)."
+            },
+            "verbatim": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "pointer",
+                  "member",
+                  "text",
+                  "length",
+                  "beside"
+                ],
+                "properties": {
+                  "pointer": {
+                    "type": "string",
+                    "maxLength": 400,
+                    "pattern": "^(?:/[^\\u0000-\\u001f\\u007f/]{1,80}){0,8}$",
+                    "$comment": "The object holding the text, as a JSON pointer into the outcome ('' for the outcome itself)."
+                  },
+                  "member": {
+                    "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/name"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+                    "$comment": "Exactly as answered, at most policy/workbench runs.textMaxChars characters."
+                  },
+                  "length": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "$comment": "The text's length as answered: more than the text's own when it was cut at the bound."
+                  },
+                  "beside": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "value"
+                      ],
+                      "properties": {
+                        "name": {
+                          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/name"
+                        },
+                        "value": {
+                          "type": "string",
+                          "maxLength": 200,
+                          "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+                        }
+                      }
+                    },
+                    "$comment": "The scalar members beside the text, as answered (exitCode 1)."
+                  }
+                }
+              },
+              "$comment": "Screen 27: every text of the outcome that spans lines, verbatim and bounded, with the members beside it. Nothing is edited or explained."
+            },
+            "emptyDigests": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 400,
+                "pattern": "^(?:/[^\\u0000-\\u001f\\u007f/]{1,80}){1,8}$"
+              },
+              "$comment": "Members of the outcome whose value is the SHA-256 of zero bytes (in hex or in base64): a digest that names no bytes at all."
+            },
+            "reply": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/text",
+              "$comment": "The outcome's reply as answered, bounded by policy/workbench runs.textMaxChars."
+            },
+            "continuation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contractId",
+                "reason",
+                "conversationId",
+                "act"
+              ],
+              "properties": {
+                "contractId": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                },
+                "reason": {
+                  "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/word"
+                },
+                "conversationId": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/continues/properties/conversationId"
+                },
+                "nextObligation": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/text",
+                  "$comment": "Its next obligation as answered, from the outcome read now."
+                },
+                "act": {
+                  "enum": [
+                    "offered",
+                    "proposed",
+                    "no-objective"
+                  ],
+                  "$comment": "offered: the Continue act's card is shown with its form post (RN3). proposed: a turn continuing it already waits for approval or has run (continuedBy). no-objective: the original objective is in neither the person's conversation nor the outcome, so nothing can be proposed."
+                }
+              },
+              "$comment": "A kept continuation (RN3): the run's account keeps its codes; its words are the outcome's."
+            },
+            "stream": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "eventsSeen",
+                "updatedAt"
+              ],
+              "properties": {
+                "eventsSeen": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cursor": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$"
+                },
+                "lastEvent": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "at"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+                    },
+                    "at": {
+                      "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+                    }
+                  }
+                },
+                "updatedAt": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+                }
+              },
+              "$comment": "What the conversation's follower last saw of the run's stream (the turn's progress), for a run of the person's own conversation."
+            },
+            "truncated": {
+              "const": true,
+              "$comment": "The account reached a bound of policy/workbench runs: what is shown says so (X4)."
+            }
+          },
+          "$comment": "A run's page: the run, the outcome and the evidence apart (7.8), read with the person's own session, or drawn from the kept account.",
+          "examples": [
+            {
+              "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+              "tab": "summary",
+              "state": "as-read",
+              "kept": true,
+              "readAt": "2026-11-12T22:41:07.000Z",
+              "reads": [
+                {
+                  "read": "readRun",
+                  "state": "kept"
+                },
+                {
+                  "read": "readRetainedRun",
+                  "state": "kept"
+                },
+                {
+                  "read": "readRunEvents",
+                  "state": "kept"
+                },
+                {
+                  "read": "readRunOutput",
+                  "state": "ok"
+                }
+              ],
+              "origin": {
+                "kind": "inspected"
+              },
+              "facets": {
+                "run": {
+                  "state": "ok",
+                  "run": {
+                    "capabilityId": "request-capability-from-objective-v3",
+                    "state": "completed",
+                    "exitCode": 0
+                  }
+                },
+                "outcome": {
+                  "state": "ok",
+                  "contractId": "objective-pursuit.v1",
+                  "status": {
+                    "code": "NOT_FULFILLED",
+                    "label": "Not fulfilled",
+                    "tone": "negative"
+                  }
+                },
+                "evidence": {
+                  "state": "ok",
+                  "captureStatus": "complete",
+                  "traceComplete": true
+                }
+              },
+              "continuation": {
+                "contractId": "objective-loop-continuation.v1",
+                "reason": {
+                  "code": "SEGMENT_BUDGET_RETAINED_CONTINUATION"
+                },
+                "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015",
+                "act": "offered"
+              }
+            },
+            {
+              "runId": "e94b1c07-3f6a-4d28-b5e9-1a7c0d4f8b62",
+              "tab": "summary",
+              "state": "partial",
+              "readAt": "2026-12-02T14:49:12.000Z",
+              "reads": [
+                {
+                  "read": "readRun",
+                  "state": "ok"
+                },
+                {
+                  "read": "readRetainedRun",
+                  "state": "ok"
+                },
+                {
+                  "read": "readRunEvents",
+                  "state": "none"
+                },
+                {
+                  "read": "readRunOutput",
+                  "state": "not-read"
+                }
+              ],
+              "facets": {
+                "run": {
+                  "state": "ok",
+                  "run": {
+                    "state": "running",
+                    "exitCode": null
+                  }
+                },
+                "outcome": {
+                  "state": "none"
+                },
+                "evidence": {
+                  "state": "ok",
+                  "captureStatus": "capturing",
+                  "traceComplete": false
+                }
+              }
+            }
+          ]
+        },
+        "continues": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runId"
+          ],
+          "properties": {
+            "runId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
+            }
+          },
+          "$comment": "RN3: the run a turn continues (the stored turn's continues.runId): the new run's page names the one it continues.",
+          "examples": [
+            {
+              "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051"
+            }
+          ]
+        }
+      }
+    },
     "bundled:workbench.operations.incident.v1": {
       "title": "Incident operations view data: incidents",
       "description": "The Incidents tab (screen 4), an incident's page and its sections (screens 5 to 13, 17, 22), the incident pill and the command palette's operations entries (\"from anywhere\", 6.7), an act's turn about an incident and a conversation started from one (docs/incident-operations-plan.md 6.3, 7.2, IN2, RV2, RS2).",
@@ -9458,122 +10280,6 @@
           "examples": [
             {
               "state": "not-published"
-            }
-          ]
-        }
-      }
-    },
-    "bundled:workbench.operations.runs.v1": {
-      "title": "Incident operations view data: runs, inspected",
-      "description": "The Runs tab (screen 23: the person's own runs and \"Inspect a run by its id\"), a run's page and its tabs (screens 24 to 29), and a turn that continues a kept continuation (docs/incident-operations-plan.md 7.8, RN1 to RN3).",
-      "$comment": "The runs track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. A scaffold at the foundation: every block has its state (workbench/operations-defs absence, 6.4), and content members join as the track builds its screens. New in this build, so it changes freely until it merges (v1). Every word about a service, a record or a state arrives as data (X1); the copy file holds the frame's words.",
-      "$defs": {
-        "runs": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "state",
-            "runs"
-          ],
-          "properties": {
-            "state": {
-              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/absence"
-            },
-            "runs": {
-              "type": "array",
-              "maxItems": 200,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "runId"
-                ],
-                "properties": {
-                  "runId": {
-                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
-                  },
-                  "conversationId": {
-                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/conversationId"
-                  },
-                  "turnId": {
-                    "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/turnId"
-                  },
-                  "kept": {
-                    "const": true,
-                    "$comment": "A kept run account exists for it."
-                  }
-                }
-              },
-              "$comment": "The person's runs from their conversations and their kept accounts (0..n). No published read lists a person's runs (U25)."
-            },
-            "asked": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
-              "$comment": "The run ?run= asked for when it was not found among the person's own (another principal's answers not found)."
-            }
-          },
-          "examples": [
-            {
-              "state": "ok",
-              "runs": [
-                {
-                  "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
-                  "conversationId": "c5h1d3u7n9b2q",
-                  "turnId": "t0a1b2c3d4e"
-                }
-              ]
-            },
-            {
-              "state": "none",
-              "runs": []
-            }
-          ]
-        },
-        "run": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "runId",
-            "tab",
-            "state"
-          ],
-          "properties": {
-            "runId": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
-            },
-            "tab": {
-              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/runTab"
-            },
-            "state": {
-              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/absence"
-            },
-            "kept": {
-              "const": true
-            }
-          },
-          "$comment": "A run's page: the run, the outcome and the evidence apart (7.8).",
-          "examples": [
-            {
-              "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
-              "tab": "summary",
-              "state": "ok"
-            }
-          ]
-        },
-        "continues": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "runId"
-          ],
-          "properties": {
-            "runId": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
-            }
-          },
-          "$comment": "RN3: the run a turn continues (the stored turn's continues.runId): the new run's page names the one it continues.",
-          "examples": [
-            {
-              "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051"
             }
           ]
         }
@@ -11870,6 +12576,1266 @@
         }
       },
       "$comment": "v2 (docs/incident-operations-plan.md 13, the design's two findings for the view grammar): a verbatim format for one field (verbatimBinding, displayValue kind verbatim) and a list of evidence references in a table cell or a fact (referencesBinding, displayValue kind references with its references). Both widen the grammar: every view v1 accepted is accepted unchanged (X10)."
+    },
+    "bundled:workbench.run-account.v1": {
+      "title": "Kept run account",
+      "description": "The account of one of the person's own runs, reduced once from its four reads (readRun, readRunOutput, readRunEvents, readRetainedRun) and kept by the content store (collection `run-accounts`, key `p<principal>.<runId>`; docs/incident-operations-plan.md 7.8, RN2): generic over the evidence (X1): the run store's facet, the outcome's codes and counts, and the evidence apart; events counted by kind with their contiguity and drops; where payloads were kept; the root's nested invocations counted by capability; the outcome's own turns (iterations) by their codes; the spans of time the events name; digests. Validated before every write and after every read (src/store/content/documents.js).",
+      "$comment": "7.8: kept only when the retained run says its capture is complete and its trace complete (both const true here), so an incomplete run is never kept: Check now reads it again and nothing is retried on its own (X5). Create-only: a second write of a key fails and changes nothing. No member for a payload or a text: counts, codes, times, digests and spans only (RI16), each list bounded by policy/workbench runs (X4) within this contract's own maxItems, and truncated says a bound was reached. A failure's text, the reply and a continuation's words are the outcome's, read again when the page is viewed and never kept here (policy/workbench runs.textMaxChars). Repeats are counted, never interpreted (RI13): the workbench diagnoses nothing. The reduction (src/server/workbench/runs.js) is generic: a code is any member whose value is shaped like one (upper case and underscores), a count any integer member or the length of an array member, the iterations the outcome's array of objects that each name an integer turn, a nested invocation a nested-capability-invocation.v1 event whose parent is the run's own root, a cell a testimony of the root, a kept payload a testimony whose outcome shape names a payloadRef. New in this build (v1): it changes freely until it merges.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "principalId",
+        "runId",
+        "readAt",
+        "captureStatus",
+        "traceComplete",
+        "run",
+        "events",
+        "nested",
+        "iterations",
+        "spans",
+        "digests"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/runAccountId"
+        },
+        "principalId": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/principalId"
+        },
+        "runId": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
+        },
+        "readAt": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp",
+          "$comment": "When the four reads were made, with the person's own session: the page says whose read it is (\"you\") and when (6.4 As read)."
+        },
+        "captureStatus": {
+          "const": "complete"
+        },
+        "traceComplete": {
+          "const": true
+        },
+        "run": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/run"
+        },
+        "retained": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/retained"
+        },
+        "events": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/events"
+        },
+        "payloads": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/payloads"
+        },
+        "outputDigest": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+          "$comment": "The SHA-256 of the output read's bytes as received."
+        },
+        "outcome": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/outcome"
+        },
+        "nested": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/nested"
+        },
+        "iterations": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/iterations"
+        },
+        "spans": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/spans"
+        },
+        "continuation": {
+          "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/continuation"
+        },
+        "digests": {
+          "type": "array",
+          "maxItems": 100,
+          "x-uniqueBy": "name",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "digest"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/name"
+              },
+              "digest": {
+                "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/hexDigest"
+              }
+            }
+          },
+          "$comment": "The digests the reads answered (the retained run's material, the output's, the events read's): policy/workbench runs.digestsMax."
+        },
+        "truncated": {
+          "const": true,
+          "$comment": "A bound of policy/workbench runs was reached while reducing: what was kept is shown, and says so (X4)."
+        }
+      },
+      "$defs": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+          "$comment": "A member's name in the outcome as answered (status, objectiveFulfillment, turnCount, calls)."
+        },
+        "hexDigest": {
+          "type": "string",
+          "pattern": "^(?:sha256:)?[0-9a-f]{64}$",
+          "$comment": "A SHA-256, with or without its prefix, as the read answered it."
+        },
+        "named": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "code"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/name"
+            },
+            "code": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            }
+          },
+          "$comment": "A code as answered, by the member that holds it: the outcome's view gives its words (W10), never the website."
+        },
+        "run": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "$comment": "The run store's facet (readRun): its state and exit code, apart from the outcome and the evidence (7.8: \"completed\" never reads as success).",
+          "properties": {
+            "capabilityId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/capabilityId"
+            },
+            "namespaceId": {
+              "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/namespaceId"
+            },
+            "state": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "exitCode": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "partial": {
+              "type": "boolean"
+            },
+            "admittedAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "startedAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "endedAt": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            }
+          }
+        },
+        "retained": {
+          "type": "object",
+          "additionalProperties": false,
+          "$comment": "What the retained-run read answered beside its two flags (readRetainedRun).",
+          "properties": {
+            "latestCursor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "materialDigest": {
+              "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/hexDigest"
+            },
+            "trust": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "graph": {
+              "enum": [
+                "none",
+                "kept"
+              ],
+              "$comment": "none: the read answered graph null, which it does for every run the declared API executes (an answer, not a failure)."
+            }
+          }
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "gaps",
+            "dropped",
+            "kinds"
+          ],
+          "$comment": "The events read (readRunEvents) counted by kind. gaps: the read refuses chunks that are not contiguous from cursor 1, so an answered read has none. dropped and captureRecords: what the run's exit event says of its capture.",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "firstCursor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "lastCursor": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gaps": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dropped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "captureRecords": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "kinds": {
+              "type": "array",
+              "maxItems": 100,
+              "x-uniqueBy": "kind",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "count"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,79}$"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            "otherKinds": {
+              "type": "integer",
+              "minimum": 0,
+              "$comment": "Events of kinds past policy/workbench runs.kindsMax, counted together."
+            }
+          }
+        },
+        "payloads": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "testimonies",
+            "kept",
+            "without"
+          ],
+          "properties": {
+            "testimonies": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "kept": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "without": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "from": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            },
+            "to": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            }
+          },
+          "$comment": "Where payloads were kept: how many testimonies carry a kept payload (a payloadRef) and how many carry none, and the span of time of those that do. Never a payload."
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "codes",
+            "counts"
+          ],
+          "$comment": "The outcome's facet (readRunOutput): its contract and its codes and counts as answered; words for them come from the outcome's view (W10). policy/workbench runs.codesMax bounds both lists.",
+          "properties": {
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "codes": {
+              "type": "array",
+              "maxItems": 100,
+              "x-uniqueBy": "name",
+              "items": {
+                "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/named"
+              }
+            },
+            "counts": {
+              "type": "array",
+              "maxItems": 100,
+              "x-uniqueBy": "name",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "count"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/name"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "items": {
+                    "const": true,
+                    "$comment": "The count is an array member's length (calls: 0), not an integer member's value."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nested": {
+          "type": "array",
+          "maxItems": 100,
+          "x-uniqueBy": "capabilityId",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capabilityId",
+              "count"
+            ],
+            "properties": {
+              "capabilityId": {
+                "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/capabilityId"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "$comment": "The run's own nested invocations (each nested-capability-invocation.v1 event whose parent is the run's root), counted by capability, in the order each first appeared (RI13: repeats counted, never multiplied). policy/workbench runs.invocationsMax."
+        },
+        "iterations": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "turn",
+              "codes"
+            ],
+            "properties": {
+              "turn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "codes": {
+                "type": "array",
+                "maxItems": 20,
+                "x-uniqueBy": "name",
+                "items": {
+                  "$ref": "#/$defs/bundled:workbench.run-account.v1/$defs/named"
+                }
+              }
+            }
+          },
+          "$comment": "The outcome's own turns, in order, each by its codes as answered (objective-pursuit.v1 turns: action, detail, disposition, status): the order with repeats counted is drawn from these (RI13), never interpreted. Which events belong to which turn the evidence does not say, so none is paired here. policy/workbench runs.iterationsMax."
+        },
+        "spans": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "execution",
+                  "cell"
+                ],
+                "$comment": "execution: one of the root's nested executions, from its admission to its returned outcome (name: its capability). cell: one testimony of the root's own cells, from its start to its completion (name: the cell)."
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              },
+              "from": {
+                "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+              },
+              "to": {
+                "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+              },
+              "altitude": {
+                "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+              },
+              "variant": {
+                "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
+                "$comment": "The cell's outcome variant as its testimony answered it."
+              },
+              "payloadKept": {
+                "type": "boolean",
+                "$comment": "Whether the cell's testimony kept its payload (a payloadRef)."
+              }
+            }
+          },
+          "$comment": "Spans of time the events name, in the order they began: the root's nested executions first, then its cells. policy/workbench runs.spansMax."
+        },
+        "continuation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "reason",
+            "conversationId"
+          ],
+          "properties": {
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "reason": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+            },
+            "conversationId": {
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/continues/properties/conversationId"
+            }
+          },
+          "$comment": "A kept continuation (objective-loop-continuation.v1): its reason code and OV3's conversation id from its resumeInput, which a continuation turn resumes (RN3). Its next obligation's words are the outcome's, never kept here."
+        }
+      },
+      "examples": [
+        {
+          "id": "p565de6d4ebcd408b935904d21dc62183.82edb03d-1f36-41c2-aa2b-80e132a90051",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+          "readAt": "2026-11-12T22:41:07.000Z",
+          "captureStatus": "complete",
+          "traceComplete": true,
+          "run": {
+            "capabilityId": "request-capability-from-objective-v3",
+            "namespaceId": "sidefx:capabilities",
+            "state": "completed",
+            "exitCode": 0,
+            "partial": false,
+            "admittedAt": "2026-11-12T20:10:10.210Z",
+            "startedAt": "2026-11-12T20:10:10.293Z",
+            "endedAt": "2026-11-12T20:11:28.342Z"
+          },
+          "retained": {
+            "latestCursor": 5567,
+            "materialDigest": "sha256:e4cfe5b97ef513cba1188801a19f75819b411a1faae105f7456ffa2a533bbc08",
+            "trust": "NOT_EVALUATED",
+            "graph": "none"
+          },
+          "events": {
+            "count": 5567,
+            "firstCursor": 1,
+            "lastCursor": 5567,
+            "gaps": 0,
+            "dropped": 0,
+            "captureRecords": 5564,
+            "kinds": [
+              {
+                "kind": "run.admitted",
+                "count": 1
+              },
+              {
+                "kind": "run.started",
+                "count": 1
+              },
+              {
+                "kind": "delivery-phase",
+                "count": 1354
+              },
+              {
+                "kind": "execution-ingress-capture.v1",
+                "count": 1
+              },
+              {
+                "kind": "execution-graph-captured.v1",
+                "count": 169
+              },
+              {
+                "kind": "observation",
+                "count": 3703
+              },
+              {
+                "kind": "nested-capability-invocation.v1",
+                "count": 168
+              },
+              {
+                "kind": "execution-outcome-returned.v1",
+                "count": 169
+              },
+              {
+                "kind": "run.exited",
+                "count": 1
+              }
+            ]
+          },
+          "payloads": {
+            "testimonies": 3703,
+            "kept": 161,
+            "without": 3542,
+            "from": "2026-11-12T20:10:12.014Z",
+            "to": "2026-11-12T20:10:23.458Z"
+          },
+          "outputDigest": "sha256:f16e12384ac7abc6beddd47fd19ed2b3823eb0bce1340be128a52f0d97216cdf",
+          "outcome": {
+            "contractId": "objective-pursuit.v1",
+            "codes": [
+              {
+                "name": "status",
+                "code": "RETURNED"
+              },
+              {
+                "name": "pursuitDisposition",
+                "code": "CONTINUATION_REQUIRED"
+              },
+              {
+                "name": "disposition",
+                "code": "NO_DISPATCH_EVIDENCE"
+              },
+              {
+                "name": "objectiveFulfillment",
+                "code": "NOT_FULFILLED"
+              },
+              {
+                "name": "summaryStatus",
+                "code": "UNAVAILABLE"
+              },
+              {
+                "name": "summaryDisposition",
+                "code": "CONTINUATION_REQUIRED"
+              }
+            ],
+            "counts": [
+              {
+                "name": "callsFailed",
+                "count": 0
+              },
+              {
+                "name": "callsDeviated",
+                "count": 0
+              },
+              {
+                "name": "calls",
+                "count": 0,
+                "items": true
+              },
+              {
+                "name": "turnCount",
+                "count": 32
+              },
+              {
+                "name": "remembered",
+                "count": 0,
+                "items": true
+              },
+              {
+                "name": "turns",
+                "count": 32,
+                "items": true
+              }
+            ]
+          },
+          "nested": [
+            {
+              "capabilityId": "ask-system-one",
+              "count": 32
+            },
+            {
+              "capabilityId": "ask-model",
+              "count": 6
+            },
+            {
+              "capabilityId": "read-dsl-authoring-fingerprint",
+              "count": 59
+            },
+            {
+              "capabilityId": "apply-declared-change",
+              "count": 33
+            }
+          ],
+          "iterations": [
+            {
+              "turn": 1,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "INTERPRET_OBJECTIVE"
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "ADMIT_OBJECTIVE"
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 5,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 6,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 7,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "ARGUMENT_EVIDENCE_REQUIRED"
+                }
+              ]
+            },
+            {
+              "turn": 8,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 9,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 10,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 11,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 12,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "ARGUMENT_EVIDENCE_REQUIRED"
+                }
+              ]
+            },
+            {
+              "turn": 13,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 14,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 15,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 16,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 17,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "ARGUMENT_EVIDENCE_REQUIRED"
+                }
+              ]
+            },
+            {
+              "turn": 18,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 19,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 20,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 21,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 22,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "ARGUMENT_EVIDENCE_REQUIRED"
+                }
+              ]
+            },
+            {
+              "turn": 23,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 24,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 25,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 26,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 27,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "ARGUMENT_EVIDENCE_REQUIRED"
+                }
+              ]
+            },
+            {
+              "turn": 28,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 29,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 30,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 31,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "NEXT_CATALOGUE_PAGE"
+                }
+              ]
+            },
+            {
+              "turn": 32,
+              "codes": [
+                {
+                  "name": "action",
+                  "code": "CONTROL"
+                },
+                {
+                  "name": "detail",
+                  "code": "SEGMENT_BUDGET_RETAINED_CONTINUATION"
+                }
+              ]
+            }
+          ],
+          "spans": [],
+          "continuation": {
+            "contractId": "objective-loop-continuation.v1",
+            "reason": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
+            "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015"
+          },
+          "digests": [
+            {
+              "name": "materialDigest",
+              "digest": "sha256:e4cfe5b97ef513cba1188801a19f75819b411a1faae105f7456ffa2a533bbc08"
+            },
+            {
+              "name": "outputDigest",
+              "digest": "sha256:f16e12384ac7abc6beddd47fd19ed2b3823eb0bce1340be128a52f0d97216cdf"
+            }
+          ]
+        },
+        {
+          "id": "p565de6d4ebcd408b935904d21dc62183.5f9df689-cb27-3654-1e40-336d7ea741c1",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "runId": "5f9df689-cb27-3654-1e40-336d7ea741c1",
+          "readAt": "2026-11-12T22:44:52.000Z",
+          "captureStatus": "complete",
+          "traceComplete": true,
+          "run": {
+            "capabilityId": "plan-gcp-infrastructure",
+            "namespaceId": "sidefx:capabilities",
+            "state": "completed",
+            "exitCode": 0,
+            "partial": false,
+            "admittedAt": "2026-11-12T17:42:07.351Z",
+            "startedAt": "2026-11-12T17:42:07.444Z",
+            "endedAt": "2026-11-12T17:42:13.260Z"
+          },
+          "retained": {
+            "latestCursor": 23,
+            "materialDigest": "sha256:e36dd42ac270d110a1ff00ede703445457c239d7803b10c5294e85ac586eb911",
+            "trust": "NOT_EVALUATED",
+            "graph": "none"
+          },
+          "events": {
+            "count": 23,
+            "firstCursor": 1,
+            "lastCursor": 23,
+            "gaps": 0,
+            "dropped": 0,
+            "captureRecords": 20,
+            "kinds": [
+              {
+                "kind": "run.admitted",
+                "count": 1
+              },
+              {
+                "kind": "run.started",
+                "count": 1
+              },
+              {
+                "kind": "delivery-phase",
+                "count": 10
+              },
+              {
+                "kind": "execution-ingress-capture.v1",
+                "count": 1
+              },
+              {
+                "kind": "execution-graph-captured.v1",
+                "count": 1
+              },
+              {
+                "kind": "observation",
+                "count": 7
+              },
+              {
+                "kind": "execution-outcome-returned.v1",
+                "count": 1
+              },
+              {
+                "kind": "run.exited",
+                "count": 1
+              }
+            ]
+          },
+          "payloads": {
+            "testimonies": 7,
+            "kept": 4,
+            "without": 3,
+            "from": "2026-11-12T17:42:09.800Z",
+            "to": "2026-11-12T17:42:12.577Z"
+          },
+          "outputDigest": "sha256:9d19a6a818500a75c5c6791c6e52ffb5c282cf450da572a597f886eb5dfab0e6",
+          "outcome": {
+            "contractId": "infrastructure-plan.v1",
+            "codes": [
+              {
+                "name": "status",
+                "code": "PLAN_FAILED"
+              }
+            ],
+            "counts": []
+          },
+          "nested": [],
+          "iterations": [],
+          "spans": [],
+          "digests": [
+            {
+              "name": "materialDigest",
+              "digest": "sha256:e36dd42ac270d110a1ff00ede703445457c239d7803b10c5294e85ac586eb911"
+            },
+            {
+              "name": "outputDigest",
+              "digest": "sha256:9d19a6a818500a75c5c6791c6e52ffb5c282cf450da572a597f886eb5dfab0e6"
+            }
+          ]
+        },
+        {
+          "id": "p565de6d4ebcd408b935904d21dc62183.a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+          "readAt": "2026-12-03T19:20:02.000Z",
+          "captureStatus": "complete",
+          "traceComplete": true,
+          "run": {
+            "capabilityId": "fly-flight-plan",
+            "namespaceId": "sidefx:capabilities",
+            "state": "completed",
+            "exitCode": 0,
+            "partial": false,
+            "admittedAt": "2026-12-03T19:16:58.740Z",
+            "startedAt": "2026-12-03T19:16:58.740Z",
+            "endedAt": "2026-12-03T19:19:12.604Z"
+          },
+          "retained": {
+            "latestCursor": 96,
+            "materialDigest": "0f5b8e2d7a1c4f9e3b6d0a5c8f2e7b1d4a9c6e3f0b8d5a2c7e1f4b9d6a3c0e85",
+            "trust": "NOT_EVALUATED",
+            "graph": "none"
+          },
+          "events": {
+            "count": 96,
+            "firstCursor": 1,
+            "lastCursor": 96,
+            "gaps": 0,
+            "dropped": 0,
+            "captureRecords": 93,
+            "kinds": [
+              {
+                "kind": "run.admitted",
+                "count": 1
+              },
+              {
+                "kind": "run.started",
+                "count": 1
+              },
+              {
+                "kind": "delivery-phase",
+                "count": 30
+              },
+              {
+                "kind": "execution-ingress-capture.v1",
+                "count": 1
+              },
+              {
+                "kind": "execution-graph-captured.v1",
+                "count": 2
+              },
+              {
+                "kind": "nested-capability-invocation.v1",
+                "count": 1
+              },
+              {
+                "kind": "observation",
+                "count": 57
+              },
+              {
+                "kind": "execution-outcome-returned.v1",
+                "count": 2
+              },
+              {
+                "kind": "run.exited",
+                "count": 1
+              }
+            ]
+          },
+          "payloads": {
+            "testimonies": 57,
+            "kept": 57,
+            "without": 0,
+            "from": "2026-12-03T19:16:58.740Z",
+            "to": "2026-12-03T19:19:12.604Z"
+          },
+          "outputDigest": "sha256:3c9e1f7a5b2d8e4c6a0f9b3d7e1c5a8f2b6d0e4a9c3f7b1e5d8a2c6f0b4e9d37",
+          "outcome": {
+            "contractId": "flight-plan-closure.v1",
+            "codes": [
+              {
+                "name": "verdict",
+                "code": "COMPLETE"
+              },
+              {
+                "name": "closure",
+                "code": "PROMISE_CLOSED"
+              }
+            ],
+            "counts": [
+              {
+                "name": "obligations",
+                "count": 3,
+                "items": true
+              },
+              {
+                "name": "steps",
+                "count": 4,
+                "items": true
+              }
+            ]
+          },
+          "nested": [
+            {
+              "capabilityId": "fly-flight-step",
+              "count": 1
+            }
+          ],
+          "iterations": [],
+          "spans": [],
+          "digests": [
+            {
+              "name": "materialDigest",
+              "digest": "0f5b8e2d7a1c4f9e3b6d0a5c8f2e7b1d4a9c6e3f0b8d5a2c7e1f4b9d6a3c0e85"
+            },
+            {
+              "name": "outputDigest",
+              "digest": "sha256:3c9e1f7a5b2d8e4c6a0f9b3d7e1c5a8f2b6d0e4a9c3f7b1e5d8a2c6f0b4e9d37"
+            }
+          ]
+        }
+      ]
     },
     "bundled:external.sfx-api.incident.v1": {
       "title": "Incident read",
@@ -14322,7 +16288,556 @@
             "\"b62f52bead613650\""
           ]
         }
-      }
+      },
+      "$comment": "Examples (the runs track's fixtures, docs/incident-operations-plan.md 7.8): the published outcome views of the three run outcomes the run pages draw, as their owners would author them on the Views tab, from the design's views (designs/incident-operations/js/records.js VIEWS); flight-plan-closure.v1 is the design's invented flight outcome (screen 29). The crawl publishes them so a run's codes take their views' words (W10).",
+      "examples": [
+        {
+          "id": "objective-pursuit.v1",
+          "view": {
+            "contractId": "objective-pursuit.v1",
+            "name": "Objective pursuit",
+            "revision": 1,
+            "state": "published",
+            "outcomeStatus": {
+              "pointer": "/objectiveFulfillment",
+              "map": "fulfillment"
+            },
+            "blocks": [
+              {
+                "primitive": "status",
+                "items": [
+                  {
+                    "label": "Objective",
+                    "value": {
+                      "pointer": "/objectiveFulfillment",
+                      "as": "code",
+                      "map": "fulfillment"
+                    }
+                  },
+                  {
+                    "label": "Disposition",
+                    "value": {
+                      "pointer": "/disposition",
+                      "as": "code",
+                      "map": "dispositions"
+                    }
+                  },
+                  {
+                    "label": "Pursuit",
+                    "value": {
+                      "pointer": "/pursuitDisposition",
+                      "as": "code",
+                      "map": "pursuit"
+                    }
+                  },
+                  {
+                    "label": "Summary",
+                    "value": {
+                      "pointer": "/summaryStatus",
+                      "as": "code",
+                      "map": "summary",
+                      "optional": true,
+                      "absence": "Not answered"
+                    }
+                  }
+                ]
+              },
+              {
+                "primitive": "facts",
+                "label": "Counted",
+                "rows": [
+                  {
+                    "label": "Turns",
+                    "value": {
+                      "pointer": "/turnCount",
+                      "as": "integer"
+                    }
+                  },
+                  {
+                    "label": "Calls failed",
+                    "value": {
+                      "pointer": "/callsFailed",
+                      "as": "integer"
+                    }
+                  },
+                  {
+                    "label": "Calls deviated",
+                    "value": {
+                      "pointer": "/callsDeviated",
+                      "as": "integer"
+                    }
+                  }
+                ]
+              },
+              {
+                "primitive": "table",
+                "label": "Turns",
+                "rows": {
+                  "pointer": "/turns"
+                },
+                "columns": [
+                  {
+                    "label": "Turn",
+                    "value": {
+                      "pointer": "/turn",
+                      "as": "integer"
+                    }
+                  },
+                  {
+                    "label": "Kind",
+                    "value": {
+                      "pointer": "/action",
+                      "as": "code",
+                      "map": "actions"
+                    }
+                  },
+                  {
+                    "label": "Decision",
+                    "value": {
+                      "pointer": "/detail",
+                      "as": "code",
+                      "map": "details",
+                      "optional": true,
+                      "absence": "None"
+                    }
+                  }
+                ]
+              },
+              {
+                "primitive": "nested",
+                "label": "Continuation",
+                "pointer": "/continuation",
+                "optional": true,
+                "absence": "No continuation was kept."
+              }
+            ],
+            "omitted": [],
+            "maps": {
+              "fulfillment": {
+                "FULFILLED": {
+                  "label": "Fulfilled",
+                  "tone": "positive"
+                },
+                "NOT_FULFILLED": {
+                  "label": "Not fulfilled",
+                  "tone": "negative"
+                },
+                "PARTIALLY_FULFILLED": {
+                  "label": "Partly fulfilled",
+                  "tone": "caution"
+                }
+              },
+              "dispositions": {
+                "NO_DISPATCH_EVIDENCE": {
+                  "label": "No capability was called",
+                  "tone": "caution"
+                },
+                "RETURNED": {
+                  "label": "Returned",
+                  "tone": "neutral"
+                }
+              },
+              "pursuit": {
+                "CONTINUATION_REQUIRED": {
+                  "label": "Continuation required",
+                  "tone": "caution"
+                },
+                "ANSWERED": {
+                  "label": "Answered",
+                  "tone": "neutral"
+                }
+              },
+              "summary": {
+                "UNAVAILABLE": {
+                  "label": "Not available",
+                  "tone": "caution"
+                },
+                "AVAILABLE": {
+                  "label": "Available",
+                  "tone": "neutral"
+                }
+              },
+              "actions": {
+                "CONTROL": {
+                  "label": "Control"
+                },
+                "CALL": {
+                  "label": "Call"
+                },
+                "ANSWER": {
+                  "label": "Answer"
+                }
+              },
+              "details": {
+                "INTERPRET_OBJECTIVE": {
+                  "label": "Interpreted the objective"
+                },
+                "ADMIT_OBJECTIVE": {
+                  "label": "Admitted the objective"
+                },
+                "NEXT_CATALOGUE_PAGE": {
+                  "label": "Read the next catalogue page"
+                },
+                "ARGUMENT_EVIDENCE_REQUIRED": {
+                  "label": "Argument evidence required",
+                  "tone": "caution"
+                },
+                "SEGMENT_BUDGET_RETAINED_CONTINUATION": {
+                  "label": "Turn budget reached: continuation kept",
+                  "tone": "caution"
+                }
+              }
+            }
+          },
+          "updatedBy": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "name": "Sidney Jones"
+          },
+          "updatedAt": "2026-11-13T12:00:00.000Z",
+          "action": "publish",
+          "publishedRevision": 1
+        },
+        {
+          "id": "infrastructure-plan.v1",
+          "view": {
+            "contractId": "infrastructure-plan.v1",
+            "name": "Infrastructure plan",
+            "revision": 1,
+            "state": "published",
+            "outcomeStatus": {
+              "pointer": "/status",
+              "map": "statuses"
+            },
+            "blocks": [
+              {
+                "primitive": "facts",
+                "rows": [
+                  {
+                    "label": "Status",
+                    "value": {
+                      "pointer": "/status",
+                      "as": "code",
+                      "map": "statuses"
+                    }
+                  },
+                  {
+                    "label": "Workspace",
+                    "value": {
+                      "pointer": "/workspace",
+                      "as": "id"
+                    }
+                  },
+                  {
+                    "label": "Plan digest",
+                    "value": {
+                      "pointer": "/planDigest",
+                      "as": "id"
+                    }
+                  }
+                ]
+              },
+              {
+                "primitive": "facts",
+                "label": "Diagnostics: init",
+                "rows": [
+                  {
+                    "label": "Exit code",
+                    "value": {
+                      "pointer": "/diagnostics/init/exitCode",
+                      "as": "integer",
+                      "optional": true,
+                      "absence": "None"
+                    }
+                  },
+                  {
+                    "label": "Standard error",
+                    "value": {
+                      "pointer": "/diagnostics/init/stderr",
+                      "as": "verbatim",
+                      "optional": true,
+                      "absence": "None"
+                    }
+                  }
+                ]
+              },
+              {
+                "primitive": "facts",
+                "label": "Diagnostics: plan",
+                "rows": [
+                  {
+                    "label": "Exit code",
+                    "value": {
+                      "pointer": "/diagnostics/plan/exitCode",
+                      "as": "integer",
+                      "optional": true,
+                      "absence": "None"
+                    }
+                  },
+                  {
+                    "label": "Standard error",
+                    "value": {
+                      "pointer": "/diagnostics/plan/stderr",
+                      "as": "verbatim",
+                      "optional": true,
+                      "absence": "None"
+                    }
+                  }
+                ]
+              }
+            ],
+            "omitted": [
+              {
+                "pointer": "/plan",
+                "reason": "No plan was saved"
+              },
+              {
+                "pointer": "/diagnostics/showExitCode",
+                "reason": "Not reached"
+              },
+              {
+                "pointer": "/diagnostics/showStderr",
+                "reason": "Not reached"
+              }
+            ],
+            "maps": {
+              "statuses": {
+                "PLANNED": {
+                  "label": "Planned",
+                  "tone": "neutral"
+                },
+                "PLAN_FAILED": {
+                  "label": "Plan failed",
+                  "tone": "negative"
+                },
+                "NO_CHANGES": {
+                  "label": "No changes",
+                  "tone": "neutral"
+                }
+              }
+            }
+          },
+          "updatedBy": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "name": "Sidney Jones"
+          },
+          "updatedAt": "2026-11-13T12:00:00.000Z",
+          "action": "publish",
+          "publishedRevision": 1
+        },
+        {
+          "id": "flight-plan-closure.v1",
+          "view": {
+            "contractId": "flight-plan-closure.v1",
+            "name": "Flight closure",
+            "revision": 1,
+            "state": "published",
+            "outcomeStatus": {
+              "pointer": "/closure",
+              "map": "verdicts"
+            },
+            "blocks": [
+              {
+                "primitive": "headline",
+                "kicker": "Flight",
+                "title": {
+                  "pointer": "/promise",
+                  "as": "text"
+                },
+                "status": {
+                  "pointer": "/verdict",
+                  "as": "code",
+                  "map": "verdicts"
+                }
+              },
+              {
+                "primitive": "facts",
+                "label": "Its flight",
+                "rows": [
+                  {
+                    "label": "Plan",
+                    "value": {
+                      "pointer": "/planDigest",
+                      "as": "digest"
+                    }
+                  },
+                  {
+                    "label": "Clearance",
+                    "value": {
+                      "pointer": "/clearance/kind",
+                      "as": "code",
+                      "map": "authority"
+                    }
+                  },
+                  {
+                    "label": "Profile",
+                    "value": {
+                      "pointer": "/clearance/profile",
+                      "as": "text"
+                    }
+                  },
+                  {
+                    "label": "Recording",
+                    "value": {
+                      "pointer": "/recording",
+                      "as": "id"
+                    }
+                  },
+                  {
+                    "label": "Verdict",
+                    "value": {
+                      "pointer": "/verdict",
+                      "as": "code",
+                      "map": "verdicts"
+                    }
+                  },
+                  {
+                    "label": "Closure",
+                    "value": {
+                      "pointer": "/closure",
+                      "as": "code",
+                      "map": "verdicts"
+                    }
+                  },
+                  {
+                    "label": "Closure digest",
+                    "value": {
+                      "pointer": "/closureDigest",
+                      "as": "digest"
+                    }
+                  }
+                ]
+              },
+              {
+                "primitive": "table",
+                "label": "Each obligation, with its evidence",
+                "rows": {
+                  "pointer": "/obligations"
+                },
+                "columns": [
+                  {
+                    "label": "Obligation",
+                    "value": {
+                      "pointer": "/obligation",
+                      "as": "text"
+                    }
+                  },
+                  {
+                    "label": "Its evidence",
+                    "value": {
+                      "pointer": "/evidence",
+                      "as": "text"
+                    }
+                  },
+                  {
+                    "label": "State",
+                    "value": {
+                      "pointer": "/state",
+                      "as": "code",
+                      "map": "obligations"
+                    }
+                  }
+                ]
+              },
+              {
+                "primitive": "table",
+                "label": "Its steps",
+                "rows": {
+                  "pointer": "/steps"
+                },
+                "columns": [
+                  {
+                    "label": "Step",
+                    "value": {
+                      "pointer": "/step",
+                      "as": "text"
+                    }
+                  },
+                  {
+                    "label": "At",
+                    "value": {
+                      "pointer": "/at",
+                      "as": "date-time"
+                    }
+                  },
+                  {
+                    "label": "Verdict",
+                    "value": {
+                      "pointer": "/verdict",
+                      "as": "code",
+                      "map": "verdicts"
+                    }
+                  }
+                ]
+              }
+            ],
+            "omitted": [
+              {
+                "pointer": "/clearance/digest",
+                "reason": "Shown on the clearance’s own record"
+              },
+              {
+                "pointer": "/recordingDigest",
+                "reason": "Shown on the recording’s own record"
+              }
+            ],
+            "maps": {
+              "verdicts": {
+                "CLEARED": {
+                  "label": "Cleared",
+                  "tone": "neutral"
+                },
+                "COMPLETE": {
+                  "label": "Complete",
+                  "tone": "neutral"
+                },
+                "DEVIATED": {
+                  "label": "Deviated",
+                  "tone": "caution"
+                },
+                "NOT_CLEARED": {
+                  "label": "Not cleared",
+                  "tone": "negative"
+                },
+                "PROMISE_CLOSED": {
+                  "label": "Promise closed",
+                  "tone": "neutral"
+                }
+              },
+              "authority": {
+                "DELEGATED": {
+                  "label": "Delegated in advance",
+                  "tone": "neutral"
+                },
+                "APPROVAL": {
+                  "label": "Needs an approval",
+                  "tone": "caution"
+                }
+              },
+              "obligations": {
+                "MET": {
+                  "label": "Met",
+                  "tone": "neutral"
+                },
+                "MISSED": {
+                  "label": "Missed",
+                  "tone": "negative"
+                },
+                "LATE": {
+                  "label": "Late",
+                  "tone": "caution"
+                }
+              }
+            }
+          },
+          "updatedBy": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "name": "Sidney Jones"
+          },
+          "updatedAt": "2026-11-13T12:00:00.000Z",
+          "action": "publish",
+          "publishedRevision": 1
+        }
+      ]
     },
     "bundled:identity.actor.v1": {
       "title": "Recorded actor",

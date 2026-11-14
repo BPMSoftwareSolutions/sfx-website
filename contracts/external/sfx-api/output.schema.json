@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/external/sfx-api/output/v1.json",
   "title": "Run output",
   "description": "The answer to GET /sfx/v1/runs/{runId}/output (operation readRunOutput): the run's scenario output. For OV3 that is objective-pursuit.v1 (sfx-platform: the retained run in docs/sla/agent-loop-baseline-2026-11-08.json and the regression in docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression). OV3 owns its shape and can change it by declaration, so the contract is strict on the envelope and tolerant inside: the service keeps only what is a string, number or code where it expects one, bounded (contracts/workbench/defs.schema.json#/$defs/result).",
-  "$comment": "The second example is a route-shaped output, assembled from OV3 output members recorded on 2026-11-09 (sfx-platform docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/msft-run.json: calls, invocationResult carrying the last call's whole outcome, CALL turns with disposition terminated) and the members a consumer reads of markdown-page-publication.v1 (sfx-embody examples/json-authoring/read-principal-html-receipts.dsl); its page digest is the delivered page of external/sfx-api/page's example, and its renderer and profile digests are illustrative. Examples 3 and 4: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8).",
+  "$comment": "The second example is a route-shaped output, assembled from OV3 output members recorded on 2026-11-09 (sfx-platform docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/msft-run.json: calls, invocationResult carrying the last call's whole outcome, CALL turns with disposition terminated) and the members a consumer reads of markdown-page-publication.v1 (sfx-embody examples/json-authoring/read-principal-html-receipts.dsl); its page digest is the delivered page of external/sfx-api/page's example, and its renderer and profile digests are illustrative. Examples 3 and 4: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8). Example 5 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view.",
   "type": "object",
   "additionalProperties": true,
   "required": [
@@ -366,6 +366,64 @@
             "stderr": ""
           }
         }
+      }
+    },
+    {
+      "status": "READ",
+      "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+      "output": {
+        "contractId": "flight-plan-closure.v1",
+        "promise": "Restart the renderer’s workload under renderer-recovery r2 and report whether its effect is established",
+        "planDigest": "sha256:4a5223ceec95530a45308830bf561f970b7e8ec0c26069b68b193478a1dff100",
+        "clearance": {
+          "kind": "DELEGATED",
+          "profile": "renderer-recovery r2",
+          "digest": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"
+        },
+        "recording": "flight-recording:a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "recordingDigest": "sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8",
+        "verdict": "COMPLETE",
+        "closure": "PROMISE_CLOSED",
+        "closureDigest": "sha256:a9801a6a6b30a9b5de81c8f9c65aef205ee424780ec6e4a6c0389f46a174a3ba",
+        "obligations": [
+          {
+            "obligation": "The restart is admitted under the delegation",
+            "evidence": "Cloud Audit Logs (Admin Activity): methodName io.k8s.apps.v1.deployments.patch, authenticationInfo.principalEmail renderer-operations@sidefx-514513.iam.gserviceaccount.com",
+            "state": "MET"
+          },
+          {
+            "obligation": "The workload reports ready",
+            "evidence": "Deployment sfx-renderer: 1 of 1 replicas ready",
+            "state": "MET"
+          },
+          {
+            "obligation": "Nothing else changes",
+            "evidence": "No other resourceName in the Admin Activity audit log during the flight",
+            "state": "MET"
+          }
+        ],
+        "steps": [
+          {
+            "step": "Open the flight recording",
+            "at": "2026-12-03T19:16:58.740Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Submit the rollout restart",
+            "at": "2026-12-03T19:17:02.118Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Wait for the workload’s readiness (bounded: 5 min)",
+            "at": "2026-12-03T19:19:12.604Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Close the recording",
+            "at": "2026-12-03T19:19:12.604Z",
+            "verdict": "COMPLETE"
+          }
+        ]
       }
     }
   ]

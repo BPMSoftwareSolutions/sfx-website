@@ -3,7 +3,7 @@
   "$id": "https://www.sidefx.io/contracts/external/sfx-api/retained/v1.json",
   "title": "Retained run read",
   "description": "The answer to GET /sfx/v1/retained-runs/{runId} (operation readRetainedRun, user callers only): a run of the caller as the run store retains it (read-run-evidence): the capability admitted, when, the capture's status and completeness, the digest of the completion material, the run, its graphs and output, and the trust evaluation. An unknown run or another principal's answers 404 {status: NOT_FOUND}.",
-  "$comment": "Strict on the members a reader of a retained run relies on (the status, the run echoed and checked, the capture's status and the material digest when present); tolerant of the rest, whose content is the run's own. sessionId is the admitting session's id: the website never shows, stores or logs it. Used by the P0.2 evidence script (scripts/records/p0-2-evidence.mjs, item (g)); the workbench shows retained verifications only from runs the person approved (GD14). Sources: sfx-embody sql/migrations/vault-reference-passing.sql (the read-run-evidence statement), sfx-dal identity/sql/migrations/002-run-evidence.commit.sql (capture status and digest rules); the example was recorded on sfx-api-test on 2026-10-31 (sfx-api docs/azure-test-2026-10-31/public-test.json), for a run of the retired synchronous path. Examples 2 and 3: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8).",
+  "$comment": "Strict on the members a reader of a retained run relies on (the status, the run echoed and checked, the capture's status and the material digest when present); tolerant of the rest, whose content is the run's own. sessionId is the admitting session's id: the website never shows, stores or logs it. Used by the P0.2 evidence script (scripts/records/p0-2-evidence.mjs, item (g)); the workbench shows retained verifications only from runs the person approved (GD14). Sources: sfx-embody sql/migrations/vault-reference-passing.sql (the read-run-evidence statement), sfx-dal identity/sql/migrations/002-run-evidence.commit.sql (capture status and digest rules); the example was recorded on sfx-api-test on 2026-10-31 (sfx-api docs/azure-test-2026-10-31/public-test.json), for a run of the retired synchronous path. Examples 2 and 3: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8). Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view. Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view. Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view.",
   "type": "object",
   "additionalProperties": true,
   "required": [
@@ -382,6 +382,91 @@
             "stderr": ""
           }
         }
+      },
+      "trust": "NOT_EVALUATED"
+    },
+    {
+      "status": "READ",
+      "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+      "capabilityId": "fly-flight-plan",
+      "namespaceId": "sidefx:capabilities",
+      "admittedAt": "2026-12-03T19:16:58.740Z",
+      "captureStatus": "complete",
+      "traceComplete": true,
+      "latestCursor": 96,
+      "materialDigest": "0f5b8e2d7a1c4f9e3b6d0a5c8f2e7b1d4a9c6e3f0b8d5a2c7e1f4b9d6a3c0e85",
+      "run": {
+        "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "fly-flight-plan",
+          "namespace": "sidefx:capabilities"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-12-03T19:16:58.740Z",
+        "endedAt": "2026-12-03T19:19:12.604Z",
+        "partial": false,
+        "output": {
+          "available": true
+        }
+      },
+      "graph": null,
+      "graphs": null,
+      "output": {
+        "contractId": "flight-plan-closure.v1",
+        "promise": "Restart the renderer’s workload under renderer-recovery r2 and report whether its effect is established",
+        "planDigest": "sha256:4a5223ceec95530a45308830bf561f970b7e8ec0c26069b68b193478a1dff100",
+        "clearance": {
+          "kind": "DELEGATED",
+          "profile": "renderer-recovery r2",
+          "digest": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"
+        },
+        "recording": "flight-recording:a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "recordingDigest": "sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8",
+        "verdict": "COMPLETE",
+        "closure": "PROMISE_CLOSED",
+        "closureDigest": "sha256:a9801a6a6b30a9b5de81c8f9c65aef205ee424780ec6e4a6c0389f46a174a3ba",
+        "obligations": [
+          {
+            "obligation": "The restart is admitted under the delegation",
+            "evidence": "Cloud Audit Logs (Admin Activity): methodName io.k8s.apps.v1.deployments.patch, authenticationInfo.principalEmail renderer-operations@sidefx-514513.iam.gserviceaccount.com",
+            "state": "MET"
+          },
+          {
+            "obligation": "The workload reports ready",
+            "evidence": "Deployment sfx-renderer: 1 of 1 replicas ready",
+            "state": "MET"
+          },
+          {
+            "obligation": "Nothing else changes",
+            "evidence": "No other resourceName in the Admin Activity audit log during the flight",
+            "state": "MET"
+          }
+        ],
+        "steps": [
+          {
+            "step": "Open the flight recording",
+            "at": "2026-12-03T19:16:58.740Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Submit the rollout restart",
+            "at": "2026-12-03T19:17:02.118Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Wait for the workload’s readiness (bounded: 5 min)",
+            "at": "2026-12-03T19:19:12.604Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Close the recording",
+            "at": "2026-12-03T19:19:12.604Z",
+            "verdict": "COMPLETE"
+          }
+        ]
       },
       "trust": "NOT_EVALUATED"
     }
