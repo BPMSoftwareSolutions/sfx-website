@@ -180,7 +180,8 @@
             "as": "text"
           }
         }
-      ]
+      ],
+      "empty": "No criterion named"
     },
     {
       "primitive": "facts",
@@ -248,7 +249,8 @@
             "absence": "None"
           }
         }
-      ]
+      ],
+      "empty": "No responsibility is delegated"
     },
     {
       "primitive": "table",
@@ -282,7 +284,8 @@
             "absence": "Not yet"
           }
         }
-      ]
+      ],
+      "empty": "No step reported"
     },
     {
       "primitive": "table",
@@ -338,7 +341,8 @@
             "as": "principal"
           }
         }
-      ]
+      ],
+      "empty": "No obligation is affected"
     },
     {
       "primitive": "table",
@@ -362,7 +366,8 @@
             "as": "date-time"
           }
         }
-      ]
+      ],
+      "empty": "No state reported"
     },
     {
       "primitive": "list",
@@ -370,7 +375,8 @@
       "items": {
         "pointer": "/conditions"
       },
-      "style": "chips"
+      "style": "chips",
+      "empty": "No condition named"
     },
     {
       "primitive": "list",
@@ -378,7 +384,8 @@
       "items": {
         "pointer": "/signals"
       },
-      "style": "chips"
+      "style": "chips",
+      "empty": "No signal named"
     },
     {
       "primitive": "facts",

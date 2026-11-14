@@ -834,6 +834,9 @@
     "keptRecord": "A kept incident’s record",
     "keptRecordNote": "From a kept incident: shown because you also hold the operations role.",
     "openIncident": "Open the incident",
+    "sampleEither": "Your run or a kept incident’s record",
+    "ownSamples": "Your runs",
+    "keptSamples": "Kept incidents’ records",
     "timeline": {
       "empty": "No entries yet",
       "repeats": "× {count}",

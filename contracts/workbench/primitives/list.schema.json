@@ -37,6 +37,10 @@
             "chips",
             "bullets"
           ]
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+          "$comment": "v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says. Without it, the frame's word."
         }
       },
       "examples": [
@@ -80,6 +84,10 @@
         },
         "absence": {
           "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "empty": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label",
+          "$comment": "v2: the declaration's empty label, when it gives one."
         }
       },
       "examples": [
@@ -91,6 +99,13 @@
             "US",
             "EU"
           ]
+        },
+        {
+          "primitive": "list",
+          "label": "The evaluations it rests on",
+          "style": "chips",
+          "items": [],
+          "empty": "None: it rests on its signals"
         }
       ]
     }

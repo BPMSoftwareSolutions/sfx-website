@@ -74,7 +74,8 @@
             "as": "id"
           }
         }
-      ]
+      ],
+      "empty": "No act is permitted: a person is required"
     },
     {
       "primitive": "table",
@@ -97,7 +98,8 @@
             "as": "text"
           }
         }
-      ]
+      ],
+      "empty": "Nothing is named as not permitted"
     },
     {
       "primitive": "facts",
@@ -138,7 +140,8 @@
         "optional": true,
         "absence": "Not named"
       },
-      "style": "bullets"
+      "style": "bullets",
+      "empty": "No condition named"
     },
     {
       "primitive": "table",
@@ -200,7 +203,8 @@
             "as": "id"
           }
         }
-      ]
+      ],
+      "empty": "No proposal"
     },
     {
       "primitive": "facts",

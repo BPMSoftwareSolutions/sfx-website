@@ -219,7 +219,8 @@
             "as": "date-time"
           }
         }
-      ]
+      ],
+      "empty": "No message delivered"
     },
     {
       "primitive": "list",
@@ -229,7 +230,8 @@
         "optional": true,
         "absence": "Not correlated"
       },
-      "style": "chips"
+      "style": "chips",
+      "empty": "Not correlated"
     },
     {
       "primitive": "facts",

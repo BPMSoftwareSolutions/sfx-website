@@ -129,7 +129,8 @@
             "as": "id"
           }
         }
-      ]
+      ],
+      "empty": "No obligation is affected"
     },
     {
       "primitive": "table",
@@ -159,7 +160,8 @@
             "as": "id"
           }
         }
-      ]
+      ],
+      "empty": "No consumer is affected"
     },
     {
       "primitive": "table",
@@ -182,7 +184,8 @@
             "as": "text"
           }
         }
-      ]
+      ],
+      "empty": "No criterion named"
     },
     {
       "primitive": "evidence",

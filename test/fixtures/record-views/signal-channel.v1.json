@@ -100,7 +100,7 @@
             "pointer": "/unobservedSince",
             "as": "date-time",
             "optional": true,
-            "absence": "Observed"
+            "absence": "Not reported"
           }
         },
         {

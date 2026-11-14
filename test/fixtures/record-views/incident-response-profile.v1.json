@@ -146,7 +146,8 @@
             "as": "id"
           }
         }
-      ]
+      ],
+      "empty": "Nothing is delegated in advance"
     },
     {
       "primitive": "table",
@@ -169,7 +170,8 @@
             "as": "text"
           }
         }
-      ]
+      ],
+      "empty": "Nothing is named as not delegated"
     }
   ],
   "omitted": [],

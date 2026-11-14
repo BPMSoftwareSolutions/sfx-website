@@ -18786,6 +18786,10 @@
                 "chips",
                 "bullets"
               ]
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+              "$comment": "v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says. Without it, the frame's word."
             }
           },
           "examples": [
@@ -18829,6 +18833,10 @@
             },
             "absence": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+              "$comment": "v2: the declaration's empty label, when it gives one."
             }
           },
           "examples": [
@@ -18840,6 +18848,13 @@
                 "US",
                 "EU"
               ]
+            },
+            {
+              "primitive": "list",
+              "label": "The evaluations it rests on",
+              "style": "chips",
+              "items": [],
+              "empty": "None: it rests on its signals"
             }
           ]
         }
@@ -19858,6 +19873,10 @@
                   }
                 }
               }
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+              "$comment": "v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says, drawn instead of headers with no rows. Without it, the frame's word."
             }
           },
           "examples": [
@@ -19930,6 +19949,10 @@
             },
             "absence": {
               "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/displayValue"
+            },
+            "empty": {
+              "$ref": "#/$defs/bundled:workbench.outcome-defs.v2/$defs/label",
+              "$comment": "v2: the declaration's empty label, when it gives one."
             }
           },
           "examples": [
@@ -19950,6 +19973,28 @@
                   }
                 ]
               ],
+              "remaining": 0
+            },
+            {
+              "primitive": "table",
+              "label": "Who it reached",
+              "columns": [
+                "Who",
+                "When",
+                "How"
+              ],
+              "rows": [],
+              "remaining": 0,
+              "empty": "It has reached no one yet"
+            },
+            {
+              "primitive": "table",
+              "label": "Consumers",
+              "columns": [
+                "Consumer",
+                "Requests"
+              ],
+              "rows": [],
               "remaining": 0
             }
           ]

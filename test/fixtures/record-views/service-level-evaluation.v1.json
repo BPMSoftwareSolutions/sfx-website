@@ -146,7 +146,8 @@
             "as": "id"
           }
         }
-      ]
+      ],
+      "empty": "No objective evaluated"
     },
     {
       "primitive": "facts",
@@ -217,7 +218,8 @@
         "optional": true,
         "absence": "Not in Cloud Monitoring"
       },
-      "style": "chips"
+      "style": "chips",
+      "empty": "No label"
     },
     {
       "primitive": "table",
@@ -283,7 +285,8 @@
             "as": "principal"
           }
         }
-      ]
+      ],
+      "empty": "No bad outcome in the window"
     },
     {
       "primitive": "facts",
@@ -401,7 +404,8 @@
             "as": "text"
           }
         }
-      ]
+      ],
+      "empty": "No burn-rate policy"
     },
     {
       "primitive": "evidence",

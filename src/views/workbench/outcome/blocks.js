@@ -3,7 +3,7 @@
 import { html, cx } from '../../../lib/html.js';
 import { icon } from '../icons.js';
 import { ui } from '../copy.js';
-import { blockTitle, chips, displayValue, markdown, table, toneClass } from './format.js';
+import { blockNone, blockTitle, chips, displayValue, markdown, table, toneClass } from './format.js';
 import { timeline } from './timeline.js';
 import { relations } from './relations.js';
 import { comparison } from './comparison.js';
@@ -53,13 +53,16 @@ const RENDERERS = {
     </div>` : ''}
   </div>`,
 
+  // An empty table says so, in its view's words or the frame's, never headers over nothing (table v2; plan 4.3 rule 1).
   table: (b) => b.absence
     ? html`<div>${blockTitle(b.label)}${displayValue(b.absence)}</div>`
+    : !b.rows.length && !b.remaining ? html`<div>${blockTitle(b.label)}${blockNone(b.empty ?? ui.outcome.empty)}</div>`
     : table(b.columns, b.rows.map((/** @type {DisplayValue[]} */ row) => row.map(displayValue)), b.remaining, b.label),
 
+  // An empty list says so too (list v2).
   list: (b) => html`<div>
     ${blockTitle(b.label)}
-    ${b.absence ? displayValue(b.absence) : b.style === 'chips'
+    ${b.absence ? displayValue(b.absence) : !b.items.length ? blockNone(b.empty ?? ui.outcome.empty) : b.style === 'chips'
       ? chips(b.items)
       : html`<ul class="wb-out-bullets">${b.items.map((/** @type {string} */ item) => html`<li>${item}</li>`)}</ul>`}
   </div>`,
