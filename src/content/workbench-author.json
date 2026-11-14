@@ -57,6 +57,7 @@
       "mechanic": "Mechanic",
       "proof": "Proof",
       "candidate": "Candidate",
+      "profile": "Profile",
       "checks": "Estate checks",
       "revisions": "Revisions",
       "document": "Document",
@@ -145,7 +146,14 @@
       "at": "at {pointer}",
       "keyword": "keyword {keyword}"
     },
-    "checks": {
+    "concerns": {
+      "feature": "feature",
+      "contracts": "contracts",
+      "mechanic": "mechanic",
+      "proof": "proof",
+      "profile": "profile"
+    },
+    "requests": {
       "lede": "Ask OV3 to run the estate's own check of one concern with the exact request below. Nothing runs until you approve the turn in its conversation, and only the estate's answer to exactly this text counts as evidence about this candidate.",
       "request": "Request text",
       "requestDigest": "Request digest",
@@ -153,7 +161,9 @@
       "ask": "Ask the estate to check the {concern}",
       "tooLarge": "This request is longer than an objective can carry ({max} characters), so it cannot be sent whole. It is never cut.",
       "readOnly": "Checks are asked for the current revision.",
-      "noRun": "Approving runs needs a SideFX session.",
+      "noRun": "Approving runs needs a SideFX session."
+    },
+    "checks": {
       "asked": "Asked {at} for revision {revision}",
       "open": "Open the conversation",
       "empty": "No checks asked for yet.",
@@ -162,6 +172,8 @@
         "running": "Running",
         "bound": "The estate's answer about this candidate",
         "stale": "The estate's answer about revision {revision}, not the candidate as it stands",
+        "correlated": "The estate answered exactly this request, but nothing verified the answer yet",
+        "nonconforming": "The estate's answer breaks its own pinned contract or the website's minimum, so it is kept but not trusted",
         "unbound": "The run judged another input, so it says nothing about this candidate",
         "incomplete": "The estate's answer is incomplete",
         "ended": "Ended without an answer",
@@ -175,15 +187,42 @@
         "call": "Request the call received",
         "result": "Result digest",
         "omitted": "The result was past its bound: only its digest is kept."
+      }
+    },
+    "profile": {
+      "lede": "A profile check asks the estate for the definition of this document's profile. Its assessment is about this candidate only: a change of meaning makes it stale, and a copy starts without one.",
+      "state": {
+        "unresolved": "Not assessed for this candidate yet",
+        "verified": "Assessed for this candidate",
+        "stale": "Assessed for an earlier candidate, not this one"
       },
-      "concern": {
-        "feature": "feature",
-        "contracts": "contracts",
-        "mechanic": "mechanic",
-        "proof": "proof"
+      "facts": {
+        "profile": "Profile",
+        "run": "Run",
+        "output": "Output digest",
+        "obligations": "Obligations",
+        "obligation": {
+          "pending": "Pending",
+          "fulfilled": "Fulfilled",
+          "refused": "Refused",
+          "unavailable": "Unavailable"
+        }
       },
+      "forms": {
+        "heading": "Request forms",
+        "lede": "Checks send requests in the forms chosen here. A check already asked keeps the form it was asked with.",
+        "grammar": "The grammar's own forms",
+        "profile": "{id}, revision {revision}",
+        "inUse": "In use",
+        "use": "Use these forms",
+        "notApplicable": "The chosen definition is not for this document's profile, so the grammar's own forms are used.",
+        "none": "No definition of this document's profile is kept yet. An approved profile check keeps one."
+      }
+    },
+    "delivery": {
       "objective": "Check a capability draft's {concern} with the estate's own capability that composes a capability's {concern}. Call it once, with this exact text as its input (do not change a character), and answer with its result:\n\n{request}",
-      "title": "Estate check of a capability draft"
+      "title": "Estate check of a capability draft",
+      "label": "Exact {concern} request"
     },
     "revisions": {
       "columns": {
@@ -279,6 +318,9 @@
     "needs-identity": "Drafts are kept for a SideFX identity. Sign in with SideFX.",
     "disabled": "Runs are off while SideFX sign-in is off, so checks cannot be asked for.",
     "busy": "The draft's conversation has a turn in flight. Wait for it, then ask again.",
-    "expired": "That form expired. Nothing changed; here it is again."
+    "expired": "That form expired. Nothing changed; here it is again.",
+    "forms-selected": "Request forms changed. Checks you ask from now on use them.",
+    "forms-unchanged": "Those forms were already in use, so nothing changed.",
+    "forms-unavailable": "Those forms are not available for this draft, so nothing changed."
   }
 }

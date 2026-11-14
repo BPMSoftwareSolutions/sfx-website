@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/author/profile/v1.json",
+  "title": "Capability draft: the profile part",
+  "description": "The members the profile part contributes to one draft's view data (workbench/author-view v3 draft; src/server/workbench/authoring-profiles.js builds them, src/views/workbench/author-profile.js draws them): the candidate's profile assessment, always present (unresolved until an approved profile check is verified for this candidate), and the draft's request form selection with the retained definitions of the document's profile id it can switch to.",
+  "$comment": "A part of workbench/author-view v3: the view composes its parts with allOf and closes them together (unevaluatedProperties), so this part names only its own members. A retained definition carries no fulfilled state; the assessment is scoped to one candidate, request, profile revision and its read-back evidence (docs/authoring-conformance-plan.md 6.5).",
+  "type": "object",
+  "required": [
+    "profileVerification",
+    "forms"
+  ],
+  "properties": {
+    "profileVerification": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/profileState",
+      "$comment": "unresolved, or verified/stale with its subject, profile pin, obligations and evidence (the newest profile check whose evidence carries a verification record)."
+    },
+    "forms": {
+      "$ref": "#/$defs/forms"
+    }
+  },
+  "$defs": {
+    "forms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selected",
+        "applicable",
+        "retained"
+      ],
+      "properties": {
+        "selected": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/selection",
+          "$comment": "The draft's form selection as kept (the grammar's when it has none)."
+        },
+        "applicable": {
+          "type": "boolean",
+          "$comment": "Whether the selection applies to the document's profile id: when it does not, the grammar's forms are used and the page says so."
+        },
+        "retained": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pin"
+          },
+          "$comment": "The person's retained definitions of the document's profile id, newest revision first: what the selection can switch to (author-forms)."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "profileVerification": {
+        "state": "unresolved"
+      },
+      "forms": {
+        "selected": {
+          "source": "grammar"
+        },
+        "applicable": true,
+        "retained": []
+      }
+    },
+    {
+      "profileVerification": {
+        "state": "verified",
+        "subject": {
+          "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "profile": {
+            "id": "example-profile.v1",
+            "revision": "2",
+            "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+          }
+        },
+        "profile": {
+          "id": "example-profile.v1",
+          "revision": "2",
+          "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+        },
+        "obligations": [
+          {
+            "id": "proof-reviewed",
+            "state": "fulfilled",
+            "evidence": [
+              {
+                "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+                "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+                "pointer": "/obligations/0"
+              }
+            ]
+          }
+        ],
+        "evidence": {
+          "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+          "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+        }
+      },
+      "forms": {
+        "selected": {
+          "source": "profile",
+          "profile": {
+            "id": "example-profile.v1",
+            "revision": "2",
+            "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+          }
+        },
+        "applicable": true,
+        "retained": [
+          {
+            "id": "example-profile.v1",
+            "revision": "2",
+            "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+          },
+          {
+            "id": "example-profile.v1",
+            "revision": "1",
+            "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        ]
+      }
+    }
+  ]
+}

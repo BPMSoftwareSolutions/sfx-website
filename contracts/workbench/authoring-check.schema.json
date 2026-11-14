@@ -1,0 +1,730 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json",
+  "title": "Capability draft check",
+  "description": "One estate check a person asked for on a capability draft, as the draft keeps it (workbench/authoring-draft v2 checks; docs/authoring-conformance-plan.md 6.2-6.4): the candidate and request it was asked about, the request form it was asked with (pinned at proposal time), the conversation turn that carries it (admitted only by the person's approval there, W1) and, once the run's output was read with the person's own bearer, the evidence kept once and never rewritten: the final call's correlation, its execution association, the execution-pinned producer schema snapshot, the result's conformance to it, and the consumer verification minimum (workbench/authoring-verification v1). Also the concern and drawn-state enums every authoring contract shares from v2 of the authoring storage on.",
+  "$comment": "Additive over workbench/authoring-defs v1 check and evidence: every check stored under workbench/authoring-draft v1 is a valid check here (the concern enum gains profile; the evidence gains execution, snapshot, conformance, minimum and verification, all optional). A pasted or imported receipt has no member here. Correlation is not verification: exact evidence without a verification record is drawn correlated, never bound or stale (docs/authoring-conformance-plan.md 6.4).",
+  "$ref": "#/$defs/check",
+  "$defs": {
+    "concern": {
+      "enum": [
+        "feature",
+        "contracts",
+        "mechanic",
+        "proof",
+        "profile"
+      ],
+      "$comment": "The concerns a person can ask the estate to check, in the page's order: each has one request, projected by the selected form (policy/workbench authoring.grammarForms, or a retained profile definition's form). profile asks for the document's profile definition (its grammar request is {profile})."
+    },
+    "state": {
+      "enum": [
+        "proposed",
+        "running",
+        "bound",
+        "stale",
+        "correlated",
+        "nonconforming",
+        "unbound",
+        "incomplete",
+        "ended",
+        "unavailable"
+      ],
+      "$comment": "A check as the draft page draws it (one enum, everywhere): proposed (waiting for the person's approval in the conversation), running, bound (verified evidence about the candidate as it stands), stale (verified evidence about an earlier candidate), correlated (the final call received exactly this request and its result is kept, but nothing verified it), nonconforming (the kept result violates its execution-pinned schema or the consumer minimum: preserved, never bound), unbound (the final call judged another input, or there was none), incomplete (the final call's result is missing or past its bound), ended (the turn ended without a run output), unavailable (the output could not be read just now)."
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        }
+      },
+      "$comment": "An identity the estate names as data (a producer contract or a profile definition): its id, its revision and the canonical-json.v1 digest of its bytes."
+    },
+    "formPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "id",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "grammar",
+            "profile"
+          ],
+          "$comment": "grammar: the consumer grammar's own form for the concern (policy/workbench authoring.grammarForms). profile: the form a retained profile definition declares for the concern (workbench/authoring-profile v1)."
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "$comment": "The grammar's id, or the profile definition's id."
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "$comment": "The grammar's version, or the profile definition's revision, as text."
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
+          "$comment": "canonical-json.v1 over the form exactly as applied (its rules, and its contract id and schema when declared)."
+        },
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "$comment": "The request contract the form declares, when it declares one."
+        },
+        "profile": {
+          "$ref": "#/$defs/pin",
+          "$comment": "The retained definition the form came from (source profile only)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "profile"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "profile"
+            ],
+            "type": "object"
+          },
+          "else": {
+            "not": {
+              "required": [
+                "profile"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "$comment": "The request form a check was asked with, pinned at proposal time: refreshing a definition later never rewrites what an approved check asked (docs/authoring-conformance-plan.md 6.3)."
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resultContract": {
+          "$ref": "#/$defs/pin",
+          "$comment": "The producer result contract the final call's own record names (policy/workbench authoring.verification.execution.resultContract)."
+        },
+        "profile": {
+          "$ref": "#/$defs/pin",
+          "$comment": "The execution profile the final call's own record names (policy/workbench authoring.verification.execution.profile)."
+        }
+      },
+      "$comment": "What the final CALL turn associates its execution with, read from that turn only through the policy's pointers. A member the turn does not name is absent: no association, and verification is unavailable."
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "digest",
+        "schema"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "schema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "$comment": "The execution-pinned producer schema as the established scenario read answered it (detailId contract:<revision>), accepted only when its label, revision and canonical digest are the pin's. Kept with the evidence: a later read never reinterprets it."
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "keyword"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "keyword": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "conforms",
+            "violates",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "execution-contract-absent",
+            "snapshot-unavailable",
+            "snapshot-mismatch",
+            "evaluation-unavailable",
+            "schema-invalid"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unavailable"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "violates"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "errors"
+            ],
+            "properties": {
+              "errors": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "$comment": "The kept result against the snapshot's schema, evaluated by the consumer's own evaluator: conforms, violates (its first 50 findings), or unavailable with why. A producer schema of true conforms but never lowers the consumer minimum."
+    },
+    "minimum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "met",
+            "violated",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "execution-profile-absent",
+            "snapshot-absent",
+            "profile-mismatch",
+            "obligation-claims-malformed",
+            "record-invalid"
+          ]
+        },
+        "problems": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "violated",
+                  "unavailable"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "$comment": "The consumer verification minimum (workbench/authoring-verification v1) for this evidence: met when the record built from the evidence is valid against it, violated with its problems, or unavailable with why."
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "readAt",
+        "outputDigest",
+        "binding"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "outputDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest",
+          "$comment": "The SHA-256 of the run's output answer as the API delivered it (readRunOutput, the person's own bearer)."
+        },
+        "binding": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidence/properties/binding",
+          "$comment": "The final CALL alone: exact (it received exactly this request and the output carries its result), no-result (it received this request, without its result), other-input (it received another), no-call (there is none, or it names no readable request)."
+        },
+        "target": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier",
+          "$comment": "The capability the final call names: data, never matched against a list."
+        },
+        "callDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
+          "$comment": "utf8-text.v1 over the request the final call received (a structured payload as its canonical-json.v1 text)."
+        },
+        "result": {
+          "type": "object",
+          "$comment": "The final call's own result, verbatim, when it fits policy/workbench authoring.evidenceMaxBytes."
+        },
+        "resultDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
+          "$comment": "canonical-json.v1 over the result."
+        },
+        "resultOmitted": {
+          "const": true,
+          "$comment": "The result was past its bound: only its digest is kept, and the evidence is drawn incomplete."
+        },
+        "execution": {
+          "$ref": "#/$defs/execution"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "conformance": {
+          "$ref": "#/$defs/conformance"
+        },
+        "minimum": {
+          "$ref": "#/$defs/minimum"
+        },
+        "verification": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json",
+          "$comment": "The consumer verification record, kept only when the minimum is met."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "binding": {
+                "const": "exact"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "callDigest",
+              "resultDigest"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "binding": {
+                "const": "other-input"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "callDigest"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "result",
+              "resultOmitted"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "resultDigest"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "result"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "resultOmitted"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        {
+          "$comment": "Verification follows an exact correlation only.",
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "snapshot"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "conformance"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "minimum"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "verification"
+                ],
+                "type": "object"
+              }
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "binding": {
+                "const": "exact"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "A verification record exists only when the minimum was met.",
+          "if": {
+            "required": [
+              "verification"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "minimum",
+              "snapshot",
+              "conformance"
+            ],
+            "properties": {
+              "minimum": {
+                "properties": {
+                  "state": {
+                    "const": "met"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "$comment": "Kept once, from the run the turn admitted, read through the established readRunOutput with the person's own bearer, and never rewritten: a later declaration read never re-judges it. Every member workbench/authoring-defs v1 evidence has, with the same constraints, plus the verification members."
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkId",
+        "concern",
+        "revision",
+        "candidateDigest",
+        "requestDigest",
+        "conversationId",
+        "turnId",
+        "requestedAt"
+      ],
+      "properties": {
+        "checkId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"
+        },
+        "concern": {
+          "$ref": "#/$defs/concern"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+        },
+        "candidateDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
+          "$comment": "The candidate the check was asked about."
+        },
+        "requestDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
+          "$comment": "utf8-text.v1 over the exact request text the proposed turn carried."
+        },
+        "form": {
+          "$ref": "#/$defs/formPin",
+          "$comment": "The form the request was projected with (absent on checks kept before forms were pinned)."
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "turnId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "requestedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "checkId": "k0a1b2c3d4e",
+      "concern": "proof",
+      "revision": 3,
+      "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "conversationId": "c0a1b2c3d4e5f",
+      "turnId": "t0a1b2c3d4e",
+      "requestedAt": "2026-11-14T15:00:00.000Z"
+    },
+    {
+      "checkId": "k1a2b3c4d5e",
+      "concern": "proof",
+      "revision": 3,
+      "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "form": {
+        "source": "profile",
+        "id": "example-profile.v1",
+        "revision": "2",
+        "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "contractId": "example-proof-request.v1",
+        "profile": {
+          "id": "example-profile.v1",
+          "revision": "2",
+          "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+        }
+      },
+      "conversationId": "c0a1b2c3d4e5f",
+      "turnId": "t1a2b3c4d5e",
+      "requestedAt": "2026-11-14T15:01:00.000Z",
+      "evidence": {
+        "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+        "readAt": "2026-11-14T15:02:00.000Z",
+        "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "binding": "exact",
+        "target": "example-checker",
+        "callDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "result": {
+          "status": "REVIEWED",
+          "obligations": [
+            {
+              "id": "proof-reviewed",
+              "state": "fulfilled"
+            }
+          ]
+        },
+        "resultDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "execution": {
+          "resultContract": {
+            "id": "example-review-result.v1",
+            "revision": "1",
+            "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+          },
+          "profile": {
+            "id": "example-profile.v1",
+            "revision": "2",
+            "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+          }
+        },
+        "snapshot": {
+          "id": "example-review-result.v1",
+          "revision": "1",
+          "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "conformance": {
+          "state": "conforms"
+        },
+        "minimum": {
+          "state": "met"
+        },
+        "verification": {
+          "subject": {
+            "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "profile": {
+              "id": "example-profile.v1",
+              "revision": "2",
+              "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+            }
+          },
+          "invocation": {
+            "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+            "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+          },
+          "contractSnapshot": {
+            "id": "example-review-result.v1",
+            "revision": "1",
+            "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+            "schema": {
+              "type": "object",
+              "required": [
+                "status"
+              ]
+            }
+          },
+          "obligations": [
+            {
+              "id": "proof-reviewed",
+              "state": "fulfilled",
+              "evidence": [
+                {
+                  "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+                  "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+                  "pointer": "/obligations/0"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "checkId": "k2a3b4c5d6e",
+      "concern": "profile",
+      "revision": 3,
+      "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "form": {
+        "source": "grammar",
+        "id": "sidefx-capability-authoring",
+        "revision": "1",
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "conversationId": "c0a1b2c3d4e5f",
+      "turnId": "t2a3b4c5d6e",
+      "requestedAt": "2026-11-14T15:03:00.000Z",
+      "evidence": {
+        "runId": "7f891600-ebec-8848-b8b9-22a780323cce",
+        "readAt": "2026-11-14T15:04:00.000Z",
+        "outputDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "binding": "exact",
+        "target": "example-profile-reader",
+        "callDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "result": {
+          "status": "UNREVIEWED"
+        },
+        "resultDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "execution": {},
+        "conformance": {
+          "state": "unavailable",
+          "reason": "execution-contract-absent"
+        }
+      }
+    }
+  ]
+}

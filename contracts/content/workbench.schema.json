@@ -1133,7 +1133,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v5.json#/$defs/turn/properties/uncertain/properties/reason"
+                "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/uncertain/properties/reason"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },

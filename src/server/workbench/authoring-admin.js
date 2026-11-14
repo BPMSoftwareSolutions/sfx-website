@@ -10,9 +10,14 @@
  * Every post redirects (Post/Redirect/Get) with a notice code (query/workbench-author); the page data is
  * workbench/author-view. A draft is its owner's: the principal comes from the session, and an unknown draft and another
  * person's both answer 404 (W6). Nothing here admits a run: a check is a proposed turn (X2, W1).
+ *
+ * One draft's view data is the core members built here and the members of its three parts, each built by its owner's
+ * module from one ViewContext (src/server/workbench/authoring.js): authoring.requests.view (workbench/author/requests),
+ * authoring.evidence.view (workbench/author/checks) and authoring.profiles.view (workbench/author/profile). The
+ * author-forms post goes to authoring.profiles.select.
  */
 import { readQuery } from '../../lib/validate.js';
-import { CHECK_CONCERNS, featureText, requestOf } from '../../lib/authoring.js';
+import { featureText } from '../../lib/authoring.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 import { validate as validateDocument } from '../../generated/validators/workbench-authoring-document.js';
 import { createComposeRecords } from './compose-records.js';
@@ -34,7 +39,7 @@ import { createComposeRecords } from './compose-records.js';
 /** The intents each route accepts. */
 export const AUTHOR_INTENTS = Object.freeze({
   'author-list': ['author-new', 'author-import'],
-  author: ['author-rename', 'author-delete', 'author-feature', 'author-contracts', 'author-mechanic', 'author-case', 'author-case-remove', 'author-restore', 'author-copy', 'author-check'],
+  author: ['author-rename', 'author-delete', 'author-feature', 'author-contracts', 'author-mechanic', 'author-case', 'author-case-remove', 'author-restore', 'author-copy', 'author-check', 'author-forms'],
 });
 
 /** The members of a post that are what was typed (a refusal for anything else is a bad request). */
@@ -127,18 +132,30 @@ export function createAuthorAdmin({ paths, authoring, policy, authorCopy, render
     const query = state.error ? {} : queryOf(ctx.url);
     const row = await authoring.get(ctx.principal, draftId);
     if (!row) return notFound(ctx.req, ctx.res, ctx.url);
-    const doc = row.doc;
     const kept = await authoring.revisions(ctx.principal, draftId);
     const viewingRevision = query.revision !== undefined ? Number(query.revision) : undefined;
-    const viewed = viewingRevision !== undefined && viewingRevision !== doc.revision ? kept.find((r) => r.revision === viewingRevision) : undefined;
-    if (viewingRevision !== undefined && viewingRevision !== doc.revision && !viewed) return done(ctx.res, paths.authorDraft(draftId), 'not-found');
+    const viewed = viewingRevision !== undefined && viewingRevision !== row.doc.revision ? kept.find((r) => r.revision === viewingRevision) : undefined;
+    if (viewingRevision !== undefined && viewingRevision !== row.doc.revision && !viewed) return done(ctx.res, paths.authorDraft(draftId), 'not-found');
+    // The checks are read first: kept evidence (and what the profiles make of a profile check's) is written to the draft,
+    // so the parts are built from the draft as it is after that.
+    const drawn = await authoring.evidence.checksOf(ctx.principal, row.doc, ctx.token);
+    const doc = (await authoring.get(ctx.principal, draftId))?.doc ?? row.doc;
     /** @type {AuthoringDocument} */
     const document = viewed ? viewed.document : doc.document;
     const candidate = viewed ? viewed.candidate : doc.candidate;
-    const checks = await authoring.checksOf(ctx.principal, doc, ctx.token);
-    const results = checks.filter((c) => c.check.evidence?.result).map((c) => c.check.evidence.result);
-    const models = await records.modelsOf(results, ctx.principal);
-    let m = 0;
+    const withResult = drawn.filter((c) => c.check.evidence?.result);
+    const models = await records.modelsOf(withResult.map((c) => c.check.evidence.result), ctx.principal);
+    /** @type {import('./authoring.js').ViewContext} */
+    const parts = {
+      principalId: ctx.principal,
+      draft: doc,
+      shown: { revision: viewed ? viewed.revision : doc.revision, document, candidate },
+      readOnly: !!viewed,
+      drawn,
+      outcomes: new Map(withResult.map((c, i) => [c.check.checkId, models[i]])),
+      words,
+      token: ctx.token,
+    };
     const text = featureText(document.feature);
     /** @param {any} r */
     const row_ = (r) => ({ revision: r.revision, at: r.at, by: r.by, ...(r.from !== undefined ? { from: r.from } : {}), digest: r.candidate.digest, complete: r.candidate.complete, current: r.revision === doc.revision });
@@ -161,34 +178,10 @@ export function createAuthorAdmin({ paths, authoring, policy, authorCopy, render
       documentText: JSON.stringify(document, null, 2),
       candidate,
       ...(text !== undefined && !candidate.diagnostics.some((/** @type {any} */ d) => d.concern === 'feature') ? { featureText: text } : {}),
-      requests: CHECK_CONCERNS.map((concern) => {
-        const r = requestOf(document, concern);
-        const objective = words.draft.checks.objective.split('{concern}').join(words.draft.checks.concern[concern]).split('{request}').join(r.text);
-        return { concern, text: r.text, digest: r.digest, chars: [...r.text].length, fits: [...objective].length <= policy.limits.objectiveMaxChars };
-      }),
-      checks: checks.map(({ check, state: s }) => {
-        const e = check.evidence;
-        return {
-          checkId: check.checkId,
-          concern: check.concern,
-          revision: check.revision,
-          state: s,
-          requestedAt: check.requestedAt,
-          conversationId: check.conversationId,
-          requestDigest: check.requestDigest,
-          candidateDigest: check.candidateDigest,
-          ...(e
-            ? {
-                evidence: {
-                  runId: e.runId, readAt: e.readAt, binding: e.binding, outputDigest: e.outputDigest,
-                  ...(e.target ? { target: e.target } : {}), ...(e.callDigest ? { callDigest: e.callDigest } : {}),
-                  ...(e.resultDigest ? { resultDigest: e.resultDigest } : {}), ...(e.resultOmitted ? { resultOmitted: true } : {}),
-                },
-              }
-            : {}),
-          ...(e?.result ? { outcome: models[m++] } : {}),
-        };
-      }),
+      // The parts, each its owner's (workbench/author/requests, /checks, /profile v1).
+      ...(await authoring.requests.view(parts)),
+      ...(await authoring.evidence.view(parts)),
+      ...(await authoring.profiles.view(parts)),
       revisions: [...kept].reverse().map(row_),
       ...(query.confirm === 'delete' && !viewed ? { confirmDelete: true } : {}),
       limits: { titleMaxChars: bounds.titleMaxChars, lineMaxChars: bounds.lineMaxChars, schemaMaxChars: bounds.schemaMaxChars, sourceMaxChars: bounds.sourceMaxChars, casesMax: bounds.casesMax, objectiveMaxChars: policy.limits.objectiveMaxChars },
@@ -343,14 +336,17 @@ export function createAuthorAdmin({ paths, authoring, policy, authorCopy, render
     if (intent === 'author-check') {
       if (!ctx.run.canRun) return done(ctx.res, at, ctx.run.reason === 'disabled' ? 'disabled' : 'needs-identity');
       const concern = /** @type {import('../../lib/authoring.js').CheckConcern} */ (input.concern);
-      const r = await authoring.ask(ctx.principal, draftId, revision, concern, {
-        objective: words.draft.checks.objective,
-        title: words.draft.checks.title,
-        concern: words.draft.checks.concern[concern],
-      });
+      const r = await authoring.ask(ctx.principal, draftId, revision, concern, words);
       // The check is proposed in the person's conversation: approving it there is what runs it (W1).
       if ('conversationId' in r && r.conversationId) return redirect(ctx.res, paths.withQuery(paths.conversation(/** @type {string} */ (r.conversationId)), {}));
       return done(ctx.res, at, r.disposition);
+    }
+    if (intent === 'author-forms') {
+      // Draft state, not meaning: no revision, nothing runs (workbench/input/author-forms v1).
+      /** @type {import('./authoring-profiles.js').Choice} */
+      const choice = input.source === 'profile' ? { source: 'profile', profile: { id: input.profileId, revision: input.profileRevision, digest: input.profileDigest } } : { source: 'grammar' };
+      const r = await authoring.profiles.select(ctx.principal, draftId, choice);
+      return r.disposition === 'not-found' ? notFound(ctx.req, ctx.res, ctx.url) : done(ctx.res, at, r.disposition);
     }
     if (intent === 'author-restore') {
       const to = Number(input.to);

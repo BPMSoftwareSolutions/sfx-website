@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v8.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v9.json",
   "title": "Workbench policy",
   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23). v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the declared action retrieve-page, the Page tab's artifact retrieval through the estate capability read-retained-artifact, and the keeps value artifact.",
   "type": "object",
@@ -41,7 +41,8 @@
         "capability",
         "namespace",
         "inputContract",
-        "continuationContract"
+        "continuationContract",
+        "payloadContract"
       ],
       "$comment": "The fixed parts of the admission body (contracts/external/sfx-api/admission.schema.json pins the same values): the objective entry's capability, its namespace, and its input contract (agent-objective-request.v1, the one sfx-platform's browser client admitted objectives with when recorded on 2026-10-26; provenance only).",
       "properties": {
@@ -63,6 +64,10 @@
         "continuationContract": {
           "const": "objective-pursuit-request.v1",
           "$comment": "v6 (4.5's last row, 7.8, RN3; U23 met, read 2026-11-13): the input contract request-capability-from-objective-v3 declares for a run that continues a kept continuation (schema digest 457dd1626800548eb45da70d2b36381784fe1d52d87d7ca4c92660298a84b7de; input fields conversationId, objective, principalId). A turn that continues a kept continuation is admitted with it (external/sfx-api/admission v2), approved once by the approve post like any turn (W1)."
+        },
+        "payloadContract": {
+          "const": "objective-pursuit-request.v1",
+          "$comment": "v9 (docs/authoring-conformance-plan.md 6.6): the input contract request-capability-from-objective-v3 declares (EV6, docs/records/compose-evidence-2026-11-13.json: properties objective, principalId, conversationId, contractId, payload; required none) and an authoring check's turn is admitted with: the objective, the person's principal and the exact request as payload.input (external/sfx-api/admission v3), approved once by the approve post like any turn (W1). Schema permission only: forwarding is qualified separately."
         }
       }
     },
@@ -1039,7 +1044,12 @@
         "sourceMaxChars",
         "evaluationMs",
         "checksKept",
-        "evidenceMaxBytes"
+        "evidenceMaxBytes",
+        "projection",
+        "grammarForms",
+        "delivery",
+        "verification",
+        "profilesKept"
       ],
       "$comment": "v7 (docs/capability-authoring-port-assessment.md): every bound of the capability drafts, each within its stored or input contract's own (workbench/authoring-defs, workbench/authoring-draft, workbench/input/author-*), so a value here can only tighten them. evaluationMs bounds one evaluation of a declared schema against a draft's cases (src/lib/json-schema.js runs it in a vm context with this timeout): past it the cases are unavailable, never valid.",
       "properties": {
@@ -1132,6 +1142,126 @@
           "minimum": 1024,
           "maximum": 262144,
           "$comment": "The estate result a check's evidence keeps verbatim, as canonical-json.v1 bytes; past it only its digest is kept and the evidence is incomplete."
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rulesMax",
+            "outputMaxBytes"
+          ],
+          "properties": {
+            "rulesMax": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "$comment": "Rules one form may apply: at most workbench/authoring-profile v1 rules' 200. A form with more is refused (rules-exceeded)."
+            },
+            "outputMaxBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 1048576,
+              "$comment": "A projected request's canonical-json.v1 text, in UTF-8 bytes: at most the request view's and the attachment's 1048576. A projection past it is refused (expansion-exceeded), never cut. A form may copy a member more than once, so it is twice documentMaxBytes."
+            }
+          },
+          "$comment": "The closed, data-only projection grammar's work and expansion bounds (src/lib/authoring-projection.js receives them injected)."
+        },
+        "grammarForms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "feature",
+            "contracts",
+            "mechanic",
+            "proof",
+            "profile"
+          ],
+          "properties": {
+            "feature": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+            },
+            "contracts": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+            },
+            "mechanic": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+            },
+            "proof": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+            },
+            "profile": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/rules"
+            }
+          },
+          "$comment": "The consumer grammar's own request form per check concern, as projection rules over the source {document, candidate}: what a check sends when no retained profile definition's form is selected. Each reproduces the grammar v1 request text exactly (a capability id and the concern's part; the profile concern's {profile})."
+        },
+        "delivery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "admissionMaxBytes",
+            "attachmentMaxBytes"
+          ],
+          "properties": {
+            "admissionMaxBytes": {
+              "type": "integer",
+              "minimum": 4096,
+              "maximum": 2228224,
+              "$comment": "The complete serialized admission of a check's turn (UTF-8, after projection and JSON escaping, envelope included), measured before it is proposed: past it the check is refused (check-too-large, with the measured bytes), never cut. Chosen to cover the accepted document domain: embedding a projected request (at most projection.outputMaxBytes) in a JSON string at most doubles it, and the envelope with its objective takes at most 64 KiB more."
+            },
+            "attachmentMaxBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 1048576,
+              "$comment": "The exact request a check's turn carries as its attachment (workbench/conversation v6 turn attachment), in UTF-8 bytes: at most the conversation contract's 1048576."
+            }
+          },
+          "$comment": "Delivery budgets of a check (docs/authoring-conformance-plan.md 6.6): explicit and measured, a test budget never being proof of a deployed Host cap."
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "obligationClaims",
+            "execution"
+          ],
+          "properties": {
+            "obligationClaims": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+              "$comment": "Where in a producer's result its obligation claims are ([{id, state}]): data the consumer verifies, never a member name in code."
+            },
+            "execution": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "resultContract",
+                "profile"
+              ],
+              "properties": {
+                "resultContract": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+                  "$comment": "Where the final CALL turn names the producer result contract it executed under ({id, revision, digest})."
+                },
+                "profile": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^(?:/(?:[^~/]|~[01])*)*$",
+                  "$comment": "Where the final CALL turn names the execution profile ({id, revision, digest})."
+                }
+              }
+            }
+          },
+          "$comment": "Pointers into estate data the consumer verification reads (docs/authoring-conformance-plan.md 6.4): injected, so no producer member name is code."
+        },
+        "profilesKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Retained profile definitions one person keeps (collection authoring-profiles): at most the profile view's 500."
         }
       }
     }
@@ -1196,5 +1326,5 @@
       }
     }
   },
-  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction). v7, on the authoring branch (docs/capability-authoring-port-assessment.md): authoring, the capability drafts' bounds. v7, on the boundary-correction branch (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the shipped retrieve-page action keeps artifact (U8); declaredAction keeps also names the surface a declared estate query capability answers (workbench/query-capture surface), so a query, once declared, is an action entry and nothing else; operations.advisoryContract pins the contract id of the advisory record found in the person's own run's events and output (RD8); operations.captureMaxBytes bounds a kept query outcome (X4); operations.readCacheSeconds, the cache of the removed live reads, is gone. v8: the two v7s, taken independently on two branches, merged into one version (the authoring conformance build, docs/authoring-conformance-plan.md)."
+  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction). v7, on the authoring branch (docs/capability-authoring-port-assessment.md): authoring, the capability drafts' bounds. v7, on the boundary-correction branch (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the shipped retrieve-page action keeps artifact (U8); declaredAction keeps also names the surface a declared estate query capability answers (workbench/query-capture surface), so a query, once declared, is an action entry and nothing else; operations.advisoryContract pins the contract id of the advisory record found in the person's own run's events and output (RD8); operations.captureMaxBytes bounds a kept query outcome (X4); operations.readCacheSeconds, the cache of the removed live reads, is gone. v8: the two v7s, taken independently on two branches, merged into one version (the authoring conformance build, docs/authoring-conformance-plan.md). v9 (docs/authoring-conformance-plan.md, FD): ov3.payloadContract, the input contract OV3 declares for an objective that carries its exact request outside the objective (objective-pursuit-request.v1, EV6; external/sfx-api/admission v3); authoring.projection (the projection's work and expansion bounds), authoring.grammarForms (the consumer grammar's own request form per check concern, as projection rules), authoring.delivery (the complete serialized admission's and the attachment's budgets), authoring.verification (the pointers the consumer reads the producer's obligation claims and the final call's execution association at) and authoring.profilesKept."
 }

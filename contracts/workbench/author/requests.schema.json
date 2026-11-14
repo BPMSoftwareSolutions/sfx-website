@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json",
+  "title": "Capability draft: the requests part",
+  "description": "The members the requests part contributes to one draft's view data (workbench/author-view v3 draft; src/server/workbench/authoring-requests.js builds them, src/views/workbench/author-requests.js draws them): for each check concern, the exact request a check would send, projected from the revision shown by the selected form, with its digest and bytes, the form it was projected with, the source members that form left out, the projection's diagnostics, its compatibility with the form's declared schema, and whether the complete admission that carries it fits its budget.",
+  "$comment": "A part of workbench/author-view v3: the view composes its parts with allOf and closes them together (unevaluatedProperties), so this part names only its own members. A request that cannot be carried whole is never cut: it is not offered, and the page says why.",
+  "type": "object",
+  "required": [
+    "requests"
+  ],
+  "properties": {
+    "requests": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/request"
+      },
+      "$comment": "One per check concern, in the page's order."
+    }
+  },
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "source-missing",
+            "destination-conflict",
+            "wildcard-mismatch",
+            "rules-exceeded",
+            "expansion-exceeded",
+            "unsupported-construct"
+          ],
+          "$comment": "source-missing: a rule's source member is absent, so its destination is omitted, never invented. destination-conflict: a destination already holds a different value. wildcard-mismatch: a rule's * segments in from and to do not pair up. rules-exceeded: the form has more rules than policy/workbench authoring.projection.rulesMax. expansion-exceeded: the projected request is larger than authoring.projection.outputMaxBytes. unsupported-construct: a rule the closed projection grammar cannot apply."
+        },
+        "rule": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000,
+          "$comment": "The index of the rule it is about, when it is about one."
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pointer",
+          "$comment": "The source or destination pointer it is about, when it is about one."
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concern",
+        "text",
+        "digest",
+        "chars",
+        "fits"
+      ],
+      "properties": {
+        "concern": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/concern"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1048576,
+          "$comment": "The exact request text a check of this concern would send, complete (canonical-json.v1)."
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
+          "$comment": "utf8-text.v1 over the text."
+        },
+        "chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "The text's UTF-8 length."
+        },
+        "form": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/formPin",
+          "$comment": "The form the request is projected with: the one a check asked now would pin."
+        },
+        "omitted": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pointer"
+          },
+          "$comment": "Source members of the document the form leaves out of the request."
+        },
+        "diagnostics": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          }
+        },
+        "conformance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "conforms",
+                "violates",
+                "unavailable"
+              ]
+            },
+            "errors": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/finding"
+              }
+            }
+          },
+          "$comment": "The projected request against the form's declared schema (the consumer's evaluator), when the form declares one: an incompatibility is shown, never repaired."
+        },
+        "admissionBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "The UTF-8 length of the complete serialized admission that would carry this request, envelope and escaping included."
+        },
+        "fits": {
+          "type": "boolean",
+          "$comment": "Whether a check of this concern can be offered: the complete admission that carries the request fits its budget. A check that does not fit is refused with check-too-large, never cut."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "requests": [
+        {
+          "concern": "profile",
+          "text": "{\"profile\":{\"id\":\"example-profile.v1\"}}",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "chars": 38,
+          "bytes": 38,
+          "form": {
+            "source": "grammar",
+            "id": "sidefx-capability-authoring",
+            "revision": "1",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "omitted": [],
+          "diagnostics": [],
+          "admissionBytes": 512,
+          "fits": true
+        },
+        {
+          "concern": "proof",
+          "text": "{\"subject\":\"example-capability\"}",
+          "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "chars": 32,
+          "bytes": 32,
+          "form": {
+            "source": "profile",
+            "id": "example-profile.v1",
+            "revision": "2",
+            "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "contractId": "example-proof-request.v1",
+            "profile": {
+              "id": "example-profile.v1",
+              "revision": "2",
+              "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+            }
+          },
+          "omitted": [
+            "/document/proof/cases/0/expect"
+          ],
+          "diagnostics": [
+            {
+              "code": "source-missing",
+              "rule": 1,
+              "at": "/document/proof/cases"
+            }
+          ],
+          "conformance": {
+            "state": "violates",
+            "errors": [
+              {
+                "at": "",
+                "keyword": "required"
+              }
+            ]
+          },
+          "admissionBytes": 520,
+          "fits": true
+        }
+      ]
+    }
+  ]
+}

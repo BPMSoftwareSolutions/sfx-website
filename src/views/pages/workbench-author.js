@@ -3,11 +3,14 @@
  * One capability draft (/admin/workbench/author/{draftId}; docs/capability-authoring-port-assessment.md): its feature,
  * contracts, mechanic and proof, each a form that saves a new revision at the revision it was shown for; the candidate
  * as constructed (digest, artifacts in their declared domains, declared schemas' and cases' states, every diagnostic);
- * the estate checks: the exact request each concern would send and a form that proposes it as an OV3 turn (approved in
- * its conversation), and the checks asked for, each drawn as its evidence is (bound, stale, unbound, incomplete...)
+ * the profile: the candidate's profile assessment and the request forms its checks use; the estate checks: the exact
+ * request each concern would send and a form that proposes it as an OV3 turn (approved in its conversation), and the
+ * checks asked for, each drawn as its evidence is (bound, stale, correlated, nonconforming, unbound, incomplete...)
  * with the estate's own result through the shared outcome card; the kept revisions, viewable read-only and restorable;
  * the whole document as JSON; and rename, copy under a new identity and delete. Nothing here claims readiness,
- * admission or equivalence. ctx.data: contracts/workbench/author-view.schema.json#/$defs/draft.
+ * admission or equivalence. ctx.data: contracts/workbench/author-view.schema.json#/$defs/draft. The parts are drawn by
+ * their owners' partials: ../workbench/author-profile.js (workbench/author/profile), ../workbench/author-requests.js
+ * (workbench/author/requests) and ../workbench/author-checks.js (workbench/author/checks).
  */
 import { html, cx } from '../../lib/html.js';
 import { post } from '../workbench/forms.js';
@@ -15,8 +18,10 @@ import { icon } from '../workbench/icons.js';
 import { fill, fillHtml } from '../workbench/copy.js';
 import { shortDigest, time } from '../workbench/format.js';
 import { crumb, pageTitle } from '../workbench/shell.js';
-import { outcomeCard } from '../workbench/outcome/index.js';
 import { au, authorPage, diagnosticsList, field, paths, refused, stateChip, valueOf } from '../workbench/author.js';
+import { authorChecks } from '../workbench/author-checks.js';
+import { authorProfile } from '../workbench/author-profile.js';
+import { authorRequests } from '../workbench/author-requests.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
@@ -26,7 +31,7 @@ export default function render(ctx) {
   const draft = d.draft;
   const readOnly = !!d.viewing;
   const at = paths.authorDraft(draft.id);
-  const nav = ['feature', 'contracts', 'mechanic', 'proof', 'candidate', 'checks', 'revisions', 'document', 'settings'];
+  const nav = ['feature', 'contracts', 'mechanic', 'proof', 'candidate', 'profile', 'checks', 'revisions', 'document', 'settings'];
   const origin = draft.origin
     ? draft.origin.kind === 'import'
       ? html`<p class="wb-au-origin">${icon('braces', 'wb-i-xs')}${fill(D.originImport, { digest: shortDigest(draft.origin.submittedDigest) })}</p>`
@@ -53,7 +58,8 @@ export default function render(ctx) {
       ${mechanicSection(d, readOnly)}
       ${proofSection(d, readOnly)}
       ${candidateSection(d)}
-      ${checksSection(d, readOnly)}
+      ${section('profile', S.profile, authorProfile(d, readOnly))}
+      ${section('checks', S.checks, html`${authorRequests(d, readOnly)}${authorChecks(d)}`)}
       ${revisionsSection(d)}
       <section class="wb-au-sec" id="wb-au-document" aria-labelledby="wb-au-document-h"><h2 id="wb-au-document-h">${S.document}</h2><p class="wb-muted">${D.document.lede}</p><pre class="wb-au-pre">${d.documentText}</pre></section>
       ${settingsSection(d, readOnly)}
@@ -209,51 +215,6 @@ function candidateSection(d) {
     ${c.cases.length ? html`<h3>${C.cases}</h3><ul class="wb-au-arts">${c.cases.map((/** @type {any} */ k) => html`<li><span>${k.name}</span><span class="${cx('wb-au-chip', `is-${k.state}`)}">${C.caseState[k.state]}</span>${k.errors ? html`<small class="wb-muted">${(k.errors === 1 ? C.errorsOne : fill(C.errors, { count: k.errors }))}</small>` : ''}</li>`)}</ul>` : ''}
     <h3>${C.diagnostics}</h3>
     ${diagnosticsList(c.diagnostics)}`);
-}
-
-/** @param {any} d @param {boolean} readOnly */
-function checksSection(d, readOnly) {
-  const K = au.draft.checks;
-  const requests = d.requests.map((/** @type {any} */ r) => {
-    const concern = K.concern[r.concern];
-    const act = readOnly
-      ? html`<small class="wb-muted">${K.readOnly}</small>`
-      : !d.run.canRun
-        ? html`<small class="wb-muted">${K.noRun}</small>`
-        : !r.fits
-          ? html`<small class="wb-au-err">${icon('alert', 'wb-i-xs')}${fill(K.tooLarge, { max: d.limits.objectiveMaxChars })}</small>`
-          : post({
-              cls: 'wb-inline-form',
-              action: paths.authorDraft(d.draft.id),
-              intent: 'author-check',
-              token: d.token,
-              fields: { revision: String(d.draft.revision), concern: r.concern },
-              body: html`<button class="wb-btn wb-btn-sm" type="submit">${icon('check-ask', 'wb-i-xs')}${fill(K.ask, { concern })}</button>`,
-            });
-    return html`<li class="wb-au-request"><details class="wb-au-details"><summary>${au.draft.sections[r.concern]} · ${K.request} <small class="wb-muted">${fill(K.chars, { count: r.chars })}</small></summary><pre class="wb-au-pre">${r.text}</pre><p class="wb-muted">${K.requestDigest} <code>${r.digest}</code></p></details>${act}</li>`;
-  });
-  const checks = d.checks.map((/** @type {any} */ k, /** @type {number} */ i) => {
-    const e = k.evidence;
-    const E = K.evidence;
-    const facts = e
-      ? html`<dl class="wb-au-dl">
-          <dt>${E.run}</dt><dd><code>${e.runId}</code></dd>
-          <dt>${E.readAt}</dt><dd>${time(e.readAt)}</dd>
-          ${e.target ? html`<dt>${E.target}</dt><dd><code>${e.target}</code></dd>` : ''}
-          <dt>${E.output}</dt><dd><code title="${e.outputDigest}">${shortDigest(e.outputDigest)}</code></dd>
-          ${e.callDigest ? html`<dt>${E.call}</dt><dd><code title="${e.callDigest}">${shortDigest(e.callDigest)}</code></dd>` : ''}
-          ${e.resultDigest ? html`<dt>${E.result}</dt><dd><code title="${e.resultDigest}">${shortDigest(e.resultDigest)}</code></dd>` : ''}
-        </dl>${e.resultOmitted ? html`<p class="wb-muted">${E.omitted}</p>` : ''}`
-      : '';
-    return html`<li class="${cx('wb-au-check', `is-${k.state}`)}">
-      <p class="wb-au-check-h"><b>${au.draft.sections[k.concern]}</b><span class="${cx('wb-au-chip', `is-${k.state}`)}">${fill(K.state[k.state], { revision: k.revision })}</span><small class="wb-muted">${fillHtml(K.asked, { at: time(k.requestedAt), revision: k.revision })}</small><a href="${paths.conversation(k.conversationId)}">${K.open}</a></p>
-      ${facts}
-      ${k.outcome ? outcomeCard(k.outcome, { id: `wb-au-out-${i}` }) : ''}
-    </li>`;
-  });
-  return section('checks', au.draft.sections.checks, html`<p class="wb-muted">${K.lede}</p>
-    <ul class="wb-au-requests">${requests}</ul>
-    ${checks.length ? html`<ul class="wb-au-checks">${checks}</ul>` : html`<p class="wb-muted">${K.empty}</p>`}`);
 }
 
 /** A restore post for a kept revision, at the revision the page shows. @param {any} d @param {number} to */

@@ -8,8 +8,10 @@
 import { loadData } from '../lib/data.js';
 
 /**
- * @typedef {{object: 'capability', operation: 'observe', capability: string, namespace: string, inputContract: string, continuationContract: string}} Ov3Entry
+ * @typedef {{object: 'capability', operation: 'observe', capability: string, namespace: string, inputContract: string, continuationContract: string, payloadContract: string}} Ov3Entry
  *   continuationContract: the input contract a turn that continues a kept continuation is admitted with (v6, U23).
+ *   payloadContract: the input contract a turn that carries its exact request outside the objective (an authoring
+ *   check's attachment) is admitted with (v9, docs/authoring-conformance-plan.md 6.6; external/sfx-api/admission v3).
  * @typedef {'workbench'|'overview'|'providers'|'service-levels'|'incidents'|'rehearsals'|'runs'|'views'} Surface
  *   A workbench surface whose role policy/workbench surfaces names (RI11): the admin gate reads it for every route.
  * @typedef {Readonly<Record<Surface, import('./access.js').Role>>} Surfaces
@@ -50,12 +52,22 @@ import { loadData } from '../lib/data.js';
  *   The Capability Composer's bounds and the contract roles that are a card's inputs and products
  *   (docs/capability-composer-plan.md 7.3, CC14, CC15); proposal: the outcome contract id that makes an OV3 answer a
  *   proposal for a composition (CC9), and proposalsKept: how many proposals' dispositions a composition keeps.
+ * @typedef {'feature'|'contracts'|'mechanic'|'proof'|'profile'} AuthoringConcern
+ * @typedef {{from: string, to: string}[]} ProjectionRules
  * @typedef {{
  *   draftsPerPrincipal: number, revisionsKept: number, titleMaxChars: number, importMaxChars: number, documentMaxBytes: number,
  *   lineMaxChars: number, inquiriesMax: number, variantsMax: number, casesMax: number, referencesMax: number,
  *   schemaMaxChars: number, sourceMaxChars: number, evaluationMs: number, checksKept: number, evidenceMaxBytes: number,
+ *   projection: {rulesMax: number, outputMaxBytes: number},
+ *   grammarForms: Readonly<Record<AuthoringConcern, ProjectionRules>>,
+ *   delivery: {admissionMaxBytes: number, attachmentMaxBytes: number},
+ *   verification: {obligationClaims: string, execution: {resultContract: string, profile: string}},
+ *   profilesKept: number,
  * }} AuthoringPolicy
- *   The capability drafts' bounds (docs/capability-authoring-port-assessment.md; policy/workbench v7 authoring).
+ *   The capability drafts' bounds (docs/capability-authoring-port-assessment.md; policy/workbench v7 authoring). v9
+ *   (docs/authoring-conformance-plan.md): the projection's bounds, the grammar's own request form per check concern as
+ *   projection rules, the delivery budgets, the pointers verification reads estate data at, and the retained profile
+ *   definitions one person keeps.
  * @typedef {{
  *   ov3: Ov3Entry,
  *   limits: {objectiveMaxChars: number, titleMaxChars: number, conversationsPerPrincipal: number, turnsPerConversation: number, admissionsPerHour: number},

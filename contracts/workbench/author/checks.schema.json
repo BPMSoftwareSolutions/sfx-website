@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json",
+  "title": "Capability draft: the checks part",
+  "description": "The members the checks part contributes to one draft's view data (workbench/author-view v3 draft; src/server/workbench/authoring-evidence.js builds them, src/views/workbench/author-checks.js draws them): the checks the person asked for, newest first, each drawn in its state with its kept evidence (the final call's correlation, the execution association, the pinned producer schema, conformance and the consumer minimum) and the estate's own result through the shared outcome views.",
+  "$comment": "A part of workbench/author-view v3: the view composes its parts with allOf and closes them together (unevaluatedProperties), so this part names only its own members. No member says ready, admitted or equivalent: a check is in one of workbench/authoring-check v1's drawn states, and bound or stale only with a verification record. An estate result is drawn through workbench/outcome-model, never interpreted here.",
+  "type": "object",
+  "required": [
+    "checks"
+  ],
+  "properties": {
+    "checks": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/check"
+      },
+      "$comment": "Newest first. Empty is a state with its own words."
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "readAt",
+        "binding",
+        "outputDigest"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "binding": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidence/properties/binding"
+        },
+        "outputDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+        },
+        "target": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+        },
+        "callDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "resultDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "resultOmitted": {
+          "const": true
+        },
+        "execution": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/execution"
+        },
+        "snapshot": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/snapshot"
+        },
+        "conformance": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/conformance"
+        },
+        "minimum": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/minimum"
+        },
+        "verification": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json"
+        }
+      },
+      "$comment": "The kept evidence as the page shows it (workbench/authoring-check v1 evidence, the result itself drawn as outcome)."
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkId",
+        "concern",
+        "revision",
+        "state",
+        "requestedAt",
+        "conversationId",
+        "requestDigest",
+        "candidateDigest"
+      ],
+      "properties": {
+        "checkId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"
+        },
+        "concern": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/concern"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/state"
+        },
+        "requestedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "conversationId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+        },
+        "requestDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "candidateDigest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+        },
+        "form": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/formPin"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "outcome": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+          "$comment": "The estate's own result, drawn through the outcome view published for its contract, or generically with its Data tab."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "bound",
+                  "stale",
+                  "correlated",
+                  "nonconforming",
+                  "unbound",
+                  "incomplete"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "type": "object"
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "checks": []
+    },
+    {
+      "checks": [
+        {
+          "checkId": "k1a2b3c4d5e",
+          "concern": "profile",
+          "revision": 3,
+          "state": "correlated",
+          "requestedAt": "2026-11-14T15:01:00.000Z",
+          "conversationId": "c0a1b2c3d4e5f",
+          "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "form": {
+            "source": "grammar",
+            "id": "sidefx-capability-authoring",
+            "revision": "1",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "evidence": {
+            "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+            "readAt": "2026-11-14T15:02:00.000Z",
+            "binding": "exact",
+            "outputDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+            "target": "example-checker",
+            "callDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "resultDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+            "execution": {},
+            "conformance": {
+              "state": "unavailable",
+              "reason": "execution-contract-absent"
+            }
+          }
+        },
+        {
+          "checkId": "k0a1b2c3d4e",
+          "concern": "proof",
+          "revision": 2,
+          "state": "proposed",
+          "requestedAt": "2026-11-14T15:00:00.000Z",
+          "conversationId": "c0a1b2c3d4e5f",
+          "requestDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "candidateDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ]
+    }
+  ]
+}

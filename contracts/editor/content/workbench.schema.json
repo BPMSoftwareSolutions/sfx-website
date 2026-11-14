@@ -1133,7 +1133,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "#/$defs/bundled:workbench.conversation.v5/$defs/turn/properties/uncertain/properties/reason"
+                "$ref": "#/$defs/bundled:workbench.conversation.v6/$defs/turn/properties/uncertain/properties/reason"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -3550,10 +3550,10 @@
               "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId"
             },
             "refusal": {
-              "$ref": "#/$defs/bundled:workbench.conversation.v5/$defs/turn/properties/refusal"
+              "$ref": "#/$defs/bundled:workbench.conversation.v6/$defs/turn/properties/refusal"
             },
             "uncertain": {
-              "$ref": "#/$defs/bundled:workbench.conversation.v5/$defs/turn/properties/uncertain"
+              "$ref": "#/$defs/bundled:workbench.conversation.v6/$defs/turn/properties/uncertain"
             },
             "live": {
               "type": "object",
@@ -5424,7 +5424,7 @@
       },
       "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\"). v4 (docs/capability-composer-plan.md 6.8, CD8): a conversation started from a composition links back to it, and an objective composed from one shows its instruction and the candidate revision it carried. v5: references the notice codes of query/workbench v5 (the Capability Composer's proposal notices, CC9). v6 (docs/incident-operations-plan.md 6.7, 7.2, 7.8, 8): the network's tab bar is one data-driven list (networkTabs items, from policy/workbench surfaces); the Service levels tab's data moved to the health part (workbench/operations/health, through workbench/operations-view); nav carries the incident pill and the palette's operations entries (operations); a turn carries its advisory (person part), the run it continues (runs part) and the incident an act is about (incident part); a conversation names the incident it was started from. References query/workbench v6, workbench/conversation v5, workbench/views-page v5 and workbench/outcome-model v2."
     },
-    "bundled:workbench.conversation.v5": {
+    "bundled:workbench.conversation.v6": {
       "title": "Workbench conversation",
       "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. A conversation started from an incident keeps it, and a turn may keep its advisory or continue a kept continuation (v5). Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
       "type": "object",
@@ -5482,7 +5482,7 @@
           "minItems": 1,
           "maxItems": 50,
           "items": {
-            "$ref": "#/$defs/bundled:workbench.conversation.v5/$defs/turn"
+            "$ref": "#/$defs/bundled:workbench.conversation.v6/$defs/turn"
           }
         },
         "unit": {
@@ -5608,6 +5608,45 @@
             "continues": {
               "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/continues",
               "$comment": "v5 (7.8, RN3): the run whose kept continuation this objective turn resumes; it is admitted with policy/workbench ov3.continuationContract."
+            },
+            "attachment": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mediaType",
+                "text",
+                "digest",
+                "bytes",
+                "label"
+              ],
+              "properties": {
+                "mediaType": {
+                  "const": "application/json"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 1048576,
+                  "$comment": "The exact request, complete (canonical-json.v1 text): admitted as the payload's input, never cut."
+                },
+                "digest": {
+                  "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+                  "$comment": "utf8-text.v1 over the text."
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1048576,
+                  "$comment": "The text's UTF-8 length (policy/workbench authoring.delivery.attachmentMaxBytes bounds it further)."
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+                  "$comment": "What the turn card calls it."
+                }
+              },
+              "$comment": "v6: the exact typed request an objective turn proposes beside its objective (an authoring check's). The turn card shows it completely, so approving the turn approves exactly these bytes."
             }
           },
           "allOf": [
@@ -5965,6 +6004,29 @@
                   }
                 }
               }
+            },
+            {
+              "$comment": "v6: only an objective turn carries an attachment.",
+              "if": {
+                "type": "object",
+                "required": [
+                  "attachment"
+                ]
+              },
+              "then": {
+                "type": "object",
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "kind"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "action"
+                    }
+                  }
+                }
+              }
             }
           ]
         }
@@ -6148,9 +6210,36 @@
               }
             }
           ]
+        },
+        {
+          "id": "p565de6d4ebcd408b935904d21dc62183.ca1b2c3d4e5f6",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "conversationId": "ca1b2c3d4e5f6",
+          "title": "Estate check of a capability draft",
+          "projectId": null,
+          "pinned": false,
+          "archived": false,
+          "createdAt": "2026-11-11T18:05:00.000Z",
+          "updatedAt": "2026-11-11T18:05:00.000Z",
+          "turns": [
+            {
+              "turnId": "t2c3d4e5f6a",
+              "objective": "Check a capability draft's profile with the estate's own capability. Call it once with the attached request, exactly as attached.",
+              "phase": "ready",
+              "createdAt": "2026-11-11T18:05:00.000Z",
+              "idempotencyKey": "7a1d3c5e-2b4f-4a6c-8e0d-1f3b5d7a9c2e",
+              "attachment": {
+                "mediaType": "application/json",
+                "text": "{\"capabilityId\":\"example-capability\",\"profile\":{\"id\":\"example-profile.v1\"}}",
+                "digest": "sha256:b60c244ab2d0e3d717943bfe53bf5330f9455e94886bdcb8855eb08bc4f4ad21",
+                "bytes": 75,
+                "label": "Exact profile request"
+              }
+            }
+          ]
         }
       ],
-      "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn. v4 (docs/capability-composer-plan.md 4.5, CD8): a conversation started from a composition keeps the composition (compositionId), and a turn composed from one keeps the candidate revision and digest it carried and the instruction (compose). Both optional, nothing narrowed: every conversation stored under v1, v2 or v3 validates unchanged (X10). v5 (docs/incident-operations-plan.md 4.5, 7.3, 7.8): a conversation started from an incident keeps it (incidentId), an act's turn may be about an incident (about), a turn keeps its advisory's last state, written once at its run's end (advisory, RD8), and a turn that continues a kept continuation names the run it continues (continues, RN3). Every member optional and nothing narrowed: every conversation stored under v1 to v4 validates unchanged (X10), and their examples are kept."
+      "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn. v4 (docs/capability-composer-plan.md 4.5, CD8): a conversation started from a composition keeps the composition (compositionId), and a turn composed from one keeps the candidate revision and digest it carried and the instruction (compose). Both optional, nothing narrowed: every conversation stored under v1, v2 or v3 validates unchanged (X10). v5 (docs/incident-operations-plan.md 4.5, 7.3, 7.8): a conversation started from an incident keeps it (incidentId), an act's turn may be about an incident (about), a turn keeps its advisory's last state, written once at its run's end (advisory, RD8), and a turn that continues a kept continuation names the run it continues (continues, RN3). Every member optional and nothing narrowed: every conversation stored under v1 to v4 validates unchanged (X10), and their examples are kept. v6 (docs/authoring-conformance-plan.md 6.6, TR): an objective turn may carry an attachment, the exact typed request it proposes (an authoring check's, outside the objective), kept with the turn so the approval covers exactly those bytes (W5: the stored turn is never rewritten). Optional and nothing narrowed: every conversation stored under v1 to v5 validates unchanged (X10), and their examples are kept."
     },
     "bundled:workbench.defs.v2": {
       "title": "Workbench shared definitions",

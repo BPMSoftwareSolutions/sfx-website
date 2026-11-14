@@ -361,10 +361,10 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
         },
         "refusal": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v5.json#/$defs/turn/properties/refusal"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/refusal"
         },
         "uncertain": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v5.json#/$defs/turn/properties/uncertain"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/uncertain"
         },
         "live": {
           "type": "object",
