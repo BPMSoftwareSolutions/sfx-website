@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/view/v7.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/view/v8.json",
   "title": "Workbench view data",
-  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own.",
+  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own. v8 (Consumer Stability C09; docs/consumer-stability-audit.md F03): a finished turn's result is workbench/retained-result v1, and the answer as drawn is its kept structured outcome when it kept one, with OV3's reply drawn beside it (reply).",
   "$defs": {
     "token": {
       "type": "string",
@@ -361,10 +361,10 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
         },
         "refusal": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v5.json#/$defs/turn/properties/refusal"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/refusal"
         },
         "uncertain": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v5.json#/$defs/turn/properties/uncertain"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/uncertain"
         },
         "live": {
           "type": "object",
@@ -385,7 +385,7 @@
           }
         },
         "result": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/result"
+          "$ref": "https://www.sidefx.io/contracts/workbench/retained-result/v1.json"
         },
         "kind": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"
@@ -404,7 +404,11 @@
         },
         "outcome": {
           "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
-          "$comment": "The answer as drawn (docs/outcome-views-plan.md 4.4): the kept reply classified and resolved against its published view, or the generic view, or Markdown."
+          "$comment": "The answer as drawn (docs/outcome-views-plan.md 4.4, V1): the turn's kept structured outcome (retained-result output.structured) whole, through its published view or the generic view, its Data tab its exact JSON (v8, C09); else the kept reply classified and resolved against its published view, or the generic view, or Markdown."
+        },
+        "reply": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+          "$comment": "v8 (C09, F03): OV3's reply as drawn, classified and resolved like any answer, when the answer as drawn (outcome) is the turn's kept structured outcome, so neither replaces the other. Absent when the reply is the answer."
         },
         "declaredOutcome": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/outcome",
@@ -463,6 +467,11 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v2.json#/$defs/about",
           "$comment": "v6 (RD6): the incident an act's turn is about (src/server/workbench/incidents.js)."
         }
+      },
+      "dependentRequired": {
+        "reply": [
+          "outcome"
+        ]
       }
     },
     "base": {
@@ -1521,7 +1530,7 @@
         "superseded",
         "owner"
       ],
-      "$comment": "A unit's state: its conversation's latest turn phase, never typed (GD7); owner when the owner does it outside the workbench."
+      "$comment": "A unit's run progress: its conversation's latest turn phase, never typed (GD7) and never an assessment (C05, C10); owner when the owner does it outside the workbench."
     },
     "programUnit": {
       "type": "object",
@@ -1532,7 +1541,7 @@
         "title",
         "state"
       ],
-      "$comment": "One unit of a demonstration, as the program declares it, with its state derived from the viewer's own conversations (src/server/workbench/programs.js). A unit the plan has the owner do outside the workbench is marked owner: its state is owner and it carries no request, since no composer starts it.",
+      "$comment": "One unit of a demonstration, as the program declares it, with its own run's progress: its newest conversation's latest turn phase (src/server/workbench/programs.js), local state that decides nothing (C10, track PA). A unit the plan has the owner do outside the workbench is marked owner: its state is owner and it carries no request, since no composer starts it.",
       "properties": {
         "key": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey"
@@ -1676,9 +1685,10 @@
         "questions",
         "demonstrations",
         "inputs",
-        "afterLabel"
+        "afterLabel",
+        "decision"
       ],
-      "$comment": "A project's program board (6.10): the program's declared data with each unit's, demonstration's and question's state derived from the viewer's conversations (src/server/workbench/programs.js), never typed (GD7).",
+      "$comment": "A project's program board (6.10): the program's declared data; each unit with its own run's progress (its conversation's latest turn phase, local and never an assessment); and the estate's decisions, as the viewer's latest kept decision for the program delivered them (workbench/query-capture surface program, an approved read-program-decision run; src/server/workbench/programs.js). Track PA (2026-11-14, docs/consumer-stability-audit.md F02; C05, C09, C10): the board computes no progression and no assessment. A demonstration's or a question's state is the estate's, with its receipt (authority, workbench/program-decision receipt) built only from the delivered decision, or not-issued while no decision covers it; next is the estate's, with its receipt, or absent. A run's completion never makes anything done or answered.",
       "properties": {
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/programId"
@@ -1706,8 +1716,7 @@
               "id",
               "text",
               "demonstration",
-              "state",
-              "answeredBy"
+              "state"
             ],
             "properties": {
               "id": {
@@ -1737,19 +1746,52 @@
               },
               "state": {
                 "enum": [
-                  "answered",
-                  "open"
+                  "not-issued",
+                  "open",
+                  "answered"
                 ],
-                "$comment": "answered once the demonstration that answers it is done: every unit the workbench starts for it completed. open otherwise (\"No answer yet\", X8)."
+                "$comment": "The estate's answer state of the question, as its latest decision for the viewer names it: answered or open (\"No answer yet\", X8), with its receipt; not-issued while no decision names the question. Never derived from runs (C05, C09)."
               },
-              "answeredBy": {
-                "type": "array",
-                "maxItems": 50,
-                "items": {
-                  "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey"
-                },
-                "$comment": "The units whose completed conversations answer it: the workbench's units of that demonstration."
+              "authority": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/receipt",
+                "$comment": "The decision it rests on, as delivered (C05/C09)."
+              },
+              "binding": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/programBinding",
+                "$comment": "Where the claim was read from: one record of one delivery, by pointer (the inspection fix of 2026-11-14)."
               }
+            },
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "not-issued"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "authority"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binding"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "authority",
+                "binding"
+              ]
             }
           }
         },
@@ -1784,11 +1826,12 @@
               },
               "state": {
                 "enum": [
+                  "not-issued",
                   "not-started",
                   "in-progress",
                   "done"
                 ],
-                "$comment": "The aggregate of its units the workbench starts: done when every one completed, in progress once any has a conversation. The owner's units are outside the workbench, so they don't count either way."
+                "$comment": "The estate's assessment of the demonstration, as its latest decision for the viewer names it, with its receipt; not-issued while no decision names it. Never the aggregate of its units' runs (C05, C10)."
               },
               "depths": {
                 "type": "array",
@@ -1816,7 +1859,47 @@
                 "items": {
                   "$ref": "#/$defs/programUnit"
                 }
+              },
+              "authority": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/receipt",
+                "$comment": "The decision it rests on, as delivered (C05/C09)."
+              },
+              "binding": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/programBinding",
+                "$comment": "Where the claim was read from: one record of one delivery, by pointer (the inspection fix of 2026-11-14)."
               }
+            },
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "not-issued"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "authority"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "binding"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "authority",
+                "binding"
+              ]
             }
           }
         },
@@ -1858,14 +1941,58 @@
         },
         "next": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey",
-          "$comment": "The first unit, in order, that the workbench can start and nobody has started: the composer starts it unless the page names another (?unit=)."
+          "$comment": "The unit the estate's latest decision for the viewer names as next (C05), with its receipt (authority) and its binding to that record (binding); absent while no decision names one, and the board then chooses none: the composer starts only the unit the page names."
         },
         "afterLabel": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
           "$comment": "PG1: the After tab’s name in the program’s own words (content/workbench-programs v2 after.label)."
+        },
+        "authority": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/receipt",
+          "$comment": "next's receipt: the decision that names it, as delivered."
+        },
+        "decision": {
+          "$ref": "#/$defs/programDecision"
+        },
+        "evidenceLinks": {
+          "type": "array",
+          "maxItems": 60,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref",
+              "conversationId"
+            ],
+            "properties": {
+              "ref": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/evidenceRef"
+              },
+              "conversationId": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+              }
+            }
+          },
+          "$comment": "The receipts' evidence references that are the viewer's own runs (a turn's runId), each with the conversation it ran in (W6): the board links them; any other reference is shown as the estate named it."
+        },
+        "binding": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/programBinding",
+          "$comment": "next's binding: the record that names it, by pointer."
         }
+      },
+      "dependentRequired": {
+        "next": [
+          "authority",
+          "binding"
+        ],
+        "authority": [
+          "next"
+        ],
+        "binding": [
+          "next"
+        ]
       }
     },
     "after": {
@@ -2224,13 +2351,138 @@
       }
     },
     "views": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v6.json#/$defs/views"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/views"
     },
     "view-editor": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v6.json#/$defs/view-editor"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/view-editor"
     },
     "view-history": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v6.json#/$defs/view-history"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v7.json#/$defs/view-history"
+    },
+    "programDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "query"
+      ],
+      "$comment": "What the board says about the estate's decisions (track PA; C05): none while no decision about the viewer is kept for the program; not-issued when the latest the estate answered was that it retained none; issued with its contract, revision and when the estate issued it. asRead and runId: whose approved run delivered it and when it was read (W6, GD10). query: whether the viewer can ask the estate (a declared action keeps program: policy/workbench declaredAction keeps); not-declared offers nothing (X8). Asking is a proposed turn of that action, approved on its card (W1): viewing the board reads nothing from the API and admits nothing (X2).",
+      "properties": {
+        "state": {
+          "enum": [
+            "none",
+            "not-issued",
+            "issued"
+          ]
+        },
+        "query": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "not-declared",
+                "ok"
+              ]
+            }
+          }
+        },
+        "asRead": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead"
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
+          "$comment": "The approved run that delivered it."
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/revision"
+        },
+        "issuedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/instant"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "asRead"
+                  ]
+                },
+                {
+                  "required": [
+                    "runId"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "asRead",
+              "runId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "issued"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "contractId",
+              "revision",
+              "issuedAt"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "contractId"
+                  ]
+                },
+                {
+                  "required": [
+                    "revision"
+                  ]
+                },
+                {
+                  "required": [
+                    "issuedAt"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   },
   "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\"). v4 (docs/capability-composer-plan.md 6.8, CD8): a conversation started from a composition links back to it, and an objective composed from one shows its instruction and the candidate revision it carried. v5: references the notice codes of query/workbench v5 (the Capability Composer's proposal notices, CC9). v6 (docs/incident-operations-plan.md 6.7, 7.2, 7.8, 8): the network's tab bar is one data-driven list (networkTabs items, from policy/workbench surfaces); the Service levels tab's data moved to the health part (workbench/operations/health, through workbench/operations-view); nav carries the incident pill and the palette's operations entries (operations); a turn carries its advisory (person part), the run it continues (runs part) and the incident an act is about (incident part); a conversation names the incident it was started from. References query/workbench v6, workbench/conversation v5, workbench/views-page v5 and workbench/outcome-model v2."

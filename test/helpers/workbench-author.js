@@ -21,7 +21,10 @@
  * binding), then the edit that should make it stale; and each edit it names (revision preservation). Across all cases:
  * the consumer artifact before and after, the operations used and any identity mention (consumer independence). The
  * crawl extends the workbench's existing assertions only: X2 (nothing here admits a run but an approval) and W6
- * (another person's draft answers 404).
+ * (another person's draft answers 404; another person's retained profile definition is kept under their principal).
+ * Case documents are workbench/authoring-case v4: a check may expect correlated or nonconforming, and its estate answer
+ * may deliver the final call's request structured (estateOutput). Every stored retained profile definition
+ * (workbench/authoring-profile) and the request forms post (workbench/input/author-forms) are observed too.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -36,7 +39,7 @@ import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, signIn } from './id
 import { startApp } from './server-harness.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
 import { composeBrowser, composeViews, noticeIn, schemaOf } from './workbench-compose.js';
-import { atPointer, boundaryContract, canonical, canonicalDigest, carriedRequest, consumerDigest, difference, grammarSupported, mentionsOf, obligationEvidenceMatches, operationsOf, projectedRequest, reference, requestTextOf, resultAssociation, sha, verificationFacts } from './authoring-measure.js';
+import { atPointer, boundaryContract, canonical, canonicalDigest, carriedRequest, consumerDigest, difference, finalCallAssociation, grammarSupported, mentionsOf, obligationEvidenceMatches, operationsOf, projectedRequest, receivedText, reference, requestTextOf, sha, verificationFacts } from './authoring-measure.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -67,8 +70,12 @@ const PICKS = new Set(['case', 'to']);
 
 /**
  * The run output the fake answers for a check, as the case's estate answer says: the output contract's own
- * route-shaped example, with the call the estate's record names and that capability's result.
- * @param {{answer: string, target?: string, result?: Record<string, unknown>, calls?: {target?: string, request: {from?: string, text?: string}}[]}} estate @param {string} requestText
+ * route-shaped example, with the call the estate's record names and that capability's result. With structured
+ * (workbench/authoring-case v4), the final call received its request as a structured value: the text it was sent,
+ * parsed (left as text when it is not JSON); another structured input is the same request with one member more (its
+ * text with one character more parses to an equal value, which would be no other input at all). `sent` is always the
+ * text the final call received (a structured value's canonical-json.v1 text).
+ * @param {{answer: string, target?: string, result?: Record<string, unknown>, structured?: boolean, calls?: {target?: string, request: {from?: string, text?: string}}[]}} estate @param {string} requestText
  */
 function estateOutput(estate, requestText) {
   const routed = structuredClone(schemaOf('external/sfx-api/output.schema.json').examples.find((/** @type {any} */ e) => e.output.invocationResult)).output;
@@ -92,7 +99,19 @@ function estateOutput(estate, requestText) {
   const producer = /** @type {any} */ (estate).producerContract;
   if (final && producer) final.resultContract = { id: producer.id, revision: producer.revision, digest: canonicalDigest(producer.schema) };
   if (final && /** @type {any} */ (estate).profile) final.profile = /** @type {any} */ (estate).profile;
-  return { output, sent: final?.input?.input };
+  if (final && estate.structured && typeof final.input?.input === 'string') {
+    /** @type {unknown} */
+    let value;
+    try {
+      value = JSON.parse(final.input.input);
+    } catch {
+      value = undefined;
+    }
+    if (estate.answer === 'other-input' && value !== null && typeof value === 'object' && !Array.isArray(value)) value = { ...value, rewritten: true };
+    if (value !== null && typeof value === 'object') final.input = { input: value };
+  }
+  const received = final?.input?.input;
+  return { output, sent: typeof received === 'string' || received === undefined ? received : canonical(received) };
 }
 
 /**
@@ -113,6 +132,13 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
   const clock = { t: START };
   /** Runs admitted by an approval the crawl posted through a rendered form: the only admissions X2 allows. */
   let approvals = 0;
+  /** When each approval admitted its run, on the crawl's clock: the person's admissions per hour are a policy bound (W7). */
+  const admittedAt = /** @type {number[]} */ ([]);
+  /** Let the crawl's clock pass the policy's hour when the next approval would exceed it, as a person's would. */
+  const withinAdmissionBound = () => {
+    const hour = 3600 * 1000;
+    while (admittedAt.filter((at) => clock.t - at < hour).length >= workbenchPolicy.limits.admissionsPerHour) clock.t = Math.min(...admittedAt.filter((at) => clock.t - at < hour)) + hour;
+  };
   const consumerBefore = consumerDigest();
   const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
   const requestsBefore = owner.fake.requests.length;
@@ -176,6 +202,11 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
   assert.equal(noticeIn(saved.location), 'draft-saved');
   const stale = await send('a form for an earlier revision', made.page, paths.authorDraft(emptyId), { intent: 'author-feature' }, { outcome: 'y' });
   assert.equal(noticeIn(stale.location), 'stale', 'a form rendered for an earlier revision changes nothing');
+  // The request forms its checks use (draft state, not meaning): choosing the grammar's own, in use from the start.
+  const formsPage = await expect('the draft with its request forms', paths.authorDraft(emptyId), 200);
+  const forms = await send("use the grammar's own request forms", formsPage, paths.authorDraft(emptyId), { intent: 'author-forms', source: 'grammar' });
+  assert.equal(forms.res.status, 303, "choosing the grammar's own request forms is accepted");
+  assert.ok(['forms-selected', 'forms-unchanged'].includes(String(noticeIn(forms.location))), "choosing the grammar's own request forms answers what it did");
   await expect('the delete confirmation', paths.withQuery(paths.authorDraft(emptyId), { confirm: 'delete' }), 200);
   await expect('a kept revision, read-only', paths.withQuery(paths.authorDraft(emptyId), { revision: '0' }), 200);
   const gone = await send('delete the empty draft', (await expect('the delete confirmation again', paths.withQuery(paths.authorDraft(emptyId), { confirm: 'delete' }), 200)), paths.authorDraft(emptyId), { intent: 'author-delete' });
@@ -224,7 +255,7 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       reads,
       requestDigests: unique([check.requestDigest, ...(kept ? [sha(recomputedRequest)] : []), ...(received !== undefined ? [sha(received)] : [])]),
       candidateDigests: unique([check.candidateDigest, doc.candidate.digest]),
-      ...resultAssociation(delivered, recomputedRequest, check.evidence?.target),
+      ...finalCallAssociation(delivered, recomputedRequest, check.evidence?.target),
     });
     if (/** @type {any} */ (k).resultContract && check.evidence) {
       observe('observed/authoring-contract-fidelity.schema.json', `${c.caseId}: retained ${k.concern} result`,
@@ -422,8 +453,10 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         } else owner.fake.planRuns({ states: [null, 'running', 'failed'], output: 'not-found' });
         const at = paths.conversation(/** @type {string} */ (conversationId));
         const turn = workbenchForms(asked.page.text, at, 'approve').at(-1)?.get('turn');
+        withinAdmissionBound();
         const done = await send(`${c.caseId}: approve the ${k.concern} check`, asked.page, at, { intent: 'approve', turn: String(turn) });
         assert.equal(noticeIn(done.location), 'admitted', `${c.caseId}: the ${k.concern} check is admitted by its approval`);
+        admittedAt.push(clock.t);
         approved = 1;
         if (Object.hasOwn(k.estate, 'currentContract')) {
           const current = k.estate.currentContract;
@@ -443,7 +476,7 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         const carried = carriedRequest(admission.body.input);
         const answer = owner.fake.answers.filter((a) => a.status === 200 && a.path === `/sfx/v1/runs/${admission.runId}/output`).at(-1);
         const call = answer?.body?.output?.turns?.filter((x) => x.action === 'CALL').at(-1);
-        const forwarded = typeof call?.input?.input === 'string' ? call.input.input : carriedRequest(call?.input);
+        const forwarded = receivedText(call) ?? carriedRequest(call?.input);
         const conversation = (await stored('workbench')).find((x) => x.conversationId === conversationId);
         const attachment = conversation?.turns.find((x) => x.idempotencyKey === admission.idempotencyKey)?.attachment;
         observe('observed/authoring-transport.schema.json', `${c.caseId}: complete admission and final forwarding`, {
@@ -475,6 +508,9 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
   // ------------------------------------------------------------------ W6, and a viewer without a SideFX session
   const other = structuredClone(schemaOf('workbench/authoring-draft.schema.json').examples[0]);
   await owner.app.content.put('authoring-drafts', other.id, other);
+  // Another person's retained profile definition: kept under their principal, never this person's (W6).
+  const otherProfile = structuredClone(schemaOf('workbench/authoring-profile.schema.json').examples[0]);
+  await owner.app.content.put('authoring-profiles', otherProfile.id, otherProfile);
   await expect("another person's draft (404)", paths.authorDraft(other.draftId), 404);
   await expect('an unknown draft (404)', paths.authorDraft('a000000000000'), 404);
   const glass = composeBrowser(owner.app, fetch, { auth: breakGlassAuth(owner.app) });
@@ -525,7 +561,7 @@ export async function observeWorkbenchAuthor({ t, add }) {
     last.set(key, ctx.data);
   });
   /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
-  const kept = { 'authoring-drafts': new Map(), 'authoring-revisions': new Map() };
+  const kept = { 'authoring-drafts': new Map(), 'authoring-revisions': new Map(), 'authoring-profiles': new Map() };
   /** @param {string} label @param {string} location */
   const query = (label, location) => {
     const url = new URL(location, 'http://redirect.invalid');
@@ -540,7 +576,7 @@ export async function observeWorkbenchAuthor({ t, add }) {
     observe: add,
     fetchFor: (app) => {
       const snapshot = async () => {
-        for (const collection of /** @type {const} */ (['authoring-drafts', 'authoring-revisions'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
+        for (const collection of /** @type {const} */ (['authoring-drafts', 'authoring-revisions', 'authoring-profiles'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
       };
       return async (label, req) => {
         await snapshot();
@@ -561,6 +597,7 @@ export async function observeWorkbenchAuthor({ t, add }) {
   add('query/workbench-author.schema.json', 'the drafts query with a hostile value for every parameter', readQuery(/** @type {any} */ (querySchemas)['workbench-author'], /** @type {any} */ (queryValidators)['workbench-author'], new URLSearchParams(Object.keys(/** @type {any} */ (querySchemas)['workbench-author'].properties).map((p) => [p, HOSTILE]))));
   [...kept['authoring-drafts'].values()].forEach((doc, i) => add('workbench/authoring-draft.schema.json', `workbench author: stored draft ${i + 1} (${doc.draftId} r${doc.revision})`, doc));
   [...kept['authoring-revisions'].values()].forEach((doc, i) => add('workbench/authoring-revision.schema.json', `workbench author: kept revision ${i + 1} (${doc.id})`, doc));
+  [...kept['authoring-profiles'].values()].forEach((doc, i) => add('workbench/authoring-profile.schema.json', `workbench author: retained profile definition ${i + 1} (${doc.id})`, doc));
   for (const app of apps) app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench author log line ${n + 1} ("${record.msg}")`, record));
   const keys = new Set(seen.map((s) => s.key));
   for (const key of ['workbench-author-list', 'workbench-author']) assert.ok(keys.has(key), `the crawl rendered ${key}`);

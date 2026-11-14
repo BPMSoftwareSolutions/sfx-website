@@ -53,7 +53,7 @@
         "properties": {
           "code": { "type": "string", "pattern": "^Q[1-9]$" },
           "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
-          "request": { "enum": ["U19", "U20", "U21"] },
+          "request": { "enum": ["U19", "U20", "U21", "F02"] },
           "agentId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
           "promiseId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId" },
           "objective": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },

@@ -31,9 +31,10 @@ import { validate as validateRunAccount } from '../../generated/validators/workb
 import { validate as validateEvaluation } from '../../generated/validators/workbench-evaluation.js';
 import { validate as validateAuthoringDraft } from '../../generated/validators/workbench-authoring-draft.js';
 import { validate as validateAuthoringRevision } from '../../generated/validators/workbench-authoring-revision.js';
+import { validate as validateAuthoringProfile } from '../../generated/validators/workbench-authoring-profile.js';
 import { describeErrors } from '../../lib/validate.js';
 
-/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'} Collection */
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -47,7 +48,7 @@ export const COLLECTIONS = Object.freeze({
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
   readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
   // One person's workbench conversations (docs/workbench-plan.md section 7), keyed by principal (W6).
-  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v5.json', validate: /** @type {Validator} */ (validateConversation) },
+  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v6.json', validate: /** @type {Validator} */ (validateConversation) },
   views: { contract: 'https://www.sidefx.io/contracts/workbench/view-record/v2.json', validate: /** @type {Validator} */ (validateViewRecord) },
   'view-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/view-revision/v2.json', validate: /** @type {Validator} */ (validateViewRevision) },
   // Provider inspections read from the registry, each with who read it and when (docs/gcp-integration-plan.md GD10).
@@ -67,8 +68,11 @@ export const COLLECTIONS = Object.freeze({
   evaluations: { contract: 'https://www.sidefx.io/contracts/workbench/evaluation/v1.json', validate: /** @type {Validator} */ (validateEvaluation) },
   // One person's capability drafts and their kept revisions (docs/capability-authoring-port-assessment.md), keyed by
   // principal (W6). A revision is written once, create-only.
-  'authoring-drafts': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-draft/v1.json', validate: /** @type {Validator} */ (validateAuthoringDraft) },
+  'authoring-drafts': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-draft/v2.json', validate: /** @type {Validator} */ (validateAuthoringDraft) },
   'authoring-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-revision/v1.json', validate: /** @type {Validator} */ (validateAuthoringRevision) },
+  // One person's retained profile definitions (docs/authoring-conformance-plan.md 6.5), keyed by principal (W6), each
+  // written once, create-only, and reusable by all their drafts.
+  'authoring-profiles': { contract: 'https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json', validate: /** @type {Validator} */ (validateAuthoringProfile) },
 });
 
 /** @type {readonly Collection[]} */

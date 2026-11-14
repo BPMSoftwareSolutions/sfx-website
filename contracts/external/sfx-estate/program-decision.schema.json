@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision/v1.json",
+  "title": "Estate record program-decision.v1",
+  "description": "An estate decision about one person's progression through a program and its assessment (docs/consumer-stability-audit.md F02, migration step 2; docs/consumer-stability-contract.md C05, C09): the unit that comes next for them, the demonstrations it assessed and the questions it answered, each with the evidence it rests on (the runs it assessed, the records it read). It is the whole outcome of an estate assessment run, retained in the run evidence store like every run's outcome (evidence.run_completion), and read back by read-program-decision. A run's completion is never a decision: done, answered and next each name at least one piece of evidence. It holds the consumer's grammar of a decision (workbench/program-decision v1), so the workbench displays it as issued. A proposal authored by the website for the estate (track PA, 2026-11-14), not declared to the estate: the estate unit that issues it is the estate's; read-program-decision only reads what is retained (scripts/gcp-integration/queries/, tool-validator, 7.6).",
+  "examples": [
+    {
+      "contractId": "program-decision.v1",
+      "programId": "gcp-integration",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "revision": "r1",
+      "issuedAt": "2026-11-14T15:05:00.000Z",
+      "demonstrations": [
+        {
+          "number": 1,
+          "state": "in-progress",
+          "evidence": [
+            "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+          ]
+        },
+        {
+          "number": 2,
+          "state": "in-progress",
+          "evidence": [
+            "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "which-provider",
+          "state": "open",
+          "evidence": []
+        },
+        {
+          "id": "disturbance",
+          "state": "open",
+          "evidence": [
+            "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+          ]
+        }
+      ]
+    },
+    {
+      "contractId": "program-decision.v1",
+      "programId": "gcp-integration",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "revision": "r2",
+      "issuedAt": "2026-11-14T15:20:00.000Z",
+      "next": {
+        "unit": "3.1",
+        "evidence": [
+          "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+        ]
+      },
+      "demonstrations": [
+        {
+          "number": 1,
+          "state": "in-progress",
+          "evidence": [
+            "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+          ]
+        },
+        {
+          "number": 2,
+          "state": "done",
+          "evidence": [
+            "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+          ]
+        },
+        {
+          "number": 3,
+          "state": "not-started",
+          "evidence": []
+        }
+      ],
+      "questions": [
+        {
+          "id": "which-provider",
+          "state": "open",
+          "evidence": []
+        },
+        {
+          "id": "disturbance",
+          "state": "answered",
+          "evidence": [
+            "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+          ]
+        }
+      ]
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "programId",
+    "principalId",
+    "revision",
+    "issuedAt",
+    "demonstrations",
+    "questions"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "program-decision.v1"
+    },
+    "programId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "$comment": "The program the decision is about, as the person's workbench names it."
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid",
+      "$comment": "Whose progression it decides: the caller whose runs were assessed."
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+      "$comment": "The decision's revision: a later decision about the same person and program has a new one."
+    },
+    "issuedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "next": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "evidence"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]?\\.[1-9][0-9]?$",
+          "$comment": "<demonstration>.<unit>, as the program names its units."
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence",
+          "type": "array",
+          "minItems": 1
+        }
+      }
+    },
+    "demonstrations": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "state",
+          "evidence"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "state": {
+            "enum": [
+              "not-started",
+              "in-progress",
+              "done"
+            ]
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "if": {
+          "properties": {
+            "state": {
+              "const": "done"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "evidence": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "answered"
+            ]
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "if": {
+          "properties": {
+            "state": {
+              "const": "answered"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "evidence": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$",
+        "$comment": "A run the decision assessed (its run id), or a record it read (its digest)."
+      }
+    }
+  }
+}

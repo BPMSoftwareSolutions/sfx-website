@@ -296,3 +296,36 @@ export function operationsOf(requests) {
   }
   return { operations: [...used].sort(), unknown: [...unknown].sort() };
 }
+
+// ---- F (the foundation: workbench/authoring-case v4)
+
+/**
+ * The request a final CALL received, as text: its input's `input` member, or its payload's (the correlation grammar),
+ * text byte-for-byte as resultAssociation reads it, and a structured value (workbench/authoring-case v4 structured) as
+ * its canonical JSON text, computed here. Undefined when the call received none.
+ * @param {any} call
+ * @returns {string | undefined}
+ */
+export function receivedText(call) {
+  const input = call?.input;
+  if (input === null || typeof input !== 'object') return undefined;
+  const value = input.input !== undefined ? input.input : input.payload?.input;
+  if (typeof value === 'string') return value;
+  return value !== null && typeof value === 'object' ? canonical(value) : undefined;
+}
+
+/**
+ * resultAssociation, with the final call's request read by receivedText: the same facts for a request received as text,
+ * and a structured request measured by its canonical text instead of missed.
+ * @param {any} output @param {string} requestText @param {string | undefined} retainedTarget
+ */
+export function finalCallAssociation(output, requestText, retainedTarget) {
+  const call = Array.isArray(output?.turns) ? output.turns.filter((/** @type {any} */ t) => t?.action === 'CALL').at(-1) : undefined;
+  const sent = receivedText(call);
+  const target = output?.invocationResult?.executionTarget;
+  return {
+    resultRequestDigests: typeof sent === 'string' && target ? [...new Set([sha(requestText), sha(sent)])] : [],
+    resultTargets: typeof target === 'string' && typeof call?.capability === 'string' && retainedTarget
+      ? [...new Set([target, call.capability, retainedTarget])] : [],
+  };
+}

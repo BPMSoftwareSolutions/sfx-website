@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/author-view/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/author-view/v3.json",
   "title": "Capability drafts: view data",
-  "description": "The data the capability drafts' views receive (page-context v15: workbench-author-list and workbench-author; docs/capability-authoring-port-assessment.md): the person's drafts, and one draft with its document, its candidate as constructed, the exact request each estate check would send, the checks asked for with the estate's evidence drawn through the shared outcome views, and its kept revisions. Every word about a capability arrives as data (the draft's own); the chrome's words are content/workbench-author's.",
-  "$comment": "No member says ready, admitted, verified or equivalent: the candidate is complete or not under grammar v1, and a check is bound, stale, unbound or incomplete as its evidence is (workbench/authoring-defs evidenceState). An estate result is drawn through workbench/outcome-model, never interpreted here. v2: the workbench view definitions it shares are workbench/view v7 (the boundary correction merged into the authoring conformance build).",
+  "description": "The data the capability drafts' views receive (page-context v17: workbench-author-list and workbench-author; docs/capability-authoring-port-assessment.md, docs/authoring-conformance-plan.md): the person's drafts, and one draft with its document, its candidate as constructed and its kept revisions, composed with the parts each owner builds: the requests (workbench/author/requests v1), the checks with their evidence drawn through the shared outcome views (workbench/author/checks v1), and the profile assessment with the form selection (workbench/author/profile v1). Every word about a capability arrives as data (the draft's own); the chrome's words are content/workbench-author's.",
+  "$comment": "No member says ready, admitted or equivalent: the candidate is complete or not under grammar v1, and a check is in one of workbench/authoring-check v1's drawn states. An estate result is drawn through workbench/outcome-model, never interpreted here. v2: the workbench view definitions it shares are workbench/view v7 (the boundary correction merged into the authoring conformance build). v3 (docs/authoring-conformance-plan.md, FD): one draft's data is the core members here and the members of its parts, composed with allOf and closed together (unevaluatedProperties), so each part's owner changes only its part; the notice codes are query/workbench-author v2's. v3, on the consumer outcome continuity branch: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed.",
   "$defs": {
     "summary": {
       "type": "object",
@@ -67,16 +67,16 @@
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/run"
         },
         "notice": {
           "type": "object",
@@ -86,7 +86,7 @@
           ],
           "properties": {
             "code": {
-              "$ref": "https://www.sidefx.io/contracts/query/workbench-author/v1.json#/properties/notice"
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-author/v2.json#/properties/notice"
             }
           }
         },
@@ -173,155 +173,6 @@
         }
       }
     },
-    "check": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "checkId",
-        "concern",
-        "revision",
-        "state",
-        "requestedAt",
-        "conversationId",
-        "requestDigest",
-        "candidateDigest"
-      ],
-      "properties": {
-        "checkId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId"
-        },
-        "concern": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkConcern"
-        },
-        "revision": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/revision"
-        },
-        "state": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidenceState"
-        },
-        "requestedAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
-        },
-        "conversationId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
-        },
-        "requestDigest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
-        },
-        "candidateDigest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
-        },
-        "evidence": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "runId",
-            "readAt",
-            "binding",
-            "outputDigest"
-          ],
-          "properties": {
-            "runId": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
-            },
-            "readAt": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
-            },
-            "binding": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidence/properties/binding"
-            },
-            "outputDigest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
-            },
-            "target": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
-            },
-            "callDigest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
-            },
-            "resultDigest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
-            },
-            "resultOmitted": {
-              "const": true
-            }
-          }
-        },
-        "outcome": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
-          "$comment": "The estate's own result, drawn through the outcome view published for its contract, or generically with its Data tab."
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "state": {
-                "enum": [
-                  "bound",
-                  "stale",
-                  "unbound",
-                  "incomplete"
-                ]
-              }
-            },
-            "type": "object"
-          },
-          "then": {
-            "required": [
-              "evidence"
-            ],
-            "type": "object"
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "outcome"
-            ],
-            "type": "object"
-          },
-          "then": {
-            "required": [
-              "evidence"
-            ],
-            "type": "object"
-          }
-        }
-      ]
-    },
-    "request": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "concern",
-        "text",
-        "digest",
-        "chars",
-        "fits"
-      ],
-      "properties": {
-        "concern": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkConcern"
-        },
-        "text": {
-          "type": "string",
-          "maxLength": 300000,
-          "$comment": "The exact request text a check of this concern would send (src/lib/authoring.js requestOf)."
-        },
-        "digest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
-        },
-        "chars": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "fits": {
-          "type": "boolean",
-          "$comment": "Whether the objective that carries it fits policy/workbench limits.objectiveMaxChars: a check that does not fit is refused with check-too-large, never cut."
-        }
-      }
-    },
     "revisionRow": {
       "type": "object",
       "additionalProperties": false,
@@ -359,7 +210,17 @@
     },
     "draft": {
       "type": "object",
-      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/author/checks/v1.json"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/author/profile/v1.json"
+        }
+      ],
       "required": [
         "token",
         "nav",
@@ -369,23 +230,21 @@
         "document",
         "documentText",
         "candidate",
-        "requests",
-        "checks",
         "revisions",
         "limits"
       ],
       "properties": {
         "token": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/token"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/token"
         },
         "nav": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/nav"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/nav"
         },
         "network": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/networkState"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/networkState"
         },
         "run": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v7.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v8.json#/$defs/run"
         },
         "notice": {
           "type": "object",
@@ -395,7 +254,7 @@
           ],
           "properties": {
             "code": {
-              "$ref": "https://www.sidefx.io/contracts/query/workbench-author/v1.json#/properties/notice"
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-author/v2.json#/properties/notice"
             }
           }
         },
@@ -434,7 +293,7 @@
               "type": "boolean"
             },
             "origin": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-draft/v1.json#/properties/origin"
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-draft/v2.json#/properties/origin"
             },
             "conversationId": {
               "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
@@ -460,21 +319,6 @@
           "type": "string",
           "maxLength": 200000,
           "$comment": "The feature's line form, when the feature has no diagnostic."
-        },
-        "requests": {
-          "type": "array",
-          "maxItems": 4,
-          "items": {
-            "$ref": "#/$defs/request"
-          }
-        },
-        "checks": {
-          "type": "array",
-          "maxItems": 100,
-          "items": {
-            "$ref": "#/$defs/check"
-          },
-          "$comment": "Newest first."
         },
         "revisions": {
           "type": "array",
@@ -567,7 +411,9 @@
             }
           }
         }
-      }
+      },
+      "unevaluatedProperties": false,
+      "$comment": "The core members here, and every member of the three parts; nothing else."
     }
   },
   "examples": [

@@ -1,0 +1,668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json",
+  "title": "Capability draft: the requests part",
+  "description": "The members the requests part contributes to one draft's view data (workbench/author-view v3 draft; src/server/workbench/authoring-requests.js builds them, src/views/workbench/author-requests.js draws them): for each check concern, the exact request a check would send, projected from the revision shown by the selected form (src/lib/authoring-projection.js, the closed data-only projection grammar), with its digest and bytes, the form it was projected with, the members of the document that form leaves out, the projection's diagnostics, its compatibility with the form's declared schema, and whether the complete admission that carries it fits its budget; and the bounds a request is held to.",
+  "$comment": "A part of workbench/author-view v3: the view composes its parts with allOf and closes them together (unevaluatedProperties), so this part names only its own members. A request that cannot be carried whole is never cut, and a form that cannot be applied is never repaired or replaced: it is not offered, and the page says why. The qualification definitions at the end are what the authoring cases' requirements hold a drawn request to (workbench/authoring-case requirements, measured by observed/authoring-contract-fidelity).",
+  "type": "object",
+  "required": [
+    "requests",
+    "requestLimits"
+  ],
+  "properties": {
+    "requests": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/request"
+      },
+      "$comment": "One per check concern, in the page's order."
+    },
+    "requestLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rulesMax",
+        "outputMaxBytes",
+        "admissionMaxBytes"
+      ],
+      "properties": {
+        "rulesMax": {
+          "type": "integer",
+          "minimum": 1,
+          "$comment": "policy/workbench authoring.projection.rulesMax: a form with more rules is refused (rules-exceeded)."
+        },
+        "outputMaxBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "$comment": "policy/workbench authoring.projection.outputMaxBytes: past it a projection is refused (expansion-exceeded)."
+        },
+        "admissionMaxBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "$comment": "policy/workbench authoring.delivery.admissionMaxBytes: the budget a request's complete serialized admission is measured against."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "stop": {
+      "enum": [
+        "destination-conflict",
+        "wildcard-mismatch",
+        "rules-exceeded",
+        "expansion-exceeded",
+        "unsupported-construct"
+      ],
+      "$comment": "The diagnostics after which a form makes no request."
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "source-missing",
+            "destination-conflict",
+            "wildcard-mismatch",
+            "rules-exceeded",
+            "expansion-exceeded",
+            "unsupported-construct"
+          ],
+          "$comment": "source-missing: a rule's source member is absent, so its destination is omitted, never invented (the request is still made). destination-conflict: a destination already holds a different value, or a container of another kind. wildcard-mismatch: a rule's * segments in from and to do not pair up. rules-exceeded: the form has more rules than policy/workbench authoring.projection.rulesMax. expansion-exceeded: the projected request is larger than authoring.projection.outputMaxBytes. unsupported-construct: a rule the closed projection grammar cannot apply (the request's root as a destination, a * over a value that is not an array, an array element written past the array's end)."
+        },
+        "rule": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 199,
+          "$comment": "The index of the rule it is about, when it is about one (a form has at most workbench/authoring-profile v1 rules' 200)."
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pointer",
+          "$comment": "The first source or destination pointer it is about, when it is about one."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 2,
+          "$comment": "How many places the rule met it, when more than one (one diagnostic per rule and code)."
+        }
+      }
+    },
+    "conformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "conforms",
+            "violates",
+            "unavailable"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "schema-unsupported",
+            "schema-invalid",
+            "time",
+            "depth"
+          ],
+          "$comment": "Why it could not be judged: the schema is outside the vocabulary the website evaluates, it does not compile, or the evaluation passed its time or depth bound."
+        },
+        "errors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/finding"
+          },
+          "$comment": "The first places the request was refused, and the keyword that refused each."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "violates"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "errors"
+            ],
+            "not": {
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          },
+          "else": {
+            "not": {
+              "required": [
+                "errors"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "conforms"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "not": {
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "$comment": "The projected request against the form's declared schema (the consumer's evaluator), when the form declares one: an incompatibility is shown, never repaired."
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concern",
+        "form",
+        "diagnostics",
+        "fits"
+      ],
+      "properties": {
+        "concern": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/concern"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1048576,
+          "$comment": "The exact request text a check of this concern would send, complete (canonical-json.v1). Absent when the form makes no request."
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
+          "$comment": "utf8-text.v1 over the text."
+        },
+        "chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "The text's UTF-8 length."
+        },
+        "form": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/authoring-check/v1.json#/$defs/formPin",
+          "$comment": "The form the request is projected with: the one a check asked now would pin."
+        },
+        "omitted": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/pointer"
+          },
+          "$comment": "The members of the document the form leaves out of the request: the largest members none of whose content the request carries, as pointers into the source {document, candidate}, in document order by member name; at most policy/workbench authoring.projection.omittedListed of them."
+        },
+        "omittedMore": {
+          "type": "integer",
+          "minimum": 1,
+          "$comment": "How many more members are left out than omitted lists (never dropped silently)."
+        },
+        "diagnostics": {
+          "type": "array",
+          "maxItems": 601,
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          },
+          "$comment": "In rule order. At most one per rule and code: of source-missing, destination-conflict and unsupported-construct per rule (a wildcard-mismatch or an unreadable pointer stops a rule before it reads), and one expansion-exceeded or rules-exceeded per form: 3 x 200 rules + 1."
+        },
+        "conformance": {
+          "$ref": "#/$defs/conformance"
+        },
+        "admissionBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "$comment": "The UTF-8 length of the complete serialized admission that would carry this request, envelope and escaping included."
+        },
+        "fits": {
+          "type": "boolean",
+          "$comment": "Whether a check of this concern can be offered: the form made a request and the complete admission that carries it fits its budget. A check that does not fit is refused, never cut."
+        }
+      },
+      "dependentRequired": {
+        "text": [
+          "digest",
+          "chars",
+          "bytes",
+          "omitted"
+        ],
+        "digest": [
+          "text"
+        ],
+        "chars": [
+          "text"
+        ],
+        "bytes": [
+          "text"
+        ],
+        "omitted": [
+          "text"
+        ],
+        "omittedMore": [
+          "omitted"
+        ],
+        "conformance": [
+          "text"
+        ],
+        "admissionBytes": [
+          "text"
+        ]
+      },
+      "if": {
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "diagnostics": {
+            "items": {
+              "properties": {
+                "code": {
+                  "const": "source-missing"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "else": {
+        "properties": {
+          "fits": {
+            "const": false
+          },
+          "diagnostics": {
+            "contains": {
+              "required": [
+                "code"
+              ],
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/stop"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "$comment": "With a request: only source-missing diagnostics (an omitted member, never an invented one). Without one: a diagnostic that stopped the form, and the check is not offered."
+    },
+    "qualification": {
+      "$comment": "What a case's requirement holds one drawn request to (subject view, a pointer to /requests/<index>, after checks). Generic: no capability, profile or member name of a declared form.",
+      "$defs": {
+        "declared": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/request"
+            }
+          ],
+          "required": [
+            "text",
+            "form"
+          ],
+          "properties": {
+            "form": {
+              "required": [
+                "profile"
+              ],
+              "properties": {
+                "source": {
+                  "const": "profile"
+                }
+              },
+              "type": "object"
+            },
+            "fits": {
+              "const": true
+            }
+          },
+          "$comment": "Projected with the form a retained profile definition declares for the concern, and offered.",
+          "type": "object"
+        },
+        "omissions": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/qualification/$defs/declared"
+            }
+          ],
+          "required": [
+            "omitted"
+          ],
+          "properties": {
+            "omitted": {
+              "minItems": 1,
+              "items": {
+                "pattern": "^/document(?:/|$)",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "$comment": "A declared form that leaves members of the document out, and the page names them.",
+          "type": "object"
+        },
+        "grammar": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/request"
+            }
+          ],
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "form": {
+              "properties": {
+                "source": {
+                  "const": "grammar"
+                }
+              },
+              "type": "object"
+            },
+            "fits": {
+              "const": true
+            }
+          },
+          "$comment": "Projected with the grammar's own form (no declared form applies to the concern), and offered.",
+          "type": "object"
+        },
+        "refused": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/request"
+            }
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "text"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "admissionBytes"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "properties": {
+            "form": {
+              "properties": {
+                "source": {
+                  "const": "profile"
+                }
+              },
+              "type": "object"
+            },
+            "fits": {
+              "const": false
+            }
+          },
+          "$comment": "A declared form that cannot be applied: no request is made or offered, and the form is not replaced by another.",
+          "type": "object"
+        },
+        "destination-conflict": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/qualification/$defs/refused"
+            }
+          ],
+          "properties": {
+            "diagnostics": {
+              "contains": {
+                "required": [
+                  "code",
+                  "rule",
+                  "at"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "destination-conflict"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "wildcard-mismatch": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/qualification/$defs/refused"
+            }
+          ],
+          "properties": {
+            "diagnostics": {
+              "contains": {
+                "required": [
+                  "code",
+                  "rule"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "wildcard-mismatch"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "rules-exceeded": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/qualification/$defs/refused"
+            }
+          ],
+          "properties": {
+            "diagnostics": {
+              "contains": {
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "rules-exceeded"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "expansion-exceeded": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/qualification/$defs/refused"
+            }
+          ],
+          "properties": {
+            "diagnostics": {
+              "contains": {
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "expansion-exceeded"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "unsupported-construct": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/qualification/$defs/refused"
+            }
+          ],
+          "properties": {
+            "diagnostics": {
+              "contains": {
+                "required": [
+                  "code",
+                  "rule"
+                ],
+                "properties": {
+                  "code": {
+                    "const": "unsupported-construct"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "requests": [
+        {
+          "concern": "profile",
+          "text": "{\"profile\":{\"id\":\"example-profile.v1\"}}",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "chars": 38,
+          "bytes": 38,
+          "form": {
+            "source": "grammar",
+            "id": "sidefx-capability-authoring",
+            "revision": "1",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "omitted": [
+            "/document/contracts",
+            "/document/feature",
+            "/document/grammar",
+            "/document/mechanic",
+            "/document/proof"
+          ],
+          "diagnostics": [],
+          "admissionBytes": 512,
+          "fits": true
+        },
+        {
+          "concern": "proof",
+          "text": "{\"samples\":[{\"label\":\"one\"},{\"label\":\"two\"}],\"subject\":\"example-capability\"}",
+          "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "chars": 76,
+          "bytes": 76,
+          "form": {
+            "source": "profile",
+            "id": "example-profile.v1",
+            "revision": "2",
+            "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "contractId": "example-proof-request.v1",
+            "profile": {
+              "id": "example-profile.v1",
+              "revision": "2",
+              "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+            }
+          },
+          "omitted": [
+            "/document/contracts",
+            "/document/feature/inquiries",
+            "/document/proof/cases/0/input",
+            "/document/proof/cases/1/input"
+          ],
+          "omittedMore": 4,
+          "diagnostics": [
+            {
+              "code": "source-missing",
+              "rule": 2,
+              "at": "/document/proof/cases/1/expect",
+              "count": 2
+            }
+          ],
+          "conformance": {
+            "state": "violates",
+            "errors": [
+              {
+                "at": "/samples/1",
+                "keyword": "required"
+              }
+            ]
+          },
+          "admissionBytes": 520,
+          "fits": true
+        },
+        {
+          "concern": "contracts",
+          "form": {
+            "source": "profile",
+            "id": "example-profile.v1",
+            "revision": "2",
+            "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+            "profile": {
+              "id": "example-profile.v1",
+              "revision": "2",
+              "digest": "sha256:dea46621bc264626b02beef31c62bd2c8a5deaccd05fb20644ca51abc7c507bc"
+            }
+          },
+          "diagnostics": [
+            {
+              "code": "destination-conflict",
+              "rule": 1,
+              "at": "/contract"
+            }
+          ],
+          "fits": false
+        }
+      ],
+      "requestLimits": {
+        "rulesMax": 64,
+        "outputMaxBytes": 262144,
+        "admissionMaxBytes": 589824
+      }
+    }
+  ]
+}

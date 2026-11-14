@@ -22,6 +22,11 @@
  * Digest domains (P04), named in contracts/workbench/authoring-defs: canonical-json.v1 for documents, schemas, cases and
  * requests (./composition.js canonicalJson, UTF-8, SHA-256), utf8-text.v1 for a text's exact bytes (the feature's line
  * form, a source artifact, a request text as an estate call received it). No policy is imported: every bound is injected.
+ *
+ * Its neighbours (docs/authoring-conformance-plan.md, the conformance build's module split), each Ring 0 and pure:
+ *   ./authoring-evidence.js    the final call's correlation and a check's drawn state (bindingOf, evidenceState)
+ *   ./authoring-projection.js  the closed, data-only projection grammar a request form is applied with
+ *   ./authoring-profile.js     profile deliveries, definitions and candidate assessments
  */
 import crypto from 'node:crypto';
 import { canonicalJson } from './composition.js';
@@ -44,7 +49,8 @@ export { canonicalJson };
  *   proof: {cases: ProofCase[]},
  * }} AuthoringDocument
  * @typedef {'grammar'|'feature'|'contracts'|'mechanic'|'proof'} Concern
- * @typedef {'feature'|'contracts'|'mechanic'|'proof'} CheckConcern
+ * @typedef {'feature'|'contracts'|'mechanic'|'proof'|'profile'} CheckConcern
+ *   contracts/workbench/authoring-check v1 concern: profile asks for the document's profile definition.
  * @typedef {{concern: Concern, code: string, pointer: string, keyword?: string, at?: string}} Diagnostic
  * @typedef {{domain: 'canonical-json.v1'|'utf8-text.v1', digest: string, bytes?: number}} Artifact
  * @typedef {'absent'|'supported'|'unsupported'|'invalid'} SchemaState
@@ -68,8 +74,8 @@ export { canonicalJson };
 /** The grammar this module implements. */
 export const GRAMMAR = Object.freeze(/** @type {Grammar} */ ({ id: 'sidefx-capability-authoring', version: 1 }));
 
-/** The concerns a person can ask the estate to check, in the page's order. */
-export const CHECK_CONCERNS = Object.freeze(/** @type {CheckConcern[]} */ (['feature', 'contracts', 'mechanic', 'proof']));
+/** The concerns a person can ask the estate to check, in the page's order (contracts/workbench/authoring-check v1 concern). */
+export const CHECK_CONCERNS = Object.freeze(/** @type {CheckConcern[]} */ (['feature', 'contracts', 'mechanic', 'proof', 'profile']));
 
 /** SHA-256 of a text's exact UTF-8 bytes, as sha256:<hex> (utf8-text.v1). @param {string} text */
 export const sha256 = (text) => `sha256:${crypto.createHash('sha256').update(text, 'utf8').digest('hex')}`;
@@ -277,13 +283,16 @@ export function construct(doc, judges) {
   };
 }
 
+
 // ------------------------------------------------------------------ requests to the estate (checks)
 
 /**
- * The request a check of one concern sends to the estate: the concern's part of the document as the estate's
- * composition capabilities read a request (a capability id and that part), as canonical-json.v1 text. The estate call
- * receives exactly this text as its input; its digest (utf8-text.v1 over the text) is what binds the estate's answer to
- * this candidate. Members not written yet are absent, never invented.
+ * The request a check of one concern sends to the estate under the grammar's own form: the concern's part of the
+ * document as the estate's composition capabilities read a request (a capability id and that part; the profile concern
+ * the document's profile alone), as canonical-json.v1 text. policy/workbench authoring.grammarForms states the same
+ * forms as projection rules (src/server/workbench/authoring-requests.js; ./authoring-projection.js applies them), and
+ * reproduces exactly this text. Its digest (utf8-text.v1 over the text) is what binds the estate's answer to this
+ * candidate. Members not written yet are absent, never invented.
  * @param {AuthoringDocument} doc @param {CheckConcern} concern
  * @returns {{text: string, digest: string}}
  */
@@ -298,62 +307,9 @@ export function requestOf(doc, concern) {
         ? { capabilityId: id, contracts: doc.contracts }
         : concern === 'mechanic'
           ? { capabilityId: id, profile: doc.profile, mechanic: doc.mechanic }
-          : { capabilityId: id, inputContract: doc.contracts.input, proof: doc.proof };
+          : concern === 'profile'
+            ? { profile: doc.profile }
+            : { capabilityId: id, inputContract: doc.contracts.input, proof: doc.proof };
   const text = canonicalJson(request);
   return { text, digest: sha256(text) };
-}
-
-// ------------------------------------------------------------------ evidence (P02, P03)
-
-/**
- * What a run's output says about one check (the estate's own record of its calls): the call that received exactly the
- * check's request text, and that capability's own result. Reads the output only; judges nothing in the result.
- *   exact        a call received exactly the request text, and the output carries that capability's result
- *   no-result    a call received exactly the request text, but the output carries no result of that capability
- *   other-input  the run called a capability with another request text: the estate judged something else
- *   no-call      the run called no capability with a request text
- * The request text a call received is its input's `input` member (or its payload's): the estate's composition
- * capabilities take {input: <request text>} (their declared request contracts, read 2026-11-14).
- * @param {Record<string, any>} output the run's output, as delivered @param {string} requestText
- * @returns {{binding: 'exact'|'no-result'|'other-input'|'no-call', target?: string, callDigest?: string, result?: Record<string, unknown>}}
- */
-export function bindingOf(output, requestText) {
-  const turns = Array.isArray(output.turns) ? output.turns : [];
-  /** @param {any} t @returns {string | undefined} */
-  const sent = (t) => {
-    const i = t && typeof t.input === 'object' && t.input !== null ? t.input : undefined;
-    const v = i && typeof i.input === 'string' ? i.input : i && i.payload && typeof i.payload === 'object' && typeof i.payload.input === 'string' ? i.payload.input : undefined;
-    return v;
-  };
-  const calls = turns.filter((/** @type {any} */ t) => t && t.action === 'CALL' && typeof t.capability === 'string' && sent(t) !== undefined);
-  if (!calls.length) return { binding: 'no-call' };
-  const exact = calls.filter((/** @type {any} */ t) => sent(t) === requestText);
-  if (!exact.length) return { binding: 'other-input', target: calls.at(-1).capability, callDigest: sha256(/** @type {string} */ (sent(calls.at(-1)))) };
-  const call = exact.at(-1);
-  const inv = output.invocationResult;
-  const result = inv && typeof inv === 'object' && inv.executionTarget === call.capability && inv.result && typeof inv.result === 'object' && !Array.isArray(inv.result) ? inv.result : undefined;
-  return { binding: result ? 'exact' : 'no-result', target: call.capability, callDigest: sha256(requestText), ...(result ? { result } : {}) };
-}
-
-/**
- * A check as the draft page draws it, from what is kept and what the conversation says of its turn (contracts/workbench/
- * authoring-defs evidenceState). Exact evidence is about the candidate it was asked about: bound when that is the
- * candidate as it stands, stale otherwise. Nothing else is ever drawn as about the candidate.
- * @param {{candidateDigest: string, evidence?: {binding: string, resultOmitted?: true}}} check
- * @param {string} current the candidate's digest now
- * @param {string | undefined} phase the turn's phase in its conversation (undefined when the turn is gone)
- * @param {boolean} [unreadable] the run's output could not be read just now
- * @returns {'proposed'|'running'|'bound'|'stale'|'unbound'|'incomplete'|'ended'|'unavailable'}
- */
-export function evidenceState(check, current, phase, unreadable = false) {
-  const e = check.evidence;
-  if (e) {
-    if (e.binding === 'other-input' || e.binding === 'no-call') return 'unbound';
-    if (e.binding === 'no-result' || e.resultOmitted) return 'incomplete';
-    return check.candidateDigest === current ? 'bound' : 'stale';
-  }
-  if (phase === 'ready') return 'proposed';
-  if (phase === 'admitting' || phase === 'running') return 'running';
-  if ((phase === 'completed' || phase === 'failed') && unreadable) return 'unavailable';
-  return 'ended';
 }

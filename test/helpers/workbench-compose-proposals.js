@@ -3,7 +3,9 @@
  * OV3's proposals in the crawls (docs/capability-composer-plan.md CB2, CC9, CC2, CC3, CC6; screens 22 to 24, 26): the
  * proposals track's file, called by ./workbench-compose.js driveCompose after the ask track. Each proposal is OV3's
  * answer to an ask in the story composition's own conversation, asked, approved and followed through the panel's
- * rendered forms, the fake run answering with the proposal as its reply (planRuns reply). Each proposal is built from
+ * rendered forms, the fake run answering with the proposal as its reply (planRuns reply), or once as the final capability's
+ * structured outcome its output carries (planRuns given: the output contract's route-shaped example, its result the
+ * proposal; C09, kept whole and recognized there). Each proposal is built from
  * workbench/composition-proposal's own examples, with the story composition's real card and binding ids; a capability
  * no catalog lists is taken from workbench/compose/proposal's example of one. Every apply and dismiss is posted through a
  * form the tray or the inspector rendered (submit), its fields set only where a post must reach what the page offers no
@@ -95,12 +97,18 @@ export async function driveProposals(c) {
 
   /**
    * Ask OV3 from the panel (nothing selected, so it is about the whole candidate) and approve the turn there, the run
-   * answering `reply`; then follow it as the panel's page polls, and the composer again. Returns the turn and the
-   * composer as rendered once it finished.
-   * @param {string} label @param {string} reply
+   * answering `reply`, or carrying `structured` as its final capability's structured outcome (the output contract's
+   * route-shaped example with that result, its own prose reply beside it); then follow it as the panel's page polls, and
+   * the composer again. Returns the turn and the composer as rendered once it finished.
+   * @param {string} label @param {string} reply @param {unknown} [structured]
    */
-  async function proposalAnswered(label, reply) {
-    owner.fake.planRuns({ reply });
+  async function proposalAnswered(label, reply, structured) {
+    if (structured === undefined) owner.fake.planRuns({ reply });
+    else {
+      const routed = structuredClone(schemaOf('external/sfx-api/output.schema.json').examples.find((/** @type {any} */ e) => e.output?.invocationResult?.result)).output;
+      routed.invocationResult.result = structured;
+      owner.fake.planRuns({ given: routed });
+    }
     const page = await expect(b, `proposals: the composer (${label})`, at, 200);
     const asked = await submit(b, `proposals: ask OV3 (${label})`, page, at, ASK, { set: { instruction } });
     noticed(asked, 'asked', 'the ask is a turn waiting for approval');
@@ -265,10 +273,10 @@ export async function driveProposals(c) {
     layout: [{ op: 'move', card: k2.id, ...placeFor(k2At, k2At, []) }],
     meaning: [{ op: 'unbind', binding: drawn.id }],
   };
-  answered = await proposalAnswered('a proposal that removes a binding', JSON.stringify(tidy));
+  answered = await proposalAnswered('a proposal that removes a binding, as the final capability\'s structured outcome', JSON.stringify(tidy), tidy);
   const p3 = answered.turn;
   page = answered.page;
-  assert.ok(applyForm(page, p3, 'layout') && applyForm(page, p3, 'meaning'), 'a proposal for the candidate as it stands offers both parts');
+  assert.ok(applyForm(page, p3, 'layout') && applyForm(page, p3, 'meaning'), 'a proposal for the candidate as it stands offers both parts, recognized in the structured outcome the turn kept (C09)');
   r = await submit(b, 'proposals: apply a proposal made for an earlier revision', page, at, { intent: 'compose-apply', turn: p3, part: 'layout' }, { set: { turn: p2 } });
   noticed(r, 'proposal-stale', 'a proposal made for an earlier revision is never applied (6.4)');
   r = await submit(b, 'proposals: apply an answer that is not a proposal', page, at, { intent: 'compose-apply', turn: p3, part: 'layout' }, { set: { turn: proseTurns[0] } });

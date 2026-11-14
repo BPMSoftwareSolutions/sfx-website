@@ -21,7 +21,9 @@
  *       in flight per run); every phase is a run state the API answered or a retained result.
  *   W5  an ended run's output is read once and kept as a bounded snapshot with its digest and read time, with
  *       the run's declared outcome beside it (docs/gcp-integration-plan.md J3) and its evidence, one read each of
- *       its events and graph (./review.js); past turns render from the store.
+ *       its events and graph (./review.js); past turns render from the store. The snapshot keeps the final
+ *       capability's structured outcome whole within its bound, or records that it was not kept and why, never a
+ *       part of it (Consumer Stability C09; workbench/retained-result v1).
  *   X2  a running turn is followed (./observe.js: the run's event stream, read with the viewer's bearer, reduced
  *       to the progress the state answer's revision and observation repeat); following is a read, never an
  *       admission, and the follower holds the bearer only while the viewer's session lasts (X11).
@@ -51,6 +53,8 @@ import { ContentConflictError, ContentContractError } from '../../store/content/
 import { createWorkbenchStore, documentId, principalOf } from './store.js';
 import { createObserver } from './observe.js';
 import { recordNaming } from '../../lib/carried-record.js';
+import { outcomeContract, structuredFit } from '../../lib/outcome.js';
+import { resolvePointer } from '../../lib/projection.js';
 
 /** @typedef {import('./store.js').Row} Row */
 /** @typedef {import('../../policy/workbench.js').WorkbenchPolicy} WorkbenchPolicy */
@@ -94,9 +98,10 @@ import { recordNaming } from '../../lib/carried-record.js';
  * @typedef {(service: Record<string, any>, status: string, principalId: string, token: string) => Promise<string | undefined>} MeaningOf
  */
 /**
- * Each finished turn's answer as drawn (./outcomes.js): its published view, the generic view or Markdown. Reads the
- * views store only; never the API.
- * @typedef {(turns: any[], principalId: string) => Promise<Map<string, import('../../lib/outcome-view.js').OutcomeModel>>} AnswersOf
+ * Each finished turn's answer as drawn (./outcomes.js): its published view, the generic view or Markdown; the answer is
+ * the turn's kept structured outcome when it kept one, with OV3's reply drawn beside it. Reads the views store only;
+ * never the API.
+ * @typedef {(turns: any[], principalId: string) => Promise<Map<string, import('./outcomes.js').DrawnAnswer>>} AnswersOf
  */
 
 /** Phases that change without a post: the page polls while its latest turn is in one. */
@@ -340,8 +345,29 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
   }
 
   /**
+   * The final capability's structured outcome as a turn keeps it (Consumer Stability C09; docs/consumer-stability-audit.md
+   * F03; workbench/retained-result v1): the document OV3's output carries at policy retained.structuredPointer, whole and
+   * exactly as answered when it is within the one rule the classifier draws by (src/lib/outcome.js structuredFit: the
+   * outcome parse bounds and retained.structuredMaxBytes), else the record that it was not kept, which bound it passed
+   * and the contract it named. Never a part of it: no field is chosen, nothing is summarized. Nothing when the output
+   * carries no JSON object or array there.
+   * @param {Record<string, unknown>} o
+   * @returns {{structured: unknown} | {structuredOmitted: Record<string, unknown>} | {}}
+   */
+  function structuredOf(o) {
+    const value = resolvePointer(o, policy.retained.structuredPointer);
+    if (value === null || typeof value !== 'object') return {};
+    const fit = structuredFit(value, { parseMaxDepth: policy.outcomes.parseMaxDepth, parseMaxMembers: policy.outcomes.parseMaxMembers, structuredMaxBytes: policy.retained.structuredMaxBytes });
+    if (fit.within) return { structured: value };
+    const contractId = outcomeContract(value);
+    const { within: _within, ...omitted } = fit;
+    return { structuredOmitted: { ...omitted, ...(contractId ? { contractId } : {}) } };
+  }
+
+  /**
    * The bounded snapshot of OV3's output a turn keeps: only strings, codes and counts where the conversation
-   * contract expects them, each within the policy's bounds.
+   * contract expects them, each within the policy's bounds, and the final capability's structured outcome whole or
+   * recorded as not kept (structuredOf).
    * @param {Record<string, unknown>} o
    */
   function outputOf(o) {
@@ -366,7 +392,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     const steps = turns.map(stepOf).filter(Boolean).slice(0, retained.stepsMax);
     out.steps = steps;
     if (turns.length > steps.length) out.stepsOmitted = turns.length - steps.length;
-    return out;
+    return { ...out, ...structuredOf(o) };
   }
 
   /**
@@ -398,16 +424,17 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
 
   /**
    * The run's declared outcome as answered (docs/gcp-integration-plan.md 6.4, J3), beside OV3's output: the final
-   * capability's structured outcome when OV3's output carries it (invocationResult.result, the last call's whole
-   * outcome document), else OV3's own output. Its contract, its status (status, else disposition: the outcome
-   * variant) and the codes, digests, sizes and revisions at its top level and one level down, bounded by
-   * evidence.fieldsMax. Generic: no variant or field is named (GD4); a value that is not a code, a revision or a
-   * count is never kept.
+   * capability's structured outcome when OV3's output carries it (at policy retained.structuredPointer: the last call's
+   * whole outcome document, which the turn's result keeps whole, structuredOf), else OV3's own output. Its contract, its
+   * status (status, else disposition: the outcome variant) and the codes, digests, sizes and revisions at its top level
+   * and one level down, bounded by evidence.fieldsMax: the run card's line and the evidence's basis, an index of the
+   * document and never its place (C09). Generic: no variant or field is named (GD4); a value that is not a code, a
+   * revision or a count is never kept here.
    * @param {Record<string, unknown>} output
    */
   function outcomeOf(output) {
-    const invocation = /** @type {Record<string, unknown> | undefined} */ (isPlain(output.invocationResult) ? output.invocationResult : undefined);
-    const nested = invocation && isPlain(invocation.result) ? /** @type {Record<string, unknown>} */ (invocation.result) : undefined;
+    const found = resolvePointer(output, policy.retained.structuredPointer);
+    const nested = isPlain(found) ? /** @type {Record<string, unknown>} */ (found) : undefined;
     const doc = nested && typeof nested.contractId === 'string' && CODE.test(nested.contractId) ? nested : output;
     /** @type {Record<string, any>} */
     const outcome = { fields: [] };
@@ -998,9 +1025,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
 
     /**
      * Each finished turn's answer as drawn (docs/outcome-views-plan.md 4.4): what a conversation's page and a
-     * composition's OV3 panel both draw. Reads the views store only: it calls no API and admits nothing.
+     * composition's OV3 panel both draw, and what the composer recognizes proposals in: its kept structured outcome when
+     * it kept one (V1, C09), with OV3's reply drawn beside it. Reads the views store only: it calls no API and admits
+     * nothing.
      * @param {string} principalId @param {any[]} turns
-     * @returns {Promise<Map<string, import('../../lib/outcome-view.js').OutcomeModel>>}
+     * @returns {Promise<Map<string, import('./outcomes.js').DrawnAnswer>>}
      */
     async answers(principalId, turns) {
       return answersOf ? answersOf(turns, principalId) : new Map();

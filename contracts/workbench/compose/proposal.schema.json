@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/proposal/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/proposal/v2.json",
   "title": "Capability Composer: OV3's proposals",
   "description": "The proposals OV3 answered in a composition's own conversation, each by the turn that carried it, as the composer draws them (docs/capability-composer-plan.md CC9, CC2, CC3; screens 22 to 24, 26): in the OV3 panel, the proposal tray of its turn (made for which revision, OV3's summary, the layout part and the meaning part, each with its own Apply, and Dismiss); on the canvas and in the outline, the proposal the person is looking at, ghosted; in the inspector, its meaning part operation by operation (?inspect=proposal&turn=).",
-  "$comment": "CC9: an OV3 answer is a proposal only when it is an outcome naming the contract id policy/workbench compose.proposal pins and is valid against workbench/composition-proposal v1; one that names it and is not is a violation, shown as an answer with nothing to apply. Nothing here applies anything: each part is applied by the person's own post (workbench/input/compose-apply), and the server applies what the kept answer says. CC2: the layout part and the meaning part are separate members with separate states. CC3: each capability a place names is resolved against the person's own catalog read, and its declaration is the details read's (declared), or the catalog lists no such capability (not-declared), or it could not be read just now (unavailable). CC4: a bind is drawn as a claim; nothing here says whether it holds. CC5, 6.4: a proposal made for an earlier revision of the candidate is stale: shown as what it was, never drawn on the candidate as it stands, never applied. CC14: every word about a capability or a contract arrives here from a read or from the kept answer; OV3's summary is OV3's.",
+  "$comment": "CC9: an OV3 answer is a proposal only when it is an outcome naming the contract id policy/workbench compose.proposal pins and is valid against workbench/composition-proposal v1; one that names it and is not is a violation, shown as an answer with nothing to apply. Nothing here applies anything: each part is applied by the person's own post (workbench/input/compose-apply), and the server applies what the kept answer says. CC2: the layout part and the meaning part are separate members with separate states. CC3: each capability a place names is resolved against the person's own catalog read, and its declaration is the details read's (declared), or the catalog lists no such capability (not-declared), or it could not be read just now (unavailable). CC4: a bind is drawn as a claim; nothing here says whether it holds. CC5, 6.4: a proposal made for an earlier revision of the candidate is stale: shown as what it was, never drawn on the candidate as it stands, never applied. CC14: every word about a capability or a contract arrives here from a read or from the kept answer; OV3's summary is OV3's. v2 (docs/consumer-stability-audit.md F03, C09): every item names the contract its recognized answer names (contractId), since a finished turn may draw two answers (its kept structured outcome and OV3's reply beside it) and the proposal is recognized in either.",
   "$defs": {
     "proposals": {
       "type": "object",
@@ -72,7 +72,8 @@
         "turn",
         "conversationId",
         "readAt",
-        "state"
+        "state",
+        "contractId"
       ],
       "$comment": "One answer that names the proposal contract. state: proposed (made for the candidate as it stands and not dismissed, with a part still to apply); stale (made for an earlier revision, never applied: 6.4); applied (every part it has is applied); dismissed (by the person); violation (it names the proposal contract and does not meet it, or names a card or binding the candidate it was made for does not hold: shown as an answer, nothing to apply, screen 26). A violation carries only what it violates; every other state carries the record as answered and its two parts as resolved for drawing.",
       "properties": {
@@ -92,6 +93,10 @@
         "readAt": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
           "$comment": "When the answer was read (the turn's result)."
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId",
+          "$comment": "v2 (Consumer Stability C09; docs/consumer-stability-audit.md F03): the contract the recognized answer names, policy/workbench compose.proposal, as data: the panel draws the proposal in place of that answer only, and every other answer the turn kept (its structured outcome, or OV3's reply drawn beside it) as the conversation draws it; a violation names it."
         },
         "state": {
           "enum": [
@@ -803,6 +808,7 @@
           "conversationId": "c0compose0001",
           "runId": "run-7f3a9c21",
           "readAt": "2026-11-09T09:17:45.000Z",
+          "contractId": "composition-change-proposal.v1",
           "state": "violation",
           "violation": {
             "pointer": "/meaning/0",
@@ -816,6 +822,7 @@
           "conversationId": "c0compose0001",
           "runId": "run-2b8e4d10",
           "readAt": "2026-11-09T09:26:53.000Z",
+          "contractId": "composition-change-proposal.v1",
           "state": "proposed",
           "record": {
             "contractId": "composition-change-proposal.v1",
@@ -976,6 +983,7 @@
           "turn": "t0proposal2",
           "conversationId": "c0compose0001",
           "readAt": "2026-11-09T09:40:02.000Z",
+          "contractId": "composition-change-proposal.v1",
           "state": "proposed",
           "record": {
             "contractId": "composition-change-proposal.v1",
@@ -1022,6 +1030,7 @@
           "turn": "t0proposal3",
           "conversationId": "c0compose0001",
           "readAt": "2026-11-09T09:12:00.000Z",
+          "contractId": "composition-change-proposal.v1",
           "state": "stale",
           "record": {
             "contractId": "composition-change-proposal.v1",
@@ -1051,6 +1060,7 @@
           "turn": "t0proposal4",
           "conversationId": "c0compose0001",
           "readAt": "2026-11-09T09:30:00.000Z",
+          "contractId": "composition-change-proposal.v1",
           "state": "applied",
           "record": {
             "contractId": "composition-change-proposal.v1",
@@ -1097,6 +1107,7 @@
           "turn": "t0proposal5",
           "conversationId": "c0compose0001",
           "readAt": "2026-11-09T09:35:00.000Z",
+          "contractId": "composition-change-proposal.v1",
           "state": "dismissed",
           "dismissed": "2026-11-09T09:36:00.000Z",
           "record": {

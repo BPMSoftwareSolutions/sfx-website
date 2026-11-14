@@ -12,23 +12,32 @@
  *   edit, restore                       one change of meaning: a conditional write of the draft and one kept,
  *                                       immutable revision; refused when the form was rendered for an earlier revision
  *   ask                                 one estate check: an OV3 turn proposed in the person's own conversation with the
- *                                       concern's exact request text (only the person's approval there admits it, W1)
- *   checksOf                            the draft's checks as drawn: the turn's phase from the person's conversation and,
- *                                       once its run has an output, the estate's evidence read once through the
- *                                       established readRunOutput with the person's own bearer and kept with the check
+ *                                       concern's exact request (requests.requestFor) carried as requests.admissionFor
+ *                                       says, the form it was projected with pinned (only the person's approval there
+ *                                       admits it, W1)
+ *   checksOf                            the draft's checks as drawn (evidence.checksOf)
+ *
+ * Composed of the parts each owner builds (docs/authoring-conformance-plan.md; the conformance build's module split):
+ *   requests  ./authoring-requests.js   a check's request, its form, and how it travels
+ *   evidence  ./authoring-evidence.js   the checks as drawn, their evidence and its verification
+ *   profiles  ./authoring-profiles.js   retained profile definitions, the form selection, the candidate's assessment
+ * each with the builder of its part of the draft page's view data (view(ctx), ctx a ViewContext).
  *
  * Handed read functions and the service's proposeTurn only: nothing here admits a run (X2). Nothing here interprets an
- * estate result, judges readiness or claims equivalence: evidence is bound by the exact request text and the candidate
+ * estate result, judges readiness or claims equivalence: evidence is correlated by the exact request and the candidate
  * digest, or it is not about this candidate. Log lines name drafts, revisions, checks and dispositions only, never a
  * document's words (G7).
  */
 import crypto from 'node:crypto';
 import { ContentConflictError, ContentContractError } from '../../store/content/documents.js';
-import { CHECK_CONCERNS, bindingOf, canonicalDigest, canonicalJson, construct, emptyDocument, evidenceState, namesSupportedGrammar, requestOf, sha256 } from '../../lib/authoring.js';
+import { CHECK_CONCERNS, canonicalDigest, canonicalJson, construct, emptyDocument, namesSupportedGrammar } from '../../lib/authoring.js';
 import { evaluateDeclared } from '../../lib/json-schema.js';
 import { schemas as authoringSchemas, validators as authoringValidators } from '../../generated/workbench-authoring.js';
 import { validate as validateDocument } from '../../generated/validators/workbench-authoring-document.js';
 import { createAuthoringStore } from './authoring-store.js';
+import { createEvidence } from './authoring-evidence.js';
+import { createProfiles } from './authoring-profiles.js';
+import { createRequests } from './authoring-requests.js';
 import { principalOf } from './store.js';
 
 /** @typedef {import('../../lib/authoring.js').AuthoringDocument} AuthoringDocument */
@@ -37,6 +46,29 @@ import { principalOf } from './store.js';
 /**
  * What a change of meaning made of the document, or why it made nothing.
  * @typedef {{document: AuthoringDocument} | {error: string, fields?: string[]}} Change
+ */
+/**
+ * What each part's view builder is handed (src/server/workbench/authoring-admin.js builds it once per draft page, after
+ * the checks were read): requests.view, evidence.view and profiles.view each return their part's members of the view
+ * data (workbench/author/requests, /checks, /profile v1), and nothing else.
+ * @typedef {{
+ *   principalId: string,
+ *   draft: any,
+ *   shown: {revision: number, document: AuthoringDocument, candidate: any},
+ *   readOnly: boolean,
+ *   drawn: {check: any, state: import('../../lib/authoring-evidence.js').DrawnState}[],
+ *   outcomes: Map<string, any>,
+ *   words: any,
+ *   token: string | null,
+ * }} ViewContext
+ *   draft: the draft as stored after its checks were read (its forms selection, checks, document and candidate).
+ *   shown: the revision the page shows (the draft's own, or a kept one read-only). readOnly: a kept revision is shown, so
+ *   no form may change anything. drawn: the draft's checks as drawn, newest first. outcomes: the estate's results drawn
+ *   through their outcome views, by check id. words: content/workbench-author. token: the person's bearer (reads only).
+ */
+/**
+ * The proposed turn's request, as the service takes it (src/server/workbench/service.js proposeTurn).
+ * @typedef {{conversationId?: string, objective: string, title?: string, attachment?: import('./authoring-requests.js').Attachment}} TurnRequest
  */
 
 /** The vocabulary contract's keywords: the one list of what the evaluator evaluates. */
@@ -84,14 +116,17 @@ export function vocabularyOf(schema) {
  * @param {{
  *   store: import('../../store/content/documents.js').ContentStore,
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
- *   proposeTurn: (principalId: string, req: {conversationId?: string, objective: string, title?: string}) => Promise<{disposition: string, conversationId?: string, turnId?: string}>,
+ *   proposeTurn: (principalId: string, req: TurnRequest) => Promise<{disposition: string, conversationId?: string, turnId?: string}>,
  *   conversation: (principalId: string, conversationId: string, token: string | null) => Promise<any | null>,
  *   readOutput: ((req: {runId: string, token: string}) => Promise<{kind: string, output?: Record<string, unknown>, digest?: string}>) | null,
+ *   readScenario?: import('./authoring-evidence.js').ReadScenario | null,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
  * }} deps
+ *   readScenario: the established scenario read with the person's bearer, for an execution-pinned contract's snapshot
+ *   (src/server/workbench/authoring-evidence.js); null when the API is off.
  */
-export function createAuthoring({ store, policy, proposeTurn, conversation, readOutput, logger, now }) {
+export function createAuthoring({ store, policy, proposeTurn, conversation, readOutput, readScenario = null, logger, now }) {
   const docs = createAuthoringStore({ store });
   const bounds = policy.authoring;
   const iso = () => new Date(now()).toISOString();
@@ -172,9 +207,18 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
     return 'conflict';
   }
 
+  // The parts (each owner's module), wired to each other: the profiles' selection feeds the requests, the evidence
+  // re-reads a kept check's request through the requests and hands a profile check's evidence to the profiles.
+  const profiles = createProfiles({ store, docs, settle, policy, logger, now });
+  const requests = createRequests({ policy, profiles });
+  const evidence = createEvidence({ docs, requests, profiles, conversation, readOutput, readScenario, settle, policy, judges, logger, now });
+
   return {
     bounds,
     judges,
+    requests,
+    evidence,
+    profiles,
 
     /** @param {string} principalId */
     list: (principalId) => docs.list(principalId),
@@ -306,10 +350,11 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
 
     /**
      * One estate check of one concern of the candidate as it stands: an OV3 turn proposed in the draft's own
-     * conversation (a new one the first time, or when it can take no more turns), carrying the concern's exact request
-     * text in the objective, and the check kept with the candidate and request digests it was asked about.
+     * conversation (a new one the first time, or when it can take no more turns), carrying the concern's exact request as
+     * requests.admissionFor says (refused whole when it does not fit, never cut), and the check kept with the candidate
+     * and request digests it was asked about and the form the request was projected with.
      * @param {string} principalId @param {string} draftId @param {number} revision @param {CheckConcern} concern
-     * @param {{objective: string, title: string, concern: string}} words content/workbench-author draft.checks
+     * @param {any} words content/workbench-author (requests.admissionFor reads draft.delivery and draft.concerns)
      * @returns {Promise<{disposition: 'check-asked', conversationId: string} | {disposition: string}>}
      */
     async ask(principalId, draftId, revision, concern, words) {
@@ -317,11 +362,13 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
       if (!row) return { disposition: 'not-found' };
       if (row.doc.revision !== revision) return { disposition: 'stale' };
       if (!CHECK_CONCERNS.includes(concern)) return { disposition: 'not-found' };
-      const request = requestOf(row.doc.document, concern);
-      const objective = words.objective.split('{concern}').join(words.concern).split('{request}').join(request.text);
-      if ([...objective].length > policy.limits.objectiveMaxChars) return { disposition: 'check-too-large' };
-      let proposed = await proposeTurn(principalId, { ...(row.doc.conversationId ? { conversationId: row.doc.conversationId } : {}), objective, title: words.title });
-      if (row.doc.conversationId && (proposed.disposition === 'not-found' || proposed.disposition === 'limit-turns')) proposed = await proposeTurn(principalId, { objective, title: words.title });
+      const request = await requests.requestFor(principalId, row.doc, concern);
+      const delivery = await requests.admissionFor(principalId, request, words);
+      if (!delivery.fits) return { disposition: 'check-too-large' };
+      /** @type {TurnRequest} */
+      const turn = { objective: delivery.objective, title: delivery.title, ...(delivery.attachment ? { attachment: delivery.attachment } : {}) };
+      let proposed = await proposeTurn(principalId, { ...(row.doc.conversationId ? { conversationId: row.doc.conversationId } : {}), ...turn });
+      if (row.doc.conversationId && (proposed.disposition === 'not-found' || proposed.disposition === 'limit-turns')) proposed = await proposeTurn(principalId, turn);
       if (proposed.disposition !== 'proposed' || !proposed.conversationId || !proposed.turnId) {
         return { disposition: proposed.disposition === 'limit-conversations' ? 'limit-checks' : proposed.disposition === 'busy' ? 'busy' : 'conflict' };
       }
@@ -331,6 +378,7 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
         revision,
         candidateDigest: row.doc.candidate.digest,
         requestDigest: request.digest,
+        form: request.form,
         conversationId: proposed.conversationId,
         turnId: proposed.turnId,
         requestedAt: iso(),
@@ -342,74 +390,13 @@ export function createAuthoring({ store, policy, proposeTurn, conversation, read
     },
 
     /**
-     * The draft's checks as drawn, newest first: each with its state, and once its run has an output, the estate's
-     * evidence, read once through readRunOutput with the person's own bearer and kept with the check. The request text
-     * a check is held to is recomputed from the kept revision it was asked about, and must hash to the digest the check
-     * kept: a check whose revision is no longer kept keeps what it has. Opening the page reads; it never admits (X2).
+     * The draft's checks as drawn, newest first (./authoring-evidence.js checksOf: the turn's phase from the person's
+     * conversation, and once its run has an output, the estate's evidence, read once with the person's own bearer and
+     * kept with the check). Opening the page reads; it never admits (X2).
      * @param {string} principalId @param {any} doc the draft as read @param {string | null} token the person's bearer
-     * @returns {Promise<{check: any, state: string}[]>}
      */
-    async checksOf(principalId, doc, token) {
-      /** @type {{check: any, state: string}[]} */
-      const out = [];
-      /** @type {Map<string, any>} */
-      const kept = new Map();
-      /** Each conversation read once (refreshed with the person's bearer: a read of its runs, never an admission). @type {Map<string, Promise<any>>} */
-      const conversations = new Map();
-      for (const check of [...doc.checks].reverse()) {
-        if (!conversations.has(check.conversationId)) conversations.set(check.conversationId, conversation(principalId, check.conversationId, token));
-        const conv = await conversations.get(check.conversationId);
-        const turn = conv?.turns?.find((/** @type {any} */ t) => t.turnId === check.turnId);
-        const phase = turn?.phase;
-        let unreadable = false;
-        if (!check.evidence && (phase === 'completed' || phase === 'failed') && typeof turn?.runId === 'string' && token && readOutput) {
-          const evidence = await evidenceFor(principalId, doc, check, turn.runId, token);
-          if (evidence === 'unreadable') unreadable = true;
-          else if (evidence) kept.set(check.checkId, evidence);
-        }
-        const withEvidence = kept.has(check.checkId) ? { ...check, evidence: kept.get(check.checkId) } : check;
-        out.push({ check: withEvidence, state: evidenceState(withEvidence, doc.candidate.digest, phase, unreadable) });
-      }
-      if (kept.size) {
-        const done = await settle(principalId, doc.draftId, (d) => {
-          let changed = false;
-          const checks = d.checks.map((/** @type {any} */ c) => (!c.evidence && kept.has(c.checkId) ? ((changed = true), { ...c, evidence: kept.get(c.checkId) }) : c));
-          return changed ? { ...d, checks } : null;
-        });
-        for (const id of kept.keys()) logger.info('authoring check evidence kept', { draftId: doc.draftId, checkId: id, disposition: done });
-      }
-      return out;
-    },
+    checksOf: (principalId, doc, token) => evidence.checksOf(principalId, doc, token),
   };
-
-  /**
-   * The estate's evidence for one check from its run's output, or undefined when the run has none to read (nothing is
-   * kept: it ended without an answer), or 'unreadable' when it could not be read just now.
-   * @param {string} principalId @param {any} doc @param {any} check @param {string} runId @param {string} token
-   */
-  async function evidenceFor(principalId, doc, check, runId, token) {
-    const read = await /** @type {NonNullable<typeof readOutput>} */ (readOutput)({ runId, token });
-    if (read.kind === 'not-found') return undefined;
-    if (read.kind !== 'output' || !read.output || !read.digest) return 'unreadable';
-    // The run's output as the API answered it for this run (the client refuses an answer about another run: H4).
-    const output = /** @type {Record<string, any>} */ (read.output);
-    const asked = check.revision === doc.revision ? doc : await docs.revision(principalId, doc.draftId, check.revision);
-    if (!asked) return undefined;
-    const request = requestOf(asked.document, check.concern);
-    if (request.digest !== check.requestDigest) return undefined;
-    const found = bindingOf(output, request.text);
-    /** @type {Record<string, unknown>} */
-    const evidence = { runId, readAt: iso(), outputDigest: read.digest, binding: found.binding };
-    if (found.target) evidence.target = found.target.slice(0, 200);
-    if (found.callDigest) evidence.callDigest = found.callDigest;
-    if (found.result) {
-      const text = canonicalJson(found.result);
-      evidence.resultDigest = sha256(text);
-      if (Buffer.byteLength(text, 'utf8') <= bounds.evidenceMaxBytes) evidence.result = found.result;
-      else evidence.resultOmitted = true;
-    }
-    return evidence;
-  }
 
   /** Whether a document stays within the policy's counts. @param {AuthoringDocument} d */
   function withinPolicy(d) {

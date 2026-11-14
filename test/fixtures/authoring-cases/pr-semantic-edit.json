@@ -1,0 +1,196 @@
+{
+  "caseId": "pr-semantic-edit",
+  "subject": "tide gauge calibration",
+  "description": "A profile check verifies the candidate; the feature is then changed, which makes a new candidate, so the assessment is drawn stale and keeps its original subject. A copy of the draft starts with no checks and no assessment.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "tide-gauge-calibration-profile.v1"
+      },
+      "feature": {
+        "capabilityId": "calibrate-tide-gauge",
+        "intent": "Calibrate a tide gauge against its reference level",
+        "outcome": "An offset that brings the gauge to its reference level",
+        "inquiries": [
+          "What offset does the gauge need?"
+        ],
+        "scenario": {
+          "given": "a gauge reading two centimetres high",
+          "when": "it is calibrated",
+          "then": "its offset is minus two centimetres"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "calibrate-tide-gauge-request.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "gaugeId",
+              "readingMetres"
+            ],
+            "properties": {
+              "gaugeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "readingMetres": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "calibrate-tide-gauge.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "offset"
+            ],
+            "properties": {
+              "offset": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "ACCEPTED",
+            "classification": "success"
+          },
+          {
+            "variantId": "REFUSED",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "tide-gauge-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select reference_metres - :reading_metres as offset from gauges where gauge_id = :gauge_id"
+        },
+        "references": [
+          {
+            "role": "table",
+            "ref": "tide-gauges"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "a reading two centimetres high",
+            "input": {
+              "gaugeId": "G-7",
+              "readingMetres": 3.52
+            },
+            "expect": {
+              "path": "$.offset",
+              "equals": "-0.02"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "a reading two centimetres high": "valid"
+    }
+  },
+  "checks": [
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-tide-gauge-profile",
+        "profile": {
+          "id": "tide-gauge-calibration-profile.v1",
+          "revision": "1",
+          "digest": "sha256:9736b59137c1216d1e61d5457a8a39ef4c670408e07db49c274604d1025c5d6a"
+        },
+        "producerContract": {
+          "id": "tide-gauge-profile-result.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "profile",
+              "definition"
+            ]
+          }
+        },
+        "result": {
+          "profile": {
+            "id": "tide-gauge-calibration-profile.v1",
+            "revision": "1",
+            "digest": "sha256:9736b59137c1216d1e61d5457a8a39ef4c670408e07db49c274604d1025c5d6a"
+          },
+          "definition": {
+            "id": "tide-gauge-calibration-profile.v1",
+            "revision": "1",
+            "obligations": [
+              {
+                "id": "reference-level-recorded",
+                "description": "The reference level was recorded before calibration."
+              }
+            ]
+          },
+          "obligations": [
+            {
+              "id": "reference-level-recorded",
+              "state": "fulfilled"
+            }
+          ]
+        }
+      },
+      "expect": "bound",
+      "then": {
+        "edit": "feature",
+        "fields": {
+          "outcome": "An offset and a drift rate that bring the gauge to its reference level"
+        },
+        "expect": "stale"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "after": "checks",
+      "boundary": "profile-stale",
+      "subject": "view",
+      "pointer": "/profileVerification",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/staleAssessment",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-delivery",
+      "subject": "view",
+      "pointer": "/profileDeliveries/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/retainedDelivery",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    }
+  ],
+  "edits": [
+    {
+      "edit": "copy",
+      "fields": {
+        "capabilityId": "calibrate-tide-gauge-with-drift",
+        "title": "Tide gauge calibration with drift"
+      }
+    }
+  ]
+}

@@ -6,7 +6,8 @@
     "capability": "request-capability-from-objective-v3",
     "namespace": "sidefx:capabilities",
     "inputContract": "agent-objective-request.v1",
-    "continuationContract": "objective-pursuit-request.v1"
+    "continuationContract": "objective-pursuit-request.v1",
+    "payloadContract": "objective-pursuit-request.v1"
   },
   "limits": {
     "objectiveMaxChars": 4000,
@@ -38,7 +39,9 @@
   "retained": {
     "replyMaxChars": 64000,
     "stepsMax": 60,
-    "reasonMaxChars": 400
+    "reasonMaxChars": 400,
+    "structuredPointer": "/invocationResult/result",
+    "structuredMaxBytes": 65536
   },
   "observe": {
     "maxEventBytes": 1048576,
@@ -180,6 +183,100 @@
     "sourceMaxChars": 20000,
     "evaluationMs": 250,
     "checksKept": 20,
-    "evidenceMaxBytes": 32768
+    "evidenceMaxBytes": 32768,
+    "projection": {
+      "rulesMax": 64,
+      "outputMaxBytes": 262144,
+      "omittedListed": 200
+    },
+    "grammarForms": {
+      "feature": [
+        {
+          "from": "/document/feature/capabilityId",
+          "to": "/capabilityId"
+        },
+        {
+          "from": "/document/feature/intent",
+          "to": "/feature/intent"
+        },
+        {
+          "from": "/document/feature/outcome",
+          "to": "/feature/outcome"
+        },
+        {
+          "from": "/document/feature/inquiries",
+          "to": "/feature/inquiries"
+        },
+        {
+          "from": "/document/feature/scenario/given",
+          "to": "/feature/given"
+        },
+        {
+          "from": "/document/feature/scenario/when",
+          "to": "/feature/when"
+        },
+        {
+          "from": "/document/feature/scenario/then",
+          "to": "/feature/then"
+        }
+      ],
+      "contracts": [
+        {
+          "from": "/document/feature/capabilityId",
+          "to": "/capabilityId"
+        },
+        {
+          "from": "/document/contracts",
+          "to": "/contracts"
+        }
+      ],
+      "mechanic": [
+        {
+          "from": "/document/feature/capabilityId",
+          "to": "/capabilityId"
+        },
+        {
+          "from": "/document/profile",
+          "to": "/profile"
+        },
+        {
+          "from": "/document/mechanic",
+          "to": "/mechanic"
+        }
+      ],
+      "proof": [
+        {
+          "from": "/document/feature/capabilityId",
+          "to": "/capabilityId"
+        },
+        {
+          "from": "/document/contracts/input",
+          "to": "/inputContract"
+        },
+        {
+          "from": "/document/proof",
+          "to": "/proof"
+        }
+      ],
+      "profile": [
+        {
+          "from": "/document/profile",
+          "to": "/profile"
+        }
+      ]
+    },
+    "delivery": {
+      "admissionMaxBytes": 589824,
+      "attachmentMaxBytes": 262144
+    },
+    "verification": {
+      "snapshotMaxBytes": 65536,
+      "obligationClaims": "/obligations",
+      "execution": {
+        "resultContract": "/resultContract",
+        "profile": "/profile"
+      }
+    },
+    "profilesKept": 100
   }
 }

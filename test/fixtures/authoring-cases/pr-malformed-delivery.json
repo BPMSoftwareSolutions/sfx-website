@@ -1,0 +1,292 @@
+{
+  "caseId": "pr-malformed-delivery",
+  "subject": "orchard harvest crate labelling",
+  "description": "Three approved profile checks each answer with a definition the consumer refuses: one whose profile digest is not its definition's, one whose definition is not the profile it names, and one of another profile than the document names. Each answer still names the document's profile at execution and claims an obligation fulfilled; none is retained, the forms stay the grammar's, the page says why for each, and the candidate stays unresolved.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "orchard-crate-labelling-profile.v1"
+      },
+      "feature": {
+        "capabilityId": "label-orchard-harvest-crate",
+        "intent": "Label a harvest crate with its orchard, row and picking date",
+        "outcome": "A label printed for the crate, or a refusal naming the missing field",
+        "inquiries": [
+          "Which row was the crate picked from?"
+        ],
+        "scenario": {
+          "given": "a crate of apples picked in row twelve",
+          "when": "it is labelled",
+          "then": "the label names the orchard, row twelve and the date"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "label-orchard-harvest-crate-request.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "crateId",
+              "row"
+            ],
+            "properties": {
+              "crateId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "label-orchard-harvest-crate.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "ACCEPTED",
+            "classification": "success"
+          },
+          {
+            "variantId": "REFUSED",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "orchard-harvest-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select label from crate_labels where crate_id = :crate_id"
+        },
+        "references": [
+          {
+            "role": "table",
+            "ref": "crate-labels"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "a crate from row twelve",
+            "input": {
+              "crateId": "C-3301",
+              "row": 12
+            },
+            "expect": {
+              "path": "$.label",
+              "equals": "ORCH-12"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "a crate from row twelve": "valid"
+    }
+  },
+  "checks": [
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-orchard-profile",
+        "profile": {
+          "id": "orchard-crate-labelling-profile.v1",
+          "revision": "1",
+          "digest": "sha256:df8c8c17530358021df4a20790720d9751a4ab76d9e25adbd2fb71853c622388"
+        },
+        "producerContract": {
+          "id": "orchard-profile-result.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "profile",
+              "definition"
+            ]
+          }
+        },
+        "result": {
+          "profile": {
+            "id": "orchard-crate-labelling-profile.v1",
+            "revision": "1",
+            "digest": "sha256:e7923e153c71b70a7e1e86240719380f9a6a4227b18f53f50c0eb36c6e063320"
+          },
+          "definition": {
+            "id": "orchard-crate-labelling-profile.v1",
+            "revision": "1",
+            "obligations": [
+              {
+                "id": "label-legible",
+                "description": "Every crate label is legible at arm’s length."
+              }
+            ]
+          },
+          "obligations": [
+            {
+              "id": "label-legible",
+              "state": "fulfilled"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-orchard-profile",
+        "profile": {
+          "id": "orchard-crate-labelling-profile.v1",
+          "revision": "1",
+          "digest": "sha256:df8c8c17530358021df4a20790720d9751a4ab76d9e25adbd2fb71853c622388"
+        },
+        "producerContract": {
+          "id": "orchard-profile-result.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "profile",
+              "definition"
+            ]
+          }
+        },
+        "result": {
+          "profile": {
+            "id": "orchard-crate-labelling-profile.v1",
+            "revision": "1",
+            "digest": "sha256:4afa7f4460810a4bd7fd0d88e7958d6fcafa928756338b4d71b393350e8bf164"
+          },
+          "definition": {
+            "id": "orchard-crate-labels.v1",
+            "revision": "1",
+            "obligations": []
+          },
+          "obligations": [
+            {
+              "id": "label-legible",
+              "state": "fulfilled"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-orchard-profile",
+        "profile": {
+          "id": "orchard-crate-labelling-profile.v1",
+          "revision": "1",
+          "digest": "sha256:df8c8c17530358021df4a20790720d9751a4ab76d9e25adbd2fb71853c622388"
+        },
+        "producerContract": {
+          "id": "orchard-profile-result.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "profile",
+              "definition"
+            ]
+          }
+        },
+        "result": {
+          "profile": {
+            "id": "orchard-crate-weighing-profile.v1",
+            "revision": "1",
+            "digest": "sha256:46cc71b9190f56e1809d6b291a119615238c4aaf0f51d7940b578e3d4d4c3563"
+          },
+          "definition": {
+            "id": "orchard-crate-weighing-profile.v1",
+            "revision": "1",
+            "obligations": []
+          },
+          "obligations": [
+            {
+              "id": "label-legible",
+              "state": "fulfilled"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "after": "checks",
+      "boundary": "profile-unresolved",
+      "subject": "view",
+      "pointer": "/profileVerification",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/unresolvedAssessment",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-refused-other-profile",
+      "subject": "view",
+      "pointer": "/profileDeliveries/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/refusedDelivery",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-refused-definition",
+      "subject": "view",
+      "pointer": "/profileDeliveries/1",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/refusedDelivery",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-refused-digest",
+      "subject": "view",
+      "pointer": "/profileDeliveries/2",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/refusedDelivery",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-forms",
+      "subject": "view",
+      "pointer": "/forms/selected",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/grammarSelection",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    }
+  ]
+}
