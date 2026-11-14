@@ -72,8 +72,9 @@ const PICKS = new Set(['case', 'to']);
  * The run output the fake answers for a check, as the case's estate answer says: the output contract's own
  * route-shaped example, with the call the estate's record names and that capability's result. With structured
  * (workbench/authoring-case v4), the final call received its request as a structured value: the text it was sent,
- * parsed (left as text when it is not JSON). `sent` is always the text the final call received (a structured value's
- * canonical-json.v1 text).
+ * parsed (left as text when it is not JSON); another structured input is the same request with one member more (its
+ * text with one character more parses to an equal value, which would be no other input at all). `sent` is always the
+ * text the final call received (a structured value's canonical-json.v1 text).
  * @param {{answer: string, target?: string, result?: Record<string, unknown>, structured?: boolean, calls?: {target?: string, request: {from?: string, text?: string}}[]}} estate @param {string} requestText
  */
 function estateOutput(estate, requestText) {
@@ -106,6 +107,7 @@ function estateOutput(estate, requestText) {
     } catch {
       value = undefined;
     }
+    if (estate.answer === 'other-input' && value !== null && typeof value === 'object' && !Array.isArray(value)) value = { ...value, rewritten: true };
     if (value !== null && typeof value === 'object') final.input = { input: value };
   }
   const received = final?.input?.input;

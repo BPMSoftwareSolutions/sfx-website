@@ -1235,9 +1235,16 @@
           "additionalProperties": false,
           "required": [
             "obligationClaims",
-            "execution"
+            "execution",
+            "snapshotMaxBytes"
           ],
           "properties": {
+            "snapshotMaxBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 262144,
+              "$comment": "The execution-pinned producer schema a check's evidence keeps verbatim, as canonical-json.v1 bytes (authoring-check v1 snapshot). Past it the schema is not kept, so it pins nothing: conformance is unavailable (snapshot-too-large) and the evidence is only correlated."
+            },
             "obligationClaims": {
               "type": "string",
               "maxLength": 200,

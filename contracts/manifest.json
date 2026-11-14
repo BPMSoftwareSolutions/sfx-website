@@ -933,6 +933,11 @@
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json",
       "out": "src/generated/validators/workbench-authoring-profile.js",
       "description": "Every retained profile definition is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json",
+      "out": "src/generated/validators/workbench-authoring-verification.js",
+      "description": "The consumer verification minimum: every verification record is built from a check's kept evidence and held to it before the evidence keeps it (src/server/workbench/authoring-evidence.js); a record it refuses is the minimum violated, never kept"
     }
   ],
   "observed": [

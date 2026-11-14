@@ -86,6 +86,15 @@ textarea.wb-au-input{resize:vertical}
 .wb-au-chip.is-nonconforming{border-color:var(--danger-line);color:var(--danger)}
 .wb-au-check.is-correlated{border-color:rgba(var(--accent-rgb),.35)}
 .wb-au-check.is-nonconforming{border-color:var(--danger-line)}
+.wb-au-check-why{color:var(--muted);font-size:12.5px}
+.wb-au-check-sub{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.wb-au-check-findings{display:flex;flex-direction:column;gap:4px;margin:0;padding:0 0 0 18px;font-size:12.5px}
+.wb-au-check-findings code,.wb-au-check-obligations code{font-family:var(--mono);font-size:12px;color:var(--text);overflow-wrap:anywhere}
+.wb-au-check-obligations{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.wb-au-check-obligations li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px}
+.wb-au-check .wb-au-chip.is-conforms,.wb-au-check .wb-au-chip.is-met,.wb-au-check .wb-au-chip.is-fulfilled{border-color:rgba(var(--green-rgb),.45);color:var(--green)}
+.wb-au-check .wb-au-chip.is-violates,.wb-au-check .wb-au-chip.is-violated,.wb-au-check .wb-au-chip.is-refused{border-color:var(--danger-line);color:var(--danger)}
+.wb-au-check .wb-au-chip.is-pending{border-color:var(--line-2);color:var(--muted)}
 /* ---- end part: checks ---- */
 
 /* ---- part: profile (contracts/workbench/author/profile; src/views/workbench/author-profile.js). The PR track's section. ---- */

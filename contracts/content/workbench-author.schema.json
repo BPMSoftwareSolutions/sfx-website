@@ -703,7 +703,9 @@
             "open",
             "empty",
             "state",
-            "evidence"
+            "evidence",
+            "conformance",
+            "minimum"
           ],
           "properties": {
             "asked": {
@@ -774,7 +776,15 @@
                 "output",
                 "call",
                 "result",
-                "omitted"
+                "omitted",
+                "contract",
+                "profile",
+                "pin",
+                "schema",
+                "unverified",
+                "obligations",
+                "claim",
+                "obligation"
               ],
               "properties": {
                 "run": {
@@ -797,8 +807,197 @@
                 },
                 "omitted": {
                   "$ref": "#/$defs/words"
+                },
+                "contract": {
+                  "$ref": "#/$defs/words"
+                },
+                "profile": {
+                  "$ref": "#/$defs/words"
+                },
+                "pin": {
+                  "$ref": "#/$defs/words"
+                },
+                "schema": {
+                  "$ref": "#/$defs/words"
+                },
+                "unverified": {
+                  "$ref": "#/$defs/words"
+                },
+                "obligations": {
+                  "$ref": "#/$defs/words"
+                },
+                "claim": {
+                  "$ref": "#/$defs/words"
+                },
+                "obligation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "pending",
+                    "fulfilled",
+                    "refused",
+                    "unavailable"
+                  ],
+                  "properties": {
+                    "pending": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "fulfilled": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "refused": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "One word per obligation state (workbench/authoring-verification v1)."
                 }
-              }
+              },
+              "$comment": "The kept evidence's facts: the run and its read, the final call's target and request, the result digest, the execution association ({id}, {revision} in pin; {id}, {revision} in schema), and the obligations of the verification record ({pointer} in claim)."
+            },
+            "conformance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "state",
+                "reason",
+                "findings"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "state": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "conforms",
+                    "violates",
+                    "unavailable"
+                  ],
+                  "properties": {
+                    "conforms": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "violates": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                },
+                "reason": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "execution-contract-absent",
+                    "snapshot-unavailable",
+                    "snapshot-mismatch",
+                    "snapshot-too-large",
+                    "schema-unsupported",
+                    "schema-invalid",
+                    "evaluation-unavailable"
+                  ],
+                  "properties": {
+                    "execution-contract-absent": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "snapshot-unavailable": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "snapshot-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "snapshot-too-large": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "schema-unsupported": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "schema-invalid": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "evaluation-unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                },
+                "findings": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "The result against the execution-pinned schema (workbench/authoring-check v1 conformance): its state, why it is unavailable, and the label of its findings ({count})."
+            },
+            "minimum": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "state",
+                "reason",
+                "problems"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "state": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "met",
+                    "violated",
+                    "unavailable"
+                  ],
+                  "properties": {
+                    "met": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "violated": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unavailable": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                },
+                "reason": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "execution-profile-absent",
+                    "snapshot-absent",
+                    "profile-mismatch",
+                    "obligation-claims-malformed",
+                    "record-invalid"
+                  ],
+                  "properties": {
+                    "execution-profile-absent": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "snapshot-absent": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "profile-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "obligation-claims-malformed": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "record-invalid": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                },
+                "problems": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "The consumer verification minimum (workbench/authoring-check v1 minimum): its state, why it is not met, and the label of its problems ({count})."
             }
           },
           "$comment": "The checks part (src/views/workbench/author-checks.js): each check in its drawn state with its kept evidence."

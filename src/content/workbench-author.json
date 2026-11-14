@@ -170,8 +170,8 @@
       "state": {
         "proposed": "Waiting for your approval",
         "running": "Running",
-        "bound": "The estate's answer about this candidate",
-        "stale": "The estate's answer about revision {revision}, not the candidate as it stands",
+        "bound": "Verified: the estate's answer about this candidate",
+        "stale": "Verified for revision {revision}, not for the candidate as it stands",
         "correlated": "The estate answered exactly this request, but nothing verified the answer yet",
         "nonconforming": "The estate's answer breaks its own pinned contract or the website's minimum, so it is kept but not trusted",
         "unbound": "The run judged another input, so it says nothing about this candidate",
@@ -186,7 +186,54 @@
         "output": "Output digest",
         "call": "Request the call received",
         "result": "Result digest",
-        "omitted": "The result was past its bound: only its digest is kept."
+        "omitted": "The result was past its bound: only its digest is kept.",
+        "contract": "Executed under contract",
+        "profile": "Execution profile",
+        "pin": "{id}, revision {revision}",
+        "schema": "The contract {id}, revision {revision}, as the run executed under it",
+        "unverified": "This answer was kept without a verification: it is correlated with the request, nothing more.",
+        "obligations": "Obligations",
+        "claim": "claimed at {pointer}",
+        "obligation": {
+          "pending": "Pending",
+          "fulfilled": "Fulfilled",
+          "refused": "Refused",
+          "unavailable": "Unavailable"
+        }
+      },
+      "conformance": {
+        "label": "Result against its contract",
+        "state": {
+          "conforms": "Conforms",
+          "violates": "Violates it",
+          "unavailable": "Not evaluated"
+        },
+        "reason": {
+          "execution-contract-absent": "The run's final call named no result contract, so there is nothing to hold the result to.",
+          "snapshot-unavailable": "The estate no longer has the contract revision the run executed under.",
+          "snapshot-mismatch": "The estate answered another revision or other bytes than the run executed under, so a current read cannot stand in for it.",
+          "snapshot-too-large": "The contract the run executed under is larger than the website keeps, so it cannot be pinned.",
+          "schema-unsupported": "The contract the run executed under uses keywords the website does not evaluate.",
+          "schema-invalid": "The contract the run executed under is not a schema the website can compile.",
+          "evaluation-unavailable": "Evaluating the result against its contract ran past its time or depth bound."
+        },
+        "findings": "Where the result breaks its contract ({count})"
+      },
+      "minimum": {
+        "label": "The website's minimum",
+        "state": {
+          "met": "Met",
+          "violated": "Refused",
+          "unavailable": "Not assessed"
+        },
+        "reason": {
+          "execution-profile-absent": "The run's final call named no execution profile.",
+          "snapshot-absent": "No executed contract is pinned, so there is no complete record to assess.",
+          "profile-mismatch": "The execution profile is not the document's profile, or not the definition you kept for that revision.",
+          "obligation-claims-malformed": "The result's obligation claims are malformed.",
+          "record-invalid": "The verification record does not meet the website's minimum."
+        },
+        "problems": "What the minimum refused ({count})"
       }
     },
     "profile": {
