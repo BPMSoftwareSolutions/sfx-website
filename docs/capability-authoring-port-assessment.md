@@ -154,7 +154,20 @@ The implementation sequence above, built on branch `authoring-port` from `main` 
 
 **Unresolved acceptance gaps (not completion exceptions).**
 
-- A check carries its request inside OV3's objective, so the request must fit `limits.objectiveMaxChars` with the template. A larger request is refused (`check-too-large`), never cut.
+- Superseded 2026-11-14 (`6f4e9fa`): a check no longer carries its request inside OV3's objective. The exact request is the turn's attachment, bounded by `attachmentMaxBytes` and `admissionMaxBytes`; a request past them is refused, never cut.
 - Whether OV3 sends the request text unchanged is only seen on a real run. When it does not, the evidence is `unbound` and is never attributed to the candidate.
 - Readiness and admission stay the estate's. A profile's required obligations are not known to the consumer, and nothing here claims them.
 - No guard was added or extended. The drafts' posts go through the same workbench post pipeline (same-origin, content type, body limit, a token bound to the viewer, the intent's input contract) as every other workbench post. Naming them in G3, G7, G11 and G12 would extend guards, which `docs/testing.md` rule 5 reserves for the owner's approval.
+
+### As built after the conformance build (2026-11-14)
+
+The [conformance plan](authoring-conformance-plan.md) was built on `authoring-conformance` (integration tip `249334b`, with the evaluator and outcome-retention follow-ups). This record's gaps are addressed as follows; nothing here claims full consumer conformance, a deployment or a push.
+
+| Gap | As built |
+|---|---|
+| Kernel-location statement | Withdrawn; the foundation is the consumer's. Ring 0 modules `src/lib/authoring-evidence.js`, `authoring-projection.js`, `authoring-profile.js`, `admission-body.js`; server `authoring-evidence.js`, `authoring-requests.js`, `authoring-profiles.js` |
+| P01 validation | The consumer's own evaluator, written from the Draft 2020-12 specification (the adapted Ajv code was discarded as an architectural dependency); qualified by `policy/authoring-evaluation` v1, `observed/authoring-validation` v3 and a 182-case corpus, reference `@hyperjump/json-schema` |
+| Final-call correlation, verification | The final call's input, structured payloads canonical; the consumer minimum; snapshots pinned to the execution |
+| Profiles | Reusable definitions in `authoring-profiles`; assessments bound to candidate, request and run |
+| Requests | One data-only projection; grammar forms as data; a form pinned per check |
+| Delivery | The exact request is the turn's attachment; budgets `attachmentMaxBytes` 262,144 and `admissionMaxBytes` 589,824; release script `scripts/records/authoring-transport.mjs`. The first live run recorded `qualified: false` (plan section 6.6) |
