@@ -15,7 +15,7 @@ const func1 = (function(str){let length=0;let pos=0;const len=str.length;let val
 const schema753 = {"type":"object","additionalProperties":false,"required":["op","card","x","y"],"$comment":"A card's place on the grid: columns and rows from the canvas's top left, as the layout keeps them.","properties":{"op":{"const":"move"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"x":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"},"y":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/gridCoord"}}};
 const schema245 = {"type":"string","pattern":"^c[0-9]{1,4}$","$comment":"c and a number the composition mints once (its counters), never reused, so a revision, a finding or a proposal that names a card names one placement only."};
 const schema709 = {"type":"integer","minimum":0,"maximum":999,"$comment":"A position on the canvas's grid, in grid units. policy/workbench compose.grid bounds it further (the canvas's extent)."};
-const pattern199 = new RegExp("^c[0-9]{1,4}$", "u");
+const pattern200 = new RegExp("^c[0-9]{1,4}$", "u");
 
 function validate635(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -95,7 +95,7 @@ errors++;
 if(data.card !== undefined){
 let data1 = data.card;
 if(typeof data1 === "string"){
-if(!pattern199.test(data1)){
+if(!pattern200.test(data1)){
 const err6 = {instancePath:instancePath+"/card",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -206,8 +206,8 @@ validate635.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 const schema757 = {"type":"object","additionalProperties":false,"required":["op","card","capabilityId","namespaceId"],"$comment":"A capability placed as a new card, by its identity only (CC3): applying it resolves the capability from the person's own catalog and details reads, and a capability the catalog does not list cannot be placed. No member for a coordinate (CC2).","properties":{"op":{"const":"place"},"card":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId"}}};
 const schema689 = {"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$","$comment":"A capability id, by the pattern policy/sfx-api gives the capabilityId path parameter (CC3): a card's capability can always be read again by its details read."};
 const schema690 = {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$","$comment":"An estate namespace as the API names it (workbench/journey namespaceId's rule)."};
-const pattern337 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
-const pattern152 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
+const pattern338 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
+const pattern153 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 
 function validate637(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -287,7 +287,7 @@ errors++;
 if(data.card !== undefined){
 let data1 = data.card;
 if(typeof data1 === "string"){
-if(!pattern199.test(data1)){
+if(!pattern200.test(data1)){
 const err6 = {instancePath:instancePath+"/card",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -312,7 +312,7 @@ errors++;
 if(data.capabilityId !== undefined){
 let data2 = data.capabilityId;
 if(typeof data2 === "string"){
-if(!pattern337.test(data2)){
+if(!pattern338.test(data2)){
 const err8 = {instancePath:instancePath+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]{0,199}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]{0,199}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -337,7 +337,7 @@ errors++;
 if(data.namespaceId !== undefined){
 let data3 = data.namespaceId;
 if(typeof data3 === "string"){
-if(!pattern152.test(data3)){
+if(!pattern153.test(data3)){
 const err10 = {instancePath:instancePath+"/namespaceId",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/namespaceId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -377,12 +377,12 @@ validate637.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 const schema761 = {"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"$comment":"One product offered to one input (CC4): a claim. Each end is named by its card and the role and contract id its declaration answers; applying it refuses an end its card does not declare.","properties":{"op":{"const":"bind"},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId"},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/end"}}};
 const schema246 = {"type":"string","pattern":"^b[0-9]{1,4}$","$comment":"b and a number the composition mints once (its counters), never reused."};
-const pattern200 = new RegExp("^b[0-9]{1,4}$", "u");
+const pattern201 = new RegExp("^b[0-9]{1,4}$", "u");
 const schema702 = {"type":"object","additionalProperties":false,"required":["card","role","contractId"],"$comment":"One end of a candidate binding: a card's input or product, named by the role and contract id its declaration answered (CC4). Nothing about whether the binding holds.","properties":{"card":{"$ref":"#/$defs/cardId"},"role":{"$ref":"#/$defs/contractRole"},"contractId":{"$ref":"#/$defs/contractId"}}};
 const schema698 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$","$comment":"A contract's role as the details read answers it (contract_role: INPUT, OUTCOME). Which roles are inputs and which are products is policy/workbench compose.roles, never a literal in code (CC14)."};
 const schema699 = {"type":"string","minLength":1,"maxLength":160,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/-]*$","$comment":"A contract id exactly as the estate answers it (financial-statements.v1). Its format is the estate's, so only its characters and length are bounded."};
-const pattern346 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
-const pattern347 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
+const pattern347 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
+const pattern348 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "u");
 
 function validate640(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -440,7 +440,7 @@ errors++;
 if(data.card !== undefined){
 let data0 = data.card;
 if(typeof data0 === "string"){
-if(!pattern199.test(data0)){
+if(!pattern200.test(data0)){
 const err4 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -465,7 +465,7 @@ errors++;
 if(data.role !== undefined){
 let data1 = data.role;
 if(typeof data1 === "string"){
-if(!pattern346.test(data1)){
+if(!pattern347.test(data1)){
 const err6 = {instancePath:instancePath+"/role",schemaPath:"#/$defs/contractRole/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -510,7 +510,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern347.test(data2)){
+if(!pattern348.test(data2)){
 const err10 = {instancePath:instancePath+"/contractId",schemaPath:"#/$defs/contractId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -627,7 +627,7 @@ errors++;
 if(data.binding !== undefined){
 let data1 = data.binding;
 if(typeof data1 === "string"){
-if(!pattern200.test(data1)){
+if(!pattern201.test(data1)){
 const err6 = {instancePath:instancePath+"/binding",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -737,7 +737,7 @@ errors++;
 if(data.binding !== undefined){
 let data1 = data.binding;
 if(typeof data1 === "string"){
-if(!pattern200.test(data1)){
+if(!pattern201.test(data1)){
 const err4 = {instancePath:instancePath+"/binding",schemaPath:"https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];

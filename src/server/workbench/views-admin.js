@@ -54,23 +54,28 @@ function namedObjects(value) {
 /**
  * The editor's own retained turns as preview samples, by the contracts they name: each turn's kept answer as every
  * surface classifies it (./outcomes.js answerSources: its kept structured outcome whole, and its reply), so a structured
- * outcome a turn kept is a sample exactly as the conversation draws it (C09). One sample per turn and contract: the
- * objects of that contract its answers carry, and the top-level one's exact data.
- * @param {any[]} docs @param {Viewer} viewer @param {import('../../lib/outcome.js').ParseBounds} bounds @param {string} [target]
+ * outcome a turn kept is a sample exactly as the conversation draws it (C09), read from its own document (kept: the
+ * editor's, by run; one whose digest is not the turn's is not used). One sample per turn and contract: the objects of that
+ * contract its answers carry, and the top-level one's exact data. An outcome past the drawing bounds is no sample: no view
+ * is drawn over it (its Data tab is whole on its turn).
+ * @param {any[]} docs @param {Viewer} viewer @param {import('../../lib/outcome.js').ParseBounds} bounds
+ * @param {Map<string, import('./retained-outcomes.js').RetainedOutcome>} kept @param {string} [target]
  */
-function ownSamples(docs, viewer, bounds, target) {
+function ownSamples(docs, viewer, bounds, kept, target) {
   /** @type {Map<string, Sample[]>} */
   const samples = new Map();
   if (viewer.kind !== 'identity') return samples;
   for (const doc of docs) {
     if (doc.principalId !== viewer.principalId.toLowerCase()) continue;
     for (const turn of doc.turns) {
-      const found = answerSources(turn.result?.output, bounds);
+      const ref = turn.result?.output?.structured;
+      const record = ref && turn.runId ? kept.get(turn.runId) : undefined;
+      const found = answerSources(turn.result?.output, ref ? (record?.digest === ref.digest ? record : null) : undefined, bounds);
       if (!found) continue;
       /** @type {Map<string, Sample>} */
       const own = new Map();
       for (const answer of [found.answer, found.reply]) {
-        if (answer?.kind !== 'outcome') continue;
+        if (answer?.kind !== 'outcome' || answer.undrawn) continue;
         for (const [id, values] of namedObjects(answer.value)) {
           if (target && id !== target) continue;
           const at = turn.result.endedAt ?? turn.result.readAt;
@@ -158,6 +163,7 @@ function revisionSummary({ revision, action, by, at, restoredFrom, view }) {
  *   lifecycle: import('./views.js').OutcomeViews,
  *   policy: Policy,
  *   answerBounds: import('../../lib/outcome.js').ParseBounds,
+ *   retained?: {byRun: (principalId: string) => Promise<Map<string, import('./retained-outcomes.js').RetainedOutcome>>},
  *   renderer: import('../render.js').Renderer,
  *   render: (req: Req, res: Res, url: URL, viewer: Viewer, kind: Route['kind'], data: Record<string, any>, options?: {status?: number, title?: string}) => Promise<void>,
  *   done: (res: Res, path: string, notice: string, more?: Record<string, string>) => void,
@@ -167,10 +173,14 @@ function revisionSummary({ revision, action, by, at, restoredFrom, view }) {
  *   without the operations role: the Views tab lists their contracts and the editor previews a draft against one of them
  *   (docs/incident-operations-plan.md 4.5, V8; workbench/views-page v5 sample). answerBounds: the bounds a turn's kept
  *   answer is classified with on every surface (./outcomes.js answerBounds), so a sample is the answer as the turn draws it.
+ *   retained: the editor's kept structured outcomes (./retained-outcomes.js), read from the store only.
  */
-export function createOutcomeViewsAdmin({ paths, lifecycle, policy, answerBounds, renderer, render, done, keptRecords }) {
+export function createOutcomeViewsAdmin({ paths, lifecycle, policy, answerBounds, retained, renderer, render, done, keptRecords }) {
   /** The editor's samples: their own retained turns and, holding operations, the kept incidents' records. @param {any[]} docs @param {Viewer} viewer @param {string} [target] */
-  const samplesOf = async (docs, viewer, target) => allSamples(ownSamples(docs, viewer, answerBounds, target), keptSamples(keptRecords ? await keptRecords(viewer) : [], target));
+  const samplesOf = async (docs, viewer, target) => {
+    const own = viewer.kind === 'identity' && retained ? await retained.byRun(viewer.principalId) : new Map();
+    return allSamples(ownSamples(docs, viewer, answerBounds, own, target), keptSamples(keptRecords ? await keptRecords(viewer) : [], target));
+  };
   /** @param {Declaration} view @param {Sample[]} samples @param {Sample | undefined} selected @param {Viewer} viewer */
   async function check(view, samples, selected, viewer) {
     const values = samples.flatMap((sample) => sample.values);

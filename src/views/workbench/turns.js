@@ -15,9 +15,9 @@
  *                         (./outcome.js), OV3's fulfillment and dispositions, the steps, OV3's turns, the failure,
  *                         the answer as drawn (its published view, the generic view or Markdown, with the exact data a
  *                         tab away: ./outcome/index.js, docs/outcome-views-plan.md 4.4): the final capability's
- *                         structured outcome the turn kept, whole, with OV3's reply drawn beside it, or the note that
- *                         it was not kept, which bound it passed and its run's page (C09); and the receipts (run id,
- *                         digest, read)
+ *                         structured outcome the turn kept, whole (past the drawing bounds its view defers to its
+ *                         complete Data tab), with OV3's reply drawn beside it, or the note that the store did not give
+ *                         it back just now (C09); and the receipts (run id, digest, read)
  *   uncertain, refused,   honest notes; an uncertain run may exist (W2)
  *   cancelled, superseded
  *
@@ -41,7 +41,7 @@ import { icon } from './icons.js';
 import { post, hidden } from './forms.js';
 import { miniEmblem } from './art.js';
 import { paths } from './menus.js';
-import { time, duration, secondsBetween, shortDigest, bytes } from './format.js';
+import { time, duration, secondsBetween, shortDigest } from './format.js';
 import { fromChip } from './services.js';
 import { scopeBlocks } from './scope.js';
 import { observationLine, progressBody, routeList, keptList, truncatedNote, announcement } from './progress.js';
@@ -288,16 +288,11 @@ function inferenceFrame(turn, parts, o) {
 }
 
 /**
- * The final capability's structured outcome a turn did not keep (workbench/retained-result output.structuredOmitted;
- * Consumer Stability C09): which bound it passed, the contract it named, and its run's page, which reads the run's output
- * again (src/server/workbench/runs.js). Nothing of the document is shown here: the turn kept none of it.
- * @param {any} turn @param {{reason: string, bound?: number, bytes?: number, contractId?: string}} omitted
+ * A finished turn's kept structured outcome the store did not give back just now (view v8 structuredUnread; Consumer
+ * Stability C09): said, never silent. The reply is drawn as the answer meanwhile; the outcome is still kept.
  */
-function structuredOmitted(turn, omitted) {
-  const S = ui.outcome.structuredOmitted;
-  const bound = omitted.bound === undefined ? '' : omitted.reason === 'bytes' ? bytes(omitted.bound) : num(omitted.bound);
-  const text = fill(S[omitted.reason] ?? S.value, { bound, size: omitted.bytes === undefined ? '' : bytes(omitted.bytes) });
-  return html`<p class="wb-out-cut">${icon('info', 'wb-i-xs')}<span>${text}${omitted.contractId ? html` <code>${omitted.contractId}</code>` : ''}${turn.runId ? html` <a href="${paths.networkRun(turn.runId)}">${ui.outcome.inspectRun}</a>` : ''}</span></p>`;
+function structuredUnread() {
+  return html`<p class="wb-out-cut">${icon('info', 'wb-i-xs')}<span>${ui.outcome.structuredUnread}</span></p>`;
 }
 
 /**
@@ -354,7 +349,7 @@ function runResult(ctx, d, turn, o) {
       ${counts.length ? html`<div class="wb-run-foot">${counts.map(([label, n]) => html`<span>${label} <b>${n}</b></span>`)}</div>` : ''}
     </section>
     ${failed ? failure(r.failure) : ''}
-    ${out?.structuredOmitted ? structuredOmitted(turn, out.structuredOmitted) : ''}
+    ${turn.structuredUnread ? structuredUnread() : ''}
     ${parts.length ? (turn.compose && o.inComposition ? inferenceFrame(turn, parts, o) : parts.map((p) => p.html)) : ''}
     <div class="wb-receipts" aria-label="${ui.turn.receipts}">
       ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}

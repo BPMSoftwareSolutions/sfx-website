@@ -39,10 +39,11 @@ import { failureOf } from './client.js';
  * @typedef {{kind: 'run', run: Record<string, unknown> | null, digest: string}
  *   | {kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable', cause: import('./client.js').ReadFailure}} RunRead
  *   run: the run store's answer (external/sfx-api/run); null while the run's document isn't written yet.
- * @typedef {{kind: 'output', output: Record<string, unknown>, digest: string}
+ * @typedef {{kind: 'output', output: Record<string, unknown>, digest: string, text: string}
  *   | {kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable', cause: import('./client.js').ReadFailure}} OutputRead
  *   unavailable: with its cause (client.js ReadFailure: failed, contract, bound), and nothing of the answer (H4).
- *   output: the run's output (external/sfx-api/output), with the SHA-256 of the answer's bytes.
+ *   output: the run's output (external/sfx-api/output), with the SHA-256 of the answer's bytes and the answer's exact text,
+ *   which a caller keeps a part of verbatim (the run's structured outcome, Consumer Stability C09).
  */
 
 /** A refusal code (contracts/external/sfx-api-defs.schema.json code), e.g. IDEMPOTENCY_KEY_CONFLICT. */
@@ -166,7 +167,7 @@ export function createRuns({ client, policy }) {
       if (outcome.kind !== 'answer') return notRead(outcome);
       const body = /** @type {{runId: string, output: Record<string, unknown>}} */ (outcome.body);
       if (body.runId !== runId) return { kind: 'unavailable', cause: 'contract' };
-      return { kind: 'output', output: body.output, digest: outcome.digest };
+      return { kind: 'output', output: body.output, digest: outcome.digest, text: outcome.text };
     },
   };
 }

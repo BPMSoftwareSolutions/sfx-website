@@ -933,6 +933,11 @@
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json",
       "out": "src/generated/validators/workbench-authoring-profile.js",
       "description": "Every retained profile definition is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json",
+      "out": "src/generated/validators/workbench-retained-outcome.js",
+      "description": "Every retained structured outcome (collection retained-outcomes, create-only, one per person and run: the final capability's outcome a finished turn keeps whole, Consumer Stability C09) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     }
   ],
   "observed": [

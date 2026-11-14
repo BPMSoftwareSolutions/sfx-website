@@ -11,7 +11,7 @@ const schema156 = {"enum":["ready","admitting","running","completed","failed","u
 const schema666 = {"enum":["following","reconnecting","unavailable","ended"],"$comment":"How the website is following a running turn's events (GD9, 6.5). following: the stream is open. reconnecting: it dropped and is being reopened after the last cursor. unavailable: no stream for observe.retrySeconds; the run-state read continues as before. ended: the stream said end, or the person's session ended."};
 const pattern122 = new RegExp("^c[0-9a-z]{12}$", "u");
 const pattern127 = new RegExp("^t[0-9a-z]{10}$", "u");
-const pattern321 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
+const pattern322 = new RegExp("^[a-z][a-z_-]{0,30}$", "u");
 const func52 = Object.prototype.hasOwnProperty;
 
 function validate600(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -240,7 +240,7 @@ errors++;
 if(data3.runState !== undefined){
 let data7 = data3.runState;
 if(typeof data7 === "string"){
-if(!pattern321.test(data7)){
+if(!pattern322.test(data7)){
 const err18 = {instancePath:instancePath+"/turns/" + i0+"/runState",schemaPath:"#/properties/turns/items/properties/runState/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z_-]{0,30}$"},message:"must match pattern \""+"^[a-z][a-z_-]{0,30}$"+"\""};
 if(vErrors === null){
 vErrors = [err18];

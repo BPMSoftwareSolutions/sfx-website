@@ -117,7 +117,8 @@ function journeyOf(turn, live, scope, names) {
  * One turn as the conversation view shows it: never its idempotency key.
  * @param {any} turn @param {boolean} latest @param {Live | undefined} live @param {Record<string, any> | undefined} scope
  * @param {Readonly<Record<string, string>>} names @param {DrawnAnswer | undefined} drawn the answer as drawn (./outcomes.js): the turn's kept
- *   structured outcome when it kept one, with OV3's reply drawn beside it (view v8 reply), else the reply
+ *   structured outcome when it kept one, with OV3's reply drawn beside it (view v8 reply), else the reply; and that a kept
+ *   structured outcome the store did not give back is unread (view v8 structuredUnread)
  */
 function turnOf(turn, latest, live, scope, names, drawn) {
   return {
@@ -133,7 +134,9 @@ function turnOf(turn, latest, live, scope, names, drawn) {
     ...(turn.uncertain ? { uncertain: turn.uncertain } : {}),
     ...(live ? { live: liveOf(live) } : {}),
     ...(turn.result ? { result: turn.result } : {}),
-    ...(drawn ? { outcome: drawn.outcome, ...(drawn.reply ? { reply: drawn.reply } : {}) } : {}),
+    ...(drawn?.outcome ? { outcome: drawn.outcome } : {}),
+    ...(drawn?.reply ? { reply: drawn.reply } : {}),
+    ...(drawn?.unread ? { structuredUnread: true } : {}),
     ...journeyOf(turn, live, scope, names),
   };
 }

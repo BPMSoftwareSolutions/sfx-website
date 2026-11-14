@@ -9,7 +9,7 @@ const schema260 = {"type":"object","additionalProperties":false,"required":["con
 const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
 const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern211 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
+const pattern212 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 const schema263 = {"type":"object","additionalProperties":false,"required":["kind","text","evidence"],"properties":{"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code","$comment":"The statement's kind as answered; the frame draws the statement, never its kind's meaning."},"text":{"$ref":"#/$defs/advisoryText"},"evidence":{"type":"array","minItems":1,"maxItems":5,"items":{"$ref":"#/$defs/advisoryRef"},"$comment":"RI10, 4.3 rule 5: a statement appears only with the retained fact it rests on."}}};
 const schema162 = {"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.:-]{0,63}$","$comment":"An API or OV3 code, shown as answered (OI-11)."};
@@ -778,7 +778,7 @@ errors++;
 if(data.sentAt !== undefined){
 let data3 = data.sentAt;
 if(typeof data3 === "string"){
-if(!pattern211.test(data3)){
+if(!pattern212.test(data3)){
 const err10 = {instancePath:instancePath+"/sentAt",schemaPath:"#/properties/sentAt/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"+"\""};
 if(vErrors === null){
 vErrors = [err10];

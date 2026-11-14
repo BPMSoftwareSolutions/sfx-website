@@ -21,9 +21,10 @@
  *       in flight per run); every phase is a run state the API answered or a retained result.
  *   W5  an ended run's output is read once and kept as a bounded snapshot with its digest and read time, with
  *       the run's declared outcome beside it (docs/gcp-integration-plan.md J3) and its evidence, one read each of
- *       its events and graph (./review.js); past turns render from the store. The snapshot keeps the final
- *       capability's structured outcome whole within its bound, or records that it was not kept and why, never a
- *       part of it (Consumer Stability C09; workbench/retained-result v1).
+ *       its events and graph (./review.js); past turns render from the store. The final capability's structured
+ *       outcome is kept whole, its exact text as the run answered it, in its own document (./retained-outcomes.js,
+ *       workbench/retained-outcome v1) written before the turn that references it by digest; nothing the API delivered
+ *       is refused, cut or summarized (Consumer Stability C09; workbench/retained-result v1).
  *   X2  a running turn is followed (./observe.js: the run's event stream, read with the viewer's bearer, reduced
  *       to the progress the state answer's revision and observation repeat); following is a read, never an
  *       admission, and the follower holds the bearer only while the viewer's session lasts (X11).
@@ -53,7 +54,8 @@ import { ContentConflictError, ContentContractError } from '../../store/content/
 import { createWorkbenchStore, documentId, principalOf } from './store.js';
 import { createObserver } from './observe.js';
 import { recordNaming } from '../../lib/carried-record.js';
-import { outcomeContract, structuredFit } from '../../lib/outcome.js';
+import { isDeepStrictEqual } from 'node:util';
+import { exactJson, jsonSpan, outcomeContract } from '../../lib/outcome.js';
 import { resolvePointer } from '../../lib/projection.js';
 
 /** @typedef {import('./store.js').Row} Row */
@@ -64,7 +66,7 @@ import { resolvePointer } from '../../lib/projection.js';
  * ended with the result to retain (and, beside OV3's output, the run's declared outcome and its evidence), or no
  * usable answer.
  * @typedef {{kind: 'live', runState?: string, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null}
- *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null, keep?: {as: import('../../policy/workbench.js').DeclaredAction['keeps'] & string, output: Record<string, unknown>, digest: string}}
+ *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null, keep?: {as: import('../../policy/workbench.js').DeclaredAction['keeps'] & string, output: Record<string, unknown>, digest: string}, retained?: import('./retained-outcomes.js').RetainedOutcome}
  *   | {kind: 'unavailable'}} RunStep
  */
 /**
@@ -172,6 +174,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   answersOf?: AnswersOf,
  *   advisories?: AdvisorySeam | null,
  *   results?: ResultsSeam | null,
+ *   retained?: import('./retained-outcomes.js').RetainedOutcomes,
  *   policy: WorkbenchPolicy,
  *   logger: import('../../lib/logger.js').Logger,
  *   now: () => number,
@@ -181,9 +184,10 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   and the declared actions (./actions.js, A1: an action turn is admitted through it). meaningOf: an outcome
  *   variant's declared meaning, from the turn's service declaration. answersOf: each finished turn's answer as drawn,
  *   so a conversation's page and a composition's OV3 panel draw the same answer one way (answers below). advisories: the
- *   person's advisory seam (AdvisorySeam; null: nothing is read).
+ *   person's advisory seam (AdvisorySeam; null: nothing is read). retained: where a finished turn's structured outcome is
+ *   kept whole, apart from the conversation (./retained-outcomes.js; C09): without it, nothing of one is kept or referenced.
  */
-export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, answersOf, advisories = null, results = null, policy, logger, now }) {
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, meaningOf, answersOf, advisories = null, results = null, retained: retainedOutcomes, policy, logger, now }) {
   const store = createWorkbenchStore({ store: content });
   // The follower of running turns (6.5): it writes the progress it reduces through this service only.
   const observer = createObserver({ openStream, writeProgress: (p, c, t, progress) => writeProgress(p, c, t, progress), policy, logger, now });
@@ -346,28 +350,28 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
 
   /**
    * The final capability's structured outcome as a turn keeps it (Consumer Stability C09; docs/consumer-stability-audit.md
-   * F03; workbench/retained-result v1): the document OV3's output carries at policy retained.structuredPointer, whole and
-   * exactly as answered when it is within the one rule the classifier draws by (src/lib/outcome.js structuredFit: the
-   * outcome parse bounds and retained.structuredMaxBytes), else the record that it was not kept, which bound it passed
-   * and the contract it named. Never a part of it: no field is chosen, nothing is summarized. Nothing when the output
-   * carries no JSON object or array there.
-   * @param {Record<string, unknown>} o
-   * @returns {{structured: unknown} | {structuredOmitted: Record<string, unknown>} | {}}
+   * F03; workbench/retained-outcome v1): the JSON object or array OV3's output carries at policy retained.structuredPointer,
+   * whole, as its exact text in the answer the run gave (jsonSpan over the answer's own text, at /output and the pointer),
+   * with its digest and size; the turn references it by that digest. Nothing is refused: the answer was within the delivery
+   * bound (policy/sfx-api readRunOutput.maxResponseBytes) and this is a part of it. Should the text found not parse to the
+   * value the client accepted, the value is written back exactly instead (exactJson). Undefined when the output carries no
+   * object or array there.
+   * @param {{output: Record<string, unknown>, text: string}} read
+   * @returns {{json: string, digest: string, bytes: number, contractId?: string} | undefined}
    */
-  function structuredOf(o) {
-    const value = resolvePointer(o, policy.retained.structuredPointer);
-    if (value === null || typeof value !== 'object') return {};
-    const fit = structuredFit(value, { parseMaxDepth: policy.outcomes.parseMaxDepth, parseMaxMembers: policy.outcomes.parseMaxMembers, structuredMaxBytes: policy.retained.structuredMaxBytes });
-    if (fit.within) return { structured: value };
+  function structuredOf(read) {
+    const value = resolvePointer(read.output, policy.retained.structuredPointer);
+    if (value === null || typeof value !== 'object') return undefined;
+    const found = typeof read.text === 'string' ? jsonSpan(read.text, `/output${policy.retained.structuredPointer}`) : undefined;
+    const json = found !== undefined && isDeepStrictEqual(JSON.parse(found), value) ? found : exactJson(value);
     const contractId = outcomeContract(value);
-    const { within: _within, ...omitted } = fit;
-    return { structuredOmitted: { ...omitted, ...(contractId ? { contractId } : {}) } };
+    return { json, digest: `sha256:${crypto.createHash('sha256').update(json, 'utf8').digest('hex')}`, bytes: Buffer.byteLength(json), ...(contractId ? { contractId } : {}) };
   }
 
   /**
    * The bounded snapshot of OV3's output a turn keeps: only strings, codes and counts where the conversation
-   * contract expects them, each within the policy's bounds, and the final capability's structured outcome whole or
-   * recorded as not kept (structuredOf).
+   * contract expects them, each within the policy's bounds; the final capability's structured outcome is kept whole
+   * apart (structuredOf) and referenced here by resultOf.
    * @param {Record<string, unknown>} o
    */
   function outputOf(o) {
@@ -392,15 +396,17 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     const steps = turns.map(stepOf).filter(Boolean).slice(0, retained.stepsMax);
     out.steps = steps;
     if (turns.length > steps.length) out.stepsOmitted = turns.length - steps.length;
-    return { ...out, ...structuredOf(o) };
+    return out;
   }
 
   /**
-   * What an ended run retains: its end state, times, exit code and failure, the output snapshot, and the digest
-   * of the answer it came from (the output's, else the run's) with when it was read.
+   * What an ended run retains: its end state, times, exit code and failure, the output snapshot with the reference to its
+   * kept structured outcome (output.structured: digest, bytes, contract), and the digest of the answer it came from (the
+   * output's, else the run's) with when it was read.
    * @param {Record<string, any>} run @param {string} runDigest @param {{output: Record<string, unknown>, digest: string} | null} output
+   * @param {{digest: string, bytes: number, contractId?: string}} [structured] the kept structured outcome (structuredOf)
    */
-  function resultOf(run, runDigest, output) {
+  function resultOf(run, runDigest, output, structured) {
     /** @type {Record<string, any>} */
     const result = { readAt: iso(), runState: run.state === 'completed' ? 'completed' : 'failed' };
     const digest = output ? output.digest : runDigest;
@@ -418,7 +424,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       if (isText(f.message)) failure.message = clip(f.message, policy.retained.reasonMaxChars);
       if (Object.keys(failure).length) result.failure = failure;
     }
-    if (output) result.output = outputOf(output.output);
+    if (output) result.output = { ...outputOf(output.output), ...(structured ? { structured: { digest: structured.digest, bytes: structured.bytes, ...(structured.contractId ? { contractId: structured.contractId } : {}) } } : {}) };
     return result;
   }
 
@@ -475,7 +481,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     const run = /** @type {Record<string, any>} */ (read.run);
     const state = typeof run.state === 'string' ? run.state : undefined;
     if (state !== 'completed' && state !== 'failed') return { kind: 'live', ...(state ? { runState: state } : {}), advisory: advisoryOf(runId, withProgress(runId, ctx.turn)) };
-    /** @type {{output: Record<string, unknown>, digest: string} | null} */
+    /** @type {{output: Record<string, unknown>, digest: string, text: string} | null} */
     let output = null;
     if (run.output?.available !== false) {
       const out = await runs_.readOutput({ runId, token });
@@ -487,7 +493,9 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     }
     // H2: what the finished turn keeps its run's result as, from its declared action (none for an objective turn).
     const keeps = actions?.keepsOf(ctx.turn);
-    const kept = resultOf(run, read.digest, output);
+    // C09: the final capability's structured outcome, whole, kept apart and referenced by the result (not for an artifact).
+    const structured = output && keeps !== 'artifact' && retainedOutcomes ? structuredOf(output) : undefined;
+    const kept = resultOf(run, read.digest, output, structured);
     // An artifact (U8, GD3: never stored): the turn is the reference; it keeps no output, and of the outcome its contract,
     // variant, digests and counts only, so no byte of the artifact reaches the store whatever form the estate answers.
     const { output: _artifact, ...referenced } = kept;
@@ -507,7 +515,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     // RD8: the advisory's last state at the run's end (its output's, else its events' last) is kept with the turn once (finish).
     const advisory = advisoryOf(runId, { ...withProgress(runId, ctx.turn), ...(outcome ? { outcome } : {}) }, output?.output);
     // H2: an evaluation or a query outcome is kept where its declared action says; an artifact is kept nowhere but the turn (U8).
-    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}), ...(keeps && keeps !== 'artifact' && output ? { keep: { as: keeps, output: output.output, digest: output.digest } } : {}) };
+    /** @type {import('./retained-outcomes.js').RetainedOutcome | undefined} */
+    const retainedOutcome = structured && output && retainedOutcomes
+      ? { id: retainedOutcomes.keyOf(ctx.principalId, runId), principalId: principalOf(ctx.principalId), runId, readAt: result.readAt, outputDigest: output.digest, pointer: policy.retained.structuredPointer, ...structured }
+      : undefined;
+    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}), ...(keeps && keeps !== 'artifact' && output ? { keep: { as: keeps, output: output.output, digest: output.digest } } : {}), ...(retainedOutcome ? { retained: retainedOutcome } : {}) };
   }
 
   /**
@@ -556,6 +568,8 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
         doc.updatedAt = iso();
         return doc;
       });
+    // C09: the structured outcome's own document first, so a turn never references what the store does not hold.
+    if (step.retained && retainedOutcomes) await retainedOutcomes.keep(step.retained);
     let done;
     try {
       done = await write(result, { ...(step.outcome ? { outcome: step.outcome } : {}), ...(step.evidence ? { evidence: step.evidence } : {}), ...(step.advisory?.kept ? { advisory: step.advisory.kept } : {}) });
@@ -965,8 +979,12 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * @returns {Promise<'deleted'|'not-found'>}
      */
     async remove(principalId, conversationId) {
-      if (!(await store.get(principalId, conversationId))) return 'not-found';
+      const row = await store.get(principalId, conversationId);
+      if (!row) return 'not-found';
       await store.remove(principalId, conversationId);
+      // C09: its turns' kept structured outcomes go with it, after it, so nothing left references a missing one.
+      const runIds = row.doc.turns.flatMap((/** @type {any} */ t) => (t.runId ? [t.runId] : []));
+      if (retainedOutcomes && runIds.length) await retainedOutcomes.remove(principalId, runIds);
       logger.info('workbench conversation deleted', { conversationId });
       return 'deleted';
     },

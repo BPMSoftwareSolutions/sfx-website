@@ -9,14 +9,14 @@ const schema959 = {"type":"object","additionalProperties":false,"required":["id"
 const schema960 = {"type":"string","pattern":"^p[0-9a-f]{32}\\.[0-9a-f]{64}$","$comment":"A retained definition's storage key: p and the principal id without dashes, then the hex of the canonical-json.v1 SHA-256 of {id, revision}. The prefix comes from the session, never the request (W6)."};
 const schema146 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
 const schema151 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
-const pattern534 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{64}$", "u");
+const pattern535 = new RegExp("^p[0-9a-f]{32}\\.[0-9a-f]{64}$", "u");
 const pattern121 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 const schema962 = {"type":"object","additionalProperties":false,"required":["id","revision","digest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"},"revision":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"canonical-json.v1 over the definition."}},"$comment":"A profile definition's identity: its id, its revision and the digest of its definition."};
 const schema917 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$","$comment":"An identifier as data: a capability, a contract, a profile, a provider, a language or a reference. Its syntax only; which identifiers a profile admits is the estate's to answer."};
 const schema943 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern503 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/+-]*$", "u");
+const pattern504 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/+-]*$", "u");
 const pattern124 = new RegExp("^[^\\u0000-\\u001f\\u007f]*$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 
@@ -96,7 +96,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern503.test(data0)){
+if(!pattern504.test(data0)){
 const err6 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -213,7 +213,7 @@ const schema1001 = {"type":"object","additionalProperties":false,"required":["pr
 const schema1003 = {"type":"array","minItems":1,"maxItems":200,"items":{"$ref":"#/$defs/rule"},"$comment":"A projection: copy rules applied in order, data only (no script, no function name, no producer identity). policy/workbench authoring.projection.rulesMax bounds a list further."};
 const schema1004 = {"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/pointer","$comment":"Where in the source {document, candidate} the value is read."},"to":{"$ref":"#/$defs/pointer","$comment":"Where in the request the value is written."}}};
 const schema1005 = {"type":"string","maxLength":1000,"pattern":"^(?:/(?:[^~/]|~[01])*)*$","$comment":"A JSON pointer (RFC 6901). In a projection rule a segment * stands for every index of an array (from) or the source's indexes in order (to)."};
-const pattern227 = new RegExp("^(?:/(?:[^~/]|~[01])*)*$", "u");
+const pattern228 = new RegExp("^(?:/(?:[^~/]|~[01])*)*$", "u");
 
 function validate804(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -271,7 +271,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern227.test(data0)){
+if(!pattern228.test(data0)){
 const err4 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -306,7 +306,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern227.test(data1)){
+if(!pattern228.test(data1)){
 const err7 = {instancePath:instancePath+"/to",schemaPath:"#/$defs/pointer/pattern",keyword:"pattern",params:{pattern: "^(?:/(?:[^~/]|~[01])*)*$"},message:"must match pattern \""+"^(?:/(?:[^~/]|~[01])*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -456,7 +456,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern503.test(data0)){
+if(!pattern504.test(data0)){
 const err4 = {instancePath:instancePath+"/contractId",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -677,7 +677,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern503.test(data0)){
+if(!pattern504.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -914,8 +914,8 @@ const schema908 = {"type":"string","pattern":"^a[0-9a-z]{12}$","$comment":"a and
 const schema971 = {"type":"string","pattern":"^k[0-9a-z]{10}$","$comment":"k and 10 random base-36 characters: one estate check the person asked for."};
 const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
 const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
-const pattern497 = new RegExp("^a[0-9a-z]{12}$", "u");
-const pattern541 = new RegExp("^k[0-9a-z]{10}$", "u");
+const pattern498 = new RegExp("^a[0-9a-z]{12}$", "u");
+const pattern542 = new RegExp("^k[0-9a-z]{10}$", "u");
 
 function validate810(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -983,7 +983,7 @@ errors++;
 if(data.draftId !== undefined){
 let data0 = data.draftId;
 if(typeof data0 === "string"){
-if(!pattern497.test(data0)){
+if(!pattern498.test(data0)){
 const err5 = {instancePath:instancePath+"/draftId",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/draftId/pattern",keyword:"pattern",params:{pattern: "^a[0-9a-z]{12}$"},message:"must match pattern \""+"^a[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -1008,7 +1008,7 @@ errors++;
 if(data.checkId !== undefined){
 let data1 = data.checkId;
 if(typeof data1 === "string"){
-if(!pattern541.test(data1)){
+if(!pattern542.test(data1)){
 const err7 = {instancePath:instancePath+"/checkId",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkId/pattern",keyword:"pattern",params:{pattern: "^k[0-9a-z]{10}$"},message:"must match pattern \""+"^k[0-9a-z]{10}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -1183,7 +1183,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern534.test(data0)){
+if(!pattern535.test(data0)){
 const err7 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/documentId/pattern",keyword:"pattern",params:{pattern: "^p[0-9a-f]{32}\\.[0-9a-f]{64}$"},message:"must match pattern \""+"^p[0-9a-f]{32}\\.[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];

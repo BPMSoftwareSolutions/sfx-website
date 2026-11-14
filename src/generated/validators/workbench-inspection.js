@@ -10,8 +10,8 @@ const schema652 = {"type":"string","pattern":"^[a-z0-9][a-z0-9._-]{0,99}$","$com
 const schema151 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
 const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern309 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{1,9}$", "u");
-const pattern310 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
+const pattern310 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{1,9}$", "u");
+const pattern311 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
 const pattern99 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 const pattern112 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 const schema655 = {"type":"object","additionalProperties":false,"required":["principalId","name"],"$comment":"Whose bearer made a stored read (GD10): a read made with one person's session is never shown as another's without saying whose it is.","properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"name":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[^\\u0000-\\u001f\\u007f]*$"}}};
@@ -150,7 +150,7 @@ validate594.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 const schema657 = {"type":"object","additionalProperties":false,"required":["key","rows"],"$comment":"One result set of a provider inspection, as rows of what it answered (X1): the website names no section's fields.","properties":{"key":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_.-]{0,63}$","$comment":"The result set's name as answered."},"label":{"$ref":"#/$defs/label"},"rows":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/inspectionRow"}},"truncated":{"const":true}}};
 const schema203 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]*$","$comment":"A word or phrase read from a declaration or a retained answer, shown as read (X1): a service's or capability's name, a step's label, an outcome variant's meaning, a basis row's label."};
-const pattern179 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
+const pattern180 = new RegExp("^[A-Za-z][A-Za-z0-9_.-]{0,63}$", "u");
 const schema659 = {"type":"object","additionalProperties":false,"required":["name","value"],"properties":{"name":{"$ref":"#/$defs/label"},"value":{"$ref":"#/$defs/text"}}};
 const schema208 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"A longer passage read from a declaration (a promise, a user story) or a retained answer (an event's declared message); tabs and line breaks allowed."};
 const pattern44 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
@@ -351,7 +351,7 @@ errors++;
 if(data.key !== undefined){
 let data0 = data.key;
 if(typeof data0 === "string"){
-if(!pattern179.test(data0)){
+if(!pattern180.test(data0)){
 const err3 = {instancePath:instancePath+"/key",schemaPath:"#/properties/key/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"},message:"must match pattern \""+"^[A-Za-z][A-Za-z0-9_.-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -586,7 +586,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern309.test(data0)){
+if(!pattern310.test(data0)){
 const err9 = {instancePath:instancePath+"/id",schemaPath:"#/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{1,9}$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[0-9]{1,9}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -634,7 +634,7 @@ errors++;
 if(data.providerId !== undefined){
 let data2 = data.providerId;
 if(typeof data2 === "string"){
-if(!pattern310.test(data2)){
+if(!pattern311.test(data2)){
 const err13 = {instancePath:instancePath+"/providerId",schemaPath:"https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/providerId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9._-]{0,99}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9._-]{0,99}$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
