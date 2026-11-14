@@ -1412,7 +1412,7 @@
     "bundled:workbench.authoring-profile.v1": {
       "title": "Retained profile definition",
       "description": "A profile definition a person's approved profile check delivered, retained for reuse by all their capability drafts (collection `authoring-profiles`, key p<principal>.<id digest>; docs/authoring-conformance-plan.md 6.3, 6.5): the definition's identity, revision and canonical digest, the obligations it declares and the request forms it declares per concern, and where it came from (the draft, check, run and output it was read from). Immutable: written once, create-only. Definitions carry no fulfilled state: a candidate's assessment is separate (workbench/authoring-verification v1 profileState). Also the consumer-owned grammars of a delivery, a definition, a form and its projection rules, and a draft's form selection.",
-      "$comment": "Consumer-owned grammar, not an estate answer contract: a delivered definition is applied by generic code as data, and one outside this grammar is not retained (the page says why). The checks code cannot express in a schema are the retention rules: a delivery's definition.id and definition.revision equal its profile.id and profile.revision, its profile.digest is the canonical-json.v1 digest of its definition, and its profile.id is the document's profile id the check asked about. The id digest in the key is the canonical-json.v1 digest of {id, revision}, hex only.",
+      "$comment": "Consumer-owned grammar, not an estate answer contract: a delivered definition is applied by generic code as data, and one outside this grammar is not retained (the page says why: #/$defs/outcome). The checks code cannot express in a schema are the retention rules (src/lib/authoring-profile.js deliveryOf, verdictOf): only an exact answer delivers; its result was kept whole; a delivery's definition.id and definition.revision equal its profile.id and profile.revision, its profile.digest is the canonical-json.v1 digest of its definition, and its profile.id is the document's profile id the check asked about; and the answer was not judged nonconforming (its pinned producer contract or the consumer minimum violated). A definition id and revision is kept once and never rewritten: a later delivery of the same id and revision with other bytes is a conflict, not a replacement. The id digest in the key is the canonical-json.v1 digest of {id, revision}, hex only. The qualification definitions at the end (verifiedAssessment and the others) are what case documents (workbench/authoring-case requirements) hold the drawn view to, through observed/authoring-contract-fidelity.",
       "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/retained",
       "$defs": {
         "documentId": {
@@ -1669,7 +1669,280 @@
               }
             }
           ],
-          "$comment": "A draft's form selection (draft state, not semantics: it makes no revision): the grammar's own forms, or the forms of one retained definition of the document's profile id. A selection whose id is not the document's profile id is not applicable: the grammar's forms are used and the page says so."
+          "$comment": "A draft's form selection (draft state, not semantics: it makes no revision): the grammar's own forms, or the forms of one retained definition of the document's profile id. A selection whose id is not the document's profile id, or whose definition is no longer kept, is not applicable: the grammar's forms are used and the page says so."
+        },
+        "refusal": {
+          "enum": [
+            "result-omitted",
+            "not-a-delivery",
+            "definition-mismatch",
+            "digest-mismatch",
+            "profile-mismatch",
+            "nonconforming"
+          ],
+          "$comment": "Why an answered profile check's result was not retained. result-omitted: the result was larger than a check keeps, so nothing can be read from it; not-a-delivery: it does not hold a profile pin and a definition in this grammar; definition-mismatch: the definition's id or revision is not the pin's; digest-mismatch: the pin's digest is not the canonical-json.v1 digest of the definition; profile-mismatch: the definition is for another profile than the document named when the check was asked; nonconforming: the answer violated its pinned producer contract or the consumer minimum (workbench/authoring-check v1 conformance, minimum), so the consumer acts on nothing it delivered."
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checkId",
+            "outcome"
+          ],
+          "properties": {
+            "checkId": {
+              "$ref": "#/$defs/bundled:workbench.authoring-defs.v1/$defs/checkId"
+            },
+            "outcome": {
+              "enum": [
+                "retained",
+                "conflict",
+                "not-kept",
+                "refused"
+              ],
+              "$comment": "retained: the definition it delivered is kept (by this check, or already, with the same bytes); conflict: another definition with the same id and revision is kept, and a kept revision is never rewritten; not-kept: a valid delivery that is not kept now (a person keeps policy/workbench authoring.profilesKept definitions; the oldest unused go first, and one in use is never dropped); refused: not a delivery the consumer retains (reason)."
+            },
+            "reason": {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/refusal"
+            },
+            "profile": {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/pin",
+              "$comment": "The pin the answer named, once it held the delivery grammar."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "outcome": {
+                    "const": "refused"
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              },
+              "then": {
+                "required": [
+                  "reason"
+                ]
+              },
+              "else": {
+                "required": [
+                  "profile"
+                ],
+                "not": {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "result-omitted",
+                      "not-a-delivery"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "profile"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "definition-mismatch",
+                      "digest-mismatch",
+                      "profile-mismatch"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              },
+              "then": {
+                "required": [
+                  "profile"
+                ]
+              }
+            }
+          ],
+          "$comment": "What the consumer did with one answered (exact) profile check's delivery, derived from the check's kept evidence, the document it was asked about and the person's retained definitions: never stored, never silent."
+        },
+        "verifiedAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/resolvedProfile"
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "verified"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: a candidate assessment drawn verified, about the current candidate and the profile pin of the forms in use. The shared profile observation (observed/authoring-profile-scope) holds its subject, profile, obligations and evidence to the stored check, the admitted run and its read-back output."
+        },
+        "fulfilledAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/verifiedAssessment"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "obligations": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "state"
+                    ],
+                    "properties": {
+                      "state": {
+                        "const": "fulfilled"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: a verified assessment with at least one obligation the producer claimed fulfilled for this candidate (workbench/authoring-verification v1 requires its evidence)."
+        },
+        "staleAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/resolvedProfile"
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "stale"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: an assessment drawn stale, with its original subject: made for an earlier candidate, or against another profile pin than the forms in use."
+        },
+        "unresolvedAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/profileState"
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "unresolved"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: no accepted assessment for the draft."
+        },
+        "retainedDelivery": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/outcome"
+            },
+            {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "properties": {
+                "outcome": {
+                  "const": "retained"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: an answered profile check whose definition is kept."
+        },
+        "refusedDelivery": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/outcome"
+            },
+            {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "properties": {
+                "outcome": {
+                  "const": "refused"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: an answered profile check whose result is not retained, with the reason the page shows."
+        },
+        "grammarSelection": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/selection"
+            },
+            {
+              "type": "object",
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "const": "grammar"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: a draft whose checks use the grammar's own forms."
+        },
+        "profileSelection": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/selection"
+            },
+            {
+              "type": "object",
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "const": "profile"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: a draft whose checks use the forms of a retained definition."
         }
       },
       "examples": [
@@ -9194,6 +9467,290 @@
         }
       ]
     },
+    "bundled:workbench.authoring-verification.v1": {
+      "title": "Consumer-owned authoring verification minimum",
+      "description": "Internal consumer verification record, not an estate API response. Producer schemas may add constraints but cannot relax this versioned floor. Dynamic declarations never define what counts as verified.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "invocation",
+        "contractSnapshot",
+        "obligations"
+      ],
+      "properties": {
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidateDigest",
+            "requestDigest",
+            "profile"
+          ],
+          "properties": {
+            "candidateDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "requestDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "profile": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "revision",
+                "digest"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "invocation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runId",
+            "requestDigest",
+            "outputDigest"
+          ],
+          "properties": {
+            "runId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "requestDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "outputDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            }
+          }
+        },
+        "contractSnapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision",
+            "digest",
+            "schema"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/obligation"
+          }
+        }
+      },
+      "$defs": {
+        "profileState": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "unresolved"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/resolvedProfile"
+            }
+          ]
+        },
+        "obligation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "state",
+            "evidence"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "state": {
+              "enum": [
+                "pending",
+                "fulfilled",
+                "refused",
+                "unavailable"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "runId",
+                  "outputDigest",
+                  "pointer"
+                ],
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "outputDigest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "pattern": "^(?:|/.*)$"
+                  }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "fulfilled"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "evidence": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "resolvedProfile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "subject",
+            "profile",
+            "obligations",
+            "evidence"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "verified",
+                "stale"
+              ]
+            },
+            "subject": {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/subject"
+            },
+            "profile": {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/subject/properties/profile"
+            },
+            "obligations": {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/obligations"
+            },
+            "evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runId",
+                "outputDigest"
+              ],
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "outputDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "fulfilledAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "obligations": {
+                  "type": "array",
+                  "minItems": 1,
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "state"
+                    ],
+                    "properties": {
+                      "state": {
+                        "const": "fulfilled"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
     "bundled:generated.workbench-project-ids": {
       "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",
       "description": "Workbench project ids declared in src/content/workbench-projects.json; the move post, the workbench query and stored conversations may only name these",
@@ -9898,290 +10455,6 @@
           "type": "string",
           "pattern": "^p[0-9a-f]{32}\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
           "$comment": "A kept run account's storage key: p and the principal id without dashes, then the run id (7.8). The prefix comes from the session, never the request (W6)."
-        }
-      }
-    },
-    "bundled:workbench.authoring-verification.v1": {
-      "title": "Consumer-owned authoring verification minimum",
-      "description": "Internal consumer verification record, not an estate API response. Producer schemas may add constraints but cannot relax this versioned floor. Dynamic declarations never define what counts as verified.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "subject",
-        "invocation",
-        "contractSnapshot",
-        "obligations"
-      ],
-      "properties": {
-        "subject": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "candidateDigest",
-            "requestDigest",
-            "profile"
-          ],
-          "properties": {
-            "candidateDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            },
-            "requestDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            },
-            "profile": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "revision",
-                "digest"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "revision": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "digest": {
-                  "type": "string",
-                  "pattern": "^sha256:[a-f0-9]{64}$"
-                }
-              }
-            }
-          }
-        },
-        "invocation": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "runId",
-            "requestDigest",
-            "outputDigest"
-          ],
-          "properties": {
-            "runId": {
-              "type": "string",
-              "minLength": 1
-            },
-            "requestDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            },
-            "outputDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            }
-          }
-        },
-        "contractSnapshot": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "id",
-            "revision",
-            "digest",
-            "schema"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "minLength": 1
-            },
-            "revision": {
-              "type": "string",
-              "minLength": 1
-            },
-            "digest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            },
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "object"
-                },
-                {
-                  "type": "boolean"
-                }
-              ]
-            }
-          }
-        },
-        "obligations": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/obligation"
-          }
-        }
-      },
-      "$defs": {
-        "profileState": {
-          "oneOf": [
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "state"
-              ],
-              "properties": {
-                "state": {
-                  "const": "unresolved"
-                }
-              }
-            },
-            {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/resolvedProfile"
-            }
-          ]
-        },
-        "obligation": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "id",
-            "state",
-            "evidence"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "minLength": 1
-            },
-            "state": {
-              "enum": [
-                "pending",
-                "fulfilled",
-                "refused",
-                "unavailable"
-              ]
-            },
-            "evidence": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "runId",
-                  "outputDigest",
-                  "pointer"
-                ],
-                "properties": {
-                  "runId": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "outputDigest": {
-                    "type": "string",
-                    "pattern": "^sha256:[a-f0-9]{64}$"
-                  },
-                  "pointer": {
-                    "type": "string",
-                    "pattern": "^(?:|/.*)$"
-                  }
-                }
-              }
-            }
-          },
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "state": {
-                    "const": "fulfilled"
-                  }
-                },
-                "required": [
-                  "state"
-                ]
-              },
-              "then": {
-                "properties": {
-                  "evidence": {
-                    "type": "array",
-                    "minItems": 1
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "resolvedProfile": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "state",
-            "subject",
-            "profile",
-            "obligations",
-            "evidence"
-          ],
-          "properties": {
-            "state": {
-              "enum": [
-                "verified",
-                "stale"
-              ]
-            },
-            "subject": {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/subject"
-            },
-            "profile": {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/subject/properties/profile"
-            },
-            "obligations": {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/obligations"
-            },
-            "evidence": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "runId",
-                "outputDigest"
-              ],
-              "properties": {
-                "runId": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "outputDigest": {
-                  "type": "string",
-                  "pattern": "^sha256:[a-f0-9]{64}$"
-                }
-              }
-            }
-          }
-        },
-        "fulfilledAssessment": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "obligations": {
-                  "type": "array",
-                  "minItems": 1,
-                  "contains": {
-                    "type": "object",
-                    "required": [
-                      "state"
-                    ],
-                    "properties": {
-                      "state": {
-                        "const": "fulfilled"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
         }
       }
     },

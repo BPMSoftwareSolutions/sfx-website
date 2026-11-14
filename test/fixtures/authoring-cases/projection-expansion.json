@@ -154,23 +154,27 @@
         "result": {
           "profile": {
             "id": "sql-procedure-capability-scaffold.v1",
-            "revision": "1",
-            "digest": "sha256:2670e9e331b13be8d64a01c4f9684471e6bc0dac58d227b81843b14d19be7456"
+            "revision": "2",
+            "digest": "sha256:abd92a37f5f533dd5c800ddadc21f81e1e2ddbc69fa46906a903ee7feb2038cf"
           },
-          "obligations": [],
-          "forms": {
-            "mechanic": {
-              "projection": [
-                {
-                  "from": "/document/mechanic/source",
-                  "to": "/primary"
-                },
-                {
-                  "from": "/document/mechanic/source",
-                  "to": "/mirror"
-                }
-              ]
-            }
+          "definition": {
+            "id": "sql-procedure-capability-scaffold.v1",
+            "revision": "2",
+            "forms": {
+              "mechanic": {
+                "projection": [
+                  {
+                    "from": "/document/mechanic/source",
+                    "to": "/primary"
+                  },
+                  {
+                    "from": "/document/mechanic/source",
+                    "to": "/mirror"
+                  }
+                ]
+              }
+            },
+            "obligations": []
           }
         }
       }

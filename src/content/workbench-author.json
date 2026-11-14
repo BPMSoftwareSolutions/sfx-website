@@ -194,13 +194,20 @@
       "state": {
         "unresolved": "Not assessed for this candidate yet",
         "verified": "Assessed for this candidate",
-        "stale": "Assessed for an earlier candidate, not this one"
+        "stale": "Assessed, but not for this candidate and these forms"
+      },
+      "staleWhy": {
+        "candidate": "It was made for an earlier candidate. Ask for the profile check again to assess this one.",
+        "profile": "It was made against another revision of the profile than the forms in use. Ask for the profile check again to assess that revision."
       },
       "facts": {
         "profile": "Profile",
+        "candidate": "Candidate",
+        "request": "Request digest",
         "run": "Run",
         "output": "Output digest",
         "obligations": "Obligations",
+        "noObligations": "The definition declares no obligations, and the answer claimed none.",
         "obligation": {
           "pending": "Pending",
           "fulfilled": "Fulfilled",
@@ -208,15 +215,44 @@
           "unavailable": "Unavailable"
         }
       },
+      "earlier": {
+        "heading": "Earlier assessments",
+        "lede": "Kept as they were made, each marked for this candidate and the forms in use."
+      },
+      "deliveries": {
+        "heading": "Delivered definitions",
+        "lede": "What became of the definition each answered profile check delivered.",
+        "check": "Check {checkId}",
+        "outcome": {
+          "retained": "Kept",
+          "conflict": "Not kept",
+          "not-kept": "Not kept",
+          "refused": "Not kept"
+        },
+        "why": {
+          "conflict": "Another definition with this id and revision is kept, and a kept revision is never rewritten.",
+          "not-kept": "It is not kept now: only so many definitions are kept, the oldest unused first.",
+          "result-omitted": "The answer was larger than a check keeps, so its definition could not be read.",
+          "not-a-delivery": "The answer does not hold a profile and its definition in the form this website reads.",
+          "definition-mismatch": "The definition's id or revision is not the profile's.",
+          "digest-mismatch": "The profile's digest is not the digest of the definition delivered with it.",
+          "profile-mismatch": "The definition is for another profile than this document named when the check was asked.",
+          "nonconforming": "The answer did not conform to its own contract or to this website's minimum, so nothing it delivered is kept."
+        }
+      },
       "forms": {
         "heading": "Request forms",
         "lede": "Checks send requests in the forms chosen here. A check already asked keeps the form it was asked with.",
         "grammar": "The grammar's own forms",
         "profile": "{id}, revision {revision}",
+        "concerns": "Forms for: {concerns}",
+        "noConcerns": "Declares no forms of its own, so the grammar's are used.",
         "inUse": "In use",
         "use": "Use these forms",
         "notApplicable": "The chosen definition is not for this document's profile, so the grammar's own forms are used.",
-        "none": "No definition of this document's profile is kept yet. An approved profile check keeps one."
+        "notKept": "The chosen definition is no longer kept, so the grammar's own forms are used.",
+        "none": "No definition of this document's profile is kept yet. An approved profile check keeps one.",
+        "noProfile": "This document names no profile, so its checks use the grammar's own forms."
       }
     },
     "delivery": {
