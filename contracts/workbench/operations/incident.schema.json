@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/operations/incident/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/incident/v2.json",
   "title": "Incident operations view data: incidents",
   "description": "The Incidents tab (screen 4), an incident's page and its sections (screens 5 to 13, 17, 22), the incident pill and the command palette's operations entries (\"from anywhere\", 6.7), an act's turn about an incident and a conversation started from one (docs/incident-operations-plan.md 6.3, 7.2, IN2, RV2, RS2).",
-  "$comment": "The incident track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. New in this build, so it changes freely until it merges (v1). Every block has its state (workbench/operations-defs absence, 6.4), and content members are allowed only with a state that carries content (ok, rehearsal, as-read; unavailable with what was last read). The frame draws, from members that are not codes, the incident's identity, its title as answered, its service, its times, its accountable owner (RI8: named, or none named as that fault) and the three facts of 3.4; every other word about a record arrives as its outcome view drew it (workbench/outcome-model, W10, RI12). Each record is placed in its section by its part of the circuit as the read answered it (external/sfx-api/incident part), never by its contract id. Paths are not data: the views build them.",
+  "$comment": "The incident track's part of the incident operations' view data (workbench/operations-view and workbench/view v6 reference its definitions), so the track changes its region's data here only. New in this build, so it changes freely until it merges (v1). Every block has its state (workbench/operations-defs absence, 6.4), and content members are allowed only with a state that carries content (as-read and rehearsal, each the latest kept outcome of an approved query run with whose it is and how old). The frame draws, from members that are not codes, the incident's identity, its title as answered, its service, its times, its accountable owner (RI8: named, or none named as that fault) and the three facts of 3.4; every other word about a record arrives as its outcome view drew it (workbench/outcome-model, W10, RI12). Each record is placed in its section by its part of the circuit as the outcome answered it (workbench/query-capture part), never by its contract id. Paths are not data: the views build them. v2 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the surfaces render the latest kept outcome of an approved estate query run (workbench/query-capture), saying whose it is and how old (read: query-capture shown); viewing and polling read the store only; each states its query act (query-capture query: not declared while no declared action keeps the surface, U19, U20) and offers nothing then. The live read, its cache, its last read and its not-published state are gone with the invented Host reads.",
   "$defs": {
     "owner": {
       "type": "object",
@@ -136,7 +136,7 @@
       ],
       "properties": {
         "part": {
-          "$ref": "https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json#/$defs/part"
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/part"
         },
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/signalId",
@@ -265,16 +265,13 @@
         "state",
         "active",
         "closed",
-        "rehearsals"
+        "rehearsals",
+        "query"
       ],
       "properties": {
         "state": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence",
-          "$comment": "The list read's state: ok, none (read, and nothing active), not-published, unavailable, needs-identity or disabled."
-        },
-        "readAt": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
-          "$comment": "When the viewer's own list read was made (ok and none)."
+          "$comment": "as-read: drawn from kept outcomes (the latest list-incidents capture, and each incident a read-incident capture of its own holds); not-declared: none is kept and no query capability is declared (U19); none: none is kept yet."
         },
         "active": {
           "type": "array",
@@ -282,7 +279,7 @@
           "items": {
             "$ref": "#/$defs/row"
           },
-          "$comment": "The service's active incidents as read now (0..n)."
+          "$comment": "Active incidents (closed false), as kept (0..n)."
         },
         "closed": {
           "type": "array",
@@ -290,7 +287,7 @@
           "items": {
             "$ref": "#/$defs/row"
           },
-          "$comment": "Closed incidents as kept (0..n), each with whose read it is: shown in every state, since nothing is read to show them."
+          "$comment": "Closed incidents (closed true), as kept (0..n)."
         },
         "rehearsals": {
           "type": "array",
@@ -298,7 +295,15 @@
           "items": {
             "$ref": "#/$defs/row"
           },
-          "$comment": "RI15, RD12: incidents of a rehearsal, as read or kept, apart: never counted with the service's."
+          "$comment": "RI15, RD12: incidents of a rehearsal, as kept, apart: never counted with the service's."
+        },
+        "asRead": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead",
+          "$comment": "The latest list-incidents capture the rows are drawn from: whose approved run and how old (RD7)."
+        },
+        "query": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/query",
+          "$comment": "list-incidents (3.5, U19): not declared, so nothing is offered."
         }
       },
       "allOf": [
@@ -306,25 +311,18 @@
           "if": {
             "type": "object",
             "required": [
-              "state"
-            ],
-            "properties": {
-              "state": {
-                "not": {
-                  "const": "ok"
-                }
-              }
-            }
+              "asRead"
+            ]
           },
           "then": {
+            "type": "object",
             "properties": {
-              "active": {
-                "type": "array",
-                "maxItems": 0
+              "state": {
+                "const": "as-read"
               }
             }
           },
-          "$comment": "Active incidents come only from a read that answered."
+          "$comment": "Whose list capture the rows are drawn from, only when one is."
         },
         {
           "if": {
@@ -335,32 +333,41 @@
             "properties": {
               "state": {
                 "enum": [
-                  "ok",
+                  "not-declared",
                   "none"
                 ]
               }
             }
           },
           "then": {
-            "required": [
-              "readAt"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "readAt"
-              ]
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "closed": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "rehearsals": {
+                "type": "array",
+                "maxItems": 0
+              }
             }
-          }
+          },
+          "$comment": "Nothing is kept: no row."
         }
       ],
       "examples": [
         {
-          "state": "not-published",
+          "state": "not-declared",
           "active": [],
           "closed": [],
-          "rehearsals": []
+          "rehearsals": [],
+          "query": {
+            "state": "not-declared"
+          }
         }
       ]
     },
@@ -371,7 +378,8 @@
         "incidentId",
         "tab",
         "state",
-        "pollSeconds"
+        "pollSeconds",
+        "query"
       ],
       "properties": {
         "incidentId": {
@@ -415,55 +423,7 @@
         },
         "asRead": {
           "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/asRead",
-          "$comment": "as-read: the latest kept read of the closed incident, whose and when (RD7)."
-        },
-        "read": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "at",
-            "digest",
-            "revision"
-          ],
-          "properties": {
-            "at": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
-            },
-            "digest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
-            },
-            "revision": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 999999999,
-              "$comment": "The state answer's revision this page was drawn at: the script swaps in the page the server renders once the state answer names another."
-            }
-          },
-          "$comment": "ok, rehearsal: this person's own read of the active incident, when it was made and the answer's digest (reused for them only within readCacheSeconds, RD7)."
-        },
-        "lastRead": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "at",
-            "digest",
-            "revision"
-          ],
-          "properties": {
-            "at": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
-            },
-            "digest": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
-            },
-            "revision": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 999999999,
-              "$comment": "The state answer's revision when this page was drawn: the script swaps the page in again once the read holds or the revision changes."
-            }
-          },
-          "$comment": "unavailable: the read failed just now, and this person's last read that held is shown as last read, never as current (6.4)."
+          "$comment": "as-read, rehearsal: the capture the page is drawn from (the incident's latest read-incident outcome, else the latest list-incidents outcome naming it), whose approved run and how old (RD7)."
         },
         "record": {
           "$ref": "#/$defs/drawn",
@@ -499,7 +459,7 @@
         },
         "truncated": {
           "const": true,
-          "$comment": "The kept read held more records than policy/workbench operations.recordsKept, or one past recordMaxBytes (X4): the page says so."
+          "$comment": "The capture held more records than policy/workbench operations.recordsKept, or one past recordMaxBytes (X4): the page says so."
         },
         "obligations": {
           "type": "array",
@@ -555,6 +515,16 @@
             }
           },
           "$comment": "6.7: the viewer's own conversations started from this incident, where its acts ran (W6: never another person's)."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999999,
+          "$comment": "The state answer's revision this page was drawn at (workbench/incident-state: this incident's kept read-incident captures): the script swaps in the page the server renders once the state answer names another."
+        },
+        "query": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/query",
+          "$comment": "read-incident (3.5, U19): not declared, so nothing is offered."
         }
       },
       "allOf": [
@@ -567,7 +537,7 @@
             "properties": {
               "state": {
                 "enum": [
-                  "ok",
+                  "as-read",
                   "rehearsal"
                 ]
               }
@@ -579,24 +549,11 @@
               "cohort",
               "service",
               "owner",
-              "read"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "asRead"
-                  ]
-                },
-                {
-                  "required": [
-                    "lastRead"
-                  ]
-                }
-              ]
-            }
+              "asRead",
+              "revision"
+            ]
           },
-          "$comment": "Read now, with the viewer's own session."
+          "$comment": "Drawn from a kept outcome, with whose it is and how old."
         },
         {
           "if": {
@@ -606,122 +563,12 @@
             ],
             "properties": {
               "state": {
-                "const": "as-read"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "facts",
-              "cohort",
-              "service",
-              "owner",
-              "asRead"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "read"
-                  ]
-                },
-                {
-                  "required": [
-                    "lastRead"
+                "not": {
+                  "enum": [
+                    "as-read",
+                    "rehearsal"
                   ]
                 }
-              ]
-            }
-          },
-          "$comment": "Kept: the latest kept read, with whose it is."
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "state"
-            ],
-            "properties": {
-              "state": {
-                "const": "unavailable"
-              }
-            }
-          },
-          "then": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "read"
-                  ]
-                },
-                {
-                  "required": [
-                    "asRead"
-                  ]
-                }
-              ]
-            },
-            "if": {
-              "type": "object",
-              "not": {
-                "required": [
-                  "lastRead"
-                ]
-              }
-            },
-            "then": {
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "record"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "records"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "acts"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "summary"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "obligations"
-                    ]
-                  }
-                ]
-              }
-            }
-          },
-          "$comment": "Unavailable: content only as last read."
-        },
-        {
-          "if": {
-            "type": "object",
-            "required": [
-              "state"
-            ],
-            "properties": {
-              "state": {
-                "enum": [
-                  "not-published",
-                  "not-declared",
-                  "none",
-                  "needs-identity",
-                  "disabled",
-                  "partial",
-                  "uncertain",
-                  "refused"
-                ]
               }
             }
           },
@@ -745,17 +592,12 @@
                 },
                 {
                   "required": [
-                    "read"
-                  ]
-                },
-                {
-                  "required": [
                     "asRead"
                   ]
                 },
                 {
                   "required": [
-                    "lastRead"
+                    "revision"
                   ]
                 },
                 {
@@ -794,8 +636,11 @@
         {
           "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
           "tab": "overview",
-          "state": "not-published",
-          "pollSeconds": 5
+          "state": "not-declared",
+          "pollSeconds": 5,
+          "query": {
+            "state": "not-declared"
+          }
         }
       ]
     },
@@ -828,7 +673,7 @@
               "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/label"
             }
           },
-          "$comment": "6.7 \"from anywhere\": the viewer's own last read of an active incident, with when and the facts it answered: never a live probe, never another person's read. Absent when the viewer has read none."
+          "$comment": "6.7 \"from anywhere\": the latest capture of the viewer's own approved run of an open incident, with when and the facts it answered: never a live probe, never another person's. Absent when the viewer holds none."
         },
         "palette": {
           "type": "array",
@@ -884,7 +729,7 @@
               }
             ]
           },
-          "$comment": "The command palette's operations entries (6.7): the active incident (the viewer's own last read), service levels, the latest rehearsal. Paths are not data: the view builds them."
+          "$comment": "The command palette's operations entries (6.7): the open incident of the viewer's own latest capture, service levels, the latest rehearsal of their own latest list capture. Paths are not data: the view builds them."
         }
       },
       "$comment": "workbench/view v6 nav.operations: on every workbench page, for a viewer holding the incidents surface's role (policy/workbench surfaces).",

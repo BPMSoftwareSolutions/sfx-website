@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/operations/person/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/person/v2.json",
   "title": "Incident operations view data: the person's advisory",
   "description": "The person's region of one of their own turns (screens 14 to 16; docs/incident-operations-plan.md RD8, RS4, RV3): the advisory read with the run while it is open (14), its last state kept with the turn once at the run's end (15), read again on viewing for the conversation's latest turn whose run ended undelivered (16), and for a turn whose run ended undelivered what exists and what is missing as far as its retained facts carry them, and its next action.",
-  "$comment": "The person track's part of the incident operations' view data (workbench/view v6 turn.advisory references advisory here), so the track changes its region's data here only. New in this build (v1). Every word about a run, a step or a statement arrives as data (X1): a statement and its facts' labels as the estate composed them, a kept row's and a step's label as the follower read them; the copy file holds the frame's words. Nothing of the incident's inside and no other person's request (RI10): the advisory is the estate's run-advisory.v1 for this run only (operations-defs advisory), with only the statements whose facts the turn itself retained. A turn whose run ended undelivered is one whose run failed, or one a step of which its events showed failed or ended unknown (journey stepState failed, unknown: the run exited without the step's end): the workbench's own retained facts, never an outcome code (V7). A step still running or pending in the kept snapshot is not such evidence (the snapshot may predate the run's last events).",
+  "$comment": "The person track's part of the incident operations' view data (workbench/view v6 turn.advisory references advisory here), so the track changes its region's data here only. New in this build (v1). Every word about a run, a step or a statement arrives as data (X1): a statement and its facts' labels as the estate composed them, a kept row's and a step's label as the follower read them; the copy file holds the frame's words. Nothing of the incident's inside and no other person's request (RI10): the advisory is the estate's run-advisory.v1 for this run only (operations-defs advisory), with only the statements whose facts the turn itself retained. A turn whose run ended undelivered is one whose run failed, or one a step of which its events showed failed or ended unknown (journey stepState failed, unknown: the run exited without the step's end): the workbench's own retained facts, never an outcome code (V7). A step still running or pending in the kept snapshot is not such evidence (the snapshot may predate the run's last events). v2 (the boundary correction of 2026-11-14): the advisory is the record the person's own run carries in its events and output (policy/workbench operations.advisoryContract), never a Host read: observed while the run is open (running), kept with the turn at its end and drawn with its age after (kept). Nothing is read on viewing, so viewed is gone; a turn that ended undelivered says its fresh advisory query's state (ended.fresh: read-run-advisory, U21, not declared).",
   "$defs": {
     "advisory": {
       "type": "object",
@@ -17,7 +17,7 @@
           "$ref": "#/$defs/ended"
         }
       },
-      "$comment": "read: the advisory, at one of three moments; absent when nothing is shown (no advisory read is published, U21, or nothing has been said: nothing is composed in its place, 7.4). ended: only for a turn whose run ended undelivered.",
+      "$comment": "read: the advisory, while the run is open or as kept; absent when the run carried none (nothing is composed in its place, 7.4). ended: only for a turn whose run ended undelivered.",
       "examples": [
         {
           "read": {
@@ -90,10 +90,6 @@
           }
         },
         {
-          "read": {
-            "state": "not-published",
-            "when": "viewed"
-          },
           "ended": {
             "request": {
               "runId": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
@@ -115,6 +111,9 @@
             ],
             "next": {
               "state": "not-named"
+            },
+            "fresh": {
+              "state": "not-declared"
             }
           }
         }
@@ -132,25 +131,22 @@
           "enum": [
             "ok",
             "as-read",
-            "none",
-            "not-published",
             "unavailable"
           ],
-          "$comment": "ok: read just now; as-read: the last state kept with the turn at its run's end; none: the read answered that nothing has been said about this run; not-published: no advisory read is published (U21); unavailable: the read failed just now, or answered outside its contract or about another run (H4), and what was last read, if anything, is shown as last read (lastRead), never as current (6.4)."
+          "$comment": "ok: the latest advisory the open run carried; as-read: the last state kept with the turn at its run's end, with when it was observed (its age); unavailable: the latest record the run carried names another run or is outside the advisory's contract (H4), and what was last shown, if anything, is shown as last read (lastRead), never as current (6.4)."
         },
         "when": {
           "enum": [
             "running",
-            "kept",
-            "viewed"
+            "kept"
           ],
-          "$comment": "running: read with the run while it is open (RD8; the state answer stays content-free and repeats only revision); kept: kept with the turn once at its run's end (W5, X6); viewed: read again when the conversation is viewed, for its latest turn whose run ended undelivered, as view data, never stored (4.5's change to W5)."
+          "$comment": "running: observed while the run is open, where its events carry it (RD8; the state answer stays content-free and repeats only revision); kept: kept with the turn once at its run's end (W5, X6), drawn with its age."
         },
         "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 1000000,
-          "$comment": "running only: how many different advisories this run's reads answered (by the answer's digest); the state answer repeats it (workbench/state v3 turn.advisory), so an open page swaps the running card when SideFX says something new while the run's progress stands still."
+          "$comment": "running only: how many different advisories this run carried (by the record's digest); the state answer repeats it (workbench/state v3 turn.advisory), so an open page swaps the running card when the estate says something new while the run's progress stands still."
         },
         "readAt": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
@@ -352,7 +348,8 @@
         "request",
         "exists",
         "missing",
-        "next"
+        "next",
+        "fresh"
       ],
       "$comment": "Screen 16 (RV3): what exists and what is missing, as far as the turn's retained facts carry them (its admission, the rows its run kept, the steps its run's events showed), and the next action, said to be named by none until an outcome names one (A2, U11). Nothing here is read on viewing: it is the stored turn, drawn.",
       "properties": {
@@ -421,6 +418,10 @@
               "const": "not-named"
             }
           }
+        },
+        "fresh": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/query",
+          "$comment": "RD8: a fresh advisory after the run ended is an approved read-run-advisory query (3.5, U21): not declared, so not offered, and said."
         }
       }
     }

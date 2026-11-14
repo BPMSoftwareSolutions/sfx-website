@@ -53,7 +53,6 @@ import { createEstate, estateExample } from './sfx-api/estate.js';
 import { createRuns } from './sfx-api/runs.js';
 import { createStreamReader } from './sfx-api/stream.js';
 import { createRunEvidence } from './sfx-api/events.js';
-import { createOperationsReads } from './sfx-api/operations.js';
 import { createSealer } from './lib/seal.js';
 import { createSessions } from './server/session.js';
 import { createSignIn } from './server/sign-in.js';
@@ -336,15 +335,16 @@ export function createApp(opts) {
   // Only this root imports the API client (G1), and it hands each part exactly the reads it needs, so the follower,
   // the declarations and the review can never reach an admission (X2). The stream's bounds are policy/workbench
   // observe's; the events read's decoded bound is policy/sfx-api readRunEvents'. The actions engine alone is handed the
-  // admission of an approved declared action (A1); the shipped policy declares none yet. The page read answers
-  // not-published without a call while the policy declares no readRunPage (U8).
+  // admission of an approved declared action (A1): the shipped policy declares retrieve-page, the review's Page tab
+  // retrieving the delivered page through the estate capability read-retained-artifact (U8). The review reads that
+  // approved run's output through the established run output read, never a Host read of its own.
   const evidenceReads = apiClient ? createRunEvidence({ client: apiClient, maxDecodedBytes: apiPolicy.operations.readRunEvents.maxDecodedBytes, logger }) : null;
   const objectiveRuns = apiClient ? createRuns({ client: apiClient, policy: activeWorkbenchPolicy }) : null;
-  // The incident operations' reads (docs/incident-operations-plan.md 7.1, 7.4): six reads, each answering not-published
-  // without a call while the policy declares it not (U19, U20, U21), handed to the incident, health and person modules
-  // as read functions only (X2 by injection). The run pages' four reads are published (7.8): the run, its output, its
-  // retained events and the retained run, handed to the runs module the same way.
-  const operationsReads = apiClient ? createOperationsReads({ client: apiClient, logger }) : null;
+  // The incident operations (docs/incident-operations-plan.md 7.1, 7.4) add no Host operation: their business reads are
+  // declared estate capabilities, admitted through the actions engine's admission and kept as captures, and the person's
+  // advisory is carried in their own run's events and output (the boundary correction of 2026-11-14). The run pages' four
+  // reads are published (7.8): the run, its output, its retained events and the retained run, handed to the runs module
+  // as read functions only (X2 by injection).
   /** @type {import('./server/workbench/admin.js').WorkbenchApi} */
   const workbenchApi = {
     openStream: apiClient ? createStreamReader({ client: apiClient, bounds: activeWorkbenchPolicy.observe, logger, now }) : null,
@@ -361,22 +361,14 @@ export function createApp(opts) {
       ? {
           readEvents: (req) => evidenceReads.readEvents(req),
           readGraph: (req) => evidenceReads.readGraph(req),
-          readPage: (req) => evidenceReads.readPage(req),
+          readOutput: (req) => /** @type {NonNullable<typeof objectiveRuns>} */ (objectiveRuns).readOutput(req),
         }
       : null,
     // A1 (person track, shared edit): the one admission of an approved declared action, handed to the actions engine only
-    // (src/server/workbench/actions.js); what it may admit is the policy's actions, none in the shipped file (X8).
+    // (src/server/workbench/actions.js); what it may admit is the policy's actions (X8): retrieve-page in the shipped file.
     admitAction: objectiveRuns ? (req) => objectiveRuns.admitAction(req) : null,
-    operations: operationsReads
-      ? {
-          readServiceConditions: (req) => operationsReads.readServiceConditions(req),
-          readIncidents: (req) => operationsReads.readIncidents(req),
-          readIncident: (req) => operationsReads.readIncident(req),
-          readRehearsals: (req) => operationsReads.readRehearsals(req),
-          readRehearsal: (req) => operationsReads.readRehearsal(req),
-          readRunAdvisory: (req) => operationsReads.readRunAdvisory(req),
-        }
-      : null,
+    // What a declared action's body contract requires of its payload (the review's retrieval takes it from the outcome, U8).
+    payloadOf: objectiveRuns ? (actionId) => objectiveRuns.payloadMembers(actionId) : null,
     runReads:
       objectiveRuns && evidenceReads
         ? {

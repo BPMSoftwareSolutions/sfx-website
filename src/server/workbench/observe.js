@@ -33,8 +33,13 @@
  *      event's kind, once per digest
  *   6. nothing is inferred from time
  *   7. a run whose events name no capability shows what it can: events seen and the last event
+ *   8. a record the estate carries in an event's payload, naming the contract id policy/workbench operations
+ *      advisoryContract pins (docs/incident-operations-plan.md RD8: the person's advisory), is the run's latest carried
+ *      record, with the event's time; found generically (src/lib/carried-record.js), and its own digests are the
+ *      record's evidence, never rows the run kept (rule 5 skips it)
  * Every list is bounded by policy (observe.stepsMax, keptMax); a bound reached is kept truncated and says so (X4).
  */
+import { recordNaming } from '../../lib/carried-record.js';
 
 /**
  * One frame of the stream reader (src/sfx-api/stream.js).
@@ -74,23 +79,24 @@ function instant(v) {
 }
 
 /**
- * Every sha256 digest an event's payload names, at most three levels down (rule 5).
- * @param {unknown} value @param {Set<string>} out @param {number} depth
+ * Every sha256 digest an event's payload names, at most three levels down (rule 5), never inside a carried record (rule 8).
+ * @param {unknown} value @param {Set<string>} out @param {number} depth @param {unknown} [skip] the carried record
  */
-function digestsIn(value, out, depth = 0) {
-  if (depth > 3 || value === null || typeof value !== 'object') return out;
+function digestsIn(value, out, depth = 0, skip = undefined) {
+  if (depth > 3 || value === null || typeof value !== 'object' || value === skip) return out;
   for (const v of Object.values(/** @type {Record<string, unknown>} */ (value))) {
     if (typeof v === 'string' && DIGEST.test(v)) out.add(v);
-    else if (v && typeof v === 'object' && !Array.isArray(v)) digestsIn(v, out, depth + 1);
+    else if (v && typeof v === 'object' && !Array.isArray(v)) digestsIn(v, out, depth + 1, skip);
   }
   return out;
 }
 
 /**
- * The reduction of a run's events to its progress (rules 1–7), kept by one follower.
+ * The reduction of a run's events to its progress (rules 1–8), kept by one follower.
  * @param {{stepsMax: number, keptMax: number}} bounds @param {StepSeed[]} [seeds]
+ * @param {string | null} [carries] the contract id of the record an event may carry (rule 8; null: none is looked for)
  */
-export function createReduction(bounds, seeds = []) {
+export function createReduction(bounds, seeds = [], carries = null) {
   /** @type {{key: string, label: string, capability?: string, state: 'pending'|'running'|'done'|'failed'|'unknown', startedAt?: string, endedAt?: string}[]} */
   const steps = seeds.slice(0, bounds.stepsMax).map((s) => ({ key: s.key, label: s.label, ...(s.capability ? { capability: s.capability } : {}), state: /** @type {const} */ ('pending') }));
   /** @type {{label: string, digest: string, at: string}[]} */
@@ -106,6 +112,8 @@ export function createReduction(bounds, seeds = []) {
   /** @type {{kind: string, at: string} | undefined} */
   let lastEvent;
   let truncated = false;
+  /** The latest carried record and when its event was received (rule 8). @type {{record: Record<string, unknown>, at: string} | undefined} */
+  let carried;
 
   /** @param {string} key */
   const stillOpen = (key) => [...roots.values()].includes(key);
@@ -116,6 +124,10 @@ export function createReduction(bounds, seeds = []) {
     },
     get cursor() {
       return cursor;
+    },
+    /** The latest record an event carried (rule 8), or undefined. */
+    get carried() {
+      return carried;
     },
 
     /**
@@ -167,7 +179,10 @@ export function createReduction(bounds, seeds = []) {
         roots.clear();
       }
 
-      for (const digest of digestsIn(payload, new Set())) {
+      const record = carries ? recordNaming(payload, carries) : undefined;
+      if (record && at) carried = { record, at };
+
+      for (const digest of digestsIn(payload, new Set(), 0, record)) {
         if (seen.has(digest)) continue;
         seen.add(digest);
         if (kept.length >= bounds.keptMax) {
@@ -364,7 +379,7 @@ export function createObserver({ openStream, writeProgress, policy, logger, now,
         state: 'following',
         startedAt: now(),
         lastPoll: now(),
-        reduction: createReduction({ stepsMax: o.stepsMax, keptMax: o.keptMax }, req.steps),
+        reduction: createReduction({ stepsMax: o.stepsMax, keptMax: o.keptMax }, req.steps, policy.operations.advisoryContract),
         revision: typeof stored?.revision === 'number' ? stored.revision : 0,
         catchUp: typeof stored?.eventsSeen === 'number' ? stored.eventsSeen : 0,
         lastWrite: -Infinity,
@@ -401,6 +416,15 @@ export function createObserver({ openStream, writeProgress, policy, logger, now,
         f.written = f.reduction.eventsSeen;
       }
       return snapshotOf(f);
+    },
+
+    /**
+     * The latest record the run's events carried (rule 8: the person's advisory, RD8), with when its event was received,
+     * from its follower or its last one's kept reduction; undefined when none was observed.
+     * @param {string} runId
+     */
+    carried(runId) {
+      return (followers.get(runId) ?? settled.get(runId)?.follower)?.reduction.carried;
     },
 
     /** The run ended (its result is recorded): its follower stops. @param {string} runId */

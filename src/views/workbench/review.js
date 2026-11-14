@@ -11,11 +11,15 @@
  *   the conversation at that turn, and Esc follows it. On a desktop the sidebar folds while the panel is open; on a
  *   phone the panel is a full-screen sheet with its tabs at the top (public/css/workbench.css).
  *
- *   Page, by review.page.state: verified, the delivered bytes in a frame sandboxed with no allowances whose source
- *   is the review's page route (the one response class that page may frame, GD12; X3: the route serves bytes only
- *   when their SHA-256 equals the digest the outcome named), with Download (the same bytes as a file); not-published,
- *   the digest and size the outcome named and that the bytes aren't published to this consumer yet (U8);
- *   unverified, what was expected and what was read; unavailable; none. The frame renders in state verified only.
+ *   Page, by review.page.state (U8 as corrected 2026-11-14: the bytes come from the person's own approved retrieval
+ *   through the estate capability the policy's artifact-keeping action admits, never from a Host read of the website's
+ *   own): verified, the delivered bytes in a frame sandboxed with no allowances whose source is the review's page route
+ *   (the one response class that page may frame, GD12; X3: the route serves bytes only when their SHA-256 equals the
+ *   digest the outcome named), with Download (the same bytes as a file); offered, the digest the outcome named and
+ *   "Retrieve the page", a form post that proposes one retrieval turn and admits nothing (the person approves it on its
+ *   card in the conversation, W1); retrieving, a link to that card; not-found, the estate's explicit NOT_FOUND; unverified,
+ *   what was expected and what was read; unavailable; not-declared (X8), with the digest; none. Retrieve is offered again
+ *   after a retrieval that did not show the page, when page.offer says so. The frame renders in state verified only.
  */
 import { html, cx } from '../../lib/html.js';
 import { ui, fill, fillHtml } from './copy.js';
@@ -23,6 +27,7 @@ import { icon } from './icons.js';
 import { menu, paths } from './menus.js';
 import { time, shortDigest, bytes } from './format.js';
 import { copyButton, reviewHref } from './outcome.js';
+import { post } from './forms.js';
 import { basisTab } from './basis.js';
 import { timingTab } from './timing.js';
 
@@ -38,6 +43,16 @@ function pageFacts(page) {
   return page.digest || page.size !== undefined ? html`<div class="wb-rd-facts">${facts}</div>` : '';
 }
 
+/**
+ * "Retrieve the page" (U8): proposes one retrieval turn of this delivered turn; nothing runs until it is approved (W1).
+ * @param {any} d @param {any} r view review
+ */
+function retrieveForm(d, r) {
+  if (!r.page.offer) return '';
+  const form = post({ cls: 'wb-inline-form', action: paths.conversation(d.conversation.id), intent: 'retrieve', token: d.token, turn: r.turnId, body: html`<button class="wb-btn wb-btn-accent wb-btn-sm" type="submit">${icon('download', 'wb-i-sm')}${ui.review.retrieve}</button>` });
+  return html`<div class="wb-rd-facts">${form}<span class="wb-rc">${icon('shield', 'wb-i-xs')}${ui.review.retrieveNote}</span></div>`;
+}
+
 /** The Page tab's body. @param {any} d @param {any} r view review */
 function pageTab(d, r) {
   const page = r.page;
@@ -46,15 +61,20 @@ function pageTab(d, r) {
   switch (page.state) {
     case 'verified':
       return html`<iframe class="wb-frame" sandbox src="${paths.withQuery(paths.reviewPage(d.conversation.id), { turn: r.turnId })}" title="${ui.review.frame}"></iframe>`;
-    case 'not-published':
-      return html`<div class="wb-note wb-note-warn">${icon('gap', 'wb-i-sm')}<div class="wb-note-body"><p><b>${title}</b></p><p class="wb-note-sub">${text}</p>${pageFacts(page)}</div></div>`;
+    case 'offered':
+      return html`<div class="wb-note wb-note-quiet">${icon('page', 'wb-i-sm')}<div class="wb-note-body"><p><b>${title}</b></p><p class="wb-note-sub">${text}</p>${pageFacts(page)}${retrieveForm(d, r)}</div></div>`;
+    case 'retrieving':
+      return html`<div class="wb-note wb-note-quiet">${icon('clock', 'wb-i-sm')}<div class="wb-note-body"><p><b>${title}</b></p><p class="wb-note-sub">${text}</p>${pageFacts(page)}${page.retrievalTurn ? html`<p><a class="wb-btn wb-btn-quiet wb-btn-sm" href="${paths.conversation(d.conversation.id)}#turn-${page.retrievalTurn}">${ui.review.retrievalCard}</a></p>` : ''}</div></div>`;
+    case 'not-found':
+    case 'not-declared':
+      return html`<div class="wb-note wb-note-warn">${icon('gap', 'wb-i-sm')}<div class="wb-note-body"><p><b>${title}</b></p><p class="wb-note-sub">${text}</p>${pageFacts(page)}${retrieveForm(d, r)}</div></div>`;
     case 'unverified':
       return html`<div class="wb-note wb-note-danger">${icon('alert', 'wb-i-sm')}<div class="wb-note-body"><p><b>${title}</b></p><p class="wb-note-sub">${text}</p><div class="wb-rd-facts">
         ${page.expected ? html`<span class="wb-rc" title="${page.expected}">${ui.review.expected} <code>${shortDigest(page.expected)}</code>${copyButton(page.expected, ui.review.expected)}</span>` : ''}
         ${page.read ? html`<span class="wb-rc" title="${page.read}">${ui.review.read} <code>${shortDigest(page.read)}</code>${copyButton(page.read, ui.review.read)}</span>` : ''}
-      </div></div></div>`;
+      </div>${retrieveForm(d, r)}</div></div>`;
     default:
-      return html`<div class="wb-note wb-note-quiet">${icon('info', 'wb-i-sm')}<div class="wb-note-body"><p><b>${title}</b></p><p class="wb-note-sub">${text}</p>${pageFacts(page)}</div></div>`;
+      return html`<div class="wb-note wb-note-quiet">${icon('info', 'wb-i-sm')}<div class="wb-note-body"><p><b>${title}</b></p><p class="wb-note-sub">${text}</p>${pageFacts(page)}${retrieveForm(d, r)}</div></div>`;
   }
 }
 

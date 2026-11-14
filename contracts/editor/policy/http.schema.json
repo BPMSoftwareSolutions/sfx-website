@@ -359,7 +359,7 @@
             },
             "contentType": {
               "const": "text/html; charset=utf-8",
-              "$comment": "The carrier's own media type and encoding (external/sfx-api/page)."
+              "$comment": "A delivered page's media type and encoding: the HTML the estate's retrieval answers (external/sfx-estate/retained-artifact, U8), served only verified."
             },
             "disposition": {
               "type": "object",

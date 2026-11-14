@@ -21,8 +21,8 @@ import { paths } from './menus.js';
 import { fill, fillHtml } from './copy.js';
 import { icon } from './icons.js';
 import { time } from './format.js';
-import { absence, asRead, facts, opsCopy, sectionTabs } from './operations-frame.js';
-import { cardIds, conditionStrip, lastReadWrap, readLine, recordCard, section, signalsSection } from './signals.js';
+import { absence, asRead, facts, opsCopy, queryNote, sectionTabs } from './operations-frame.js';
+import { cardIds, conditionStrip, readLine, recordCard, section, signalsSection } from './signals.js';
 import { measuresSection } from './measures.js';
 
 const TAB_ICONS = /** @type {Record<string, string>} */ ({ objectives: 'target', signals: 'signal', measures: 'measure' });
@@ -70,20 +70,21 @@ export function serviceLevelsBody(d) {
   const condition = s.condition;
   const conditionHtml = condition.state === 'ok' || condition.state === 'unobserved' || condition.state === 'none'
     ? html`${conditionStrip(condition, { signalsHref: s.tab === 'signals' ? undefined : hrefOf(s, 'signals') })}${condition.model ? recordCard(condition.model, nextId, { compact: true, title: H.conditionRecord }) : ''}`
-    : absence(condition.state, condition.state === 'not-published' ? { title: H.notPublishedTitle, text: H.notPublishedText } : {});
-  // The condition and the signals come from the condition read: a failed read shows this person's last read as the last
-  // read. The objectives and the measures come from kept evaluations (7.4), so a failed read never hides them.
+    : absence(condition.state, condition.state === 'not-declared' ? { title: H.notDeclaredTitle, text: H.notDeclaredText } : {});
+  // The condition and the signals come from the latest kept conditions outcome (RD7); the objectives and the measures from
+  // kept evaluations (7.4), so a surface with no conditions kept still shows them.
   const fromRead = () => {
-    const cond = section(H.conditionSection, conditionHtml, { aside: s.read.state === 'ok' ? H.conditionAside : '' });
+    const cond = section(H.conditionSection, conditionHtml, { aside: s.read.state === 'as-read' ? H.conditionAside : '' });
     const sig = s.signals.state === 'ok' || s.signals.state === 'none' || s.signals.state === 'unobserved' ? signalsSection(s, nextId) : '';
     return s.tab === 'signals' ? html`${cond}${sig}` : cond;
   };
   const body = s.tab === 'measures'
     ? measuresSection(s)
-    : html`${lastReadWrap(s.read, fromRead)}${s.tab === 'objectives' ? section(H.objectivesSection, objectivesSection(s, nextId), { aside: H.objectivesAside }) : ''}`;
+    : html`${fromRead()}${s.tab === 'objectives' ? section(H.objectivesSection, objectivesSection(s, nextId), { aside: H.objectivesAside }) : ''}`;
   const head = html`${sectionTabs(H.sectionsLabel, tabs)}
     ${s.service ? html`<p class="wb-hl-subsvc">${icon('contract', 'wb-i-xs')}<span>${H.serviceShown}</span><b><code>${s.service}</code></b></p>` : ''}
-    ${readLine(s.read)}`;
+    ${readLine(s.read)}
+    ${queryNote(s.query, H.queryNotDeclared)}`;
   return html`<section class="wb-hl-tab" aria-label="${H.sectionsLabel}">
     ${head}
     ${s.services.state === 'ok' || s.services.state === 'none' ? section(H.services, services) : ''}

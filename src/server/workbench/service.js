@@ -35,8 +35,9 @@
  * move it.
  *
  * The incident operations (docs/incident-operations-plan.md 7.3, 7.8, RD6, RD8) call out to their tracks' modules here,
- * never the other way round for anything that admits: the person's advisory is read with the run while it is open and
- * its last state kept with the turn once at the run's end (the advisories seam, src/server/workbench/advisories.js); a
+ * never the other way round for anything that admits: the person's advisory, the estate's record carried in the run's
+ * own events and output, is shown while the run is open and its last state kept with the turn once at the run's end (the
+ * advisories seam, src/server/workbench/advisories.js; nothing is read for it); a
  * turn proposed for a track (proposeTurn: an act about an incident, a continuation of a kept continuation) waits for
  * the same approval as any other (W1); and a turn that continues a kept continuation is admitted with the OV3 entry's
  * continuation input contract (policy/workbench ov3.continuationContract, RN3).
@@ -49,6 +50,7 @@ import crypto from 'node:crypto';
 import { ContentConflictError, ContentContractError } from '../../store/content/documents.js';
 import { createWorkbenchStore, documentId, principalOf } from './store.js';
 import { createObserver } from './observe.js';
+import { recordNaming } from '../../lib/carried-record.js';
 
 /** @typedef {import('./store.js').Row} Row */
 /** @typedef {import('../../policy/workbench.js').WorkbenchPolicy} WorkbenchPolicy */
@@ -58,26 +60,29 @@ import { createObserver } from './observe.js';
  * ended with the result to retain (and, beside OV3's output, the run's declared outcome and its evidence), or no
  * usable answer.
  * @typedef {{kind: 'live', runState?: string, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null}
- *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null, keep?: {as: 'evaluation', output: Record<string, unknown>, digest: string}}
+ *   | {kind: 'finished', result: Record<string, any>, outcome?: Record<string, any>, evidence?: Record<string, any>, advisory?: {view?: Record<string, any>, kept?: Record<string, any>} | null, keep?: {as: import('../../policy/workbench.js').DeclaredAction['keeps'] & string, output: Record<string, unknown>, digest: string}}
  *   | {kind: 'unavailable'}} RunStep
  */
 /**
- * The person's advisory seam (docs/incident-operations-plan.md RD8; the person track's src/server/workbench/advisories.js
- * implements it over the run-scoped advisory read): read with the run while it is open, at most once per
- * stateCacheSeconds with the run read itself. view: what the turn shows now (workbench/operations/person advisory);
- * kept: the advisory's state to keep with the turn when this read is the run's last (operations-defs keptAdvisory).
- * Null when nothing is shown (no advisory read is published: nothing is composed in its place, 7.4). turn: the turn as the
- * service read it (with its run's latest progress and, at the end, its declared outcome), so the seam shows only a digest
- * the turn itself kept (RI10). view.read.revision: the run's advisory revision, which the state answer repeats (Live
- * advisory, workbench/state v3) so an open page swaps the running card when SideFX says something new.
- * @typedef {{read: (req: {runId: string, token: string, principalId: string, turn?: Record<string, any>}) => Promise<{view?: Record<string, any>, kept?: Record<string, any>} | null>}} AdvisorySeam
+ * The person's advisory seam (docs/incident-operations-plan.md RD8; the person track's src/server/workbench/advisories.js):
+ * the record naming policy/workbench operations.advisoryContract that the run itself carries (the boundary correction of
+ * 2026-11-14: no advisory read exists or is invented), handed in as found: while the run is open, the latest its events
+ * carried (the follower's rule 8), at most once per stateCacheSeconds with the run read itself; at its end, the one its
+ * output carries, else the last its events carried. view: what the turn shows now (workbench/operations/person
+ * advisory); kept: the advisory's state to keep with the turn when this is the run's end (operations-defs keptAdvisory).
+ * Null when nothing is shown (the run carried none: nothing is composed in its place, 7.4). turn: the turn as the service
+ * read it (with its run's latest progress and, at the end, its declared outcome), so the seam shows only a digest the turn
+ * itself kept (RI10). view.read.revision: the run's advisory revision, which the state answer repeats (Live advisory,
+ * workbench/state v3) so an open page swaps the running card when the estate says something new.
+ * @typedef {{of: (req: {runId: string, turn?: Record<string, any>, found?: {record: Record<string, unknown>, at: string}}) => {view?: Record<string, any>, kept?: Record<string, any>} | null}} AdvisorySeam
  */
 /**
  * Where a finished action turn's result is kept (H2; the person track): what its declared action keeps it as
  * (policy/workbench actions keeps, const in the contract), the person whose run it was (the viewer of their own
  * conversation, W6), and the run's output as read at its end with its digest. admin.js hands the health track's
- * conditions.keepEvaluation in for an evaluation. Called once, by the finish that recorded the turn's end.
- * @typedef {{keep: (as: 'evaluation', viewer: import('../viewer.js').Viewer, answer: {runId: string, digest: string, output: Record<string, unknown>}) => Promise<string>}} ResultsSeam
+ * conditions.keepEvaluation in for an evaluation and the kept query outcomes' keep (./captures.js) for the surface a
+ * declared query answers (v7). Called once, by the finish that recorded the turn's end.
+ * @typedef {{keep: (as: string, viewer: import('../viewer.js').Viewer, answer: {runId: string, digest: string, output: Record<string, unknown>}) => Promise<string>}} ResultsSeam
  */
 /**
  * What the service knows of a running turn when it reads its run: the declared service it was composed from (the
@@ -194,16 +199,18 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
   const newTurn = (objective, at, service, compose) => ({ turnId: randomId('t', 10), objective, phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID(), ...(service ? { service } : {}), ...(compose ? { compose } : {}) });
 
   /**
-   * The person's advisory for a run, read with the run (RD8): only through the seam, and a failure of it never fails
-   * the run's read.
-   * @param {string} runId @param {string} token @param {string} principalId @param {Record<string, any>} turn
+   * The person's advisory for a run (RD8): the record the run itself carries, through the seam; a failure of it never
+   * fails the run's read. Nothing is read for it.
+   * @param {string} runId @param {Record<string, any>} turn @param {Record<string, unknown>} [output] the run's output, at its end
    */
-  async function advisoryOf(runId, token, principalId, turn) {
+  function advisoryOf(runId, turn, output) {
     if (!advisories) return null;
     try {
-      return await advisories.read({ runId, token, principalId, turn });
+      const inOutput = output ? recordNaming(output, policy.operations.advisoryContract) : undefined;
+      const found = inOutput ? { record: inOutput, at: iso() } : observer.carried(runId);
+      return advisories.of({ runId, turn, ...(found ? { found } : {}) });
     } catch (err) {
-      logger.warn('workbench advisory read failed', { runId, error: err instanceof Error ? err.name : 'error' });
+      logger.warn('workbench advisory not shown', { runId, error: err instanceof Error ? err.name : 'error' });
       return null;
     }
   }
@@ -437,10 +444,10 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       return { kind: 'unavailable' };
     }
     // Registered, but the run's document isn't written yet.
-    if (read.run === null) return { kind: 'live', advisory: await advisoryOf(runId, token, ctx.principalId, withProgress(runId, ctx.turn)) };
+    if (read.run === null) return { kind: 'live', advisory: advisoryOf(runId, withProgress(runId, ctx.turn)) };
     const run = /** @type {Record<string, any>} */ (read.run);
     const state = typeof run.state === 'string' ? run.state : undefined;
-    if (state !== 'completed' && state !== 'failed') return { kind: 'live', ...(state ? { runState: state } : {}), advisory: await advisoryOf(runId, token, ctx.principalId, withProgress(runId, ctx.turn)) };
+    if (state !== 'completed' && state !== 'failed') return { kind: 'live', ...(state ? { runState: state } : {}), advisory: advisoryOf(runId, withProgress(runId, ctx.turn)) };
     /** @type {{output: Record<string, unknown>, digest: string} | null} */
     let output = null;
     if (run.output?.available !== false) {
@@ -451,11 +458,18 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
         return { kind: 'unavailable' };
       }
     }
-    const result = resultOf(run, read.digest, output);
+    // H2: what the finished turn keeps its run's result as, from its declared action (none for an objective turn).
+    const keeps = actions?.keepsOf(ctx.turn);
+    const kept = resultOf(run, read.digest, output);
+    // An artifact (U8, GD3: never stored): the turn is the reference; it keeps no output, and of the outcome its contract,
+    // variant, digests and counts only, so no byte of the artifact reaches the store whatever form the estate answers.
+    const { output: _artifact, ...referenced } = kept;
+    const result = keeps === 'artifact' ? referenced : kept;
     /** @type {Record<string, any> | undefined} */
     let outcome;
     if (output) {
       outcome = outcomeOf(output.output);
+      if (keeps === 'artifact') outcome.fields = outcome.fields.filter((/** @type {any} */ f) => Number.isSafeInteger(f.value) || DIGEST.test(f.value));
       const service = ctx.turn.service;
       if (service && outcome.status && meaningOf) {
         const meaning = await meaningOf(service, outcome.status, ctx.principalId, token);
@@ -463,11 +477,10 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       }
     }
     const evidence = review ? await review.evidenceOf({ runId, token, outcome, admittedAt: ctx.turn.admittedAt, endedAt: result.endedAt, service: ctx.turn.service }) : undefined;
-    // RD8: the advisory's last state, read at the run's end, is kept with the turn once (finish).
-    const advisory = await advisoryOf(runId, token, ctx.principalId, { ...withProgress(runId, ctx.turn), ...(outcome ? { outcome } : {}) });
-    // H2: what the finished turn keeps its run's result as, from its declared action (none for an objective turn).
-    const keeps = actions?.keepsOf(ctx.turn);
-    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}), ...(keeps && output ? { keep: { as: keeps, output: output.output, digest: output.digest } } : {}) };
+    // RD8: the advisory's last state at the run's end (its output's, else its events' last) is kept with the turn once (finish).
+    const advisory = advisoryOf(runId, { ...withProgress(runId, ctx.turn), ...(outcome ? { outcome } : {}) }, output?.output);
+    // H2: an evaluation or a query outcome is kept where its declared action says; an artifact is kept nowhere but the turn (U8).
+    return { kind: 'finished', result, ...(outcome ? { outcome } : {}), ...(evidence ? { evidence } : {}), ...(advisory ? { advisory } : {}), ...(keeps && keeps !== 'artifact' && output ? { keep: { as: keeps, output: output.output, digest: output.digest } } : {}) };
   }
 
   /**
@@ -535,7 +548,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
   /**
    * Keep a finished action turn's result where its declared action says (H2), once, never failing the run's end: a result
    * the keeper refuses (outside its contract, past its bound) is logged by its disposition and not kept.
-   * @param {{as: 'evaluation', output: Record<string, unknown>, digest: string}} keep @param {string} runId
+   * @param {{as: string, output: Record<string, unknown>, digest: string}} keep @param {string} runId
    * @param {import('../viewer.js').Viewer | undefined} viewer @param {{conversationId: string, turnId: string}} ids
    */
   async function keepResult(keep, runId, viewer, ids) {
@@ -784,7 +797,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * @param {string} principalId
      * @param {{
      *   conversationId?: string, objective?: string, continues?: {runId: string, conversationId: string},
-     *   action?: {actionId: string, payload: Record<string, string | number | boolean>}, about?: {incidentId: string},
+     *   action?: {actionId: string, payload: Record<string, string | number | boolean>, about?: string}, about?: {incidentId: string},
      *   incidentId?: string, title?: string,
      * }} input
      * @returns {Promise<{disposition: 'proposed', conversationId: string, turnId: string}
@@ -796,10 +809,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       let turn;
       if (action) {
         const declared = /** @type {Record<string, import('../../policy/workbench.js').DeclaredAction>} */ (policy.actions)[action.actionId];
-        if (!declared) return { disposition: 'not-declared' };
+        // X8: an action about a delivered turn names that turn, and only such an action does (its declared about).
+        if (!declared || (declared.about === 'required') !== Boolean(action.about)) return { disposition: 'not-declared' };
         turn = {
           turnId: randomId('t', 10), kind: 'action', phase: 'ready', createdAt: at, idempotencyKey: crypto.randomUUID(),
-          action: { actionId: action.actionId, capabilityId: declared.capability, namespaceId: declared.namespace, inputContract: declared.inputContract, payload: action.payload },
+          action: { actionId: action.actionId, capabilityId: declared.capability, namespaceId: declared.namespace, inputContract: declared.inputContract, payload: action.payload, ...(action.about ? { about: action.about } : {}) },
           ...(about ? { about } : {}),
         };
       } else {

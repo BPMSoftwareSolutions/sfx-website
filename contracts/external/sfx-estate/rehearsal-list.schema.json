@@ -1,154 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/external/sfx-api/rehearsals/v1.json",
-  "title": "Rehearsals read",
-  "description": "The answer to GET /sfx/v1/rehearsals (operation readRehearsals, policy/sfx-api v5): the declared scenarios and the rehearsals run of each, with their records as answered (docs/incident-operations-plan.md 7.4, U19; screen 18).",
-  "$comment": "No such read is published yet (U19): the shipped policy/sfx-api declares none, so the client answers not-published without a call; only the crawls' policy declares it, against the fake API, which answers this contract's examples (the U8 precedent). Strict only on what the frame reads (identities, times, links and the three facts of 3.4, none of them a code) and tolerant of the rest: a member the estate adds is ignored, and each record is an object that names its contract, handed to its outcome view as answered and never validated against the record's own contract here (4.2, section 8, invariant G). An answer outside this contract, or one that does not name what was asked for, is unavailable and never partly used (H4). Both lists are 0..n.",
-  "type": "object",
-  "additionalProperties": true,
-  "required": [
-    "status",
-    "scenarios",
-    "rehearsals"
-  ],
-  "properties": {
-    "status": {
-      "const": "READ"
-    },
-    "scenarios": {
-      "type": "array",
-      "maxItems": 500,
-      "x-uniqueBy": "scenarioId",
-      "items": {
-        "type": "object",
-        "additionalProperties": true,
-        "required": [
-          "scenarioId",
-          "record"
-        ],
-        "properties": {
-          "scenarioId": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/scenarioId"
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "record": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record"
-          }
-        },
-        "$comment": "One declared scenario, as answered."
-      }
-    },
-    "rehearsals": {
-      "type": "array",
-      "maxItems": 500,
-      "x-uniqueBy": "rehearsalId",
-      "items": {
-        "type": "object",
-        "additionalProperties": true,
-        "required": [
-          "rehearsalId",
-          "scenarioId",
-          "cohort",
-          "at",
-          "record"
-        ],
-        "properties": {
-          "rehearsalId": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/rehearsalId"
-          },
-          "scenarioId": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/scenarioId"
-          },
-          "cohort": {
-            "const": "rehearsal",
-            "$comment": "RD12, RI15: a rehearsal is always of the rehearsal cohort."
-          },
-          "at": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
-          },
-          "runId": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
-          },
-          "digest": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
-          },
-          "record": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record"
-          }
-        },
-        "$comment": "One rehearsal, as the frame reads it."
-      }
-    }
-  },
-  "$defs": {
-    "scenario": {
-      "type": "object",
-      "additionalProperties": true,
-      "required": [
-        "scenarioId",
-        "record"
-      ],
-      "properties": {
-        "scenarioId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/scenarioId"
-        },
-        "revision": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "record": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record"
-        }
-      },
-      "$comment": "One declared scenario, as answered."
-    },
-    "rehearsal": {
-      "type": "object",
-      "additionalProperties": true,
-      "required": [
-        "rehearsalId",
-        "scenarioId",
-        "cohort",
-        "at",
-        "record"
-      ],
-      "properties": {
-        "rehearsalId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/rehearsalId"
-        },
-        "scenarioId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/scenarioId"
-        },
-        "cohort": {
-          "const": "rehearsal",
-          "$comment": "RD12, RI15: a rehearsal is always of the rehearsal cohort."
-        },
-        "at": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
-        },
-        "runId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
-        },
-        "digest": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
-        },
-        "record": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/record"
-        }
-      },
-      "$comment": "One rehearsal, as the frame reads it."
-    }
-  },
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list/v1.json",
+  "title": "Estate contract rehearsal-list.v1",
+  "description": "The outcome of list-rehearsals (plan 3.5, U19; screen 18): the reliability scenarios the caller's retained runs answered, each at its highest retained revision, and a page of the rehearsals run of them, newest first, each record as its own contract (cohort REHEARSAL, never counted with real incidents: RI15). The records are the caller's retained runs' outcomes in the estate's run evidence store (sfx-identity evidence.run with evidence.run_completion), read by sql-database-reader on the DATA_SOURCE sfx-identity-database: a record is a run's whole outcome naming its contract, and an identity's current record is its latest retained one. Facts are 0..n (plan 4.3): with nothing retained the answer is READ and empty, never invented. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).",
   "examples": [
     {
+      "contractId": "rehearsal-list.v1",
       "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "readAt": "2026-12-03T19:30:00.000Z",
       "scenarios": [
         {
           "scenarioId": "renderer-unavailable-during-render",
           "revision": 1,
+          "run": "00f77eb1-2185-4131-842e-4db35fc27da9",
+          "retainedAt": "2026-12-03T19:20:00.000Z",
+          "recordDigest": "sha256:bdcc46c366b1a78e8eeb41dc446501bd1e66e78d2064363af69ec83d0382d8bf",
           "record": {
             "contractId": "reliability-scenario.v1",
             "scenarioId": "renderer-unavailable-during-render",
@@ -191,6 +58,9 @@
         {
           "scenarioId": "alert-channel-silent",
           "revision": 1,
+          "run": "bed6a796-3e36-4011-8fd0-e92608f929ae",
+          "retainedAt": "2026-12-03T19:20:00.000Z",
+          "recordDigest": "sha256:832c27b93335ac2399ed223cabaa4e92ff31f040bcd4fc319e31ff24c08a0ada",
           "record": {
             "contractId": "reliability-scenario.v1",
             "scenarioId": "alert-channel-silent",
@@ -217,6 +87,9 @@
         {
           "scenarioId": "provider-reported-event",
           "revision": 1,
+          "run": "4d7a650b-ea3a-4a41-8390-8ce0456915fe",
+          "retainedAt": "2026-12-03T19:20:00.000Z",
+          "recordDigest": "sha256:dd4c467bbb4a54f5d44b4aa00de7570a48362a1ec936f9f61ad79bd9d9996037",
           "record": {
             "contractId": "reliability-scenario.v1",
             "scenarioId": "provider-reported-event",
@@ -238,28 +111,29 @@
           }
         }
       ],
+      "count": 3,
       "rehearsals": [
         {
-          "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
+          "rehearsalId": "7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640",
           "scenarioId": "renderer-unavailable-during-render",
-          "cohort": "rehearsal",
-          "at": "2026-11-26T16:00:00.000Z",
-          "runId": "c8e2a6f0-4d9b-4b13-a7c5-e1f3d8b2a649",
-          "digest": "sha256:785f23f91c9fec9042555b1a9af2a5434eb85aaa894e5751d38975de3d3c41ec",
+          "at": "2026-12-09T16:00:00.000Z",
+          "run": "75f4bc76-8424-40e0-89c6-9d691eea8f78",
+          "retainedAt": "2026-12-03T19:20:00.000Z",
+          "recordDigest": "sha256:e1538d8873b47b30323ccd995016dc95fc6895d1d67b2be1462b1b4e5f316bdc",
           "record": {
             "contractId": "reliability-rehearsal.v1",
-            "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
+            "rehearsalId": "7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640",
             "cohort": "REHEARSAL",
             "scenario": "renderer-unavailable-during-render",
             "scenarioRevision": 1,
-            "at": "2026-11-26T16:00:00.000Z",
+            "at": "2026-12-09T16:00:00.000Z",
             "confinement": {
               "where": "Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development",
               "window": "30 minutes, no pilot request admitted",
               "requests": "Six reference reviews by digest, admitted by the rehearsal"
             },
             "disturbance": "Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)",
-            "hypothesis": null,
+            "hypothesis": "H2",
             "predicted": [
               {
                 "step": "SIGNAL",
@@ -293,59 +167,37 @@
             "recorded": [
               {
                 "step": "SIGNAL",
-                "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established",
-                "at": "+30 s",
-                "verdict": "AS_PREDICTED"
+                "line": "No signal: two renders were refused by name and repeated by the route",
+                "at": null,
+                "verdict": "DEVIATED"
               },
               {
                 "step": "CONDITION",
-                "line": "The service is classified degraded from both signals",
-                "at": "+41 s",
-                "verdict": "AS_PREDICTED"
+                "line": "The service stayed within its objective",
+                "at": "+0 s",
+                "verdict": "DEVIATED"
               },
               {
                 "step": "INCIDENT",
-                "line": "One incident is established, severity 3, with its owner",
-                "at": "+46 s",
-                "verdict": "AS_PREDICTED"
-              },
-              {
-                "step": "RESPONSE",
-                "line": "The protocol applies; the restart runs under its delegation",
-                "at": "+58 s",
-                "verdict": "AS_PREDICTED"
-              },
-              {
-                "step": "ADVISORY",
-                "line": "The affected person is told: delayed, retained, working",
-                "at": "+61 s",
-                "verdict": "AS_PREDICTED"
-              },
-              {
-                "step": "RECOVERY",
-                "line": "The Deployment’s replica is ready; recovery stays unverified",
-                "at": "+134 s",
-                "verdict": "AS_PREDICTED"
-              },
-              {
-                "step": "RESTORATION",
-                "line": "A new review renders through the route; restoration verified",
-                "at": "+165 s",
-                "verdict": "AS_PREDICTED"
+                "line": "No incident was established",
+                "at": null,
+                "verdict": "NOT_REACHED"
               }
             ],
             "verdict": "HELD",
-            "run": "c8e2a6f0-4d9b-4b13-a7c5-e1f3d8b2a649",
-            "digest": "sha256:785f23f91c9fec9042555b1a9af2a5434eb85aaa894e5751d38975de3d3c41ec"
+            "run": "9e3b7f1d-5a2c-4d68-8b04-e6c2a9f5d371",
+            "digest": "sha256:4528eab09941a718f758ce68def7171fb3f5f8863d5da9b83796c7e1204a89e2",
+            "hypothesisResult": "HELD",
+            "note": "Deviation is the hypothesis holding: the predicted circuit was the failure’s, and the failure did not occur"
           }
         },
         {
           "rehearsalId": "4e8a2c6f-9b1d-4f37-a5e0-c3d7b9f1e286",
           "scenarioId": "renderer-unavailable-during-render",
-          "cohort": "rehearsal",
           "at": "2026-12-08T16:00:00.000Z",
-          "runId": "6d0a4e8c-2f7b-4e91-b3c5-d9a1f7e3c802",
-          "digest": "sha256:281fe3486720019659f94ae08889e3f85b8b3c39c94052850a96b1b4f0e43189",
+          "run": "30476eba-e069-4442-870e-9c7c8a61bb63",
+          "retainedAt": "2026-12-03T19:20:00.000Z",
+          "recordDigest": "sha256:99e7efc4a331c38676471e8353999efc191058312c203c2cd09e8d21f6b1bf67",
           "record": {
             "contractId": "reliability-rehearsal.v1",
             "rehearsalId": "4e8a2c6f-9b1d-4f37-a5e0-c3d7b9f1e286",
@@ -441,26 +293,26 @@
           }
         },
         {
-          "rehearsalId": "7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640",
+          "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
           "scenarioId": "renderer-unavailable-during-render",
-          "cohort": "rehearsal",
-          "at": "2026-12-09T16:00:00.000Z",
-          "runId": "9e3b7f1d-5a2c-4d68-8b04-e6c2a9f5d371",
-          "digest": "sha256:4528eab09941a718f758ce68def7171fb3f5f8863d5da9b83796c7e1204a89e2",
+          "at": "2026-11-26T16:00:00.000Z",
+          "run": "fb7efef3-ea6e-4c32-821c-59d6672e4c78",
+          "retainedAt": "2026-12-03T19:20:00.000Z",
+          "recordDigest": "sha256:c86d468f5681dbbd1b1d0e5b3badc6bb3d93e4e589d16e4c82b861c15a3103da",
           "record": {
             "contractId": "reliability-rehearsal.v1",
-            "rehearsalId": "7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640",
+            "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
             "cohort": "REHEARSAL",
             "scenario": "renderer-unavailable-during-render",
             "scenarioRevision": 1,
-            "at": "2026-12-09T16:00:00.000Z",
+            "at": "2026-11-26T16:00:00.000Z",
             "confinement": {
               "where": "Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development",
               "window": "30 minutes, no pilot request admitted",
               "requests": "Six reference reviews by digest, admitted by the rehearsal"
             },
             "disturbance": "Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)",
-            "hypothesis": "H2",
+            "hypothesis": null,
             "predicted": [
               {
                 "step": "SIGNAL",
@@ -494,36 +346,199 @@
             "recorded": [
               {
                 "step": "SIGNAL",
-                "line": "No signal: two renders were refused by name and repeated by the route",
-                "at": null,
-                "verdict": "DEVIATED"
+                "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established",
+                "at": "+30 s",
+                "verdict": "AS_PREDICTED"
               },
               {
                 "step": "CONDITION",
-                "line": "The service stayed within its objective",
-                "at": "+0 s",
-                "verdict": "DEVIATED"
+                "line": "The service is classified degraded from both signals",
+                "at": "+41 s",
+                "verdict": "AS_PREDICTED"
               },
               {
                 "step": "INCIDENT",
-                "line": "No incident was established",
-                "at": null,
-                "verdict": "NOT_REACHED"
+                "line": "One incident is established, severity 3, with its owner",
+                "at": "+46 s",
+                "verdict": "AS_PREDICTED"
+              },
+              {
+                "step": "RESPONSE",
+                "line": "The protocol applies; the restart runs under its delegation",
+                "at": "+58 s",
+                "verdict": "AS_PREDICTED"
+              },
+              {
+                "step": "ADVISORY",
+                "line": "The affected person is told: delayed, retained, working",
+                "at": "+61 s",
+                "verdict": "AS_PREDICTED"
+              },
+              {
+                "step": "RECOVERY",
+                "line": "The Deployment’s replica is ready; recovery stays unverified",
+                "at": "+134 s",
+                "verdict": "AS_PREDICTED"
+              },
+              {
+                "step": "RESTORATION",
+                "line": "A new review renders through the route; restoration verified",
+                "at": "+165 s",
+                "verdict": "AS_PREDICTED"
               }
             ],
             "verdict": "HELD",
-            "run": "9e3b7f1d-5a2c-4d68-8b04-e6c2a9f5d371",
-            "digest": "sha256:4528eab09941a718f758ce68def7171fb3f5f8863d5da9b83796c7e1204a89e2",
-            "hypothesisResult": "HELD",
-            "note": "Deviation is the hypothesis holding: the predicted circuit was the failure’s, and the failure did not occur"
+            "run": "c8e2a6f0-4d9b-4b13-a7c5-e1f3d8b2a649",
+            "digest": "sha256:785f23f91c9fec9042555b1a9af2a5434eb85aaa894e5751d38975de3d3c41ec"
           }
         }
       ]
     },
     {
+      "contractId": "rehearsal-list.v1",
       "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "readAt": "2026-12-03T19:30:00.000Z",
       "scenarios": [],
+      "count": 0,
       "rehearsals": []
+    },
+    {
+      "contractId": "rehearsal-list.v1",
+      "status": "INVALID_REQUEST"
     }
-  ]
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "rehearsal-list.v1"
+    },
+    "status": {
+      "enum": [
+        "READ",
+        "INVALID_REQUEST"
+      ],
+      "$comment": "READ is the answer; INVALID_REQUEST answers a request the statement cannot read (it carries nothing else); NOT_FOUND answers a one-record read the caller's retained runs do not hold, without saying whether another principal's do. A reader failure is the runtime's named refusal (sql-database-reader), never a status here."
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "readAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/readAt"
+    },
+    "scenarios": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/scenario"
+      },
+      "$comment": "0..n."
+    },
+    "count": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/count"
+    },
+    "rehearsals": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/rehearsal"
+      },
+      "$comment": "0..n: a page, newest first."
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "READ"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "principalId",
+      "readAt",
+      "scenarios",
+      "count",
+      "rehearsals"
+    ]
+  },
+  "else": {
+    "maxProperties": 2
+  },
+  "$defs": {
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenarioId",
+        "revision",
+        "run",
+        "retainedAt",
+        "recordDigest",
+        "record"
+      ],
+      "properties": {
+        "scenarioId": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId"
+        },
+        "retainedAt": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/retainedAt"
+        },
+        "recordDigest": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/recordDigest"
+        },
+        "record": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/reliability-scenario/v1.json"
+        }
+      }
+    },
+    "rehearsal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rehearsalId",
+        "scenarioId",
+        "at",
+        "run",
+        "retainedAt",
+        "recordDigest",
+        "record"
+      ],
+      "properties": {
+        "rehearsalId": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+        },
+        "scenarioId": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId"
+        },
+        "retainedAt": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/retainedAt"
+        },
+        "recordDigest": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/recordDigest"
+        },
+        "record": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/reliability-rehearsal/v1.json"
+        }
+      }
+    }
+  }
 }

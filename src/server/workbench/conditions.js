@@ -4,12 +4,12 @@
  * GD10 and M2): the health track's server module. It never sees a request or a response, holds read functions only
  * (X2), and draws every record through the outcome view published for its contract, or generically (RD5, RI12).
  *
- *   The condition read (U20)  readServiceConditions with the viewer's own bearer, reused for that person only within
- *                             policy.operations.readCacheSeconds (RD7: never another person's read). Not published today:
- *                             the shipped policy declares no such read, so every block says so (6.4) without a call. A
- *                             read that fails shows that person's last read, said to be the last read and when, never
- *                             as current (6.4 Unavailable). The services shown are the ones the read covers (4.4).
- *   The three facts (3.4)     the frame draws observed (and since when) from the read's own member, never from a
+ *   The conditions (U20)      the latest kept outcome of an approved read-service-conditions run (workbench/query-capture
+ *                             surface service-conditions; ./captures.js), with whose approved run it was and how old
+ *                             (RD7). Viewing reads the store only (X2). No query capability is declared (the catalogue
+ *                             read of 2026-11-14), so with none kept the page says not declared with its request (U20)
+ *                             and nothing is offered. The services shown are the ones the capture covers (4.4).
+ *   The three facts (3.4)     the frame draws observed (and since when) from the outcome's own member, never from a
  *                             condition's code, so no view can recolor it (RI5).
  *   Signals (RI1, RI13)       each with its kind (a shape), its source and the source's identity, when it was observed,
  *                             its notifications counted (never multiplied), its links (condition, incident, the signals
@@ -24,23 +24,21 @@
  *                             turn calls, once declared.
  *
  * Interface (src/server/workbench/admin.js calls it):
- *   createConditions({reads, store, published, policy, logger, now}) -> Conditions
- *     reads      {readServiceConditions} | null: the one read it is handed (src/app.js over src/sfx-api/operations.js),
- *                null while SideFX sign-in is off. A read function only: nothing here can reach an admission (X2).
+ *   createConditions({captures, store, published, policy, logger, now}) -> Conditions
+ *     captures   the kept query outcomes (./captures.js): read from the store, never from the API
  *     store      the content store: collection `evaluations`, create-only writes
  *     published  the outcome views lifecycle's published(contractId) (src/server/workbench/views.js)
  *   conditions.serviceLevels(r, {tab, service}) -> workbench/operations/health#/$defs/serviceLevels
- *   conditions.signal(r, signalId) -> workbench/operations/health#/$defs/signal, or null (404) when the read answered and
+ *   conditions.signal(r, signalId) -> workbench/operations/health#/$defs/signal, or null (404) when the latest capture
  *     names no such signal
  *   conditions.keepEvaluation(r, {runId, digest, service, window?, record, measures?}) -> 'kept' | 'too-large'
- * Bounds: policy.operations (signalsShown, recordMaxBytes, readCacheSeconds, capturesShown). Logs name services, signal
+ * Bounds: policy.operations (signalsShown, recordMaxBytes, capturesShown). Logs name services, signal
  * ids, sequences and dispositions only, never a record (RI16).
  */
 import { ContentConflictError } from '../../store/content/documents.js';
 import { createComposeRecords } from './compose-records.js';
 
 /** @typedef {import('./admin.js').OpsRequest} OpsRequest */
-/** @typedef {import('../../sfx-api/operations.js').OperationsRead} OperationsRead */
 /** @typedef {import('../../lib/outcome-view.js').OutcomeModel} OutcomeModel */
 /** @typedef {'objectives'|'signals'|'measures'} ServiceLevelsTab */
 /**
@@ -50,58 +48,22 @@ import { createComposeRecords } from './compose-records.js';
  *   keepEvaluation: (r: OpsRequest, answer: {runId: string, digest: string, service: string, window?: {from: string, to: string}, record: Record<string, any>, measures?: Record<string, any>}) => Promise<'kept'|'too-large'>,
  * }} Conditions
  */
-/**
- * A page's read as the frame states it (workbench/operations/health readBlock): ok with when, or the read's state; an
- * unavailable read carries this person's last answer, said to be the last read (6.4 Unavailable).
- * @typedef {{state: string, at?: string, lastReadAt?: string, body?: Record<string, any>}} PersonRead
- */
 /** @typedef {(contractId: string) => Promise<any>} PublishedView */
 
 const COLLECTION = /** @type {const} */ ('evaluations');
 
 /**
- * The state of a block that needs the read, before it is made: SideFX sign-in off, or no session of the person's own.
- * @param {OpsRequest} r @param {unknown} reads
- * @returns {'disabled'|'needs-identity'|null}
+ * What a surface states about the capture it draws (workbench/query-capture shown): as-read with whose approved run and
+ * when (RD7), not-declared when none is kept and no query capability is declared (U19, U20), none when none is kept yet.
+ * @param {import('./captures.js').Captures} captures @param {OpsRequest} r @param {import('../../policy/workbench.js').QuerySurface} surface
+ * @param {Record<string, any> | undefined} doc the capture drawn
+ * @returns {{state: 'as-read', asRead: Record<string, any>} | {state: 'none'|'not-declared'}}
  */
-export const unreadable = (r, reads) => (!r.enabled || !reads ? 'disabled' : !r.principalId || !r.token ? 'needs-identity' : null);
+export const shownOf = (captures, r, surface, doc) =>
+  doc ? { state: 'as-read', asRead: captures.asReadOf(r, doc) } : { state: captures.queryOf(surface).state === 'ok' ? 'none' : 'not-declared' };
 
-/** A read's disposition as a block's state (6.4). @param {OperationsRead} read */
-export const stateOfRead = (read) => (read.kind === 'answer' ? 'ok' : read.kind === 'not-published' ? 'not-published' : read.kind === 'not-found' ? 'none' : 'unavailable');
-
-/**
- * One person's reads (RD7, 6.4): an answer is reused for that person only within the cache interval and remembered as
- * their last read; a read that fails answers that last read, said to be the last read and when, never as current. A
- * failure is never cached, so the next view reads again. Nothing is shared between people.
- * @param {{now: () => number, cacheSeconds: number}} o
- */
-export function personReads({ now, cacheSeconds }) {
-  /** @type {Map<string, {t: number, at: string, body: Record<string, any>}>} */
-  const answers = new Map();
-  return {
-    /**
-     * @param {string} key the person and what was read
-     * @param {() => Promise<OperationsRead>} read
-     * @returns {Promise<PersonRead & {kind: OperationsRead['kind']}>}
-     */
-    async get(key, read) {
-      const hit = answers.get(key);
-      if (hit && now() - hit.t < cacheSeconds * 1000) return { kind: 'answer', state: 'ok', at: hit.at, body: hit.body };
-      const got = await read();
-      if (got.kind === 'answer') {
-        const at = new Date(now()).toISOString();
-        answers.set(key, { t: now(), at, body: got.body });
-        return { kind: 'answer', state: 'ok', at, body: got.body };
-      }
-      const state = stateOfRead(got);
-      if (state === 'unavailable' && hit) return { kind: got.kind, state, lastReadAt: hit.at, body: hit.body };
-      return { kind: got.kind, state };
-    },
-  };
-}
-
-/** The read block the page states (no body). @param {PersonRead} p */
-export const readBlockOf = (p) => ({ state: p.state, ...(p.at ? { at: p.at } : {}), ...(p.lastReadAt ? { lastReadAt: p.lastReadAt } : {}) });
+/** The surface's query act (workbench/query-capture query): not-declared while no declared action keeps it (X8). @param {import('./captures.js').Captures} captures @param {import('../../policy/workbench.js').QuerySurface} surface */
+export const queryOf = (captures, surface) => ({ state: captures.queryOf(surface).state });
 
 /**
  * Records drawn through their published views (RD5), each within policy.operations.recordMaxBytes: a record past the bound
@@ -127,7 +89,7 @@ export const statusOf = (m) => (m && m.kind === 'view' && m.status ? { status: m
 
 /**
  * @param {{
- *   reads: {readServiceConditions: import('../../sfx-api/operations.js').OperationsReads['readServiceConditions']} | null,
+ *   captures: import('./captures.js').Captures,
  *   store: import('../../store/content/documents.js').ContentStore,
  *   published?: PublishedView,
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
@@ -136,17 +98,14 @@ export const statusOf = (m) => (m && m.kind === 'view' && m.status ? { status: m
  * }} deps
  * @returns {Conditions}
  */
-export function createConditions({ reads, store, published, policy, logger, now }) {
+export function createConditions({ captures, store, published, policy, logger, now }) {
   const ops = policy.operations;
   const draw = recordDrawer({ policy, published });
-  const memo = personReads({ now, cacheSeconds: ops.readCacheSeconds });
 
-  /** @param {OpsRequest} r @returns {Promise<PersonRead>} */
+  /** The latest kept conditions outcome and what the page states about it. @param {OpsRequest} r */
   async function readFor(r) {
-    const blocked = unreadable(r, reads);
-    if (blocked) return { state: blocked };
-    const token = /** @type {string} */ (r.token);
-    return memo.get(`${r.principalId}|conditions`, () => /** @type {NonNullable<typeof reads>} */ (reads).readServiceConditions({ token }));
+    const doc = await captures.latest('service-conditions');
+    return { shown: shownOf(captures, r, 'service-conditions', doc), body: /** @type {Record<string, any> | undefined} */ (doc?.outcome) };
   }
 
   /** Every kept evaluation, by service, newest first. @returns {Promise<Map<string, any[]>>} */
@@ -230,18 +189,18 @@ export function createConditions({ reads, store, published, policy, logger, now 
       const evaluations = chosen ? kept.get(chosen) ?? [] : [];
       const viewer = /** @type {string} */ (r.principalId ?? '');
 
-      // The services the read covers (U20), each with its observed fact (RI5).
+      // The services the capture covers (U20), each with its observed fact (RI5).
       const services = read.body
         ? covered.length
           ? { state: 'ok', items: covered.slice(0, 200).map((x) => ({ service: x.service, facts: factsOf(x), ...(x.service === chosen ? { selected: /** @type {const} */ (true) } : {}) })) }
           : { state: 'none' }
-        : { state: read.state };
+        : { state: read.shown.state };
 
       // The selected service's condition and, on the Signals tab, its signals and channels (screens 1, 2).
       /** @type {Record<string, any>} */
-      let condition = { state: read.body ? (s ? 'none' : 'none') : read.state };
+      let condition = { state: read.body ? 'none' : read.shown.state };
       /** @type {Record<string, any>} */
-      let signals = { state: read.body ? 'none' : read.state, channels: { state: read.body ? 'none' : read.state } };
+      let signals = { state: read.body ? 'none' : read.shown.state, channels: { state: read.body ? 'none' : read.shown.state } };
       if (s) {
         const all = /** @type {any[]} */ (s.signals).slice().sort((a, b) => String(b.observedAt).localeCompare(String(a.observedAt)));
         const shown = tab === 'signals' ? all.slice(0, ops.signalsShown) : [];
@@ -274,7 +233,8 @@ export function createConditions({ reads, store, published, policy, logger, now 
       return {
         tab,
         ...(chosen ? { service: chosen } : {}),
-        read: readBlockOf(read),
+        read: read.shown,
+        query: queryOf(captures, 'service-conditions'),
         services,
         condition,
         objectives,
@@ -285,11 +245,11 @@ export function createConditions({ reads, store, published, policy, logger, now 
 
     async signal(r, signalId) {
       const read = await readFor(r);
-      if (!read.body) return { signalId, state: read.state, ...(read.state === 'unavailable' ? { read: readBlockOf(read) } : {}) };
+      if (!read.body) return { signalId, state: read.shown.state, read: read.shown, query: queryOf(captures, 'service-conditions') };
       const all = /** @type {any[]} */ (read.body.services).flatMap((s) => /** @type {any[]} */ (s.signals).map((g) => ({ s, g })));
       const found = all.find((x) => x.g.signalId === signalId);
-      // Not in this person's last read either: the read's state alone, never an empty last read.
-      if (!found) return read.state === 'ok' ? null : { signalId, state: read.state, read: { state: read.state } };
+      // The latest capture names no such signal: 404.
+      if (!found) return null;
       const { s, g } = found;
       const byId = new Map(all.map((x) => [x.g.signalId, x.g]));
       const pairIds = /** @type {string[]} */ (g.correlatedWith ?? []).slice(0, 50);
@@ -304,9 +264,10 @@ export function createConditions({ reads, store, published, policy, logger, now 
       const condModel = isCurrent ? models[n] : null;
       return {
         signalId,
-        state: read.state,
+        state: 'as-read',
         service: s.service,
-        read: readBlockOf(read),
+        read: read.shown,
+        query: queryOf(captures, 'service-conditions'),
         facts: factsOf(s),
         signal: rowOf(g, models[0], true),
         ...(pair.length ? { pair } : {}),

@@ -28,7 +28,7 @@ import { operationsCopy } from '../../src/content/workbench.js';
 import { resolveOutcome } from '../../src/lib/outcome-view.js';
 import { contractId, contractValidator, exampleOf } from './contracts.js';
 import { noticeIn } from './workbench-compose.js';
-import { paths, schemaOf } from './workbench-ops.js';
+import { capturesOf, paths, schemaOf } from './workbench-ops.js';
 
 /** The record-view fixtures, one per record contract (manifest source: workbench/outcome-view). */
 const FIXTURES = path.join(ROOT_DIR, 'test', 'fixtures', 'record-views');
@@ -122,11 +122,12 @@ export async function driveViews(d) {
     await editor.app.content.put('workbench', `p${principal.replace(/-/g, '')}.${conversationId}`, { ...conversation, id: `p${principal.replace(/-/g, '')}.${conversationId}`, principalId: principal, conversationId, title: VIEW_OF.get(id)?.name, createdAt: at, updatedAt: at, turns });
     held.set(id, { conversationId, turns: turns.map((x) => x.turnId) });
   }
-  // A kept incident in the editor's store too, so a kept record named as their sample is refused for their role (RI11).
-  const capture = exampleOf(contractId('workbench/incident-capture.schema.json'));
-  await editor.app.content.put('incidents', capture.id, capture);
+  // A kept incident capture in the editor's store too (the capture contract's example), so a kept record named as their
+  // sample is refused for their role (RI11).
+  const capture = capturesOf('incident')[0];
+  await editor.app.content.put('captures', capture.id, capture);
   await expect(eb, 'editor without operations: Views (their own record samples)', paths.views(), 200);
-  await expect(eb, 'editor without operations: a kept incident\'s record as a sample (404, RI11)', paths.withQuery(paths.view(capture.record.contractId), { sample: `${capture.id}.r0` }), 404);
+  await expect(eb, 'editor without operations: a kept incident\'s record as a sample (404, RI11)', paths.withQuery(paths.view(capture.outcome.record.contractId), { sample: `${capture.subject}.${capture.sequence}.r0` }), 404);
   for (const view of RECORD_VIEWS) {
     const own = held.get(view.contractId);
     if (!own) {
@@ -152,12 +153,13 @@ export async function driveViews(d) {
   }
 
   // ------------------------------------------------- V8: the owner, who also holds operations, previews kept records
-  const kept = await stored('incidents');
-  assert.ok(kept.length, 'a closed incident was kept by the incident track\'s drive (RD7)');
+  const kept = (await stored('captures')).filter((x) => x.surface === 'incident').sort((x, y) => String(x.readAt).localeCompare(String(y.readAt)));
+  assert.ok(kept.length, 'an incident capture was kept by the incident track\'s drive (RD7)');
   const latest = kept[kept.length - 1];
-  const refs = [{ ref: `${latest.id}.r0`, record: latest.record }, ...latest.records.map((/** @type {any} */ x, /** @type {number} */ i) => ({ ref: `${latest.id}.r${i + 1}`, record: x.record }))];
+  const key = `${latest.subject}.${latest.sequence}`;
+  const refs = [{ ref: `${key}.r0`, record: latest.outcome.record }, ...latest.outcome.records.map((/** @type {any} */ x, /** @type {number} */ i) => ({ ref: `${key}.r${i + 1}`, record: x.record }))];
   const index = await expect(b, 'owner: Views (a kept incident\'s record contracts listed)', paths.views(), 200);
-  assert.ok(index.text.includes(latest.record.contractId), 'the Views tab lists the contracts a kept incident\'s records name (V8)');
+  assert.ok(index.text.includes(latest.outcome.record.contractId), 'the Views tab lists the contracts a kept incident\'s records name (V8)');
   /** @type {Set<string>} */
   const done = new Set();
   for (const { ref, record } of refs) {
@@ -171,7 +173,7 @@ export async function driveViews(d) {
   }
   for (const { ref, record } of refs) await expect(b, `owner: the ${record.contractId} view previewed against kept record ${ref}`, paths.withQuery(paths.view(record.contractId), { sample: ref }), 200);
   // The incident's pages draw its records through the views just published (IN3).
-  for (const tab of INCIDENT_SECTIONS) await expect(b, `owner: the kept incident's ${tab}, its records through their views`, paths.withQuery(paths.networkIncident(latest.incidentId), { tab }), 200);
+  for (const tab of INCIDENT_SECTIONS) await expect(b, `owner: the kept incident's ${tab}, its records through their views`, paths.withQuery(paths.networkIncident(latest.subject), { tab }), 200);
   clock.t += 1_000;
   assert.equal(editor.fake.admissions.length, 0, 'previewing, saving and publishing views admits nothing (X2)');
 }

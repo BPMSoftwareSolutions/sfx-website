@@ -26,7 +26,7 @@ import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { createSealer } from '../../src/lib/seal.js';
 import { EDITOR } from '../helpers/sfx-api.js';
 import { BREAK_GLASS_PASSWORD, FOREIGN_KEY, bootIdentity, breakGlassAuth, sealedValue, sessionCookie, signIn, signOutToken, unsealCookie } from '../helpers/identity.js';
-import { driveOperations, schemaOf } from '../helpers/workbench-ops.js';
+import { capturesOf, driveOperations, schemaOf } from '../helpers/workbench-ops.js';
 import { crawlWorkbenchPolicy } from '../helpers/workbench-ops-person.js';
 import { composeViews } from '../helpers/workbench-compose.js';
 
@@ -233,7 +233,8 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
   for (const value of content) assert.ok(!text.includes(value), `lead content reached the logs: ${value}`);
 
   // The review (docs/gcp-integration-plan.md X9; approved 2026-11-12): a delivered page's bytes and a declaration's
-  // text never reach a log or a URL, through the declared services, the review's tabs and its page and download.
+  // text never reach a log or a URL, through the declared services, the page's retrieval (U8: retrieve-page, approved on
+  // its card, its run's output read), the review's tabs and its page and download.
   const wb = workbenchPaths(endpoints.adminWorkbench);
   /** Every URL the browser asked for or was sent to. @type {string[]} */
   const urls = [];
@@ -251,11 +252,11 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
     assert.equal((await delivered.browser.get('the delivered page', wb.withQuery(wb.reviewPage(delivered.conversationId), query))).status, 200, 'the page route served the page');
   }
   assert.ok(delivered.fake.requests.some((r) => r.path.endsWith('/details')), 'the declarations were read');
-  const carrier = exampleOf(contractId('external/sfx-api/page.schema.json'));
+  const artifact = exampleOf(contractId('external/sfx-estate/retained-artifact.schema.json'));
   const declaration = exampleOf(contractId('external/sfx-api/details.schema.json'));
   const passages = [
-    carrier.base64,
-    Buffer.from(carrier.base64, 'base64').toString('utf8'),
+    artifact.text,
+    Buffer.from(artifact.text, 'utf8').toString('base64'),
     ...declaration.sets.capability_intent.filter((/** @type {any} */ r) => r.scope === 'CAPABILITY' && r.field !== 'name').map((/** @type {any} */ r) => r.value),
     ...declaration.sets.scenario_outputs.map((/** @type {any} */ r) => r.experience),
   ];
@@ -266,9 +267,10 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
     assert.ok(!asked.some((u) => u.includes(passage)), 'a page\'s bytes or a declaration\'s text reached a URL');
   }
 
-  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; RI16): a signal's
-  // payload, a communication's text and an advisory never reach a log or a URL, through the operations crawl's whole drive
-  // (every page, section, poll, read and post of the incident operations, and the person's advisory in every state).
+  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; RI16; rewritten
+  // with the boundary correction of 2026-11-14): a signal's payload, a communication's text and an advisory never reach a
+  // log or a URL, through the operations crawl's whole drive (every page, section, poll and post of the incident
+  // operations over kept query outcomes, and the person's advisory, carried in their own run's events, in every state).
   /** Every URL a viewer of the drive asked for or was sent to. @type {string[]} */
   const operationsUrls = [];
   const views = composeViews();
@@ -285,11 +287,11 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
   });
   /** A value's words: its string members that hold a space (an identifier holds none). @param {unknown} v @returns {string[]} */
   const words = (v) => (typeof v === 'string' ? (/\s/.test(v) ? [v] : []) : v && typeof v === 'object' ? Object.values(v).flatMap(words) : []);
-  const payloads = schemaOf('external/sfx-api/conditions.schema.json').examples.flatMap((/** @type {any} */ c) => c.services.flatMap((/** @type {any} */ s) => s.signals.map((/** @type {any} */ g) => g.record.asGiven).filter(Boolean)));
+  const payloads = capturesOf('service-conditions').flatMap((/** @type {any} */ c) => c.outcome.services.flatMap((/** @type {any} */ s) => s.signals.map((/** @type {any} */ g) => g.record.asGiven).filter(Boolean)));
   const said = [
     ...payloads.flatMap((/** @type {unknown} */ p) => [JSON.stringify(p), ...words(p)]),
-    ...schemaOf('external/sfx-api/incident.schema.json').examples.flatMap((/** @type {any} */ i) => i.records.filter((/** @type {any} */ r) => r.part === 'communication').flatMap((/** @type {any} */ r) => r.record.statements.map((/** @type {any} */ s) => s.text))),
-    ...schemaOf('external/sfx-api/advisory.schema.json').examples.flatMap((/** @type {any} */ a) => (a.advisory?.statements ?? []).map((/** @type {any} */ s) => s.text)),
+    ...capturesOf('incident').flatMap((/** @type {any} */ c) => c.outcome.records.filter((/** @type {any} */ r) => r.part === 'communication').flatMap((/** @type {any} */ r) => r.record.statements.map((/** @type {any} */ s) => s.text))),
+    ...schemaOf('external/sfx-estate/run-advisory.schema.json').examples.flatMap((/** @type {any} */ a) => a.statements.map((/** @type {any} */ s) => s.text)),
   ];
   assert.ok(payloads.length && said.length > payloads.length, 'the contracts\' examples give signal payloads, communications and advisories');
   const operationsLogged = JSON.stringify(drive.apps.flatMap((a) => a.logs()));
@@ -469,11 +471,13 @@ test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged
   assert.equal(apiCalls(), calls, 'no refused post reached the API');
 
   // The propose post (an incident's act) and the continue post (a run's continuation) (docs/incident-operations-plan.md
-  // section 10, approved 2026-11-14 with the plan). The test policy declares the unpublished reads; the active incident the
-  // read answers offers the act its declared action pins, and a kept run account (the contract's example that kept a
-  // continuation, as this viewer's, its run held by the API) offers Continue. Refused the same ways, they store nothing,
-  // admit nothing, and nothing reaches the API.
-  const active = schemaOf('external/sfx-api/incident.schema.json').examples.find((/** @type {any} */ i) => !i.closed);
+  // section 10, approved 2026-11-14 with the plan; rewritten with the boundary correction of 2026-11-14). An open
+  // incident's kept query outcome (the capture contract's example) offers the act its declared action pins, and a kept run
+  // account (the contract's example that kept a continuation, as this viewer's, its run held by the API) offers Continue.
+  // Refused the same ways, they store nothing, admit nothing, and nothing reaches the API.
+  const kept = capturesOf('incident').find((/** @type {any} */ c) => c.outcome.closed === false && c.outcome.acts?.some((/** @type {any} */ a) => !a.delegated));
+  await app.content.put('captures', kept.id, kept);
+  const active = kept.outcome;
   const account = schemaOf('workbench/run-account.schema.json').examples.find((/** @type {any} */ a) => a.continuation);
   const accountId = `p${principalId.toLowerCase().replace(/-/g, '')}.${account.runId}`;
   await app.content.put('run-accounts', accountId, { ...account, id: accountId, principalId: principalId.toLowerCase() });
@@ -487,7 +491,7 @@ test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged
     { path: wb.networkIncident(active.incidentId), token: response.token, body: { intent: 'propose', act: act.actId, action: act.action } },
     { path: wb.networkRun(account.runId), token: runPage.token, body: { intent: 'continue' } },
   ];
-  const operationsStored = async () => ({ ...(await stored()), incidents: (await app.content.list('incidents')).map((r) => r.doc), accounts: (await app.content.list('run-accounts')).map((r) => r.doc) });
+  const operationsStored = async () => ({ ...(await stored()), captures: (await app.content.list('captures')).map((r) => r.doc), accounts: (await app.content.list('run-accounts')).map((r) => r.doc) });
   const operationsHeld = await operationsStored();
   const operationsCalls = apiCalls();
   for (const p of operationsPosts) {
@@ -502,18 +506,30 @@ test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged
 
 test('G14: the review\'s page route never serves bytes whose SHA-256 differs from the digest the retained outcome named', async (t) => {
   const wb = workbenchPaths(endpoints.adminWorkbench);
-  // The fake API answers the page read (no such read is published, U8) with the matching bytes, wrong bytes, bytes of
-  // another length, and bytes that differ from the digest the carrier declares.
-  for (const page of /** @type {const} */ (['match', 'wrong', 'length', 'mislabeled'])) {
-    const { app, browser, conversationId, turnId } = await deliveredRun(t, bootReal, { page });
-    const turn = (await app.content.list('workbench')).find((r) => r.doc.conversationId === conversationId)?.doc.turns.at(-1);
+  // U8 as corrected on 2026-11-14 (docs/sfx-api-foundation-boundary.md): no Host read of the website's own. The bytes come
+  // from the person's own approved run of the declared estate capability read-retained-artifact (retrieve-page), admitted
+  // through the established admission and read through the established run output read. Its answer
+  // (external/sfx-estate/retained-artifact) carries the matching bytes, wrong bytes, bytes of another length, bytes that
+  // differ from the digest it declares, or NOT_FOUND; and a page never retrieved has no source at all.
+  for (const artifact of /** @type {const} */ (['match', 'wrong', 'length', 'mislabeled', 'not-found', 'not retrieved'])) {
+    const { app, fake, browser, conversationId, turnId, retrievalTurnId } = await deliveredRun(t, bootReal, artifact === 'not retrieved' ? { retrieve: false } : { artifact });
+    const turn = (await app.content.list('workbench')).find((r) => r.doc.conversationId === conversationId)?.doc.turns.find((/** @type {any} */ x) => x.turnId === turnId);
     const named = (turn?.outcome?.fields ?? []).map((/** @type {any} */ f) => f.value).filter((/** @type {unknown} */ v) => typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v));
     assert.ok(named.length > 0, 'the retained outcome names the delivered page by its digest');
-    for (const query of [{ turn: turnId }, { turn: turnId, download: '1' }]) {
-      const res = await browser.get(`the page (${page})`, wb.withQuery(wb.reviewPage(conversationId), query));
-      const digest = `sha256:${crypto.createHash('sha256').update(/** @type {Buffer} */ (res.body)).digest('hex')}`;
-      if (res.status === 200) assert.ok(named.includes(digest), `the page route served bytes the outcome did not name (${page})`);
-      assert.equal(res.status === 200, page === 'match', `the page route serves the bytes exactly when they match (${page})`);
+    const admitted = fake.admissions.length;
+    /** What reached the API beyond the gate's own session reads. */
+    const apiCalls = () => fake.requests.filter((r) => r.path !== '/sfx/v1/session').length;
+    const calls = apiCalls();
+    // The delivered turn's page route, and its retrieval turn's (which shows the page of the turn it is about).
+    for (const shown of [turnId, ...(retrievalTurnId ? [retrievalTurnId] : [])]) {
+      for (const query of [{ turn: shown }, { turn: shown, download: '1' }]) {
+        const res = await browser.get(`the page (${artifact})`, wb.withQuery(wb.reviewPage(conversationId), query));
+        const digest = `sha256:${crypto.createHash('sha256').update(/** @type {Buffer} */ (res.body)).digest('hex')}`;
+        if (res.status === 200) assert.ok(named.includes(digest), `the page route served bytes the outcome did not name (${artifact})`);
+        assert.equal(res.status === 200, artifact === 'match', `the page route serves the bytes exactly when they match (${artifact})`);
+      }
     }
+    assert.equal(fake.admissions.length, admitted, `the page route admits nothing (${artifact})`);
+    if (!retrievalTurnId) assert.equal(apiCalls(), calls, 'with no retrieval, the page route calls nothing');
   }
 });

@@ -108,6 +108,29 @@
           ]
         }
       ]
+    },
+    {
+      "contractId": "run-advisory.v1",
+      "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+      "cohort": "REHEARSAL",
+      "sentAt": "2026-12-03T19:16:44.316Z",
+      "statements": [
+        {
+          "kind": "DELAYED",
+          "text": "Your review is delayed while a rehearsal runs.",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "Your run"
+            },
+            {
+              "kind": "state",
+              "label": "The service",
+              "value": "DEGRADED"
+            }
+          ]
+        }
+      ]
     }
   ],
   "type": "object",

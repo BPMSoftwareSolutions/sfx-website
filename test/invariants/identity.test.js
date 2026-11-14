@@ -23,7 +23,7 @@ import { citedKinds, contentWithReading } from '../helpers/readings-public.js';
 import { journeyCatalog, until } from '../helpers/workbench-admin.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { workbenchProviders } from '../../src/content/workbench.js';
-import { HELD_RUNS, driveOperations, schemaOf } from '../helpers/workbench-ops.js';
+import { HELD_RUNS, capturesOf, driveOperations, schemaOf } from '../helpers/workbench-ops.js';
 import { composeViews } from '../helpers/workbench-compose.js';
 
 /** @typedef {{status: number, text: string, headers: import('node:http').IncomingHttpHeaders}} Response */
@@ -141,11 +141,11 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
   const after = fake.requests.slice(signedOut);
   assert.ok(after.every((r) => !bearers.some((bearer) => String(r.headers.authorization ?? '').includes(bearer))), 'a call carried the bearer after the sign-out');
 
-  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan): the operations
-  // crawl's whole drive (the owner, a workbench-only viewer, break-glass, sign-in off and the shipped policy), every page,
-  // state answer, poll and post recorded. The bearer reaches the operations reads (a service's condition, incidents,
-  // rehearsals, a run's advisory) and the run reads of the Runs tab only in Authorization, and appears in no response,
-  // state answer or log.
+  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; rewritten with the
+  // boundary correction of 2026-11-14): the operations crawl's whole drive (the owner, a workbench-only viewer, break-glass,
+  // sign-in off and the shipped policy), every page, state answer, poll and post recorded. The bearer reaches the run reads
+  // the incident operations make (the Runs tab's, and the person's run followed while its events carry the advisory) only
+  // in Authorization, and appears in no response, state answer or log.
   /** @type {{label: string, res: Response}[]} */
   const operations = [];
   const views = composeViews();
@@ -176,7 +176,7 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
   }
   // Each read, by its path in the policy the drive runs with, carried the bearer in Authorization.
   const declared = testPolicy().operations;
-  for (const read of /** @type {const} */ (['readServiceConditions', 'readIncidents', 'readIncident', 'readRehearsals', 'readRehearsal', 'readRunAdvisory', 'readRun', 'readRetainedRun', 'readRunOutput', 'readRunEvents'])) {
+  for (const read of /** @type {const} */ (['readRun', 'readRetainedRun', 'readRunOutput', 'readRunEvents', 'streamRunEvents'])) {
     const template = /** @type {{path: string}} */ (declared[read]).path;
     const at = new RegExp(`${template.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{[^}]+\}/g, '[^/]+')}$`);
     assert.ok(drive.fakes[0].requests.some((r) => r.method === 'GET' && at.test(r.path) && /^Bearer /.test(String(r.headers.authorization ?? ''))), `the ${read} read carried the bearer in Authorization`);
@@ -186,7 +186,7 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
 test('G12: with the API down, slow, answering contract violations or a non-JSON 502, every page returns 200 (a page citing an estate reading with the stored reading), readiness status is unchanged, and sign-in answers unavailable', async (t) => {
   const timeoutMs = testPolicy().requestTimeoutSeconds * 1000;
   const { content, reading } = await contentWithReading();
-  // The clock moves past a person's cached operations read before each failure mode, so each mode is read again.
+  // The clock moves past any cached read before each failure mode, so each mode is read again.
   const clock = { t: Date.now() };
   const { app, fake, principalId } = await bootIdentity(t, startApp, { slowMs: timeoutMs + 500, roles: ['content', 'leads', 'workbench', 'operations'], now: () => clock.t, boot: { content } });
   const baseline = JSON.parse((await app.request({ path: endpoints.ready })).text).status;
@@ -210,13 +210,14 @@ test('G12: with the API down, slow, answering contract violations or a non-JSON 
   assert.equal((await app.request({ path: running, headers: own })).status, 200, 'a conversation whose stream never answers renders');
   fake.planRuns();
 
-  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan), on the test
-  // policy, which declares the unpublished reads: a kept incident (the capture contract's example) and a kept run account
-  // (the account contract's example, as this viewer's) in the store; an active incident nobody kept, and a run of the
-  // viewer's the API holds and the website never kept.
-  const [keptIncident] = schemaOf('workbench/incident-capture.schema.json').examples;
-  await app.content.put('incidents', keptIncident.id, keptIncident);
-  const activeIncident = schemaOf('external/sfx-api/incident.schema.json').examples.find((/** @type {any} */ i) => !i.closed && i.incidentId !== keptIncident.incidentId);
+  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; rewritten with the
+  // boundary correction of 2026-11-14): a kept incident's query outcome and a kept rehearsals outcome (the capture
+  // contract's examples) and a kept run account (the account contract's example, as this viewer's) in the store; service
+  // levels with no conditions kept (not declared); and a run of the viewer's the API holds and the website never kept.
+  const keptIncident = capturesOf('incident')[0];
+  await app.content.put('captures', keptIncident.id, keptIncident);
+  const keptRehearsals = capturesOf('rehearsals')[0];
+  await app.content.put('captures', keptRehearsals.id, keptRehearsals);
   const [account] = schemaOf('workbench/run-account.schema.json').examples;
   const accountId = `p${principalId.toLowerCase().replace(/-/g, '')}.${account.runId}`;
   await app.content.put('run-accounts', accountId, { ...account, id: accountId, principalId: principalId.toLowerCase() });
@@ -230,7 +231,7 @@ test('G12: with the API down, slow, answering contract violations or a non-JSON 
 
   for (const mode of /** @type {const} */ (['down', 'slow', 'garbage', 'html502'])) {
     fake.setMode(mode);
-    clock.t += (workbenchPolicy.operations.readCacheSeconds + 1) * 1000;
+    clock.t += (workbenchPolicy.stateCacheSeconds + 1) * 1000;
     for (const page of pages) {
       assert.equal((await app.request({ path: page.path })).status, 200, `${page.path} while the API is ${mode}`);
       // Estate readings come from the store, never the API (plan H6, H7): the stored one still reaches the page.
@@ -243,10 +244,12 @@ test('G12: with the API down, slow, answering contract violations or a non-JSON 
     assert.equal((await app.request({ path: running, headers: own })).status, 200, `a running conversation while the API is ${mode}`);
     assert.equal((await app.request({ path: wb.review(kept.conversationId), headers: own })).status, 200, `the review panel while the API is ${mode}`);
     assert.ok(app.views.last().ctx.data.review.basis.rows.length > 0, `the review panel renders its stored evidence while the API is ${mode}`);
-    // A kept incident and a kept run account render from the store; an active incident and a run not kept say their read
-    // is unavailable.
-    assert.equal((await operationsPage(wb.networkIncident(keptIncident.incidentId), mode)).incident.state, 'as-read', `a kept incident renders from the store while the API is ${mode}`);
-    assert.equal((await operationsPage(wb.networkIncident(activeIncident.incidentId), mode)).incident.state, 'unavailable', `an active incident says its read is unavailable while the API is ${mode}`);
+    // Kept query outcomes and a kept run account render from the store, and a surface with nothing kept says not declared;
+    // a run not kept says its read is unavailable.
+    assert.equal((await operationsPage(wb.networkIncident(keptIncident.subject), mode)).incident.state, 'as-read', `a kept incident renders from the store while the API is ${mode}`);
+    assert.equal((await operationsPage(wb.networkIncidents(), mode)).incidents.state, 'as-read', `the Incidents tab renders from the store while the API is ${mode}`);
+    assert.equal((await operationsPage(wb.networkRehearsals(), mode)).rehearsals.read.state, 'as-read', `kept rehearsals render from the store while the API is ${mode}`);
+    assert.equal((await operationsPage(wb.networkServiceLevels(), mode)).serviceLevels.read.state, 'not-declared', `service levels with nothing kept say not declared while the API is ${mode}`);
     const keptRun = (await operationsPage(wb.networkRun(account.runId), mode)).run;
     assert.ok(keptRun.state === 'as-read' && keptRun.kept === true, `a kept run account renders from the store while the API is ${mode}`);
     assert.equal((await operationsPage(wb.networkRun(unkept), mode)).run.state, 'unavailable', `a run not kept says its read is unavailable while the API is ${mode}`);

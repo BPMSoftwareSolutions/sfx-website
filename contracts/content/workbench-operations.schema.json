@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-operations/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-operations/v2.json",
   "title": "Incident operations copy",
   "description": "src/content/workbench-operations.json: the incident operations' own words (docs/incident-operations-plan.md 6.6, 4.4 \"The frame's words\"): the frame's (the network's tabs, the absence states of 6.4, the three facts, the cohorts, the signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state as data (4.3 rule 1). Page titles and notices are content/workbench's.",
-  "$comment": "RI12 (X1, V1): the frame's words only. Every word about a service, a step, a state or a record arrives as data from a read or a kept record and its outcome view, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: an advisory is never a \"notice\" or a \"status update\"; unobserved is never \"healthy\". Each keyed map words exactly the list workbench/operations-defs declares, and nothing else.",
+  "$comment": "RI12 (X1, V1): the frame's words only. Every word about a service, a step, a state or a record arrives as data from a read or a kept record and its outcome view, so no string here may be shaped like a capability id or a contract id ($defs/text). Words of 6.6: an advisory is never a \"notice\" or a \"status update\"; unobserved is never \"healthy\". Each keyed map words exactly the list workbench/operations-defs declares, and nothing else. v2 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the words of the surfaces that render kept outcomes of approved estate query runs (whose and how old) and of their query acts, not declared with their requests (U19, U20, U21); the words of the removed live reads (read now, last read, not published, read on viewing) are gone. The incident's part refers to workbench/query-capture part.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -232,11 +232,6 @@
         "services",
         "serviceShown",
         "noServices",
-        "notPublishedTitle",
-        "notPublishedText",
-        "readAt",
-        "lastRead",
-        "lastReadLabel",
         "recordTooLarge",
         "condition",
         "restsOn",
@@ -304,7 +299,10 @@
         "mayAffect",
         "signalHint",
         "noMeasures",
-        "measures"
+        "measures",
+        "notDeclaredTitle",
+        "notDeclaredText",
+        "queryNotDeclared"
       ],
       "properties": {
         "sections": {
@@ -335,21 +333,6 @@
           "$ref": "#/$defs/text"
         },
         "noServices": {
-          "$ref": "#/$defs/text"
-        },
-        "notPublishedTitle": {
-          "$ref": "#/$defs/text"
-        },
-        "notPublishedText": {
-          "$ref": "#/$defs/text"
-        },
-        "readAt": {
-          "$ref": "#/$defs/text"
-        },
-        "lastRead": {
-          "$ref": "#/$defs/text"
-        },
-        "lastReadLabel": {
           "$ref": "#/$defs/text"
         },
         "recordTooLarge": {
@@ -683,6 +666,15 @@
               "$ref": "#/$defs/text"
             }
           }
+        },
+        "notDeclaredTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "notDeclaredText": {
+          "$ref": "#/$defs/text"
+        },
+        "queryNotDeclared": {
+          "$ref": "#/$defs/text"
         }
       },
       "$comment": "Owned by the health track: its words change here only. The Service levels tab, one signal and the measures (screens 1 to 3, 20)."
@@ -695,9 +687,6 @@
         "rehearsals",
         "rehearsal",
         "lede",
-        "notPublishedTitle",
-        "notPublishedOneTitle",
-        "notPublishedText",
         "noScenariosTitle",
         "noScenarios",
         "noRehearsals",
@@ -743,7 +732,11 @@
         "othersSection",
         "othersNoneTitle",
         "othersNone",
-        "allRehearsals"
+        "allRehearsals",
+        "notDeclaredTitle",
+        "notDeclaredOneTitle",
+        "notDeclaredText",
+        "queryNotDeclared"
       ],
       "properties": {
         "scenarios": {
@@ -756,15 +749,6 @@
           "$ref": "#/$defs/text"
         },
         "lede": {
-          "$ref": "#/$defs/text"
-        },
-        "notPublishedTitle": {
-          "$ref": "#/$defs/text"
-        },
-        "notPublishedOneTitle": {
-          "$ref": "#/$defs/text"
-        },
-        "notPublishedText": {
           "$ref": "#/$defs/text"
         },
         "noScenariosTitle": {
@@ -904,6 +888,18 @@
         },
         "allRehearsals": {
           "$ref": "#/$defs/text"
+        },
+        "notDeclaredTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "notDeclaredOneTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "notDeclaredText": {
+          "$ref": "#/$defs/text"
+        },
+        "queryNotDeclared": {
+          "$ref": "#/$defs/text"
         }
       },
       "$comment": "Owned by the health track: its words change here only. The Rehearsals tab and one rehearsal (screens 18, 19)."
@@ -915,7 +911,6 @@
         "sections",
         "sectionsLabel",
         "lede",
-        "read",
         "checkNow",
         "checkNowTitle",
         "following",
@@ -931,7 +926,6 @@
         "noActive",
         "noClosed",
         "noRehearsals",
-        "notKept",
         "began",
         "closedOn",
         "established",
@@ -947,7 +941,6 @@
         "serviceLevels",
         "frameNote",
         "kept",
-        "lastRead",
         "truncated",
         "standing",
         "obligations",
@@ -968,7 +961,9 @@
         "pillRead",
         "pillTitle",
         "palette",
-        "about"
+        "about",
+        "notDeclared",
+        "queryNotDeclared"
       ],
       "properties": {
         "sections": {
@@ -994,9 +989,6 @@
           "$ref": "#/$defs/text"
         },
         "lede": {
-          "$ref": "#/$defs/text"
-        },
-        "read": {
           "$ref": "#/$defs/text"
         },
         "checkNow": {
@@ -1113,9 +1105,6 @@
             }
           }
         },
-        "notKept": {
-          "$ref": "#/$defs/text"
-        },
         "began": {
           "$ref": "#/$defs/text"
         },
@@ -1174,9 +1163,6 @@
         "kept": {
           "$ref": "#/$defs/text"
         },
-        "lastRead": {
-          "$ref": "#/$defs/text"
-        },
         "truncated": {
           "$ref": "#/$defs/text"
         },
@@ -1231,12 +1217,12 @@
             "learning"
           ],
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json#/$defs/part"
+            "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/part"
           },
           "additionalProperties": {
             "$ref": "#/$defs/text"
           },
-          "$comment": "One heading per part of the circuit a record can be (external/sfx-api/incident part): exactly one entry per value."
+          "$comment": "One heading per part of the circuit a record can be (workbench/query-capture part): exactly one entry per value."
         },
         "ledes": {
           "type": "object",
@@ -1646,18 +1632,10 @@
           "additionalProperties": false,
           "required": [
             "caption",
-            "captionKept",
-            "captionLast",
             "digest"
           ],
           "properties": {
             "caption": {
-              "$ref": "#/$defs/text"
-            },
-            "captionKept": {
-              "$ref": "#/$defs/text"
-            },
-            "captionLast": {
               "$ref": "#/$defs/text"
             },
             "digest": {
@@ -1699,6 +1677,25 @@
           }
         },
         "about": {
+          "$ref": "#/$defs/text"
+        },
+        "notDeclared": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "text"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "queryNotDeclared": {
           "$ref": "#/$defs/text"
         }
       },
@@ -3078,17 +3075,13 @@
           "additionalProperties": false,
           "required": [
             "running",
-            "kept",
-            "viewed"
+            "kept"
           ],
           "properties": {
             "running": {
               "$ref": "#/$defs/text"
             },
             "kept": {
-              "$ref": "#/$defs/text"
-            },
-            "viewed": {
               "$ref": "#/$defs/text"
             }
           }
@@ -3137,17 +3130,13 @@
           "additionalProperties": false,
           "required": [
             "running",
-            "kept",
-            "viewed"
+            "kept"
           ],
           "properties": {
             "running": {
               "$ref": "#/$defs/text"
             },
             "kept": {
-              "$ref": "#/$defs/text"
-            },
-            "viewed": {
               "$ref": "#/$defs/text"
             }
           }
@@ -3185,9 +3174,7 @@
           "additionalProperties": false,
           "required": [
             "unavailable",
-            "lastRead",
-            "none",
-            "not-published"
+            "lastRead"
           ],
           "properties": {
             "unavailable": {
@@ -3221,38 +3208,6 @@
                   "$ref": "#/$defs/text"
                 }
               }
-            },
-            "none": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "title",
-                "text"
-              ],
-              "properties": {
-                "title": {
-                  "$ref": "#/$defs/text"
-                },
-                "text": {
-                  "$ref": "#/$defs/text"
-                }
-              }
-            },
-            "not-published": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "title",
-                "text"
-              ],
-              "properties": {
-                "title": {
-                  "$ref": "#/$defs/text"
-                },
-                "text": {
-                  "$ref": "#/$defs/text"
-                }
-              }
             }
           }
         },
@@ -3270,7 +3225,8 @@
             "missing",
             "startedAt",
             "steps",
-            "next"
+            "next",
+            "fresh"
           ],
           "properties": {
             "head": {
@@ -3336,6 +3292,22 @@
                   "$ref": "#/$defs/text"
                 },
                 "notNamed": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "fresh": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
                   "$ref": "#/$defs/text"
                 }
               }

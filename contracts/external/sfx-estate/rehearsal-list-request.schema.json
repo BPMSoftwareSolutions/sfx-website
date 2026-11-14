@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json",
+  "title": "Estate contract rehearsal-list-request.v1",
+  "description": "The input of list-rehearsals (plan 3.5, U19): whose retained runs to read, optionally one scenario, and a page of rehearsals. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).",
+  "examples": [
+    {
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+    },
+    {
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "scenarioId": "renderer-unavailable-during-render",
+      "limit": 20,
+      "offset": 0
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "principalId"
+  ],
+  "properties": {
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "scenarioId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "limit": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/limit"
+    },
+    "offset": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/offset"
+    }
+  }
+}

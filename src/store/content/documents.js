@@ -26,14 +26,14 @@ import { validate as validateViewRevision } from '../../generated/validators/wor
 import { validate as validateInspection } from '../../generated/validators/workbench-inspection.js';
 import { validate as validateComposition } from '../../generated/validators/workbench-composition.js';
 import { validate as validateCompositionRevision } from '../../generated/validators/workbench-composition-revision.js';
-import { validate as validateIncidentCapture } from '../../generated/validators/workbench-incident-capture.js';
+import { validate as validateQueryCapture } from '../../generated/validators/workbench-query-capture.js';
 import { validate as validateRunAccount } from '../../generated/validators/workbench-run-account.js';
 import { validate as validateEvaluation } from '../../generated/validators/workbench-evaluation.js';
 import { validate as validateAuthoringDraft } from '../../generated/validators/workbench-authoring-draft.js';
 import { validate as validateAuthoringRevision } from '../../generated/validators/workbench-authoring-revision.js';
 import { describeErrors } from '../../lib/validate.js';
 
-/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'incidents'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'} Collection */
+/** @typedef {'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
@@ -56,9 +56,11 @@ export const COLLECTIONS = Object.freeze({
   // principal (CC12). A revision is written once, create-only.
   compositions: { contract: 'https://www.sidefx.io/contracts/workbench/composition/v3.json', validate: /** @type {Validator} */ (validateComposition) },
   'composition-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/composition-revision/v1.json', validate: /** @type {Validator} */ (validateCompositionRevision) },
-  // Closed incidents, each read kept as it was read, create-only under <incident id>.<sequence> (docs/incident-operations-plan.md
-  // 7.3, RD7, RI7), and each person's kept run accounts, create-only under p<principal>.<runId> (7.8, RN2).
-  incidents: { contract: 'https://www.sidefx.io/contracts/workbench/incident-capture/v1.json', validate: /** @type {Validator} */ (validateIncidentCapture) },
+  // What approved runs of declared estate query capabilities answered (service conditions, incidents, one incident,
+  // rehearsals, one rehearsal), each with whose run it was, create-only under <surface>[.<subject>].<sequence>
+  // (docs/incident-operations-plan.md 3.5, 7.3, RD7, RI7), and each person's kept run accounts, create-only under
+  // p<principal>.<runId> (7.8, RN2).
+  captures: { contract: 'https://www.sidefx.io/contracts/workbench/query-capture/v1.json', validate: /** @type {Validator} */ (validateQueryCapture) },
   'run-accounts': { contract: 'https://www.sidefx.io/contracts/workbench/run-account/v1.json', validate: /** @type {Validator} */ (validateRunAccount) },
   // Kept service-level evaluations, each what an approved run of the evaluate act answered, create-only under
   // <service>.<sequence> (docs/gcp-integration-plan.md GD10, M2; docs/incident-operations-plan.md 7.3). The health track's.
