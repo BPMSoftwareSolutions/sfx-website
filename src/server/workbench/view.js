@@ -137,9 +137,13 @@ function turnOf(turn, latest, live, scope, names, outcome) {
   };
 }
 
-/** A running turn's live state as the view's turn.live holds it (the observation travels in progress). @param {Live} live */
+/**
+ * A running turn's live state as the view's turn.live holds it (the observation travels in progress; the advisory's
+ * revision, which the state answer repeats, in the person's region, turn.advisory: the person track).
+ * @param {Live} live
+ */
 function liveOf(live) {
-  const { observation: _observation, ...rest } = live;
+  const { observation: _observation, advisory: _advisory, ...rest } = live;
   return rest;
 }
 

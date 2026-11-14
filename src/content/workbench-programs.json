@@ -450,6 +450,7 @@
       ],
       "inputsNote": "Demonstration 1's first evidence needs only the first company.",
       "after": {
+        "label": "After the MVP",
         "intro": "The walkthrough is the base. What follows is taken in the order that understanding allows: first one worker, then many workers, then the data they share, then distributed processing over that data.",
         "stages": [
           {
@@ -608,7 +609,351 @@
             "title": "A vertical waits for its trigger.",
             "detail": "It starts with its first experiment, and it is qualified by its own question. The plan's progression orders them: one worker, then many workers, then the data they share, then distributed processing over that data."
           }
-        ]
+        ],
+        "verticalsTitle": "Provider verticals",
+        "inScope": "In the MVP"
+      }
+    },
+    {
+      "id": "reliability",
+      "project": "reliability",
+      "title": "Reliability and incident operations",
+      "source": {
+        "title": "Cloud reliability and incident operations: build plan",
+        "href": "https://github.com/BPMSoftwareSolutions/sfx-website/blob/41c5661f189268c4010925afb69e4343f0da0541/docs/incident-operations-plan.md",
+        "revision": "Draft 2, 2026-11-12",
+        "status": "Proposal. Nothing in it is declared yet: the estate declares none of its nine capabilities."
+      },
+      "doneWhen": "A simulated failure of the renderer on GKE is detected, correlated with a real executive-financial-review obligation, responded to under admitted authority, recovered or accurately classified as unresolved, and converted into retained learning.",
+      "questions": [],
+      "demonstrations": [
+        {
+          "number": 1,
+          "title": "Connect service-level evidence and cloud signals",
+          "detail": "The service’s levels are evaluated with counts first, Cloud Monitoring’s alerts reach the estate as signals, and a signal is classified into the service’s condition: unobserved when its channel goes silent, never healthy for want of an observation.",
+          "depths": [
+            "Observation"
+          ],
+          "firstEvidence": [
+            "FE1: Read the whole catalogue (a read; it admits nothing) and resolve the nine identities. Done when each row of 3.5 says reuse, revise or new, with the entry’s digest, kept as a dated record. Depends on the owner’s session.",
+            "FE2: What a flight plan, a clearance and a flight recording can carry today: a work class that is not a capability build, a step’s recovery, a standing clearance for a class of act, a step assigned to a person. Done when 3.6 and 7.5 are corrected.",
+            "FE3: Who can read a run that a machine caller admitted, and how a person’s own session reads the advisory for their own run, open or ended. Done when sfx-api answers U19 and U21.",
+            "FE4: What a Cloud Monitoring notification on Pub/Sub carries, and what identifies a repeat, recorded as a contract example. Depends on SL2.",
+            "FE7: Which keywords the estate’s own validation of a declared contract enforces (if/then, not, uniqueItems). Done when 7.6 states what the estate enforces and what only the unit’s own check of its record does."
+          ],
+          "units": [
+            {
+              "number": 1,
+              "id": "SL1",
+              "title": "The program’s unit 9: the evaluation, the export, the objectives, the two alerts to the responsible owner",
+              "kind": [
+                "E",
+                "G"
+              ],
+              "detail": "The GCP integration program’s own unit, started from its board as demonstration 1, unit 9; everything below rides on it. Done when the program’s exit evidence for measurement holds.",
+              "owner": true,
+              "waits": [
+                "GCP integration units 3 to 7",
+                "Owner input 2"
+              ]
+            },
+            {
+              "number": 2,
+              "id": "SL2",
+              "title": "A revision of the environment: Cloud Monitoring, Cloud Logging and Pub/Sub, the topic, the receiver’s subscription, a Pub/Sub channel beside the owner’s",
+              "kind": [
+                "G"
+              ],
+              "detail": "Applied by an owner-approved flight; a second plan shows no changes; a dated record. Before it, the owner bootstrap’s step 1 is revised and run again by the owner.",
+              "owner": true,
+              "waits": [
+                "SL1",
+                "The owner’s bootstrap run",
+                "The owner’s approval of the saved plan’s digest"
+              ]
+            },
+            {
+              "number": 3,
+              "id": "SL3",
+              "title": "observe-service-condition, its record contract and the receiver",
+              "kind": [
+                "E"
+              ],
+              "request": "Reliability and incident operations, demonstration 1, unit 3 (SL3): observe-service-condition, its record contract and the receiver: one notification gives one identified condition with its source evidence; a repeat admits nothing new; silence on the channel is recorded as unobserved.\n\nDone when: Flown and PROMISE_CLOSED; FE4’s example validates.\n\nDepends on: SL2, FE1, FE4, U22.\n\nFrom the Cloud reliability and incident operations build plan (sfx-website docs/incident-operations-plan.md, draft 2, at 41c5661), section 9.",
+              "waits": [
+                "SL2",
+                "FE1",
+                "FE4",
+                "U22"
+              ]
+            },
+            {
+              "number": 4,
+              "id": "SL4",
+              "title": "Service levels with their evaluated states, each service’s condition, its signals, one signal",
+              "kind": [
+                "W"
+              ],
+              "detail": "The website’s work: screens 1 to 3 on real answers, not published before U20; each network surface’s role read from policy.",
+              "owner": true,
+              "waits": [
+                "DS3",
+                "The GCP plan’s M2",
+                "U20"
+              ]
+            }
+          ]
+        },
+        {
+          "number": 2,
+          "title": "One incident from several signals",
+          "detail": "Several signals become one incident with its impact, its accountable owner and its severity with the criteria that set it, each signal kept by its source’s identity.",
+          "depths": [
+            "Observation",
+            "Continuity"
+          ],
+          "units": [
+            {
+              "number": 1,
+              "id": "IN1",
+              "title": "resolve-incident-impact and establish-incident, with their contracts",
+              "kind": [
+                "E"
+              ],
+              "request": "Reliability and incident operations, demonstration 2, unit 1 (IN1): resolve-incident-impact and establish-incident, with their contracts: the renderer’s condition correlated with the threatened obligation; the impact, both signals by their source identities, the ownership and the classification retained; severity from declared criteria.\n\nDone when: Flown; the record names both signals and the run.\n\nDepends on: SL3; the program’s unit 7.\n\nFrom the Cloud reliability and incident operations build plan (sfx-website docs/incident-operations-plan.md, draft 2, at 41c5661), section 9.",
+              "waits": [
+                "SL3",
+                "GCP integration unit 7"
+              ]
+            },
+            {
+              "number": 2,
+              "id": "IN2",
+              "title": "The Incidents tab, the incident’s page with the three facts the frame draws, its state answer, a closed incident kept as it was read",
+              "kind": [
+                "W"
+              ],
+              "detail": "The website’s work: screens 4 to 6 and 22.",
+              "owner": true,
+              "waits": [
+                "DS3",
+                "U19"
+              ]
+            },
+            {
+              "number": 3,
+              "id": "IN3",
+              "title": "An outcome view for each record contract, and each primitive the design named",
+              "kind": [
+                "W"
+              ],
+              "detail": "Each record draws through its view; a mismatch is named.",
+              "owner": true,
+              "waits": [
+                "IN1",
+                "DS3"
+              ]
+            }
+          ]
+        },
+        {
+          "number": 3,
+          "title": "One bounded recovery protocol",
+          "detail": "A declared protocol and response profile let authorized responders act within admitted authority: delegated acts executed and recorded, acts needing approval waiting for it, and the affected person told what is retained.",
+          "depths": [
+            "Continuity",
+            "Access"
+          ],
+          "units": [
+            {
+              "number": 1,
+              "id": "RS1",
+              "title": "The first protocol and its response profile, for the renderer’s disturbance",
+              "kind": [
+                "E"
+              ],
+              "request": "Reliability and incident operations, demonstration 3, unit 1 (RS1): The first protocol and its response profile, for the renderer’s disturbance: the permitted acts from the program’s declared recovery, each with its authority; what is not permitted; when a person is required. resolve-incident-response; coordinate-incident-response resolved against the flight chain.\n\nDone when: A plan reviewed as conformant; a delegated act executed and recorded with its effect; an act needing approval waits for it.\n\nDepends on: IN1; FE2; the program’s units 5 and 6.\n\nFrom the Cloud reliability and incident operations build plan (sfx-website docs/incident-operations-plan.md, draft 2, at 41c5661), section 9.",
+              "waits": [
+                "IN1",
+                "FE2",
+                "GCP integration units 5 and 6"
+              ]
+            },
+            {
+              "number": 2,
+              "id": "RS2",
+              "title": "The propose post, an act’s turn about an incident, its approval, refusal and uncertainty",
+              "kind": [
+                "W"
+              ],
+              "detail": "The website’s work: screens 7 to 10 and 13.",
+              "owner": true,
+              "waits": [
+                "The GCP plan’s A1",
+                "RS1"
+              ]
+            },
+            {
+              "number": 3,
+              "id": "RS3",
+              "title": "Communications: each statement citing its evidence",
+              "kind": [
+                "E"
+              ],
+              "request": "Reliability and incident operations, demonstration 3, unit 3 (RS3): Communications: updates to responders and to the affected person, each statement citing its evidence, carried as U21 says.\n\nDone when: The person’s own read returns the advisory.\n\nDepends on: RS1; owner input 1 (how users are notified).\n\nFrom the Cloud reliability and incident operations build plan (sfx-website docs/incident-operations-plan.md, draft 2, at 41c5661), section 9.",
+              "waits": [
+                "RS1",
+                "Owner input 1"
+              ]
+            },
+            {
+              "number": 4,
+              "id": "RS4",
+              "title": "The advisory on the person’s own running turn",
+              "kind": [
+                "W"
+              ],
+              "detail": "The website’s work: screen 14.",
+              "owner": true,
+              "waits": [
+                "U21",
+                "RS3"
+              ]
+            }
+          ]
+        },
+        {
+          "number": 4,
+          "title": "Verify the experience and close",
+          "detail": "Restoration is a new observation of the promised experience, held to the protocol’s restoration condition; the incident closes on it, and a missed deadline stays missed.",
+          "depths": [
+            "Observation",
+            "Continuity"
+          ],
+          "units": [
+            {
+              "number": 1,
+              "id": "RV1",
+              "title": "verify-service-restoration",
+              "kind": [
+                "E"
+              ],
+              "request": "Reliability and incident operations, demonstration 4, unit 1 (RV1): verify-service-restoration: a new observation of the promised experience, held to the protocol’s restoration condition; closure only on it; the missed deadline still counted missed; unresolved classified as such.\n\nDone when: The incident closes as restored with its restoration evidence, and the evaluation still shows the late delivery.\n\nDepends on: RS1.\n\nFrom the Cloud reliability and incident operations build plan (sfx-website docs/incident-operations-plan.md, draft 2, at 41c5661), section 9.",
+              "waits": [
+                "RS1"
+              ]
+            },
+            {
+              "number": 2,
+              "id": "RV2",
+              "title": "The recovery section and the closed incident",
+              "kind": [
+                "W"
+              ],
+              "detail": "The website’s work: screens 11 and 12.",
+              "owner": true,
+              "waits": [
+                "IN2"
+              ]
+            },
+            {
+              "number": 3,
+              "id": "RV3",
+              "title": "The person’s own request at its end: delivered late and saying so, or ended before delivery was restored",
+              "kind": [
+                "W"
+              ],
+              "detail": "The website’s work: screens 15 and 16.",
+              "owner": true,
+              "waits": [
+                "U21",
+                "U11",
+                "The GCP plan’s J3 and A2"
+              ]
+            }
+          ]
+        },
+        {
+          "number": 5,
+          "title": "Rehearse, learn and propagate",
+          "detail": "A confined rehearsal tests a hypothesis, what did not hold stays in the record, a correction enters only through the governed change, and the six measures are counted with rehearsals apart.",
+          "depths": [
+            "Evolution"
+          ],
+          "firstEvidence": [
+            "FE5: How a disturbance is confined in the one development cluster: its own subject workload and requests, or a window with no pilot request. Done when Demonstration 2’s unit 1 states it."
+          ],
+          "units": [
+            {
+              "number": 1,
+              "id": "LR1",
+              "title": "rehearse-reliability-scenario and resolve-incident-learning, and the six measures in the evaluation",
+              "kind": [
+                "E"
+              ],
+              "request": "Reliability and incident operations, demonstration 5, unit 1 (LR1): rehearse-reliability-scenario, confined as FE5 says, and resolve-incident-learning: the finding, a candidate correction, its rehearsal, and the correction through the governed change by Demonstration 3’s route. A revision of the evaluation’s declared objectives that adds the five incident measures.\n\nDone when: A hypothesis that did not hold is in the record; one that held is promoted and PROMISE_CLOSED; an evaluation answers all six measures, rehearsals apart.\n\nDepends on: RV1; the program’s Demonstration 2.\n\nFrom the Cloud reliability and incident operations build plan (sfx-website docs/incident-operations-plan.md, draft 2, at 41c5661), section 9.",
+              "waits": [
+                "RV1",
+                "GCP integration demonstration 2"
+              ]
+            },
+            {
+              "number": 2,
+              "id": "LR2",
+              "title": "The learning section, the Rehearsals tab, one rehearsal, the measures from kept evaluations",
+              "kind": [
+                "W"
+              ],
+              "detail": "The website’s work: screens 17 to 20.",
+              "owner": true,
+              "waits": [
+                "IN2",
+                "The GCP plan’s M2 and A4"
+              ]
+            },
+            {
+              "number": 3,
+              "id": "LR3",
+              "title": "The proof’s dated record: run identifiers, plan digests, closures, the six measures’ first counts, what stayed unverified",
+              "detail": "Kept in docs/gcp-integration/records/, validated against its contract, whose pattern is a manifest directory source registered in the same commit.",
+              "owner": true,
+              "waits": [
+                "LR1"
+              ]
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "after": {
+        "label": "After the first proof",
+        "intro": "What follows the first proof, each on its own trigger (the plan’s 9.8, LT1 to LT5). None of it is started before its trigger.",
+        "stages": [],
+        "tracks": [
+          {
+            "title": "LT1 · Provider-reported events as a third kind of signal",
+            "trigger": "The first proof closed; FE6 (whether the project can read Personalized Service Health events, and what one carries)"
+          },
+          {
+            "title": "LT2 · Other providers through the same capabilities",
+            "detail": "Apigee, Pub/Sub as a workload, Spanner, BigQuery, Cloud Storage, systems outside Google Cloud.",
+            "trigger": "Each vertical’s own trigger"
+          },
+          {
+            "title": "LT3 · Incident evidence too large for the estate’s retention, kept in Cloud Storage by reference",
+            "trigger": "The program’s Cloud Storage trigger"
+          },
+          {
+            "title": "LT4 · An incident begun by an invariant violation, proven",
+            "trigger": "The first proof closed"
+          },
+          {
+            "title": "LT5 · A page that streams instead of polls",
+            "trigger": "The GCP plan’s L1"
+          }
+        ],
+        "verticals": [],
+        "fixed": []
       }
     }
   ]

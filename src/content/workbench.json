@@ -76,6 +76,34 @@
     "compose-assembly": {
       "title": "Assembly",
       "description": "An assembly the estate admitted, read-only, at its revision."
+    },
+    "network-incidents": {
+      "title": "Incidents",
+      "description": "Active incidents as read with your session, and closed ones as they were kept."
+    },
+    "network-incident": {
+      "title": "Incident",
+      "description": "One incident: its service, its three states, its response and its records, as answered."
+    },
+    "network-signal": {
+      "title": "Signal",
+      "description": "One signal from one source, with its evidence as the source gave it."
+    },
+    "network-rehearsals": {
+      "title": "Rehearsals",
+      "description": "The declared scenarios and the rehearsals run of each, with their verdicts."
+    },
+    "network-rehearsal": {
+      "title": "Rehearsal",
+      "description": "One rehearsal: its disturbance, where it was confined, and the predicted circuit beside the recording."
+    },
+    "network-runs": {
+      "title": "Your runs",
+      "description": "Your own runs: the run, the outcome and the evidence of each, apart."
+    },
+    "network-run": {
+      "title": "Run",
+      "description": "One of your runs, inspected: where it stopped and why, what it did, and what its evidence holds."
     }
   },
   "notices": {
@@ -146,7 +174,10 @@
     "proposal-meaning-applied": "The proposal’s meaning part is applied: the candidate is at its next revision.",
     "proposal-dismissed": "Proposal dismissed. Nothing on the canvas changed.",
     "proposal-stale": "That proposal was made for an earlier revision of the candidate, so nothing was applied. Ask OV3 again for the candidate as it stands.",
-    "proposal-not-applicable": "Nothing was applied: that part of the proposal doesn’t fit the candidate as declared."
+    "proposal-not-applicable": "Nothing was applied: that part of the proposal doesn’t fit the candidate as declared.",
+    "act-proposed": "The act is in your conversation, waiting for your approval. Nothing has run.",
+    "continuation-proposed": "Continuing is in your conversation, waiting for your approval. Nothing has run.",
+    "no-continuation": "This run kept no continuation to resume, so there is nothing to continue."
   },
   "ui": {
     "brand": "Workbench",

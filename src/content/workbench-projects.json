@@ -5,6 +5,7 @@
     { "id": "observatory", "name": "Environmental Intelligence Observatory", "color": "green" },
     { "id": "reporting-flights", "name": "Reporting Flights", "color": "gold" },
     { "id": "sidefx-website", "name": "SideFX Website", "color": "orchid" },
-    { "id": "gcp-integration", "name": "GCP integration", "color": "indigo", "program": "gcp-integration", "roles": ["operations"] }
+    { "id": "gcp-integration", "name": "GCP integration", "color": "indigo", "program": "gcp-integration", "roles": ["operations"] },
+    { "id": "reliability", "name": "Reliability and incident operations", "color": "orchid", "program": "reliability", "roles": ["operations"] }
   ]
 }

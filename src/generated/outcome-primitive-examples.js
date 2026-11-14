@@ -10,6 +10,37 @@ export const examples = Object.freeze({
     "tone": "caution",
     "text": "The analysis step refused this company."
   },
+  "comparison": {
+    "primitive": "comparison",
+    "label": "The predicted circuit beside the recording",
+    "left": {
+      "label": "Predicted",
+      "rows": {
+        "pointer": "/predicted"
+      }
+    },
+    "right": {
+      "label": "Recorded",
+      "rows": {
+        "pointer": "/recorded"
+      }
+    },
+    "key": {
+      "pointer": "/step",
+      "label": "Step"
+    },
+    "line": {
+      "pointer": "/line",
+      "as": "text"
+    },
+    "verdict": {
+      "pointer": "/verdict",
+      "as": "code",
+      "map": "stepVerdicts"
+    },
+    "verdictLabel": "Verdict",
+    "empty": "Nothing was predicted or recorded"
+  },
   "document": {
     "primitive": "document",
     "label": "The report",
@@ -116,6 +147,43 @@ export const examples = Object.freeze({
     "optional": true,
     "absence": "No delivery receipt was supplied."
   },
+  "relations": {
+    "primitive": "relations",
+    "label": "From the service down to the workload",
+    "nodes": {
+      "pointer": "/graph/nodes"
+    },
+    "id": {
+      "pointer": "/id",
+      "as": "id"
+    },
+    "name": {
+      "pointer": "/label",
+      "as": "text"
+    },
+    "kind": {
+      "pointer": "/kind",
+      "as": "code",
+      "map": "nodeKinds"
+    },
+    "state": {
+      "pointer": "/state",
+      "as": "code",
+      "map": "nodeStates"
+    },
+    "edges": {
+      "pointer": "/graph/edges"
+    },
+    "from": {
+      "pointer": "/from",
+      "as": "id"
+    },
+    "to": {
+      "pointer": "/to",
+      "as": "id"
+    },
+    "empty": "Nothing is affected"
+  },
   "score": {
     "primitive": "score",
     "label": "Score",
@@ -182,6 +250,37 @@ export const examples = Object.freeze({
         }
       }
     ]
+  },
+  "timeline": {
+    "primitive": "timeline",
+    "label": "What happened, in order",
+    "entries": {
+      "pointer": "/timeline"
+    },
+    "at": {
+      "pointer": "/at",
+      "as": "date-time"
+    },
+    "actor": {
+      "pointer": "/actor",
+      "as": "text"
+    },
+    "kind": {
+      "pointer": "/kind",
+      "as": "code",
+      "map": "entryKinds"
+    },
+    "line": {
+      "pointer": "/line",
+      "as": "text"
+    },
+    "evidence": {
+      "pointer": "/evidence",
+      "as": "references",
+      "optional": true,
+      "absence": "No evidence named"
+    },
+    "empty": "Nothing has happened yet"
   }
 });
-export const formats = Object.freeze(["text","code","number","integer","decimal","percent","currency","date-time","date","duration","bytes","digest","id","principal","boolean"]);
+export const formats = Object.freeze(["text","code","number","integer","decimal","percent","currency","date-time","date","duration","bytes","digest","id","principal","boolean","verbatim","references"]);

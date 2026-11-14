@@ -295,8 +295,8 @@ const timingOf = (state, full = true) => {
     ],
   };
 };
-/** The network page's tabs. @param {'overview'|'providers'|'service-levels'} active */
-const tabs = (active) => ({ active, serviceLevels: true });
+/** The network page's tab bar for a viewer whose roles open every surface (workbench/view v6 networkTabs). @param {'overview'|'providers'|'service-levels'} active */
+const tabs = (active) => ({ active, items: schema('workbench/operations-defs.schema.json').$defs.networkTab.enum });
 
 const OBJECTIVE = 'Find which estate capabilities read the circuit catalog, and summarize how often each ran this week.\nKeep it to the sidefx:capabilities namespace.';
 
@@ -544,7 +544,7 @@ function fixtures() {
 
   // The network's machinery tabs (foundation fixtures; agent C covers every state).
   out.push({ label: 'providers (not read yet)', key: 'workbench-network-providers', path: paths.networkProviders(), viewer: IDENTITY, data: { token: TOKEN, nav: fullNav(), network: network(), tabs: tabs('providers'), providers: { canRead: true, items: workbenchProviders.map((p) => ({ id: p.id, providerId: p.providerId, state: 'not-read' })) } } });
-  out.push({ label: 'service levels (no capability)', key: 'workbench-network-service-levels', path: paths.networkServiceLevels(), viewer: IDENTITY, data: { token: TOKEN, nav: fullNav(), network: network(), tabs: tabs('service-levels'), serviceLevels: { state: 'no-capability' } } });
+  out.push({ label: 'service levels (no capability)', key: 'workbench-network-service-levels', path: paths.networkServiceLevels(), viewer: IDENTITY, data: { token: TOKEN, nav: fullNav(), network: network(), tabs: tabs('service-levels'), serviceLevels: schema('workbench/operations/health.schema.json').$defs.serviceLevels.examples[0] } });
 
   // The review panel (screens 6 to 8): every tab with what it reads; the Page tab in every state (and not published
   // with nothing known), the Basis tab in every state (cut short, and read with no rows), the Timing tab in every

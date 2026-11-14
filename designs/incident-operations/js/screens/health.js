@@ -215,7 +215,7 @@
     const service = d.R.evaluation.service;
     const silent = !!o.unobservedSince;
     return [
-      { contractId: CHANNEL_VIEW.contractId, channelId: `${project}/subscriptions/estate-receiver`, topic: `${project}/topics/sfx-monitoring-alerts`, backlog: 0, oldestUnackedMessageAgeSeconds: 0, cohort: 'SERVICE', service, consumer: 'ESTATE', medium: 'PUBSUB',
+      { contractId: CHANNEL_VIEW.contractId, channelId: `${project}/subscriptions/estate-receiver`, topic: `${project}/topics/sfx-monitoring-alerts`, ...(silent ? {} : { backlog: 0, oldestUnackedMessageAgeSeconds: 0 }), cohort: 'SERVICE', service, consumer: 'ESTATE', medium: 'PUBSUB',
         state: silent ? 'UNOBSERVED' : 'DELIVERING', lastNotificationAt: silent ? null : d.T.s2c, ...(silent ? { unobservedSince: o.unobservedSince } : {}), reportedBy: 'sidefx-estate' },
       { contractId: CHANNEL_VIEW.contractId, channelId: `${project}/notificationChannels/8841206537214490112`, cohort: 'SERVICE', service, consumer: 'OWNER', medium: 'EMAIL',
         state: 'ENABLED', verification: 'VERIFIED', lastNotificationAt: null, reportedBy: 'cloud-monitoring' },

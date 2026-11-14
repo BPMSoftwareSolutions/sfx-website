@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/outcome-view/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json",
   "title": "Outcome view declaration",
   "description": "A versioned presentation declaration. Bindings are RFC 6901 pointers. Labels and map entries are plain text.",
   "type": "object",
@@ -16,10 +16,10 @@
   ],
   "properties": {
     "contractId": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/contractId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId"
     },
     "name": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+      "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
     },
     "revision": {
       "type": "integer",
@@ -42,16 +42,16 @@
       ],
       "properties": {
         "pointer": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"
         },
         "map": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/mapName"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName"
         },
         "optional": {
           "type": "boolean"
         },
         "absence": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
         }
       },
       "if": {
@@ -83,7 +83,7 @@
       "type": "array",
       "maxItems": 40,
       "items": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/block"
+        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/block"
       }
     },
     "omitted": {
@@ -98,10 +98,10 @@
         ],
         "properties": {
           "pointer": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/pointer"
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"
           },
           "reason": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+            "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
           }
         }
       }
@@ -110,10 +110,10 @@
       "type": "object",
       "maxProperties": 200,
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/mapName"
+        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/mapName"
       },
       "additionalProperties": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/codeMap"
+        "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeMap"
       }
     }
   },

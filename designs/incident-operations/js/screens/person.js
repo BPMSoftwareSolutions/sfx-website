@@ -61,8 +61,9 @@
    * No member names the incident, the communication or anyone else's request; principal ids are removed. */
   const FACT_KINDS = ['run', 'digest', 'state'];
   const advisoryOf = (com, D) => (com ? {
-    contractId: 'run-advisory.v1', run: D.ID.run, sentAt: com.sentAt,
-    statements: (com.statements || []).map((s) => ({ kind: s.kind, text: s.text, evidence: (s.evidence || []).filter((e) => FACT_KINDS.includes(e.kind)).map(({ kind, label, value }) => ({ kind, label, value })) })),
+    contractId: 'run-advisory.v1', run: D.ID.run, cohort: com.cohort || 'SERVICE', sentAt: com.sentAt,
+    // A reference to this run carries no value (RI10: no member that could hold a run's identity).
+    statements: (com.statements || []).map((s) => ({ kind: s.kind, text: s.text, evidence: (s.evidence || []).filter((e) => FACT_KINDS.includes(e.kind)).map(({ kind, label, value }) => (kind === 'run' ? { kind, label } : { kind, label, value })) })),
     ...(com.digest ? { digest: com.digest } : {}),
   } : null);
   /** Its view (stopgap: the advisory's contract and view are not in records.js). A sibling of the communication's view. */

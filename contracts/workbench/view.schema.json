@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/view/v5.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/view/v6.json",
   "title": "Workbench view data",
   "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board.",
   "$defs": {
@@ -156,6 +156,10 @@
         "archivedCount": {
           "type": "integer",
           "minimum": 0
+        },
+        "operations": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v1.json#/$defs/nav",
+          "$comment": "v6 (6.7 \"from anywhere\"): the incident pill and the command palette's operations entries, for a viewer holding the incidents surface's role. The incident track fills it (src/server/workbench/incidents.js navOf)."
         }
       }
     },
@@ -288,7 +292,7 @@
       ],
       "properties": {
         "code": {
-          "$ref": "https://www.sidefx.io/contracts/query/workbench/v5.json#/properties/notice"
+          "$ref": "https://www.sidefx.io/contracts/query/workbench/v6.json#/properties/notice"
         },
         "project": {
           "type": "string",
@@ -357,10 +361,10 @@
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
         },
         "refusal": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v4.json#/$defs/turn/properties/refusal"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v5.json#/$defs/turn/properties/refusal"
         },
         "uncertain": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v4.json#/$defs/turn/properties/uncertain"
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v5.json#/$defs/turn/properties/uncertain"
         },
         "live": {
           "type": "object",
@@ -399,7 +403,7 @@
           "$ref": "#/$defs/turnProgress"
         },
         "outcome": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json",
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
           "$comment": "The answer as drawn (docs/outcome-views-plan.md 4.4): the kept reply classified and resolved against its published view, or the generic view, or Markdown."
         },
         "declaredOutcome": {
@@ -446,6 +450,18 @@
             ],
             "type": "object"
           }
+        },
+        "advisory": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations/person/v1.json#/$defs/advisory",
+          "$comment": "v6 (RD8, RS4, RV3): the advisory on the person's own turn (src/server/workbench/advisories.js)."
+        },
+        "continues": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/continues",
+          "$comment": "v6 (7.8, RN3): the run this turn continues (src/server/workbench/runs.js)."
+        },
+        "about": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v1.json#/$defs/about",
+          "$comment": "v6 (RD6): the incident an act's turn is about (src/server/workbench/incidents.js)."
         }
       }
     },
@@ -601,6 +617,10 @@
                   "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/title"
                 }
               }
+            },
+            "incident": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations/incident/v1.json#/$defs/startedFrom",
+              "$comment": "v6 (RD6, 4.5): the incident this conversation was started from (the stored conversation's incidentId)."
             }
           }
         },
@@ -1370,19 +1390,21 @@
       "additionalProperties": false,
       "required": [
         "active",
-        "serviceLevels"
+        "items"
       ],
-      "$comment": "The network page's tabs: Overview, Providers, and Service levels for a viewer holding the operations role (GD6).",
+      "$comment": "v6 (docs/incident-operations-plan.md 6.7, RI11): the network page's tab bar as one data-driven list: the tabs the viewer's roles open, in the bar's order, each shown only when the viewer holds its surface's role (policy/workbench surfaces). Replaces v5's serviceLevels flag and the views role the view checked itself.",
       "properties": {
         "active": {
-          "enum": [
-            "overview",
-            "providers",
-            "service-levels"
-          ]
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/networkTab"
         },
-        "serviceLevels": {
-          "type": "boolean"
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/networkTab"
+          }
         }
       }
     },
@@ -1474,21 +1496,6 @@
         }
       }
     },
-    "serviceLevels": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "state"
-      ],
-      "$comment": "The Service levels tab (M2). no-capability: no evaluation capability is declared yet (unit 9, U11), so nothing can be evaluated or shown (X8). The evaluation states join with the evaluate action (a later version).",
-      "properties": {
-        "state": {
-          "enum": [
-            "no-capability"
-          ]
-        }
-      }
-    },
     "unitState": {
       "enum": [
         "not-started",
@@ -1554,7 +1561,34 @@
           "type": "array",
           "maxItems": 30,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/content/workbench-programs/v1.json#/$defs/evidence"
+            "$ref": "https://www.sidefx.io/contracts/content/workbench-programs/v2.json#/$defs/evidence"
+          }
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z]{1,3}[0-9]{1,2}(?:\\.[0-9]{1,2})?$",
+          "$comment": "PG1: the plan item the unit is, when the program names it."
+        },
+        "kind": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "E",
+              "G",
+              "W"
+            ]
+          }
+        },
+        "waits": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           }
         }
       },
@@ -1630,7 +1664,8 @@
         "doneWhen",
         "questions",
         "demonstrations",
-        "inputs"
+        "inputs",
+        "afterLabel"
       ],
       "$comment": "A project's program board (6.10): the program's declared data with each unit's, demonstration's and question's state derived from the viewer's conversations (src/server/workbench/programs.js), never typed (GD7).",
       "properties": {
@@ -1813,6 +1848,12 @@
         "next": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/unitKey",
           "$comment": "The first unit, in order, that the workbench can start and nobody has started: the composer starts it unless the page names another (?unit=)."
+        },
+        "afterLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "$comment": "PG1: the After tab’s name in the program’s own words (content/workbench-programs v2 after.label)."
         }
       }
     },
@@ -1826,9 +1867,10 @@
         "stages",
         "tracks",
         "verticals",
-        "fixed"
+        "fixed",
+        "label"
       ],
-      "$comment": "The After the MVP tab (R2): the program's progression, the tracks beside it, the provider verticals and what stays fixed, from its declared data.",
+      "$comment": "The After the MVP tab (R2): the program's progression, the tracks beside it, the provider verticals and what stays fixed, from its declared data. PG1: its label, the verticals' heading and what is in scope are the program's words; every list may be empty, and the tab says so when all are.",
       "properties": {
         "id": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/programId"
@@ -1992,6 +2034,21 @@
               }
             }
           }
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "verticalsTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "inScope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         }
       }
     },
@@ -2126,35 +2183,6 @@
         }
       }
     },
-    "networkServiceLevels": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "token",
-        "nav",
-        "network",
-        "tabs",
-        "serviceLevels"
-      ],
-      "allOf": [
-        {
-          "$ref": "#/$defs/base"
-        }
-      ],
-      "$comment": "v2: workbench-network-service-levels (M2), for a viewer holding operations.",
-      "properties": {
-        "token": true,
-        "nav": true,
-        "network": true,
-        "notice": true,
-        "tabs": {
-          "$ref": "#/$defs/networkTabs"
-        },
-        "serviceLevels": {
-          "$ref": "#/$defs/serviceLevels"
-        }
-      }
-    },
     "projectAfter": {
       "type": "object",
       "additionalProperties": false,
@@ -2185,14 +2213,14 @@
       }
     },
     "views": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v4.json#/$defs/views"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v5.json#/$defs/views"
     },
     "view-editor": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v4.json#/$defs/view-editor"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v5.json#/$defs/view-editor"
     },
     "view-history": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v4.json#/$defs/view-history"
+      "$ref": "https://www.sidefx.io/contracts/workbench/views-page/v5.json#/$defs/view-history"
     }
   },
-  "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\"). v4 (docs/capability-composer-plan.md 6.8, CD8): a conversation started from a composition links back to it, and an objective composed from one shows its instruction and the candidate revision it carried. v5: references the notice codes of query/workbench v5 (the Capability Composer's proposal notices, CC9)."
+  "$comment": "X1: every word about a service, a step, an outcome, a basis row or a provider fact reaches a view through these definitions, read from a declaration or a retained answer; the copy file holds the chrome's words only. X8: every optional block has an explicit state, and the views render each state (\"not declared\", \"not published to this consumer\", \"no answer yet\"). v4 (docs/capability-composer-plan.md 6.8, CD8): a conversation started from a composition links back to it, and an objective composed from one shows its instruction and the candidate revision it carried. v5: references the notice codes of query/workbench v5 (the Capability Composer's proposal notices, CC9). v6 (docs/incident-operations-plan.md 6.7, 7.2, 7.8, 8): the network's tab bar is one data-driven list (networkTabs items, from policy/workbench surfaces); the Service levels tab's data moved to the health part (workbench/operations/health, through workbench/operations-view); nav carries the incident pill and the palette's operations entries (operations); a turn carries its advisory (person part), the run it continues (runs part) and the incident an act is about (incident part); a conversation names the incident it was started from. References query/workbench v6, workbench/conversation v5, workbench/views-page v5 and workbench/outcome-model v2."
 }

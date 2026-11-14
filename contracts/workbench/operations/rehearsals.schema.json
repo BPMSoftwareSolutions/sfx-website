@@ -1,0 +1,504 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/operations/rehearsals/v1.json",
+  "title": "Incident operations view data: rehearsals",
+  "description": "The Rehearsals tab (screen 18: the declared scenarios and the rehearsals run of each) and one rehearsal (screen 19) (docs/incident-operations-plan.md 6.3, 7.2, LR2). Every screen of a rehearsal says it is one (RD12).",
+  "$comment": "The health track’s part of the incident operations’ view data (workbench/operations-view and workbench/view v6 reference its definitions). Every block has its state (workbench/operations-defs absence, 6.4). RI12: every scenario and rehearsal record is drawn through the outcome view published for its contract, or generically, with its Data tab (the prediction beside the recording is the rehearsal view’s comparison); the frame draws identities, times, counts, links and the cohort. New in this build, so it changes freely until it merges (v1). The copy file holds the frame’s words (X1).",
+  "$defs": {
+    "rehearsalRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rehearsalId",
+        "scenarioId",
+        "at",
+        "cohort"
+      ],
+      "properties": {
+        "rehearsalId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/rehearsalId"
+        },
+        "scenarioId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/scenarioId"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "cohort": {
+          "const": "rehearsal",
+          "$comment": "RD12: a rehearsal says it is one, everywhere."
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+        },
+        "status": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue",
+          "$comment": "Its verdict, from its record’s published view (V7): absent when the record is drawn generically."
+        }
+      },
+      "$comment": "One rehearsal as a row: the read’s frame members and the status its record’s view gives."
+    },
+    "rehearsals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read",
+        "scenarios",
+        "rehearsals",
+        "rehearse"
+      ],
+      "properties": {
+        "read": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "at": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "lastReadAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "at"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "lastReadAt"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "const": "unavailable"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          ],
+          "$comment": "The read this page made with the viewer’s own bearer (U19, U20): ok with when it was read (reused for this person only within policy/workbench operations.readCacheSeconds, RD7), or its 6.4 state. unavailable may carry when this person last read it: what follows is then that read, shown as last read and never as current (6.4 Unavailable)."
+        },
+        "scenarios": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 500,
+              "x-uniqueBy": "scenarioId",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scenarioId",
+                  "rehearsals"
+                ],
+                "properties": {
+                  "scenarioId": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/scenarioId"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999999
+                  },
+                  "model": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+                    "$comment": "The scenario’s record as drawn: its statement and predicted circuit are its view’s."
+                  },
+                  "rehearsals": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "$ref": "#/$defs/rehearsalRow"
+                    },
+                    "$comment": "The rehearsals run of it, newest first (0..n)."
+                  }
+                }
+              }
+            }
+          },
+          "$comment": "The declared scenarios (0..n), each with its rehearsals: ok, none when none is declared, or the read’s state."
+        },
+        "rehearsals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999999,
+              "$comment": "Rehearsals run, in the rehearsal cohort (RI15): counted here only."
+            },
+            "rehearsed": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999999,
+              "$comment": "Scenarios with at least one rehearsal."
+            },
+            "unmatched": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "$ref": "#/$defs/rehearsalRow"
+              },
+              "$comment": "Rehearsals naming a scenario the read does not declare: shown, never dropped (X8)."
+            },
+            "more": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999,
+              "$comment": "Rehearsals beyond policy/workbench operations.rehearsalsShown (X4)."
+            }
+          },
+          "$comment": "The rehearsals run (0..n), always the rehearsal cohort: rehearsal when there are any, none when none has run, or the read’s state."
+        },
+        "rehearse": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            }
+          },
+          "$comment": "The act “Rehearse a scenario” (rehearse-reliability-scenario, LR1): not-declared while policy/workbench actions declares none."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "read"
+            ],
+            "properties": {
+              "read": {
+                "properties": {
+                  "state": {
+                    "not": {
+                      "enum": [
+                        "ok",
+                        "unavailable"
+                      ]
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scenarios": {
+                "not": {
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              },
+              "rehearsals": {
+                "not": {
+                  "required": [
+                    "unmatched"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "type": "object"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "read": {
+            "state": "not-published"
+          },
+          "scenarios": {
+            "state": "not-published"
+          },
+          "rehearsals": {
+            "state": "not-published"
+          },
+          "rehearse": {
+            "state": "not-declared"
+          }
+        },
+        {
+          "read": {
+            "state": "ok",
+            "at": "2026-12-10T15:40:00.000Z"
+          },
+          "scenarios": {
+            "state": "ok",
+            "items": [
+              {
+                "scenarioId": "renderer-unavailable-during-render",
+                "revision": 1,
+                "model": {
+                  "kind": "generic",
+                  "contractId": "reliability-scenario.v1",
+                  "data": "{\n  \"contractId\": \"reliability-scenario.v1\",\n  \"scenarioId\": \"renderer-unavailable-during-render\",\n  \"revision\": 1\n}",
+                  "items": []
+                },
+                "rehearsals": [
+                  {
+                    "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
+                    "scenarioId": "renderer-unavailable-during-render",
+                    "at": "2026-11-26T16:00:00.000Z",
+                    "cohort": "rehearsal"
+                  }
+                ]
+              }
+            ]
+          },
+          "rehearsals": {
+            "state": "rehearsal",
+            "count": 1,
+            "rehearsed": 1
+          },
+          "rehearse": {
+            "state": "not-declared"
+          }
+        }
+      ]
+    },
+    "rehearsal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rehearsalId",
+        "state"
+      ],
+      "properties": {
+        "rehearsalId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/rehearsalId"
+        },
+        "state": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+        },
+        "cohort": {
+          "const": "rehearsal"
+        },
+        "read": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "at": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            },
+            "lastReadAt": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "at"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "const": "ok"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            {
+              "if": {
+                "type": "object",
+                "required": [
+                  "lastReadAt"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "state": {
+                    "const": "unavailable"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          ],
+          "$comment": "The read this page made with the viewer’s own bearer (U19, U20): ok with when it was read (reused for this person only within policy/workbench operations.readCacheSeconds, RD7), or its 6.4 state. unavailable may carry when this person last read it: what follows is then that read, shown as last read and never as current (6.4 Unavailable)."
+        },
+        "scenarioId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/scenarioId"
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+        },
+        "status": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/displayValue"
+        },
+        "model": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
+          "$comment": "The rehearsal’s record as drawn: the disturbance, where it was confined, and the predicted circuit beside the recording (the comparison primitive) are its view’s."
+        },
+        "scenario": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model"
+          ],
+          "properties": {
+            "model": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json"
+            }
+          }
+        },
+        "records": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model"
+            ],
+            "properties": {
+              "model": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json"
+              }
+            }
+          },
+          "$comment": "The records it produced, each of the rehearsal cohort, each as drawn."
+        },
+        "others": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/absence"
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "$ref": "#/$defs/rehearsalRow"
+              }
+            }
+          },
+          "$comment": "The other rehearsals of its scenario, from the rehearsals read: rehearsal, none, or that read’s state."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "scenarioId"
+            ]
+          },
+          "then": {
+            "required": [
+              "read",
+              "cohort",
+              "at",
+              "records",
+              "others"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "rehearsal",
+                  "unavailable"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "rehearsal"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scenarioId",
+              "cohort"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "$comment": "One rehearsal (screen 19): rehearsal with its records, unavailable (shown as last read when this person read it before), or the read’s state.",
+      "examples": [
+        {
+          "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
+          "state": "not-published"
+        }
+      ]
+    }
+  }
+}

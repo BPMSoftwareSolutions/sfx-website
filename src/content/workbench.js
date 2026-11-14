@@ -8,6 +8,7 @@
  *   workbench-services.json    the declared services and providers   contracts/content/workbench-services.schema.json
  *   workbench-programs.json    the programs run from a project       contracts/content/workbench-programs.schema.json
  *   workbench-machinery.json   the machinery and program views' copy  contracts/content/workbench-machinery.schema.json
+ *   workbench-operations.json  the incident operations' words           contracts/content/workbench-operations.schema.json
  * The id lists below are the sources of the generated enums workbench-project-ids, workbench-service-ids,
  * workbench-provider-ids and workbench-program-ids; `serviceInputs` is the source of the generated dispatch
  * workbench-service-inputs (each declared service's input rule as schema constraints, GD11).
@@ -22,11 +23,14 @@ import { loadContent } from './load.js';
  * @typedef {{id: string, providerId: string}} WorkbenchProvider
  * @typedef {{title: string, href?: string, revision: string, status: string}} ProgramSource
  * @typedef {{label: string, outcome?: string, result: 'passed'|'failed'|'blocked', at: string, ref: {kind: 'run'|'record', id: string, repository?: string, revision?: string}, digest?: string}} UnitEvidence
- * @typedef {{number: number, title: string, detail?: string, owner?: true, request?: string, evidence?: UnitEvidence[]}} ProgramUnit
- *   request: absent exactly when owner (contracts/content/workbench-programs.schema.json).
+ * @typedef {{number: number, title: string, id?: string, kind?: ('E'|'G'|'W')[], detail?: string, owner?: true, request?: string, waits?: string[], evidence?: UnitEvidence[]}} ProgramUnit
+ *   request: absent exactly when owner (contracts/content/workbench-programs.schema.json v2; id, kind and waits: PG1).
  * @typedef {{id: string, text: string, detail?: string, demonstration: number, onward?: true}} ProgramQuestion
  * @typedef {{number: number, title: string, detail?: string, depths: string[], firstEvidence?: string[], units: ProgramUnit[]}} ProgramDemonstration
  * @typedef {{
+ *   label: string,
+ *   verticalsTitle?: string,
+ *   inScope?: string,
  *   intro?: string,
  *   stages: {title: string, understand: string, candidates: string, startsWhen: string}[],
  *   tracksIntro?: string,
@@ -106,3 +110,6 @@ export const machineryCopy = Object.freeze((({ $schema, ...c }) => c)(loadConten
  * @type {any}
  */
 export const composeCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-compose.json')));
+
+/** The incident operations' words: the frame's and each region's (docs/incident-operations-plan.md 6.6). @type {any} */
+export const operationsCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-operations.json')));

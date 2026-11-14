@@ -56,7 +56,8 @@ export function boardOf(program, docs) {
   const demonstrations = program.demonstrations.map((d) => {
     const units = d.units.map((u) => {
       const key = unitKey(d.number, u.number);
-      const shown = { key, number: u.number, title: u.title, ...(u.detail ? { detail: u.detail } : {}) };
+      // PG1 (the health track, shared edit): the plan item a unit is, its kind and what it waits on, as declared.
+      const shown = { key, number: u.number, title: u.title, ...(u.id ? { id: u.id } : {}), ...(u.kind ? { kind: [...u.kind] } : {}), ...(u.detail ? { detail: u.detail } : {}), ...(u.waits?.length ? { waits: [...u.waits] } : {}) };
       // An owner unit's state is the owner's; its retained receipts travel with it, and decide nothing (GD7).
       if (u.owner) return { ...shown, owner: /** @type {const} */ (true), state: 'owner', ...(u.evidence?.length ? { evidence: u.evidence } : {}) };
       const doc = byUnit.get(key);
@@ -82,6 +83,7 @@ export function boardOf(program, docs) {
     title: program.title,
     source: { ...program.source },
     doneWhen: program.doneWhen,
+    afterLabel: program.after.label,
     questions: program.questions.map((q) => {
       const d = byNumber.get(q.demonstration);
       return {

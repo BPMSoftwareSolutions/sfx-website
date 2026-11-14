@@ -7,6 +7,7 @@ import { crumb, pageTitle, paths, workbenchPage } from './shell.js';
 import { time, utcText } from './format.js';
 import { viewsCopy as c, viewsStylesheet } from './views-navigation.js';
 import { networkTabs } from './network-tabs.js';
+import { operationsCopy as opsCopy } from '../../content/workbench.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
 
@@ -34,7 +35,7 @@ export function viewsIndex(ctx) {
     title: `${c.views} · ${ui.brand}`, where: { kind: 'network' }, top: pageTitle('network', ui.side.network), styles: ['/css/workbench-machinery.css', viewsStylesheet],
     body: html`<div class="wb-page">
       <div class="wb-page-head"><div><h1>${c.heading}</h1><p class="wb-lede">${c.intro}</p></div></div>
-      ${networkTabs({ active: 'views', serviceLevels: Boolean(ctx.viewer?.roles.includes('operations')) }, true)}
+      ${networkTabs(d.tabs)}
       ${entries.length ? html`<dl class="wv-counts">${counts.map(([label, count]) => html`<div><dt>${label}</dt><dd>${count}</dd></div>`)}</dl>
       <div class="wv-scroll"><table class="wv-table">
         <thead><tr><th scope="col">${c.contract}</th><th scope="col">${c.view}</th><th scope="col">${c.state}</th><th scope="col">${c.blocks}</th><th scope="col">${c.runs}</th><th scope="col">${c.actions}</th></tr></thead>
@@ -78,15 +79,30 @@ function actionBar(e, action, token) {
   </div>`;
 }
 
-/** @param {any} e */
+/**
+ * The preview's sample: one of the editor's own retained turns, or (V8 as docs/incident-operations-plan.md 4.5 restates
+ * it) one record of a kept incident, offered only to an editor who also holds operations, and said to be one. Words for a
+ * kept record: src/content/workbench-operations.json views.
+ * @param {any} e
+ */
 function sampleControl(e) {
+  const kept = opsCopy.views;
   const selected = e.samples.find((/** @type {any} */ sample) => sample.id === e.selectedSample);
+  const own = e.samples.filter((/** @type {any} */ sample) => !sample.incidentId);
+  const records = e.samples.filter((/** @type {any} */ sample) => sample.incidentId);
+  // The control names what it offers: the editor's own runs, a kept incident's records, or both, each in its own group.
+  const label = records.length ? (own.length ? kept.sampleEither : kept.keptRecord) : c.sample;
+  /** @param {any} sample */
+  const option = (sample) => html`<option value="${sample.id}"${sample.id === e.selectedSample ? html` selected` : ''}>${utcText(sample.at)} · ${sample.id}</option>`;
   return e.samples.length ? html`<form class="wv-samples" method="get" action="${paths.view(e.contractId)}">
-    <label for="wv-sample">${c.sample}</label>
-    <select id="wv-sample" name="sample">${e.samples.map((/** @type {any} */ sample) => html`<option value="${sample.id}"${sample.id === e.selectedSample ? html` selected` : ''}>${utcText(sample.at)} · ${sample.id}</option>`)}</select>
+    <label for="wv-sample">${label}</label>
+    <select id="wv-sample" name="sample">${own.length && records.length
+      ? html`<optgroup label="${kept.ownSamples}">${own.map(option)}</optgroup><optgroup label="${kept.keptSamples}">${records.map(option)}</optgroup>`
+      : e.samples.map(option)}</select>
     <button class="wb-btn wb-btn-ghost" type="submit">${c.chooseSample}</button>
-    ${selected ? html`<a href="${paths.conversation(selected.conversationId)}#turn-${selected.id}">${c.openRun}</a>` : ''}
-  </form>` : '';
+    ${selected?.incidentId ? html`<a href="${paths.networkIncident(selected.incidentId)}">${kept.openIncident}</a>`
+      : selected ? html`<a href="${paths.conversation(selected.conversationId)}#turn-${selected.id}">${c.openRun}</a>` : ''}
+  </form>${selected?.incidentId ? html`<p class="wv-kept">${icon('info', 'wb-i-xs')}<span>${kept.keptRecordNote}</span></p>` : ''}` : '';
 }
 
 /** @param {PageContext} ctx @param {{outcomeCard: (model: any, options: {id: string, preview: boolean}) => unknown, examples: Record<string, any>, formats: readonly string[]}} assets */

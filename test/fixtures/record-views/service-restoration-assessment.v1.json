@@ -1,0 +1,275 @@
+{
+  "contractId": "service-restoration-assessment.v1",
+  "name": "Restoration",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/state",
+    "map": "recovery"
+  },
+  "omitted": [
+    {
+      "pointer": "/verified",
+      "reason": "Drawn by the frame above every view, the same on every screen (3.4)"
+    }
+  ],
+  "blocks": [
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "Recovery",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "recovery"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "Verdict at",
+          "value": {
+            "pointer": "/verdictAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "No verdict yet"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "The physical result",
+      "rows": [
+        {
+          "label": "Statement",
+          "value": {
+            "pointer": "/physical/statement",
+            "as": "text"
+          }
+        },
+        {
+          "label": "At",
+          "value": {
+            "pointer": "/physical/at",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "By the act",
+          "value": {
+            "pointer": "/physical/act",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "The new observation",
+      "rows": [
+        {
+          "label": "What",
+          "value": {
+            "pointer": "/observation/what",
+            "as": "text",
+            "optional": true,
+            "absence": "Not observed yet"
+          }
+        },
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/observation/run",
+            "as": "id",
+            "optional": true,
+            "absence": "Not observed yet"
+          }
+        },
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/observation/capability",
+            "as": "id",
+            "optional": true,
+            "absence": "Not observed yet"
+          }
+        },
+        {
+          "label": "Started",
+          "value": {
+            "pointer": "/observation/startedAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not observed yet"
+          }
+        },
+        {
+          "label": "Rendered in (s)",
+          "value": {
+            "pointer": "/observation/renderedSeconds",
+            "as": "decimal",
+            "places": 1,
+            "optional": true,
+            "absence": "Not rendered"
+          }
+        },
+        {
+          "label": "Checks",
+          "value": {
+            "pointer": "/observation/checks",
+            "as": "code",
+            "map": "checks",
+            "optional": true,
+            "absence": "Not observed yet"
+          }
+        },
+        {
+          "label": "Checks passed",
+          "value": {
+            "pointer": "/observation/checksPassed",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not observed yet"
+          }
+        },
+        {
+          "label": "Of",
+          "value": {
+            "pointer": "/observation/checksTotal",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not observed yet"
+          }
+        },
+        {
+          "label": "Page",
+          "value": {
+            "pointer": "/observation/page",
+            "as": "digest",
+            "optional": true,
+            "absence": "No page"
+          }
+        },
+        {
+          "label": "Finding",
+          "value": {
+            "pointer": "/observation/finding",
+            "as": "code",
+            "map": "findings",
+            "optional": true,
+            "absence": "None"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "The condition it was held to",
+      "rows": [
+        {
+          "label": "Condition",
+          "value": {
+            "pointer": "/condition/statement",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Observed by",
+          "value": {
+            "pointer": "/condition/observation",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Within",
+          "value": {
+            "pointer": "/condition/within",
+            "as": "duration"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "evidence",
+      "label": "The assessment",
+      "items": [
+        {
+          "label": "Assessment",
+          "value": {
+            "pointer": "/assessmentId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Incident",
+          "value": {
+            "pointer": "/incidentId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    }
+  ],
+  "maps": {
+    "recovery": {
+      "UNVERIFIED": {
+        "label": "Unverified",
+        "tone": "caution"
+      },
+      "VERIFIED": {
+        "label": "Verified",
+        "tone": "positive"
+      },
+      "NOT_RESTORED": {
+        "label": "Not restored",
+        "tone": "negative"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    },
+    "checks": {
+      "PASS": {
+        "label": "Pass",
+        "tone": "neutral"
+      },
+      "NOT_RENDERED": {
+        "label": "Not rendered",
+        "tone": "negative"
+      }
+    },
+    "findings": {
+      "RENDERER_UNAVAILABLE": {
+        "label": "The renderer was unavailable",
+        "tone": "negative"
+      }
+    }
+  }
+}

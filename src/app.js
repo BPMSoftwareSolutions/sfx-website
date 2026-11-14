@@ -53,6 +53,7 @@ import { createEstate, estateExample } from './sfx-api/estate.js';
 import { createRuns } from './sfx-api/runs.js';
 import { createStreamReader } from './sfx-api/stream.js';
 import { createRunEvidence } from './sfx-api/events.js';
+import { createOperationsReads } from './sfx-api/operations.js';
 import { createSealer } from './lib/seal.js';
 import { createSessions } from './server/session.js';
 import { createSignIn } from './server/sign-in.js';
@@ -334,10 +335,16 @@ export function createApp(opts) {
   // The SideFX API functions the GCP integration's journey is handed (docs/gcp-integration-plan.md 6.2): reads only.
   // Only this root imports the API client (G1), and it hands each part exactly the reads it needs, so the follower,
   // the declarations and the review can never reach an admission (X2). The stream's bounds are policy/workbench
-  // observe's; the events read's decoded bound is policy/sfx-api readRunEvents'. No action is declared yet
-  // (policy/workbench actions is empty), so no admission of an action is handed over. The page read answers
+  // observe's; the events read's decoded bound is policy/sfx-api readRunEvents'. The actions engine alone is handed the
+  // admission of an approved declared action (A1); the shipped policy declares none yet. The page read answers
   // not-published without a call while the policy declares no readRunPage (U8).
   const evidenceReads = apiClient ? createRunEvidence({ client: apiClient, maxDecodedBytes: apiPolicy.operations.readRunEvents.maxDecodedBytes, logger }) : null;
+  const objectiveRuns = apiClient ? createRuns({ client: apiClient, policy: activeWorkbenchPolicy }) : null;
+  // The incident operations' reads (docs/incident-operations-plan.md 7.1, 7.4): six reads, each answering not-published
+  // without a call while the policy declares it not (U19, U20, U21), handed to the incident, health and person modules
+  // as read functions only (X2 by injection). The run pages' four reads are published (7.8): the run, its output, its
+  // retained events and the retained run, handed to the runs module the same way.
+  const operationsReads = apiClient ? createOperationsReads({ client: apiClient, logger }) : null;
   /** @type {import('./server/workbench/admin.js').WorkbenchApi} */
   const workbenchApi = {
     openStream: apiClient ? createStreamReader({ client: apiClient, bounds: activeWorkbenchPolicy.observe, logger, now }) : null,
@@ -357,13 +364,34 @@ export function createApp(opts) {
           readPage: (req) => evidenceReads.readPage(req),
         }
       : null,
-    admitAction: null,
+    // A1 (person track, shared edit): the one admission of an approved declared action, handed to the actions engine only
+    // (src/server/workbench/actions.js); what it may admit is the policy's actions, none in the shipped file (X8).
+    admitAction: objectiveRuns ? (req) => objectiveRuns.admitAction(req) : null,
+    operations: operationsReads
+      ? {
+          readServiceConditions: (req) => operationsReads.readServiceConditions(req),
+          readIncidents: (req) => operationsReads.readIncidents(req),
+          readIncident: (req) => operationsReads.readIncident(req),
+          readRehearsals: (req) => operationsReads.readRehearsals(req),
+          readRehearsal: (req) => operationsReads.readRehearsal(req),
+          readRunAdvisory: (req) => operationsReads.readRunAdvisory(req),
+        }
+      : null,
+    runReads:
+      objectiveRuns && evidenceReads
+        ? {
+            readRun: (req) => objectiveRuns.read(req),
+            readOutput: (req) => objectiveRuns.readOutput(req),
+            readEvents: (req) => evidenceReads.readEvents(req),
+            readRetainedRun: (req) => evidenceReads.readRetainedRun(req),
+          }
+        : null,
   };
   const workbench = createWorkbenchAdmin({
     config,
     gate,
     store: content,
-    runs: apiClient ? createRuns({ client: apiClient, policy: activeWorkbenchPolicy }) : null,
+    runs: objectiveRuns,
     estate,
     api: workbenchApi,
     apiState: () => (apiClient ? apiClient.last() : 'disabled'),

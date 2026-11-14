@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench/v5.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench/v6.json",
   "title": "Workbench copy",
   "description": "src/content/workbench.json: every string of the signed-in workbench (docs/workbench-plan.md). The page titles and descriptions per view, one message per notice code the workbench's query can carry (contracts/query/workbench.schema.json), and the views' own strings under `ui`. v2 (docs/outcome-views-plan.md): the answer's View and Data tabs, the generic view, a mismatch, a clipped reply, the Views tab, the view editor and its history, and the views notices. v3 (docs/gcp-integration-plan.md): the pages of the review panel, the network's Providers and Service levels tabs and a program's After the MVP tab, the new notices and composer errors, and the journey's chrome words under `ui` (the declared services and the composer started from one, the scope, a running turn's progress, outcomes, the review panel with its Basis and Timing tabs, and declared actions). X1: the chrome's words only. Every word about a service, a step, an outcome, a basis row or a provider fact is read from a declaration or a retained answer and reaches the views as data, never from this file.",
   "type": "object",
@@ -37,7 +37,14 @@
         "compose",
         "compose-simulate",
         "compose-review",
-        "compose-assembly"
+        "compose-assembly",
+        "network-incidents",
+        "network-incident",
+        "network-signal",
+        "network-rehearsals",
+        "network-rehearsal",
+        "network-runs",
+        "network-run"
       ],
       "$comment": "One per workbench view (src/views/pages/workbench-<key>.js). A conversation's and a project's own name replaces its title on its page.",
       "properties": {
@@ -96,6 +103,27 @@
           "$ref": "#/$defs/page"
         },
         "compose-assembly": {
+          "$ref": "#/$defs/page"
+        },
+        "network-incidents": {
+          "$ref": "#/$defs/page"
+        },
+        "network-incident": {
+          "$ref": "#/$defs/page"
+        },
+        "network-signal": {
+          "$ref": "#/$defs/page"
+        },
+        "network-rehearsals": {
+          "$ref": "#/$defs/page"
+        },
+        "network-rehearsal": {
+          "$ref": "#/$defs/page"
+        },
+        "network-runs": {
+          "$ref": "#/$defs/page"
+        },
+        "network-run": {
           "$ref": "#/$defs/page"
         }
       }
@@ -171,10 +199,13 @@
         "proposal-meaning-applied",
         "proposal-dismissed",
         "proposal-stale",
-        "proposal-not-applicable"
+        "proposal-not-applicable",
+        "act-proposed",
+        "continuation-proposed",
+        "no-continuation"
       ],
       "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/query/workbench/v5.json#/properties/notice"
+        "$ref": "https://www.sidefx.io/contracts/query/workbench/v6.json#/properties/notice"
       },
       "additionalProperties": {
         "$ref": "#/$defs/text"
@@ -390,7 +421,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/nav/properties/groups/items/properties/key"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/nav/properties/groups/items/properties/key"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -810,7 +841,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/composer/properties/error"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/composer/properties/error"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -830,7 +861,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/run/properties/reason"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/run/properties/reason"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
@@ -1102,7 +1133,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v4.json#/$defs/turn/properties/uncertain/properties/reason"
+                "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v5.json#/$defs/turn/properties/uncertain/properties/reason"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1639,7 +1670,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/network/properties/catalog/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/network/properties/catalog/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1667,7 +1698,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/network/properties/catalog/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/network/properties/catalog/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1695,7 +1726,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/networkState/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/networkState/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             }
@@ -1787,7 +1818,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/services/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/services/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1820,7 +1851,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/service/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/service/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1844,7 +1875,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/service/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/service/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -1941,7 +1972,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/scope/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/scope/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -2192,7 +2223,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/turnEvidence/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/turnEvidence/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -2363,7 +2394,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/review/properties/tab"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/review/properties/tab"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -2419,7 +2450,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/reviewPage/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/reviewPage/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -2451,7 +2482,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/reviewPage/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/reviewPage/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -2597,7 +2628,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/review/properties/basis/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/review/properties/basis/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -2743,7 +2774,7 @@
                 }
               },
               "propertyNames": {
-                "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/review/properties/timing/properties/state"
+                "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/review/properties/timing/properties/state"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
             },
@@ -2861,5 +2892,5 @@
       }
     }
   },
-  "$comment": "v5: the proposal notices (CC9)."
+  "$comment": "v5: the proposal notices (CC9). v6 (docs/incident-operations-plan.md 7.2, 7.8, 8): the notices of query/workbench v6 (the propose and continue posts'), and the incident operations' pages (the network's Incidents, an incident, a signal, Rehearsals, a rehearsal, Runs and a run). Their own words are content/workbench-operations'."
 }

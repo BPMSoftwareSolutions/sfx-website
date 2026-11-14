@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/signal-channel/v1.json",
+  "title": "Estate record signal-channel.v1",
+  "description": "One of the two channels an alert reaches (plan RD11; section 13, DS3): the estate’s Pub/Sub subscription or the responsible owner’s notification channel, as each reports itself, so U20 can carry their state. RI5: a channel that stopped reporting is UNOBSERVED with since when, and reports no backlog or message age (zero would read as health); a Pub/Sub channel that is observed reports its backlog and its oldest unacknowledged message’s age. RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "signal-channel.v1",
+      "channelId": "projects/sidefx-514513/subscriptions/estate-receiver",
+      "topic": "projects/sidefx-514513/topics/sfx-monitoring-alerts",
+      "backlog": 0,
+      "oldestUnackedMessageAgeSeconds": 0,
+      "cohort": "SERVICE",
+      "service": "executive-financial-review",
+      "consumer": "ESTATE",
+      "medium": "PUBSUB",
+      "state": "DELIVERING",
+      "lastNotificationAt": "2026-12-03T19:17:40.000Z",
+      "reportedBy": "sidefx-estate"
+    },
+    {
+      "contractId": "signal-channel.v1",
+      "channelId": "projects/sidefx-514513/notificationChannels/8841206537214490112",
+      "cohort": "SERVICE",
+      "service": "executive-financial-review",
+      "consumer": "OWNER",
+      "medium": "EMAIL",
+      "state": "ENABLED",
+      "verification": "VERIFIED",
+      "lastNotificationAt": null,
+      "reportedBy": "cloud-monitoring"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "channelId",
+    "cohort",
+    "service",
+    "consumer",
+    "medium",
+    "state",
+    "lastNotificationAt",
+    "reportedBy"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "signal-channel.v1"
+    },
+    "channelId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/sourceIdentity"
+    },
+    "topic": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/sourceIdentity"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "service": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "consumer": {
+      "enum": [
+        "ESTATE",
+        "OWNER"
+      ]
+    },
+    "medium": {
+      "enum": [
+        "PUBSUB",
+        "EMAIL"
+      ]
+    },
+    "state": {
+      "enum": [
+        "DELIVERING",
+        "ENABLED",
+        "NOT_DELIVERING",
+        "UNOBSERVED"
+      ]
+    },
+    "backlog": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "oldestUnackedMessageAgeSeconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lastNotificationAt": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unobservedSince": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "verification": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+    },
+    "reportedBy": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "UNOBSERVED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unobservedSince"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "backlog"
+              ]
+            },
+            {
+              "required": [
+                "oldestUnackedMessageAgeSeconds"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "medium",
+          "state"
+        ],
+        "properties": {
+          "medium": {
+            "const": "PUBSUB"
+          },
+          "state": {
+            "not": {
+              "const": "UNOBSERVED"
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "topic",
+          "backlog",
+          "oldestUnackedMessageAgeSeconds"
+        ]
+      }
+    }
+  ]
+}

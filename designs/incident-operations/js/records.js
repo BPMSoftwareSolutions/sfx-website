@@ -403,7 +403,7 @@
     service: 'executive-financial-review', state: 'RESPONDING', establishedAt: T.established, closedAt: null,
     condition: { state: 'DEGRADED', at: T.condition }, recovery: { state: 'UNVERIFIED', at: T.act1Uncertain },
     stateHistory: [{ state: 'ESTABLISHED', at: T.established }, { state: 'RESPONDING', at: T.responding }],
-    conditions: [ID.condition], signals: [ID.sigPhysical, ID.sigService], obligations: [{ run: ID.run, state: 'MISSED', deadline: T.deadline, owner: PILOT.principal }],
+    conditions: [ID.condition], signals: [ID.sigPhysical, ID.sigService], obligations: [{ run: ID.run, state: 'THREATENED', deadline: T.deadline, owner: PILOT.principal }],
     impactId: ID.impact, severity: R.impact.severity,
     owner: { name: VIEWER.name, principal: VIEWER.principal, delegation: 'executive-financial-review · accountable owner' },
     responsibilities: [
@@ -455,7 +455,7 @@
     conditions: ['7c2e9b4f-1d6a-4f38-a0c5-e8b3d1f6a924'], signals: ['5e1a8d3c-9f4b-4c27-b6e0-a2d7f1c9e358'], obligations: [],
     impactId: '2f9c6e1a-4b8d-4d03-a7e5-c1f3b9d6e284',
     severity: { code: 'S2', criteria: [{ criterion: 'The service cannot accept work', basis: 'Every render would be refused' }, { criterion: 'No protocol applies', basis: 'No admitted protocol names an image that is not admitted' }] },
-    owner: null,
+    owner: { name: VIEWER.name, principal: VIEWER.principal, delegation: 'executive-financial-review · accountable owner' },
     responsibilities: [
       { role: 'COMMAND', holder: null, delegation: null },
       { role: 'OPERATIONS', holder: VIEWER.name, delegation: 'renderer-operations · sfx-development' },
@@ -463,9 +463,10 @@
     ],
     steps: steps(['DONE', '2026-12-05T15:40:51.000Z'], ['DONE', '2026-12-05T15:41:02.000Z'], ['WAITING', null], ['WAITING', null]),
     protocol: null, responsePlanId: 'e7a3c9f1-2b5d-4e86-9c04-d1f8b6a2e359', restorationId: null, learningId: null,
+    establishedBy: { capability: 'establish-incident', run: '8e3c1a5f-2b7d-4c94-a6e0-d5f9b2c8e417' },
     timeline: [
       { at: '2026-12-05T15:40:51.000Z', actor: 'Cloud Monitoring', kind: 'SIGNAL', line: 'Alert: renderer pods failing to start (ErrImagePull)', evidence: [ref('signal', 'Alert', '0.nk4p8s2v6y1c')] },
-      { at: '2026-12-05T15:41:09.000Z', actor: 'establish-incident', kind: 'ESTABLISHED', line: 'Incident established; the record names no accountable owner', evidence: [ref('record', 'Incident', 'sha256:6c0f3a8e1d5b9c2f7a4e0d3b6c9f2a5e8d1b4c7f0a3e6d9b2c5f8a1e4d7b0c63')] },
+      { at: '2026-12-05T15:41:09.000Z', actor: 'establish-incident', kind: 'ESTABLISHED', line: 'Incident established; no one holds command', evidence: [ref('record', 'Incident', 'sha256:6c0f3a8e1d5b9c2f7a4e0d3b6c9f2a5e8d1b4c7f0a3e6d9b2c5f8a1e4d7b0c63')] },
       { at: '2026-12-05T15:41:15.000Z', actor: 'resolve-incident-response', kind: 'RESPONSE_RESOLVED', line: 'No protocol applies: a person is required', evidence: [ref('record', 'Response plan', 'sha256:9a2d5f8b1e4c7a0d3f6b9e2c5a8d1f4b7e0c3a6d9f2b5e8c1a4d7f0b3e6c9a12')] },
     ],
     digest: 'sha256:6c0f3a8e1d5b9c2f7a4e0d3b6c9f2a5e8d1b4c7f0a3e6d9b2c5f8a1e4d7b0c63',
@@ -489,7 +490,8 @@
     owner: { name: VIEWER.name, principal: VIEWER.principal, delegation: 'executive-financial-review · accountable owner' },
     responsibilities: [{ role: 'COMMAND', holder: VIEWER.name, delegation: 'incident-command · executive-financial-review' }, { role: 'OPERATIONS', holder: VIEWER.name, delegation: 'renderer-operations · sfx-development' }, { role: 'COMMUNICATIONS', holder: VIEWER.name, delegation: 'pilot-communications' }],
     steps: steps(['DONE', '2026-12-07T13:05:20.000Z'], ['WAITING', null], ['WAITING', null], ['WAITING', null]),
-    protocol: null, responsePlanId: null, restorationId: null, learningId: null, timeline: [], digest: 'sha256:1c4f7a0d3e6b9c2f5a8d1e4b7c0f3a6d9e2b5c8f1a4d7e0b3c6f9a2d5e8b1c47',
+    protocol: null, responsePlanId: null, restorationId: null, learningId: null, timeline: [],
+    establishedBy: { capability: 'establish-incident', run: '4b9e2d7a-6c1f-4e38-b5a0-c7d3f9e1a264' }, digest: 'sha256:1c4f7a0d3e6b9c2f5a8d1e4b7c0f3a6d9e2b5c8f1a4d7e0b3c6f9a2d5e8b1c47',
   };
 
   // The three facts the frame draws itself (3.4, draft 2): members that are not codes, so no view can recolor them:

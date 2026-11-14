@@ -7,6 +7,11 @@
  * disclosures. public/js/workbench.js (contracts/ui/workbench-hooks.json) adds the keyboard, the palette, the
  * phone drawer, dragging conversations onto projects and live run state.
  *
+ * The incident operations' seams (docs/incident-operations-plan.md 6.7, the incident track's ./incidents.js): the top
+ * bar's incident pill (incidentPill: the viewer's own last read, never a live probe) and the command palette's operations
+ * entries (operationsPalette), both from ctx.data.nav.operations; every workbench page links
+ * /css/workbench-operations.css.
+ *
  * ctx.data: contracts/workbench/view.schema.json (every view has token, nav, network, notice?);
  * ctx.viewer: contracts/identity/view.schema.json viewer.
  */
@@ -18,6 +23,7 @@ import { icon, iconSprite } from './icons.js';
 import { hidden, post, UNDO_FIELD } from './forms.js';
 import { menu, conversationMenu, projectMenu, soonItem, paths } from './menus.js';
 import { initials } from './format.js';
+import { incidentPill, operationsPalette } from './incidents.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
 /** @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose', id?: string}} Where */
@@ -295,6 +301,7 @@ function palette(d) {
         item(paths.capabilities(), 'hexagons', ui.side.capabilities, ui.soon),
         item(paths.archived(), 'archive', ui.side.archived, n.archivedCount ? String(n.archivedCount) : undefined),
       ])}
+      ${operationsPalette(d, item, group)}
       ${group(p.projects, n.projects.map((/** @type {any} */ pr) => item(paths.project(pr.id), 'folder', pr.name, conversationCount(pr.count), `wb-pc-${pr.color}`)))}
       ${group(p.conversations, [...conversations.values()].map(({ s, hint }) => item(paths.conversation(s.id), 'chat', s.title, hint)))}
       <p class="wb-pal-empty" hidden data-wb-pal-empty>${p.empty}</p>
@@ -349,7 +356,7 @@ export function workbenchPage(ctx, p) {
     bodyClass: 'wb-body',
     bare: true,
     noindex: true,
-    styles: ['/css/workbench.css', ...(p.styles ?? [])],
+    styles: ['/css/workbench.css', '/css/workbench-operations.css', ...(p.styles ?? [])],
     scripts: ['/js/workbench.js', ...(p.scripts ?? [])],
     body: html`<a class="wb-skip" href="#wb-view">${ui.skip}</a>
 ${iconSprite()}
@@ -365,6 +372,7 @@ ${iconSprite()}
         ${p.top}
       </div>
       <div class="wb-tb-right">
+        ${incidentPill(d)}
         ${netPill(d, p.busy ?? false)}
         ${p.topEnd ?? ''}
         <a class="wb-icon-btn wb-only-phone" href="${paths.home()}" aria-label="${ui.top.newObjective}">${icon('compose')}</a>

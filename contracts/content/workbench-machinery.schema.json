@@ -1,47 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-machinery/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-machinery/v2.json",
   "title": "Workbench machinery and program copy",
   "description": "src/content/workbench-machinery.json: the words of the workbench's machinery and program views (docs/gcp-integration-plan.md M1, M2, R1, R2): the network page's tabs, the Providers and Service levels tabs, a program's board and its After the MVP tab. Read by src/views/workbench/{network-tabs,providers,service-levels,program,after}.js through src/content/workbench.js. Placeholders are {name}: a value is filled in as text, or as markup the views built (a time).",
-  "$comment": "X1 (docs/gcp-integration-plan.md): the chrome's words only. Every provider fact, section name and row, every program's title, unit, question and stage is data (ctx.data, contracts/workbench/view.schema.json), never a string here; so no string may be shaped like a capability id ($defs/text). Every map of labels names exactly the states its view data can carry.",
+  "$comment": "X1 (docs/gcp-integration-plan.md): the chrome's words only. Every provider fact, section name and row, every program's title, unit, question and stage is data (ctx.data, contracts/workbench/view.schema.json), never a string here; so no string may be shaped like a capability id ($defs/text). Every map of labels names exactly the states its view data can carry. v2 (docs/incident-operations-plan.md PG1): the network tabs' and the Service levels tab's words moved to content/workbench-operations (workbench/operations-defs networkTab, the health region); the After tab's program-specific words moved to each program's data; the board's legend of unit kinds and its waits word; the After tab's empty state.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "$schema",
-    "tabs",
     "providers",
-    "serviceLevels",
     "program",
     "after"
   ],
   "properties": {
     "$schema": {
       "const": "../../contracts/editor/content/workbench-machinery.schema.json"
-    },
-    "tabs": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "label",
-        "overview",
-        "providers",
-        "serviceLevels"
-      ],
-      "$comment": "The network page's tabs (view networkTabs).",
-      "properties": {
-        "label": {
-          "$ref": "#/$defs/text"
-        },
-        "overview": {
-          "$ref": "#/$defs/text"
-        },
-        "providers": {
-          "$ref": "#/$defs/text"
-        },
-        "serviceLevels": {
-          "$ref": "#/$defs/text"
-        }
-      }
     },
     "providers": {
       "type": "object",
@@ -180,27 +153,6 @@
         }
       }
     },
-    "serviceLevels": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "noCapability",
-        "noCapabilityText",
-        "role"
-      ],
-      "$comment": "The Service levels tab (view serviceLevels, M2): what it says while no evaluation capability is declared (X8).",
-      "properties": {
-        "noCapability": {
-          "$ref": "#/$defs/text"
-        },
-        "noCapabilityText": {
-          "$ref": "#/$defs/text"
-        },
-        "role": {
-          "$ref": "#/$defs/text"
-        }
-      }
-    },
     "program": {
       "type": "object",
       "additionalProperties": false,
@@ -247,7 +199,9 @@
         "evidenceHint",
         "evidenceRun",
         "evidenceRecord",
-        "evidenceResult"
+        "evidenceResult",
+        "kinds",
+        "waits"
       ],
       "$comment": "A project's program board (view program, R1). questionFrom, questionFromOnward and demonstration take {number}; unit takes {number}; startLabel and openLabel take {number} and {title}; startFor takes {demonstration} and {unit}.",
       "properties": {
@@ -265,14 +219,10 @@
           "additionalProperties": false,
           "required": [
             "demonstrations",
-            "after",
             "conversations"
           ],
           "properties": {
             "demonstrations": {
-              "$ref": "#/$defs/text"
-            },
-            "after": {
               "$ref": "#/$defs/text"
             },
             "conversations": {
@@ -527,6 +477,31 @@
               "$ref": "#/$defs/text"
             }
           }
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "E",
+            "G",
+            "W"
+          ],
+          "properties": {
+            "E": {
+              "$ref": "#/$defs/text"
+            },
+            "G": {
+              "$ref": "#/$defs/text"
+            },
+            "W": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "$comment": "v2: the legend of a unit’s kind letters (content/workbench-programs v2 kind)."
+        },
+        "waits": {
+          "$ref": "#/$defs/text",
+          "$comment": "v2: before what a unit waits on."
         }
       }
     },
@@ -541,11 +516,11 @@
         "startsWhen",
         "tracks",
         "trigger",
-        "verticals",
-        "inMvp",
-        "fixed"
+        "fixed",
+        "emptyTitle",
+        "emptyText"
       ],
-      "$comment": "A program's After the MVP tab (view after, R2). from takes {title} and {revision}; stage takes {number}.",
+      "$comment": "A program’s After tab (view after, R2, PG1): the frame’s words only; the tab’s label, the verticals’ heading and what is in scope are the program’s (content/workbench-programs v2). from takes {title} and {revision}; stage takes {number}. emptyTitle and emptyText: the tab when the program declares nothing after its first goal.",
       "properties": {
         "from": {
           "$ref": "#/$defs/text"
@@ -568,13 +543,13 @@
         "trigger": {
           "$ref": "#/$defs/text"
         },
-        "verticals": {
-          "$ref": "#/$defs/text"
-        },
-        "inMvp": {
-          "$ref": "#/$defs/text"
-        },
         "fixed": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyTitle": {
+          "$ref": "#/$defs/text"
+        },
+        "emptyText": {
           "$ref": "#/$defs/text"
         }
       }

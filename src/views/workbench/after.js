@@ -1,15 +1,18 @@
 // @ts-check
 /**
- * A program's After the MVP tab (docs/gcp-integration-plan.md R2, screen 19): the progression's stages, the tracks
- * beside them, the provider verticals and what stays fixed, each from the program's declared data and each with the
+ * A program's After tab (docs/gcp-integration-plan.md R2, screen 19; docs/incident-operations-plan.md PG1): the
+ * progression's stages, the tracks beside them, the verticals and what stays fixed, each from the program's declared
+ * data (its label, the verticals' heading and what is in scope are the program's words, not the board's) and each with the
  * document it comes from (X1). Candidate realizations, not a plan to deploy every service: the view shows each as the
- * document states it and derives nothing from its words. A list the program declares empty is left out.
+ * document states it and derives nothing from its words. A list the program declares empty is left out, and a program
+ * that declares none says so.
  * ctx.data: contracts/workbench/view.schema.json#/$defs/projectAfter.
  */
 import { html } from '../../lib/html.js';
 import { machineryCopy } from '../../content/workbench.js';
 import { fill, fillHtml } from './copy.js';
 import { sourceTitle } from './program.js';
+import { emptyState } from './lists.js';
 
 /** Which document a section comes from, at which revision. @param {any} source */
 const from = (source) => html`<span class="wb-muted wbm-src">${fillHtml(machineryCopy.after.from, { title: sourceTitle(source), revision: source.revision })}</span>`;
@@ -24,6 +27,8 @@ const sub = (text) => (text ? html`<p class="wbm-h-sub">${text}</p>` : '');
 export function afterBody(d) {
   const a = d.after;
   const m = machineryCopy.after;
+  // PG1: a program that declares nothing after its first goal says so (4.3 rule 1).
+  if (!a.stages.length && !a.tracks.length && !a.verticals.length && !a.fixed.length) return emptyState('route', m.emptyTitle, m.emptyText);
   return html`${a.stages.length
       ? html`<section aria-labelledby="wbm-stages-h">
           <div class="wb-section-h wbm-wrap"><h2 id="wbm-stages-h">${m.progression}</h2>${from(a.source)}</div>
@@ -49,14 +54,14 @@ export function afterBody(d) {
       : ''}
     ${a.verticals.length
       ? html`<section aria-labelledby="wbm-verticals-h">
-          <div class="wb-section-h wbm-wrap"><h2 id="wbm-verticals-h">${m.verticals}</h2>${from(a.verticalsSource ?? a.source)}</div>
+          <div class="wb-section-h wbm-wrap"><h2 id="wbm-verticals-h">${a.verticalsTitle}</h2>${from(a.verticalsSource ?? a.source)}</div>
           ${sub(a.verticalsIntro)}
           <div class="wbm-verts">${a.verticals.map(
             (/** @type {any} */ v, /** @type {number} */ i) => html`<article class="wbm-vert" aria-labelledby="wbm-vert-${i + 1}">
               <div class="wbm-vert-h"><b aria-hidden="true">${i + 1}</b><h3 id="wbm-vert-${i + 1}">${v.title}</h3></div>
               <p class="wbm-vert-q">${v.question}</p>
               <ul class="wbm-vert-c" aria-label="${m.candidates}">${v.candidates.map((/** @type {string} */ c) => html`<li>${c}</li>`)}</ul>
-              <p class="wbm-when"><b>${m.inMvp}</b> ${v.inMvp}</p>
+              <p class="wbm-when"><b>${a.inScope}</b> ${v.inMvp}</p>
             </article>`
           )}</div>
         </section>`

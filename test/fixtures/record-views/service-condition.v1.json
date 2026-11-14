@@ -1,0 +1,202 @@
+{
+  "contractId": "service-condition.v1",
+  "name": "Service condition",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/state",
+    "map": "conditions"
+  },
+  "omitted": [
+    {
+      "pointer": "/observed",
+      "reason": "Drawn by the frame above every view, the same on every screen (3.4)"
+    }
+  ],
+  "blocks": [
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "Condition",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "conditions"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "Since",
+          "value": {
+            "pointer": "/since",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Observed",
+          "value": {
+            "pointer": "/observedAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "No current observation"
+          }
+        },
+        {
+          "label": "Service",
+          "value": {
+            "pointer": "/service",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        },
+        {
+          "label": "Condition",
+          "value": {
+            "pointer": "/conditionId",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "The signals it rests on",
+      "rows": {
+        "pointer": "/signals"
+      },
+      "columns": [
+        {
+          "label": "Kind",
+          "value": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "kinds"
+          }
+        },
+        {
+          "label": "Source",
+          "value": {
+            "pointer": "/source",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Source’s identity",
+          "value": {
+            "pointer": "/sourceIdentity",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Signal",
+          "value": {
+            "pointer": "/signalId",
+            "as": "id"
+          }
+        }
+      ],
+      "empty": "No signal: an unobserved service rests on none"
+    },
+    {
+      "primitive": "list",
+      "label": "The evaluations it rests on",
+      "style": "chips",
+      "items": {
+        "pointer": "/evaluations",
+        "optional": true,
+        "absence": "None: it rests on its signals"
+      },
+      "empty": "None: it rests on its signals"
+    },
+    {
+      "primitive": "evidence",
+      "label": "Classified by",
+      "items": [
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/classifiedBy/capability",
+            "as": "id",
+            "optional": true,
+            "absence": "Not classified"
+          }
+        },
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/classifiedBy/run",
+            "as": "id",
+            "optional": true,
+            "absence": "Not classified"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    }
+  ],
+  "maps": {
+    "conditions": {
+      "WITHIN_OBJECTIVE": {
+        "label": "Within objective",
+        "tone": "neutral"
+      },
+      "AT_RISK": {
+        "label": "At risk",
+        "tone": "caution"
+      },
+      "DEGRADED": {
+        "label": "Degraded",
+        "tone": "negative"
+      },
+      "UNAVAILABLE": {
+        "label": "Unavailable",
+        "tone": "negative"
+      },
+      "UNOBSERVED": {
+        "label": "Unobserved",
+        "tone": "caution"
+      }
+    },
+    "kinds": {
+      "SERVICE": {
+        "label": "Service evidence"
+      },
+      "PHYSICAL": {
+        "label": "Physical evidence"
+      },
+      "PROVIDER": {
+        "label": "Provider-reported"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

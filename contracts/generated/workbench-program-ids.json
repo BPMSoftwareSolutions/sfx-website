@@ -5,6 +5,7 @@
   "description": "Declared program ids (src/content/workbench-programs.json); a project and a conversation's unit may only name these",
   "type": "string",
   "enum": [
-    "gcp-integration"
+    "gcp-integration",
+    "reliability"
   ]
 }

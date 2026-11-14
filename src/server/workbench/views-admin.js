@@ -17,7 +17,12 @@ import { NEW_VIEW_ETAG } from './views.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {Extract<import('../../lib/workbench-paths.js').WorkbenchRoute, {kind: 'views'|'view-editor'|'view-history'}>} Route */
 /** @typedef {{intent: string, input: Record<string, string>, expired: boolean}} Post */
-/** @typedef {{id: string, at: string, conversationId: string, values: JsonObject[], topData?: string}} Sample */
+/**
+ * A preview sample: one of the editor's own retained turns (conversationId), or one record of a kept incident (incidentId)
+ * for an editor who also holds operations (docs/incident-operations-plan.md 4.5, V8; workbench/views-page v5 sample).
+ * @typedef {{id: string, at: string, conversationId?: string, incidentId?: string, values: JsonObject[], topData?: string}} Sample
+ */
+/** @typedef {{ref: string, incidentId: string, at: string, record: Record<string, any>}} KeptRecord */
 /** @typedef {{pointer: string, expected: string, actual: string}} Issue */
 /** @typedef {{req: Req, res: Res, url: URL, viewer: Viewer, route: Route, query: Record<string, string>, post?: Post | null, docs: any[], base: Record<string, any>}} Context */
 
@@ -70,6 +75,33 @@ function ownSamples(docs, viewer, policy, target) {
   return samples;
 }
 
+/**
+ * The records of the kept incidents as preview samples, by the contracts they name (V8 as docs/incident-operations-plan.md
+ * 4.5 restates it): a record the circuit produced is in no turn of the editor's, so without these its view could not be
+ * previewed. Each is read as kept, never validated against the record's own contract (4.2), and a view still stores none
+ * of it. keptRecords answers nothing for an editor without the operations role (src/server/workbench/admin.js).
+ * @param {KeptRecord[]} kept @param {string} [target] @returns {Map<string, Sample[]>}
+ */
+function keptSamples(kept, target) {
+  /** @type {Map<string, Sample[]>} */
+  const samples = new Map();
+  for (const { ref, incidentId, at, record } of kept) {
+    for (const [id, values] of namedObjects(record)) {
+      if (target && id !== target) continue;
+      if (!samples.has(id)) samples.set(id, []);
+      samples.get(id)?.push({ id: ref, incidentId, at, values: target ? values : [], ...(target && target === outcomeContract(record) ? { topData: JSON.stringify(record, null, 2) } : {}) });
+    }
+  }
+  return samples;
+}
+
+/** The editor's own samples, then the kept incidents' records, each contract's newest first. @param {Map<string, Sample[]>} own @param {Map<string, Sample[]>} kept */
+function allSamples(own, kept) {
+  const out = new Map(own);
+  for (const [id, rows] of kept) out.set(id, [...(out.get(id) ?? []), ...rows].sort((a, b) => b.at.localeCompare(a.at)));
+  return out;
+}
+
 /** @param {string} text @param {string} id @param {Policy} policy @returns {{view: Declaration} | {issues: Issue[]}} */
 function parseDeclaration(text, id, policy) {
   if (Buffer.byteLength(text) > policy.maxViewBytes) {
@@ -112,8 +144,15 @@ function revisionSummary({ revision, action, by, at, restoredFrom, view }) {
  *   renderer: import('../render.js').Renderer,
  *   render: (req: Req, res: Res, url: URL, viewer: Viewer, kind: Route['kind'], data: Record<string, any>, options?: {status?: number, title?: string}) => Promise<void>,
  *   done: (res: Res, path: string, notice: string, more?: Record<string, string>) => void,
- * }} deps */
-export function createOutcomeViewsAdmin({ paths, lifecycle, policy, renderer, render, done }) {
+ *   keptRecords?: (viewer: Viewer) => Promise<KeptRecord[]>,
+ * }} deps
+ *   keptRecords: every record of the kept incidents (src/server/workbench/incidents.js keptRecords), none for an editor
+ *   without the operations role: the Views tab lists their contracts and the editor previews a draft against one of them
+ *   (docs/incident-operations-plan.md 4.5, V8; workbench/views-page v5 sample).
+ */
+export function createOutcomeViewsAdmin({ paths, lifecycle, policy, renderer, render, done, keptRecords }) {
+  /** The editor's samples: their own retained turns and, holding operations, the kept incidents' records. @param {any[]} docs @param {Viewer} viewer @param {string} [target] */
+  const samplesOf = async (docs, viewer, target) => allSamples(ownSamples(docs, viewer, policy, target), keptSamples(keptRecords ? await keptRecords(viewer) : [], target));
   /** @param {Declaration} view @param {Sample[]} samples @param {Sample | undefined} selected @param {Viewer} viewer */
   async function check(view, samples, selected, viewer) {
     const values = samples.flatMap((sample) => sample.values);
@@ -150,7 +189,7 @@ export function createOutcomeViewsAdmin({ paths, lifecycle, policy, renderer, re
   return async function handle({ req, res, url, viewer, route, query, post, docs, base }) {
     const notFound = () => renderer.notFound(req, res, url);
     if (route.kind === 'views') {
-      const samples = ownSamples(docs, viewer, policy);
+      const samples = await samplesOf(docs, viewer);
       const rows = new Map((await lifecycle.list()).map((row) => [row.doc.id, row]));
       const contracts = [...new Set([...rows.keys(), ...samples.keys()])].sort();
       const entries = contracts.map((contractId) => {
@@ -181,7 +220,7 @@ export function createOutcomeViewsAdmin({ paths, lifecycle, policy, renderer, re
     }
 
     const id = route.id;
-    const samples = ownSamples(docs, viewer, policy, id).get(id) ?? [];
+    const samples = (await samplesOf(docs, viewer, id)).get(id) ?? [];
     const selected = query.sample ? samples.find((sample) => sample.id === query.sample) : samples[0];
     if ((!row && !samples.length) || (query.sample && !selected)) return notFound();
     const current = row?.doc.view;
@@ -198,7 +237,7 @@ export function createOutcomeViewsAdmin({ paths, lifecycle, policy, renderer, re
         ...base,
         editor: {
           contractId: id, etag, name: draft.name, state: current?.state ?? 'missing', revision: current?.revision ?? 0,
-          declaration: text, samples: samples.map(({ id, at, conversationId }) => ({ id, at, conversationId })),
+          declaration: text, samples: samples.map(({ id, at, conversationId, incidentId }) => ({ id, at, ...(conversationId ? { conversationId } : { incidentId }) })),
           maxViewBytes: policy.maxViewBytes, maxBlocks: policy.maxBlocks,
           ...(live ? { publishedRevision: live } : {}),
           ...(selected ? { selectedSample: selected.id } : {}),

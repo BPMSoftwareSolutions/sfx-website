@@ -33,7 +33,8 @@ import { fakeSfxApi } from './sfx-api-fake.js';
 import { surfaceOf } from '../../scripts/contracts/sources/sfx-api-boundary.mjs';
 
 /**
- * The shipped policy with test-sized waits and bounds, and the page read only the fake serves, proven contract-valid.
+ * The shipped policy with test-sized waits and bounds, and the reads only the fake serves (the page read, U8; the incident
+ * operations' six reads, U19 to U21: docs/incident-operations-plan.md 7.4), proven contract-valid.
  * @param {Partial<import('../../src/policy/sfx-api.js').SfxApiPolicy>} [overrides]
  * @returns {import('../../src/policy/sfx-api.js').SfxApiPolicy}
  */
@@ -49,12 +50,26 @@ export function testPolicy(overrides = {}) {
       readCircuitScenario: { ...shipped.operations.readCircuitScenario, timeoutSeconds: 1 },
       readProviderInspection: { ...shipped.operations.readProviderInspection, timeoutSeconds: 1 },
       readRunPage: { method: /** @type {const} */ ('GET'), path: '/runs/{runId}/page', retry: false, maxResponseBytes: 1048576 },
+      ...OPERATIONS_READS,
     },
     ...overrides,
   };
   assertContract(contractId('policy/sfx-api.schema.json'), { $schema: '../../contracts/editor/policy/sfx-api.schema.json', ...policy }, 'test sfx-api policy');
   return policy;
 }
+
+/**
+ * The incident operations' six reads as the crawls declare them (policy/sfx-api v5's own path consts; not published, so
+ * the shipped policy declares none): each a GET, never retried, with its own response bound.
+ */
+export const OPERATIONS_READS = Object.freeze({
+  readServiceConditions: { method: /** @type {const} */ ('GET'), path: '/service-conditions', retry: /** @type {const} */ (false), maxResponseBytes: 1048576 },
+  readIncidents: { method: /** @type {const} */ ('GET'), path: '/incidents', retry: /** @type {const} */ (false), maxResponseBytes: 1048576 },
+  readIncident: { method: /** @type {const} */ ('GET'), path: '/incidents/{incidentId}', retry: /** @type {const} */ (false), maxResponseBytes: 1048576 },
+  readRehearsals: { method: /** @type {const} */ ('GET'), path: '/rehearsals', retry: /** @type {const} */ (false), maxResponseBytes: 1048576 },
+  readRehearsal: { method: /** @type {const} */ ('GET'), path: '/rehearsals/{rehearsalId}', retry: /** @type {const} */ (false), maxResponseBytes: 1048576 },
+  readRunAdvisory: { method: /** @type {const} */ ('GET'), path: '/runs/{runId}/advisory', retry: /** @type {const} */ (false), maxResponseBytes: 262144 },
+});
 
 /** A sign-in the fake accepts, from the request contract's own example. */
 export const EDITOR = { identifier: 'editor@example.com', password: 'correct horse battery staple' };
@@ -93,6 +108,13 @@ export function answerContract(a) {
   if (/\/events$/.test(a.path)) return 'external/sfx-api/events.schema.json';
   if (/\/graph$/.test(a.path)) return 'external/sfx-api/graph.schema.json';
   if (/\/page$/.test(a.path)) return 'external/sfx-api/page.schema.json';
+  // The incident operations' reads (docs/incident-operations-plan.md 7.4; only the fake serves them).
+  if (a.path === '/sfx/v1/service-conditions') return 'external/sfx-api/conditions.schema.json';
+  if (a.path === '/sfx/v1/incidents') return 'external/sfx-api/incidents.schema.json';
+  if (/^\/sfx\/v1\/incidents\/[^/]+$/.test(a.path)) return 'external/sfx-api/incident.schema.json';
+  if (a.path === '/sfx/v1/rehearsals') return 'external/sfx-api/rehearsals.schema.json';
+  if (/^\/sfx\/v1\/rehearsals\/[^/]+$/.test(a.path)) return 'external/sfx-api/rehearsal.schema.json';
+  if (/\/advisory$/.test(a.path)) return 'external/sfx-api/advisory.schema.json';
   if (/\/output$/.test(a.path)) return 'external/sfx-api/output.schema.json';
   if (/^\/sfx\/v1\/runs\/[^/]+$/.test(a.path)) return 'external/sfx-api/run.schema.json';
   return null;

@@ -1,0 +1,290 @@
+{
+  "$schema": "../../contracts/editor/records/incident-evidence-config.schema.json",
+  "$comment": "What scripts/records/incident-evidence.mjs reads and the judgments its record keeps beside the reads (contract records/incident-evidence-config; docs/incident-operations-plan.md 9.2 FE1, FE2, FE7; docs/gcp-integration-plan.md P0.2(j)). The resolutions, reviews and answers were written on 2026-11-13 after reading every candidate's details, scenarios and declared contracts with the owner's CLI session (GET only); the script checks each against what it reads and records whether it held.",
+  "named": [
+    "publish-estate-live-observation",
+    "verify-objective-fulfillment",
+    "read-flight-closure",
+    "fly-flight-plan",
+    "start-workflow-run",
+    "assign-workflow-run",
+    "fly-workflow-run",
+    "review-flight-plan",
+    "approve-flight-plan",
+    "record-flight-plan",
+    "verify-provider-scenario"
+  ],
+  "rows": [
+    {
+      "proposed": "observe-service-condition",
+      "alternatives": [],
+      "resolution": "new",
+      "candidates": ["publish-estate-live-observation"],
+      "basis": "Not declared, and no entry of the catalogue classifies a service's condition from signals: the search finds none about an incident, an alert, a service level or a disturbance. publish-estate-live-observation publishes executions' events into the estate's live observation channel, one publication per event: a different responsibility, and the channel an admitted receiver could publish into, not a classification."
+    },
+    {
+      "proposed": "evaluate-service-level",
+      "alternatives": ["evaluate-review-service-levels"],
+      "resolution": "new",
+      "candidates": ["verify-objective-fulfillment", "prove-experience-closure"],
+      "basis": "Neither name is declared. verify-objective-fulfillment verifies one published artifact against one objective (FULFILLED or UNVERIFIED), and prove-experience-closure states one capability's promised experience conditions as satisfied, unsatisfied or not observable from conditions its input already carries; neither counts a service's requests over a window against declared objectives. One capability, unit 9's, which settles whether its identity is general or the review's."
+    },
+    {
+      "proposed": "resolve-incident-impact",
+      "alternatives": [],
+      "resolution": "new",
+      "candidates": [],
+      "basis": "Not declared, and no entry assesses which capabilities, consumers or obligations a condition affects, or a severity."
+    },
+    {
+      "proposed": "establish-incident",
+      "alternatives": [],
+      "resolution": "new",
+      "candidates": [],
+      "basis": "Not declared, and no entry of the 840 names an incident in its id, name, promise or user story."
+    },
+    {
+      "proposed": "resolve-incident-response",
+      "alternatives": [],
+      "resolution": "revise",
+      "candidates": ["start-workflow-run", "record-flight-plan", "review-flight-plan", "approve-flight-plan", "resolve-flight-clearance"],
+      "basis": "Not declared. The plan it resolves is one the flight chain already takes: a protocol declared as a workflow (its objective, promise, work class and stages) is composed by start-workflow-run into a flight plan pinned to the workflow's digests and recorded as record-flight-plan records one; review-flight-plan gives its conformance, approve-flight-plan the owner's approval at its digest, resolve-flight-clearance its clearance. The identity keeps only choosing the protocol and authority that apply to an incident and writing the response plan's record."
+    },
+    {
+      "proposed": "coordinate-incident-response",
+      "alternatives": [],
+      "resolution": "revise",
+      "candidates": ["start-workflow-run", "assign-workflow-run", "fly-workflow-run", "fly-flight-plan", "fly-flight-step", "await-owner-decision", "record-owner-decision", "read-flight-closure"],
+      "basis": "Not declared. The acts are flown by the declared chain: the response's run started by start-workflow-run, its unit assigned by assign-workflow-run with the authority that permits it and its clearance resolved then, flown by fly-workflow-run through OV3 and fly-flight-plan, each step by fly-flight-step with its declared recover; a person's decision inside the run is a decision point (await-owner-decision, record-owner-decision); read-flight-closure gives each act's closure. No declared capability sends an update to responders or to the person affected, or writes the act and communication records from a flight: the identity keeps those."
+    },
+    {
+      "proposed": "verify-service-restoration",
+      "alternatives": [],
+      "resolution": "new",
+      "candidates": ["verify-objective-fulfillment", "read-flight-closure", "prove-experience-closure"],
+      "basis": "Not declared. verify-objective-fulfillment checks one published artifact against one objective, read-flight-closure one flight against its promise, prove-experience-closure one capability's experience conditions from observations it is given; restoration is a new observation of the service's promise held to the protocol's restoration condition, and uses them as evidence."
+    },
+    {
+      "proposed": "resolve-incident-learning",
+      "alternatives": [],
+      "resolution": "new",
+      "candidates": [],
+      "basis": "Not declared, and no entry resolves findings or hypotheses from incidents or rehearsals."
+    },
+    {
+      "proposed": "rehearse-reliability-scenario",
+      "alternatives": [],
+      "resolution": "new",
+      "candidates": ["verify-provider-scenario"],
+      "basis": "Not declared, and nothing declares a disturbance: no entry matches a rehearsal, a disturbance, fault injection, chaos, an outage or a degradation. verify-provider-scenario runs one declared provider scenario and keeps its verdict (PASS or FAIL with each check), so scenarios and verdicts reuse its registry; the disturbance and its confinement are new."
+    }
+  ],
+  "terms": [
+    { "term": "incident", "pattern": "\\bincidents?\\b" },
+    { "term": "alert", "pattern": "\\balert" },
+    { "term": "service-level", "pattern": "\\bservice\\s+levels?\\b|\\bsl[oia]s?\\b" },
+    { "term": "objective-evaluation", "pattern": "\\bevaluat\\w*\\b[^.]{0,60}\\b(?:objectives?|promised?|experience)\\b|\\b(?:objectives?|experience)\\b[^.]{0,60}\\bevaluat|\\battainment|\\berror\\s+budget|\\bburn\\s+rate|\\bcompliance\\s+period" },
+    { "term": "restoration", "pattern": "\\brestor" },
+    { "term": "recovery", "pattern": "\\brecover" },
+    { "term": "rehearsal", "pattern": "\\brehears" },
+    { "term": "disturbance", "pattern": "\\bdisturb|\\bfault\\s+inject|\\bchaos\\b|\\boutages?\\b|\\bdegrad" }
+  ],
+  "matchesKept": 400,
+  "reviews": [
+    { "capabilityId": "authoring-sla-assess-fulfillment-v1", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A stage of the capability-authoring workflow (invoking it records a flight through start-workflow-run): sla is that workflow's own name, and its promise names no service level, objective or alert." },
+    { "capabilityId": "authoring-sla-compile-v1", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A stage of the capability-authoring workflow: it compiles DSL. sla is the workflow's own name." },
+    { "capabilityId": "authoring-sla-design-v1", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A stage of the capability-authoring workflow: it retains design sections. sla is the workflow's own name." },
+    { "capabilityId": "authoring-sla-draft-variation-v1", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A stage of the capability-authoring workflow: it proposes authoring meaning. sla is the workflow's own name." },
+    { "capabilityId": "authoring-sla-inspect-v1", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A stage of the capability-authoring workflow: it reads an installed capability. sla is the workflow's own name." },
+    { "capabilityId": "authoring-sla-install-revision-v1", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A stage of the capability-authoring workflow: it installs an engineering revision. sla is the workflow's own name." },
+    { "capabilityId": "authoring-sla-readback-v1", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A stage of the capability-authoring workflow: it reads installed authority and source back. sla is the workflow's own name." },
+    { "capabilityId": "authoring-sla-select-evidence-v1", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A stage of the capability-authoring workflow: it selects an authoring route. sla is the workflow's own name." },
+    { "capabilityId": "prove-experience-closure", "disposition": "NEAREST", "basis": "Shaped like an objective evaluation and a restoration verdict: one capability's promised experience conditions stated satisfied, unsatisfied or not observable. Its input already carries the evaluated conditions and names no service, window or count; read as a candidate of evaluate-service-level and verify-service-restoration." },
+    { "capabilityId": "apply-engineering-change", "disposition": "NOT_INCIDENT_SHAPED", "basis": "Restores what an engineering change suspended (guard suspensions with restore-required): a change's transaction, not a service." },
+    { "capabilityId": "delete-agent-memory", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A later write can restore a deleted agent memory: memory, not a service." },
+    { "capabilityId": "project-focus-navigation", "disposition": "NOT_INCIDENT_SHAPED", "basis": "Restoration rules of focus and navigation in a projected interface." },
+    { "capabilityId": "read-credential-non-disclosure", "disposition": "NOT_INCIDENT_SHAPED", "basis": "The restore of a tampered credential store inside a non-disclosure sweep." },
+    { "capabilityId": "transact-governed-tooling-responsibility-binding", "disposition": "NOT_INCIDENT_SHAPED", "basis": "Restores a tooling binding's prior bytes when its gate fails." },
+    { "capabilityId": "fly-flight-step", "disposition": "NEAREST", "basis": "A flight step's declared recovery: while a step fails recoverably and declares recover, the recover step is sent with the failed attempt's evidence and the step retried, a declared recurrence (FE2, step-recovery); a candidate of coordinate-incident-response." },
+    { "capabilityId": "generate-flight-execution-report-md", "disposition": "NOT_INCIDENT_SHAPED", "basis": "Reports a flown flight from estate rows, with each step's attempts: evidence the flight chain already gives, not a responsibility of the nine." },
+    { "capabilityId": "generate-flight-plan-report-md", "disposition": "NEAREST", "basis": "Reports a plan for the owner's review before approval with each step's binds and recovery and the plan's clearance: shows that a step's recovery is part of the plan the owner approves (FE2, step-recovery)." },
+    { "capabilityId": "publication-lifecycle", "disposition": "NOT_INCIDENT_SHAPED", "basis": "A content publication request's result, its recovery among its available actions." }
+  ],
+  "fe2": {
+    "capabilities": [
+      "record-flight-plan",
+      "review-flight-plan",
+      "approve-flight-plan",
+      "fly-flight-plan",
+      "fly-flight-step",
+      "read-flight-closure",
+      "start-workflow-run",
+      "assign-workflow-run",
+      "fly-workflow-run",
+      "resolve-flight-clearance",
+      "await-owner-decision",
+      "record-owner-decision",
+      "generate-flight-plan-report-md"
+    ],
+    "answers": [
+      {
+        "question": "work-class",
+        "answer": "DECLARED_IN_PART",
+        "statement": "A work class other than a capability build can be declared today: a workflow (a CAPABILITY_WORKFLOW declaration) names its run's work class with its objective, promise and stages, start-workflow-run composes the run into a flight plan pinned to the workflow's digests, and workflow-run.v1 answers workClass as a string the contract does not close. Which work classes the review accepts is not published: record-flight-plan takes the plan as stepsJson, a string whose structure no declared contract states, and review-flight-plan's request names only the principal, the agent and the promise. This repository's own flight plans pin flightType execution and workClass capability-build (gcp-integration/flight-plan v1) for its builds only. So a response flight carries its own work class through a workflow, and the first review of one (RS1) shows whether it is conformant.",
+        "corrects": [
+          "3.6: a row or a note under the table: a response flight's work class is a workflow's (a CAPABILITY_WORKFLOW declaration names it; start-workflow-run composes the run's plan with it). This repository's flight-plan contract pins capability-build for its own builds only, and which work classes review-flight-plan accepts is not published: RS1's first review shows it."
+        ],
+        "basis": [
+          { "capabilityId": "start-workflow-run", "contractId": "workflow-run.v1", "member": "workClass" },
+          { "capabilityId": "start-workflow-run", "contractId": "workflow-run-request.v1", "member": "workflowCapabilityId" },
+          { "capabilityId": "record-flight-plan", "contractId": "record-flight-plan-request.v1", "member": "stepsJson" },
+          { "capabilityId": "review-flight-plan", "contractId": "flight-review-request.v1", "member": "promiseId" },
+          { "capabilityId": "review-flight-plan", "contractId": "flight-review-request.v1", "member": "workClass", "absent": true }
+        ]
+      },
+      {
+        "question": "step-recovery",
+        "answer": "DECLARED",
+        "statement": "A step can declare its recovery: fly-flight-step flies each step of a cleared plan and, while the step fails recoverably and declares recover, sends the recover step with the evidence of the failed attempt and retries, a declared recurrence whose root scenario answers CONTINUE (repair and retry) or STOP, and keeps every attempt on the step's entry; generate-flight-plan-report-md shows each step's binds and recovery to the owner before approval. The recover member's shape is not published: a step travels inside record-flight-plan's stepsJson, and flight-step-carrier.v1 is declared as an open object. So a step's recovery is part of the plan the owner approves at its digest, never a retry the website or a model decides (RI9 holds).",
+        "corrects": [
+          "3.6, Failure and recovery variants: declared in kind today: a flight step may declare recover, flown by fly-flight-step as a declared recurrence (CONTINUE or STOP) with every attempt kept, and shown in the plan's report before approval. The route's outcome variants stay unit 7's; the protocol names which of its acts' steps declare a recovery, and the recover member's shape is read from the first plan that declares one (its contract is not published)."
+        ],
+        "basis": [
+          { "capabilityId": "fly-flight-step", "variant": "CONTINUE" },
+          { "capabilityId": "fly-flight-step", "variant": "STOP" },
+          { "capabilityId": "fly-flight-step", "contractId": "flight-step-carrier.v1" },
+          { "capabilityId": "fly-flight-plan", "contractId": "flight-execution.v1" },
+          { "capabilityId": "generate-flight-plan-report-md", "contractId": "flight-plan-report-request.v1" },
+          { "capabilityId": "record-flight-plan", "contractId": "record-flight-plan-request.v1", "member": "stepsJson" }
+        ]
+      },
+      {
+        "question": "standing-clearance",
+        "answer": "NOT_DECLARED",
+        "statement": "No declaration clears a class of acts in advance. A clearance is resolved for one current flight plan of a principal and agent, for its promise: approve-flight-plan retains the owner's approval of the exact plan digest with the owner's own words and resolves that plan's clearance; resolve-flight-clearance answers CLEARED or NOT_CLEARED with the policy applied and each requirement's evidence; assign-workflow-run resolves a workflow run's clearance again when it assigns a unit (NOT_CLEARED keeps it from running) and fly-workflow-run re-resolves it before it flies. A workflow run is reviewed, approved and flown like any flight. The clearance's policy and requirements are not readable: flight-clearance.v1 is declared as an open object. So the response profile is a new declaration (RS1), and how a profile's delegation meets a clearance's policy is the estate's to declare.",
+        "corrects": [
+          "3.6, Authority profile: declared today is a clearance per plan (approve-flight-plan at the plan's digest with the owner's words; resolve-flight-clearance's policy and requirements; assign-workflow-run and fly-workflow-run resolve it again for a workflow run). Nothing declares a standing clearance for a class of acts, so the response profile is new (RS1), and how a delegation meets a clearance's policy is an upstream request of the estate.",
+          "7.5: an act a response profile delegated is not one of the workbench's acts: the estate runs it under the delegation and the website shows it as executed under that delegation (RI3)."
+        ],
+        "basis": [
+          { "capabilityId": "approve-flight-plan", "contractId": "flight-plan-approval-request.v1", "member": "planDigest" },
+          { "capabilityId": "approve-flight-plan", "contractId": "flight-plan-approval-request.v1", "member": "ownerStatement" },
+          { "capabilityId": "resolve-flight-clearance", "contractId": "flight-clearance-request.v1", "member": "promiseId" },
+          { "capabilityId": "resolve-flight-clearance", "contractId": "flight-clearance.v1" },
+          { "capabilityId": "assign-workflow-run", "contractId": "workflow-unit-of-work.v1", "member": "status", "value": "NOT_CLEARED" },
+          { "capabilityId": "assign-workflow-run", "contractId": "workflow-unit-of-work.v1", "member": "authority" },
+          { "capabilityId": "fly-workflow-run", "contractId": "workflow-unit-message.v1", "member": "sourceRunId" }
+        ]
+      },
+      {
+        "question": "person-step",
+        "answer": "DECLARED_IN_PART",
+        "statement": "A unit of work is assigned to the workers of a work group, not to a person: assign-workflow-run declares the unit at its stage with the authority that permits it, a work group's router delivers it to one worker, and that worker flies it with fly-workflow-run through OV3; the unit's request names a principal, a run and a run key, and no assignee. A person enters a run as a decision point: a workflow stage on await-owner-decision that expects DECIDED and declares waitWhen AWAITING_DECISION holds the run, its recording open, until the owner decides through record-owner-decision (the decision, the owner's own words, who decided, whether it is a declared option), and the run continues when its unit is assigned again. The declarations name the owner as the one who decides and approves; no contract read says whether another principal may. So an act needing a person's approval during a response is a decision point of the response's workflow, decided by the owner; handing an incident to another person is not declared.",
+        "corrects": [
+          "3.6: a row, a person in the response: a decision point of the response's workflow (await-owner-decision, record-owner-decision), decided by the owner; a unit of work goes to a work group's workers, never to a person.",
+          "7.5, Approve one act of the plan: the owner's decision at the response workflow's decision point (record-owner-decision) when the act is a stage of a running response, or approve-flight-plan at the plan's digest when the act is a flight of its own. Both are the owner's, so whether a person holding the operations role who is not the estate's owner can approve is an upstream question.",
+          "7.5, the handover act (screen 13): not declared; a person assigned to a step is not something the estate declares, so the act waits for its capability to be named (section 13's finding stands)."
+        ],
+        "basis": [
+          { "capabilityId": "assign-workflow-run", "contractId": "workflow-unit-request.v1", "member": "principalId" },
+          { "capabilityId": "assign-workflow-run", "contractId": "workflow-unit-request.v1", "member": "runKey" },
+          { "capabilityId": "assign-workflow-run", "contractId": "workflow-unit-of-work.v1", "member": "status", "value": "ASSIGNED" },
+          { "capabilityId": "assign-workflow-run", "contractId": "workflow-unit-of-work.v1", "member": "stageId" },
+          { "capabilityId": "await-owner-decision", "contractId": "owner-decision.v1", "member": "status", "value": "AWAITING_DECISION" },
+          { "capabilityId": "await-owner-decision", "contractId": "owner-decision.v1", "member": "status", "value": "DECIDED" },
+          { "capabilityId": "record-owner-decision", "contractId": "owner-decision-record-request.v1", "member": "ownerStatement" },
+          { "capabilityId": "record-owner-decision", "contractId": "owner-decision-record-request.v1", "member": "decision" },
+          { "capabilityId": "fly-workflow-run", "contractId": "workflow-unit-message.v1", "member": "handoffId" }
+        ]
+      }
+    ]
+  },
+  "fe7": {
+    "statement": "When the estate's validator checks a value it enforces if/then/else, not, uniqueItems and the rest of its vocabulary, accepts annotations and format without checking them, and refuses the value outright if the schema carries any other keyword, every x- keyword included. Declaring a contract checks only that it is JSON. Whether the check runs at all for a capability's declared input or outcome on the API's path is not shown by any source, and qualification Q3 (2026-11-12) saw a declared input contract's not-pattern go unenforced there. So today every law of the record contracts is enforced only by each unit's read-back check (7.6), and the record contracts carry no keyword the validator would refuse.",
+    "validator": "ScenarioKernel.Adapters.Schema.JsonSchemaContractValidator, in the SDA kernel sfx-api deploys: hand-written C# with its own closed vocabulary, aimed at JSON Schema 2020-12 (not Ajv). The vocabulary as read dates from scenario-driven-architecture 7fd4ff3 (2026-09-14, which added not, if/then/else, uniqueItems, oneOf and $ref); the deployed kernel is recorded by digest only. A schema's digest is the SHA-256 of its declared text's UTF-8 bytes.",
+    "keywords": [
+      { "keyword": "type", "state": "ENFORCED" },
+      { "keyword": "const", "state": "ENFORCED" },
+      { "keyword": "enum", "state": "ENFORCED" },
+      { "keyword": "minLength", "state": "ENFORCED" },
+      { "keyword": "maxLength", "state": "ENFORCED" },
+      { "keyword": "pattern", "state": "ENFORCED" },
+      { "keyword": "minimum", "state": "ENFORCED" },
+      { "keyword": "maximum", "state": "ENFORCED" },
+      { "keyword": "minItems", "state": "ENFORCED" },
+      { "keyword": "maxItems", "state": "ENFORCED" },
+      { "keyword": "uniqueItems", "state": "ENFORCED" },
+      { "keyword": "items", "state": "ENFORCED" },
+      { "keyword": "contains", "state": "ENFORCED" },
+      { "keyword": "required", "state": "ENFORCED" },
+      { "keyword": "properties", "state": "ENFORCED" },
+      { "keyword": "additionalProperties", "state": "ENFORCED" },
+      { "keyword": "minProperties", "state": "ENFORCED" },
+      { "keyword": "maxProperties", "state": "ENFORCED" },
+      { "keyword": "allOf", "state": "ENFORCED" },
+      { "keyword": "anyOf", "state": "ENFORCED" },
+      { "keyword": "oneOf", "state": "ENFORCED" },
+      { "keyword": "not", "state": "ENFORCED" },
+      { "keyword": "if", "state": "ENFORCED" },
+      { "keyword": "then", "state": "ENFORCED" },
+      { "keyword": "else", "state": "ENFORCED" },
+      { "keyword": "$ref", "state": "ENFORCED" },
+      { "keyword": "$schema", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "$id", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "$defs", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "$comment", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "title", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "description", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "examples", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "default", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "format", "state": "ACCEPTED_UNCHECKED" },
+      { "keyword": "x-uniqueBy", "state": "REFUSED" },
+      { "keyword": "x-refersTo", "state": "REFUSED" },
+      { "keyword": "x-sortedBy", "state": "REFUSED" },
+      { "keyword": "patternProperties", "state": "REFUSED" },
+      { "keyword": "propertyNames", "state": "REFUSED" },
+      { "keyword": "exclusiveMinimum", "state": "REFUSED" },
+      { "keyword": "exclusiveMaximum", "state": "REFUSED" },
+      { "keyword": "multipleOf", "state": "REFUSED" },
+      { "keyword": "prefixItems", "state": "REFUSED" },
+      { "keyword": "dependentRequired", "state": "REFUSED" },
+      { "keyword": "dependentSchemas", "state": "REFUSED" },
+      { "keyword": "unevaluatedProperties", "state": "REFUSED" },
+      { "keyword": "unevaluatedItems", "state": "REFUSED" }
+    ],
+    "declaration": "Declaring a contract checks only that its schema is a JSON object (the DSL compiler) and JSON (model.declare_contract, which then takes its digest): a contract carrying a keyword the validator refuses is declared without complaint, and every value checked against it is refused later.",
+    "admission": "sfx-api validates no capability input itself: admit-api-run-live takes {type: object} and checks only the operation, subject and idempotency key. In the kernel, a run's input is checked at boot only when the CLI input mapping names both a contract and a path, and DSL-declared capabilities are compiled with no path; the graph scheduler checks the first cell's input and the last cell's outcome against the declared contracts only when the plan carries a contract catalogue. Observed 2026-11-12 (Q3, docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md): a configuration matching gcp-infrastructure-plan-request.v1's not-pattern was admitted and ran. The validator implements not, so the likeliest reading is that no check against the declared input ran on that path; no source shows which branch the deployed kernel took.",
+    "outcomes": "A produced outcome is checked against its declared outcome contract only by the graph scheduler, under the same contract-catalogue condition (OUTCOME_REJECTED). sfx-api's complete-api-run checks four members of its own request and keeps any object. No source shows the outcome check running in production.",
+    "unitCheck": "What only a unit's read-back check enforces (7.6): today, every law of the record contracts (RI1, RI5 to RI10, RI13 to RI15 as 4.2 states them), since no source shows the estate checking a produced record against its declared contract on the path a unit flies. Where the estate's check does run it enforces each of them (if/then, not, uniqueItems, const, enum, minItems and the rest), and it refuses x-uniqueBy and x-refersTo outright: so the record contracts carry no x- keyword (a list of identities is uniqueItems; an identity resolving within one answer, x-refersTo, stays in the read contracts the suite checks), no format (instants are patterns) and no keyword outside the validator's vocabulary.",
+    "remains": [
+      "That the estate checks a produced record against its declared outcome contract on the path the unit flies: one record that breaks a law (a signal with notifications 0) refused with OUTCOME_REJECTED, qualified the way Q3 qualified the configuration guard.",
+      "That if/then, not and uniqueItems are enforced on that path: one breaking record each (a CLOSED_RESTORED incident with no restoration; a MISSED obligation with a delivery time; a condition naming one signal twice).",
+      "That a record contract's $ref to its shared definitions (incident-defs) resolves through the estate's registry, or that its declared text inlines them: build.mjs's declaredText inlines no $ref today.",
+      "Which kernel build is deployed, so the vocabulary read here is the one that runs."
+    ],
+    "sources": [
+      "scenario-driven-architecture languages/csharp/src/ScenarioKernel.Adapters/Schema/JsonSchemaContractValidator.cs:15-30 (vocabulary), :84-89 and :62-66 (an unlisted keyword refuses the value), :147-177 (not, if/then/else), :282-292 (uniqueItems)",
+      "scenario-driven-architecture 7fd4ff3, 2026-09-14: Wire graph effect dispatch and contract admission into python and csharp",
+      "sfx-embody sql/migrations/declare-dsl-platform-config.sql:111 (a contract is a JSON object), :507 (no input path)",
+      "sfx-embody sql/schema/declare-scenario.sql:43-45 (ISJSON, then the schema digest)",
+      "sfx-api declarations/11-admit-api-run-live.dsl:5, :17",
+      "sfx-api declarations/13-complete-api-run.dsl:5-6, :18",
+      "scenario-driven-architecture languages/csharp/src/ScenarioKernel/bootstrap/InvocationBoot.cs:794-867",
+      "scenario-driven-architecture SemanticExecutionGraphScheduler.cs:412-428, :1551-1554; SemanticExecutionGraphExecutionProvider.cs:74, :110-116",
+      "sfx-api tools/build-hosted-release.py:59-61 (the kernel's older validator has a narrower vocabulary)",
+      "sfx-api sfx-api.config.json:3 (the deployed kernel by digest)",
+      "sfx-website docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md (Q3)"
+    ]
+  },
+  "p02j": {
+    "actions": [
+      { "action": "render-page", "capabilityId": "render-markdown-html-page" },
+      { "action": "approve-plan", "capabilityId": "approve-flight-plan" },
+      { "action": "review-plan", "capabilityId": "review-flight-plan" },
+      { "action": "feedback", "capabilityId": "record-review-feedback" },
+      { "action": "evaluate", "capabilityId": "evaluate-review-service-levels" },
+      { "action": "route", "capabilityId": "prepare-executive-financial-review" }
+    ],
+    "byId": "No read publishes a contract's schema by its id (U17 stays open). sfx-api's declared interface (sej/serve-api-request.sej.json) and its host bundle list no /contracts or /schemas operation; host/serve.py forwards every request to the kernel. A declared schema is readable only through a capability that declares it: GET /sfx/v1/circuits/{capabilityId}/scenario?detailId=contract:<pk>, where <pk> is the contract_version_pk of the details' contracts row, answered as detail.body."
+  }
+}

@@ -26,6 +26,9 @@ import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { createSealer } from '../../src/lib/seal.js';
 import { EDITOR } from '../helpers/sfx-api.js';
 import { BREAK_GLASS_PASSWORD, FOREIGN_KEY, bootIdentity, breakGlassAuth, sealedValue, sessionCookie, signIn, signOutToken, unsealCookie } from '../helpers/identity.js';
+import { driveOperations, schemaOf } from '../helpers/workbench-ops.js';
+import { crawlWorkbenchPolicy } from '../helpers/workbench-ops-person.js';
+import { composeViews } from '../helpers/workbench-compose.js';
 
 const formPages = pages.filter((p) => p.form);
 const HOSTILE = '"><script>alert(1)</script>';
@@ -262,6 +265,40 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
     assert.ok(!logged.includes(passage), 'a page\'s bytes or a declaration\'s text reached the logs');
     assert.ok(!asked.some((u) => u.includes(passage)), 'a page\'s bytes or a declaration\'s text reached a URL');
   }
+
+  // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; RI16): a signal's
+  // payload, a communication's text and an advisory never reach a log or a URL, through the operations crawl's whole drive
+  // (every page, section, poll, read and post of the incident operations, and the person's advisory in every state).
+  /** Every URL a viewer of the drive asked for or was sent to. @type {string[]} */
+  const operationsUrls = [];
+  const views = composeViews();
+  const drive = await driveOperations({
+    t,
+    boot: bootReal,
+    bootOpts: { loadView: views.loadView, captureLogs: true },
+    views,
+    fetchFor: (on) => async (_label, req) => {
+      const res = await on.request(req);
+      operationsUrls.push(String(req.path), ...(res.headers.location ? [String(res.headers.location)] : []));
+      return res;
+    },
+  });
+  /** A value's words: its string members that hold a space (an identifier holds none). @param {unknown} v @returns {string[]} */
+  const words = (v) => (typeof v === 'string' ? (/\s/.test(v) ? [v] : []) : v && typeof v === 'object' ? Object.values(v).flatMap(words) : []);
+  const payloads = schemaOf('external/sfx-api/conditions.schema.json').examples.flatMap((/** @type {any} */ c) => c.services.flatMap((/** @type {any} */ s) => s.signals.map((/** @type {any} */ g) => g.record.asGiven).filter(Boolean)));
+  const said = [
+    ...payloads.flatMap((/** @type {unknown} */ p) => [JSON.stringify(p), ...words(p)]),
+    ...schemaOf('external/sfx-api/incident.schema.json').examples.flatMap((/** @type {any} */ i) => i.records.filter((/** @type {any} */ r) => r.part === 'communication').flatMap((/** @type {any} */ r) => r.record.statements.map((/** @type {any} */ s) => s.text))),
+    ...schemaOf('external/sfx-api/advisory.schema.json').examples.flatMap((/** @type {any} */ a) => (a.advisory?.statements ?? []).map((/** @type {any} */ s) => s.text)),
+  ];
+  assert.ok(payloads.length && said.length > payloads.length, 'the contracts\' examples give signal payloads, communications and advisories');
+  const operationsLogged = JSON.stringify(drive.apps.flatMap((a) => a.logs()));
+  assert.ok(operationsLogged.length > 2, 'the drive logged its outcomes');
+  const operationsAsked = [...operationsUrls, ...drive.fakes.flatMap((f) => f.requests.map((r) => `${r.path}?${new URLSearchParams(r.query)}`))].map((u) => decodeURIComponent(u.replace(/\+/g, ' ')));
+  for (const passage of said) {
+    assert.ok(!operationsLogged.includes(passage), 'a signal\'s payload, a communication\'s text or an advisory reached the logs');
+    assert.ok(!operationsAsked.some((u) => u.includes(passage)), 'a signal\'s payload, a communication\'s text or an advisory reached a URL');
+  }
 });
 
 test('G3 (identity sign-in): forged identity posts write no session, failures share the lockout, and an ended, tampered, foreign or role-less session opens nothing', async (t) => {
@@ -355,7 +392,9 @@ test('G3 (identity sign-in): forged identity posts write no session, failures sh
 
 // Extension of G3 to the workbench (docs/workbench-plan.md section 10): PENDING OWNER APPROVAL.
 test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged or other viewer\'s workbench post stores nothing and admits nothing', async (t) => {
-  const { app, fake } = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: ['workbench'] });
+  // The viewer also holds `operations`, and the app runs the operations crawl's workbench policy (approve-plan declared),
+  // for the incident operations' posts below.
+  const { app, fake, principalId } = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: ['workbench', 'operations'], boot: { workbenchPolicy: crawlWorkbenchPolicy() } });
   const own = { Cookie: /** @type {string} */ ((await signIn(app)).cookie) };
   const wb = workbenchPaths(endpoints.adminWorkbench);
   /** A contract's first example. @param {string} file */
@@ -428,6 +467,37 @@ test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged
   assert.deepEqual(await stored(), held, 'no refused service, action or inspect post stored or changed anything');
   assert.equal(fake.admissions.length, 0, 'no refused post admitted a run');
   assert.equal(apiCalls(), calls, 'no refused post reached the API');
+
+  // The propose post (an incident's act) and the continue post (a run's continuation) (docs/incident-operations-plan.md
+  // section 10, approved 2026-11-14 with the plan). The test policy declares the unpublished reads; the active incident the
+  // read answers offers the act its declared action pins, and a kept run account (the contract's example that kept a
+  // continuation, as this viewer's, its run held by the API) offers Continue. Refused the same ways, they store nothing,
+  // admit nothing, and nothing reaches the API.
+  const active = schemaOf('external/sfx-api/incident.schema.json').examples.find((/** @type {any} */ i) => !i.closed);
+  const account = schemaOf('workbench/run-account.schema.json').examples.find((/** @type {any} */ a) => a.continuation);
+  const accountId = `p${principalId.toLowerCase().replace(/-/g, '')}.${account.runId}`;
+  await app.content.put('run-accounts', accountId, { ...account, id: accountId, principalId: principalId.toLowerCase() });
+  fake.holdRun(principalId, account.runId);
+  const response = await dataOf(wb.withQuery(wb.networkIncident(active.incidentId), { tab: 'response' }), own);
+  const act = response.incident.acts?.find((/** @type {any} */ a) => a.action);
+  assert.ok(act, `${wb.networkIncident(active.incidentId)} offers the act a declared action pins`);
+  const runPage = await dataOf(wb.networkRun(account.runId), own);
+  assert.equal(runPage.run.continuation?.act, 'offered', `${wb.networkRun(account.runId)} offers Continue from the kept account`);
+  const operationsPosts = [
+    { path: wb.networkIncident(active.incidentId), token: response.token, body: { intent: 'propose', act: act.actId, action: act.action } },
+    { path: wb.networkRun(account.runId), token: runPage.token, body: { intent: 'continue' } },
+  ];
+  const operationsStored = async () => ({ ...(await stored()), incidents: (await app.content.list('incidents')).map((r) => r.doc), accounts: (await app.content.list('run-accounts')).map((r) => r.doc) });
+  const operationsHeld = await operationsStored();
+  const operationsCalls = apiCalls();
+  for (const p of operationsPosts) {
+    await refused(p.path, p.body, p.token);
+    const other = await app.request({ method: 'POST', path: p.path, headers: { ...FORM_HEADERS, ...own, Origin: app.origin }, body: formBody({ _token: glass.token, ...p.body }) });
+    assert.equal(other.status, 403, `a ${p.body.intent} token rendered for another viewer is refused`);
+  }
+  assert.deepEqual(await operationsStored(), operationsHeld, 'no refused propose or continue post stored or changed anything');
+  assert.equal(fake.admissions.length, 0, 'no refused propose or continue post admitted a run');
+  assert.equal(apiCalls(), operationsCalls, 'no refused propose or continue post reached the API');
 });
 
 test('G14: the review\'s page route never serves bytes whose SHA-256 differs from the digest the retained outcome named', async (t) => {

@@ -21,9 +21,18 @@
  * off, nothing can run (disabled). Views receive ctx.data exactly as contracts/workbench/view.schema.json
  * defines it, and never a credential: the bearer goes from the sealed session to the service only (H5, W3).
  *
- * Roles (docs/gcp-integration-plan.md GD6, GD15): the service-levels tab needs `operations` (403 otherwise, as
- * any surface a viewer's roles don't include); a project that declares roles is listed, reachable and a move's
- * target only for a viewer holding one of them, and answers anyone else as an undeclared project does (404).
+ * Roles (docs/gcp-integration-plan.md GD6, GD15; docs/incident-operations-plan.md RI11): every route's role is read from
+ * policy/workbench surfaces: the gate admits the workbench surface's role, and a route of another surface (the network's
+ * tabs, the views) also needs that surface's role, else 403. No role is a literal here. A project that declares roles is
+ * listed, reachable and a move's target only for a viewer holding one of them, and answers anyone else as an undeclared
+ * project does (404).
+ *
+ * The incident operations (docs/incident-operations-plan.md 7.1, 7.2, 7.8): the network's Service levels, Incidents,
+ * Rehearsals and Runs tabs, one signal, one incident (its sections, its state answer and its propose post), one rehearsal
+ * and one run (its tabs and its continue post), each answered here and drawn from its track's module, which is handed
+ * read functions only (X2): ./conditions.js and ./rehearsals.js (health), ./incidents.js (incident), ./runs.js (runs),
+ * ./advisories.js (person). The propose and continue posts go through the same pipeline and only propose a turn; the
+ * approve post stays the only post that admits (W1).
  *
  * Outcome views (docs/outcome-views-plan.md): a finished turn's answer is drawn through the view published for its
  * contract, the generic view or Markdown (./outcomes.js). The network page's Views tab, the view editor and its
@@ -38,7 +47,7 @@
 import { firstHeader, readBody } from '../../lib/http.js';
 import { isSameOrigin } from '../../lib/security.js';
 import { readQuery } from '../../lib/validate.js';
-import { workbenchPaths } from '../../lib/workbench-paths.js';
+import { INCIDENT_SECTIONS, RUN_TABS, SERVICE_LEVELS_TABS, workbenchPaths } from '../../lib/workbench-paths.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 import { validators as inputValidators } from '../../generated/workbench-input.js';
 import { validate as validateState } from '../../generated/validators/workbench-state.js';
@@ -46,22 +55,28 @@ import { viewerKey } from '../viewer.js';
 import { createWorkbenchService, lengthOf, normalizeObjective } from './service.js';
 import { createDeclarations } from './declarations.js';
 import { createReview } from './review.js';
-import { createActions } from './actions.js';
+import { createActions, evaluationOf } from './actions.js';
 import { conversationOf, listOf, navOf, pollingOf, reviewOf, stateOf } from './view.js';
 import { afterOf, boardOf, unitOf } from './programs.js';
-import { providersOf, serviceLevelsOf } from './machinery.js';
+import { providersOf } from './machinery.js';
 import { outcomesOf } from './outcomes.js';
 import { createOutcomeViews } from './views.js';
 import { createOutcomeViewsAdmin } from './views-admin.js';
 import { createCompositions } from './compositions.js';
 import { COMPOSE_INTENTS, createComposeAdmin, isComposeRoute } from './compose-admin.js';
+import { validate as validateIncidentState } from '../../generated/validators/workbench-incident-state.js';
+import { createConditions } from './conditions.js';
+import { createRehearsals } from './rehearsals.js';
+import { createIncidents } from './incidents.js';
+import { createRunsInspected } from './runs.js';
+import { createAdvisories } from './advisories.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'propose'|'continue'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /** @typedef {{intent: Intent, input: Record<string, string>, expired: boolean, composerError?: ComposerError}} Post */
@@ -72,7 +87,18 @@ import { COMPOSE_INTENTS, createComposeAdmin, isComposeRoute } from './compose-a
  *   declarations: import('./declarations.js').DeclarationReads | null,
  *   review: import('./review.js').ReviewReads | null,
  *   admitAction: import('./actions.js').AdmitAction | null,
+ *   operations?: import('../../sfx-api/operations.js').OperationsReads | null,
+ *   runReads?: import('./runs.js').RunReads | null,
  * }} WorkbenchApi
+ *   operations: the incident operations' six reads (src/sfx-api/operations.js), each not-published without a call while
+ *   the policy declares it not (U19, U20, U21). runReads: the four published run reads for the person's own run pages
+ *   (7.8). Read functions only (X2); each null while SideFX sign-in is off.
+ */
+/**
+ * What an incident operations module is handed for one request (docs/incident-operations-plan.md 7.1): the viewer, their
+ * principal and their own bearer (null without a SideFX session; never logged or shown, H5), whether SideFX sign-in is
+ * on, and the request's query as query/workbench v6 read it.
+ * @typedef {{viewer: Viewer, principalId: string | null, token: string | null, enabled: boolean, query: Record<string, string>}} OpsRequest
  */
 /**
  * The review's two response classes (src/lib/security.js createResponseClasses; policy/http v2, GD12).
@@ -80,7 +106,7 @@ import { COMPOSE_INTENTS, createComposeAdmin, isComposeRoute } from './compose-a
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'} PageKind */
 
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
@@ -89,6 +115,30 @@ const INTENTS = {
   conversation: ['objective', 'service', 'approve', 'action', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete'],
   'network-providers': ['inspect'],
   'view-editor': ['view-save', 'view-publish', 'view-restore', 'view-archive'],
+  // docs/incident-operations-plan.md 7.2, 7.8: proposing an act (RI2) and continuing a kept continuation (RN3).
+  'network-incident': ['propose'],
+  'network-run': ['continue'],
+};
+
+/**
+ * The surface (policy/workbench surfaces) each route belongs to; every other route is the workbench surface's (RI11).
+ * @type {Partial<Record<WorkbenchRoute['kind'], import('../../policy/workbench.js').Surface>>}
+ */
+const SURFACE = {
+  network: 'overview',
+  'network-providers': 'providers',
+  'network-service-levels': 'service-levels',
+  'network-signal': 'service-levels',
+  'network-incidents': 'incidents',
+  'network-incident': 'incidents',
+  'network-incident-state': 'incidents',
+  'network-rehearsals': 'rehearsals',
+  'network-rehearsal': 'rehearsals',
+  'network-runs': 'runs',
+  'network-run': 'runs',
+  views: 'views',
+  'view-editor': 'views',
+  'view-history': 'views',
 };
 
 /** The bound of a page title (contracts/page-context.schema.json workbenchPage title). */
@@ -152,8 +202,34 @@ export function createWorkbenchAdmin(deps) {
   const lifecycle = createOutcomeViews({ store, policy: policy.outcomes, now, logger });
   /** @type {import('./service.js').AnswersOf} */
   const answersOf = (turns, principalId) => outcomesOf(turns, principalId, policy, lifecycle.published);
-  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, policy, logger, now });
-  const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done });
+  // The incident operations' modules (docs/incident-operations-plan.md 7.1), each handed read functions only (X2). The
+  // person's advisory is read with the run, through the service's seam (RD8).
+  const operationsReads = api.operations ?? null;
+  const advisories = createAdvisories({ reads: operationsReads, policy, logger, now });
+  // H2 (the person track): a finished action turn keeps its result where its declared action says (policy actions keeps):
+  // an evaluation in the health track's kept evaluations, as the person's own run (conditions is built below; called later).
+  /** @type {import('./service.js').ResultsSeam} */
+  const results = {
+    keep: async (as, viewer, answer) => {
+      const evaluation = as === 'evaluation' ? evaluationOf(answer) : null;
+      return evaluation ? conditions.keepEvaluation(opsRequest(viewer, null, {}), evaluation) : 'not-an-evaluation';
+    },
+  };
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, advisories, results, policy, logger, now });
+  // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
+  // through (RD5); both modules still hold read functions only (X2).
+  const conditions = createConditions({ reads: operationsReads, store, published: lifecycle.published, policy, logger, now });
+  const rehearsals = createRehearsals({ reads: operationsReads, published: lifecycle.published, policy, logger, now });
+  const proposeTurn = service.proposeTurn.bind(service);
+  // Shared edit (incident track): an incident's records are drawn through their published outcome views (RI12, W10).
+  // Shared edit (incident track, fix pass): 6.7, the viewer's own conversations from an incident and the review's Timing
+  // for their own request; the palette's latest rehearsal from their own last rehearsals read.
+  const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now, published: lifecycle.published, conversations: (principalId) => service.list(principalId), latestRehearsal: rehearsals.latestOf });
+  // The runs track (shared edit): a run's outcome is drawn through the view published for its contract (W10).
+  const runsInspected = createRunsInspected({ reads: api.runReads ?? null, store, conversations: (principalId) => service.list(principalId), proposeTurn, published: lifecycle.published, policy, logger, now });
+  // Shared edit (views track, V8 as docs/incident-operations-plan.md 4.5 restates it; RI11): a kept incident's records are
+  // preview samples only for an editor who also holds the incidents surface's role.
+  const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done, keptRecords: async (viewer) => (holds(viewer, 'incidents') ? incidents.keptRecords(opsRequest(viewer, null, {})) : []) });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
   const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });
@@ -192,8 +268,28 @@ export function createWorkbenchAdmin(deps) {
   /** Whether this viewer can approve runs (view run). @param {Viewer} viewer */
   const runOf = (viewer) => /** @type {{canRun: boolean, reason?: 'disabled'|'needs-identity'}} */ (!runs ? { canRun: false, reason: 'disabled' } : viewer.kind !== 'identity' ? { canRun: false, reason: 'needs-identity' } : { canRun: true });
 
-  /** The network page's tabs (view networkTabs). @param {Viewer} viewer @param {'overview'|'providers'|'service-levels'} active */
-  const tabsOf = (viewer, active) => ({ active, serviceLevels: viewer.roles.includes('operations') });
+  /** Whether this viewer holds a surface's role (policy/workbench surfaces, RI11). @param {Viewer} viewer @param {import('../../policy/workbench.js').Surface} surface */
+  const holds = (viewer, surface) => viewer.roles.includes(policy.surfaces[surface]);
+
+  /**
+   * The network page's tab bar (view networkTabs, 6.7): one list, in the policy's order, of the network surfaces whose
+   * role the viewer holds.
+   * @param {Viewer} viewer @param {import('../../policy/workbench.js').Surface} active
+   */
+  const tabsOf = (viewer, active) => ({
+    active,
+    items: /** @type {import('../../policy/workbench.js').Surface[]} */ (Object.keys(policy.surfaces)).filter((k) => k !== 'workbench' && holds(viewer, k)),
+  });
+
+  /**
+   * One request as an incident operations module sees it (OpsRequest).
+   * @param {Viewer} viewer @param {Req | null} req @param {Record<string, string>} query
+   * @returns {OpsRequest}
+   */
+  function opsRequest(viewer, req, query) {
+    const principalId = principalOf(viewer);
+    return { viewer, principalId, token: principalId && req ? bearer(req) : null, enabled: Boolean(runs), query };
+  }
 
   /**
    * The composer (view composer): the chosen service's chip and input, or the unit's request text.
@@ -217,13 +313,15 @@ export function createWorkbenchAdmin(deps) {
   const shownAgain = (raw) => (typeof raw === 'string' ? clip(raw.replace(/\r\n?/g, '\n'), SHOWN_OBJECTIVE_MAX) : undefined);
 
   /**
-   * What every workbench view receives.
+   * What every workbench view receives. A viewer holding the incidents surface's role also gets the incident pill and the
+   * palette's operations entries (nav.operations: their own last read, never a live probe; 6.7).
    * @param {Viewer} viewer @param {any[]} docs @param {Record<string, any> | undefined} notice
    */
-  function baseOf(viewer, docs, notice) {
+  async function baseOf(viewer, docs, notice) {
+    const operations = holds(viewer, 'incidents') ? await incidents.navOf(opsRequest(viewer, null, {})) : undefined;
     return {
       token: tokens.issue(formId(viewer)),
-      nav: navOf(docs, projectsFor(viewer), now()),
+      nav: { ...navOf(docs, projectsFor(viewer), now()), ...(operations ? { operations } : {}) },
       network: { state: apiState(), capability: policy.ov3.capability, namespace: policy.ov3.namespace },
       ...(notice ? { notice } : {}),
     };
@@ -295,7 +393,7 @@ export function createWorkbenchAdmin(deps) {
       viewer,
       'home',
       {
-        ...baseOf(viewer, docs, state.notice),
+        ...(await baseOf(viewer, docs, state.notice)),
         run: runOf(viewer),
         composer: await composerOf(req, viewer, state.composer),
         services: await declarations.services(principal, principal ? bearer(req) : null),
@@ -315,7 +413,7 @@ export function createWorkbenchAdmin(deps) {
     const token = principal ? bearer(req) : null;
     // A running turn's steps take the declared names this person's reads found (6.5 rule 2); reading them runs nothing.
     const labels = declarations.labels(principal);
-    const refreshed = principal ? await service.refresh(principal, id, token, sessionExpiry(req), { labels }) : null;
+    const refreshed = principal ? await service.refresh(principal, id, token, sessionExpiry(req), { labels, viewer }) : null;
     if (!principal || !refreshed) return null;
     const { doc, live } = refreshed;
     /** @type {Map<string, Record<string, any>>} */
@@ -325,13 +423,28 @@ export function createWorkbenchAdmin(deps) {
     const [docs, outcomes] = await Promise.all([service.list(principal), service.answers(principal, doc.turns)]);
     // A composition's own conversation links back to it while the person still has it (docs/capability-composer-plan.md 6.8).
     const composition = doc.compositionId ? (await compositions.get(principal, doc.compositionId))?.doc : undefined;
+    const conversation = conversationOf(doc, live, scopes, declarations.labels(principal), outcomes, composition ? { id: composition.compositionId, title: composition.title } : undefined);
+    // The incident operations' members of each turn, from their tracks' modules (docs/incident-operations-plan.md 7.3):
+    // the advisory as read now with the run (RD8) or on viewing, else as kept; the run a turn continues (RN3); the
+    // incident an act is about (RD6); and the incident the conversation was started from.
+    const viewed = await advisories.onView({ principalId: principal, doc, token });
+    for (const t of conversation.turns) {
+      const stored = doc.turns.find((/** @type {any} */ x) => x.turnId === t.turnId);
+      const advisory = refreshed.advisories.get(t.turnId) ?? viewed.get(t.turnId) ?? advisories.viewOf(stored);
+      const continues = runsInspected.continuesOf(stored);
+      const about = incidents.aboutOf(stored, holds(viewer, 'incidents'));
+      Object.assign(t, advisory ? { advisory } : {}, continues ? { continues } : {}, about ? { about } : {});
+    }
+    // Shared edit (incident track, fix pass; RD6): a turn or a conversation links into its incident only for a viewer holding its role.
+    const startedFrom = incidents.startedFromOf(doc, holds(viewer, 'incidents'));
+    if (startedFrom) Object.assign(conversation, { incident: startedFrom });
     return {
       doc,
       data: {
-        ...baseOf(viewer, docs, state.notice ?? noticeOf(state.query ?? {}, viewer, doc)),
+        ...(await baseOf(viewer, docs, state.notice ?? noticeOf(state.query ?? {}, viewer, doc))),
         run: runOf(viewer),
         composer: await composerOf(req, viewer, state.composer),
-        conversation: conversationOf(doc, live, scopes, declarations.labels(principal), outcomes, composition ? { id: composition.compositionId, title: composition.title } : undefined),
+        conversation,
         pollSeconds: policy.pollSeconds,
         polling: pollingOf(doc),
         confirmDelete: state.query?.confirm === 'delete',
@@ -422,7 +535,7 @@ export function createWorkbenchAdmin(deps) {
       viewer,
       'project',
       {
-        ...baseOf(viewer, docs, state.notice),
+        ...(await baseOf(viewer, docs, state.notice)),
         run: runOf(viewer),
         composer,
         project: { id: project.id, name: project.name, color: project.color, ...(project.description ? { description: project.description } : {}) },
@@ -439,7 +552,7 @@ export function createWorkbenchAdmin(deps) {
    */
   async function sendState(req, res, url, viewer, id) {
     const principal = principalOf(viewer);
-    const refreshed = principal ? await service.refresh(principal, id, bearer(req), sessionExpiry(req)) : null;
+    const refreshed = principal ? await service.refresh(principal, id, bearer(req), sessionExpiry(req), { viewer }) : null;
     if (!principal || !refreshed) return renderer.notFound(req, res, url);
     const answer = stateOf(refreshed.doc, refreshed.live, policy.pollSeconds);
     if (!validateState(answer)) {
@@ -470,19 +583,19 @@ export function createWorkbenchAdmin(deps) {
         const program = project?.program ? programs.find((p) => p.id === project.program) : undefined;
         if (!project || !program) return renderer.notFound(req, res, url);
         return render(req, res, url, viewer, 'project-after', {
-          ...baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer)),
+          ...(await baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer))),
           project: { id: project.id, name: project.name, color: project.color, ...(project.description ? { description: project.description } : {}) },
           after: afterOf(program),
         });
       }
       case 'projects':
       case 'capabilities':
-        return render(req, res, url, viewer, route.kind, baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer)));
+        return render(req, res, url, viewer, route.kind, await baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer)));
       case 'network': {
         const docs = await docsOf(viewer);
         const principal = principalOf(viewer);
         return render(req, res, url, viewer, 'network', {
-          ...baseOf(viewer, docs, noticeOf(query, viewer)),
+          ...(await baseOf(viewer, docs, noticeOf(query, viewer))),
           tabs: tabsOf(viewer, 'overview'),
           entry: { capability: policy.ov3.capability, namespace: policy.ov3.namespace, inputContract: policy.ov3.inputContract },
           catalog: await service.catalog(principal, principal ? bearer(req) : null),
@@ -491,21 +604,103 @@ export function createWorkbenchAdmin(deps) {
       }
       case 'network-providers':
         return showProviders(req, res, url, viewer, { notice: noticeOf(query, viewer) });
-      case 'network-service-levels': {
-        if (!viewer.roles.includes('operations')) return forbidden(req, res);
-        return render(req, res, url, viewer, 'network-service-levels', {
-          ...baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer)),
-          tabs: tabsOf(viewer, 'service-levels'),
-          serviceLevels: serviceLevelsOf(),
-        });
-      }
+      case 'network-service-levels':
+      case 'network-signal':
+      case 'network-incidents':
+      case 'network-incident':
+      case 'network-incident-state':
+      case 'network-rehearsals':
+      case 'network-rehearsal':
+      case 'network-runs':
+      case 'network-run':
+        return showOperations(req, res, url, viewer, route, query);
       case 'archived': {
         const docs = await docsOf(viewer);
-        return render(req, res, url, viewer, 'archived', { ...baseOf(viewer, docs, noticeOf(query, viewer)), conversations: listOf(docs, (d) => d.archived) });
+        return render(req, res, url, viewer, 'archived', { ...(await baseOf(viewer, docs, noticeOf(query, viewer))), conversations: listOf(docs, (d) => d.archived) });
       }
       default:
         return renderer.notFound(req, res, url);
     }
+  }
+
+  /**
+   * The incident operations' pages (docs/incident-operations-plan.md 7.2, 7.8): the chrome (form token, sidebar, network
+   * state, notice, the network's tab bar) around the region's part from its track's module. The route's surface role was
+   * checked before this (RI11). A query value of another route's list is ignored (query/workbench v6 tab). Viewing reads
+   * with the viewer's own bearer at most and admits nothing (X2).
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {WorkbenchRoute} route @param {Record<string, string>} query
+   */
+  async function showOperations(req, res, url, viewer, route, query) {
+    const r = opsRequest(viewer, req, query);
+    const tab = /** @param {readonly string[]} list @param {string} fallback */ (list, fallback) => (query.tab && list.includes(query.tab) ? query.tab : fallback);
+    /** @param {PageKind} kind @param {import('../../policy/workbench.js').Surface} surface @param {Record<string, any>} part @param {string} [title] @param {number} [status] */
+    const page = async (kind, surface, part, title, status) =>
+      render(req, res, url, viewer, kind, { ...(await baseOf(viewer, await docsOf(viewer), noticeOf(query, viewer))), tabs: tabsOf(viewer, surface), ...part }, { ...(title ? { title } : {}), ...(status ? { status } : {}) });
+    switch (route.kind) {
+      case 'network-service-levels':
+        return page('network-service-levels', 'service-levels', { serviceLevels: await conditions.serviceLevels(r, { tab: /** @type {any} */ (tab(SERVICE_LEVELS_TABS, 'objectives')), ...(query.service ? { service: query.service } : {}) }) });
+      case 'network-signal': {
+        const signal = await conditions.signal(r, route.id);
+        return signal ? page('network-signal', 'service-levels', { signal }) : renderer.notFound(req, res, url);
+      }
+      case 'network-incidents':
+        return page('network-incidents', 'incidents', { incidents: await incidents.list(r) });
+      case 'network-incident': {
+        const incident = await incidents.page(r, route.id, /** @type {any} */ (tab(INCIDENT_SECTIONS, 'overview')));
+        return incident ? page('network-incident', 'incidents', { incident }) : renderer.notFound(req, res, url);
+      }
+      case 'network-incident-state': {
+        const answer = await incidents.state(r, route.id);
+        if (!answer) return renderer.notFound(req, res, url);
+        if (!validateIncidentState(answer)) {
+          logger.error('workbench incident state answer violates its contract', { incidentId: route.id, problems: (validateIncidentState.errors ?? []).slice(0, 5).map((e) => `${e.instancePath || '(root)'} ${e.keyword}`) });
+          throw new Error('workbench incident state answer violates contracts/workbench/incident-state.schema.json');
+        }
+        return http.sendJson(req, res, 200, answer);
+      }
+      case 'network-rehearsals':
+        return page('network-rehearsals', 'rehearsals', { rehearsals: await rehearsals.list(r) });
+      case 'network-rehearsal': {
+        const rehearsal = await rehearsals.one(r, route.id);
+        return rehearsal ? page('network-rehearsal', 'rehearsals', { rehearsal }) : renderer.notFound(req, res, url);
+      }
+      case 'network-runs': {
+        // "Inspect a run by its id" (7.8; the runs track's shared edit): a run id (policy/sfx-api's runId pattern) answers
+        // 303 to its page; anything else answers the Runs tab saying it is not a run id, never echoed.
+        const asked = query.run ? runsInspected.inspected(query.run) : null;
+        if (asked) return http.redirect(res, 303, paths.networkRun(asked));
+        return page('network-runs', 'runs', { runs: await runsInspected.list(r, query.run ? { state: 'invalid' } : undefined) });
+      }
+      case 'network-run': {
+        const run = await runsInspected.page(r, route.id, /** @type {any} */ (tab(RUN_TABS, 'summary')));
+        // Not one of the person's runs (the API answered 404, as it does for another principal's, W6): the Runs tab says
+        // so, answering 404 (the runs track's shared edit).
+        return run ? page('network-run', 'runs', { run }) : page('network-runs', 'runs', { runs: await runsInspected.list(r, { state: 'not-found', runId: route.id }) }, undefined, 404);
+      }
+      default:
+        return renderer.notFound(req, res, url);
+    }
+  }
+
+  /**
+   * The propose post on an incident's page (RI2, RD6) and the continue post on a run's page (RN3): each proposes one
+   * turn waiting for approval in the viewer's own conversation (303 to it) and admits nothing; the approve post stays the
+   * only post that admits (W1). Anything else answers 303 back with its notice.
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {WorkbenchRoute} route @param {Post} post
+   */
+  async function postOperations(req, res, url, viewer, route, post) {
+    const back = route.kind === 'network-incident' ? paths.networkIncident(/** @type {any} */ (route).id) : paths.networkRun(/** @type {any} */ (route).id);
+    if (post.expired) return done(res, back, 'expired');
+    if (!runs) return done(res, back, 'disabled');
+    if (!principalOf(viewer)) return done(res, back, 'needs-identity');
+    // RI3 (the person track): an action is proposed only for a viewer holding its declared role; otherwise 403, nothing stored.
+    if (route.kind === 'network-incident' && actions.forbids(post.input.action, viewer.roles)) return forbidden(req, res);
+    const r = opsRequest(viewer, req, {});
+    const answer = route.kind === 'network-incident'
+      ? await incidents.propose(r, /** @type {any} */ (route).id, { act: post.input.act, action: post.input.action })
+      : await runsInspected.continue(r, /** @type {any} */ (route).id);
+    if (answer.conversationId) return done(res, paths.conversation(answer.conversationId), answer.notice);
+    return done(res, back, answer.notice);
   }
 
   /**
@@ -515,7 +710,7 @@ export function createWorkbenchAdmin(deps) {
    */
   async function showProviders(req, res, url, viewer, state) {
     return render(req, res, url, viewer, 'network-providers', {
-      ...baseOf(viewer, await docsOf(viewer), state.notice),
+      ...(await baseOf(viewer, await docsOf(viewer), state.notice)),
       tabs: tabsOf(viewer, 'providers'),
       providers: providersOf({ providers, inspections: await declarations.inspections(), viewerPrincipal: principalOf(viewer), run: runOf(viewer) }),
     });
@@ -692,8 +887,12 @@ export function createWorkbenchAdmin(deps) {
         if (verdict === 'not-found') return renderer.notFound(req, res, url);
         return done(res, await answeredTo(principal, id), verdict);
       }
-      case 'action':
-        return answer(await service.approve(principal, id, input.turn, bearer(req), 'action'));
+      case 'action': {
+        // RI3 (the person track): an action is admitted only for a viewer holding its declared role; otherwise 403, and
+        // nothing is written or admitted.
+        const verdict = await service.approve(principal, id, input.turn, bearer(req), 'action', viewer.roles);
+        return verdict === 'forbidden' ? forbidden(req, res) : answer(verdict);
+      }
       case 'cancel':
       case 'restore': {
         // Cancel and restore return to the composition as approval does (6.8): the OV3 panel posts them there.
@@ -752,6 +951,7 @@ export function createWorkbenchAdmin(deps) {
     if (!posted) return;
     if (route.kind === 'conversation') return postConversation(req, res, url, viewer, route.id, posted);
     if (route.kind === 'network-providers') return postInspect(req, res, url, viewer, posted);
+    if (route.kind === 'network-incident' || route.kind === 'network-run') return postOperations(req, res, url, viewer, route, posted);
     if (route.kind === 'project' && !projectFor(route.id, viewer)) return renderer.notFound(req, res, url);
     return postStart(req, res, url, viewer, route, posted);
   }
@@ -775,11 +975,18 @@ export function createWorkbenchAdmin(deps) {
       const route = paths.parse(url.pathname);
       if (!respond.allow(req, res, methodsFor(route))) return;
       const viewRoute = route && isViewsRoute(route) ? route : null;
-      const viewer = await gate.authenticate(req, res, viewRoute ? 'views' : 'workbench');
+      // RI11: the workbench surface's role for every route, and a route of another surface also needs that surface's
+      // role (policy/workbench surfaces), else 403, as any surface a viewer's roles don't include.
+      const viewer = await gate.authenticate(req, res, policy.surfaces.workbench);
       if (!viewer) return;
       if (!route) {
         if (req.method === 'POST') req.resume();
         return renderer.notFound(req, res, url);
+      }
+      const surface = SURFACE[route.kind];
+      if (surface && !holds(viewer, surface)) {
+        if (req.method === 'POST') req.resume();
+        return forbidden(req, res);
       }
       if (viewRoute) {
         const posted = req.method === 'POST'
@@ -788,7 +995,7 @@ export function createWorkbenchAdmin(deps) {
         if (posted === null) return;
         const query = queryOf(url);
         const docs = await docsOf(viewer);
-        return viewAdmin({ req, res, url, viewer, route: viewRoute, query, post: posted, docs, base: baseOf(viewer, docs, noticeOf(query, viewer)) });
+        return viewAdmin({ req, res, url, viewer, route: viewRoute, query, post: posted, docs, base: { ...(await baseOf(viewer, docs, noticeOf(query, viewer))), tabs: tabsOf(viewer, 'views') } });
       }
       if (isComposeRoute(route)) {
         const allowed = /** @type {Intent[]} */ ([...(/** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind] ?? [])]);
@@ -797,7 +1004,7 @@ export function createWorkbenchAdmin(deps) {
         const query = queryOf(url);
         const docs = await docsOf(viewer);
         const principal = principalOf(viewer);
-        return composeAdmin({ req, res, url, viewer, route, query, post: posted, base: baseOf(viewer, docs, noticeOf(query, viewer)), run: runOf(viewer), principal, token: principal ? bearer(req) : null });
+        return composeAdmin({ req, res, url, viewer, route, query, post: posted, base: await baseOf(viewer, docs, noticeOf(query, viewer)), run: runOf(viewer), principal, token: principal ? bearer(req) : null });
       }
       return req.method === 'POST' ? post(req, res, url, route, viewer) : get(req, res, url, route, viewer);
     },

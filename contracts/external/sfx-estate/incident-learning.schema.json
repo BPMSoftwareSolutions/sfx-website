@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-learning/v1.json",
+  "title": "Estate record incident-learning.v1",
+  "description": "Findings and candidate corrections from retained evidence (plan 3.2), produced by resolve-incident-learning. Each finding rests on at least one piece of evidence. RI14: a hypothesis that did not hold stays as NOT_HELD with its rehearsal and result; PROMOTED requires its rehearsal and its change, whose closure is PROMISE_CLOSED: nothing becomes a rule by being seen twice. RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "incident-learning.v1",
+      "learningId": "c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173",
+      "cohort": "SERVICE",
+      "incidents": [
+        "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"
+      ],
+      "resolvedAt": "2026-12-10T15:40:00.000Z",
+      "resolvedBy": {
+        "capability": "resolve-incident-learning",
+        "run": "4a7d0c3f-6e9b-4b25-8d1f-c3e6a9d2f580"
+      },
+      "findings": [
+        {
+          "findingId": "F1",
+          "statement": "The renderer becomes unavailable when concurrent renders pass its tested envelope (4 per process): the JVM heap reaches the container’s memory limit and the container is OOMKilled.",
+          "layer": "The provider’s operating envelope",
+          "seenIn": [
+            {
+              "kind": "INCIDENT",
+              "id": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"
+            },
+            {
+              "kind": "REHEARSAL",
+              "id": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529"
+            }
+          ],
+          "evidence": [
+            {
+              "kind": "trace",
+              "label": "Cloud Logging · LogEntry",
+              "value": "Pod sfx-renderer-7d9c5b-x2kq8 · container sfx-renderer · OOMKilled · insertId 1x9k3a7f2b8c"
+            },
+            {
+              "kind": "trace",
+              "label": "Cloud Trace",
+              "value": "trace projects/sidefx-514513/traces/4bf92f3577b34da6a3ce929d0e0e4736 · span 00f067aa0ba902b7"
+            },
+            {
+              "kind": "digest",
+              "label": "JVM capture",
+              "value": "sha256:6a1d4f7b0e3c9a2d5f8b1e4c7a0d3f6b9e2c5a8d1f4b7e0c3a6d9f2b5e8c1a47"
+            },
+            {
+              "kind": "digest",
+              "label": "Tested profile",
+              "value": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"
+            }
+          ],
+          "digest": "sha256:c37e1c08fb1b63f375a35f96dda57fe605b5944934830fa799ce2cef4915ada3"
+        }
+      ],
+      "hypotheses": [
+        {
+          "hypothesisId": "H1",
+          "statement": "Raise the heap share from 60% to 75% of the container limit",
+          "author": {
+            "kind": "MODEL",
+            "name": "A model (ask-model)"
+          },
+          "state": "NOT_HELD",
+          "rehearsal": "4e8a2c6f-9b1d-4f37-a5e0-c3d7b9f1e286",
+          "result": "Still unavailable at 6 concurrent renders: the heap reached its new limit 40 s later",
+          "digest": "sha256:8ea26a19102ee0b5ecc258db7a5c3bb77bf4ad252ab52ffe2498c75ec08e6b91"
+        },
+        {
+          "hypothesisId": "H2",
+          "statement": "Refuse renders past 4 per process by name (RENDER_CAPACITY_EXCEEDED), so the route waits instead of the process failing",
+          "author": {
+            "kind": "PERSON",
+            "name": "Sidney Jones"
+          },
+          "state": "PROMOTED",
+          "rehearsal": "7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640",
+          "result": "At 6 concurrent renders: 2 refused by name and repeated by the route, 0 unavailable, every page delivered within its deadline",
+          "change": {
+            "planDigest": "sha256:de9030b8d8822bdedf65471bd0731eec093d0946de1ce10659557341a6ebc489",
+            "approvedBy": "Sidney Jones",
+            "statement": "Approve the renderer profile change at this digest.",
+            "run": "2c6e9a3f-d1b7-4e85-9f02-b8a4e6c1d357",
+            "closure": "PROMISE_CLOSED",
+            "closureDigest": "sha256:1df5ac472115e2f0de6803ed659d50d784c1f25ab8efc82745df56a4bb95dc33",
+            "at": "2026-12-10T14:12:44.000Z",
+            "profile": "sha256:764b8de7e82d762c80373bdabce39ff2c94291fa70d2d158be7cfb5fd16b1001"
+          },
+          "digest": "sha256:e68db31f86663e14079d581076205c714b2d9f00f880c2add65cabfd48a5e94e"
+        }
+      ],
+      "candidateCorrections": [
+        "Refuse renders past the tested envelope by name (H2)"
+      ],
+      "nextFlight": {
+        "profile": "sha256:764b8de7e82d762c80373bdabce39ff2c94291fa70d2d158be7cfb5fd16b1001",
+        "statement": "The next flight starts with renderer profile r3: renders past 4 per process are refused by name"
+      },
+      "digest": "sha256:3bc5bbe60d3a6bf00b804f648faaa5bd4f348496cdb7207bc40e7d2f0ea1d668"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "learningId",
+    "cohort",
+    "incidents",
+    "resolvedAt",
+    "resolvedBy",
+    "findings",
+    "hypotheses"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "incident-learning.v1"
+    },
+    "learningId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "incidents": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+      },
+      "maxItems": 100
+    },
+    "resolvedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "resolvedBy": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/by"
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "findingId",
+          "statement",
+          "seenIn",
+          "evidence"
+        ],
+        "properties": {
+          "findingId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"
+          },
+          "statement": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "layer": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "seenIn": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "id"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "INCIDENT",
+                    "REHEARSAL"
+                  ]
+                },
+                "id": {
+                  "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+                }
+              }
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/evidenceRef"
+            }
+          },
+          "digest": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+          }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hypothesisId",
+          "statement",
+          "author",
+          "state"
+        ],
+        "properties": {
+          "hypothesisId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"
+          },
+          "statement": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "author": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "MODEL",
+                  "PERSON"
+                ]
+              },
+              "name": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+              }
+            }
+          },
+          "state": {
+            "enum": [
+              "PROPOSED",
+              "REHEARSING",
+              "HELD",
+              "NOT_HELD",
+              "PROMOTED"
+            ]
+          },
+          "rehearsal": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+          },
+          "result": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "change": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "planDigest",
+              "approvedBy",
+              "statement",
+              "run",
+              "closure",
+              "closureDigest",
+              "at"
+            ],
+            "properties": {
+              "planDigest": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+              },
+              "approvedBy": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/personName"
+              },
+              "statement": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+              },
+              "run": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+              },
+              "closure": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"
+              },
+              "closureDigest": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+              },
+              "at": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+              },
+              "profile": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+              }
+            }
+          },
+          "digest": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "enum": [
+                    "HELD",
+                    "NOT_HELD"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "rehearsal",
+                "result"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "PROMOTED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "rehearsal",
+                "result",
+                "change"
+              ],
+              "properties": {
+                "change": {
+                  "type": "object",
+                  "properties": {
+                    "closure": {
+                      "const": "PROMISE_CLOSED"
+                    }
+                  }
+                }
+              }
+            },
+            "$comment": "RI14: promoted only through the governed change, closed."
+          }
+        ]
+      }
+    },
+    "candidateCorrections": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+      }
+    },
+    "nextFlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement"
+      ],
+      "properties": {
+        "profile": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+        },
+        "statement": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        }
+      }
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    }
+  }
+}

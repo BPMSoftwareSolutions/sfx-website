@@ -34,7 +34,7 @@
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
       "file": "contracts/ui/hooks.json",
       "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
     },
@@ -326,7 +326,7 @@
       "description": "Content-management interface copy: page titles, labels, hints, actions, notices, and a message for every refusal rule and contract keyword"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v4.json",
+      "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v5.json",
       "file": "src/policy/sfx-api.json",
       "description": "SideFX API client and session policy: the closed set of operations (the identity operations, the estate and declaration reads, the runs, the run event stream and the run evidence reads) with their path and query parameters, timeouts, retries, response sizes, the sign-in body limit and the sealed session cookie with its recheck bounds; validated at load (src/policy/sfx-api.js)."
     },
@@ -361,12 +361,12 @@
       "description": "How a public page states an estate reading's provenance beside the number it backs (src/views/features/home.js stats): one line for every reading of every kind."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/workbench/v5.json",
+      "schema": "https://www.sidefx.io/contracts/policy/workbench/v6.json",
       "file": "src/policy/workbench.json",
       "description": "Workbench policy: the objective entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7); validated at load (src/policy/workbench.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench/v5.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench/v6.json",
       "file": "src/content/workbench.json",
       "description": "Workbench copy: page titles, one message per notice code, and every string of the signed-in workbench's views (src/content/workbench.js)."
     },
@@ -376,7 +376,7 @@
       "description": "Copy for the workbench outcome view editor, network Views tab and revision history."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
       "file": "contracts/ui/workbench-views-hooks.json",
       "description": "DOM hooks shared by the workbench view editor and its client script."
     },
@@ -396,22 +396,22 @@
       "description": "The declared services the workbench offers and the providers its network page shows (docs/gcp-integration-plan.md GD11); source of the generated enums workbench-service-ids and workbench-provider-ids and the generated dispatch workbench-service-inputs."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-programs/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-programs/v2.json",
       "file": "src/content/workbench-programs.json",
       "description": "The programs a workbench project runs as a board (docs/gcp-integration-plan.md GD7); source of the generated enum workbench-program-ids."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
       "file": "contracts/ui/workbench-hooks.json",
       "description": "What public/js/workbench.js relies on in the workbench's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
       "file": "contracts/ui/workbench-door-hooks.json",
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v2.json",
       "file": "src/content/workbench-machinery.json",
       "description": "The workbench's machinery and program views' copy (src/content/workbench.js): the network page's tabs, the Providers and Service levels tabs, a program's board and its After the MVP tab (docs/gcp-integration-plan.md M1, M2, R1, R2)."
     },
@@ -505,15 +505,43 @@
       "description": "The Capability Composer's own words (src/content/workbench.js composeCopy; docs/capability-composer-plan.md 6.6): the frame's and each region's, every empty state and the ask's template. The frame's words only (CC14)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v4.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
       "file": "contracts/ui/workbench-compose-hooks.json",
       "description": "What public/js/workbench-compose.js relies on in the Capability Composer's markup and styles (CC16)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-operations/v1.json",
+      "file": "src/content/workbench-operations.json",
+      "description": "The incident operations' own words (src/content/workbench.js operationsCopy; docs/incident-operations-plan.md 6.6): the frame's (the network's tabs, the absence states of 6.4, the three facts, cohorts, signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state. The frame's words only (RI12)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
+      "file": "contracts/ui/workbench-operations-hooks.json",
+      "description": "What public/js/workbench-operations.js relies on in the incident operations' markup and styles: the frame's and each track's section."
     },
     {
       "schema": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
       "dir": "docs/records",
       "match": "^compose-evidence-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\\.json$",
       "description": "The Capability Composer's first evidence (docs/capability-composer-plan.md EV1 to EV6), one dated record per run of scripts/records/compose-evidence.mjs: shapes, codes, counts and published ids, never content (docs/records/README.md)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json",
+      "dir": "scripts/records",
+      "match": "^incident-evidence\\.config\\.json$",
+      "description": "What the incident operations evidence script reads and the judgments its record keeps (FE1 resolutions, search reviews, FE2 answers, FE7 sources, P0.2(j) actions), as data; the script validates the file before anything is read."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/records/incident-evidence/v1.json",
+      "dir": "docs/records",
+      "match": "^incident-evidence-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\\.json$",
+      "description": "Incident operations first evidence (docs/incident-operations-plan.md FE1, FE2, FE7; the GCP plan P0.2(j)), one dated record per run of scripts/records/incident-evidence.mjs: published ids, codes, digests, counts and the configuration's judgments, never a declaration's words (docs/records/README.md)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json",
+      "dir": "test/fixtures/record-views",
+      "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+\\.json$",
+      "description": "One outcome view per record contract of the incident operations (docs/incident-operations-plan.md IN3, from the design's views in designs/incident-operations/js/records.js), as drafts the crawl saves and publishes through the Views editor and draws every record sample through (test/helpers/workbench-ops-views.js). Fixtures: no view is shipped; a view is the owner's data, published on the Views tab."
     }
   ],
   "enums": [
@@ -700,11 +728,11 @@
     {
       "name": "workbench-action-ids",
       "from": {
-        "module": "src/policy/workbench.js",
+        "module": "scripts/contracts/sources/actions.mjs",
         "export": "actionIds"
       },
       "pick": "self",
-      "description": "The declared actions the workbench may admit (src/policy/workbench.json actions, docs/gcp-integration-plan.md 6.8); an action turn may only name these"
+      "description": "The declared actions the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, docs/gcp-integration-plan.md 6.8; the shipped src/policy/workbench.json offers a subset, none yet); an action turn may only name these"
     }
   ],
   "validators": [
@@ -789,27 +817,27 @@
       "description": "Every estate reading is validated before the readings service writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v4.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v5.json",
       "out": "src/generated/validators/workbench-conversation.js",
       "description": "Every workbench conversation is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json",
       "out": "src/generated/validators/workbench-outcome-view.js",
       "description": "Outcome view declarations, validated by the editor before previewing or storing them."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
       "out": "src/generated/validators/workbench-outcome-model.js",
       "description": "Outcome display models, validated before a workbench conversation renders them."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/view-record/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/view-record/v2.json",
       "out": "src/generated/validators/workbench-view-record.js",
       "description": "Current outcome view records, validated on every write and read."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v2.json",
       "out": "src/generated/validators/workbench-view-revision.js",
       "description": "Immutable outcome view revisions, validated on every write and read."
     },
@@ -819,7 +847,7 @@
       "description": "Every stored provider inspection is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/state/v2.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/state/v3.json",
       "out": "src/generated/validators/workbench-state.js",
       "description": "Every run-state answer is validated before the workbench sends it (src/server/workbench/admin.js)"
     },
@@ -837,6 +865,26 @@
       "schema": "https://www.sidefx.io/contracts/workbench/composition-proposal/v1.json",
       "out": "src/generated/validators/workbench-composition-proposal.js",
       "description": "Every OV3 answer that names the proposal contract policy/workbench compose.proposal pins is validated before the Capability Composer draws or applies it (src/server/workbench/compose-proposals.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/incident-capture/v1.json",
+      "out": "src/generated/validators/workbench-incident-capture.js",
+      "description": "Every kept incident (collection incidents, create-only) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/run-account/v1.json",
+      "out": "src/generated/validators/workbench-run-account.js",
+      "description": "Every kept run account (collection run-accounts, create-only) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/incident-state/v1.json",
+      "out": "src/generated/validators/workbench-incident-state.js",
+      "description": "Every incident state answer is validated before the workbench sends it (src/server/workbench/admin.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
+      "out": "src/generated/validators/workbench-evaluation.js",
+      "description": "Every kept evaluation (collection evaluations, create-only) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     }
   ],
   "observed": [
@@ -869,7 +917,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v13.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v14.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -893,7 +941,7 @@
       "description": "Every entity the Table store writes (captured by a fake Table service) (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/log-record/v6.json",
+      "schema": "https://www.sidefx.io/contracts/observed/log-record/v7.json",
       "description": "Every log line the server writes while the site is crawled, forms are submitted, admin is used and the workbench follows, finishes and reviews runs (test/contracts/observed.test.js)"
     },
     {
@@ -1053,27 +1101,27 @@
       "description": "Every capture post the readings page's form makes during the readings crawl (test/helpers/readings-admin.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/workbench/v5.json",
+      "schema": "https://www.sidefx.io/contracts/query/workbench/v6.json",
       "description": "What every workbench page reads from each redirect and link the server produces during the workbench crawl (test/helpers/workbench-admin.js), plus a hostile value"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v4.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/conversation/v5.json",
       "description": "Every conversation the content store holds before and after each request of the workbench crawl (test/helpers/workbench-admin.js): a turn in every phase, with retained results"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/view-record/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/view-record/v2.json",
       "description": "Stored outcome view lifecycle records captured by the workbench editor crawl."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v2.json",
       "description": "Stored outcome view lifecycle records captured by the workbench editor crawl."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
       "description": "The outcome display models the workbench renders in conversations and editor previews."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/state/v2.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/state/v3.json",
       "description": "Every run-state answer an open conversation polls during the workbench crawl (test/helpers/workbench-admin.js): running, unavailable, cached and ended"
     },
     {
@@ -1113,23 +1161,23 @@
       "description": "Every delete post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): deleting a conversation from its confirmation"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/view-save/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/view-save/v2.json",
       "description": "The outcome view editor form posts exercised by the workbench editor crawl."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/view-publish/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/view-publish/v2.json",
       "description": "The outcome view editor form posts exercised by the workbench editor crawl."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/view-restore/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/view-restore/v2.json",
       "description": "The outcome view editor form posts exercised by the workbench editor crawl."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/view-archive/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/view-archive/v2.json",
       "description": "The outcome view editor form posts exercised by the workbench editor crawl."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/external/sfx-api/admission/v1.json",
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/admission/v2.json",
       "description": "Every admission body the website sent to the fake API: the run client directly (test/helpers/sfx-api.js) and the workbench's approvals (test/helpers/workbench-admin.js)"
     },
     {
@@ -1237,7 +1285,7 @@
       "description": "Every new post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v2.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v3.json",
       "description": "Every place post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
     },
     {
@@ -1279,6 +1327,62 @@
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-dismiss/v1.json",
       "description": "Every dismiss post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/incident-capture/v1.json",
+      "description": "Every kept incident the content store holds during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files): written create-only from a closed incident's read, and read back"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/run-account/v1.json",
+      "description": "Every kept run account the content store holds during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files): a complete run's account, kept once"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/incident-state/v1.json",
+      "description": "Every incident state answer an incident's page polls during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/continue/v1.json",
+      "description": "Every continue post the run pages' forms make during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/propose/v1.json",
+      "description": "Every propose post an incident's response section makes during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files): the declared act the crawl's policy offers, and the same post on the shipped policy, which declares none"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/conditions/v1.json",
+      "description": "Every conditions answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/incidents/v1.json",
+      "description": "Every incidents answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/incident/v1.json",
+      "description": "Every incident answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/rehearsals/v1.json",
+      "description": "Every rehearsals answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/rehearsal/v1.json",
+      "description": "Every rehearsal answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/advisory/v1.json",
+      "description": "Every advisory answer the fake API gave the website's client during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files) (no such read is published yet: only the crawls' policy declares it)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
+      "description": "Every kept evaluation the content store holds during the incident operations’ crawl (test/helpers/workbench-ops.js and test/helpers/workbench-ops-health.js): kept from the contract’s examples until the evaluate act is declared (unit 9), and read back by the Service levels tab"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-approve-plan/v1.json",
+      "description": "Every admission body of the declared action approve-plan the website sent to the fake API during the incident operations' crawl (test/helpers/workbench-ops-person.js: A1, under a crawl policy that declares the action; the shipped policy declares none)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/action/v1.json",
+      "description": "The action post (approving one proposed action turn on its card, A1), exercised by the incident operations' crawl under a policy that declares an action (test/helpers/workbench-ops-person.js)"
     }
   ],
   "dispatches": [

@@ -2,6 +2,9 @@
 import { resolvePointer } from './projection.js';
 import { isObject, memberPointer, outcomeContract, outcomeFields } from './outcome.js';
 import { CURRENCY_CODE, absentValue, codeValue, formatValue, genericItems, typeName, uncoveredItems } from './outcome-display.js';
+import { resolveTimeline } from './outcome-primitives/timeline.js';
+import { resolveRelations } from './outcome-primitives/relations.js';
+import { resolveComparison } from './outcome-primitives/comparison.js';
 
 /** @typedef {import('./outcome.js').JsonObject} JsonObject */
 /** @typedef {import('./outcome.js').Json} Json */
@@ -22,6 +25,15 @@ import { CURRENCY_CODE, absentValue, codeValue, formatValue, genericItems, typeN
  * maxCalloutChars: number, maxTableRows: number, maxNestedDepth: number, maxViewBytes: number
  * }} Bounds */
 /** @typedef {{bounds: Bounds, views: (contractId: string) => View | undefined, principalId?: string}} Context */
+/**
+ * What a primitive's own resolver (src/lib/outcome-primitives/) is handed by resolveView: the bound array's rows as a
+ * table reads them (each accounted for), one binding read relative to a row, and the bounds.
+ * @typedef {{
+ *   rowsOf: (binding: Record<string, any>) => {rows: {row: any, path: string}[]} | {absence: DisplayValue},
+ *   read: (binding: Record<string, any>, row: any, path: string) => DisplayValue,
+ *   bounds: Bounds,
+ * }} PrimitiveContext
+ */
 /** @typedef {{
  * kind: 'prose', text: string, replyOmitted?: number
  * } | {
@@ -37,11 +49,27 @@ const EXPECTED = {
   decimal: 'a number', percent: 'a number', currency: 'a number', 'date-time': 'a date and time',
   date: 'an ISO date', duration: 'a non-negative duration', bytes: 'a non-negative byte count',
   digest: 'a SHA-256 digest', id: 'an id', principal: 'a principal id', boolean: 'a boolean',
-  'media-type': 'a media type',
+  'media-type': 'a media type', verbatim: 'a value', references: 'a list of evidence references',
 };
 
 /** @param {object} object @param {string} key */
 const own = (object, key) => Object.hasOwn(object, key) ? object[key] : undefined;
+
+/**
+ * The pointer of the first null, or empty object or array, on a pointer's way into a value (the member itself, or what it
+ * would be inside), else undefined.
+ * @param {Json} data @param {string} pointer @returns {string | undefined}
+ */
+function emptyOn(data, pointer) {
+  const tokens = pointer.split('/').slice(1);
+  for (let i = 1; i <= tokens.length; i++) {
+    const at = `/${tokens.slice(0, i).join('/')}`;
+    const value = resolvePointer(data, at);
+    if (value === null || (typeof value === 'object' && Object.keys(value).length === 0)) return at;
+    if (value === undefined) return undefined;
+  }
+  return undefined;
+}
 
 /**
  * Cross-member checks and the injected bounds. The view already satisfies the structural contract.
@@ -131,6 +159,14 @@ function resolveView(view, source, context, depth, syntax) {
     const pointer = base + binding.pointer;
     const raw = resolvePointer(data, binding.pointer);
     const invalidValue = () => invalid(binding, pointer, EXPECTED[format], typeName(raw));
+    // Shared edit (views track, docs/incident-operations-plan.md IN3): an optional binding whose member, or what it would
+    // be inside, is null or empty shows its absence, and so shows that null or that emptiness: it is accounted for (V5).
+    // Without it a record with a null member (an active incident's closedAt, an unnamed owner) or an empty one (a plan's
+    // diagnostics, {}) could never have a published view.
+    if (binding.optional && (raw === null || raw === undefined)) {
+      const at = emptyOn(data, binding.pointer);
+      if (at !== undefined) exact.add(base + at);
+    }
     if (raw === undefined) return invalidValue();
     /** @type {DisplayValue | undefined} */
     let value;
@@ -159,6 +195,8 @@ function resolveView(view, source, context, depth, syntax) {
       value = formatValue(raw, format, binding, { currency, principalId });
       if (!value) return invalidValue();
       if (currencyPointer !== undefined) exact.add(currencyPointer);
+      // A verbatim field or a list of references shows its whole subtree (outcome-defs v2).
+      if (format === 'verbatim' || format === 'references') trees.add(pointer);
     }
     exact.add(pointer);
     return value;
@@ -174,6 +212,28 @@ function resolveView(view, source, context, depth, syntax) {
 
   /** @param {Binding} binding */
   const bind = (binding) => read(binding, source, '');
+  /**
+   * The rows a pointer binding names, as a table reads them: an array of objects, each accounted for.
+   * @param {Record<string, any>} binding
+   * @returns {{rows: {row: any, path: string}[]} | {absence: DisplayValue}}
+   */
+  function rowsOf(binding) {
+    const pointer = binding.pointer;
+    const values = resolvePointer(source, pointer);
+    if (!Array.isArray(values)) return { absence: invalid(/** @type {any} */ (binding), pointer, 'an array of objects', typeName(values)) };
+    const bad = values.findIndex((value) => !isObject(value));
+    if (bad !== -1) return { absence: invalid(/** @type {any} */ (binding), memberPointer(pointer, bad), 'an object', typeName(values[bad])) };
+    exact.add(pointer);
+    return {
+      rows: values.map((row, index) => {
+        const path = memberPointer(pointer, index);
+        exact.add(path);
+        return { row, path };
+      }),
+    };
+  }
+  /** @type {PrimitiveContext} */
+  const primitives = { rowsOf, read: (binding, row, path) => read(/** @type {any} */ (binding), row, path), bounds };
   /** @param {{label: string, value: Binding}[]} items */
   const labeled = (items) => items.map(({ label, value }) => ({ label, value: bind(value) }));
 
@@ -211,15 +271,16 @@ function resolveView(view, source, context, depth, syntax) {
       case 'table': {
         const pointer = block.rows.pointer;
         const values = resolvePointer(source, pointer);
-        const columns = block.columns.map(({ label }) => label);
+        // table v2 (docs/incident-operations-plan.md 4.3 rule 1): an empty table carries its view's empty label.
+        const shell = { ...display, columns: block.columns.map(({ label }) => label), ...(block.empty ? { empty: block.empty } : {}) };
         if (!Array.isArray(values)) {
           const absence = invalid(block.rows, pointer, 'an array of objects', typeName(values));
-          return { ...display, columns, rows: [], remaining: 0, absence };
+          return { ...shell, rows: [], remaining: 0, absence };
         }
         const badRow = values.findIndex((value) => !isObject(value));
         if (badRow !== -1) {
           const absence = invalid(block.rows, memberPointer(pointer, badRow), 'an object', typeName(values[badRow]));
-          return { ...display, columns, rows: [], remaining: 0, absence };
+          return { ...shell, rows: [], remaining: 0, absence };
         }
         exact.add(pointer);
         const rows = values.map((row, index) => {
@@ -227,7 +288,7 @@ function resolveView(view, source, context, depth, syntax) {
           exact.add(path);
           return block.columns.map(({ value }) => read(value, row, path));
         });
-        return { ...display, columns, rows: rows.slice(0, bounds.maxTableRows), remaining: Math.max(0, rows.length - bounds.maxTableRows) };
+        return { ...shell, rows: rows.slice(0, bounds.maxTableRows), remaining: Math.max(0, rows.length - bounds.maxTableRows) };
       }
       case 'list': {
         const pointer = block.items.pointer;
@@ -242,7 +303,8 @@ function resolveView(view, source, context, depth, syntax) {
           return { ...display, style: block.style, items: [], absence };
         }
         trees.add(pointer);
-        return { ...display, style: block.style, items };
+        // list v2 (docs/incident-operations-plan.md 4.3 rule 1): an empty list carries its view's empty label.
+        return { ...display, style: block.style, items, ...(block.empty ? { empty: block.empty } : {}) };
       }
       case 'callout':
         return holds(block.when) ? { ...display, tone: block.tone, text: block.text } : undefined;
@@ -267,6 +329,13 @@ function resolveView(view, source, context, depth, syntax) {
         const outcome = resolveOutcome({ kind: 'outcome', value: nested, contractId, ...data }, context, depth + 1);
         return { ...display, outcome };
       }
+      // The incident operations' three primitives (docs/incident-operations-plan.md 6.8): each its own resolver.
+      case 'timeline':
+        return resolveTimeline(block, display, primitives);
+      case 'relations':
+        return resolveRelations(block, display, primitives);
+      case 'comparison':
+        return resolveComparison(block, display, primitives);
       default: throw new Error('unknown outcome primitive');
     }
   }

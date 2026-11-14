@@ -1,11 +1,5 @@
 {
   "$schema": "../../contracts/editor/content/workbench-machinery.schema.json",
-  "tabs": {
-    "label": "OV3 network",
-    "overview": "Overview",
-    "providers": "Providers",
-    "serviceLevels": "Service levels"
-  },
   "providers": {
     "lede": "The providers this workbench is declared to show, each as someone last read it from the registry. Opening this tab reads nothing: reading again is a step you take.",
     "listLabel": "Declared providers",
@@ -39,18 +33,12 @@
     "emptyTitle": "No providers are declared",
     "emptyText": "This tab shows the providers the workbench’s declared list names, and it names none yet."
   },
-  "serviceLevels": {
-    "noCapability": "No evaluation capability is declared yet",
-    "noCapabilityText": "Service levels come from an evaluation that someone with the operations role approves, one run at a time. The estate declares no capability for that evaluation yet, so there is nothing to evaluate and nothing to show.",
-    "role": "Visible to the operations role"
-  },
   "program": {
     "planLink": "The plan",
     "planLinkTitle": "Open the plan where it is kept, at the revision this program was written from",
     "tabsLabel": "Program",
     "tabs": {
       "demonstrations": "Demonstrations",
-      "after": "After the MVP",
       "conversations": "Conversations"
     },
     "doneWhen": "Done when",
@@ -121,7 +109,13 @@
       "passed": "Passed",
       "failed": "Failed",
       "blocked": "Blocked"
-    }
+    },
+    "kinds": {
+      "E": "an estate unit",
+      "G": "a revision of the environment",
+      "W": "the website’s work"
+    },
+    "waits": "Waits on"
   },
   "after": {
     "from": "From {title}, {revision}",
@@ -131,8 +125,8 @@
     "startsWhen": "Starts when",
     "tracks": "Beside the stages",
     "trigger": "Trigger",
-    "verticals": "Provider verticals",
-    "inMvp": "In the MVP",
-    "fixed": "What stays fixed"
+    "fixed": "What stays fixed",
+    "emptyTitle": "Nothing is declared after this program’s first goal",
+    "emptyText": "The program names no stage, track, vertical or fixed point beyond its demonstrations yet. When its plan adds one, it shows here."
   }
 }

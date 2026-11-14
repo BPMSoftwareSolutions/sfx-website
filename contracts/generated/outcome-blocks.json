@@ -17,7 +17,23 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/callout/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/callout/v2.json#/$defs/declaration"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "primitive"
+        ],
+        "properties": {
+          "primitive": {
+            "const": "comparison"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/comparison/v1.json#/$defs/declaration"
       }
     },
     {
@@ -33,7 +49,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/document/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/document/v2.json#/$defs/declaration"
       }
     },
     {
@@ -49,7 +65,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/evidence/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/evidence/v2.json#/$defs/declaration"
       }
     },
     {
@@ -65,7 +81,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/facts/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/facts/v2.json#/$defs/declaration"
       }
     },
     {
@@ -81,7 +97,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/figure/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/figure/v2.json#/$defs/declaration"
       }
     },
     {
@@ -97,7 +113,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/headline/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/headline/v2.json#/$defs/declaration"
       }
     },
     {
@@ -113,7 +129,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/list/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/list/v2.json#/$defs/declaration"
       }
     },
     {
@@ -129,7 +145,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/markdown/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/markdown/v2.json#/$defs/declaration"
       }
     },
     {
@@ -145,7 +161,23 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/nested/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/nested/v2.json#/$defs/declaration"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "primitive"
+        ],
+        "properties": {
+          "primitive": {
+            "const": "relations"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/relations/v1.json#/$defs/declaration"
       }
     },
     {
@@ -161,7 +193,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/score/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/score/v2.json#/$defs/declaration"
       }
     },
     {
@@ -177,7 +209,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/section/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/section/v2.json#/$defs/declaration"
       }
     },
     {
@@ -193,7 +225,7 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/status/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/status/v2.json#/$defs/declaration"
       }
     },
     {
@@ -209,7 +241,23 @@
         }
       },
       "then": {
-        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/table/v1.json#/$defs/declaration"
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/table/v2.json#/$defs/declaration"
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "primitive"
+        ],
+        "properties": {
+          "primitive": {
+            "const": "timeline"
+          }
+        }
+      },
+      "then": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/primitives/timeline/v1.json#/$defs/declaration"
       }
     }
   ]

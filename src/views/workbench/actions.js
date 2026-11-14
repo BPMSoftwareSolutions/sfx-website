@@ -10,6 +10,7 @@ import { html } from '../../lib/html.js';
 import { ui } from './copy.js';
 import { icon } from './icons.js';
 import { post } from './forms.js';
+import { aboutBlocks } from './incidents.js';
 
 /** A payload value exactly as it will be sent. @param {string | number | boolean} value */
 const exactly = (value) => html`<code>${String(value)}</code>`;
@@ -39,6 +40,7 @@ export function actionApproval(ctx, d, turn, action, pill) {
       <div class="wb-plan-block wb-span2"><p class="wb-plan-h">${ui.action.payload}</p>${a.payload.length
         ? html`<dl class="wb-payload">${a.payload.map((/** @type {any} */ p) => html`<div><dt><code>${p.name}</code></dt><dd>${exactly(p.value)}</dd></div>`)}</dl>`
         : html`<p class="wb-plan-row wb-muted">${ui.action.noPayload}</p>`}</div>
+      ${/* Shared edit (incident track, fix pass; RS2, 7.5): an incident act's on what, authority, expected effect and what may repeat. */ aboutBlocks(turn.about, a.capabilityId)}
       ${a.about ? html`<div class="wb-plan-block"><p class="wb-plan-h">${ui.action.about}</p><p class="wb-plan-row">${icon('link', 'wb-i-sm')}<a href="#turn-${a.about}">${ui.action.aboutLink}</a></p></div>` : ''}
       <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.session}</p><p class="wb-plan-row">${icon('lock', 'wb-i-sm')}<span>${viewer?.kind === 'identity' ? viewer.name : ui.turn.sessionText}</span></p><p class="wb-plan-row wb-muted">${ui.account.identity}</p></div>
     </div>

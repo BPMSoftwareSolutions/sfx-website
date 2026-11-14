@@ -1,0 +1,231 @@
+{
+  "contractId": "reliability-rehearsal.v1",
+  "name": "Rehearsal",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/verdict",
+    "map": "verdicts"
+  },
+  "blocks": [
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "Verdict",
+          "value": {
+            "pointer": "/verdict",
+            "as": "code",
+            "map": "verdicts"
+          }
+        },
+        {
+          "label": "Its hypothesis",
+          "value": {
+            "pointer": "/hypothesisResult",
+            "as": "code",
+            "map": "hypothesisResults",
+            "optional": true,
+            "absence": "None tested"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "A recovery exercise, confined",
+      "rows": [
+        {
+          "label": "Where",
+          "value": {
+            "pointer": "/confinement/where",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Window",
+          "value": {
+            "pointer": "/confinement/window",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Requests",
+          "value": {
+            "pointer": "/confinement/requests",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Disturbance",
+          "value": {
+            "pointer": "/disturbance",
+            "as": "text"
+          }
+        },
+        {
+          "label": "When",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Scenario",
+          "value": {
+            "pointer": "/scenario",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Scenario revision",
+          "value": {
+            "pointer": "/scenarioRevision",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Hypothesis",
+          "value": {
+            "pointer": "/hypothesis",
+            "as": "text",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Note",
+          "value": {
+            "pointer": "/note",
+            "as": "text",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "comparison",
+      "label": "The predicted circuit beside the recording",
+      "left": {
+        "label": "Predicted",
+        "rows": {
+          "pointer": "/predicted"
+        }
+      },
+      "right": {
+        "label": "Recorded",
+        "rows": {
+          "pointer": "/recorded"
+        }
+      },
+      "key": {
+        "pointer": "/step",
+        "label": "Step"
+      },
+      "line": {
+        "pointer": "/line",
+        "as": "text"
+      },
+      "at": {
+        "pointer": "/at",
+        "as": "text",
+        "optional": true,
+        "absence": "Not reached"
+      },
+      "verdict": {
+        "pointer": "/verdict",
+        "as": "code",
+        "map": "stepVerdicts"
+      },
+      "verdictLabel": "Verdict",
+      "empty": "Nothing was predicted or recorded"
+    },
+    {
+      "primitive": "evidence",
+      "label": "The rehearsal",
+      "items": [
+        {
+          "label": "Rehearsal",
+          "value": {
+            "pointer": "/rehearsalId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/run",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "verdicts": {
+      "HELD": {
+        "label": "Held as predicted",
+        "tone": "neutral"
+      },
+      "DEVIATED": {
+        "label": "Deviated",
+        "tone": "caution"
+      },
+      "NOT_RUN": {
+        "label": "Not run",
+        "tone": "neutral"
+      }
+    },
+    "stepVerdicts": {
+      "AS_PREDICTED": {
+        "label": "As predicted",
+        "tone": "neutral"
+      },
+      "DEVIATED": {
+        "label": "Deviated",
+        "tone": "caution"
+      },
+      "NOT_REACHED": {
+        "label": "Not reached",
+        "tone": "caution"
+      }
+    },
+    "hypothesisResults": {
+      "HELD": {
+        "label": "Held",
+        "tone": "neutral"
+      },
+      "NOT_HELD": {
+        "label": "Did not hold",
+        "tone": "caution"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

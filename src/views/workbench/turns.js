@@ -27,6 +27,11 @@
  * when it answered with the proposal contract (./compose/proposal.js, through TurnOptions), an answer, not a proposal,
  * or for "why" an explanation, never the estate's finding's frame. On a composition's own conversation, a
  * finished turn that kept evidence links to its evidence replay over the composition (6.8), on both.
+ *
+ * The incident operations' seams (docs/incident-operations-plan.md 7.3, 7.8): the person's advisory on their own turn
+ * (./advisory.js advisoryBlock: inside the running card, so it is swapped with it, and below a finished one), the run a
+ * turn continues (./runs.js continuesChip, among the person's chips) and the incident an act's turn is about
+ * (./incidents.js aboutChip, in OV3's head). Each is drawn by its track's module from the view turn's member.
  */
 import { html, cx } from '../../lib/html.js';
 import { ui, fill, fillHtml } from './copy.js';
@@ -43,6 +48,9 @@ import { actionApproval } from './actions.js';
 import { outcomeCard } from './outcome/index.js';
 import { isViewContractId } from '../../lib/outcome.js';
 import { cc } from './compose/frame.js';
+import { advisoryBlock, endedInCard } from './advisory.js';
+import { continuesChip } from './runs.js';
+import { aboutChip } from './incidents.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
 /**
@@ -85,7 +93,7 @@ function userMessage(d, turn, o) {
   const about = c && (c.card ?? c.binding) ? html`<span class="wb-mchip">${icon(c.card ? 'card' : 'binding', 'wb-i-xs')}${fill(T.about, { subject: c.card ?? c.binding })}</span>` : '';
   return html`<div class="wb-msg-user">
     <div class="wb-bubble" data-wb-objective-text>${c ? c.instruction : turn.objective}</div>
-    <div class="wb-meta-chips">${turn.service ? fromChip(turn.service) : ''}${back}${c ? html`<span class="wb-mchip" title="${c.candidateDigest}">${icon('meaning', 'wb-i-xs')}${fill(T.candidate, { revision: c.candidateRevision })}</span>` : ''}${about}<span class="wb-mchip">${icon('clock', 'wb-i-xs')}${time(turn.createdAt)}</span></div>
+    <div class="wb-meta-chips">${turn.service ? fromChip(turn.service) : ''}${back}${c ? html`<span class="wb-mchip" title="${c.candidateDigest}">${icon('meaning', 'wb-i-xs')}${fill(T.candidate, { revision: c.candidateRevision })}</span>` : ''}${about}${continuesChip(turn.continues)}<span class="wb-mchip">${icon('clock', 'wb-i-xs')}${time(turn.createdAt)}</span></div>
   </div>`;
 }
 
@@ -203,6 +211,7 @@ function runLive(d, turn, action, o) {
     </div>
     <p class="wb-run-unavailable" data-wb-unavailable="${turn.turnId}"${live.unavailable ? '' : html` hidden`}>${icon('info', 'wb-i-xs')}<span>${ui.turn.unavailable}</span></p>
     ${p ? progressBody(p) : ''}
+    ${advisoryBlock(turn.advisory)}
     ${turn.phase === 'running' ? html`<p class="wb-leave">${icon('check-circle', 'wb-i-xs')}<span>${ui.progress.leave}</span></p>` : ''}
     <div class="wb-run-foot">
       ${turn.runId ? html`<span class="wb-rc">${icon('receipt', 'wb-i-xs')}${ui.turn.runId} <code>${turn.runId}</code>${copyButton(turn.runId, ui.turn.runId)}</span>` : ''}
@@ -304,6 +313,7 @@ function runResult(ctx, d, turn, o) {
         ${took !== null ? html`<span class="wb-run-elapsed" title="${ui.turn.duration}">${duration(took)}</span>` : ''}
       </div>
       ${turn.declaredOutcome ? outcomeBlock(turn.declaredOutcome) : ''}
+      ${/* The person track (screen 16): what exists and what is missing of a run that ended undelivered, in the card. */ endedInCard(turn.advisory)}
       ${turn.evidence ? resultTile(d.conversation.id, turn) : ''}
       ${out && (out.objectiveFulfillment || out.disposition || out.pursuitDisposition)
         ? html`<div class="wb-badges">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`
@@ -394,8 +404,9 @@ export function turnView(ctx, d, turn, action, o = {}) {
     <div class="wb-msg-net">
       <div class="wb-net-ava" aria-hidden="true">${miniEmblem(busy)}</div>
       <div class="wb-net-body">
-        <div class="wb-msg-head"><b>${isAction ? ui.action.head : ui.turn.ov3}</b><span>${time(at)}</span></div>
+        <div class="wb-msg-head"><b>${isAction ? ui.action.head : ui.turn.ov3}</b>${aboutChip(turn.about)}<span>${time(at)}</span></div>
         ${ov3Side(ctx, d, turn, action, o)}
+        ${busy ? '' : advisoryBlock(turn.advisory)}
       </div>
     </div>
   </article>`;

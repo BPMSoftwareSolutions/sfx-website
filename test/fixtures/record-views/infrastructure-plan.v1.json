@@ -1,0 +1,161 @@
+{
+  "contractId": "infrastructure-plan.v1",
+  "name": "Infrastructure plan",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/status",
+    "map": "statuses"
+  },
+  "blocks": [
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "Status",
+          "value": {
+            "pointer": "/status",
+            "as": "code",
+            "map": "statuses"
+          }
+        },
+        {
+          "label": "Workspace",
+          "value": {
+            "pointer": "/workspace",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Plan digest",
+          "value": {
+            "pointer": "/planDigest",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "The plan, as answered",
+      "rows": [
+        {
+          "label": "Plan",
+          "value": {
+            "pointer": "/plan",
+            "as": "verbatim",
+            "optional": true,
+            "absence": "No plan"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Diagnostics: init",
+      "rows": [
+        {
+          "label": "Exit code",
+          "value": {
+            "pointer": "/diagnostics/init/exitCode",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not run"
+          }
+        },
+        {
+          "label": "Standard error",
+          "value": {
+            "pointer": "/diagnostics/init/stderr",
+            "as": "verbatim",
+            "optional": true,
+            "absence": "Not run"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Diagnostics: plan",
+      "rows": [
+        {
+          "label": "Exit code",
+          "value": {
+            "pointer": "/diagnostics/plan/exitCode",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not run"
+          }
+        },
+        {
+          "label": "Standard error",
+          "value": {
+            "pointer": "/diagnostics/plan/stderr",
+            "as": "verbatim",
+            "optional": true,
+            "absence": "Not run"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Diagnostics: show",
+      "rows": [
+        {
+          "label": "Exit code",
+          "value": {
+            "pointer": "/diagnostics/showExitCode/exitCode",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not run"
+          }
+        },
+        {
+          "label": "Its standard error",
+          "value": {
+            "pointer": "/diagnostics/showExitCode/stderr",
+            "as": "verbatim",
+            "optional": true,
+            "absence": "Not run"
+          }
+        },
+        {
+          "label": "Standard error’s exit code",
+          "value": {
+            "pointer": "/diagnostics/showStderr/exitCode",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not run"
+          }
+        },
+        {
+          "label": "Standard error",
+          "value": {
+            "pointer": "/diagnostics/showStderr/stderr",
+            "as": "verbatim",
+            "optional": true,
+            "absence": "Not run"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "statuses": {
+      "PLANNED": {
+        "label": "Planned",
+        "tone": "neutral"
+      },
+      "PLAN_FAILED": {
+        "label": "Plan failed",
+        "tone": "negative"
+      },
+      "NO_CHANGES": {
+        "label": "No changes",
+        "tone": "neutral"
+      }
+    }
+  }
+}

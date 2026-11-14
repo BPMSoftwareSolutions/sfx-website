@@ -1,21 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v4.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v5.json",
   "title": "Outcome view editor page data",
   "description": "The Views index, editor preview, checks and history. Sample ids and preview data belong to the viewing editor's retained turns.",
-  "$comment": "v2: every page's base is workbench/view v3's (the GCP integration's merge); nothing else changed. v4: references workbench/view v5 (CC9).",
+  "$comment": "v2: every page's base is workbench/view v3's (the GCP integration's merge); nothing else changed. v4: references workbench/view v5 (CC9). v5 (docs/incident-operations-plan.md 4.5, V8): a preview sample may be a kept incident's record; references workbench/view v6 and the outcome contracts at v2.",
   "$defs": {
     "contractId": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/contractId"
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/contractId"
     },
     "revision": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/revision"
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/revision"
     },
     "etag": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/etag"
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/etag"
     },
     "action": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v1.json#/$defs/action"
+      "$ref": "https://www.sidefx.io/contracts/workbench/view-record/v2.json#/$defs/action"
     },
     "timestamp": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
@@ -39,24 +39,50 @@
       "maxLength": 131072
     },
     "sample": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "conversationId",
-        "at"
-      ],
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/turnId"
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "conversationId",
+            "at"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/turnId"
+            },
+            "conversationId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+            },
+            "at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          }
         },
-        "conversationId": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
-        },
-        "at": {
-          "$ref": "#/$defs/timestamp"
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "incidentId",
+            "at"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef"
+            },
+            "incidentId": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId"
+            },
+            "at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          },
+          "$comment": "v5 (docs/incident-operations-plan.md 4.5, V8): one record of a kept incident, for an editor who also holds operations: a record the circuit produced is in no turn of the editor's, so without it its view could not be previewed. A view still stores no outcome data."
         }
-      }
+      ],
+      "$comment": "A preview sample: one of the editor's own retained turns, or (v5) a record of a kept incident."
     },
     "checks": {
       "type": "object",
@@ -125,7 +151,7 @@
       ],
       "allOf": [
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/base"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/base"
         }
       ],
       "properties": {
@@ -155,7 +181,7 @@
                 "minimum": 0
               },
               "sample": {
-                "$ref": "#/$defs/turnId"
+                "$ref": "#/$defs/sampleId"
               },
               "lastSeen": {
                 "$ref": "#/$defs/timestamp"
@@ -184,6 +210,10 @@
               }
             }
           }
+        },
+        "tabs": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/networkTabs",
+          "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
         }
       }
     },
@@ -198,7 +228,7 @@
       ],
       "allOf": [
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/base"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/base"
         }
       ],
       "properties": {
@@ -257,10 +287,10 @@
               }
             },
             "selectedSample": {
-              "$ref": "#/$defs/turnId"
+              "$ref": "#/$defs/sampleId"
             },
             "preview": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json"
+              "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json"
             },
             "checks": {
               "$ref": "#/$defs/checks"
@@ -282,6 +312,10 @@
               "maximum": 40
             }
           }
+        },
+        "tabs": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/networkTabs",
+          "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
         }
       }
     },
@@ -296,7 +330,7 @@
       ],
       "allOf": [
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v5.json#/$defs/base"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/base"
         }
       ],
       "properties": {
@@ -364,11 +398,26 @@
               }
             },
             "detail": {
-              "$ref": "https://www.sidefx.io/contracts/workbench/view-revision/v1.json"
+              "$ref": "https://www.sidefx.io/contracts/workbench/view-revision/v2.json"
             }
           }
+        },
+        "tabs": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v6.json#/$defs/networkTabs",
+          "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
         }
       }
+    },
+    "sampleId": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/turnId"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef"
+        }
+      ],
+      "$comment": "v5: a sample's id: a turn, or a kept incident's record."
     }
   }
 }

@@ -1,0 +1,885 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-operations.schema.json",
+  "frame": {
+    "tabs": {
+      "label": "OV3 network",
+      "items": {
+        "overview": "Overview",
+        "providers": "Providers",
+        "service-levels": "Service levels",
+        "incidents": "Incidents",
+        "rehearsals": "Rehearsals",
+        "runs": "Runs",
+        "views": "Views"
+      }
+    },
+    "states": {
+      "ok": { "title": "Read now", "text": "As the estate answered it just now." },
+      "as-read": { "title": "As read", "text": "Kept as it was read: whose read it is and when are named." },
+      "partial": { "title": "Partial", "text": "The evidence covers part of this only, and says which part." },
+      "not-declared": { "title": "Not declared", "text": "The estate declares no capability or protocol for this yet." },
+      "not-published": { "title": "Not published", "text": "The estate holds it, and no read gives it to this consumer yet." },
+      "unobserved": { "title": "Unobserved", "text": "There is no current observation of the service. Losing the observation is not evidence of health." },
+      "none": { "title": "None", "text": "Observed, and there is nothing." },
+      "unavailable": { "title": "Unavailable", "text": "The read failed just now. What was last read is shown as last read, never as current." },
+      "uncertain": { "title": "Uncertain", "text": "Its effect is not established. Nothing is retried on its own." },
+      "refused": { "title": "Refused", "text": "The estate did not accept this approval. Nothing ran." },
+      "rehearsal": { "title": "Rehearsal", "text": "This belongs to a rehearsal: confined, and counted apart from the service’s real incidents." },
+      "needs-identity": { "title": "Sign in with SideFX", "text": "Reading this needs your own SideFX session, and this sign-in has none." },
+      "disabled": { "title": "SideFX sign-in is off", "text": "Nothing can be read from the estate while SideFX sign-in is off." }
+    },
+    "facts": {
+      "label": "Service, incident and restoration, kept apart",
+      "observed": "Observation current",
+      "unobserved": "No current observation",
+      "since": "since {time}",
+      "sinceUnknown": "since: not stated",
+      "active": "Active",
+      "closed": "Closed",
+      "verified": "Restoration verified",
+      "unverified": "Restoration not verified",
+      "drawnBy": "Drawn by the page from the read, never by a view"
+    },
+    "cohorts": {
+      "service": "Service",
+      "rehearsal": "Rehearsal"
+    },
+    "rehearsalBand": "A confined disturbance. Its records carry their cohort, and nothing here is counted with the service’s real incidents.",
+    "kinds": {
+      "service": "Service evidence",
+      "physical": "Physical evidence",
+      "provider": "Provider-reported"
+    },
+    "asRead": "As read by {name}, {time}",
+    "lastRead": "Last read by {name}, {time}",
+    "you": "you",
+    "role": "Shown to people whose access includes {role}.",
+    "crumbs": {
+      "network": "OV3 network"
+    },
+    "data": "Data",
+    "view": "View"
+  },
+  "health": {
+    "sections": {
+      "objectives": "Objectives",
+      "signals": "Signals",
+      "measures": "Measures"
+    },
+    "sectionsLabel": "Service levels",
+    "serviceLevels": "Service levels",
+    "services": "Services this read covers",
+    "serviceShown": "Shown for",
+    "noServices": "The condition read covers no service yet.",
+    "notPublishedTitle": "The service’s condition and signals are not published",
+    "notPublishedText": "The estate keeps them, and no read gives them to this consumer yet. Nothing is sampled, estimated or composed in their place.",
+    "readAt": "Read with your SideFX session {time}",
+    "lastRead": "As last read {time}: not current",
+    "lastReadLabel": "As last read",
+    "recordTooLarge": "This record is larger than the workbench draws, so only its digest is shown.",
+    "condition": "Condition",
+    "restsOn": "Rests on",
+    "signalsOne": "one signal of this read",
+    "signalsMany": "{count} signals of this read",
+    "toSignals": "Its signals",
+    "noCondition": "No condition is classified for this service.",
+    "conditionSection": "The service’s condition",
+    "conditionAside": "Read with the page",
+    "conditionRecord": "The condition’s record",
+    "objectivesSection": "Objectives, counts first",
+    "objectivesAside": "From the latest kept evaluation",
+    "noEvaluationTitle": "No evaluation capability is declared yet",
+    "noEvaluationText": "Service levels come from an evaluation that someone with the operations role approves, one run at a time. The estate declares no capability for that evaluation yet, so there is nothing to evaluate and nothing to show.",
+    "evaluateTitle": "Evaluate now is not offered",
+    "evaluateText": "The evaluate act’s capability is not declared yet, so nothing can be proposed. Once it is, an evaluation runs only as your approved run, and is kept with your name.",
+    "evaluatedIn": "Evaluated in the approved run",
+    "keptOne": "One evaluation kept",
+    "keptMany": "{count} evaluations kept; the latest is shown",
+    "window": "{from} to {to}",
+    "evaluationRecord": "The evaluation’s record",
+    "rules": [
+      "Counts lead; a percentage follows its counts.",
+      "Late is counted as late, never as on time.",
+      "An empty window is no observations, not a perfect score.",
+      "Missing telemetry is not success."
+    ],
+    "channelsSection": "How signals reach the estate",
+    "channelsAside": "Each channel as it reports itself",
+    "channelsHint": "A channel that stops delivering makes the service unobserved, with since when. Silence is never read as health.",
+    "noChannels": "The read names no channel for this service.",
+    "signalsSection": "Signals",
+    "signalsAside": "{count}, newest first; repeats counted, never multiplied",
+    "more": "{count} more signals are not shown here: the page shows as many as the workbench’s bound allows.",
+    "noSignalsTitle": "No signals in the window",
+    "noSignals": "Observed, and nothing was signalled about this service.",
+    "unobservedTitle": "No current observation of the service",
+    "unobservedText": "Nothing has reached the estate since then. The list is not empty: it is unobserved, and silence is not evidence of health.",
+    "from": "from {source}",
+    "firstObserved": "First observed {time}",
+    "repeatsOne": "1 notification",
+    "repeatsMany": "{count} notifications, one signal",
+    "sourceIdentity": "Source’s identity",
+    "partOfIncident": "Part of incident",
+    "signal": "Signal",
+    "signalCrumb": "Signal {id}",
+    "signalTitle": "{kind} from {source}",
+    "payload": "Payload",
+    "repeatsSection": "Repeats, counted",
+    "repeatsHeadOne": "notification",
+    "repeatsHeadMany": "notifications, one signal",
+    "repeatsText": "First {first}, last {last}. Repeats are counted, never multiplied: nothing new was created from them.",
+    "repeatsAt": "At {time}.",
+    "asGivenSection": "As the source gave it",
+    "pairSection": "Side by side with what it was correlated with",
+    "pairAside": "Each as its source gave it",
+    "pairWhy": "Correlated, never merged",
+    "pairWhyText": "Each signal keeps its own source and identity. Why they were correlated is in their records; neither proves the other on its own.",
+    "thisSignal": "This signal",
+    "openIt": "Open it",
+    "unresolvedTitle": "Not in this read",
+    "unresolvedText": "The read names {id} and does not give it, so it is shown as it is named and nothing more.",
+    "classifiedSection": "The condition it was classified into",
+    "classifiedNone": "No current condition rests on it",
+    "classifiedNoneText": "It is kept as its record says it was taken, and the service’s current condition does not name it.",
+    "itsIncident": "Its incident",
+    "alsoSection": "Also observed",
+    "alsoAside": "Correlated with it, not part of it",
+    "alsoText": "Observed, not established: it is correlated with this signal and is not part of its condition.",
+    "mayAffect": "Provider-reported: it may affect the service until the estate’s own evidence says it does.",
+    "signalHint": "Nothing here links outside the workbench: the source keeps its own evidence, and this page shows what the estate kept of it.",
+    "noMeasures": "No evaluation has been made, so there is nothing to measure.",
+    "measures": {
+      "lede": "Six measures side by side, each with its count. The service’s own incidents and the rehearsals are counted apart: never summed, never one score.",
+      "noneTitle": "No evaluation has been made",
+      "notAnsweredTitle": "No measures answered yet",
+      "notAnswered": "The kept evaluations answer no measures: the incident measures join with a later revision of the evaluation’s objectives.",
+      "window": "{from} to {to}",
+      "cohorts": {
+        "service": "The service",
+        "rehearsal": "Rehearsals"
+      },
+      "six": {
+        "attainment": "Objective attainment",
+        "recognition": "Detection to recognition",
+        "response": "Response",
+        "restoration": "Restoration",
+        "repeated": "Repeated incidents",
+        "rehearsals": "Rehearsals"
+      },
+      "ofEligible": "of {eligible}",
+      "share": "{share} of the eligible",
+      "emptyCohort": "No observations: an empty cohort",
+      "countOne": "one counted",
+      "countMany": "{count} counted",
+      "eachShown": "{count} counted, each shown: no average",
+      "overTime": "Each evaluation, counted",
+      "overTimeAside": "{count} kept, the latest last on each axis: counts, not rates",
+      "evaluation": "Evaluation",
+      "evaluationN": "Evaluation {n}",
+      "windowEnds": "Window ends",
+      "noMeasuresRow": "No measures answered",
+      "asTable": "The counts as a table",
+      "chartAria": "{measure}, {cohort}, by evaluation: {values}"
+    }
+  },
+  "rehearsals": {
+    "scenarios": "Scenarios",
+    "rehearsals": "Rehearsals",
+    "rehearsal": "Rehearsal",
+    "lede": "The scenarios the estate declares, and the rehearsals run of each: a disturbance admitted in confinement, the circuit it was predicted to produce and the circuit it did.",
+    "notPublishedTitle": "Scenarios and rehearsals are not published",
+    "notPublishedOneTitle": "This rehearsal is not published",
+    "notPublishedText": "The estate keeps them, and no read gives them to this consumer yet. Nothing is sampled or composed in their place.",
+    "noScenariosTitle": "No scenario declared",
+    "noScenarios": "No scenario is declared yet, so there is nothing to rehearse.",
+    "noRehearsals": "No rehearsal has been run yet.",
+    "countsLabel": "Counts, rehearsal cohort",
+    "scenariosDeclared": "Scenarios declared",
+    "scenariosRehearsed": "Scenarios rehearsed",
+    "rehearsalsRun": "Rehearsals run",
+    "cohortNote": "Counted here only, in their own cohort, never with the service’s real incidents.",
+    "toMeasures": "The measures, side by side",
+    "scenario": "Scenario {id}",
+    "revision": "revision {revision}",
+    "rehearsalsOne": "one rehearsal",
+    "rehearsalsMany": "{count} rehearsals",
+    "scenarioRecord": "The scenario’s record",
+    "notRehearsedTitle": "Not rehearsed yet",
+    "notRehearsedText": "No rehearsal of this scenario has run. One is admitted only through its approval card.",
+    "unmatched": "Rehearsals of a scenario this read does not declare",
+    "unmatchedAside": "Shown as read, never dropped",
+    "more": "{count} more rehearsals are not shown here: the page shows as many as the workbench’s bound allows.",
+    "row": "Rehearsal {id}, {time}",
+    "itsRun": "Its run",
+    "record": "Record",
+    "rehearseSection": "Rehearse a scenario",
+    "rehearseTitle": "Rehearse a scenario is not offered",
+    "rehearseText": "The estate declares no rehearsal capability yet, so nothing can be proposed. Once it is, a rehearsal is admitted only through its approval card.",
+    "crumb": "Rehearsal {id}",
+    "title": "A rehearsal of {scenario}",
+    "ranAt": "Run {time}",
+    "facetsLabel": "Its verdict, its cohort and what it produced",
+    "verdict": "Verdict",
+    "verdictGeneric": "As its record says: no view is published for it yet",
+    "verdictNote": "As the rehearsal’s record answers it",
+    "cohortLabel": "Cohort",
+    "cohortFacet": "Confined, and counted apart from the service’s real incidents",
+    "produced": "Records produced",
+    "producedNote": "Each of the rehearsal cohort",
+    "comparisonSection": "Where it was confined, and the predicted circuit beside the recording",
+    "comparisonAside": "Drawn by the rehearsal’s view",
+    "scenarioSection": "The scenario it rehearsed",
+    "producedSection": "The records it produced",
+    "producedNoneTitle": "No records",
+    "producedNone": "The rehearsal produced no record beside its own.",
+    "othersSection": "Other rehearsals of this scenario",
+    "othersNoneTitle": "No other rehearsal",
+    "othersNone": "This is the only rehearsal of its scenario.",
+    "allRehearsals": "All rehearsals"
+  },
+  "incident": {
+    "sections": {
+      "overview": "Overview",
+      "impact": "Impact",
+      "response": "Response",
+      "communications": "Communications",
+      "recovery": "Recovery",
+      "learning": "Learning",
+      "data": "Data"
+    },
+    "sectionsLabel": "The incident",
+    "lede": "SideFX’s incidents for the services you operate. An active incident is read with your own session; a closed one was kept once, with whose read it was. Nothing here sets a state, a severity or an owner: each is the estate’s answer.",
+    "read": "Read {time} with your own session",
+    "checkNow": "Check now",
+    "checkNowTitle": "One read with your own SideFX session. It admits nothing.",
+    "following": "Following while open",
+    "followingTitle": "While this page is open it asks for the incident’s state only; the record is read again when the state changes.",
+    "cohorts": {
+      "service": "The service’s incidents",
+      "rehearsal": "Rehearsals, counted apart"
+    },
+    "tiles": {
+      "active": "Active",
+      "closed": "Closed",
+      "rehearsals": "In rehearsals"
+    },
+    "active": "Active, as read",
+    "activeAside": "Each read again when you open it",
+    "closed": "Closed, as kept",
+    "closedAside": "Kept once, when the record said closed",
+    "rehearsals": "In rehearsals",
+    "rehearsalsAside": "Confined, labeled, never counted with the service’s incidents",
+    "noActive": {
+      "title": "No active incident",
+      "text": "Observed, and none is active for the services you operate."
+    },
+    "noClosed": {
+      "title": "No closed incident",
+      "text": "None has closed and been kept yet."
+    },
+    "noRehearsals": {
+      "title": "No rehearsal’s incident",
+      "text": "No rehearsal’s incident has been read. One would show here, apart."
+    },
+    "notKept": "Closed, as read now: opening it keeps it",
+    "began": "Began {time}",
+    "closedOn": "Closed {time}",
+    "established": "Established {time}",
+    "owner": "Accountable owner",
+    "ownerNone": {
+      "title": "None named",
+      "text": "The record names no accountable owner."
+    },
+    "ownerFault": "Every active incident shows the accountable owner its record names. This record names none, and the page says so rather than leave a blank. Nothing here assigns anyone: handing the incident over is an act, approved on its card.",
+    "states": "Its states, as its view draws them",
+    "noView": "No view for this record yet: its page draws it from its field names.",
+    "incident": "Incident",
+    "untitled": "Incident {id}",
+    "record": "The incident record",
+    "service": "Service",
+    "serviceLevels": "Its service levels",
+    "frameNote": "Drawn by the page from the read: the incident’s identity, title, service and times, its accountable owner and the three facts. Everything else is a record, drawn through its view.",
+    "kept": "Kept once, when its record said closed. What you see is that read, and it is never read again.",
+    "lastRead": "Your last read that held, from {time}: shown as last read, never as current.",
+    "truncated": "Some of this incident’s records were past their bound, and are not shown or kept.",
+    "standing": "Where it stands",
+    "obligations": "The obligations",
+    "obligationsNone": {
+      "title": "No obligation affected",
+      "text": "The read names no request this incident affects."
+    },
+    "ownRequest": "Your request: its timing",
+    "otherRequest": "Another person’s request: a row, never a link",
+    "fold": "Its states and who holds it",
+    "startedFrom": "From incident {id}",
+    "openSignal": "Open the signal",
+    "parts": {
+      "condition": "The condition",
+      "signal": "A signal",
+      "impact": "The impact assessment",
+      "protocol": "The protocol",
+      "plan": "The response plan",
+      "act": "An act",
+      "communication": "A communication",
+      "restoration": "The restoration assessment",
+      "learning": "The learning record"
+    },
+    "ledes": {
+      "overview": "The incident record as answered, through its view, beside the condition and the signals it stands on.",
+      "impact": "What the condition affects, as the impact assessment answered: the capabilities from the service down to the workload, the obligations and the consumers, and the severity with the criteria that set it. The workbench draws the answer; it assesses nothing.",
+      "response": "The protocol that applies and the plan the estate resolved from it. A delegated act is run by the estate under its response profile and shown as run under it; an act that needs the accountable owner’s decision is proposed into their own conversation and waits there for their approval on its card. Nothing on this page runs anything.",
+      "communications": "Each update the response sent, who it reached and when, and each statement with the evidence it rests on. A drafted update is a proposal: nothing is sent until its exact text is approved.",
+      "recovery": "Recovery is the physical result of the acts; restoration is the promised experience observed again. They are kept apart: a ready workload is not a restored service, and only a verified restoration shows as one.",
+      "learning": "What was learned from this incident’s retained evidence, as answered. Each hypothesis keeps its author and its result; a correction enters only through the governed change.",
+      "data": "The exact JSON, pretty-printed: nothing of a view and nothing of the workbench’s own. The workbench keeps no incident of its own; what it shows is always someone’s read of the estate’s record."
+    },
+    "empty": {
+      "overview": {
+        "title": "Nothing more read",
+        "text": "The read names no condition or signal for this incident."
+      },
+      "impact": {
+        "title": "No impact assessed",
+        "text": "The read holds no impact assessment for this incident yet."
+      },
+      "response": {
+        "title": "No response record",
+        "text": "The read holds no protocol, plan or act for this incident yet."
+      },
+      "communications": {
+        "title": "No update yet",
+        "text": "No update has been sent or drafted for this incident."
+      },
+      "recovery": {
+        "title": "No act yet",
+        "text": "No act has run for this incident, so there is no physical result to show."
+      },
+      "restoration": {
+        "title": "Not observed yet",
+        "text": "No restoration assessment yet. A ready workload is recovery, not restoration."
+      },
+      "learning": {
+        "title": "No learning yet",
+        "text": "Nothing was learned from this incident’s retained evidence yet."
+      }
+    },
+    "columns": {
+      "recovery": {
+        "title": "Recovery",
+        "text": "The physical result of the acts"
+      },
+      "restoration": {
+        "title": "Restoration",
+        "text": "The promised experience, observed again"
+      }
+    },
+    "acts": {
+      "head": "The acts of this incident’s plan",
+      "none": {
+        "title": "No act is offered",
+        "text": "The plan permits no act: a person is required."
+      },
+      "delegated": "Run by the estate under its delegation. There is nothing to approve here.",
+      "approval": "Needs the accountable owner’s decision",
+      "delegatedKind": "Delegated in advance",
+      "propose": "Propose this act",
+      "proposeHint": "Puts it in your own conversation, waiting for your approval there. Proposing runs nothing.",
+      "notDeclared": {
+        "title": "Not declared",
+        "text": "No declared action pins this act’s capability, so nothing can be proposed from here. Approving one act is the owner’s decision: record-owner-decision for a stage of a running response, or approve-flight-plan at the plan’s digest when the act is its own flight."
+      },
+      "notCurrent": "Nothing is proposed from a read that is not current.",
+      "authorityFlight": "The accountable owner’s decision: {capability} at the plan’s digest",
+      "authorityStage": "The accountable owner’s decision: {capability}, for a stage of the running response",
+      "mayRepeat": "What may repeat",
+      "on": "On what",
+      "authority": "Under which authority",
+      "effect": "Expected effect",
+      "notNamed": "Not named by the plan",
+      "ran": "Where its acts ran",
+      "ranNone": {
+        "title": "No act proposed by you yet",
+        "text": "An act you propose from this incident opens a conversation of your own, listed here."
+      }
+    },
+    "undeclared": {
+      "communications": {
+        "title": "Send an update",
+        "text": "An act whose capability is not declared yet. Once it is, a drafted update is approved on its card with its exact text and recipients; nothing is sent from this page."
+      },
+      "recovery": {
+        "title": "Verify restoration",
+        "text": "An act whose capability is not declared yet. Once it is, it puts an approval card in your own conversation naming exactly what runs; nothing runs from this page."
+      },
+      "learning": {
+        "title": "Promote a correction",
+        "text": "An act whose capability is not declared yet: a correction enters only through the governed change, approved on its card."
+      },
+      "handover": {
+        "title": "Hand the incident to an accountable owner",
+        "text": "An act whose capability is not declared yet. Once it is, its card names the person; nothing here assigns anyone."
+      }
+    },
+    "data": {
+      "caption": "The incident record, exactly as your session read it",
+      "captionKept": "The incident record, exactly as kept: one read, kept when it said closed",
+      "captionLast": "The incident record, as your last read that held returned it",
+      "digest": "Digest of the answer"
+    },
+    "pill": "Incident",
+    "pillRead": "read {time}",
+    "pillTitle": "The incident as you last read it, {time}: a read, not a live probe. Open the incident.",
+    "palette": {
+      "group": "Operations",
+      "incident": "The active incident",
+      "serviceLevels": "Service levels",
+      "rehearsal": "The latest rehearsal"
+    },
+    "about": "From the incident"
+  },
+  "runs": {
+    "tabs": {
+      "summary": "Summary",
+      "turns": "Turn by turn",
+      "evidence": "Evidence",
+      "timing": "Timing",
+      "data": "Data"
+    },
+    "tabsLabel": "The run",
+    "lede": "Your own runs, newest first: those the workbench admitted for you, from a conversation, a board’s unit or an incident’s act, and those you inspected by their id. The SideFX API has no read that lists a person’s runs, and answers only your own. Each run keeps three facets apart: the run store’s state, the outcome and the evidence. Opening one reads it; nothing is admitted or retried.",
+    "inspect": {
+      "label": "Inspect a run by its id",
+      "hint": "One read, with your own session. The SideFX API answers only your own runs.",
+      "field": "Run id",
+      "placeholder": "A run id",
+      "format": "A run id: hexadecimal digits in groups of eight, four, four, four and twelve, joined by dashes",
+      "submit": "Inspect",
+      "invalid": "That is not a run id. A run id is hexadecimal digits in groups of eight, four, four, four and twelve, joined by dashes.",
+      "notFound": "No run of yours has the id {runId}. Another person’s run answers the same, so nothing more can be said."
+    },
+    "filters": {
+      "all": "All",
+      "not-fulfilled": "Not fulfilled",
+      "failed": "Failed",
+      "not-kept": "Not kept",
+      "running": "Running"
+    },
+    "filterTitles": {
+      "all": "Every run of yours the workbench knows",
+      "not-fulfilled": "Outcomes their published view marks caution or negative",
+      "failed": "The run store says failed",
+      "not-kept": "No account is kept: the evidence was incomplete, or the run is not read yet",
+      "running": "The run store records no end"
+    },
+    "filtersLabel": "Filter your runs",
+    "listLabel": "Your runs, newest first",
+    "tally": "{count} runs",
+    "tallyOne": "1 run",
+    "more": "{count} more not listed. The newest are shown first.",
+    "empty": "No runs yet. A run you start from a conversation, a board or an act shows here, and one started elsewhere once you inspect it by its id.",
+    "emptyFilter": "None of your runs matches this filter.",
+    "showAll": "Show all",
+    "facetsLabel": "The run, the outcome and the evidence, kept apart",
+    "facets": {
+      "run": "Run",
+      "outcome": "Outcome",
+      "evidence": "Evidence"
+    },
+    "origins": {
+      "conversation": "Conversation",
+      "unit": "Board unit",
+      "incident": "Incident",
+      "inspected": "Reached by its id"
+    },
+    "asLastRead": "{phase}, as your conversation last read it",
+    "evidenceKept": "Kept: complete",
+    "evidenceNotKept": "Not kept",
+    "outcomeNone": "None yet",
+    "noView": "No published view labels this code here, so it shows as itself",
+    "run": "Run",
+    "runOf": "Run {id}",
+    "startedFrom": "Started from",
+    "inspectedLede": "Started outside the workbench, so the workbench holds no conversation for it: it was reached by its id, and it is listed once kept.",
+    "continues": "Continues an earlier run",
+    "continuesRun": "This run continues run {id}, from its kept continuation.",
+    "continuedBy": "Continued by a turn of yours",
+    "continueAct": "Propose the continuation",
+    "readsLabel": "Answered by",
+    "readStates": {
+      "ok": "Answered just now",
+      "kept": "Kept in the account",
+      "none": "Answered nothing yet",
+      "unavailable": "Unavailable: it failed, broke its contract or passed its bound, so nothing of it is used",
+      "not-read": "Not read for this page"
+    },
+    "readCauses": {
+      "failed": "It failed: no answer came back to use",
+      "contract": "It broke its contract: the answer was not what the read promises",
+      "bound": "It passed its bound: the answer was larger than the workbench reads"
+    },
+    "checkNow": "Check now",
+    "checkedAt": "Read {time}, with your own session",
+    "completedNote": "Completed is the run store’s word for a process that ended. It says nothing about the objective: that is the outcome’s to say.",
+    "sections": {
+      "stopped": "Where it stopped",
+      "facets": "The three facets, apart",
+      "facetsSub": "Each with the read that answered it",
+      "counted": "What it did, counted",
+      "countedSub": "From the outcome’s turns and the run’s events, by code",
+      "order": "In order, repeats counted",
+      "outcome": "The outcome, as answered",
+      "outcomeSub": "Drawn by its published view, or from its field names",
+      "failure": "The failure, as answered",
+      "failureSub": "Every text of the outcome that spans lines, unedited, with the members beside it",
+      "cells": "Its cells",
+      "cellsSub": "The run’s own cells, each counted, with the time and the variant its testimonies hold",
+      "cannot": "What the evidence cannot tell",
+      "kept": "What was kept",
+      "acts": "What you can do",
+      "actsSub": "Opening this page ran nothing. Nothing is retried on its own.",
+      "exists": "What exists, and since when",
+      "missing": "What is missing",
+      "disagree": "Where the reads disagree",
+      "disagreeSub": "Side by side, as each answered",
+      "change": "What would change it"
+    },
+    "facet": {
+      "state": "State",
+      "exitCode": "Exit code",
+      "noExit": "None: no end is recorded",
+      "took": "Took",
+      "fromAdmission": "from admission to its end",
+      "capture": "Capture",
+      "trace": "Trace",
+      "traceComplete": "Complete",
+      "traceIncomplete": "Not complete",
+      "events": "Events",
+      "eventsLine": "{count}, contiguous from cursor 1, {dropped} dropped",
+      "payloads": "Payloads",
+      "payloadsLine": "{kept} of {testimonies} testimonies kept theirs",
+      "notReported": "Not reported",
+      "noDocument": "The run store has no document for it yet",
+      "noOutcome": "No outcome",
+      "noOutcomeYet": "No outcome yet: a run answers its output once it has ended",
+      "nothingRetained": "The run store retains nothing for it yet",
+      "unavailable": "Unavailable"
+    },
+    "stopped": {
+      "turn": "Turn {turn} of {count}",
+      "end": "The run store recorded its end at {time}, exit code {code}.",
+      "after": "{seconds} after admission",
+      "noTurn": "The outcome names no turns. Where it stopped is what its outcome and its cells answer, below.",
+      "continuation": "Its continuation is kept:"
+    },
+    "counted": {
+      "turns": "turns in the outcome",
+      "nested": "nested invocations by the run’s root",
+      "events": "events",
+      "byCode": "Each turn, counted by its codes",
+      "answered": "As the outcome answered them"
+    },
+    "repeat": {
+      "title": "The same {size} turns repeat {times} times, from turn {from} to turn {to}",
+      "same": "the same way each time",
+      "then": "then",
+      "tail": "Then the first {count} of them again, turns {from} to {to}.",
+      "fine": "A pattern over the turns’ codes, found by the workbench. It attaches no meaning and names no cause.",
+      "none": "No run of turns repeats."
+    },
+    "cannot": {
+      "payloads": "What {without} of {testimonies} testimonies carried: their payloads are not kept. Payloads are kept from {from} to {to} only.",
+      "pairing": "Which events belong to which of the outcome’s {count} turns. The events name executions and cells, not turns, so the workbench pairs none of them.",
+      "reason": "Why each turn decided what it did. The evidence keeps each turn’s codes, not its reason: U24 asks the estate to keep each control turn’s reason.",
+      "flight": "Whether the run store holds a flight recording for it: the retained-run read names none (U24). A recording its outcome names is the outcome’s own word, drawn through its view.",
+      "truncated": "Part of the account: a bound of the workbench’s policy was reached when it was reduced, so lists past it are not kept."
+    },
+    "keptItems": {
+      "reply": "The reply, as answered",
+      "continuation": "The continuation",
+      "reason": "Reason",
+      "nextObligation": "Next obligation",
+      "resumeWith": "Resume with",
+      "cut": "Shown up to {max} characters of {count}."
+    },
+    "continueCard": {
+      "title": "Continue from where it stopped",
+      "text": "An act: OV3 is admitted again with the kept conversation and the original objective, up to its segment budget. It is proposed as a turn and runs only when you approve its card, once, with your own session.",
+      "what": "What runs",
+      "on": "On what",
+      "onValue": "The kept conversation {id}",
+      "authority": "Under which authority",
+      "authorityValue": "Your own approval, once, on its card in the conversation",
+      "as": "As whom",
+      "asValue": "You, with your own SideFX session",
+      "effect": "Expected effect",
+      "effectValue": "OV3 runs again from the kept conversation, up to its segment budget, with the original objective and prior effects retained",
+      "repeats": "What may repeat",
+      "repeatsValue": "Nothing is retried on its own. Another continuation is another approval",
+      "where": "Where it goes",
+      "whereHome": "Into this run’s own conversation",
+      "whereNew": "Into a new conversation of yours",
+      "proposed": "A turn continuing it is already in your conversation.",
+      "noObjective": "The original objective is in neither your conversation nor the outcome, so nothing can be proposed."
+    },
+    "askCard": {
+      "title": "Ask again with what it needed",
+      "text": "A new objective, in its conversation. Nothing is sent until you send it, and this run stays as it is.",
+      "open": "Open its conversation",
+      "start": "Start a conversation"
+    },
+    "noAct": {
+      "title": "No act is offered",
+      "text": "No act is declared for this run, so this page runs nothing. The run stays as it was answered, and nothing is retried on its own."
+    },
+    "verbatim": {
+      "chars": "{count} characters, verbatim",
+      "bound": "Exactly as answered, never edited or explained.",
+      "noneCut": "Each is shown whole.",
+      "someCut": "At least one is longer than the workbench shows: it is cut at {max} characters, and its length as answered is beside it.",
+      "emptyDigest": "The digest at {pointer} is the SHA-256 of zero bytes: it names no bytes at all.",
+      "noneTitle": "No text spans lines",
+      "noneText": "The outcome carries no multi-line text to show verbatim."
+    },
+    "cellsTable": {
+      "cell": "Cell",
+      "altitude": "Altitude",
+      "times": "Times",
+      "took": "Took",
+      "variant": "Variant",
+      "payload": "Payload",
+      "kept": "Kept",
+      "notKept": "Not kept",
+      "some": "{kept} of {count} kept"
+    },
+    "partial": {
+      "title": "Its evidence is incomplete",
+      "text": "Each read is shown as it answered. Nothing is kept until the capture and the trace are complete, and nothing is retried on its own.",
+      "runSince": "The run store says {state} since {time}.",
+      "storeRow": "The run store’s row: {state}",
+      "followerRow": "The last event your conversation’s follower saw: {kind}",
+      "followerCount": "Events seen: {count}; last cursor {cursor}",
+      "endRow": "The run’s end: no end time, no exit code",
+      "outputRow": "The output: none",
+      "outputNote": "A run answers its output once it has ended.",
+      "eventsRow": "The events: {count} so far",
+      "eventsNote": "A running run answers no chunks: they are written when it ends.",
+      "captureRow": "The capture: {status}, latest cursor {cursor}, trace not complete",
+      "askedRow": "What was asked, in its conversation",
+      "followerVs": "Your conversation’s follower saw events up to {count}",
+      "retainedVs": "The retained run’s latest cursor is {cursor}",
+      "endedVs": "The run store records an end, at {time}",
+      "captureVs": "The capture says {status}",
+      "agree": "The reads agree",
+      "fine": "The workbench does not say why. It shows each read as it answered.",
+      "change": "The run store recording an end, and the retained run saying its capture and its trace are complete. Then the run is read once more and kept, with whose read it was and when.",
+      "changeNow": "Until then nothing here is kept. Check now reads the run, the retained run, its events and its output once, with your own session; it admits nothing."
+    },
+    "unavailable": {
+      "title": "A read is unavailable",
+      "text": "The reads named below failed, broke their contract or passed their bound just now. Nothing of them is used, and nothing is retried on its own: Check now reads again."
+    },
+    "turns": {
+      "counted": "Counted first",
+      "countedSub": "From the outcome’s turns",
+      "turns": "turns",
+      "rows": "rows, equal turns grouped",
+      "distinct": "distinct codes",
+      "list": "Turn by turn",
+      "listSub": "Each turn’s codes by the outcome view’s words; the code is in its title",
+      "turn": "Turn",
+      "codes": "Its codes",
+      "times": "× {count}",
+      "grouped": "{count} consecutive turns with the same codes, counted once",
+      "fine": "{turns} turns in {rows} rows: consecutive equal turns are grouped and counted, never multiplied. Open a group for its turns.",
+      "nested": "Nested invocations, counted by capability",
+      "nestedSub": "The run’s own, in the order each first appeared. Which turn made each the evidence does not say.",
+      "capability": "Capability",
+      "invocations": "Invocations",
+      "noneTitle": "No turn is in the outcome",
+      "noneText": "This run’s outcome names no turns: what it did is its cells, on its summary and here."
+    },
+    "ledger": {
+      "counted": "Counted first",
+      "countedSub": "Each piece of evidence by its state",
+      "pieces": "pieces of evidence",
+      "title": "The ledger",
+      "titleSub": "Each piece of evidence, its state, its facts and the read that answered it",
+      "store": "The run store",
+      "capture": "The capture",
+      "events": "The events",
+      "payloads": "Payloads",
+      "graph": "The graph",
+      "output": "The output",
+      "continuation": "The continuation",
+      "flight": "The flight recording",
+      "trust": "Trust",
+      "follower": "Your conversation’s follower",
+      "reads": "This page’s reads",
+      "admitted": "Admitted",
+      "started": "Started",
+      "ended": "Ended",
+      "partialRun": "Partial",
+      "yes": "Yes",
+      "no": "No",
+      "latestCursor": "Latest cursor",
+      "materialDigest": "Material digest",
+      "cursors": "Cursors",
+      "cursorsLine": "{first} to {last}, contiguous",
+      "dropped": "Dropped",
+      "captureRecords": "Capture records",
+      "kinds": "{count} kinds, counted",
+      "kind": "Kind",
+      "count": "Events",
+      "otherKinds": "{count} more of kinds past the bound",
+      "keptFrom": "Kept from",
+      "keptSpan": "{from} to {to}",
+      "without": "Without",
+      "withoutLine": "{count} carry none",
+      "graphNone": "None: the run store keeps no graph for runs the SideFX API executes. An answer, not a failure.",
+      "outputDigest": "Digest",
+      "asData": "The outcome, exactly as answered",
+      "flightNone": "None named by the run store: the retained-run read carries no flight recording’s reference (U24). A recording the outcome names is the outcome’s own word.",
+      "readBy": "Read by {name}, {time}",
+      "readsNote": "With that person’s own SideFX session. Reading admitted nothing, and nothing is retried on its own.",
+      "stateWords": {
+        "kept": "Kept",
+        "partial": "Partial",
+        "as-read": "As read",
+        "none": "None",
+        "unavailable": "Unavailable"
+      }
+    },
+    "timing": {
+      "total": "from admission to the run store’s end",
+      "before": "Before its first span",
+      "inside": "In its spans",
+      "after": "After its last span, to the run store’s end",
+      "where": "Where the time went",
+      "whereSub": "From the run’s retained evidence; reading it ran nothing",
+      "steps": "Step by step",
+      "stepsSub": "Spans in seconds after admission; consecutive spans of the same name are one bar",
+      "stepsFine": "Seconds after admission. Consecutive spans of the same name are one bar, counted.",
+      "startsAt": "starts at {time}",
+      "notIn": "Not in the timing",
+      "notInText": "Where the time inside a span went: the evidence keeps each span’s start and end, not its steps.",
+      "noSpans": "The evidence names no span of time beyond the run’s own start and end.",
+      "unendedTitle": "No total: the run has not ended",
+      "unendedText": "The run store records no end. Its time so far is a read, not a duration.",
+      "hasTime": "What has a time",
+      "what": "What",
+      "at": "At",
+      "afterAdmission": "After admission",
+      "admitted": "Admitted",
+      "lastSeen": "The last event your conversation’s follower saw",
+      "thisRead": "This read"
+    },
+    "data": {
+      "outcome": "The outcome, exactly as answered",
+      "outcomeNone": "No outcome to show: the run answered no output, or its read is unavailable.",
+      "account": "The account the pages draw from",
+      "accountCaption": "The run’s kept account: its evidence reduced to counts, codes, times, digests and spans, with no payload",
+      "notKept": "Not kept: an account is kept only once the capture and the trace are complete."
+    }
+  },
+  "person": {
+    "head": "Advisory",
+    "sub": {
+      "running": "From SideFX about this request · sent {time}",
+      "kept": "Its last state, kept with this turn · sent {time}",
+      "viewed": "As read when you opened this conversation · {time}"
+    },
+    "count": {
+      "one": "1 statement",
+      "many": "{count} statements"
+    },
+    "restsOn": "Rests on",
+    "refs": {
+      "run": "Your own run",
+      "digest": "A digest your run kept",
+      "state": "The service’s state, as answered"
+    },
+    "foot": {
+      "running": "Read with your own SideFX session, for this run only.",
+      "kept": "Read with your own SideFX session, for this run only, and kept with this turn when the run ended.",
+      "viewed": "Read when you opened this conversation, with your own SideFX session, for this run only. Your turn ended undelivered and is never rewritten, so the advisory is read on viewing, not kept with the turn."
+    },
+    "data": "The advisory as your run’s read answers it",
+    "noStatement": "The advisory carries no statement.",
+    "withheld": {
+      "one": "One statement rests on a digest this turn did not keep, so it is not shown.",
+      "many": "{count} statements rest on digests this turn did not keep, so they are not shown."
+    },
+    "truncated": "Longer than the workbench keeps: cut to its bounds, and said here.",
+    "rehearsal": "From a rehearsal: a confined disturbance, counted apart from the service’s real incidents.",
+    "states": {
+      "unavailable": {
+        "title": "Advisory unavailable",
+        "text": "The advisory read failed just now. Nothing is shown in its place."
+      },
+      "lastRead": {
+        "title": "Advisory unavailable just now",
+        "text": "The read failed. What follows was read {time}: shown as last read, not as current."
+      },
+      "none": {
+        "title": "No advisory",
+        "text": "SideFX has said nothing about this run."
+      },
+      "not-published": {
+        "title": "Advisory not published",
+        "text": "SideFX doesn’t publish a run’s advisory to the workbench yet, so none is shown and nothing is composed in its place."
+      }
+    },
+    "ended": {
+      "head": "What exists and what is missing",
+      "sub": "As far as this turn’s retained facts carry them: its admission, what its run kept and the steps its events showed.",
+      "request": "Your request",
+      "requestText": "The objective you approved, admitted {time} as run {run}",
+      "requestNoTime": "The objective you approved, admitted as run {run}",
+      "kept": "Kept",
+      "keptAt": "Kept {time}",
+      "missing": "Missing",
+      "startedAt": "Started {time}.",
+      "steps": {
+        "failed": "Did not establish its result.",
+        "unknown": "The run exited without its events saying whether it established its result.",
+        "running": "Its result was not seen: the events kept show it still running.",
+        "pending": "Not started, as far as the events kept show."
+      },
+      "next": {
+        "head": "The next action",
+        "notNamed": "This run’s outcome names no next action, so none is offered here. Nothing runs on its own."
+      }
+    }
+  },
+  "views": {
+    "keptRecord": "A kept incident’s record",
+    "keptRecordNote": "From a kept incident: shown because you also hold the operations role.",
+    "openIncident": "Open the incident",
+    "sampleEither": "Your run or a kept incident’s record",
+    "ownSamples": "Your runs",
+    "keptSamples": "Kept incidents’ records",
+    "timeline": {
+      "empty": "No entries yet",
+      "repeats": "× {count}",
+      "repeatsTitle": "{count} entries alike, counted once",
+      "repeatsLast": "{count} entries alike, counted once; the last at {at}",
+      "grouped": "{total} entries in {rows} rows: repeats are counted, not multiplied"
+    },
+    "relations": {
+      "empty": "Nothing is related",
+      "again": "Drawn above",
+      "unresolved": "Named by an edge; no node has it"
+    },
+    "comparison": {
+      "empty": "Nothing to compare",
+      "verdict": "Verdict",
+      "missing": "Missing",
+      "missingTitle": "No row on the {side} side has this key",
+      "noVerdict": "No verdict",
+      "notRecorded": "Not recorded"
+    },
+    "references": {
+      "copy": "Copy {label}"
+    }
+  }
+}

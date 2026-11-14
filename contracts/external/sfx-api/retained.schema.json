@@ -3,18 +3,69 @@
   "$id": "https://www.sidefx.io/contracts/external/sfx-api/retained/v1.json",
   "title": "Retained run read",
   "description": "The answer to GET /sfx/v1/retained-runs/{runId} (operation readRetainedRun, user callers only): a run of the caller as the run store retains it (read-run-evidence): the capability admitted, when, the capture's status and completeness, the digest of the completion material, the run, its graphs and output, and the trust evaluation. An unknown run or another principal's answers 404 {status: NOT_FOUND}.",
-  "$comment": "Strict on the members a reader of a retained run relies on (the status, the run echoed and checked, the capture's status and the material digest when present); tolerant of the rest, whose content is the run's own. sessionId is the admitting session's id: the website never shows, stores or logs it. Used by the P0.2 evidence script (scripts/records/p0-2-evidence.mjs, item (g)); the workbench shows retained verifications only from runs the person approved (GD14). Sources: sfx-embody sql/migrations/vault-reference-passing.sql (the read-run-evidence statement), sfx-dal identity/sql/migrations/002-run-evidence.commit.sql (capture status and digest rules); the example was recorded on sfx-api-test on 2026-10-31 (sfx-api docs/azure-test-2026-10-31/public-test.json), for a run of the retired synchronous path.",
+  "$comment": "Strict on the members a reader of a retained run relies on (the status, the run echoed and checked, the capture's status and the material digest when present); tolerant of the rest, whose content is the run's own. sessionId is the admitting session's id: the website never shows, stores or logs it. Used by the P0.2 evidence script (scripts/records/p0-2-evidence.mjs, item (g)); the workbench shows retained verifications only from runs the person approved (GD14). Sources: sfx-embody sql/migrations/vault-reference-passing.sql (the read-run-evidence statement), sfx-dal identity/sql/migrations/002-run-evidence.commit.sql (capture status and digest rules); the example was recorded on sfx-api-test on 2026-10-31 (sfx-api docs/azure-test-2026-10-31/public-test.json), for a run of the retired synchronous path. Examples 2 and 3: The owner's retained runs 82edb03d (OV3, Demonstration 1 unit 3: completed, objective not fulfilled, a continuation kept) and 5f9df689 (plan-gcp-infrastructure: completed, PLAN_FAILED), read on 2026-11-12 with the owner's CLI session (nothing admitted) and reduced to counts, times, codes and digests in designs/incident-operations/js/records.js (REAL); the fake API serves them as runs the API holds for a principal (docs/incident-operations-plan.md 7.8). Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view. Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view. Example 4 (the runs track, screen 29): an incident act's run, which is a flight (fly-flight-plan), invented as the design's RUNS.act (designs/incident-operations/js/records.js): no such run exists, and its outcome contract flight-plan-closure.v1 is the design's, not a declared one. It proves the run page is generic over the evidence (X1): its promise, clearance, recording, verdict and closure per obligation are drawn through its outcome's view.",
   "type": "object",
   "additionalProperties": true,
-  "required": ["status", "runId"],
+  "required": [
+    "status",
+    "runId"
+  ],
   "properties": {
-    "status": { "const": "READ" },
-    "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
-    "captureStatus": { "enum": ["capturing", "complete", "incomplete"] },
-    "traceComplete": { "anyOf": [{ "type": "null" }, { "type": "boolean" }] },
-    "latestCursor": { "anyOf": [{ "type": "null" }, { "type": "integer", "minimum": 0 }] },
-    "materialDigest": { "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^[0-9a-f]{64}$" }] },
-    "run": { "anyOf": [{ "type": "null" }, { "type": "object" }] }
+    "status": {
+      "const": "READ"
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    },
+    "captureStatus": {
+      "enum": [
+        "capturing",
+        "complete",
+        "incomplete"
+      ]
+    },
+    "traceComplete": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "latestCursor": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ]
+    },
+    "materialDigest": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "run": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    }
   },
   "examples": [
     {
@@ -28,10 +79,395 @@
       "traceComplete": false,
       "latestCursor": 0,
       "materialDigest": "4740eb95ddd76614dcb44e0966a7a7eda46270fede9f5bfad92a2508d439645f",
-      "run": { "runId": "ba94da98-9684-491a-a2b0-3f370e0b8db6", "state": "completed", "capability": { "object": "capability", "operation": "invoke", "subject": "say-hello-world" }, "exitCode": 0, "partial": false, "output": { "available": true } },
+      "run": {
+        "runId": "ba94da98-9684-491a-a2b0-3f370e0b8db6",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "invoke",
+          "subject": "say-hello-world"
+        },
+        "exitCode": 0,
+        "partial": false,
+        "output": {
+          "available": true
+        }
+      },
       "graph": null,
       "graphs": null,
-      "output": { "contractId": "hello-world-greeting.v1", "payload": { "message": "Hello, World!" } },
+      "output": {
+        "contractId": "hello-world-greeting.v1",
+        "payload": {
+          "message": "Hello, World!"
+        }
+      },
+      "trust": "NOT_EVALUATED"
+    },
+    {
+      "status": "READ",
+      "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+      "capabilityId": "request-capability-from-objective-v3",
+      "namespaceId": "sidefx:capabilities",
+      "admittedAt": "2026-11-12T20:10:10.2104358Z",
+      "captureStatus": "complete",
+      "traceComplete": true,
+      "latestCursor": 5567,
+      "materialDigest": "e4cfe5b97ef513cba1188801a19f75819b411a1faae105f7456ffa2a533bbc08",
+      "run": {
+        "runId": "82edb03d-1f36-41c2-aa2b-80e132a90051",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "request-capability-from-objective-v3",
+          "namespace": "sidefx:capabilities"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-11-12T20:10:10.293Z",
+        "endedAt": "2026-11-12T20:11:28.342Z",
+        "partial": false,
+        "output": {
+          "available": true
+        }
+      },
+      "graph": null,
+      "graphs": null,
+      "output": {
+        "contractId": "objective-pursuit.v1",
+        "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015",
+        "objective": "Demonstration 1, unit 3: The provider service: a Java renderer, its acceptance tests against the reference reviews, its image by digest and its release. Its own endpoint is the connectivity check.\n\nFrom the GCP integration implementation plan (sfx-website docs/gcp-integration/implementation-plan.md, fifth revision, 2026-11-11). The realization of each unit is in docs/gcp-integration/realization.md.",
+        "status": "RETURNED",
+        "pursuitDisposition": "CONTINUATION_REQUIRED",
+        "disposition": "NO_DISPATCH_EVIDENCE",
+        "objectiveFulfillment": "NOT_FULFILLED",
+        "callsFailed": 0,
+        "callsDeviated": 0,
+        "calls": [],
+        "summaryStatus": "UNAVAILABLE",
+        "summaryDisposition": "CONTINUATION_REQUIRED",
+        "summary": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+        "reply": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+        "turnCount": 32,
+        "continuation": {
+          "contractId": "objective-loop-continuation.v1",
+          "reason": "SEGMENT_BUDGET_RETAINED_CONTINUATION",
+          "nextObligation": "Resume the first unfinished obligation using this conversationId; retain the original objective and prior effects.",
+          "resumeInput": {
+            "conversationId": "4c4d2509-2ae4-406f-98ce-4d08afeb7015"
+          }
+        },
+        "remembered": [],
+        "retention": {
+          "memoryKind": "agent-memory:565de6d4-ebcd-408b-9359-04d21dc62183",
+          "memoryFactsAdded": 0,
+          "recordKind": "objective-pursuit:4c4d2509-2ae4-406f-98ce-4d08afeb7015",
+          "recordDisposition": "COMMITTED",
+          "turnKind": "objective-pursuit:4c4d2509-2ae4-406f-98ce-4d08afeb7015#<turn>"
+        },
+        "turns": [
+          {
+            "turn": 1,
+            "action": "CONTROL",
+            "detail": "INTERPRET_OBJECTIVE"
+          },
+          {
+            "turn": 2,
+            "action": "CONTROL",
+            "detail": "ADMIT_OBJECTIVE"
+          },
+          {
+            "turn": 3,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 4,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 5,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 6,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 7,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 8,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 9,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 10,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 11,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 12,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 13,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 14,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 15,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 16,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 17,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 18,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 19,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 20,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 21,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 22,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 23,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 24,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 25,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 26,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 27,
+            "action": "CONTROL",
+            "detail": "ARGUMENT_EVIDENCE_REQUIRED"
+          },
+          {
+            "turn": 28,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 29,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 30,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 31,
+            "action": "CONTROL",
+            "detail": "NEXT_CATALOGUE_PAGE"
+          },
+          {
+            "turn": 32,
+            "action": "CONTROL",
+            "detail": "SEGMENT_BUDGET_RETAINED_CONTINUATION"
+          }
+        ]
+      },
+      "trust": "NOT_EVALUATED"
+    },
+    {
+      "status": "READ",
+      "runId": "5f9df689-cb27-3654-1e40-336d7ea741c1",
+      "capabilityId": "plan-gcp-infrastructure",
+      "namespaceId": "sidefx:capabilities",
+      "admittedAt": "2026-11-12T17:42:07.3510739Z",
+      "captureStatus": "complete",
+      "traceComplete": true,
+      "latestCursor": 23,
+      "materialDigest": "e36dd42ac270d110a1ff00ede703445457c239d7803b10c5294e85ac586eb911",
+      "run": {
+        "runId": "5f9df689-cb27-3654-1e40-336d7ea741c1",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "plan-gcp-infrastructure",
+          "namespace": "sidefx:capabilities"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-11-12T17:42:07.444Z",
+        "endedAt": "2026-11-12T17:42:13.260Z",
+        "partial": false,
+        "output": {
+          "available": true
+        }
+      },
+      "graph": null,
+      "graphs": null,
+      "output": {
+        "contractId": "infrastructure-plan.v1",
+        "status": "PLAN_FAILED",
+        "workspace": "sidefx-514513-development",
+        "planDigest": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+        "plan": null,
+        "diagnostics": {
+          "init": {
+            "exitCode": 1,
+            "stderr": "Error: Failed to resolve provider packages\n\nCould not resolve provider hashicorp/google: locked provider\nregistry.opentofu.org/hashicorp/google 6.50.0 does not match configured\nversion constraint ~> 7.0; must use tofu init -upgrade to allow selection of\nnew versions"
+          },
+          "plan": {
+            "exitCode": 1,
+            "stderr": "Error: Inconsistent dependency lock file\n\nThe following dependency selections recorded in the lock file are\ninconsistent with the current configuration:\n  - provider registry.opentofu.org/hashicorp/google: locked version selection 6.50.0 doesn't match the updated version constraints \"~> 7.0\"\n\nTo update the locked dependency selections to match a changed configuration,\nrun:\n  tofu init -upgrade"
+          },
+          "showExitCode": {
+            "exitCode": null,
+            "stderr": ""
+          },
+          "showStderr": {
+            "exitCode": null,
+            "stderr": ""
+          }
+        }
+      },
+      "trust": "NOT_EVALUATED"
+    },
+    {
+      "status": "READ",
+      "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+      "capabilityId": "fly-flight-plan",
+      "namespaceId": "sidefx:capabilities",
+      "admittedAt": "2026-12-03T19:16:58.740Z",
+      "captureStatus": "complete",
+      "traceComplete": true,
+      "latestCursor": 96,
+      "materialDigest": "0f5b8e2d7a1c4f9e3b6d0a5c8f2e7b1d4a9c6e3f0b8d5a2c7e1f4b9d6a3c0e85",
+      "run": {
+        "runId": "a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "fly-flight-plan",
+          "namespace": "sidefx:capabilities"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-12-03T19:16:58.740Z",
+        "endedAt": "2026-12-03T19:19:12.604Z",
+        "partial": false,
+        "output": {
+          "available": true
+        }
+      },
+      "graph": null,
+      "graphs": null,
+      "output": {
+        "contractId": "flight-plan-closure.v1",
+        "promise": "Restart the renderer’s workload under renderer-recovery r2 and report whether its effect is established",
+        "planDigest": "sha256:4a5223ceec95530a45308830bf561f970b7e8ec0c26069b68b193478a1dff100",
+        "clearance": {
+          "kind": "DELEGATED",
+          "profile": "renderer-recovery r2",
+          "digest": "sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"
+        },
+        "recording": "flight-recording:a1f4c9e2-7b3d-4e58-9c06-d2e8b4f1a735",
+        "recordingDigest": "sha256:8db657ec46b3dffcfe1664452c0a8e7f63b20a4afbaee3e507c92e6c0f6e92d8",
+        "verdict": "COMPLETE",
+        "closure": "PROMISE_CLOSED",
+        "closureDigest": "sha256:a9801a6a6b30a9b5de81c8f9c65aef205ee424780ec6e4a6c0389f46a174a3ba",
+        "obligations": [
+          {
+            "obligation": "The restart is admitted under the delegation",
+            "evidence": "Cloud Audit Logs (Admin Activity): methodName io.k8s.apps.v1.deployments.patch, authenticationInfo.principalEmail renderer-operations@sidefx-514513.iam.gserviceaccount.com",
+            "state": "MET"
+          },
+          {
+            "obligation": "The workload reports ready",
+            "evidence": "Deployment sfx-renderer: 1 of 1 replicas ready",
+            "state": "MET"
+          },
+          {
+            "obligation": "Nothing else changes",
+            "evidence": "No other resourceName in the Admin Activity audit log during the flight",
+            "state": "MET"
+          }
+        ],
+        "steps": [
+          {
+            "step": "Open the flight recording",
+            "at": "2026-12-03T19:16:58.740Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Submit the rollout restart",
+            "at": "2026-12-03T19:17:02.118Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Wait for the workload’s readiness (bounded: 5 min)",
+            "at": "2026-12-03T19:19:12.604Z",
+            "verdict": "COMPLETE"
+          },
+          {
+            "step": "Close the recording",
+            "at": "2026-12-03T19:19:12.604Z",
+            "verdict": "COMPLETE"
+          }
+        ]
+      },
       "trust": "NOT_EVALUATED"
     }
   ]

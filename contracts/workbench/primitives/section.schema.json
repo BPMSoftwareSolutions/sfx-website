@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/primitives/section/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/primitives/section/v2.json",
   "title": "Section outcome primitive",
   "$ref": "#/$defs/declaration",
   "examples": [
@@ -32,7 +32,7 @@
           "const": "section"
         },
         "label": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
         },
         "blocks": {
           "type": "array",
@@ -41,7 +41,7 @@
           "items": {
             "allOf": [
               {
-                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/block"
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/block"
               },
               {
                 "not": {
@@ -89,7 +89,7 @@
           "const": "section"
         },
         "label": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v1.json#/$defs/label"
+          "$ref": "https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"
         },
         "blocks": {
           "type": "array",
@@ -98,7 +98,7 @@
           "items": {
             "allOf": [
               {
-                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v1.json#/$defs/block"
+                "$ref": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json#/$defs/block"
               },
               {
                 "not": {

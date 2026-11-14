@@ -142,3 +142,40 @@ enforcement on the `compose-evidence` boundary in `contracts/boundaries.json`.
 What the record confirms or corrects goes into the composer plan in place, with the date (its section 12): EV4 into
 `circuits` v2's examples, EV2 into section 3.2 and `compose.roles`, EV3 into screen 11, EV5 into sections 3.5 and 6.6,
 EV6 into CD9.
+
+## Incident operations evidence: `incident-evidence-<date>[-n].json`
+
+The incident operations plan's first evidence ([incident-operations-plan.md](../incident-operations-plan.md), section
+9.2, FE1, FE2 and FE7) and the GCP plan's P0.2(j), written by `scripts/records/incident-evidence.mjs`, run from a
+terminal:
+
+```
+node scripts/records/incident-evidence.mjs --cli-session
+```
+
+It opens the installed CLI's session exactly as the composer evidence does, sends GET reads only through the website's
+own client (its fetch refuses any other method), and never signs in or out. What it reads, and the judgments its record
+keeps beside the reads, are `scripts/records/incident-evidence.config.json` (contract `records/incident-evidence-config`
+v1), validated before anything is read: the catalog (every row, searched for the configuration's terms), then the
+details and scenario reads of every capability the configuration names that the catalog lists (the plan's named
+capabilities, each row's candidates, the nearest search matches, FE2's flight chain, P0.2(j)'s actions), and every
+`?detailId=contract:<pk>` item those scenarios list.
+
+| Member | What it holds |
+|---|---|
+| `record`, `format`, `recordedAt`, `api`, `website`, `signIn`, `signOut`, `admittedRuns` | As the composer evidence's; `admittedRuns` is 0 |
+| `configDigest` | The SHA-256 of the configuration the run read: the judgments are that file's |
+| `catalog` | The catalog read: disposition, rows, the answer's digest, namespaces |
+| `capabilities` | Every capability the record names: why it was read, whether the catalog lists it, its namespace and definition digest, and its details (status, scenarios, every declared variant, every contracts row with its version, definition and schema digests) |
+| `schemas` | Every declared contract read by `?detailId=`: its digest and whether the SHA-256 of the schema as answered is that digest, its dialect, whether it is closed, its required and top-level members (with their code values) and the keywords it uses |
+| `fe1` | The nine rows (resolution, candidates with their digests, basis, and whether the resolution holds against the read), the search (terms, rows per term, matches with the members that matched) and one review per match |
+| `fe2` | The four answers, each basis with whether the read shows it |
+| `fe7` | The configuration's statement from the estate's readable sources, and the census of the declared schemas read: dialects and keywords, each with its state in the sources' table |
+| `p02j` | Per declared action: whether its capability is declared, and per input contract the item read, its schema digest and whether it matches |
+| `answers`, `contracts`, `seconds` | As the composer evidence's |
+
+A declaration's words are matched and measured in the script and never kept. **Its contract** is `records/incident-evidence`
+v1 ([contracts/records/incident-evidence.schema.json](../../contracts/records/incident-evidence.schema.json)),
+validated before the record is written. Its source (`docs/records`, `^incident-evidence-<date>[-n].json$`) and the
+configuration's were registered with the first record, on the `incident-evidence` boundary. What it settles goes into
+the incident operations plan in place, with the date (its section 12): FE1 into 3.5, FE2 into 3.6 and 7.5, FE7 into 7.6.

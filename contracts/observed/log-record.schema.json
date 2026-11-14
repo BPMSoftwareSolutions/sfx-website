@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/log-record/v6.json",
+  "$id": "https://www.sidefx.io/contracts/observed/log-record/v7.json",
   "title": "Log record",
-  "description": "One JSON line written by src/lib/logger.js (App Service captures stdout into AppServiceConsoleLogs). Observed in the tests: every line the server emits while exercising forms, admin and storage is validated here. v6 (docs/capability-composer-plan.md CC15): a composition's title, an instruction to OV3, a catalog search text, a finding's words, a proposal's or an explanation's content and a candidate never reach a log; composition, card and binding ids and dispositions do.",
-  "$comment": "Privacy invariant: log records never carry lead content (names, emails, companies, messages, ...) or secrets. Lead ids, types, store kinds, error summaries and the client IP of a failed admin sign-in (security audit) are allowed. v2: no record names a sign-in identifier, an API bearer or session id, a sealed session or a session key (docs/sfx-api-integration-plan.md, H5). A principal id, an API operation, its status, duration and refusal code are allowed. v3: no record carries a workbench objective, reply or summary (docs/workbench-plan.md, W9). v4: view declarations, labels and bound values never enter a log record (docs/outcome-views-plan.md, V8). v5: no record carries a feedback answer, a page or its bytes either (docs/gcp-integration-plan.md, X9): the fields feedback, answers and page are refused, and bytes may only be a count (the editor logs an upload's size under it), never content. The workbench's engine (the follower, the declarations, the review, the inspection capture) logs ids and dispositions only.",
+  "description": "One JSON line written by src/lib/logger.js (App Service captures stdout into AppServiceConsoleLogs). Observed in the tests: every line the server emits while exercising forms, admin and storage is validated here. v6 (docs/capability-composer-plan.md CC15): a composition's title, an instruction to OV3, a catalog search text, a finding's words, a proposal's or an explanation's content and a candidate never reach a log; composition, card and binding ids and dispositions do. v7 (docs/incident-operations-plan.md RI16): a signal's payload, a communication's text, an advisory and its statements never reach a log; incident, signal, rehearsal and run ids and dispositions do.",
+  "$comment": "Privacy invariant: log records never carry lead content (names, emails, companies, messages, ...) or secrets. Lead ids, types, store kinds, error summaries and the client IP of a failed admin sign-in (security audit) are allowed. v2: no record names a sign-in identifier, an API bearer or session id, a sealed session or a session key (docs/sfx-api-integration-plan.md, H5). A principal id, an API operation, its status, duration and refusal code are allowed. v3: no record carries a workbench objective, reply or summary (docs/workbench-plan.md, W9). v4: view declarations, labels and bound values never enter a log record (docs/outcome-views-plan.md, V8). v5: no record carries a feedback answer, a page or its bytes either (docs/gcp-integration-plan.md, X9): the fields feedback, answers and page are refused, and bytes may only be a count (the editor logs an upload's size under it), never content. The workbench's engine (the follower, the declarations, the review, the inspection capture) logs ids and dispositions only. v7: the fields payload, asGiven (a signal's payload as its source gave it), statement, statements, advisory, communication, communications and text are refused (RI16).",
   "type": "object",
   "required": [
     "level",
@@ -92,7 +92,15 @@
         "findings",
         "proposal",
         "explanation",
-        "candidate"
+        "candidate",
+        "payload",
+        "asGiven",
+        "statement",
+        "statements",
+        "advisory",
+        "communication",
+        "communications",
+        "text"
       ]
     }
   }

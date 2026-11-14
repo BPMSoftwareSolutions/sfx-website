@@ -5,7 +5,8 @@
     "operation": "observe",
     "capability": "request-capability-from-objective-v3",
     "namespace": "sidefx:capabilities",
-    "inputContract": "agent-objective-request.v1"
+    "inputContract": "agent-objective-request.v1",
+    "continuationContract": "objective-pursuit-request.v1"
   },
   "limits": {
     "objectiveMaxChars": 4000,
@@ -116,5 +117,41 @@
     "replayRunsShown": 20,
     "proposal": "composition-change-proposal.v1",
     "proposalsKept": 20
+  },
+  "surfaces": {
+    "workbench": "workbench",
+    "overview": "workbench",
+    "providers": "workbench",
+    "service-levels": "operations",
+    "incidents": "operations",
+    "rehearsals": "operations",
+    "runs": "workbench",
+    "views": "views"
+  },
+  "operations": {
+    "pollSeconds": 5,
+    "readCacheSeconds": 15,
+    "incidentsShown": 100,
+    "signalsShown": 100,
+    "rehearsalsShown": 100,
+    "recordsKept": 200,
+    "recordMaxBytes": 262144,
+    "capturesShown": 20,
+    "timelineShown": 200,
+    "advisoryStatementsMax": 20,
+    "advisoryTextMaxChars": 600,
+    "evidenceRefsMax": 10
+  },
+  "runs": {
+    "runsShown": 50,
+    "accountsPerPrincipal": 200,
+    "kindsMax": 100,
+    "iterationsMax": 500,
+    "invocationsMax": 100,
+    "codesMax": 100,
+    "digestsMax": 100,
+    "spansMax": 500,
+    "turnsMax": 500,
+    "textMaxChars": 2000
   }
 }

@@ -8,13 +8,29 @@
 import { loadData } from '../lib/data.js';
 
 /**
- * @typedef {{object: 'capability', operation: 'observe', capability: string, namespace: string, inputContract: string}} Ov3Entry
+ * @typedef {{object: 'capability', operation: 'observe', capability: string, namespace: string, inputContract: string, continuationContract: string}} Ov3Entry
+ *   continuationContract: the input contract a turn that continues a kept continuation is admitted with (v6, U23).
+ * @typedef {'workbench'|'overview'|'providers'|'service-levels'|'incidents'|'rehearsals'|'runs'|'views'} Surface
+ *   A workbench surface whose role policy/workbench surfaces names (RI11): the admin gate reads it for every route.
+ * @typedef {Readonly<Record<Surface, import('./access.js').Role>>} Surfaces
+ * @typedef {{
+ *   pollSeconds: number, readCacheSeconds: number, incidentsShown: number, signalsShown: number, rehearsalsShown: number,
+ *   recordsKept: number, recordMaxBytes: number, capturesShown: number, timelineShown: number,
+ *   advisoryStatementsMax: number, advisoryTextMaxChars: number, evidenceRefsMax: number,
+ * }} OperationsPolicy
+ *   The incident operations' intervals and bounds (v6, RI16; docs/incident-operations-plan.md 7.2, RD7, RD8).
+ * @typedef {{
+ *   runsShown: number, accountsPerPrincipal: number, kindsMax: number, iterationsMax: number, invocationsMax: number,
+ *   codesMax: number, digestsMax: number, spansMax: number, turnsMax: number, textMaxChars: number,
+ * }} RunsPolicy
+ *   The run pages' and the kept run account's bounds (v6, docs/incident-operations-plan.md 7.8).
  * @typedef {{
  *   capability: string, namespace: string, inputContract: string,
- *   approval: 'card'|'send', about: 'required'|'none', role?: 'operations',
+ *   approval: 'card'|'send', about: 'required'|'none', role: import('./access.js').Role, keeps?: 'evaluation',
  * }} DeclaredAction
  *   A declared action (plan 6.8): the capability, namespace and input contract it admits (each const in the policy
- *   contract), how it is approved, and whether it concerns an earlier delivered turn.
+ *   contract), how it is approved, whether it concerns an earlier delivered turn, the role a viewer must hold for it (RI3),
+ *   and what its finished turn keeps its result as (keeps, H2: none declared yet).
  * @typedef {{
  *   maxEventBytes: number, maxEvents: number, maxSeconds: number, keepaliveTimeoutSeconds: number, idleStopSeconds: number,
  *   progressWriteSeconds: number, stepsMax: number, keptMax: number, retrySeconds: number, reconnectDelaysMs: number[], maxFollowers: number,
@@ -51,11 +67,13 @@ import { loadData } from '../lib/data.js';
  *   inspection: {sectionsMax: number, rowsMax: number, valueMaxChars: number, resultSets: string[]},
  *   actions: Readonly<Record<string, DeclaredAction>>,
  *   compose: ComposePolicy,
+ *   surfaces: Surfaces,
+ *   operations: OperationsPolicy,
+ *   runs: RunsPolicy,
  * }} WorkbenchPolicy
  */
 
 /** @type {WorkbenchPolicy} */
 export const workbenchPolicy = Object.freeze((({ $schema, ...p }) => p)(loadData('policy/workbench.json')));
-
-/** Every declared action id, in file order: the source of the generated enum workbench-action-ids. */
-export const actionIds = Object.freeze(Object.keys(workbenchPolicy.actions));
+// The generated enum workbench-action-ids is built from the policy's contract (scripts/contracts/sources/actions.mjs):
+// every action the contract permits, of which this file declares the ones offered now (A1, the person track).

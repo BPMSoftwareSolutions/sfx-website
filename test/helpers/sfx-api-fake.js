@@ -37,6 +37,19 @@
  *   GET  /circuits/{id}/scenario   the scenario contract's example (with ?detailId= a contract's detail), else 404
  *   GET  /providers/{id}/inspection the inspection contract's example, with the sets the website must never keep (raw
  *                                  SQL, model prompts) and a set past the rows bound beside it
+ * The incident operations' reads (docs/incident-operations-plan.md 7.4; U19, U20, U21: no such read is published, so only
+ * this fake serves them, to a policy that declares them), each a live caller's only:
+ *   GET  /service-conditions       the conditions contract's first example (setOperations names another, a body or a status)
+ *   GET  /incidents                the incidents contract's first example, likewise
+ *   GET  /incidents/{id}           the incident contract's first example naming that incident (or the one setOperations
+ *                                  names for it), else 404 NOT_FOUND
+ *   GET  /rehearsals, …/{id}       the rehearsals and rehearsal contracts' examples, likewise
+ *   GET  /runs/{id}/advisory       for the caller's own run (admitted or held): the advisory contract's first example,
+ *                                  naming that run; another caller's run or an unknown one, 404
+ * Runs the API holds for a principal that this website never admitted (holdRun: the owner's runs 82edb03d and 5f9df689 as
+ * the run, output and retained contracts' examples hold them, docs/incident-operations-plan.md 7.8): their run, output,
+ * retained-run, events (generated from the run-account contract's example of that run: its events counted by kind) and
+ * advisory reads, to that principal only.
  * Answers are built from the contracts' examples, as the catalog's is. A revoked session reads 401.
  *
  * Every request is recorded (method, path, query, headers, parsed body), and every JSON answer (with the mode it was
@@ -67,11 +80,15 @@ import { contractId, contractValidator } from './contracts.js';
  * How runs admitted from now on behave: the state each successive read answers (null: the run's document isn't
  * written yet; the last state repeats), and whether a read of the run or of its output answers 404; the output's
  * shape (OV3's own, or route-shaped with an outcome variant) and OV3's reply in it, the nested capability its events
- * name, how its stream, its retained events and its page answer.
+ * name, how its stream, its retained events and its page answer. output 'continuation': OV3's output of the owner's run
+ * 82edb03d (the output contract's third example), which kept a continuation (docs/incident-operations-plan.md 7.8, RN3).
+ * retained 'complete': the retained-run read says the capture and the trace are complete (the retained contract's second
+ * example), so the run's account may be kept (RN2); by default it says incomplete (its first).
  * @typedef {{
  *   states: Array<null|'running'|'completed'|'failed'>,
  *   read: 'ok'|'not-found',
- *   output: 'ok'|'not-found'|'route',
+ *   output: 'ok'|'not-found'|'route'|'continuation',
+ *   retained?: 'incomplete'|'complete',
  *   reply?: string,
  *   variant?: string,
  *   nested?: string,
@@ -83,6 +100,16 @@ import { contractId, contractValidator } from './contracts.js';
  */
 /** @typedef {{runId: string, principalId: string, idempotencyKey: string | undefined, body: unknown, plan: RunPlan, reads: number, admittedAt: number, streams: number}} FakeRun */
 /** @typedef {{runId: string, kind: string, data: string, at: number}} FakeFrame */
+/**
+ * What an operations read answers (setOperations): an example of its contract by index, a whole body, or a refusal status.
+ * @typedef {number | {status: number} | Record<string, unknown>} OperationsAnswer
+ * @typedef {{
+ *   conditions?: OperationsAnswer, incidents?: OperationsAnswer, rehearsals?: OperationsAnswer, advisory?: OperationsAnswer,
+ *   incident?: Record<string, OperationsAnswer>, rehearsal?: Record<string, OperationsAnswer>,
+ * }} OperationsPlan
+ *   incident, rehearsal: by the id asked for.
+ */
+/** @typedef {{principalId: string, runId: string, run: any, output: any, retained: any, kinds: {kind: string, count: number}[], chunks?: any}} HeldRun */
 
 /** The run plan a fresh fake starts with: not written yet, then running, then completed. @returns {RunPlan} */
 export const defaultRunPlan = () => ({ states: [null, 'running', 'completed'], read: 'ok', output: 'ok', stream: 'ok', events: 'ok', graph: 'ok', page: 'not-published' });
@@ -178,6 +205,10 @@ export async function fakeSfxApi(t, opts = {}) {
   const answering = new WeakMap();
   /** Timers to clear when the fake closes. @type {Set<ReturnType<typeof setInterval>>} */
   const timers = new Set();
+  /** What the operations reads answer (setOperations). @type {OperationsPlan} */
+  let operationsPlan = {};
+  /** Runs the API holds for a principal without this website having admitted them (holdRun). @type {Map<string, HeldRun>} */
+  const held = new Map();
 
   /** @param {import('node:http').ServerResponse} res @param {number} status @param {unknown} body */
   const json = (res, status, body) => {
@@ -234,6 +265,7 @@ export async function fakeSfxApi(t, opts = {}) {
 
   /** The run's output: OV3's own (with the plan's reply, when it names one), or route-shaped with the plan's variant. @param {FakeRun} run */
   const outputOf = (run) => {
+    if (run.plan.output === 'continuation') return { ...structuredClone(examplesOf('external/sfx-api/output.schema.json')[2]), runId: run.runId };
     if (run.plan.output !== 'route') {
       const output = run.plan.reply === undefined ? outputExample.output : { ...outputExample.output, reply: run.plan.reply };
       return { ...outputExample, runId: run.runId, output };
@@ -359,6 +391,68 @@ export async function fakeSfxApi(t, opts = {}) {
     timers.add(timer);
   };
 
+  /** A refusal's body as the API answers that status. @param {number} status */
+  const refusalBody = (status) => (status === 404 ? { status: 'NOT_FOUND' } : status === 501 ? { error: { code: 'OPERATION_DISPATCH_NOT_DECLARED' } } : status === 401 ? callerRequired : { error: { code: 'REQUEST_KERNEL_BUSY' } });
+
+  /**
+   * An operations read's answer: what setOperations names, else its contract's first example (for one thing, the first
+   * naming it, else 404).
+   * @param {import('node:http').ServerResponse} res @param {string} name @param {string} [id]
+   */
+  const operationsAnswer = (res, name, id) => {
+    const plan = /** @type {any} */ (operationsPlan)[name];
+    const entry = id === undefined ? plan : plan?.[id];
+    if (entry && typeof entry === 'object' && typeof entry.status === 'number') return json(res, entry.status, refusalBody(entry.status));
+    if (entry && typeof entry === 'object') return json(res, 200, entry);
+    const examples = examplesOf(`external/sfx-api/${name}.schema.json`);
+    if (typeof entry === 'number') return json(res, 200, examples[entry]);
+    if (id === undefined) return json(res, 200, examples[0]);
+    const key = name === 'incident' ? 'incidentId' : 'rehearsalId';
+    const found = examples.find((/** @type {any} */ e) => e[key] === id);
+    return found ? json(res, 200, found) : json(res, 404, { status: 'NOT_FOUND' });
+  };
+
+  /** A run's advisory (the caller's own run): what setOperations names, else the contract's first example, for this run. @param {import('node:http').ServerResponse} res @param {string} runId */
+  const advisoryAnswer = (res, runId) => {
+    const entry = operationsPlan.advisory;
+    if (entry && typeof entry === 'object' && typeof entry.status === 'number') return json(res, entry.status, refusalBody(/** @type {number} */ (entry.status)));
+    const body = entry && typeof entry === 'object' ? entry : examplesOf('external/sfx-api/advisory.schema.json')[typeof entry === 'number' ? entry : 0];
+    // The record names its run too (run-advisory.v1 run, the person track): the asked one, unless a whole body was given.
+    return json(res, 200, { ...body, runId, advisory: body.advisory && !(entry && typeof entry === 'object') ? { ...body.advisory, run: runId } : body.advisory });
+  };
+
+  /**
+   * A held run's retained events, generated from its account's counts by kind (the run-account contract's example of it):
+   * admitted and started first, exited last, each kind's events from the event contract's example of that kind (or a
+   * delivery phase's, renamed), brotli chunks of at most 500 events with their digests. Computed once, when the run is held (holdRun).
+   * @param {HeldRun} h
+   */
+  const heldChunks = (h) => {
+    if (h.chunks) return h.chunks;
+    const order = [...h.kinds].sort((a, b) => (a.kind === 'run.admitted' ? -1 : b.kind === 'run.admitted' ? 1 : a.kind === 'run.started' ? -1 : b.kind === 'run.started' ? 1 : a.kind === 'run.exited' ? 1 : b.kind === 'run.exited' ? -1 : 0));
+    const t0 = Date.parse(h.run.run.startedAt);
+    const t1 = Date.parse(h.run.run.endedAt);
+    const total = order.reduce((n, k) => n + k.count, 0);
+    /** @type {any[]} */
+    const events = [];
+    for (const { kind, count } of order) {
+      for (let i = 0; i < count; i++) {
+        const base = kind === 'run.exited' ? eventExample('run.exited', (e) => e.payload.state === h.run.run.state) ?? eventExample('run.exited') : eventExample(kind) ?? { ...eventExample('delivery-phase'), kind };
+        const cursor = events.length + 1;
+        events.push({ ...base, eventId: `urn:sfx-api:run-event:${h.runId}:${cursor}`, cursor, at: new Date(t0 + Math.floor(((t1 - t0) * cursor) / Math.max(1, total))).toISOString() });
+      }
+    }
+    /** @type {any[]} */
+    const chunks = [];
+    for (let i = 0; i < events.length; i += 500) {
+      const batch = events.slice(i, i + 500);
+      const compressed = zlib.brotliCompressSync(Buffer.from(JSON.stringify(batch), 'utf8'));
+      chunks.push({ firstCursor: batch[0].cursor, lastCursor: batch[batch.length - 1].cursor, recordCount: batch.length, sha256: crypto.createHash('sha256').update(compressed).digest('hex'), content: compressed.toString('base64') });
+    }
+    h.chunks = { status: 'READ', runId: h.runId, chunkCount: chunks.length, ...(chunks.length ? { lastCursor: chunks[chunks.length - 1].lastCursor } : {}), chunks };
+    return h.chunks;
+  };
+
   const server = http.createServer(async (req, res) => {
     /** @type {Buffer[]} */
     const chunks = [];
@@ -455,16 +549,38 @@ export async function fakeSfxApi(t, opts = {}) {
       admissions.push(run);
       return json(res, 202, { runId: run.runId });
     }
+    // The incident operations' reads (only this fake serves them: no such read is published).
+    const opsPath = /^\/sfx\/v1\/(service-conditions|incidents|rehearsals)(?:\/([^/]+))?$/.exec(path);
+    if (req.method === 'GET' && opsPath && !(opsPath[1] === 'service-conditions' && opsPath[2])) {
+      if (!live(req)) return json(res, 401, callerRequired);
+      const name = opsPath[2] ? (opsPath[1] === 'incidents' ? 'incident' : 'rehearsal') : opsPath[1] === 'service-conditions' ? 'conditions' : opsPath[1];
+      return operationsAnswer(res, name, opsPath[2] ? decodeURIComponent(opsPath[2]) : undefined);
+    }
+    // A run the API holds for a principal that this website never admitted: its reads, to that principal only.
+    const heldPath = /^\/sfx\/v1\/(?:retained-runs\/([^/]+)|runs\/([^/]+)(\/output|\/events|\/advisory|\/graph)?)$/.exec(path);
+    const heldRun = heldPath ? held.get(decodeURIComponent(heldPath[1] ?? heldPath[2])) : undefined;
+    if (req.method === 'GET' && heldPath && heldRun) {
+      const caller = live(req);
+      if (!caller) return json(res, 401, callerRequired);
+      if (heldRun.principalId !== caller.session.principalId) return json(res, 404, heldPath[1] ? { status: 'NOT_FOUND' } : notDeclared);
+      if (heldPath[1]) return json(res, 200, heldRun.retained);
+      const view = heldPath[3];
+      if (!view) return json(res, 200, heldRun.run);
+      if (view === '/output') return json(res, 200, heldRun.output);
+      if (view === '/graph') return json(res, 200, { status: 'READ', runId: heldRun.runId, graphs: null });
+      if (view === '/advisory') return advisoryAnswer(res, heldRun.runId);
+      return json(res, 200, heldChunks(heldRun));
+    }
     const retained = /^\/sfx\/v1\/retained-runs\/([^/]+)$/.exec(path);
     if (req.method === 'GET' && retained) {
       const caller = live(req);
       if (!caller) return json(res, 401, callerRequired);
       const run = runs.get(decodeURIComponent(retained[1]));
       if (!run || run.principalId !== caller.session.principalId) return json(res, 404, { status: 'NOT_FOUND' });
-      const example = exampleOf('external/sfx-api/retained.schema.json');
+      const example = examplesOf('external/sfx-api/retained.schema.json')[run.plan.retained === 'complete' ? 1 : 0];
       return json(res, 200, { ...example, runId: run.runId, run: { ...example.run, runId: run.runId } });
     }
-    const runPath = /^\/sfx\/v1\/runs\/([^/]+)(\/output|\/events|\/events\/stream|\/graph|\/page|\/delivery)?$/.exec(path);
+    const runPath = /^\/sfx\/v1\/runs\/([^/]+)(\/output|\/events|\/events\/stream|\/graph|\/page|\/delivery|\/advisory)?$/.exec(path);
     if (req.method === 'GET' && runPath) {
       const caller = live(req);
       if (!caller) return json(res, 401, callerRequired);
@@ -477,6 +593,7 @@ export async function fakeSfxApi(t, opts = {}) {
       if (view === '/events/stream') return own ? stream(req, res, own, /** @type {string} */ (live(req)?.token)) : json(res, 404, { status: 'NOT_FOUND', runId });
       // The run's execution delivery: declared without a dispatch, so 501 for every caller (it is not the delivered page).
       if (view === '/delivery') return json(res, 501, { error: { code: 'OPERATION_DISPATCH_NOT_DECLARED' } });
+      if (view === '/advisory') return own ? advisoryAnswer(res, own.runId) : json(res, 404, notDeclared);
       if (!own) return json(res, 404, view === '/graph' ? { status: 'NOT_FOUND' } : notDeclared);
       if (view === '/graph') return own.plan.graph === 'ok' ? json(res, 200, { status: 'READ', runId, graphs: null }) : json(res, 503, { error: { code: 'REQUEST_KERNEL_BUSY' } });
       if (view === '/page') {
@@ -535,6 +652,35 @@ export async function fakeSfxApi(t, opts = {}) {
     planRuns(plan = {}) {
       runPlan = { ...defaultRunPlan(), ...plan };
     },
+    /**
+     * What the incident operations' reads answer from now on (unset parts: their contract's first example).
+     * @param {OperationsPlan} [plan]
+     */
+    setOperations(plan = {}) {
+      operationsPlan = plan;
+    },
+    /**
+     * Hold one of the runs the run contracts' examples describe for a principal, as the API holds a run this website never
+     * admitted (the SideFX CLI's, another consumer's): its run, output, retained-run, events and advisory reads then answer
+     * that principal, and anyone else 404 (docs/incident-operations-plan.md 7.8, U25).
+     * @param {string} principalId @param {string} runId one of the run contract's examples' runs that the output, retained
+     *   and run-account contracts' examples also hold
+     */
+    holdRun(principalId, runId) {
+      const pick = (/** @type {string} */ file) => examplesOf(file).find((/** @type {any} */ e) => e.runId === runId);
+      const run = pick('external/sfx-api/run.schema.json');
+      const output = pick('external/sfx-api/output.schema.json');
+      const retainedRun = pick('external/sfx-api/retained.schema.json');
+      const account = pick('workbench/run-account.schema.json');
+      if (!run || !output || !retainedRun || !account) throw new Error(`no contract example holds run ${runId}`);
+      const h = { principalId, runId, run, output, retained: retainedRun, kinds: account.events.kinds };
+      // Built now, not on the first read: generating and compressing thousands of events (5,567 for 82edb03d) took longer
+      // than the client's timeout, so a first read timed out in the fake only. The chunks served are the same.
+      heldChunks(h);
+      held.set(runId, h);
+    },
+    /** Runs held for a principal (holdRun), by id. */
+    held,
     /** Every admission a live caller made, in order, with its idempotency key, body and plan. */
     admissions,
     /** Admitted runs by id. */

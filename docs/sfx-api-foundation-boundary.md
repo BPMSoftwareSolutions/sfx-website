@@ -20,6 +20,8 @@ An existing authorized run can carry estate advisory evidence in its events/outp
 
 The supplied account says a later incident build introduced six consumer-invented API reads. This checkout is `fbd2d8f`, before that cited build; those six runtime operations are absent here. The incident plan does request them, and the earlier `readRunPage` precedent is present in the policy schema and test policy.
 
+**Integration update, 2026-11-14:** preparing the authorized push to `main` merged `origin/main` at `1bd2ddf`. That brings the six incident adapters and their optional policy entries into this checkout. The preceding paragraph records the original inspection baseline; the independent boundary contract now rejects these entries as well as `readRunPage`. The implementation is retained as migration debt, while the corrected plan remains authoritative for the target boundary.
+
 | Rejected consumer operation | Estate responsibility / established carrier |
 |---|---|
 | `readServiceConditions`, `/service-conditions` | Capability answering conditions/signals; run output |

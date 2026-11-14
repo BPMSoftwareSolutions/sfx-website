@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v4.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v5.json",
   "title": "Workbench conversation",
-  "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
+  "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. A conversation started from an incident keeps it, and a turn may keep its advisory or continue a kept continuation (v5). Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -68,6 +68,10 @@
     "compositionId": {
       "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/compositionId",
       "$comment": "v4: the composition whose conversation this is (CD8). An approval answers 303 to the composition (4.5)."
+    },
+    "incidentId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/incidentId",
+      "$comment": "v5 (RD6, 4.5): the incident this conversation was started from, as one started from a board records its unit."
     }
   },
   "$defs": {
@@ -168,6 +172,18 @@
         "compose": {
           "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v1.json#/$defs/askRef",
           "$comment": "v4: the composition, candidate and instruction this objective was composed from."
+        },
+        "about": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/aboutIncident",
+          "$comment": "v5 (RD6): the incident an act's turn is about. Only an action turn has one."
+        },
+        "advisory": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptAdvisory",
+          "$comment": "v5 (RD8, W5): the advisory's last state as read at the run's end, kept once with the turn (X6: a finished turn is never rewritten)."
+        },
+        "continues": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/continues",
+          "$comment": "v5 (7.8, RN3): the run whose kept continuation this objective turn resumes; it is admitted with policy/workbench ov3.continuationContract."
         }
       },
       "allOf": [
@@ -459,6 +475,72 @@
               ]
             }
           }
+        },
+        {
+          "$comment": "v5 (RD6): only an act's turn (kind action) is about an incident.",
+          "if": {
+            "type": "object",
+            "required": [
+              "about"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "action"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "v5 (RN3): a continuation is an objective turn, never an action.",
+          "if": {
+            "type": "object",
+            "required": [
+              "continues"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "action"
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "v5 (RD8): an advisory is kept only with a finished run (completed or failed).",
+          "if": {
+            "type": "object",
+            "required": [
+              "advisory"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "phase"
+            ],
+            "properties": {
+              "phase": {
+                "enum": [
+                  "completed",
+                  "failed"
+                ]
+              }
+            }
+          }
         }
       ]
     }
@@ -644,5 +726,5 @@
       ]
     }
   ],
-  "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn. v4 (docs/capability-composer-plan.md 4.5, CD8): a conversation started from a composition keeps the composition (compositionId), and a turn composed from one keeps the candidate revision and digest it carried and the instruction (compose). Both optional, nothing narrowed: every conversation stored under v1, v2 or v3 validates unchanged (X10)."
+  "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn. v4 (docs/capability-composer-plan.md 4.5, CD8): a conversation started from a composition keeps the composition (compositionId), and a turn composed from one keeps the candidate revision and digest it carried and the instruction (compose). Both optional, nothing narrowed: every conversation stored under v1, v2 or v3 validates unchanged (X10). v5 (docs/incident-operations-plan.md 4.5, 7.3, 7.8): a conversation started from an incident keeps it (incidentId), an act's turn may be about an incident (about), a turn keeps its advisory's last state, written once at its run's end (advisory, RD8), and a turn that continues a kept continuation names the run it continues (continues, RN3). Every member optional and nothing narrowed: every conversation stored under v1 to v4 validates unchanged (X10), and their examples are kept."
 }

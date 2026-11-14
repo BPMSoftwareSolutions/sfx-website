@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/service-condition/v1.json",
+  "title": "Estate record service-condition.v1",
+  "description": "The estate’s classification of one service from one or more signals or evaluations (plan 3.2), produced by observe-service-condition. RI5: UNOBSERVED is a state of its own, and any other state requires its observation time and at least one basis, a signal or an evaluation (a quiet, healthy service rests on an evaluation); an unobserved one says since when. RI1: its signals are a list of references with each source’s identity, unique, never copies. RI15: its cohort. When the record carries observed, it agrees with its state (3.4: the read answers it as a member of its own). A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "service-condition.v1",
+      "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
+      "cohort": "SERVICE",
+      "service": "executive-financial-review",
+      "state": "DEGRADED",
+      "observedAt": "2026-12-03T19:16:12.930Z",
+      "since": "2026-12-03T19:15:40.000Z",
+      "signals": [
+        {
+          "signalId": "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+          "source": "cloud-monitoring",
+          "sourceIdentity": "0.nf2k7c4r1x9d",
+          "kind": "PHYSICAL"
+        },
+        {
+          "signalId": "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79",
+          "source": "sidefx-estate",
+          "sourceIdentity": "run:c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845#render-markdown-html-page",
+          "kind": "SERVICE"
+        }
+      ],
+      "classifiedBy": {
+        "capability": "observe-service-condition",
+        "run": "8b4e2a7f-1d6c-4e93-b0a5-f3c8d1e6b294"
+      },
+      "digest": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5",
+      "observed": true
+    },
+    {
+      "contractId": "service-condition.v1",
+      "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
+      "cohort": "SERVICE",
+      "service": "executive-financial-review",
+      "state": "WITHIN_OBJECTIVE",
+      "observedAt": "2026-12-03T19:22:31.845Z",
+      "since": "2026-12-03T19:22:31.845Z",
+      "signals": [
+        {
+          "signalId": "b2d9f6a3-8e1c-4c57-9a40-e6f3b1d8c925",
+          "source": "sidefx-estate",
+          "sourceIdentity": "run:d2a8f4b6-3c71-4e9d-a05f-8b6e1c4d7a92#render-markdown-html-page",
+          "kind": "SERVICE"
+        }
+      ],
+      "classifiedBy": {
+        "capability": "observe-service-condition",
+        "run": "8b4e2a7f-1d6c-4e93-b0a5-f3c8d1e6b294"
+      },
+      "digest": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5",
+      "observed": true
+    },
+    {
+      "contractId": "service-condition.v1",
+      "conditionId": "0e6a3d9c-2f7b-4a15-b8c1-d4e9f2a6c073",
+      "cohort": "SERVICE",
+      "service": "executive-financial-review",
+      "state": "UNOBSERVED",
+      "since": "2026-12-03T09:12:00.000Z",
+      "signals": [],
+      "classifiedBy": {
+        "capability": "observe-service-condition",
+        "run": "9d4f1b7e-3a8c-4e62-b5d0-a7c2e9f4b186"
+      },
+      "observed": false
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "conditionId",
+    "cohort",
+    "service",
+    "state",
+    "since",
+    "signals",
+    "classifiedBy"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "service-condition.v1"
+    },
+    "conditionId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "service": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "state": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/conditionState"
+    },
+    "observedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "since": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "signals": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/signalRef"
+      },
+      "$comment": "0..n (4.3 rule 1); non-empty only as a basis of an observed state."
+    },
+    "evaluations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+      },
+      "maxItems": 100,
+      "$comment": "The service-level evaluations the state rests on."
+    },
+    "classifiedBy": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/by"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+    },
+    "observed": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "UNOBSERVED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "const": false
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "observedAt"
+        ],
+        "properties": {
+          "observed": {
+            "const": true
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "signals"
+            ],
+            "properties": {
+              "signals": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          },
+          {
+            "required": [
+              "evaluations"
+            ],
+            "properties": {
+              "evaluations": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        ],
+        "$comment": "RI5: an observed state rests on at least one observation (composition, 4.3 rule 5)."
+      }
+    }
+  ]
+}
