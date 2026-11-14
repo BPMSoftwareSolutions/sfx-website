@@ -24,10 +24,16 @@
  *       hands the run's output, once, to the keeper admin.js wires: an evaluation (evaluationOf, then the health track's
  *       conditions.keepEvaluation), or the surface a declared estate query capability answers (policy/workbench v7: the
  *       kept query outcomes of ./captures.js, which the Service levels, Incidents and Rehearsals surfaces render; the
- *       boundary correction of 2026-11-14). No action or capability is named in code (X1). No declared action keeps a
- *       result yet: the chain is observed when the first declared action that keeps one enters the policy's contract (the
- *       evaluate act once unit 9 declares its capability; a query capability of the incident plan's 3.5 once one is
- *       declared: the catalogue declares none, 2026-11-14).
+ *       boundary correction of 2026-11-14). No action or capability is named in code (X1). No declared action keeps an
+ *       evaluation or a query outcome yet (the evaluate act once unit 9 declares its capability; a query capability of the
+ *       incident plan's 3.5 once one is declared: the catalogue declares none, 2026-11-14). An action that keeps
+ *       artifact (retrieve-page, U8) keeps nothing beyond its turn: the turn is the reference the review reads the bytes
+ *       through again (src/server/workbench/review.js), and the service keeps none of its output (GD3: never stored).
+ *
+ * retrieval and payloadAbout: the review's Page tab (U8, corrected 2026-11-14) offers the declared action that keeps
+ * artifact, about the delivered turn, its payload each member its body contract requires taken from that turn's outcome
+ * field of the same name (payloadOf: src/sfx-api/runs.js payloadMembers, handed in by the composition root, G1). No
+ * action, capability or member is named here (X1).
  *
  * proposedBy: the action a finished turn's outcome names as its next step (A2's render-page, A4's approve-plan). No outcome
  * names one yet: the route's outcome contract with its next action is U11 (prepare-executive-financial-review is not
@@ -41,16 +47,19 @@
  *   The one admission of an approved action (src/sfx-api/runs.js admitAction), never retried (W2).
  * @typedef {{actionId: string, capabilityId: string, namespaceId: string, inputContract: string, payload: Record<string, string | number | boolean>, about?: string}} ActionRef
  *   An action turn's action as stored (workbench/journey actionRef).
+ * @typedef {(actionId: string) => readonly string[]} PayloadOf
+ *   The members a declared action's body contract requires of its payload (src/sfx-api/runs.js payloadMembers).
  */
 
 /**
  * @param {{
  *   admitAction: AdmitAction | null,
+ *   payloadOf?: PayloadOf | null,
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   logger: import('../../lib/logger.js').Logger,
- * }} deps  admitAction: null while SideFX sign-in is off.
+ * }} deps  admitAction and payloadOf: null while SideFX sign-in is off.
  */
-export function createActions({ admitAction, policy, logger }) {
+export function createActions({ admitAction, payloadOf = null, policy, logger }) {
   const actions = /** @type {Readonly<Record<string, import('../../policy/workbench.js').DeclaredAction>>} */ (policy.actions);
 
   /**
@@ -107,6 +116,47 @@ export function createActions({ admitAction, policy, logger }) {
     keepsOf(turn) {
       if (turn.kind !== 'action' || !turn.action) return undefined;
       return declaredAs(turn.action)?.keeps;
+    },
+
+    /**
+     * The declared action whose finished turn keeps its result as artifact: the review's retrieval of a delivered page
+     * (U8), or undefined when the policy declares none (X8: the Page tab then says not declared).
+     * @returns {string | undefined}
+     */
+    retrieval() {
+      return Object.keys(actions).find((id) => actions[id].keeps === 'artifact');
+    },
+
+    /**
+     * Whether a viewer may propose and approve this declared action on its card now (RI3, W1): it is declared, the viewer
+     * holds its role, its approval is the card's and SideFX sign-in is on.
+     * @param {string} actionId @param {readonly string[]} roles
+     */
+    offerable(actionId, roles) {
+      const declared = Object.hasOwn(actions, actionId) ? actions[actionId] : undefined;
+      return Boolean(declared && roles.includes(declared.role) && declared.approval === 'card' && admitAction);
+    },
+
+    /**
+     * The payload of a declared action about a delivered turn (about required): each member its body contract requires,
+     * from the turn's outcome field of the same name (a code, a revision, a digest or a count as the outcome kept it), or
+     * null when the outcome names one of them not, or the action is not one about a turn.
+     * @param {string} actionId @param {Record<string, any> | undefined} outcome the delivered turn's outcome as stored
+     * @returns {Record<string, string | number> | null}
+     */
+    payloadAbout(actionId, outcome) {
+      const declared = Object.hasOwn(actions, actionId) ? actions[actionId] : undefined;
+      const members = payloadOf ? payloadOf(actionId) : [];
+      if (!declared || declared.about !== 'required' || !members.length) return null;
+      const fields = Array.isArray(outcome?.fields) ? outcome.fields : [];
+      /** @type {Record<string, string | number>} */
+      const payload = {};
+      for (const member of members) {
+        const field = fields.find((/** @type {any} */ f) => f.name === member);
+        if (!field || (typeof field.value !== 'string' && typeof field.value !== 'number')) return null;
+        payload[member] = field.value;
+      }
+      return payload;
     },
 
     /**

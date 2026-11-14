@@ -84,7 +84,17 @@
       "provider_reference_joins"
     ]
   },
-  "actions": {},
+  "actions": {
+    "retrieve-page": {
+      "capability": "read-retained-artifact",
+      "namespace": "sidefx:capabilities",
+      "inputContract": "retained-artifact-request.v1",
+      "approval": "card",
+      "about": "required",
+      "role": "workbench",
+      "keeps": "artifact"
+    }
+  },
   "compose": {
     "roles": {
       "inputs": [

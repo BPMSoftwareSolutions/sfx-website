@@ -79,7 +79,7 @@ import { createCaptures } from './captures.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'propose'|'continue'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'propose'|'continue'|'retrieve'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /** @typedef {{intent: Intent, input: Record<string, string>, expired: boolean, composerError?: ComposerError}} Post */
@@ -90,6 +90,7 @@ import { createCaptures } from './captures.js';
  *   declarations: import('./declarations.js').DeclarationReads | null,
  *   review: import('./review.js').ReviewReads | null,
  *   admitAction: import('./actions.js').AdmitAction | null,
+ *   payloadOf?: import('./actions.js').PayloadOf | null,
  *   runReads?: import('./runs.js').RunReads | null,
  * }} WorkbenchApi
  *   runReads: the four published run reads for the person's own run pages (7.8). Read functions only (X2); each null
@@ -114,7 +115,8 @@ const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
 const INTENTS = {
   home: ['objective', 'service'],
   project: ['objective', 'service'],
-  conversation: ['objective', 'service', 'approve', 'action', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete'],
+  // The review's Page tab posts retrieve to its conversation (U8): it proposes one retrieval turn and admits nothing.
+  conversation: ['objective', 'service', 'approve', 'action', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete', 'retrieve'],
   'network-providers': ['inspect'],
   'view-editor': ['view-save', 'view-publish', 'view-restore', 'view-archive'],
   // docs/incident-operations-plan.md 7.2, 7.8: proposing an act (RI2) and continuing a kept continuation (RN3).
@@ -197,8 +199,9 @@ export function createWorkbenchAdmin(deps) {
   // The journey's engine (docs/gcp-integration-plan.md 6.2): each part is handed read functions only (X2); the
   // one admission of an approved action goes to actions alone.
   const declarations = createDeclarations({ store, reads: api.declarations, policy, services, providers, logger, now });
-  const review = createReview({ reads: api.review, policy, logger, now });
-  const actions = createActions({ admitAction: api.admitAction, policy, logger });
+  const actions = createActions({ admitAction: api.admitAction, payloadOf: api.payloadOf ?? null, policy, logger });
+  // The review reads a retrieval's run output only (U8); which action retrieves, and its payload, are the actions engine's.
+  const review = createReview({ reads: api.review, actions, policy, logger, now });
   // Outcome views (docs/outcome-views-plan.md): the views lifecycle and its editor, under role `views`. A finished
   // turn's answer is drawn through it, on a conversation's page and in a composition's OV3 panel alike.
   const lifecycle = createOutcomeViews({ store, policy: policy.outcomes, now, logger });
@@ -479,7 +482,7 @@ export function createWorkbenchAdmin(deps) {
     const turn = (query.turn ? finished.find((/** @type {any} */ t) => t.turnId === query.turn) : finished[finished.length - 1]) ?? null;
     if (!turn) return renderer.notFound(req, res, url);
     const principal = /** @type {string} */ (principalOf(viewer));
-    const page = await review.page({ principalId: principal, runId: turn.runId, token: bearer(req), outcome: turn.outcome });
+    const page = await review.page({ principalId: principal, doc: shown.doc, turnId: turn.turnId, token: bearer(req), roles: viewer.roles });
     const tab = /** @type {'page'|'basis'|'timing'} */ (query.tab ?? 'page');
     // The one page whose response class may frame this origin: its sandboxed frame shows the delivered document (GD12).
     return render(req, res, url, viewer, 'review', { ...shown.data, review: reviewOf(shown.doc, turn.turnId, tab, page) }, { title: shown.doc.title, headers: responseClasses.reviewPage() });
@@ -488,8 +491,9 @@ export function createWorkbenchAdmin(deps) {
   /**
    * The delivered page's bytes (GD3, GD12): served only verified (X3: their SHA-256 equals a digest the retained
    * outcome named), under the delivered-document response class, inline or, with ?download=1, as an attachment.
-   * Anything else answers 404: the review panel says why. Until a page read is published (U8) nothing is verified,
-   * so this answers 404 without calling the API.
+   * Anything else answers 404: the review panel says why. The bytes are those of the person's own approved retrieval
+   * (U8: the declared action that keeps artifact), read again through the run output read; with no finished retrieval
+   * nothing is verified, so this answers 404 without calling the API, and it never admits anything (X2).
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id @param {Record<string, string>} query
    */
   async function sendReviewPage(req, res, url, viewer, id, query) {
@@ -498,7 +502,7 @@ export function createWorkbenchAdmin(deps) {
     const finished = row ? row.turns.filter((/** @type {any} */ t) => t.result) : [];
     const turn = (query.turn ? finished.find((/** @type {any} */ t) => t.turnId === query.turn) : finished[finished.length - 1]) ?? null;
     if (!principal || !turn) return renderer.notFound(req, res, url);
-    const page = await review.page({ principalId: principal, runId: turn.runId, token: bearer(req), outcome: turn.outcome });
+    const page = await review.page({ principalId: principal, doc: row, turnId: turn.turnId, token: bearer(req), roles: viewer.roles });
     if (page.state !== 'verified') return renderer.notFound(req, res, url);
     logger.info('workbench page served', { conversationId: id, turnId: turn.turnId, runId: turn.runId, disposition: query.download ? 'download' : 'inline' });
     return http.send(req, res, {
@@ -897,6 +901,24 @@ export function createWorkbenchAdmin(deps) {
         // nothing is written or admitted.
         const verdict = await service.approve(principal, id, input.turn, bearer(req), 'action', viewer.roles);
         return verdict === 'forbidden' ? forbidden(req, res) : answer(verdict);
+      }
+      case 'retrieve': {
+        // U8 (corrected 2026-11-14): "Retrieve the page" proposes one turn of the declared action that keeps artifact, about
+        // the delivered turn, its payload from that turn's outcome; it admits nothing (the person approves it on its card,
+        // W1). Neither the action nor the payload comes from this post.
+        const actionId = actions.retrieval();
+        if (!actionId) return done(res, at, 'not-declared');
+        if (actions.forbids(actionId, viewer.roles)) return forbidden(req, res);
+        if (!runs) return done(res, at, 'disabled');
+        const row = await service.get(principal, id);
+        const shownTurn = row?.turns.find((/** @type {any} */ t) => t.turnId === input.turn && t.result);
+        if (!row || !shownTurn) return renderer.notFound(req, res, url);
+        const delivered = actions.keepsOf(shownTurn) === 'artifact' ? row.turns.find((/** @type {any} */ t) => t.turnId === shownTurn.action.about) : shownTurn;
+        const payload = delivered ? actions.payloadAbout(actionId, delivered.outcome) : null;
+        if (!payload) return done(res, at, 'not-declared');
+        const proposed = await service.proposeTurn(principal, { conversationId: id, action: { actionId, payload, about: delivered.turnId } });
+        if (proposed.disposition === 'not-found') return renderer.notFound(req, res, url);
+        return done(res, at, proposed.disposition === 'proposed' ? 'act-proposed' : proposed.disposition);
       }
       case 'cancel':
       case 'restore': {

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json",
+  "title": "Estate incident query definitions",
+  "description": "Definitions the incident operations query capabilities share (read-service-conditions, list-incidents, read-incident, list-rehearsals, read-rehearsal, read-run-advisory; plan 3.5, U19 to U21): who is asked about, which run retained a record and when, the record's digest, paging, and the estate-issued facts the frame reads (3.4), none of them a code. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).",
+  "$defs": {
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid",
+      "$comment": "The principal whose retained runs are read: the caller. The admission registers the run under the caller's session but does not bind this member to it (FE3; sfx-api 21e7499 refuses a claimed principal for one subject only), as for list-principal-runs, read-run-evidence and read-principal-html-receipts."
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid",
+      "$comment": "A run of the run evidence store (evidence.run run_id), lower-case."
+    },
+    "retainedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant",
+      "$comment": "When the run whose outcome the record is completed (evidence.run_completion completed_at, UTC)."
+    },
+    "readAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant",
+      "$comment": "When the estate read it (UTC)."
+    },
+    "recordDigest": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest",
+      "$comment": "SHA-256 of the UTF-8 text of the record as the run evidence store retains it, which is the text the answer carries."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000,
+      "$comment": "How many match in all, before paging."
+    },
+    "observed": {
+      "type": "boolean",
+      "$comment": "RI5, 3.4: whether the service has a current observation, issued by the estate from the record (its observed member, or its state not UNOBSERVED). A member of its own, never a code."
+    },
+    "since": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "$comment": "RI5: since when the service is unobserved; null when it is observed, or when no condition was ever retained for it."
+    },
+    "closed": {
+      "type": "boolean",
+      "$comment": "3.4: whether the incident is closed (its closedAt is set), a member of its own, never a state code."
+    },
+    "restorationVerified": {
+      "type": "boolean",
+      "$comment": "RI6: whether its restoration is verified (its recovery verified, or its recovery state VERIFIED), a member of its own."
+    }
+  }
+}

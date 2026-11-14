@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/policy/workbench/v7.json",
   "title": "Workbench policy",
-  "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23).",
+  "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23). v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the declared action retrieve-page, the Page tab's artifact retrieval through the estate capability read-retained-artifact, and the keeps value artifact.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -484,7 +484,7 @@
     "actions": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1), and one whose declaration is missing is not offered, never stubbed (X8). Source of the generated enum workbench-action-ids (scripts/contracts/sources/actions.mjs reads these properties: every action this contract permits, so a stored action turn stays readable whatever the shipped file declares, X10). v6 (A1; PERSON TRACK shared edit, this member and $defs declaredAction only): each entry is a declaredAction, every member const: approve-plan, whose capability is declared and whose input contract P0.2(j) read on 2026-11-14 (docs/records/incident-evidence-2026-11-14.json p02j), with its body contract external/sfx-api/action-approve-plan and its role operations (RI3); optional, so the shipped src/policy/workbench.json declares none and nothing is offered (X8); a crawl's policy declares it (the U8 precedent). Pinning it in the shipped file is a policy change and a review (RI3), not this build. render-page joins when its input contract's constants are read (P0.2(j) recorded render-markdown-html-page-request.v1's members and keywords, not its const, oneOf and pattern values) and an outcome names it (A2, U11); evaluate joins when unit 9 declares its capability (FE1, 2026-11-14: the catalogue does not), with keeps evaluation.",
+      "$comment": "v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1), and one whose declaration is missing is not offered, never stubbed (X8). Source of the generated enum workbench-action-ids (scripts/contracts/sources/actions.mjs reads these properties: every action this contract permits, so a stored action turn stays readable whatever the shipped file declares, X10). v6 (A1; PERSON TRACK shared edit, this member and $defs declaredAction only): each entry is a declaredAction, every member const: approve-plan, whose capability is declared and whose input contract P0.2(j) read on 2026-11-14 (docs/records/incident-evidence-2026-11-14.json p02j), with its body contract external/sfx-api/action-approve-plan and its role operations (RI3); optional, so the shipped src/policy/workbench.json declares none and nothing is offered (X8); a crawl's policy declares it (the U8 precedent). Pinning it in the shipped file is a policy change and a review (RI3), not this build. render-page joins when its input contract's constants are read (P0.2(j) recorded render-markdown-html-page-request.v1's members and keywords, not its const, oneOf and pattern values) and an outcome names it (A2, U11); evaluate joins when unit 9 declares its capability (FE1, 2026-11-14: the catalogue does not), with keeps evaluation. v7 (U8, corrected 2026-11-14): retrieve-page, the review's Page tab retrieving the delivered page through the estate capability read-retained-artifact (declared: the catalogue read of 2026-11-14), the established admission and the run output read; it keeps artifact.",
       "properties": {
         "approve-plan": {
           "type": "object",
@@ -514,6 +514,38 @@
               "const": "operations"
             },
             "keeps": false
+          }
+        },
+        "retrieve-page": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/declaredAction"
+            }
+          ],
+          "$comment": "The review's Page tab (docs/gcp-integration-plan.md GD3, U8, X3; docs/sfx-api-foundation-boundary.md): read-retained-artifact (\"Expose a retained content-addressed artifact for authenticated retrieval by any authorized consumer\"), declared in the catalogue (details read 2026-11-14: capabilityVersionPk 4902248, definition sha256:eb8d38c5…; root scenario read-retained-artifact, variants READ and NOT_FOUND). Its input is retained-artifact-request.v1 (contract:124773, schema sha256 7d5b8a1f…: closed; contentDigest, a string of 71 characters, required), mirrored by external/sfx-api/action-retrieve-page; its outcome is retained-artifact.v1 (contract:124782, schema sha256 419dfebb…), mirrored by external/sfx-estate/retained-artifact. Proposed from the Page tab of a delivered turn whose outcome names the digest (about required), approved on its card (W1), admitted once with the person's own bearer through the established admission (W2), followed and read through the established run and run output reads; a viewer holding workbench may propose and approve it, since the page is their own delivered turn's (W6). Its result is kept as artifact: by reference only, never its bytes.",
+          "properties": {
+            "capability": {
+              "const": "read-retained-artifact"
+            },
+            "namespace": {
+              "const": "sidefx:capabilities"
+            },
+            "inputContract": {
+              "const": "retained-artifact-request.v1"
+            },
+            "approval": {
+              "const": "card"
+            },
+            "about": {
+              "const": "required"
+            },
+            "role": {
+              "const": "workbench"
+            },
+            "keeps": {
+              "const": "artifact"
+            }
           }
         }
       }
@@ -905,7 +937,7 @@
         },
         "advisoryContract": {
           "const": "run-advisory.v1",
-          "$comment": "RD8, U21: the contract id the person's advisory names (the estate's run-advisory.v1, contracts/external/sfx-estate/run-advisory; operations-defs advisory contractId). The advisory is the record naming it in the person's own run's events (observed while the run is open) and output (read once at its end): found by this id, never by a literal in code, and never by a Host operation of its own (no /advisory read: docs/sfx-api-foundation-boundary.md)."
+          "$comment": "RD8, U21: the contract id the person's advisory names (the estate's run-advisory.v1, contracts/external/sfx-estate/run-advisory; workbench/carried-advisory). The advisory is the record naming it in the person's own run's events (observed while the run is open) and output (read once at its end): found by this id, never by a literal in code, and never by a Host operation of its own (no /advisory read: docs/sfx-api-foundation-boundary.md)."
         }
       }
     },
@@ -1033,10 +1065,13 @@
           "$comment": "RI3, H8 (as surfaces): the role a viewer must hold for the action to be proposed or admitted for them; from the access contract's role list. The engine refuses a viewer without it: the propose and action posts answer 403, nothing is stored and nothing is admitted (X2)."
         },
         "keeps": {
-          "$comment": "H2: what the action's finished turn keeps its run's result as, once (absent: kept nowhere but the turn). evaluation: the run's output, the evaluation record as answered, in the collection evaluations (workbench/evaluation, the health track's conditions.keepEvaluation). v7: or the surface a declared estate query capability answers (workbench/query-capture surface: service-conditions, incidents, incident, rehearsals, rehearsal; docs/incident-operations-plan.md 3.5, RD7): the run's outcome, kept in the collection captures with whose approved run it was, the run, when it was read and its digest, which that surface renders as its latest capture. The service's finish reads this member through src/server/workbench/actions.js keepsOf, and admin.js hands the keepers in. A closed set: a new kind of kept result is a schema version. No declared action keeps a result yet (no query capability of 3.5 is declared, the catalogue read of 2026-11-14; nor the evaluate act).",
+          "$comment": "H2: what the action's finished turn keeps its run's result as, once (absent: kept nowhere but the turn). evaluation: the run's output, the evaluation record as answered, in the collection evaluations (workbench/evaluation, the health track's conditions.keepEvaluation), as the person's own run; the service's finish reads this member through src/server/workbench/actions.js keepsOf, and admin.js hands the keeper in. A closed enum: a new kind of kept result is a schema version. No declared action keeps a result yet: the chain is observed when the first declared action whose result is an evaluation enters this contract (the evaluate act, once unit 9 declares its capability; the catalogue does not, FE1 2026-11-14). v7: artifact (U8, X3, GD3): the run's result is the delivered artifact of the turn the action is about, kept by reference only: the finished turn keeps its run id and its outcome's contract, variant, digests and sizes, never its output or any other value, and the review reads the bytes again with the run's output (readRunOutput) on a Page view, verifies them and keeps them in memory only (review.pageCacheSeconds). The review offers the declared action that keeps artifact; none is named in code (X1). v7 (the boundary correction of 2026-11-14): or the surface a declared estate query capability answers (workbench/query-capture surface: service-conditions, incidents, incident, rehearsals, rehearsal; docs/incident-operations-plan.md 3.5, RD7): the run's outcome, kept in the collection captures with whose approved run it was, the run, when it was read and its digest, which that surface renders as its latest capture (src/server/workbench/captures.js). No query capability is declared (the catalogue read of 2026-11-14), so no action keeps one yet.",
           "anyOf": [
             {
-              "const": "evaluation"
+              "enum": [
+                "evaluation",
+                "artifact"
+              ]
             },
             {
               "$ref": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json#/$defs/surface"
@@ -1046,5 +1081,5 @@
       }
     }
   },
-  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction). v7 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): declaredAction keeps also names the surface a declared estate query capability answers (workbench/query-capture surface), so a query, once declared, is an action entry and nothing else; operations.advisoryContract pins the contract id of the advisory record found in the person's own run's events and output (RD8); operations.captureMaxBytes bounds a kept query outcome (X4); operations.readCacheSeconds, the cache of the removed live reads, is gone."
+  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction). v7 (the boundary correction of 2026-11-14, docs/sfx-api-foundation-boundary.md): the shipped retrieve-page action keeps artifact (U8); declaredAction keeps also names the surface a declared estate query capability answers (workbench/query-capture surface), so a query, once declared, is an action entry and nothing else; operations.advisoryContract pins the contract id of the advisory record found in the person's own run's events and output (RD8); operations.captureMaxBytes bounds a kept query outcome (X4); operations.readCacheSeconds, the cache of the removed live reads, is gone."
 }

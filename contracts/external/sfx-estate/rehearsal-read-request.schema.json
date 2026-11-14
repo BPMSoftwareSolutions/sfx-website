@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json",
+  "title": "Estate contract rehearsal-read-request.v1",
+  "description": "The input of read-rehearsal (plan 3.5, U19): whose retained runs to read and which rehearsal. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).",
+  "examples": [
+    {
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "principalId",
+    "rehearsalId"
+  ],
+  "properties": {
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "rehearsalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    }
+  }
+}

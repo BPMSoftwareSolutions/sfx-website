@@ -233,7 +233,8 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
   for (const value of content) assert.ok(!text.includes(value), `lead content reached the logs: ${value}`);
 
   // The review (docs/gcp-integration-plan.md X9; approved 2026-11-12): a delivered page's bytes and a declaration's
-  // text never reach a log or a URL, through the declared services, the review's tabs and its page and download.
+  // text never reach a log or a URL, through the declared services, the page's retrieval (U8: retrieve-page, approved on
+  // its card, its run's output read), the review's tabs and its page and download.
   const wb = workbenchPaths(endpoints.adminWorkbench);
   /** Every URL the browser asked for or was sent to. @type {string[]} */
   const urls = [];
@@ -251,11 +252,11 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
     assert.equal((await delivered.browser.get('the delivered page', wb.withQuery(wb.reviewPage(delivered.conversationId), query))).status, 200, 'the page route served the page');
   }
   assert.ok(delivered.fake.requests.some((r) => r.path.endsWith('/details')), 'the declarations were read');
-  const carrier = exampleOf(contractId('external/sfx-api/page.schema.json'));
+  const artifact = exampleOf(contractId('external/sfx-estate/retained-artifact.schema.json'));
   const declaration = exampleOf(contractId('external/sfx-api/details.schema.json'));
   const passages = [
-    carrier.base64,
-    Buffer.from(carrier.base64, 'base64').toString('utf8'),
+    artifact.text,
+    Buffer.from(artifact.text, 'utf8').toString('base64'),
     ...declaration.sets.capability_intent.filter((/** @type {any} */ r) => r.scope === 'CAPABILITY' && r.field !== 'name').map((/** @type {any} */ r) => r.value),
     ...declaration.sets.scenario_outputs.map((/** @type {any} */ r) => r.experience),
   ];
@@ -505,18 +506,30 @@ test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged
 
 test('G14: the review\'s page route never serves bytes whose SHA-256 differs from the digest the retained outcome named', async (t) => {
   const wb = workbenchPaths(endpoints.adminWorkbench);
-  // The fake API answers the page read (no such read is published, U8) with the matching bytes, wrong bytes, bytes of
-  // another length, and bytes that differ from the digest the carrier declares.
-  for (const page of /** @type {const} */ (['match', 'wrong', 'length', 'mislabeled'])) {
-    const { app, browser, conversationId, turnId } = await deliveredRun(t, bootReal, { page });
-    const turn = (await app.content.list('workbench')).find((r) => r.doc.conversationId === conversationId)?.doc.turns.at(-1);
+  // U8 as corrected on 2026-11-14 (docs/sfx-api-foundation-boundary.md): no Host read of the website's own. The bytes come
+  // from the person's own approved run of the declared estate capability read-retained-artifact (retrieve-page), admitted
+  // through the established admission and read through the established run output read. Its answer
+  // (external/sfx-estate/retained-artifact) carries the matching bytes, wrong bytes, bytes of another length, bytes that
+  // differ from the digest it declares, or NOT_FOUND; and a page never retrieved has no source at all.
+  for (const artifact of /** @type {const} */ (['match', 'wrong', 'length', 'mislabeled', 'not-found', 'not retrieved'])) {
+    const { app, fake, browser, conversationId, turnId, retrievalTurnId } = await deliveredRun(t, bootReal, artifact === 'not retrieved' ? { retrieve: false } : { artifact });
+    const turn = (await app.content.list('workbench')).find((r) => r.doc.conversationId === conversationId)?.doc.turns.find((/** @type {any} */ x) => x.turnId === turnId);
     const named = (turn?.outcome?.fields ?? []).map((/** @type {any} */ f) => f.value).filter((/** @type {unknown} */ v) => typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v));
     assert.ok(named.length > 0, 'the retained outcome names the delivered page by its digest');
-    for (const query of [{ turn: turnId }, { turn: turnId, download: '1' }]) {
-      const res = await browser.get(`the page (${page})`, wb.withQuery(wb.reviewPage(conversationId), query));
-      const digest = `sha256:${crypto.createHash('sha256').update(/** @type {Buffer} */ (res.body)).digest('hex')}`;
-      if (res.status === 200) assert.ok(named.includes(digest), `the page route served bytes the outcome did not name (${page})`);
-      assert.equal(res.status === 200, page === 'match', `the page route serves the bytes exactly when they match (${page})`);
+    const admitted = fake.admissions.length;
+    /** What reached the API beyond the gate's own session reads. */
+    const apiCalls = () => fake.requests.filter((r) => r.path !== '/sfx/v1/session').length;
+    const calls = apiCalls();
+    // The delivered turn's page route, and its retrieval turn's (which shows the page of the turn it is about).
+    for (const shown of [turnId, ...(retrievalTurnId ? [retrievalTurnId] : [])]) {
+      for (const query of [{ turn: shown }, { turn: shown, download: '1' }]) {
+        const res = await browser.get(`the page (${artifact})`, wb.withQuery(wb.reviewPage(conversationId), query));
+        const digest = `sha256:${crypto.createHash('sha256').update(/** @type {Buffer} */ (res.body)).digest('hex')}`;
+        if (res.status === 200) assert.ok(named.includes(digest), `the page route served bytes the outcome did not name (${artifact})`);
+        assert.equal(res.status === 200, artifact === 'match', `the page route serves the bytes exactly when they match (${artifact})`);
+      }
     }
+    assert.equal(fake.admissions.length, admitted, `the page route admits nothing (${artifact})`);
+    if (!retrievalTurnId) assert.equal(apiCalls(), calls, 'with no retrieval, the page route calls nothing');
   }
 });

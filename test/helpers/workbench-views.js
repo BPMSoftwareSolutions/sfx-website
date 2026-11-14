@@ -250,11 +250,17 @@ const outcomeOf = (o = {}) => ({
 /** What a finished turn's evidence holds (view turnEvidence). @param {string} state */
 const evidenceOf = (state) => (state === 'ok' ? { state, basisRows: 7, timing: true, attempts: 2 } : { state, basisRows: state === 'partial' ? 3 : 0, timing: false, attempts: 0 });
 
-/** The review's Page tab in a state (view reviewPage), with what that state knows. @param {string} state @param {boolean} [known] */
+/**
+ * The review's Page tab in a state (view reviewPage), with what that state knows (U8: the retrieval through the estate's
+ * declared capability): the digest the outcome named, the retrieval turn it comes from, and Retrieve offered (again).
+ * @param {string} state @param {boolean} [known]
+ */
 const pageOf = (state, known = true) => ({
   state,
-  ...(state === 'verified' ? { digest: digest(), size: 63181, deliveredAt: ts(37.75) } : {}),
-  ...(state === 'not-published' && known ? { digest: digest(), size: 63181 } : {}),
+  ...(state === 'verified' ? { digest: digest(), size: 63181, deliveredAt: ts(37.75), retrievalTurn: 't0a1b2c3d4e' } : {}),
+  ...(['offered', 'retrieving', 'not-found', 'unavailable', 'not-declared'].includes(state) && known ? { digest: digest() } : {}),
+  ...(['retrieving', 'not-found', 'unverified', 'unavailable'].includes(state) && known ? { retrievalTurn: 't0a1b2c3d4e' } : {}),
+  ...(['offered', 'not-found', 'unverified', 'unavailable'].includes(state) && known ? { offer: /** @type {const} */ (true) } : {}),
   ...(state === 'unverified' ? { expected: digest(), read: digest() } : {}),
 });
 
@@ -578,9 +584,10 @@ function fixtures() {
       },
     });
   };
-  for (const tab of TABS) reviewed(`${tab} tab, read`, { tab, page: pageOf('not-published'), basis: basisOf('ok'), timing: timingOf('ok') });
+  for (const tab of TABS) reviewed(`${tab} tab, read`, { tab, page: pageOf('offered'), basis: basisOf('ok'), timing: timingOf('ok') });
   for (const state of PAGE_STATES) reviewed(`page ${state}`, { tab: 'page', page: pageOf(state) });
-  reviewed('page not published, nothing known', { tab: 'page', page: pageOf('not-published', false) });
+  reviewed('page retrieval not declared, nothing known', { tab: 'page', page: pageOf('not-declared', false) });
+  reviewed('page offered, Retrieve not offered to this viewer', { tab: 'page', page: pageOf('offered', false) });
   for (const state of BASIS_STATES) reviewed(`basis ${state}`, { tab: 'basis', basis: basisOf(state) });
   reviewed('basis cut short', { tab: 'basis', basis: basisOf('ok', { truncated: true }) });
   reviewed('basis read, no rows', { tab: 'basis', basis: basisOf('ok', { rows: [] }) });

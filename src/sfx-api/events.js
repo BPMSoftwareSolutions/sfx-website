@@ -14,10 +14,6 @@
  *   readGraph       GET …/graph (readRunGraph): the run store's graphs, null for every run the declared API executes
  *                   (a valid answer, not an unavailable one).
  *   readRetainedRun GET /retained-runs/{runId} (readRetainedRun): the run as the run store retains it.
- *   readPage        a delivered page's bytes (readRunPage) in the API's byte carrier (external/sfx-api/page): the
- *                   base64 canonical, the declared length and the declared digest exact, else unavailable. No such
- *                   read is published (U8): the composition root wires it only when the policy declares the
- *                   operation, which only a test policy does, against the fake API.
  *
  * Every read answers `not-found` (404), `ended` (401: the person's API session is over) or `unavailable` otherwise.
  * An answer about another run is never used (H4). The decoded-bytes bound is injected (G1: no policy here).
@@ -40,8 +36,6 @@ const EVENT_ID = /^urn:sfx-api:run-event:([0-9a-f-]{36}):([1-9][0-9]{0,15})$/;
  * @typedef {{kind: 'events', events: Record<string, unknown>[], digest: string} | NotRead} EventsRead
  * @typedef {{kind: 'graph', graphs: unknown[] | null, digest: string} | NotRead} GraphRead
  * @typedef {{kind: 'retained', run: Record<string, unknown>, digest: string} | NotRead} RetainedRead
- * @typedef {{kind: 'bytes', bytes: Buffer, contentType: string, digest: string} | {kind: 'not-published'} | NotRead} PageRead
- *   digest: the SHA-256 of the bytes as read (sha256:<hex>), equal to the carrier's declared digest.
  */
 
 /**
@@ -141,33 +135,6 @@ export function createRunEvidence({ client, maxDecodedBytes, logger }) {
       const body = /** @type {Record<string, unknown> & {runId: string}} */ (outcome.body);
       if (body.runId !== runId) return { kind: 'unavailable', cause: 'contract' };
       return { kind: 'retained', run: body, digest: outcome.digest };
-    },
-
-    /**
-     * A delivered page's bytes, exactly as the carrier declares them. not-published while the policy declares no
-     * page read (U8): nothing is called.
-     * @param {{runId: string, token: string}} req
-     * @returns {Promise<PageRead>}
-     */
-    async readPage({ runId, token }) {
-      if (!client.declares(/** @type {any} */ ('readRunPage'))) return { kind: 'not-published' };
-      const outcome = await client.call(/** @type {any} */ ('readRunPage'), { answer: 'page', token, params: { runId } });
-      if (outcome.kind !== 'answer') {
-        if (outcome.kind === 'refused' && outcome.status === 501) return { kind: 'not-published' };
-        return notRead(outcome);
-      }
-      const carrier = /** @type {{contentDigest: string, byteLength: number, mediaType: string, encoding: string, base64: string}} */ (outcome.body);
-      const bytes = Buffer.from(carrier.base64, 'base64');
-      if (bytes.toString('base64') !== carrier.base64 || bytes.length !== carrier.byteLength) {
-        logger.warn('sfx-api page read refused', { operation: 'readRunPage', problems: ['the bytes are not the declared length or not canonical base64'] });
-        return { kind: 'unavailable', cause: 'contract' };
-      }
-      const digest = `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
-      if (digest !== carrier.contentDigest) {
-        logger.warn('sfx-api page read refused', { operation: 'readRunPage', problems: ['the bytes differ from their declared digest'] });
-        return { kind: 'unavailable', cause: 'contract' };
-      }
-      return { kind: 'bytes', bytes, contentType: `${carrier.mediaType}; charset=${carrier.encoding}`, digest };
     },
   };
 }

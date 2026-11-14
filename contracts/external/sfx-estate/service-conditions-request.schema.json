@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json",
+  "title": "Estate contract service-conditions-request.v1",
+  "description": "The input of read-service-conditions (plan 3.5, U20): whose retained runs to read, optionally one service, and how many of each service's latest signals to answer. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).",
+  "examples": [
+    {
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+    },
+    {
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "service": "executive-financial-review",
+      "signalLimit": 20
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "principalId"
+  ],
+  "properties": {
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "service": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+    },
+    "signalLimit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "$comment": "Each service's latest signals answered (50 when absent)."
+    }
+  }
+}

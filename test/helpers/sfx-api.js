@@ -91,7 +91,6 @@ export function answerContract(a) {
   if (/^\/sfx\/v1\/retained-runs\//.test(a.path)) return 'external/sfx-api/retained.schema.json';
   if (/\/events$/.test(a.path)) return 'external/sfx-api/events.schema.json';
   if (/\/graph$/.test(a.path)) return 'external/sfx-api/graph.schema.json';
-  if (/\/page$/.test(a.path)) return 'external/sfx-api/page.schema.json';
   if (/\/output$/.test(a.path)) return 'external/sfx-api/output.schema.json';
   if (/^\/sfx\/v1\/runs\/[^/]+$/.test(a.path)) return 'external/sfx-api/run.schema.json';
   return null;
@@ -294,14 +293,6 @@ export async function observeSfxApi({ t, add }) {
   }
   switchTo('normal');
 
-  // A delivered page (U8): no policy declares a page operation (policy/sfx-api v6), so every page read answers not-published
-  // without a call. Migration of the page read itself is separate work (docs/gcp-integration-plan.md U8).
-  for (const [plan, kind] of /** @type {const} */ ([['not-published', 'not-published'], ['match', 'not-published'], ['wrong', 'not-published'], ['length', 'not-published'], ['mislabeled', 'not-published']])) {
-    const id = await admitUnder({ output: 'route', page: plan });
-    await endRun(id);
-    assert.equal((await evidence.readPage({ runId: id, token: live })).kind, kind, `a page read (${plan})`);
-  }
-
   // Declarations: a capability's details and scenario (and a contract's detail), a provider's inspection.
   const declared = /** @type {any[]} */ (fake.catalog())[0].capabilityId;
   assert.equal((await estate.readDetails({ capabilityId: declared, token: live })).disposition, 'answer', 'a declared capability\'s details are read');
@@ -318,7 +309,7 @@ export async function observeSfxApi({ t, add }) {
     assert.equal((await estate.readInspection({ providerId: 'sfx-vault-file-host', token: live })).disposition, 'unavailable', `an inspection while the API is ${failure}`);
   }
   switchTo('normal');
-  assert.equal(fake.admissions.length, admissionsBefore + 15, 'reading streams, events, graphs, pages, declarations and inspections admitted nothing');
+  assert.equal(fake.admissions.length, admissionsBefore + 10, 'reading streams, events, graphs, declarations and inspections admitted nothing');
 
   // What the client sent: every sign-in body, every admission body.
   fake.requests

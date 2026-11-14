@@ -11,9 +11,11 @@
  *                              (query/workbench), every stored conversation (workbench/conversation) and provider
  *                              inspection (workbench/inspection), every state answer (workbench/state), every API
  *                              answer and stream frame the website read (external/sfx-api/*) and every log line
- *   deliveredRun               one signed-in app with a finished, route-shaped turn whose page the fake delivers as
- *                              the plan says (matching, wrong, mis-sized): the review page and its page route, for the
- *                              response classes (responses.js), G2's delivered documents and G14
+ *   deliveredRun               one signed-in app with a finished, route-shaped turn whose page the person retrieved
+ *                              through the declared estate capability (U8: retrieve-page, approved on its card), the
+ *                              estate answering as the plan says (matching, wrong, mis-sized, mislabeled, NOT_FOUND):
+ *                              the review page and its page route, for the response classes (responses.js), G2's
+ *                              delivered documents, G7 and G14
  *
  * States: the home and a new objective (ready); approve, then running (not written yet, running, a read that
  * failed), then completed or failed (with and without output); refused, uncertain (no answer; a 5xx), ended;
@@ -26,8 +28,8 @@
  * a service post (started, refused not-declared, an input outside its rule) and its scope; a run followed by its
  * stream (following, reconnecting after a drop, unavailable after retrySeconds, ended by session-ended, a stream that
  * never ends stopped at maxSeconds); route-shaped outcomes with and without a declared meaning; evidence ok, partial,
- * unavailable and with no events retained; the review panel's tabs with the page verified, unverified, unavailable,
- * not published and none; a provider's inspection captured, and the capture while the API is down. Followed and polled
+ * unavailable and with no events retained; the review panel's tabs with the page offered, retrieving (the retrieve post
+ * proposing one action turn, approved on its card), verified, unverified, unavailable, not found and none; a provider's inspection captured, and the capture while the API is down. Followed and polled
  * as they are, no run is admitted but by an approval (X2).
  *
  * Inputs come from contract examples, the rendered forms (workbench-forms.js) and policy, never typed by hand.
@@ -196,14 +198,37 @@ function moves({ clock, onPost, onRedirect, onState }) {
     return b.get(`${label}: ended`, paths.conversation(id));
   };
 
-  return { advance, submit, state, offered, runToEnd };
+  /**
+   * Retrieve a delivered turn's page as the person does (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page
+   * tab offers Retrieve, whose post proposes one turn of the declared action that keeps artifact and admits nothing (W1);
+   * the person approves it on its card (the action post), and the run is followed to its end. The Page tab is viewed at
+   * each step (offered, retrieving, and as the retrieval ended). Returns the retrieval turn's id.
+   * @param {Browser} b @param {string} label @param {string} id @param {string} turnId the delivered turn
+   */
+  const retrieve = async (b, label, id, turnId) => {
+    const tab = paths.withQuery(paths.review(id), { tab: 'page', turn: turnId });
+    const offeredTab = await b.get(`review (page offered, ${label})`, tab);
+    const proposed = await submit(b, `retrieve (${label})`, offeredTab, paths.conversation(id), { intent: 'retrieve', turn: turnId });
+    assert.equal(noticeIn(proposed.location), 'act-proposed', `${label}: the retrieval waits for approval on its card`);
+    const retrieval = offered(proposed.page, id, 'action');
+    await b.get(`review (page retrieving, ${label})`, tab);
+    await submit(b, `approve the retrieval (${label})`, proposed.page, paths.conversation(id), { intent: 'action', turn: retrieval });
+    await runToEnd(b, `the retrieval (${label})`, id);
+    await b.get(`review (page retrieved, ${label})`, tab);
+    return retrieval;
+  };
+
+  return { advance, submit, state, offered, runToEnd, retrieve };
 }
 
 /**
- * One signed-in app with a finished turn whose route-shaped output names the delivered page, and whose page the fake
- * delivers as `page` says (no page read is published, U8: the test policy declares the fake's).
+ * One signed-in app with a finished turn whose route-shaped output names the delivered page, and the page retrieved as
+ * the person does (U8, corrected 2026-11-14: the shipped policy's retrieve-page, approved on its card, admitted through
+ * the established admission and read through the run output read), the estate answering as `artifact` says (matching,
+ * wrong, mis-sized, mislabeled bytes, or NOT_FOUND). turnId: the delivered turn; retrievalTurnId: its retrieval.
  * @param {import('node:test').TestContext} t @param {Boot} boot
- * @param {{page?: import('./sfx-api-fake.js').RunPlan['page'], env?: Record<string, string>, headers?: Record<string, string>, boot?: Record<string, unknown>, fetch?: (app: any) => Fetch}} [opts]
+ * @param {{artifact?: import('./sfx-api-fake.js').RunPlan['artifact'], retrieve?: boolean, env?: Record<string, string>, headers?: Record<string, string>, boot?: Record<string, unknown>, fetch?: (app: any) => Fetch}} [opts]
+ *   retrieve: false leaves the page offered and not retrieved.
  */
 export async function deliveredRun(t, boot, opts = {}) {
   const clock = { t: START };
@@ -218,7 +243,7 @@ export async function deliveredRun(t, boot, opts = {}) {
   assert.ok(cookie, 'the viewer signs in');
   const b = workbenchBrowser(app, fetch, { cookie: /** @type {string} */ (cookie), headers });
   const m = moves({ clock });
-  fake.planRuns({ output: 'route', page: opts.page ?? 'match' });
+  fake.planRuns({ output: 'route', artifact: opts.artifact ?? 'match' });
   const objective = firstExample('workbench/input/objective.schema.json').objective;
   const start = await m.submit(b, 'objective (a delivered review)', await b.get('home', paths.home()), paths.home(), { intent: 'objective' }, { set: { objective } });
   const id = conversationIn(start.location);
@@ -227,7 +252,9 @@ export async function deliveredRun(t, boot, opts = {}) {
   void approved;
   const turn = (await app.content.list('workbench')).find((/** @type {any} */ r) => r.doc.conversationId === id)?.doc.turns.at(-1);
   assert.ok(turn?.outcome, 'the delivered turn keeps its outcome');
-  return { app, fake, browser: b, conversationId: id, turnId: /** @type {string} */ (turn.turnId), headers };
+  const turnId = /** @type {string} */ (turn.turnId);
+  const retrievalTurnId = opts.retrieve === false ? null : await m.retrieve(b, `a delivered review (${opts.artifact ?? 'match'})`, id, turnId);
+  return { app, fake, browser: b, conversationId: id, turnId, retrievalTurnId, headers };
 }
 
 /**
@@ -238,7 +265,7 @@ export async function deliveredRun(t, boot, opts = {}) {
 async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedirect, onState }) {
   const policy = workbenchPolicy;
   const clock = { t: START };
-  const { advance, submit, state, offered, runToEnd } = moves({ clock, onPost, onRedirect, onState });
+  const { advance, submit, state, offered, runToEnd, retrieve } = moves({ clock, onPost, onRedirect, onState });
   const objective = firstExample('workbench/input/objective.schema.json').objective;
   const title = firstExample('workbench/input/rename.schema.json').title;
 
@@ -395,7 +422,7 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   if (declared) {
     // A declared service, chosen: its chip and input in the composer, the objective composed in its words, the scope
     // read from its declaration; then approved, followed by its stream to the end, and its review.
-    fake.planRuns({ output: 'route', nested: declared.capabilityId, page: 'match' });
+    fake.planRuns({ output: 'route', nested: declared.capabilityId, artifact: 'match' });
     const chosen = await b.get('home (a declared service chosen)', paths.withQuery(paths.home(), { service: declared.id }));
     await submit(b, 'service (an input outside its rule)', chosen, paths.home(), { intent: 'service', service: declared.id }, { set: { input: 'x'.repeat(declared.input.maxLength + 1) }, status: 422, observe: false });
     ({ page, location } = await submit(b, 'service (declared)', chosen, paths.home(), { intent: 'service', service: declared.id }, { set: { input } }));
@@ -410,7 +437,13 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     page = await runToEnd(b, 'a declared service\'s run', journey);
     const done = (await stored(journey))?.turns.at(-1);
     assert.ok(done?.outcome && done?.evidence, 'a finished run keeps its outcome and its evidence');
-    for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, the page verified)`, paths.withQuery(paths.review(journey), { tab }));
+    // U8: the page retrieved through the estate's declared capability, approved on its card; then the review's tabs, of the
+    // delivered turn and of its retrieval (the latest finished turn, which shows the page of the turn it is about).
+    const retrieval = await retrieve(b, 'the page verified', journey, done.turnId);
+    const kept = (await stored(journey))?.turns.find((/** @type {any} */ x) => x.turnId === retrieval);
+    assert.ok(kept?.result && kept.result.output === undefined, 'a retrieval keeps no output: the bytes are never stored (GD3)');
+    for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, the page verified)`, paths.withQuery(paths.review(journey), { tab, turn: done.turnId }));
+    await b.get('review (page, the retrieval itself)', paths.withQuery(paths.review(journey), { tab: 'page' }));
     // A follow-up from the service, where the conversation's composer offers it.
     const offeredHere = await b.get('conversation (a service chosen)', paths.withQuery(jat, { service: declared.id }));
     if (workbenchForm(offeredHere.text, jat, { intent: 'service', service: declared.id })) await submit(b, 'service (a follow-up)', offeredHere, jat, { intent: 'service', service: declared.id }, { set: { input } });
@@ -457,14 +490,22 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
     ['evidence partial', { events: 'digest' }],
     ['evidence unavailable', { events: 'digest', graph: 'unavailable' }],
     ['no events retained', { events: 'none' }],
-    ['a page whose bytes differ', { output: 'route', page: 'wrong' }],
-    ['a page that cannot be read', { output: 'route', page: 'length' }],
+    // U8: the page as the estate's retrieval answers it: other bytes, a length that differs, bytes under another digest, none.
+    ['a page whose bytes differ', { output: 'route', artifact: 'wrong' }],
+    ['a page that cannot be read', { output: 'route', artifact: 'length' }],
+    ['a page whose bytes are mislabeled', { output: 'route', artifact: 'mislabeled' }],
+    ['a page the estate does not hold', { output: 'route', artifact: 'not-found' }],
   ])) {
     const id = await started(label, plan);
     await runToEnd(b, label, id);
-    for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, ${label})`, paths.withQuery(paths.review(id), { tab }));
+    const delivered = /** @type {string} */ ((await stored(id))?.turns.at(-1)?.turnId);
+    if ('artifact' in plan) await retrieve(b, label, id, delivered);
+    for (const tab of ['page', 'basis', 'timing']) await b.get(`review (${tab}, ${label})`, paths.withQuery(paths.review(id), { tab, turn: delivered }));
   }
-  assert.equal(admitted(), journeyStart + 10 + (declared ? 1 : 0), 'following streams, polling, reading declarations and evidence admit nothing (X2)');
+  // Every admission was an approval: 4 streams, 8 outcomes and evidence, the declared service's run and its retrieval, and 4
+  // retrievals of the page as the estate answers it.
+  const approvals = journeyStart + 12 + (declared ? 2 : 0) + 4;
+  assert.equal(admitted(), approvals, 'following streams, polling, reading declarations and evidence, and viewing the Page tab admit nothing (X2)');
   fake.planRuns();
 
   // A declared provider's inspection, captured with the viewer's bearer, and a capture while the API is down.
@@ -478,7 +519,7 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
       ({ location } = await submit(b, 'inspect (the API down)', await b.get('providers (read)', paths.networkProviders()), paths.networkProviders(), { intent: 'inspect', provider: provider.id }));
       fake.setMode('normal');
       assert.equal(noticeIn(location), 'unavailable');
-      assert.equal(admitted(), journeyStart + 10 + (declared ? 1 : 0), 'a capture admits nothing (X2)');
+      assert.equal(admitted(), approvals, 'a capture admits nothing (X2)');
     }
   }
 
@@ -782,11 +823,20 @@ export async function observeWorkbenchAdmin({ t, add }) {
   }
   if (workbenchProviders.length) assert.ok([...inspections.values()].some((doc) => doc.truncated), 'a capture past its bounds is kept truncated and says so');
 
+  /** @param {string} file */
+  const schemaOf = (file) => /** @type {any} */ (contractValidator().getSchema(contractId(file)))?.schema;
+  // A declared action's admission is its own body contract's (external/sfx-api/action-<id>, by the capability it pins);
+  // every other admission is the OV3 entry's (A1; U8: the Page tab's retrieval).
+  const actionBodies = new Map(Object.keys(schemaOf('policy/workbench.schema.json').properties.actions.properties).map((id) => [schemaOf(`external/sfx-api/action-${id}.schema.json`).properties.subject.const, `external/sfx-api/action-${id}.schema.json`]));
+  // What a retrieval's run output carries is the estate's retained artifact (external/sfx-estate/retained-artifact, U8).
+  const artifactContract = schemaOf('external/sfx-estate/retained-artifact.schema.json').examples[0].contractId;
   for (const [n, fake] of fakes.entries()) {
-    fake.requests.filter((r) => r.method === 'POST' && r.path === '/sfx/v1/runs').forEach((r, i) => add('external/sfx-api/admission.schema.json', `workbench fake ${n + 1}: admission ${i + 1} the website sent`, r.body));
+    fake.requests.filter((r) => r.method === 'POST' && r.path === '/sfx/v1/runs').forEach((r, i) => add(actionBodies.get(/** @type {any} */ (r.body)?.subject) ?? 'external/sfx-api/admission.schema.json', `workbench fake ${n + 1}: admission ${i + 1} the website sent`, r.body));
     fake.answers.forEach((a, i) => {
       const contract = a.mode === 'garbage' || a.mode === 'html502' ? null : answerContract(a);
       if (contract) add(contract, `workbench fake ${n + 1}: answer ${i + 1}: ${a.method} ${a.path} ${a.status} (${a.mode})`, a.body);
+      const output = /** @type {any} */ (a.body)?.output;
+      if (contract === 'external/sfx-api/output.schema.json' && output?.contractId === artifactContract) add('external/sfx-estate/retained-artifact.schema.json', `workbench fake ${n + 1}: answer ${i + 1}: the retrieval's retained artifact`, output);
     });
     observeFrames(fake, `workbench fake ${n + 1}`, add);
   }

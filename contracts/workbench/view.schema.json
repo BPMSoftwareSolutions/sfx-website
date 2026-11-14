@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/workbench/view/v7.json",
   "title": "Workbench view data",
-  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board.",
+  "description": "What each workbench view receives as ctx.data (contracts/page-context.schema.json maps every workbench page key to one of these): the sidebar's conversations and projects, the network's state, whether the viewer can run, the composer, the post's notice, and the page's own content. It carries no credential (plan H5) and no other person's conversation (W6). Paths are not data: views build them with src/lib/workbench-paths.js. v2 (docs/outcome-views-plan.md): a finished turn's answer as drawn (outcome), and the Views tab, the view editor and its history. v3 (docs/gcp-integration-plan.md sections 6.5 to 6.10): the declared services and their scope, a running turn's progress and observation, a finished run's declared outcome (declaredOutcome) and evidence, declared actions, the review panel, the network's Providers and Service levels tabs, and a project's program board. v7 (docs/gcp-integration-plan.md U8, corrected 2026-11-14): the Page tab retrieves the delivered page through the declared estate capability read-retained-artifact (offered, retrieving, not-found, not-declared), never through a Host read of the website's own.",
   "$defs": {
     "token": {
       "type": "string",
@@ -1233,14 +1233,17 @@
       "required": [
         "state"
       ],
-      "$comment": "The Page tab (GD3, GD12). verified: the bytes the page route serves matched the digest the outcome named (X3). not-published: the API does not publish the delivered bytes to this consumer yet (U8): the digest and size come from the outcome. unverified: bytes were read and did not match; nothing is shown, and expected and read say why. unavailable: the read failed. none: the turn's outcome names no page.",
+      "$comment": "The Page tab (GD3, GD12, U8 as corrected 2026-11-14). The bytes come from an approved run of the declared action that keeps artifact (policy/workbench actions retrieve-page: the estate capability read-retained-artifact), admitted through the established admission and read through the established run output read; never from a Host read of the website's own. verified: the bytes the page route serves matched the digest the outcome named (X3). offered: the outcome names the digest the declared retrieval takes and no retrieval of it is under way: the panel offers \"Retrieve the page\", which proposes one action turn (it admits nothing; the person approves it on its card, W1). retrieving: a retrieval turn about this turn waits for approval, is admitting or is running (retrievalTurn: its card). not-found: the retrieval answered the explicit NOT_FOUND. unverified: bytes were read and did not match; nothing is shown, and expected and read say why. unavailable: the retrieval or its output read failed, or the person's session can't read it. not-declared: the policy declares no action that keeps artifact (X8), with the digest the outcome named. none: the turn's outcome names no digest the declared retrieval takes. offer: the panel offers \"Retrieve the page\" (again), for a viewer who may propose it.",
       "properties": {
         "state": {
           "enum": [
             "verified",
-            "not-published",
+            "offered",
+            "retrieving",
+            "not-found",
             "unverified",
             "unavailable",
+            "not-declared",
             "none"
           ]
         },
@@ -1259,6 +1262,14 @@
         },
         "read": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/revision"
+        },
+        "retrievalTurn": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId",
+          "$comment": "The retrieval turn the state comes from (its card in the conversation)."
+        },
+        "offer": {
+          "const": true,
+          "$comment": "The Retrieve form is shown: the retrieval is declared, the outcome names its digest, and the viewer may propose it."
         }
       }
     },

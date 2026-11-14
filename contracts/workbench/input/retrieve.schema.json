@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/retrieve/v1.json",
+  "title": "Retrieve post",
+  "description": "\"Retrieve the page\" on the review's Page tab (docs/gcp-integration-plan.md GD3, U8, corrected 2026-11-14): proposes one action turn of the declared action that keeps artifact (policy/workbench actions: retrieve-page, the estate capability read-retained-artifact), about the delivered turn this post names, with the digest its retained outcome named as the payload. It admits nothing: the turn waits for the person's approval on its card (the action post, W1). The action, its capability and its payload come from the policy and the stored turn, never from this post.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "turn"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "retrieve"
+    },
+    "turn": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId",
+      "$comment": "The delivered turn whose page is retrieved (a retrieval turn names the turn it is about)."
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "retrieve",
+      "turn": "t0a1b2c3d4e"
+    }
+  ]
+}
