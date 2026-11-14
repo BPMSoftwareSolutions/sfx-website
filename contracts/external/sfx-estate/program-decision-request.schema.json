@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json",
+  "title": "Estate contract program-decision-request.v1",
+  "description": "The input of read-program-decision (docs/consumer-stability-audit.md F02, migration step 2): whose progression, and in which program. Invoked only on the person's approval, from their program board. A proposal authored by the website for the estate (track PA, 2026-11-14), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined (tool-validator, 7.6).",
+  "examples": [
+    {
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "programId": "gcp-integration"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "principalId",
+    "programId"
+  ],
+  "properties": {
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "programId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "$comment": "The program, as the person's workbench names it."
+    }
+  }
+}

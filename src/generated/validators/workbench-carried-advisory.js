@@ -3,8 +3,8 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate692;
-const schema844 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/carried-advisory/v1.json","title":"Advisory carried by a run","description":"The person's advisory as their own run carries it (docs/incident-operations-plan.md RD8, RI10; U21): the record naming policy/workbench operations.advisoryContract found in the run's events (observed while it is open) or its output (read once at its end), by src/lib/carried-record.js. src/server/workbench/advisories.js uses one only when it holds this contract, bounded first to policy/workbench operations; otherwise it is unavailable and never partly used (H4).","$comment":"The boundary correction of 2026-11-14 (docs/sfx-api-foundation-boundary.md): no Host operation reads an advisory; the estate's record rides in the run's existing events and output, so this is no answer of the Host: it is what the frame reads of a record found there, the consumer's mirror of the estate's run-advisory.v1 (workbench/operations-defs advisory, declared once there), strict per RI10. A record about another run is refused in code (its run member against the run it was found in), which no schema can tell.","$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"},{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"REHEARSAL","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed while a rehearsal runs.","evidence":[{"kind":"run","label":"Your run"},{"kind":"state","label":"The service","value":"DEGRADED"}]}]}]};
+export const validate = validate700;
+const schema861 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/carried-advisory/v1.json","title":"Advisory carried by a run","description":"The person's advisory as their own run carries it (docs/incident-operations-plan.md RD8, RI10; U21): the record naming policy/workbench operations.advisoryContract found in the run's events (observed while it is open) or its output (read once at its end), by src/lib/carried-record.js. src/server/workbench/advisories.js uses one only when it holds this contract, bounded first to policy/workbench operations; otherwise it is unavailable and never partly used (H4).","$comment":"The boundary correction of 2026-11-14 (docs/sfx-api-foundation-boundary.md): no Host operation reads an advisory; the estate's record rides in the run's existing events and output, so this is no answer of the Host: it is what the frame reads of a record found there, the consumer's mirror of the estate's run-advisory.v1 (workbench/operations-defs advisory, declared once there), strict per RI10. A record about another run is refused in code (its run member against the run it was found in), which no schema can tell.","$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/advisory","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"},{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"REHEARSAL","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed while a rehearsal runs.","evidence":[{"kind":"run","label":"Your run"},{"kind":"state","label":"The service","value":"DEGRADED"}]}]}]};
 const schema260 = {"type":"object","additionalProperties":false,"required":["contractId","run","cohort","sentAt","statements"],"properties":{"contractId":{"const":"run-advisory.v1","$comment":"The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)."},"run":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId","$comment":"The run the advisory is about: the one asked for, or the answer is never used (H4)."},"cohort":{"enum":["SERVICE","REHEARSAL"],"$comment":"RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)."},"sentAt":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"When the estate sent it, as answered (UTC, up to nine fractional digits)."},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The record's own digest, when the estate names it."},"statements":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/statement"}}},"$comment":"What the affected person is told about their own run (RD8, RI10): statement by statement, each with its fact. Nothing of the incident's inside and no other person's request.","examples":[{"contractId":"run-advisory.v1","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","cohort":"SERVICE","sentAt":"2026-12-03T19:16:44.316Z","statements":[{"kind":"DELAYED","text":"Your review is delayed.","evidence":[{"kind":"run","label":"Your run"}]},{"kind":"RETAINED","text":"Your request and completed analysis have been retained.","evidence":[{"kind":"digest","label":"Kept analysis","value":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"}]},{"kind":"WORKING","text":"We are working to restore report delivery.","evidence":[{"kind":"state","label":"The service","value":"DEGRADED"}]}],"digest":"sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"}]};
 const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
 const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
@@ -652,10 +652,10 @@ return errors === 0;
 validate115.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate693(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate701(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate693.evaluated;
+const evaluated0 = validate701.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -868,28 +868,28 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate693.errors = vErrors;
+validate701.errors = vErrors;
 return errors === 0;
 }
-validate693.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate701.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate692(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate700(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/carried-advisory/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate692.evaluated;
+const evaluated0 = validate700.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
 if(evaluated0.dynamicItems){
 evaluated0.items = undefined;
 }
-if(!(validate693(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate693.errors : vErrors.concat(validate693.errors);
+if(!(validate701(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate701.errors : vErrors.concat(validate701.errors);
 errors = vErrors.length;
 }
-validate692.errors = vErrors;
+validate700.errors = vErrors;
 return errors === 0;
 }
-validate692.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate700.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

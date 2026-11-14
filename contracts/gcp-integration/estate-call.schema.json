@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json",
   "title": "Estate capability input",
-  "description": "Every input build.mjs writes for the owner to send to an estate capability (`sfx-api capability observe <capability> --input @<file> --json`), by capability: each flight's seven calls (its promise declared as a content artifact, record, review, report, the approval and fly templates, closure), the compile checks, the runner-binding read, a step run directly when it is over the flight limit, and the first call; and every input of the incident operations query capabilities (queries.mjs: their flights' first calls). Each builder validates {capabilityId, input} before it writes the file; the flight plan's steps are held to the same rules ($defs/dispatch). A plan or apply input, and a query input, is the estate's own request contract (contracts/external/sfx-estate/), not-pattern included. v2 adds the six query capabilities.",
+  "description": "Every input build.mjs writes for the owner to send to an estate capability (`sfx-api capability observe <capability> --input @<file> --json`), by capability: each flight's seven calls (its promise declared as a content artifact, record, review, report, the approval and fly templates, closure), the compile checks, the runner-binding read, a step run directly when it is over the flight limit, and the first call; and every input of the incident operations query capabilities (queries.mjs: their flights' first calls). Each builder validates {capabilityId, input} before it writes the file; the flight plan's steps are held to the same rules ($defs/dispatch). A plan or apply input, and a query input, is the estate's own request contract (contracts/external/sfx-estate/), not-pattern included. v2 adds the six query capabilities, and the program board's decision query read-program-decision (track PA).",
   "type": "object",
   "additionalProperties": false,
   "required": ["capabilityId", "input"],
@@ -34,7 +34,8 @@
         "read-incident",
         "list-rehearsals",
         "read-rehearsal",
-        "read-run-advisory"
+        "read-run-advisory",
+        "read-program-decision"
       ]
     },
     "input": true
@@ -70,7 +71,8 @@
         { "if": { "properties": { "capabilityId": { "const": "read-incident" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json" } } } },
         { "if": { "properties": { "capabilityId": { "const": "list-rehearsals" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json" } } } },
         { "if": { "properties": { "capabilityId": { "const": "read-rehearsal" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json" } } } },
-        { "if": { "properties": { "capabilityId": { "const": "read-run-advisory" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json" } } } }
+        { "if": { "properties": { "capabilityId": { "const": "read-run-advisory" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json" } } } },
+        { "if": { "properties": { "capabilityId": { "const": "read-program-decision" } } }, "then": { "properties": { "input": { "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json" } } } }
       ]
     },
     "id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },

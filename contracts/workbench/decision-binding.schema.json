@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/decision-binding/v1.json",
+  "title": "Decision binding",
+  "description": "Binds one claim the consumer shows to the one estate decision record it was read from (docs/consumer-stability-contract.md C05, C09, the receipt paragraph): the approved run whose output delivered it and the SHA-256 of that output as the consumer read it (identity of the delivery); where the decision record sits in that run's outcome (a pointer the decision's own contract fixes, never a search); and, by pointer into that one record, the claim's own object, its subject, its state and its evidence (members of the claim object) and the record's revision and contract identity (members of the record). Generic: a decision kind pins its record location and member pointers in its own contract (for a program: workbench/program-decision programBinding). A claim whose facts are not all at these places in that one record, of that one delivery, is not bound, whatever values appear elsewhere in an output.",
+  "$comment": "New 2026-11-14 (track PA, audit F02; the inspection of the first delivery observation, which matched values anywhere in an output and so accepted an output holding only unrelated diagnostic fields). Pointers are RFC 6901. record is read in the run's outcome (the established run output read's output member); claim and the record members are read in the record; subject, state and evidence in the claim's object. observed/consumer-decision-delivery resolves every pointer in the delivery the binding names and validates the record whole against its decision contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runId",
+    "outputDigest",
+    "record",
+    "claim",
+    "subject",
+    "evidence",
+    "revision",
+    "contractId"
+  ],
+  "properties": {
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
+      "$comment": "The approved run whose output delivered the decision (admitted through the established admission, read through the established run output read)."
+    },
+    "outputDigest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest",
+      "$comment": "The SHA-256 of that run's output read exactly as the consumer received and kept it."
+    },
+    "record": {
+      "$ref": "#/$defs/pointer",
+      "$comment": "Where the decision record sits in the run's outcome, as the decision's contract fixes it."
+    },
+    "claim": {
+      "$ref": "#/$defs/pointer",
+      "$comment": "The claim's own object, within the record."
+    },
+    "subject": {
+      "$ref": "#/$defs/pointer",
+      "$comment": "The member naming what the claim is about, within the claim's object."
+    },
+    "state": {
+      "$ref": "#/$defs/pointer",
+      "$comment": "The member holding the claim's state, within the claim's object; absent for a claim that has none."
+    },
+    "evidence": {
+      "$ref": "#/$defs/pointer",
+      "$comment": "The claim's evidence list, within the claim's object."
+    },
+    "revision": {
+      "$ref": "#/$defs/pointer",
+      "$comment": "The record's revision, within the record."
+    },
+    "contractId": {
+      "$ref": "#/$defs/pointer",
+      "$comment": "The record's contract identity, within the record."
+    }
+  },
+  "$defs": {
+    "pointer": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(?:/(?:[^~/]|~[01])*)+$",
+      "$comment": "An RFC 6901 JSON pointer naming a member below the document it is read in (never the whole document)."
+    }
+  },
+  "examples": [
+    {
+      "runId": "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+      "outputDigest": "sha256:191ea1b2e486385081327c631f37b7e71d59ed58e12533cef0acd1c01e391499",
+      "record": "/decision/record",
+      "claim": "/demonstrations/1",
+      "subject": "/number",
+      "state": "/state",
+      "evidence": "/evidence",
+      "revision": "/revision",
+      "contractId": "/contractId"
+    }
+  ]
+}

@@ -889,7 +889,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-machinery/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -2495,6 +2495,12 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
         }
       ]
     },
@@ -2682,6 +2688,65 @@
           "schema": "https://www.sidefx.io/contracts/external/sfx-estate/sql-database-reader-request/v1.json",
           "enforcedBy": [
             "tool-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "program-decisions",
+      "from": "sfx-api",
+      "to": "browser",
+      "carries": "A program board's estate decisions (audit F02): the ask, the approved read-program-decision run (admitRun, readRunOutput), its outcome kept and shown with receipts, each verified against the delivery that carried it",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-program-decision/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/program-decision/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/decision-case/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-cases/v1.json",
+          "enforcedBy": [
+            "observed"
           ]
         }
       ]

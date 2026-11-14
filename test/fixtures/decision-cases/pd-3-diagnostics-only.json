@@ -1,0 +1,43 @@
+{
+  "caseId": "pd-3-diagnostics-only",
+  "description": "The inspection's counterexample: an answer holding only unrelated diagnostic fields, which happen to carry every value a decision would (a contract identity, a revision, a run, a demonstration's number and state, a question's id and state, a unit, evidence). It is not a decision read, so it must be refused: not kept, and no claim is ever bound to it.",
+  "stands": {
+    "viewer": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "viewerRun": "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+  },
+  "delivered": {
+    "diagnostics": {
+      "principal": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "program": "gcp-integration",
+      "seen": [
+        {
+          "label": "program-decision.v1",
+          "value": "r2",
+          "run": "e2a4c6b8-0d1f-4a3c-9e5b-7d9f1b3d5e70",
+          "digest": "sha256:191ea1b2e486385081327c631f37b7e71d59ed58e12533cef0acd1c01e391499"
+        },
+        {
+          "number": 2,
+          "state": "done",
+          "evidence": [
+            "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+          ]
+        },
+        {
+          "id": "disturbance",
+          "state": "answered",
+          "evidence": [
+            "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+          ]
+        },
+        {
+          "unit": "3.1",
+          "evidence": [
+            "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+          ]
+        }
+      ]
+    }
+  },
+  "expect": "refused"
+}

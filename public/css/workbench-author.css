@@ -71,6 +71,14 @@ textarea.wb-au-input{resize:vertical}
 /* ---- part: requests (contracts/workbench/author/requests; src/views/workbench/author-requests.js). The RQ track's section. ---- */
 .wb-au-requests{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .wb-au-request{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.wb-au-request.is-refused{border-color:var(--danger-line)}
+.wb-au-request-h{margin:0;font-size:13.5px}
+.wb-au-request-sub{margin:0;font-size:12px;color:var(--muted)}
+.wb-au-request-ok{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--green)}
+.wb-au-request p.wb-au-err{display:flex;flex-wrap:wrap;margin:0}
+.wb-au-request p.wb-au-err a{color:var(--accent-light)}
+.wb-au-pointers{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0;padding:0;list-style:none;font-size:12px}
+.wb-au-pointers code{font-family:var(--mono);font-size:12px;color:var(--text);overflow-wrap:anywhere}
 /* ---- end part: requests ---- */
 
 /* ---- part: checks (contracts/workbench/author/checks; src/views/workbench/author-checks.js). The EV track's section. ---- */
@@ -86,17 +94,27 @@ textarea.wb-au-input{resize:vertical}
 .wb-au-chip.is-nonconforming{border-color:var(--danger-line);color:var(--danger)}
 .wb-au-check.is-correlated{border-color:rgba(var(--accent-rgb),.35)}
 .wb-au-check.is-nonconforming{border-color:var(--danger-line)}
+.wb-au-check-why{color:var(--muted);font-size:12.5px}
+.wb-au-check-sub{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+.wb-au-check-findings{display:flex;flex-direction:column;gap:4px;margin:0;padding:0 0 0 18px;font-size:12.5px}
+.wb-au-check-findings code,.wb-au-check-obligations code{font-family:var(--mono);font-size:12px;color:var(--text);overflow-wrap:anywhere}
+.wb-au-check-obligations{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.wb-au-check-obligations li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px}
+.wb-au-check .wb-au-chip.is-conforms,.wb-au-check .wb-au-chip.is-met,.wb-au-check .wb-au-chip.is-fulfilled{border-color:rgba(var(--green-rgb),.45);color:var(--green)}
+.wb-au-check .wb-au-chip.is-violates,.wb-au-check .wb-au-chip.is-violated,.wb-au-check .wb-au-chip.is-refused{border-color:var(--danger-line);color:var(--danger)}
+.wb-au-check .wb-au-chip.is-pending{border-color:var(--line-2);color:var(--muted)}
 /* ---- end part: checks ---- */
 
 /* ---- part: profile (contracts/workbench/author/profile; src/views/workbench/author-profile.js). The PR track's section. ---- */
 .wb-au-profile{display:flex;flex-direction:column;gap:10px}
 .wb-au-profile-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13.5px}
-.wb-au-chip.is-unresolved,.wb-au-chip.is-pending{border-color:var(--line-2);color:var(--muted)}
-.wb-au-chip.is-verified,.wb-au-chip.is-fulfilled{border-color:rgba(var(--green-rgb),.45);color:var(--green)}
-.wb-au-chip.is-refused{border-color:var(--danger-line);color:var(--danger)}
-.wb-au-obligations,.wb-au-forms{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.wb-au-obligations li,.wb-au-forms-opt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
-.wb-au-obligations code,.wb-au-forms-opt code{font-family:var(--mono);font-size:12px;color:var(--text)}
+.wb-au-chip.is-unresolved,.wb-au-chip.is-pending,.wb-au-chip.is-not-kept{border-color:var(--line-2);color:var(--muted)}
+.wb-au-chip.is-verified,.wb-au-chip.is-fulfilled,.wb-au-chip.is-retained{border-color:rgba(var(--green-rgb),.45);color:var(--green)}
+.wb-au-chip.is-refused,.wb-au-chip.is-conflict{border-color:var(--danger-line);color:var(--danger)}
+.wb-au-obligations,.wb-au-forms,.wb-au-assessments,.wb-au-deliveries{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.wb-au-obligations li,.wb-au-forms-opt,.wb-au-assessments li,.wb-au-deliveries li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.wb-au-obligations code,.wb-au-forms-opt code,.wb-au-assessments code,.wb-au-deliveries code{font-family:var(--mono);font-size:12px;color:var(--text);overflow-wrap:anywhere}
+.wb-au-why{flex-basis:100%;color:var(--muted);font-size:12.5px}
 .wb-au-forms-opt.is-current{border-color:rgba(var(--accent-rgb),.45);background:var(--panel-2)}
 /* ---- end part: profile ---- */
 

@@ -23,7 +23,7 @@ import { loadData } from '../lib/data.js';
  * }} OperationsPolicy
  *   The incident operations' intervals and bounds (v6, RI16; docs/incident-operations-plan.md 7.2, RD7, RD8). v7: the
  *   kept query outcome's bound and the contract id the person's advisory names in their own run's events and output.
- * @typedef {'service-conditions'|'incidents'|'incident'|'rehearsals'|'rehearsal'} QuerySurface
+ * @typedef {'service-conditions'|'incidents'|'incident'|'rehearsals'|'rehearsal'|'program'} QuerySurface
  *   The surface a declared estate query capability answers (workbench/query-capture surface; plan 3.5, RD7).
  * @typedef {{
  *   runsShown: number, accountsPerPrincipal: number, kindsMax: number, iterationsMax: number, invocationsMax: number,
@@ -58,10 +58,10 @@ import { loadData } from '../lib/data.js';
  *   draftsPerPrincipal: number, revisionsKept: number, titleMaxChars: number, importMaxChars: number, documentMaxBytes: number,
  *   lineMaxChars: number, inquiriesMax: number, variantsMax: number, casesMax: number, referencesMax: number,
  *   schemaMaxChars: number, sourceMaxChars: number, evaluationMs: number, checksKept: number, evidenceMaxBytes: number,
- *   projection: {rulesMax: number, outputMaxBytes: number},
+ *   projection: {rulesMax: number, outputMaxBytes: number, omittedListed: number},
  *   grammarForms: Readonly<Record<AuthoringConcern, ProjectionRules>>,
  *   delivery: {admissionMaxBytes: number, attachmentMaxBytes: number},
- *   verification: {obligationClaims: string, execution: {resultContract: string, profile: string}},
+ *   verification: {snapshotMaxBytes: number, obligationClaims: string, execution: {resultContract: string, profile: string}},
  *   profilesKept: number,
  * }} AuthoringPolicy
  *   The capability drafts' bounds (docs/capability-authoring-port-assessment.md; policy/workbench v7 authoring). v9

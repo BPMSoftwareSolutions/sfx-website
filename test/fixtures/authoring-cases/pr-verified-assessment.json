@@ -1,0 +1,238 @@
+{
+  "caseId": "pr-verified-assessment",
+  "subject": "harbour berth allocation",
+  "description": "An approved profile check resolves the document's profile definition and verifies this candidate: the definition is retained and its forms selected, and the assessment is drawn verified with the obligation the producer claimed fulfilled (with its evidence) and the one it declares but did not claim pending. A rename changes no meaning, so the assessment stays verified.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "harbour-berth-allocation-profile.v1"
+      },
+      "feature": {
+        "capabilityId": "allocate-harbour-berth",
+        "intent": "Allocate a berth to an arriving vessel",
+        "outcome": "A berth deep and long enough for the vessel, or a queue position",
+        "inquiries": [
+          "Which berth does the vessel take?"
+        ],
+        "scenario": {
+          "given": "a vessel of forty metres arriving at high tide",
+          "when": "a berth is allocated",
+          "then": "the berth is long enough and deep enough for it"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "allocate-harbour-berth-request.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "vesselId",
+              "lengthMetres"
+            ],
+            "properties": {
+              "vesselId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lengthMetres": {
+                "type": "number",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "allocate-harbour-berth.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "berth"
+            ],
+            "properties": {
+              "berth": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "ACCEPTED",
+            "classification": "success"
+          },
+          {
+            "variantId": "REFUSED",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "harbour-berth-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "select berth from berths where length_metres >= :length_metres order by length_metres limit 1"
+        },
+        "references": [
+          {
+            "role": "table",
+            "ref": "harbour-berths"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "a forty metre vessel",
+            "input": {
+              "vesselId": "V-0042",
+              "lengthMetres": 40
+            },
+            "expect": {
+              "path": "$.berth",
+              "equals": "B2"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "a forty metre vessel": "valid"
+    }
+  },
+  "checks": [
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-harbour-profile",
+        "profile": {
+          "id": "harbour-berth-allocation-profile.v1",
+          "revision": "1",
+          "digest": "sha256:7b1c518738fb254f6eddaf68ff25b0862487f9aa1ce118430cc935cd9a45f9c2"
+        },
+        "producerContract": {
+          "id": "harbour-profile-result.v1",
+          "revision": "1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "profile",
+              "definition"
+            ]
+          }
+        },
+        "result": {
+          "profile": {
+            "id": "harbour-berth-allocation-profile.v1",
+            "revision": "1",
+            "digest": "sha256:7b1c518738fb254f6eddaf68ff25b0862487f9aa1ce118430cc935cd9a45f9c2"
+          },
+          "definition": {
+            "id": "harbour-berth-allocation-profile.v1",
+            "revision": "1",
+            "forms": {
+              "proof": {
+                "contractId": "harbour-berth-proof-request.v1",
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "capabilityId",
+                    "cases"
+                  ],
+                  "properties": {
+                    "capabilityId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "cases": {
+                      "type": "array",
+                      "minItems": 1
+                    }
+                  }
+                },
+                "projection": [
+                  {
+                    "from": "/document/feature/capabilityId",
+                    "to": "/capabilityId"
+                  },
+                  {
+                    "from": "/document/proof/cases/*/input",
+                    "to": "/cases/*/given"
+                  },
+                  {
+                    "from": "/document/proof/cases/*/expect",
+                    "to": "/cases/*/then"
+                  }
+                ]
+              }
+            },
+            "obligations": [
+              {
+                "id": "berth-depth-reviewed",
+                "description": "The berth's depth was reviewed against the vessel's draught."
+              },
+              {
+                "id": "tide-window-checked",
+                "description": "The tide window was checked for the arrival."
+              }
+            ]
+          },
+          "obligations": [
+            {
+              "id": "berth-depth-reviewed",
+              "state": "fulfilled"
+            }
+          ]
+        }
+      },
+      "expect": "bound",
+      "then": {
+        "edit": "rename",
+        "fields": {
+          "title": "Harbour berth allocation, renamed"
+        },
+        "expect": "bound"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "after": "checks",
+      "boundary": "profile-verified",
+      "subject": "view",
+      "pointer": "/profileVerification",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/fulfilledAssessment",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-delivery",
+      "subject": "view",
+      "pointer": "/profileDeliveries/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/retainedDelivery",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    },
+    {
+      "after": "checks",
+      "boundary": "profile-forms",
+      "subject": "view",
+      "pointer": "/forms/selected",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/authoring-profile/v1.json#/$defs/profileSelection",
+        "provenance": "Consumer qualification of the profile part (docs/authoring-conformance-plan.md 6.5): the drawn view held to the consumer-owned profile grammar. The estate answer is a test double; this case does not certify live publication."
+      }
+    }
+  ]
+}

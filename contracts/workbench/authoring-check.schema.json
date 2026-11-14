@@ -217,9 +217,12 @@
             "execution-contract-absent",
             "snapshot-unavailable",
             "snapshot-mismatch",
-            "evaluation-unavailable",
-            "schema-invalid"
-          ]
+            "snapshot-too-large",
+            "schema-unsupported",
+            "schema-invalid",
+            "evaluation-unavailable"
+          ],
+          "$comment": "Why the result was not evaluated: the final call named no result contract (execution-contract-absent); the established scenario read answered that it has no such declaration (snapshot-unavailable); it answered another contract, another revision or other bytes than the execution's pin (snapshot-mismatch); the pinned schema is past policy/workbench authoring.verification.snapshotMaxBytes, so it is not kept and pins nothing (snapshot-too-large); it uses a keyword the consumer's vocabulary does not hold (schema-unsupported); it does not compile (schema-invalid); the evaluation passed its time or depth bound (evaluation-unavailable)."
         },
         "errors": {
           "type": "array",
@@ -269,7 +272,7 @@
           }
         }
       ],
-      "$comment": "The kept result against the snapshot's schema, evaluated by the consumer's own evaluator: conforms, violates (its first 50 findings), or unavailable with why. A producer schema of true conforms but never lowers the consumer minimum."
+      "$comment": "The kept result against the snapshot's schema, evaluated by the consumer's own evaluator (the vocabulary and evaluator construction uses): conforms, violates (its first 50 findings), or unavailable with why. A producer schema of true conforms but never lowers the consumer minimum."
     },
     "minimum": {
       "type": "object",
@@ -292,7 +295,8 @@
             "profile-mismatch",
             "obligation-claims-malformed",
             "record-invalid"
-          ]
+          ],
+          "$comment": "Why the minimum is not met: the final call named no execution profile (execution-profile-absent); no snapshot is kept, so the record has no contract (snapshot-absent); the execution profile does not name the document's profile id, or not the digest of the definition the person retained for that id and revision (profile-mismatch); the result's obligation claims (policy/workbench authoring.verification.obligationClaims) are not an array of distinct {id, state} (obligation-claims-malformed); the record is refused by workbench/authoring-verification v1 (record-invalid)."
         },
         "problems": {
           "type": "array",
@@ -359,7 +363,7 @@
         },
         "result": {
           "type": "object",
-          "$comment": "The final call's own result, verbatim, when it fits policy/workbench authoring.evidenceMaxBytes."
+          "$comment": "The run's own result (its invocationResult), verbatim, when it fits policy/workbench authoring.evidenceMaxBytes: preserved as delivered whatever the binding, and about this check's request only when the binding is exact."
         },
         "resultDigest": {
           "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest",
@@ -517,6 +521,74 @@
                 "type": "object"
               }
             },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "A conformance verdict is about the kept snapshot.",
+          "if": {
+            "required": [
+              "conformance"
+            ],
+            "properties": {
+              "conformance": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "conforms",
+                      "violates"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "snapshot"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "A kept snapshot was evaluated.",
+          "if": {
+            "required": [
+              "snapshot"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "conformance"
+            ],
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "A met minimum keeps its record.",
+          "if": {
+            "required": [
+              "minimum"
+            ],
+            "properties": {
+              "minimum": {
+                "properties": {
+                  "state": {
+                    "const": "met"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "verification"
+            ],
             "type": "object"
           }
         }

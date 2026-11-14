@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v1.json",
+  "title": "Consumer decision claims are bound to one delivered estate decision record",
+  "description": "C05/C09, the source verification docs/consumer-stability-contract.md requires beside the structural gate (observed/consumer-program-authority): \"Receipt identity, revision and evidence references must be checked against actual estate delivery; a source-verified observation must accompany that migration.\" One observation per claim an actual program model emitted by the running server shows with a receipt (a demonstration's or a question's state, or next): the claim's place in the model and what it shows, its receipt, its binding (workbench/program-decision programBinding), and every answer the API gave to the established run output read of the run the binding names, as the API answered it. For each such delivery the observer reports whether the API recorded that run's admission through the established admission; whether the binding's output digest is that answer's SHA-256 (identity of the delivery); the value its record pointer names in that answer's outcome (the one place the decision's contract fixes, never a search); and, resolving only the binding's own pointers inside that one record, the exact places where the claim's shown subject and state, the receipt's revision and contract identity and each of the receipt's evidence references are, and any evidence of the bound claim the receipt leaves out. It knows no domain, member name or vocabulary, and decides nothing: a claim passes only when one delivery of an admitted run, with the bound digest, holds a whole valid decision record at the bound place whose bound members are exactly what the board shows. Values that merely appear elsewhere in an output count for nothing.",
+  "$comment": "New 2026-11-14 (track PA, docs/consumer-stability-audit.md F02, migration step 2). Revised the same day after an inspection reproduced a false positive in its first form, which looked for matching values anywhere in an output and so accepted an output holding only unrelated diagnostic fields: the binding (workbench/decision-binding) now fixes every place, the record is validated whole against workbench/program-decision, and the delivery is identified by run and output digest. Measured by test/helpers/consumer-delivery.js in the program crawl (test/helpers/workbench-program.js), whose decisions are the JSON case documents of test/fixtures/decision-cases/ delivered through approved runs of the declared action program-decision against the fake API; each case's own expectation is observed/consumer-decision-cases. Reuses the authority receipt of observed/consumer-program-authority v1 unchanged. An observer must produce at least one value or the generic suite fails, so an empty crawl cannot turn it green.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim",
+    "receipt",
+    "binding",
+    "deliveries"
+  ],
+  "properties": {
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "shows"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "$comment": "Where the claim sits in the program model (a JSON pointer; empty for next)."
+        },
+        "shows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          },
+          "$comment": "What the board shows for it, in the binding's order: its subject (a demonstration's number, a question's id, next's unit), then its state when it has one."
+        }
+      }
+    },
+    "receipt": {
+      "$ref": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v1.json#/$defs/authorityReceipt"
+    },
+    "binding": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json#/$defs/programBinding"
+    },
+    "deliveries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/delivery"
+      },
+      "contains": {
+        "$ref": "#/$defs/holds"
+      },
+      "$comment": "Every answer to the output read of the bound run. At least one must hold every fact at its bound place."
+    }
+  },
+  "$defs": {
+    "locations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "admitted",
+        "digest",
+        "shows",
+        "revision",
+        "contractId",
+        "evidenceRefs",
+        "omitted"
+      ],
+      "properties": {
+        "runId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "admitted": {
+          "type": "boolean",
+          "$comment": "Whether the API recorded this run's admission through the established admission (POST /runs answered with this run id)."
+        },
+        "digest": {
+          "$ref": "#/$defs/locations",
+          "$comment": "[\"\"] when the binding's output digest is the SHA-256 of this whole answer's bytes; empty otherwise."
+        },
+        "record": {
+          "$comment": "The value the binding's record pointer names in this answer's outcome; absent when it names nothing."
+        },
+        "shows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/locations"
+          },
+          "$comment": "One list per value the claim shows: the place of the bound member (the subject, then the state, of the bound claim's object in the record) when it equals that value."
+        },
+        "revision": {
+          "$ref": "#/$defs/locations",
+          "$comment": "The place of the record's bound revision member when it equals the receipt's revision."
+        },
+        "contractId": {
+          "$ref": "#/$defs/locations",
+          "$comment": "The place of the record's bound contract identity member when it equals the receipt's."
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/locations"
+          },
+          "$comment": "One list per evidence reference of the receipt, in its order: the answer's own run id when it is the delivered run, or the places in the bound claim's evidence list that equal it."
+        },
+        "omitted": {
+          "$ref": "#/$defs/locations",
+          "$comment": "The places of the bound claim's evidence the receipt leaves out (C09: the estate's evidence is preserved, never trimmed)."
+        }
+      }
+    },
+    "holds": {
+      "$comment": "A delivery of a run admitted through the established admission, with the bound digest, holding a whole valid decision record at the bound place whose bound members are exactly what the board and its receipt show.",
+      "type": "object",
+      "required": [
+        "admitted",
+        "digest",
+        "record",
+        "shows",
+        "revision",
+        "contractId",
+        "evidenceRefs",
+        "omitted"
+      ],
+      "properties": {
+        "admitted": {
+          "const": true
+        },
+        "digest": {
+          "type": "array",
+          "minItems": 1
+        },
+        "record": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/program-decision/v1.json"
+        },
+        "shows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1
+          }
+        },
+        "revision": {
+          "type": "array",
+          "minItems": 1
+        },
+        "contractId": {
+          "type": "array",
+          "minItems": 1
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1
+          }
+        },
+        "omitted": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "claim": {
+        "at": "/questions/3",
+        "shows": [
+          "disturbance",
+          "answered"
+        ]
+      },
+      "receipt": {
+        "owner": "estate",
+        "contractId": "program-decision.v1",
+        "revision": "r2",
+        "evidenceRefs": [
+          "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+          "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+        ]
+      },
+      "binding": {
+        "runId": "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+        "outputDigest": "sha256:58b1d0f30f8a5c3f6b02f2f5e0c9d2b7a1e3c5d7f9b1d3f5a7c9e1b3d5f7a9c1",
+        "record": "/decision/record",
+        "claim": "/questions/1",
+        "subject": "/id",
+        "state": "/state",
+        "evidence": "/evidence",
+        "revision": "/revision",
+        "contractId": "/contractId"
+      },
+      "deliveries": [
+        {
+          "runId": "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+          "admitted": true,
+          "digest": [
+            ""
+          ],
+          "record": {
+            "contractId": "program-decision.v1",
+            "programId": "gcp-integration",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "revision": "r2",
+            "issuedAt": "2026-11-14T15:20:00.000Z",
+            "next": {
+              "unit": "3.1",
+              "evidence": [
+                "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+              ]
+            },
+            "demonstrations": [
+              {
+                "number": 1,
+                "state": "in-progress",
+                "evidence": [
+                  "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+                ]
+              },
+              {
+                "number": 2,
+                "state": "done",
+                "evidence": [
+                  "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+                ]
+              },
+              {
+                "number": 3,
+                "state": "not-started",
+                "evidence": []
+              }
+            ],
+            "questions": [
+              {
+                "id": "which-provider",
+                "state": "open",
+                "evidence": []
+              },
+              {
+                "id": "disturbance",
+                "state": "answered",
+                "evidence": [
+                  "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+                ]
+              }
+            ]
+          },
+          "shows": [
+            [
+              "/output/decision/record/questions/1/id"
+            ],
+            [
+              "/output/decision/record/questions/1/state"
+            ]
+          ],
+          "revision": [
+            "/output/decision/record/revision"
+          ],
+          "contractId": [
+            "/output/decision/record/contractId"
+          ],
+          "evidenceRefs": [
+            [
+              "/runId"
+            ],
+            [
+              "/output/decision/record/questions/1/evidence/0"
+            ]
+          ],
+          "omitted": []
+        }
+      ]
+    }
+  ]
+}

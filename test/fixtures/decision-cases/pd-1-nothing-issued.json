@@ -1,0 +1,17 @@
+{
+  "caseId": "pd-1-nothing-issued",
+  "description": "The estate answers that it retained no decision about the viewer in this program (the outcome contract's first example): kept as read, with no record, and the board shows no claim.",
+  "stands": {
+    "viewer": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "viewerRun": "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+  },
+  "delivered": {
+    "contractId": "program-decision-read.v1",
+    "status": "READ",
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "programId": "gcp-integration",
+    "readAt": "2026-11-14T15:00:00.000Z",
+    "decision": null
+  },
+  "expect": "not-issued"
+}

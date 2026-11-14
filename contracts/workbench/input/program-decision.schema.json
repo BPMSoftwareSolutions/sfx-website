@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/program-decision/v1.json",
+  "title": "Program decision post",
+  "description": "\"Ask the estate\" on a program's board (docs/consumer-stability-audit.md F02, migration step 2; C05): proposes one action turn of the declared action that keeps program (policy/workbench actions: program-decision, the estate capability read-program-decision), in a conversation of its own in the board's project, its payload the viewer and the board's program. It admits nothing: the turn waits for the person's approval on its card (the action post, W1), and the decision the approved run delivers is kept (workbench/query-capture surface program) and displayed on the board with its receipts. The action, its capability and its payload come from the policy, the route and the session, never from this post.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "program-decision"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "program-decision"
+    }
+  ]
+}

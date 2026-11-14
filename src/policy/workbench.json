@@ -185,7 +185,8 @@
     "evidenceMaxBytes": 32768,
     "projection": {
       "rulesMax": 64,
-      "outputMaxBytes": 262144
+      "outputMaxBytes": 262144,
+      "omittedListed": 200
     },
     "grammarForms": {
       "feature": [
@@ -268,6 +269,7 @@
       "attachmentMaxBytes": 262144
     },
     "verification": {
+      "snapshotMaxBytes": 65536,
       "obligationClaims": "/obligations",
       "execution": {
         "resultContract": "/resultContract",

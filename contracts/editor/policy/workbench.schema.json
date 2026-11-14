@@ -495,7 +495,7 @@
     "actions": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1), and one whose declaration is missing is not offered, never stubbed (X8). Source of the generated enum workbench-action-ids (scripts/contracts/sources/actions.mjs reads these properties: every action this contract permits, so a stored action turn stays readable whatever the shipped file declares, X10). v6 (A1; PERSON TRACK shared edit, this member and $defs declaredAction only): each entry is a declaredAction, every member const: approve-plan, whose capability is declared and whose input contract P0.2(j) read on 2026-11-14 (docs/records/incident-evidence-2026-11-14.json p02j), with its body contract external/sfx-api/action-approve-plan and its role operations (RI3); optional, so the shipped src/policy/workbench.json declares none and nothing is offered (X8); a crawl's policy declares it (the U8 precedent). Pinning it in the shipped file is a policy change and a review (RI3), not this build. render-page joins when its input contract's constants are read (P0.2(j) recorded render-markdown-html-page-request.v1's members and keywords, not its const, oneOf and pattern values) and an outcome names it (A2, U11); evaluate joins when unit 9 declares its capability (FE1, 2026-11-14: the catalogue does not), with keeps evaluation. v7 (U8, corrected 2026-11-14): retrieve-page, the review's Page tab retrieving the delivered page through the estate capability read-retained-artifact (declared: the catalogue read of 2026-11-14), the established admission and the run output read; it keeps artifact.",
+      "$comment": "v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1), and one whose declaration is missing is not offered, never stubbed (X8). Source of the generated enum workbench-action-ids (scripts/contracts/sources/actions.mjs reads these properties: every action this contract permits, so a stored action turn stays readable whatever the shipped file declares, X10). v6 (A1; PERSON TRACK shared edit, this member and $defs declaredAction only): each entry is a declaredAction, every member const: approve-plan, whose capability is declared and whose input contract P0.2(j) read on 2026-11-14 (docs/records/incident-evidence-2026-11-14.json p02j), with its body contract external/sfx-api/action-approve-plan and its role operations (RI3); optional, so the shipped src/policy/workbench.json declares none and nothing is offered (X8); a crawl's policy declares it (the U8 precedent). Pinning it in the shipped file is a policy change and a review (RI3), not this build. render-page joins when its input contract's constants are read (P0.2(j) recorded render-markdown-html-page-request.v1's members and keywords, not its const, oneOf and pattern values) and an outcome names it (A2, U11); evaluate joins when unit 9 declares its capability (FE1, 2026-11-14: the catalogue does not), with keeps evaluation. v7 (U8, corrected 2026-11-14): retrieve-page, the review's Page tab retrieving the delivered page through the estate capability read-retained-artifact (declared: the catalogue read of 2026-11-14), the established admission and the run output read; it keeps artifact. Track PA (2026-11-14, docs/consumer-stability-audit.md F02, migration step 2): program-decision, a program board asking the estate for its decision about the person's progression and assessment, through the estate capability read-program-decision, which keeps program (workbench/query-capture). The catalogue read of 2026-11-14 (840 entries, GET only) declares no capability that issues or reads a program's progression or assessment (read-project-tracker, read-task-priority-queue and read-task-disposition read the estate's own project tracker's tasks, read-flight-progress and read-flight-closure an agent's flight, verify-objective-fulfillment one published artifact), so read-program-decision is authored as an estate unit for the owner's approval (scripts/gcp-integration/queries/, external/sfx-estate/program-decision*): the entry is permitted here so that a crawl's policy can declare it (the U8 precedent) and the decision is observed arriving through the established admission and run output read; the shipped src/policy/workbench.json declares none, so nothing is offered (X8) and every board says not declared until the estate declares the capability and the policy declares the action (a policy change and a review, RI3).",
       "properties": {
         "approve-plan": {
           "type": "object",
@@ -556,6 +556,38 @@
             },
             "keeps": {
               "const": "artifact"
+            }
+          }
+        },
+        "program-decision": {
+          "type": "object",
+          "allOf": [
+            {
+              "$ref": "#/$defs/declaredAction"
+            }
+          ],
+          "$comment": "A program's board (docs/gcp-integration-plan.md 6.10; track PA, C05): read-program-decision, authored as an estate unit (scripts/gcp-integration/queries/wiring.json, flight Q7) and not declared in the catalogue of 2026-11-14. Its input is program-decision-request.v1 (external/sfx-estate/program-decision-request: closed; principalId and programId, both required), mirrored by external/sfx-api/action-program-decision; its outcome is program-decision-read.v1 (external/sfx-estate/program-decision-read: the latest decision retained about the caller's progression through the program, program-decision.v1, or null). Proposed from the board (about none), its payload the viewer and the board's program (the consumer's grammar, workbench/program-decision), approved on its card (W1), admitted once with the person's own bearer through the established admission (W2), followed and read through the established run and run output reads; a viewer holding workbench may propose and approve it, since the decision is about their own progression (W6). Its result is kept as program: the kept decision the board displays with receipts.",
+          "properties": {
+            "capability": {
+              "const": "read-program-decision"
+            },
+            "namespace": {
+              "const": "sidefx:capabilities"
+            },
+            "inputContract": {
+              "const": "program-decision-request.v1"
+            },
+            "approval": {
+              "const": "card"
+            },
+            "about": {
+              "const": "none"
+            },
+            "role": {
+              "const": "workbench"
+            },
+            "keeps": {
+              "const": "program"
             }
           }
         }
@@ -1153,20 +1185,27 @@
           "additionalProperties": false,
           "required": [
             "rulesMax",
-            "outputMaxBytes"
+            "outputMaxBytes",
+            "omittedListed"
           ],
           "properties": {
             "rulesMax": {
               "type": "integer",
               "minimum": 1,
               "maximum": 200,
-              "$comment": "Rules one form may apply: at most workbench/authoring-profile v1 rules' 200. A form with more is refused (rules-exceeded)."
+              "$comment": "Rules one form may apply: at most workbench/authoring-profile v1 rules' 200. A form with more is refused (rules-exceeded). 64: the grammar's largest form has 7 rules and the qualified declared forms at most 5, so a form an order of magnitude larger still applies; the work stays bounded (each rule copies at most the source once per array index its * segments reach, and the copying stops at outputMaxBytes)."
             },
             "outputMaxBytes": {
               "type": "integer",
               "minimum": 1024,
               "maximum": 1048576,
-              "$comment": "A projected request's canonical-json.v1 text, in UTF-8 bytes: at most the request view's and the attachment's 1048576. A projection past it is refused (expansion-exceeded), never cut. A form may copy a member more than once, so it is twice documentMaxBytes."
+              "$comment": "A projected request's canonical-json.v1 text, in UTF-8 bytes: at most the request view's and the attachment's 1048576. A projection past it is refused (expansion-exceeded), never cut. Twice documentMaxBytes: the grammar's own forms carry each member of an accepted document at most once (with the capability id and member names), so every grammar request fits with half the bound to spare, and a declared form may carry the document's members about twice over (a member copied to two places) before it is refused."
+            },
+            "omittedListed": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "$comment": "The members of the document a request leaves out that the page lists one by one: at most workbench/author/requests v1 omitted's 200; past it the page says how many more there are (omittedMore), never drops them silently. 200: the grammar's forms leave out at most about a dozen members, so only a declared form that copies a few members of every element of a long array reaches it."
             }
           },
           "$comment": "The closed, data-only projection grammar's work and expansion bounds (src/lib/authoring-projection.js receives them injected)."
@@ -1228,9 +1267,16 @@
           "additionalProperties": false,
           "required": [
             "obligationClaims",
-            "execution"
+            "execution",
+            "snapshotMaxBytes"
           ],
           "properties": {
+            "snapshotMaxBytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 262144,
+              "$comment": "The execution-pinned producer schema a check's evidence keeps verbatim, as canonical-json.v1 bytes (authoring-check v1 snapshot). Past it the schema is not kept, so it pins nothing: conformance is unavailable (snapshot-too-large) and the evidence is only correlated."
+            },
             "obligationClaims": {
               "type": "string",
               "maxLength": 200,
@@ -1417,7 +1463,7 @@
     "bundled:workbench.authoring-profile.v1": {
       "title": "Retained profile definition",
       "description": "A profile definition a person's approved profile check delivered, retained for reuse by all their capability drafts (collection `authoring-profiles`, key p<principal>.<id digest>; docs/authoring-conformance-plan.md 6.3, 6.5): the definition's identity, revision and canonical digest, the obligations it declares and the request forms it declares per concern, and where it came from (the draft, check, run and output it was read from). Immutable: written once, create-only. Definitions carry no fulfilled state: a candidate's assessment is separate (workbench/authoring-verification v1 profileState). Also the consumer-owned grammars of a delivery, a definition, a form and its projection rules, and a draft's form selection.",
-      "$comment": "Consumer-owned grammar, not an estate answer contract: a delivered definition is applied by generic code as data, and one outside this grammar is not retained (the page says why). The checks code cannot express in a schema are the retention rules: a delivery's definition.id and definition.revision equal its profile.id and profile.revision, its profile.digest is the canonical-json.v1 digest of its definition, and its profile.id is the document's profile id the check asked about. The id digest in the key is the canonical-json.v1 digest of {id, revision}, hex only.",
+      "$comment": "Consumer-owned grammar, not an estate answer contract: a delivered definition is applied by generic code as data, and one outside this grammar is not retained (the page says why: #/$defs/outcome). The checks code cannot express in a schema are the retention rules (src/lib/authoring-profile.js deliveryOf, verdictOf): only an exact answer delivers; its result was kept whole; a delivery's definition.id and definition.revision equal its profile.id and profile.revision, its profile.digest is the canonical-json.v1 digest of its definition, and its profile.id is the document's profile id the check asked about; and the answer was not judged nonconforming (its pinned producer contract or the consumer minimum violated). A definition id and revision is kept once and never rewritten: a later delivery of the same id and revision with other bytes is a conflict, not a replacement. The id digest in the key is the canonical-json.v1 digest of {id, revision}, hex only. The qualification definitions at the end (verifiedAssessment and the others) are what case documents (workbench/authoring-case requirements) hold the drawn view to, through observed/authoring-contract-fidelity.",
       "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/retained",
       "$defs": {
         "documentId": {
@@ -1674,7 +1720,280 @@
               }
             }
           ],
-          "$comment": "A draft's form selection (draft state, not semantics: it makes no revision): the grammar's own forms, or the forms of one retained definition of the document's profile id. A selection whose id is not the document's profile id is not applicable: the grammar's forms are used and the page says so."
+          "$comment": "A draft's form selection (draft state, not semantics: it makes no revision): the grammar's own forms, or the forms of one retained definition of the document's profile id. A selection whose id is not the document's profile id, or whose definition is no longer kept, is not applicable: the grammar's forms are used and the page says so."
+        },
+        "refusal": {
+          "enum": [
+            "result-omitted",
+            "not-a-delivery",
+            "definition-mismatch",
+            "digest-mismatch",
+            "profile-mismatch",
+            "nonconforming"
+          ],
+          "$comment": "Why an answered profile check's result was not retained. result-omitted: the result was larger than a check keeps, so nothing can be read from it; not-a-delivery: it does not hold a profile pin and a definition in this grammar; definition-mismatch: the definition's id or revision is not the pin's; digest-mismatch: the pin's digest is not the canonical-json.v1 digest of the definition; profile-mismatch: the definition is for another profile than the document named when the check was asked; nonconforming: the answer violated its pinned producer contract or the consumer minimum (workbench/authoring-check v1 conformance, minimum), so the consumer acts on nothing it delivered."
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checkId",
+            "outcome"
+          ],
+          "properties": {
+            "checkId": {
+              "$ref": "#/$defs/bundled:workbench.authoring-defs.v1/$defs/checkId"
+            },
+            "outcome": {
+              "enum": [
+                "retained",
+                "conflict",
+                "not-kept",
+                "refused"
+              ],
+              "$comment": "retained: the definition it delivered is kept (by this check, or already, with the same bytes); conflict: another definition with the same id and revision is kept, and a kept revision is never rewritten; not-kept: a valid delivery that is not kept now (a person keeps policy/workbench authoring.profilesKept definitions; the oldest unused go first, and one in use is never dropped); refused: not a delivery the consumer retains (reason)."
+            },
+            "reason": {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/refusal"
+            },
+            "profile": {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/pin",
+              "$comment": "The pin the answer named, once it held the delivery grammar."
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "outcome": {
+                    "const": "refused"
+                  }
+                },
+                "required": [
+                  "outcome"
+                ]
+              },
+              "then": {
+                "required": [
+                  "reason"
+                ]
+              },
+              "else": {
+                "required": [
+                  "profile"
+                ],
+                "not": {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "result-omitted",
+                      "not-a-delivery"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "profile"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "definition-mismatch",
+                      "digest-mismatch",
+                      "profile-mismatch"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              },
+              "then": {
+                "required": [
+                  "profile"
+                ]
+              }
+            }
+          ],
+          "$comment": "What the consumer did with one answered (exact) profile check's delivery, derived from the check's kept evidence, the document it was asked about and the person's retained definitions: never stored, never silent."
+        },
+        "verifiedAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/resolvedProfile"
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "verified"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: a candidate assessment drawn verified, about the current candidate and the profile pin of the forms in use. The shared profile observation (observed/authoring-profile-scope) holds its subject, profile, obligations and evidence to the stored check, the admitted run and its read-back output."
+        },
+        "fulfilledAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/verifiedAssessment"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "obligations": {
+                  "type": "array",
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "state"
+                    ],
+                    "properties": {
+                      "state": {
+                        "const": "fulfilled"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: a verified assessment with at least one obligation the producer claimed fulfilled for this candidate (workbench/authoring-verification v1 requires its evidence)."
+        },
+        "staleAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/resolvedProfile"
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "stale"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: an assessment drawn stale, with its original subject: made for an earlier candidate, or against another profile pin than the forms in use."
+        },
+        "unresolvedAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/profileState"
+            },
+            {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "unresolved"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: no accepted assessment for the draft."
+        },
+        "retainedDelivery": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/outcome"
+            },
+            {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "properties": {
+                "outcome": {
+                  "const": "retained"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: an answered profile check whose definition is kept."
+        },
+        "refusedDelivery": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/outcome"
+            },
+            {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "properties": {
+                "outcome": {
+                  "const": "refused"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: an answered profile check whose result is not retained, with the reason the page shows."
+        },
+        "grammarSelection": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/selection"
+            },
+            {
+              "type": "object",
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "const": "grammar"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: a draft whose checks use the grammar's own forms."
+        },
+        "profileSelection": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-profile.v1/$defs/selection"
+            },
+            {
+              "type": "object",
+              "required": [
+                "source"
+              ],
+              "properties": {
+                "source": {
+                  "const": "profile"
+                }
+              }
+            }
+          ],
+          "$comment": "Qualification: a draft whose checks use the forms of a retained definition."
         }
       },
       "examples": [
@@ -2625,8 +2944,8 @@
     },
     "bundled:workbench.query-capture.v1": {
       "title": "Kept query outcome",
-      "description": "What an approved run of a declared estate query capability answered, as the content store keeps it (collection `captures`, key `<surface>.<sequence>`, or `<surface>.<subject>.<sequence>` for one incident or one rehearsal; docs/incident-operations-plan.md 3.5, 7.3, RD7): the run's outcome as its run's output answered it, whose approved run it was (capturedBy), the run, when it was read at the run's end, and the SHA-256 of the output's bytes. The surfaces render the latest capture and say whose it is and how old; viewing or polling reads the store only, and refreshing is a new approved run. Validated before every write and after every read (src/store/content/documents.js).",
-      "$comment": "The boundary correction of 2026-11-14 (docs/sfx-api-foundation-boundary.md): the business reads are estate capabilities, never Host operations, so nothing here is an answer of the Host: it is the consumer's own storage of an outcome the established run reads (readRunOutput) delivered. RI2: what is kept is always someone's approved run (capturedBy, runId, readAt and digest required); the workbench keeps no incident, condition or rehearsal of its own. RI7: create-only, never updated (a second write of a key fails and changes nothing). Kept by the results seam (src/server/workbench/captures.js) when a declared action's keeps names the surface (policy/workbench declaredAction keeps; none is declared: the catalogue declares none of 3.5's query capabilities, 2026-11-14), from the run's output when its members hold the surface's outcome here and its bytes are within policy/workbench operations.captureMaxBytes (X4); otherwise nothing is kept. X10: each record is kept as answered and never validated against its record contract (invariant G), so a record's new version never makes a capture unreadable; this contract changes only additively, or with a declared migration on read. The examples' records are the estate's record contracts' own examples (contracts/external/sfx-estate/), as the crawls seed them.",
+      "description": "What an approved run of a declared estate query capability answered, as the content store keeps it (collection `captures`, key `<surface>.<sequence>`, or `<surface>.<subject>.<sequence>` for one incident, one rehearsal or one program's decision; docs/incident-operations-plan.md 3.5, 7.3, RD7): the run's outcome as its run's output answered it, whose approved run it was (capturedBy), the run, when it was read at the run's end, and the SHA-256 of the output's bytes. The surfaces render the latest capture and say whose it is and how old; viewing or polling reads the store only, and refreshing is a new approved run. Validated before every write and after every read (src/store/content/documents.js).",
+      "$comment": "The boundary correction of 2026-11-14 (docs/sfx-api-foundation-boundary.md): the business reads are estate capabilities, never Host operations, so nothing here is an answer of the Host: it is the consumer's own storage of an outcome the established run reads (readRunOutput) delivered. RI2: what is kept is always someone's approved run (capturedBy, runId, readAt and digest required); the workbench keeps no incident, condition or rehearsal of its own. RI7: create-only, never updated (a second write of a key fails and changes nothing). Kept by the results seam (src/server/workbench/captures.js) when a declared action's keeps names the surface (policy/workbench declaredAction keeps; none is declared: the catalogue declares none of 3.5's query capabilities, 2026-11-14), from the run's output when its members hold the surface's outcome here and its bytes are within policy/workbench operations.captureMaxBytes (X4); otherwise nothing is kept. X10: each record is kept as answered and never validated against its record contract (invariant G), so a record's new version never makes a capture unreadable; this contract changes only additively, or with a declared migration on read. The examples' records are the estate's record contracts' own examples (contracts/external/sfx-estate/), as the crawls seed them. Track PA (2026-11-14, docs/consumer-stability-audit.md F02, migration step 2; an additive change of v1 before it is released): the surface program keeps an estate decision about one person's progression through a program and its assessment, as an approved read-program-decision run answered it (external/sfx-estate/program-decision-read: READ with the latest decision retained for the caller, or null when none was), its subject the program it names. The decision itself holds the consumer's grammar (workbench/program-decision v1): a decision that does not is not kept, so the board never displays a claim it could not verify against what was delivered. The board renders the viewer's own latest decision for its program with receipts built from it (src/server/workbench/programs.js); nothing on the board computes progression or assessment (C05, C10).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -2643,8 +2962,8 @@
         "id": {
           "type": "string",
           "maxLength": 84,
-          "pattern": "^(?:(?:service-conditions|incidents|rehearsals)|(?:incident|rehearsal)\\.[A-Za-z0-9][A-Za-z0-9_-]{0,63})\\.(?:0|[1-9][0-9]{0,8})$",
-          "$comment": "The storage key: the surface, the subject for one incident or one rehearsal, then the sequence."
+          "pattern": "^(?:(?:service-conditions|incidents|rehearsals)|(?:incident|rehearsal|program)\\.[A-Za-z0-9][A-Za-z0-9_-]{0,63})\\.(?:0|[1-9][0-9]{0,8})$",
+          "$comment": "The storage key: the surface, the subject for one incident, one rehearsal or one program, then the sequence."
         },
         "surface": {
           "$ref": "#/$defs/bundled:workbench.query-capture.v1/$defs/surface"
@@ -2652,7 +2971,7 @@
         "subject": {
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
-          "$comment": "The incident or rehearsal the outcome is about (its incidentId or rehearsalId, as answered): required for those two surfaces, absent for the lists."
+          "$comment": "The incident, rehearsal or program the outcome is about (its incidentId, rehearsalId or programId, as answered): required for those three surfaces, absent for the lists."
         },
         "sequence": {
           "type": "integer",
@@ -2803,6 +3122,29 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "surface"
+            ],
+            "properties": {
+              "surface": {
+                "const": "program"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject"
+            ],
+            "properties": {
+              "outcome": {
+                "$ref": "#/$defs/bundled:workbench.query-capture.v1/$defs/programDecision"
+              }
+            }
+          }
         }
       ],
       "$defs": {
@@ -2812,9 +3154,10 @@
             "incidents",
             "incident",
             "rehearsals",
-            "rehearsal"
+            "rehearsal",
+            "program"
           ],
-          "$comment": "The surface a declared estate query answers, and what its kept outcome is (docs/incident-operations-plan.md 3.5, RD7): service-conditions (read-service-conditions, U20: Service levels and each signal), incidents (list-incidents, U19), incident (read-incident, U19), rehearsals (list-rehearsals, U19), rehearsal (read-rehearsal, U19). Declared once: policy/workbench declaredAction keeps refers here, so a declared query capability is a policy entry whose keeps names its surface. A new surface is a version and a review."
+          "$comment": "The surface a declared estate query answers, and what its kept outcome is (docs/incident-operations-plan.md 3.5, RD7): service-conditions (read-service-conditions, U20: Service levels and each signal), incidents (list-incidents, U19), incident (read-incident, U19), rehearsals (list-rehearsals, U19), rehearsal (read-rehearsal, U19). program (read-program-decision, track PA: a program's estate decision about one person, the board's progression and assessment; docs/consumer-stability-audit.md F02). Declared once: policy/workbench declaredAction keeps refers here, so a declared query capability is a policy entry whose keeps names its surface. A new surface is a version and a review."
         },
         "part": {
           "enum": [
@@ -3485,6 +3828,75 @@
             }
           },
           "$comment": "The surface's query act: a fresh outcome is a new approved run of a declared estate query capability (3.5), never a read on viewing or polling (X2). None is declared (the catalogue read of 2026-11-14): each surface says not declared with its request (U19, U20; the person's fresh advisory, U21). Declared once: workbench/operations/{health,rehearsals,incident,person} refer here."
+        },
+        "programDecision": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "contractId",
+            "status",
+            "principalId",
+            "programId",
+            "readAt",
+            "decision"
+          ],
+          "$comment": "read-program-decision (track PA; docs/consumer-stability-audit.md F02, migration step 2): the latest decision the estate retained about the caller's progression through one program, as the approved run's output answered it (external/sfx-estate/program-decision-read READ), or null when none was retained (nothing issued). The decision's record holds the consumer's grammar (workbench/program-decision v1) whatever its own contract identity, so the board can display it with receipts; the run, its completion and the record's digest are the estate's, kept as answered. Only READ is kept: any other answer is not an outcome here, and the run's own turn says what it answered.",
+          "properties": {
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
+              "$comment": "The read's contract identity, as answered."
+            },
+            "status": {
+              "const": "READ"
+            },
+            "principalId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/principalId",
+              "$comment": "Whose progression was read: the board uses only the viewer's own."
+            },
+            "programId": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/programId",
+              "$comment": "The program it is about: the capture's subject."
+            },
+            "readAt": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/instant",
+              "$comment": "When the estate read it."
+            },
+            "decision": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "run",
+                    "retainedAt",
+                    "recordDigest",
+                    "record"
+                  ],
+                  "properties": {
+                    "run": {
+                      "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
+                      "$comment": "The estate run whose outcome the decision is."
+                    },
+                    "retainedAt": {
+                      "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/instant",
+                      "$comment": "When that run completed."
+                    },
+                    "recordDigest": {
+                      "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+                      "$comment": "The record's SHA-256 as the estate retains it."
+                    },
+                    "record": {
+                      "$ref": "#/$defs/bundled:workbench.program-decision.v1"
+                    }
+                  }
+                }
+              ],
+              "$comment": "The latest decision retained, or null: nothing issued, and nothing is composed in its place."
+            }
+          }
         }
       },
       "examples": [
@@ -7634,6 +8046,89 @@
             },
             "records": []
           }
+        },
+        {
+          "id": "program.gcp-integration.0",
+          "surface": "program",
+          "subject": "gcp-integration",
+          "sequence": 0,
+          "runId": "3c8e1a5f-7b2d-4f60-9e1c-5a7b9d2f4e61",
+          "readAt": "2026-11-14T15:00:01.000Z",
+          "digest": "sha256:083ca8591b25664d926fcb08258cb3a540b54bd613bd65e66286ad9b4dddf54c",
+          "capturedBy": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "name": "On-call operator"
+          },
+          "outcome": {
+            "contractId": "program-decision-read.v1",
+            "status": "READ",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "programId": "gcp-integration",
+            "readAt": "2026-11-14T15:00:00.000Z",
+            "decision": null
+          }
+        },
+        {
+          "id": "program.gcp-integration.1",
+          "surface": "program",
+          "subject": "gcp-integration",
+          "sequence": 1,
+          "runId": "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+          "readAt": "2026-11-14T15:10:01.000Z",
+          "digest": "sha256:9f157fec5f770917ab08676031b515a331ab581a5b5977507ef63e0dcf2605ef",
+          "capturedBy": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "name": "On-call operator"
+          },
+          "outcome": {
+            "contractId": "program-decision-read.v1",
+            "status": "READ",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "programId": "gcp-integration",
+            "readAt": "2026-11-14T15:10:00.000Z",
+            "decision": {
+              "run": "6b0e3f1a-2c4d-4e8f-a1b3-5c7d9e2f4a60",
+              "retainedAt": "2026-11-14T15:05:02.000Z",
+              "recordDigest": "sha256:40923b2cbb3cd1a52a5ef7b7ed4f9ef73cb257d2a43f7c3be427902a6d80a4ca",
+              "record": {
+                "contractId": "program-decision.v1",
+                "programId": "gcp-integration",
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "revision": "r1",
+                "issuedAt": "2026-11-14T15:05:00.000Z",
+                "demonstrations": [
+                  {
+                    "number": 1,
+                    "state": "in-progress",
+                    "evidence": [
+                      "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+                    ]
+                  },
+                  {
+                    "number": 2,
+                    "state": "in-progress",
+                    "evidence": [
+                      "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+                    ]
+                  }
+                ],
+                "questions": [
+                  {
+                    "id": "which-provider",
+                    "state": "open",
+                    "evidence": []
+                  },
+                  {
+                    "id": "disturbance",
+                    "state": "open",
+                    "evidence": [
+                      "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
@@ -8688,9 +9183,12 @@
                 "execution-contract-absent",
                 "snapshot-unavailable",
                 "snapshot-mismatch",
-                "evaluation-unavailable",
-                "schema-invalid"
-              ]
+                "snapshot-too-large",
+                "schema-unsupported",
+                "schema-invalid",
+                "evaluation-unavailable"
+              ],
+              "$comment": "Why the result was not evaluated: the final call named no result contract (execution-contract-absent); the established scenario read answered that it has no such declaration (snapshot-unavailable); it answered another contract, another revision or other bytes than the execution's pin (snapshot-mismatch); the pinned schema is past policy/workbench authoring.verification.snapshotMaxBytes, so it is not kept and pins nothing (snapshot-too-large); it uses a keyword the consumer's vocabulary does not hold (schema-unsupported); it does not compile (schema-invalid); the evaluation passed its time or depth bound (evaluation-unavailable)."
             },
             "errors": {
               "type": "array",
@@ -8740,7 +9238,7 @@
               }
             }
           ],
-          "$comment": "The kept result against the snapshot's schema, evaluated by the consumer's own evaluator: conforms, violates (its first 50 findings), or unavailable with why. A producer schema of true conforms but never lowers the consumer minimum."
+          "$comment": "The kept result against the snapshot's schema, evaluated by the consumer's own evaluator (the vocabulary and evaluator construction uses): conforms, violates (its first 50 findings), or unavailable with why. A producer schema of true conforms but never lowers the consumer minimum."
         },
         "minimum": {
           "type": "object",
@@ -8763,7 +9261,8 @@
                 "profile-mismatch",
                 "obligation-claims-malformed",
                 "record-invalid"
-              ]
+              ],
+              "$comment": "Why the minimum is not met: the final call named no execution profile (execution-profile-absent); no snapshot is kept, so the record has no contract (snapshot-absent); the execution profile does not name the document's profile id, or not the digest of the definition the person retained for that id and revision (profile-mismatch); the result's obligation claims (policy/workbench authoring.verification.obligationClaims) are not an array of distinct {id, state} (obligation-claims-malformed); the record is refused by workbench/authoring-verification v1 (record-invalid)."
             },
             "problems": {
               "type": "array",
@@ -8830,7 +9329,7 @@
             },
             "result": {
               "type": "object",
-              "$comment": "The final call's own result, verbatim, when it fits policy/workbench authoring.evidenceMaxBytes."
+              "$comment": "The run's own result (its invocationResult), verbatim, when it fits policy/workbench authoring.evidenceMaxBytes: preserved as delivered whatever the binding, and about this check's request only when the binding is exact."
             },
             "resultDigest": {
               "$ref": "#/$defs/bundled:workbench.authoring-defs.v1/$defs/digest",
@@ -8988,6 +9487,74 @@
                     "type": "object"
                   }
                 },
+                "type": "object"
+              }
+            },
+            {
+              "$comment": "A conformance verdict is about the kept snapshot.",
+              "if": {
+                "required": [
+                  "conformance"
+                ],
+                "properties": {
+                  "conformance": {
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "conforms",
+                          "violates"
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "then": {
+                "required": [
+                  "snapshot"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "$comment": "A kept snapshot was evaluated.",
+              "if": {
+                "required": [
+                  "snapshot"
+                ],
+                "type": "object"
+              },
+              "then": {
+                "required": [
+                  "conformance"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "$comment": "A met minimum keeps its record.",
+              "if": {
+                "required": [
+                  "minimum"
+                ],
+                "properties": {
+                  "minimum": {
+                    "properties": {
+                      "state": {
+                        "const": "met"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "then": {
+                "required": [
+                  "verification"
+                ],
                 "type": "object"
               }
             }
@@ -9199,6 +9766,290 @@
         }
       ]
     },
+    "bundled:workbench.authoring-verification.v1": {
+      "title": "Consumer-owned authoring verification minimum",
+      "description": "Internal consumer verification record, not an estate API response. Producer schemas may add constraints but cannot relax this versioned floor. Dynamic declarations never define what counts as verified.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "invocation",
+        "contractSnapshot",
+        "obligations"
+      ],
+      "properties": {
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidateDigest",
+            "requestDigest",
+            "profile"
+          ],
+          "properties": {
+            "candidateDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "requestDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "profile": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "revision",
+                "digest"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "invocation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runId",
+            "requestDigest",
+            "outputDigest"
+          ],
+          "properties": {
+            "runId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "requestDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "outputDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            }
+          }
+        },
+        "contractSnapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision",
+            "digest",
+            "schema"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/obligation"
+          }
+        }
+      },
+      "$defs": {
+        "profileState": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "unresolved"
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/resolvedProfile"
+            }
+          ]
+        },
+        "obligation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "state",
+            "evidence"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "state": {
+              "enum": [
+                "pending",
+                "fulfilled",
+                "refused",
+                "unavailable"
+              ]
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "runId",
+                  "outputDigest",
+                  "pointer"
+                ],
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "outputDigest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "pattern": "^(?:|/.*)$"
+                  }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "fulfilled"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "evidence": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "resolvedProfile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "subject",
+            "profile",
+            "obligations",
+            "evidence"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "verified",
+                "stale"
+              ]
+            },
+            "subject": {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/subject"
+            },
+            "profile": {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/subject/properties/profile"
+            },
+            "obligations": {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/obligations"
+            },
+            "evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runId",
+                "outputDigest"
+              ],
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "outputDigest": {
+                  "type": "string",
+                  "pattern": "^sha256:[a-f0-9]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "fulfilledAssessment": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "obligations": {
+                  "type": "array",
+                  "minItems": 1,
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "state"
+                    ],
+                    "properties": {
+                      "state": {
+                        "const": "fulfilled"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
     "bundled:generated.workbench-project-ids": {
       "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",
       "description": "Workbench project ids declared in src/content/workbench-projects.json; the move post, the workbench query and stored conversations may only name these",
@@ -9296,7 +10147,8 @@
       "type": "string",
       "enum": [
         "approve-plan",
-        "retrieve-page"
+        "retrieve-page",
+        "program-decision"
       ]
     },
     "bundled:generated.workbench-program-ids": {
@@ -9906,289 +10758,319 @@
         }
       }
     },
-    "bundled:workbench.authoring-verification.v1": {
-      "title": "Consumer-owned authoring verification minimum",
-      "description": "Internal consumer verification record, not an estate API response. Producer schemas may add constraints but cannot relax this versioned floor. Dynamic declarations never define what counts as verified.",
+    "bundled:workbench.program-decision.v1": {
+      "title": "Program decision",
+      "description": "The consumer's grammar of an estate decision about one person's progression through a program and its assessment (docs/consumer-stability-contract.md C05, C09, C10; docs/consumer-stability-audit.md F02, migration step 2): which unit comes next, which demonstrations are done and which questions are answered, each resting on the evidence the estate names. The workbench never computes any of these: it displays what an approved run of a declared estate capability delivered through the established transport (admitRun, then readRunOutput) and kept (workbench/query-capture surface program), with a receipt (#/$defs/receipt) built only from the delivered decision and the run that delivered it. The decision's own contract identity is the estate's (contractId: any code), so a revised estate grammar that keeps these members stays readable without a consumer release; members it adds are kept as answered and ignored. A run's completion is a transport fact, never a decision: the consumer's minimum is that a decision of done, answered or next names at least one evidence reference.",
+      "$comment": "New 2026-11-14 (track PA, audit F02). The estate's own record contract external/sfx-estate/program-decision (program-decision.v1, read by the estate unit read-program-decision) is authored to hold this grammar; a record that does not hold it is not kept (the capture store refuses it) and the board says nothing new. Evidence references are the estate's words for what a decision rests on (a run id, a record digest), shown as answered and linked when one is the viewer's own run. Reused by workbench/view (the board's receipts and bindings) and workbench/query-capture (the kept decision). recordAt fixes the one place a decision read carries its record (the inspection fix of 2026-11-14: nothing elsewhere in an outcome is a decision), and programBinding pins a board claim's binding (workbench/decision-binding) to it: the claim's object is a demonstration, a question or next of that record, its subject, state and evidence are that object's members, and the revision and contract identity are the record's.",
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
-        "subject",
-        "invocation",
-        "contractSnapshot",
-        "obligations"
+        "contractId",
+        "programId",
+        "principalId",
+        "revision",
+        "issuedAt",
+        "demonstrations",
+        "questions"
       ],
       "properties": {
-        "subject": {
+        "contractId": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
+          "$comment": "The estate's contract identity of the decision as answered: the receipt names it."
+        },
+        "programId": {
+          "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/programId"
+        },
+        "principalId": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/principalId",
+          "$comment": "Whose progression it decides: the board uses a decision only for the person it names."
+        },
+        "revision": {
+          "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/revision"
+        },
+        "issuedAt": {
+          "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/instant",
+          "$comment": "When the estate issued the decision."
+        },
+        "next": {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": true,
           "required": [
-            "candidateDigest",
-            "requestDigest",
-            "profile"
+            "unit",
+            "evidence"
           ],
           "properties": {
-            "candidateDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
+            "unit": {
+              "$ref": "#/$defs/bundled:workbench.journey.v1/$defs/unitKey",
+              "$comment": "The unit the estate says comes next for this person."
             },
-            "requestDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
+            "evidence": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidence",
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "$comment": "C05: the next unit is the estate's progression; absent, the board chooses none."
+        },
+        "demonstrations": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "number",
+              "state",
+              "evidence"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "state": {
+                "enum": [
+                  "not-started",
+                  "in-progress",
+                  "done"
+                ],
+                "$comment": "The estate's assessment: done only when the estate decided it, never because runs completed."
+              },
+              "evidence": {
+                "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidence"
+              }
             },
-            "profile": {
+            "if": {
               "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "id",
-                "revision",
-                "digest"
-              ],
               "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "revision": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "digest": {
-                  "type": "string",
-                  "pattern": "^sha256:[a-f0-9]{64}$"
+                "state": {
+                  "const": "done"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1
                 }
               }
             }
           }
         },
-        "invocation": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "runId",
-            "requestDigest",
-            "outputDigest"
-          ],
-          "properties": {
-            "runId": {
-              "type": "string",
-              "minLength": 1
-            },
-            "requestDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            },
-            "outputDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            }
-          }
-        },
-        "contractSnapshot": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "id",
-            "revision",
-            "digest",
-            "schema"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "minLength": 1
-            },
-            "revision": {
-              "type": "string",
-              "minLength": 1
-            },
-            "digest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            },
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "object"
-                },
-                {
-                  "type": "boolean"
-                }
-              ]
-            }
-          }
-        },
-        "obligations": {
+        "questions": {
           "type": "array",
+          "maxItems": 12,
           "items": {
-            "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/obligation"
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "state",
+              "evidence"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$"
+              },
+              "state": {
+                "enum": [
+                  "open",
+                  "answered"
+                ],
+                "$comment": "The estate's answer state: answered only when the estate decided it."
+              },
+              "evidence": {
+                "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidence"
+              }
+            },
+            "if": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "const": "answered"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "type": "object",
+              "properties": {
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              }
+            }
           }
         }
       },
       "$defs": {
-        "profileState": {
-          "oneOf": [
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "state"
-              ],
-              "properties": {
-                "state": {
-                  "const": "unresolved"
-                }
-              }
-            },
-            {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/$defs/resolvedProfile"
-            }
-          ]
+        "programId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "$comment": "A program as the decision names it (a capture subject, workbench/query-capture subject): the board uses a decision only for its own program."
         },
-        "obligation": {
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+          "$comment": "The decision's revision as the estate issued it."
+        },
+        "instant": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$",
+          "$comment": "An instant in UTC as the estate writes it."
+        },
+        "evidenceRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$",
+          "$comment": "One reference to what a decision rests on, as the estate names it (a run id, a record digest)."
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidenceRef"
+          }
+        },
+        "receipt": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "id",
-            "state",
-            "evidence"
+            "owner",
+            "contractId",
+            "revision",
+            "evidenceRefs"
           ],
+          "$comment": "A decision's receipt on the board (observed/consumer-program-authority authorityReceipt, the same shape): built only from a kept decision, never from a local calculation, beside its binding (programBinding). contractId and revision are the bound record's own members; evidenceRefs are the approved run that delivered the decision (the binding's run), then the evidence the bound claim's own evidence list names, each once.",
           "properties": {
-            "id": {
-              "type": "string",
-              "minLength": 1
+            "owner": {
+              "const": "estate"
             },
-            "state": {
-              "enum": [
-                "pending",
-                "fulfilled",
-                "refused",
-                "unavailable"
-              ]
+            "contractId": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
             },
-            "evidence": {
+            "revision": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/revision"
+            },
+            "evidenceRefs": {
               "type": "array",
+              "minItems": 1,
+              "maxItems": 30,
+              "uniqueItems": true,
               "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "runId",
-                  "outputDigest",
-                  "pointer"
-                ],
-                "properties": {
-                  "runId": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "outputDigest": {
-                    "type": "string",
-                    "pattern": "^sha256:[a-f0-9]{64}$"
-                  },
-                  "pointer": {
-                    "type": "string",
-                    "pattern": "^(?:|/.*)$"
-                  }
-                }
-              }
-            }
-          },
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "state": {
-                    "const": "fulfilled"
-                  }
-                },
-                "required": [
-                  "state"
-                ]
-              },
-              "then": {
-                "properties": {
-                  "evidence": {
-                    "type": "array",
-                    "minItems": 1
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "resolvedProfile": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "state",
-            "subject",
-            "profile",
-            "obligations",
-            "evidence"
-          ],
-          "properties": {
-            "state": {
-              "enum": [
-                "verified",
-                "stale"
-              ]
-            },
-            "subject": {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/subject"
-            },
-            "profile": {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/subject/properties/profile"
-            },
-            "obligations": {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1/properties/obligations"
-            },
-            "evidence": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "runId",
-                "outputDigest"
-              ],
-              "properties": {
-                "runId": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "outputDigest": {
-                  "type": "string",
-                  "pattern": "^sha256:[a-f0-9]{64}$"
-                }
+                "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/evidenceRef"
               }
             }
           }
         },
-        "fulfilledAssessment": {
+        "recordAt": {
+          "const": "/decision/record",
+          "$comment": "Where a delivered decision read (its run's outcome; for program decisions, external/sfx-estate/program-decision-read) carries its decision record: the RFC 6901 pointer the consumer keeps it from (workbench/query-capture surface program) and binds every claim to. A record anywhere else is not a decision."
+        },
+        "programBinding": {
+          "type": "object",
           "allOf": [
             {
-              "$ref": "#/$defs/bundled:workbench.authoring-verification.v1"
+              "$ref": "#/$defs/bundled:workbench.decision-binding.v1"
+            }
+          ],
+          "$comment": "A board claim's binding to its program decision (workbench/decision-binding), pinned to this grammar: the record at recordAt; the claim's object a demonstration, a question or next of that record; its subject the demonstration's number, the question's id or next's unit; its state the object's state (none for next); its evidence the object's evidence; the revision and contract identity the record's own.",
+          "properties": {
+            "record": {
+              "$ref": "#/$defs/bundled:workbench.program-decision.v1/$defs/recordAt"
+            },
+            "claim": {
+              "type": "string",
+              "pattern": "^/(?:(?:demonstrations|questions)/(?:0|[1-9][0-9]?)|next)$"
+            },
+            "subject": {
+              "enum": [
+                "/number",
+                "/id",
+                "/unit"
+              ]
+            },
+            "state": {
+              "const": "/state"
+            },
+            "evidence": {
+              "const": "/evidence"
+            },
+            "revision": {
+              "const": "/revision"
+            },
+            "contractId": {
+              "const": "/contractId"
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "contractId": "program-decision.v1",
+          "programId": "gcp-integration",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "revision": "r2",
+          "issuedAt": "2026-11-14T15:20:00.000Z",
+          "next": {
+            "unit": "3.1",
+            "evidence": [
+              "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+            ]
+          },
+          "demonstrations": [
+            {
+              "number": 1,
+              "state": "in-progress",
+              "evidence": [
+                "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+              ]
             },
             {
-              "type": "object",
-              "properties": {
-                "obligations": {
-                  "type": "array",
-                  "minItems": 1,
-                  "contains": {
-                    "type": "object",
-                    "required": [
-                      "state"
-                    ],
-                    "properties": {
-                      "state": {
-                        "const": "fulfilled"
-                      }
-                    }
-                  }
-                }
-              }
+              "number": 2,
+              "state": "done",
+              "evidence": [
+                "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+              ]
+            },
+            {
+              "number": 3,
+              "state": "not-started",
+              "evidence": []
+            }
+          ],
+          "questions": [
+            {
+              "id": "which-provider",
+              "state": "open",
+              "evidence": []
+            },
+            {
+              "id": "disturbance",
+              "state": "answered",
+              "evidence": [
+                "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+              ]
             }
           ]
         }
-      }
+      ]
     },
     "bundled:workbench.outcome-defs.v2": {
       "title": "Outcome view definitions",
@@ -11333,6 +12215,82 @@
         }
       },
       "$comment": "v2 (docs/incident-operations-plan.md 13, the design's two findings for the view grammar): a verbatim format for one field (verbatimBinding, displayValue kind verbatim) and a list of evidence references in a table cell or a fact (referencesBinding, displayValue kind references with its references). Both widen the grammar: every view v1 accepted is accepted unchanged (X10)."
+    },
+    "bundled:workbench.decision-binding.v1": {
+      "title": "Decision binding",
+      "description": "Binds one claim the consumer shows to the one estate decision record it was read from (docs/consumer-stability-contract.md C05, C09, the receipt paragraph): the approved run whose output delivered it and the SHA-256 of that output as the consumer read it (identity of the delivery); where the decision record sits in that run's outcome (a pointer the decision's own contract fixes, never a search); and, by pointer into that one record, the claim's own object, its subject, its state and its evidence (members of the claim object) and the record's revision and contract identity (members of the record). Generic: a decision kind pins its record location and member pointers in its own contract (for a program: workbench/program-decision programBinding). A claim whose facts are not all at these places in that one record, of that one delivery, is not bound, whatever values appear elsewhere in an output.",
+      "$comment": "New 2026-11-14 (track PA, audit F02; the inspection of the first delivery observation, which matched values anywhere in an output and so accepted an output holding only unrelated diagnostic fields). Pointers are RFC 6901. record is read in the run's outcome (the established run output read's output member); claim and the record members are read in the record; subject, state and evidence in the claim's object. observed/consumer-decision-delivery resolves every pointer in the delivery the binding names and validates the record whole against its decision contract.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "outputDigest",
+        "record",
+        "claim",
+        "subject",
+        "evidence",
+        "revision",
+        "contractId"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
+          "$comment": "The approved run whose output delivered the decision (admitted through the established admission, read through the established run output read)."
+        },
+        "outputDigest": {
+          "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+          "$comment": "The SHA-256 of that run's output read exactly as the consumer received and kept it."
+        },
+        "record": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "Where the decision record sits in the run's outcome, as the decision's contract fixes it."
+        },
+        "claim": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The claim's own object, within the record."
+        },
+        "subject": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The member naming what the claim is about, within the claim's object."
+        },
+        "state": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The member holding the claim's state, within the claim's object; absent for a claim that has none."
+        },
+        "evidence": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The claim's evidence list, within the claim's object."
+        },
+        "revision": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The record's revision, within the record."
+        },
+        "contractId": {
+          "$ref": "#/$defs/bundled:workbench.decision-binding.v1/$defs/pointer",
+          "$comment": "The record's contract identity, within the record."
+        }
+      },
+      "$defs": {
+        "pointer": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(?:/(?:[^~/]|~[01])*)+$",
+          "$comment": "An RFC 6901 JSON pointer naming a member below the document it is read in (never the whole document)."
+        }
+      },
+      "examples": [
+        {
+          "runId": "b5d7f9a1-3c5e-4a7b-8d0f-2a4c6e8b0d13",
+          "outputDigest": "sha256:191ea1b2e486385081327c631f37b7e71d59ed58e12533cef0acd1c01e391499",
+          "record": "/decision/record",
+          "claim": "/demonstrations/1",
+          "subject": "/number",
+          "state": "/state",
+          "evidence": "/evidence",
+          "revision": "/revision",
+          "contractId": "/contractId"
+        }
+      ]
     },
     "bundled:generated.outcome-primitives": {
       "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",

@@ -6,6 +6,7 @@
   "type": "string",
   "enum": [
     "approve-plan",
-    "retrieve-page"
+    "retrieve-page",
+    "program-decision"
   ]
 }

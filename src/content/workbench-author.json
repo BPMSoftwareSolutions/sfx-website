@@ -157,11 +157,52 @@
       "lede": "Ask OV3 to run the estate's own check of one concern with the exact request below. Nothing runs until you approve the turn in its conversation, and only the estate's answer to exactly this text counts as evidence about this candidate.",
       "request": "Request text",
       "requestDigest": "Request digest",
+      "size": "Size",
       "chars": "{count} characters",
+      "bytes": "{count} bytes",
       "ask": "Ask the estate to check the {concern}",
       "tooLarge": "This request is longer than an objective can carry ({max} characters), so it cannot be sent whole. It is never cut.",
+      "overBudget": "The complete admission that would carry this request is {bytes} bytes, past its budget of {max} bytes, so it is not offered. It is never cut.",
+      "admission": {
+        "label": "Admission",
+        "value": "{bytes} of {max} bytes"
+      },
       "readOnly": "Checks are asked for the current revision.",
-      "noRun": "Approving runs needs a SideFX session."
+      "noRun": "Approving runs needs a SideFX session.",
+      "form": {
+        "label": "Form",
+        "grammar": "The grammar's own form ({id}, version {revision})",
+        "profile": "Declared by profile {id}, revision {revision}",
+        "contract": "request contract {contractId}",
+        "digest": "Form digest"
+      },
+      "omitted": {
+        "label": "Left out of this request",
+        "none": "Nothing: the request carries every member of the document.",
+        "more": "and {count} more"
+      },
+      "diagnostics": {
+        "label": "Projection",
+        "rule": "rule {rule}",
+        "at": "at {pointer}",
+        "count": "{count} places",
+        "code": {
+          "source-missing": "Not in the document, so not in the request",
+          "destination-conflict": "Two values for the same place in the request",
+          "wildcard-mismatch": "The rule's * segments do not pair up",
+          "rules-exceeded": "More rules than the website applies ({max})",
+          "expansion-exceeded": "The request would be larger than {max} bytes",
+          "unsupported-construct": "A rule the projection grammar cannot apply"
+        }
+      },
+      "notProjected": "This form cannot be applied to the document, so no check is offered with it. The form is shown as declared, never repaired, and the document is unchanged.",
+      "otherForms": "Choose other forms",
+      "conformance": {
+        "conforms": "The request matches the form's declared schema.",
+        "violates": "The request does not match the form's declared schema. It is shown as projected, never repaired.",
+        "error": "at {pointer}, keyword {keyword}",
+        "unavailable": "The website could not judge the request against the form's declared schema."
+      }
     },
     "checks": {
       "asked": "Asked {at} for revision {revision}",
@@ -170,8 +211,8 @@
       "state": {
         "proposed": "Waiting for your approval",
         "running": "Running",
-        "bound": "The estate's answer about this candidate",
-        "stale": "The estate's answer about revision {revision}, not the candidate as it stands",
+        "bound": "Verified: the estate's answer about this candidate",
+        "stale": "Verified for revision {revision}, not for the candidate as it stands",
         "correlated": "The estate answered exactly this request, but nothing verified the answer yet",
         "nonconforming": "The estate's answer breaks its own pinned contract or the website's minimum, so it is kept but not trusted",
         "unbound": "The run judged another input, so it says nothing about this candidate",
@@ -186,21 +227,14 @@
         "output": "Output digest",
         "call": "Request the call received",
         "result": "Result digest",
-        "omitted": "The result was past its bound: only its digest is kept."
-      }
-    },
-    "profile": {
-      "lede": "A profile check asks the estate for the definition of this document's profile. Its assessment is about this candidate only: a change of meaning makes it stale, and a copy starts without one.",
-      "state": {
-        "unresolved": "Not assessed for this candidate yet",
-        "verified": "Assessed for this candidate",
-        "stale": "Assessed for an earlier candidate, not this one"
-      },
-      "facts": {
-        "profile": "Profile",
-        "run": "Run",
-        "output": "Output digest",
+        "omitted": "The result was past its bound: only its digest is kept.",
+        "contract": "Executed under contract",
+        "profile": "Execution profile",
+        "pin": "{id}, revision {revision}",
+        "schema": "The contract {id}, revision {revision}, as the run executed under it",
+        "unverified": "This answer was kept without a verification: it is correlated with the request, nothing more.",
         "obligations": "Obligations",
+        "claim": "claimed at {pointer}",
         "obligation": {
           "pending": "Pending",
           "fulfilled": "Fulfilled",
@@ -208,15 +242,105 @@
           "unavailable": "Unavailable"
         }
       },
+      "conformance": {
+        "label": "Result against its contract",
+        "state": {
+          "conforms": "Conforms",
+          "violates": "Violates it",
+          "unavailable": "Not evaluated"
+        },
+        "reason": {
+          "execution-contract-absent": "The run's final call named no result contract, so there is nothing to hold the result to.",
+          "snapshot-unavailable": "The estate no longer has the contract revision the run executed under.",
+          "snapshot-mismatch": "The estate answered another revision or other bytes than the run executed under, so a current read cannot stand in for it.",
+          "snapshot-too-large": "The contract the run executed under is larger than the website keeps, so it cannot be pinned.",
+          "schema-unsupported": "The contract the run executed under uses keywords the website does not evaluate.",
+          "schema-invalid": "The contract the run executed under is not a schema the website can compile.",
+          "evaluation-unavailable": "Evaluating the result against its contract ran past its time or depth bound."
+        },
+        "findings": "Where the result breaks its contract ({count})"
+      },
+      "minimum": {
+        "label": "The website's minimum",
+        "state": {
+          "met": "Met",
+          "violated": "Refused",
+          "unavailable": "Not assessed"
+        },
+        "reason": {
+          "execution-profile-absent": "The run's final call named no execution profile.",
+          "snapshot-absent": "No executed contract is pinned, so there is no complete record to assess.",
+          "profile-mismatch": "The execution profile is not the document's profile, or not the definition you kept for that revision.",
+          "obligation-claims-malformed": "The result's obligation claims are malformed.",
+          "record-invalid": "The verification record does not meet the website's minimum."
+        },
+        "problems": "What the minimum refused ({count})"
+      }
+    },
+    "profile": {
+      "lede": "A profile check asks the estate for the definition of this document's profile. Its assessment is about this candidate only: a change of meaning makes it stale, and a copy starts without one.",
+      "state": {
+        "unresolved": "Not assessed for this candidate yet",
+        "verified": "Assessed for this candidate",
+        "stale": "Assessed, but not for this candidate and these forms"
+      },
+      "staleWhy": {
+        "candidate": "It was made for an earlier candidate. Ask for the profile check again to assess this one.",
+        "profile": "It was made against another revision of the profile than the forms in use. Ask for the profile check again to assess that revision."
+      },
+      "facts": {
+        "profile": "Profile",
+        "candidate": "Candidate",
+        "request": "Request digest",
+        "run": "Run",
+        "output": "Output digest",
+        "obligations": "Obligations",
+        "noObligations": "The definition declares no obligations, and the answer claimed none.",
+        "obligation": {
+          "pending": "Pending",
+          "fulfilled": "Fulfilled",
+          "refused": "Refused",
+          "unavailable": "Unavailable"
+        }
+      },
+      "earlier": {
+        "heading": "Earlier assessments",
+        "lede": "Kept as they were made, each marked for this candidate and the forms in use."
+      },
+      "deliveries": {
+        "heading": "Delivered definitions",
+        "lede": "What became of the definition each answered profile check delivered.",
+        "check": "Check {checkId}",
+        "outcome": {
+          "retained": "Kept",
+          "conflict": "Not kept",
+          "not-kept": "Not kept",
+          "refused": "Not kept"
+        },
+        "why": {
+          "conflict": "Another definition with this id and revision is kept, and a kept revision is never rewritten.",
+          "not-kept": "It is not kept now: only so many definitions are kept, the oldest unused first.",
+          "result-omitted": "The answer was larger than a check keeps, so its definition could not be read.",
+          "not-a-delivery": "The answer does not hold a profile and its definition in the form this website reads.",
+          "definition-mismatch": "The definition's id or revision is not the profile's.",
+          "digest-mismatch": "The profile's digest is not the digest of the definition delivered with it.",
+          "profile-mismatch": "The definition is for another profile than this document named when the check was asked.",
+          "nonconforming": "The answer did not conform to its own contract or to this website's minimum, so nothing it delivered is kept."
+        }
+      },
       "forms": {
         "heading": "Request forms",
         "lede": "Checks send requests in the forms chosen here. A check already asked keeps the form it was asked with.",
         "grammar": "The grammar's own forms",
         "profile": "{id}, revision {revision}",
+        "concerns": "Forms for: {concerns}",
+        "noConcerns": "Declares no forms of its own, so the grammar's are used.",
         "inUse": "In use",
         "use": "Use these forms",
         "notApplicable": "The chosen definition is not for this document's profile, so the grammar's own forms are used.",
-        "none": "No definition of this document's profile is kept yet. An approved profile check keeps one."
+        "notKept": "The chosen definition is no longer kept, so the grammar's own forms are used.",
+        "none": "No definition of this document's profile is kept yet. An approved profile check keeps one.",
+        "noProfile": "This document names no profile, so its checks use the grammar's own forms."
       }
     },
     "delivery": {

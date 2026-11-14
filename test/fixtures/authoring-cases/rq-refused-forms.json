@@ -1,0 +1,641 @@
+{
+  "caseId": "rq-refused-forms",
+  "subject": "Interlibrary loan renewals",
+  "description": "A retained profile definition declares forms the closed projection grammar cannot apply: more rules than the website applies (65), two values for one destination, a * in a source with none in its destination, a * over an object, and 26 copies of the whole document (11214 bytes each) past the projection bound. Each is drawn with its contracted diagnostic and offers no check (never cut, repaired or replaced by another form), the concern it declares nothing for keeps the grammar's form, and the draft's local work stays intact: it is edited, restored and renamed afterwards.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "lending-desk-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "renew-interlibrary-loan",
+        "intent": "Renew an interlibrary loan before it falls due",
+        "outcome": "A renewal that names the new due date or the reason it was refused",
+        "inquiries": [
+          "Which library lent the item?",
+          "When is it due back now?"
+        ],
+        "scenario": {
+          "given": "loan IL-2207 due in three days",
+          "when": "a renewal of fourteen days is asked for",
+          "then": "the loan carries its new due date"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "renew-interlibrary-loan-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "loanId",
+              "days"
+            ],
+            "properties": {
+              "loanId": {
+                "type": "string",
+                "pattern": "^IL-[0-9]{4}$"
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 28
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "renew-interlibrary-loan.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "RENEWED",
+                  "REFUSED"
+                ]
+              },
+              "dueOn": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "variants": [
+          {
+            "variantId": "RENEWED",
+            "classification": "success"
+          },
+          {
+            "variantId": "REFUSED",
+            "classification": "failure"
+          }
+        ]
+      },
+      "mechanic": {
+        "language": "sql",
+        "provider": "lending-desk-database",
+        "source": {
+          "mediaType": "text/plain",
+          "text": "create procedure renew_interlibrary_loan @loanId varchar(16), @days int as\nbegin\n  select l.loan_id\n       , l.lending_library\n       , l.due_on\n       , coalesce(l.renewal_note_000, '') as renewal_note_000\n       , coalesce(l.renewal_note_001, '') as renewal_note_001\n       , coalesce(l.renewal_note_002, '') as renewal_note_002\n       , coalesce(l.renewal_note_003, '') as renewal_note_003\n       , coalesce(l.renewal_note_004, '') as renewal_note_004\n       , coalesce(l.renewal_note_005, '') as renewal_note_005\n       , coalesce(l.renewal_note_006, '') as renewal_note_006\n       , coalesce(l.renewal_note_007, '') as renewal_note_007\n       , coalesce(l.renewal_note_008, '') as renewal_note_008\n       , coalesce(l.renewal_note_009, '') as renewal_note_009\n       , coalesce(l.renewal_note_010, '') as renewal_note_010\n       , coalesce(l.renewal_note_011, '') as renewal_note_011\n       , coalesce(l.renewal_note_012, '') as renewal_note_012\n       , coalesce(l.renewal_note_013, '') as renewal_note_013\n       , coalesce(l.renewal_note_014, '') as renewal_note_014\n       , coalesce(l.renewal_note_015, '') as renewal_note_015\n       , coalesce(l.renewal_note_016, '') as renewal_note_016\n       , coalesce(l.renewal_note_017, '') as renewal_note_017\n       , coalesce(l.renewal_note_018, '') as renewal_note_018\n       , coalesce(l.renewal_note_019, '') as renewal_note_019\n       , coalesce(l.renewal_note_020, '') as renewal_note_020\n       , coalesce(l.renewal_note_021, '') as renewal_note_021\n       , coalesce(l.renewal_note_022, '') as renewal_note_022\n       , coalesce(l.renewal_note_023, '') as renewal_note_023\n       , coalesce(l.renewal_note_024, '') as renewal_note_024\n       , coalesce(l.renewal_note_025, '') as renewal_note_025\n       , coalesce(l.renewal_note_026, '') as renewal_note_026\n       , coalesce(l.renewal_note_027, '') as renewal_note_027\n       , coalesce(l.renewal_note_028, '') as renewal_note_028\n       , coalesce(l.renewal_note_029, '') as renewal_note_029\n       , coalesce(l.renewal_note_030, '') as renewal_note_030\n       , coalesce(l.renewal_note_031, '') as renewal_note_031\n       , coalesce(l.renewal_note_032, '') as renewal_note_032\n       , coalesce(l.renewal_note_033, '') as renewal_note_033\n       , coalesce(l.renewal_note_034, '') as renewal_note_034\n       , coalesce(l.renewal_note_035, '') as renewal_note_035\n       , coalesce(l.renewal_note_036, '') as renewal_note_036\n       , coalesce(l.renewal_note_037, '') as renewal_note_037\n       , coalesce(l.renewal_note_038, '') as renewal_note_038\n       , coalesce(l.renewal_note_039, '') as renewal_note_039\n       , coalesce(l.renewal_note_040, '') as renewal_note_040\n       , coalesce(l.renewal_note_041, '') as renewal_note_041\n       , coalesce(l.renewal_note_042, '') as renewal_note_042\n       , coalesce(l.renewal_note_043, '') as renewal_note_043\n       , coalesce(l.renewal_note_044, '') as renewal_note_044\n       , coalesce(l.renewal_note_045, '') as renewal_note_045\n       , coalesce(l.renewal_note_046, '') as renewal_note_046\n       , coalesce(l.renewal_note_047, '') as renewal_note_047\n       , coalesce(l.renewal_note_048, '') as renewal_note_048\n       , coalesce(l.renewal_note_049, '') as renewal_note_049\n       , coalesce(l.renewal_note_050, '') as renewal_note_050\n       , coalesce(l.renewal_note_051, '') as renewal_note_051\n       , coalesce(l.renewal_note_052, '') as renewal_note_052\n       , coalesce(l.renewal_note_053, '') as renewal_note_053\n       , coalesce(l.renewal_note_054, '') as renewal_note_054\n       , coalesce(l.renewal_note_055, '') as renewal_note_055\n       , coalesce(l.renewal_note_056, '') as renewal_note_056\n       , coalesce(l.renewal_note_057, '') as renewal_note_057\n       , coalesce(l.renewal_note_058, '') as renewal_note_058\n       , coalesce(l.renewal_note_059, '') as renewal_note_059\n       , coalesce(l.renewal_note_060, '') as renewal_note_060\n       , coalesce(l.renewal_note_061, '') as renewal_note_061\n       , coalesce(l.renewal_note_062, '') as renewal_note_062\n       , coalesce(l.renewal_note_063, '') as renewal_note_063\n       , coalesce(l.renewal_note_064, '') as renewal_note_064\n       , coalesce(l.renewal_note_065, '') as renewal_note_065\n       , coalesce(l.renewal_note_066, '') as renewal_note_066\n       , coalesce(l.renewal_note_067, '') as renewal_note_067\n       , coalesce(l.renewal_note_068, '') as renewal_note_068\n       , coalesce(l.renewal_note_069, '') as renewal_note_069\n       , coalesce(l.renewal_note_070, '') as renewal_note_070\n       , coalesce(l.renewal_note_071, '') as renewal_note_071\n       , coalesce(l.renewal_note_072, '') as renewal_note_072\n       , coalesce(l.renewal_note_073, '') as renewal_note_073\n       , coalesce(l.renewal_note_074, '') as renewal_note_074\n       , coalesce(l.renewal_note_075, '') as renewal_note_075\n       , coalesce(l.renewal_note_076, '') as renewal_note_076\n       , coalesce(l.renewal_note_077, '') as renewal_note_077\n       , coalesce(l.renewal_note_078, '') as renewal_note_078\n       , coalesce(l.renewal_note_079, '') as renewal_note_079\n       , coalesce(l.renewal_note_080, '') as renewal_note_080\n       , coalesce(l.renewal_note_081, '') as renewal_note_081\n       , coalesce(l.renewal_note_082, '') as renewal_note_082\n       , coalesce(l.renewal_note_083, '') as renewal_note_083\n       , coalesce(l.renewal_note_084, '') as renewal_note_084\n       , coalesce(l.renewal_note_085, '') as renewal_note_085\n       , coalesce(l.renewal_note_086, '') as renewal_note_086\n       , coalesce(l.renewal_note_087, '') as renewal_note_087\n       , coalesce(l.renewal_note_088, '') as renewal_note_088\n       , coalesce(l.renewal_note_089, '') as renewal_note_089\n       , coalesce(l.renewal_note_090, '') as renewal_note_090\n       , coalesce(l.renewal_note_091, '') as renewal_note_091\n       , coalesce(l.renewal_note_092, '') as renewal_note_092\n       , coalesce(l.renewal_note_093, '') as renewal_note_093\n       , coalesce(l.renewal_note_094, '') as renewal_note_094\n       , coalesce(l.renewal_note_095, '') as renewal_note_095\n       , coalesce(l.renewal_note_096, '') as renewal_note_096\n       , coalesce(l.renewal_note_097, '') as renewal_note_097\n       , coalesce(l.renewal_note_098, '') as renewal_note_098\n       , coalesce(l.renewal_note_099, '') as renewal_note_099\n       , coalesce(l.renewal_note_100, '') as renewal_note_100\n       , coalesce(l.renewal_note_101, '') as renewal_note_101\n       , coalesce(l.renewal_note_102, '') as renewal_note_102\n       , coalesce(l.renewal_note_103, '') as renewal_note_103\n       , coalesce(l.renewal_note_104, '') as renewal_note_104\n       , coalesce(l.renewal_note_105, '') as renewal_note_105\n       , coalesce(l.renewal_note_106, '') as renewal_note_106\n       , coalesce(l.renewal_note_107, '') as renewal_note_107\n       , coalesce(l.renewal_note_108, '') as renewal_note_108\n       , coalesce(l.renewal_note_109, '') as renewal_note_109\n       , coalesce(l.renewal_note_110, '') as renewal_note_110\n       , coalesce(l.renewal_note_111, '') as renewal_note_111\n       , coalesce(l.renewal_note_112, '') as renewal_note_112\n       , coalesce(l.renewal_note_113, '') as renewal_note_113\n       , coalesce(l.renewal_note_114, '') as renewal_note_114\n       , coalesce(l.renewal_note_115, '') as renewal_note_115\n       , coalesce(l.renewal_note_116, '') as renewal_note_116\n       , coalesce(l.renewal_note_117, '') as renewal_note_117\n       , coalesce(l.renewal_note_118, '') as renewal_note_118\n       , coalesce(l.renewal_note_119, '') as renewal_note_119\n       , coalesce(l.renewal_note_120, '') as renewal_note_120\n       , coalesce(l.renewal_note_121, '') as renewal_note_121\n       , coalesce(l.renewal_note_122, '') as renewal_note_122\n       , coalesce(l.renewal_note_123, '') as renewal_note_123\n       , coalesce(l.renewal_note_124, '') as renewal_note_124\n       , coalesce(l.renewal_note_125, '') as renewal_note_125\n       , coalesce(l.renewal_note_126, '') as renewal_note_126\n       , coalesce(l.renewal_note_127, '') as renewal_note_127\n       , coalesce(l.renewal_note_128, '') as renewal_note_128\n       , coalesce(l.renewal_note_129, '') as renewal_note_129\n       , coalesce(l.renewal_note_130, '') as renewal_note_130\n       , coalesce(l.renewal_note_131, '') as renewal_note_131\n       , coalesce(l.renewal_note_132, '') as renewal_note_132\n       , coalesce(l.renewal_note_133, '') as renewal_note_133\n       , coalesce(l.renewal_note_134, '') as renewal_note_134\n       , coalesce(l.renewal_note_135, '') as renewal_note_135\n       , coalesce(l.renewal_note_136, '') as renewal_note_136\n       , coalesce(l.renewal_note_137, '') as renewal_note_137\n       , coalesce(l.renewal_note_138, '') as renewal_note_138\n       , coalesce(l.renewal_note_139, '') as renewal_note_139\n       , coalesce(l.renewal_note_140, '') as renewal_note_140\n       , coalesce(l.renewal_note_141, '') as renewal_note_141\n       , coalesce(l.renewal_note_142, '') as renewal_note_142\n       , coalesce(l.renewal_note_143, '') as renewal_note_143\n       , coalesce(l.renewal_note_144, '') as renewal_note_144\n       , coalesce(l.renewal_note_145, '') as renewal_note_145\n       , coalesce(l.renewal_note_146, '') as renewal_note_146\n       , coalesce(l.renewal_note_147, '') as renewal_note_147\n       , coalesce(l.renewal_note_148, '') as renewal_note_148\n       , coalesce(l.renewal_note_149, '') as renewal_note_149\n  from interlibrary_loans l\n  where l.loan_id = @loanId and @days between 1 and 28;\nend"
+        },
+        "references": [
+          {
+            "role": "database",
+            "ref": "lending-desk-database"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "a two week renewal",
+            "input": {
+              "loanId": "IL-2207",
+              "days": 14
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "RENEWED"
+            }
+          },
+          {
+            "name": "a renewal past four weeks",
+            "input": {
+              "loanId": "IL-2207",
+              "days": 60
+            },
+            "expect": {
+              "path": "$.status",
+              "equals": "REFUSED"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored",
+    "cases": {
+      "a two week renewal": "valid",
+      "a renewal past four weeks": "invalid"
+    }
+  },
+  "checks": [
+    {
+      "concern": "profile",
+      "estate": {
+        "answer": "exact",
+        "target": "describe-lending-desk-profile",
+        "result": {
+          "profile": {
+            "id": "lending-desk-scaffold.v1",
+            "revision": "2",
+            "digest": "sha256:3619c6316d327a94833d14f0626f2d857306b1c2d1780bfa6f1d60fefc7f6c80"
+          },
+          "definition": {
+            "id": "lending-desk-scaffold.v1",
+            "revision": "2",
+            "forms": {
+              "feature": {
+                "projection": [
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/0"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/1"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/2"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/3"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/4"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/5"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/6"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/7"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/8"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/9"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/10"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/11"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/12"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/13"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/14"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/15"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/16"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/17"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/18"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/19"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/20"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/21"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/22"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/23"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/24"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/25"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/26"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/27"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/28"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/29"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/30"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/31"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/32"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/33"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/34"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/35"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/36"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/37"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/38"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/39"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/40"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/41"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/42"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/43"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/44"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/45"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/46"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/47"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/48"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/49"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/50"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/51"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/52"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/53"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/54"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/55"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/56"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/57"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/58"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/59"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/60"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/61"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/62"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/63"
+                  },
+                  {
+                    "from": "/document/feature/intent",
+                    "to": "/intents/64"
+                  }
+                ]
+              },
+              "contracts": {
+                "projection": [
+                  {
+                    "from": "/document/feature/capabilityId",
+                    "to": "/unit"
+                  },
+                  {
+                    "from": "/document/contracts/input",
+                    "to": "/contract"
+                  },
+                  {
+                    "from": "/document/contracts/output",
+                    "to": "/contract"
+                  }
+                ]
+              },
+              "mechanic": {
+                "projection": [
+                  {
+                    "from": "/document",
+                    "to": "/copies/0"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/1"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/2"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/3"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/4"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/5"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/6"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/7"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/8"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/9"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/10"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/11"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/12"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/13"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/14"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/15"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/16"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/17"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/18"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/19"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/20"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/21"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/22"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/23"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/24"
+                  },
+                  {
+                    "from": "/document",
+                    "to": "/copies/25"
+                  }
+                ]
+              },
+              "proof": {
+                "projection": [
+                  {
+                    "from": "/document/feature/capabilityId",
+                    "to": "/unit"
+                  },
+                  {
+                    "from": "/document/proof/cases/*/name",
+                    "to": "/names"
+                  },
+                  {
+                    "from": "/document/contracts/input/schema/properties/*",
+                    "to": "/fields/*"
+                  }
+                ]
+              }
+            },
+            "obligations": []
+          }
+        }
+      },
+      "expect": "correlated"
+    }
+  ],
+  "requirements": [
+    {
+      "boundary": "feature request: refused, more rules than the website applies",
+      "subject": "view",
+      "pointer": "/requests/0",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/rules-exceeded",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "contracts request: refused, two values for one destination",
+      "subject": "view",
+      "pointer": "/requests/1",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/destination-conflict",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "mechanic request: refused, projected past its bound",
+      "subject": "view",
+      "pointer": "/requests/2",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/expansion-exceeded",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "proof request: refused, unpaired wildcard",
+      "subject": "view",
+      "pointer": "/requests/3",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/wildcard-mismatch",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "proof request: refused, wildcard over an object",
+      "subject": "view",
+      "pointer": "/requests/3",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/unsupported-construct",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    },
+    {
+      "boundary": "profile request: grammar form where nothing is declared",
+      "subject": "view",
+      "pointer": "/requests/4",
+      "contract": {
+        "id": "https://www.sidefx.io/contracts/workbench/author/requests/v1.json#/$defs/qualification/$defs/grammar",
+        "provenance": "The website's own request projection contract (workbench/author/requests v1 qualification): generic, no capability, profile or member name of a declared form."
+      },
+      "after": "checks"
+    }
+  ],
+  "edits": [
+    {
+      "edit": "feature",
+      "fields": {
+        "outcome": "A renewal that names the new due date, or why it was refused"
+      }
+    },
+    {
+      "edit": "restore",
+      "fields": {
+        "to": "1"
+      }
+    },
+    {
+      "edit": "rename",
+      "fields": {
+        "title": "Interlibrary loan renewal desk"
+      }
+    }
+  ]
+}

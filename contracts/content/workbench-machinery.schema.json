@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-machinery/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-machinery/v3.json",
   "title": "Workbench machinery and program copy",
   "description": "src/content/workbench-machinery.json: the words of the workbench's machinery and program views (docs/gcp-integration-plan.md M1, M2, R1, R2): the network page's tabs, the Providers and Service levels tabs, a program's board and its After the MVP tab. Read by src/views/workbench/{network-tabs,providers,service-levels,program,after}.js through src/content/workbench.js. Placeholders are {name}: a value is filled in as text, or as markup the views built (a time).",
-  "$comment": "X1 (docs/gcp-integration-plan.md): the chrome's words only. Every provider fact, section name and row, every program's title, unit, question and stage is data (ctx.data, contracts/workbench/view.schema.json), never a string here; so no string may be shaped like a capability id ($defs/text). Every map of labels names exactly the states its view data can carry. v2 (docs/incident-operations-plan.md PG1): the network tabs' and the Service levels tab's words moved to content/workbench-operations (workbench/operations-defs networkTab, the health region); the After tab's program-specific words moved to each program's data; the board's legend of unit kinds and its waits word; the After tab's empty state.",
+  "$comment": "X1 (docs/gcp-integration-plan.md): the chrome's words only. Every provider fact, section name and row, every program's title, unit, question and stage is data (ctx.data, contracts/workbench/view.schema.json), never a string here; so no string may be shaped like a capability id ($defs/text). Every map of labels names exactly the states its view data can carry. v2 (docs/incident-operations-plan.md PG1): the network tabs' and the Service levels tab's words moved to content/workbench-operations (workbench/operations-defs networkTab, the health region); the After tab's program-specific words moved to each program's data; the board's legend of unit kinds and its waits word; the After tab's empty state. v3 (track PA, 2026-11-14; docs/consumer-stability-audit.md F02): the board's words for the estate's decisions (program.decision), for a demonstration or question no decision covers (not-issued), for a unit's own run (program.runState: its progress, never an assessment) and for a board on which no unit is chosen (program.noUnit, noUnitText).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -201,7 +201,11 @@
         "evidenceRecord",
         "evidenceResult",
         "kinds",
-        "waits"
+        "waits",
+        "decision",
+        "runState",
+        "noUnit",
+        "noUnitText"
       ],
       "$comment": "A project's program board (view program, R1). questionFrom, questionFromOnward and demonstration take {number}; unit takes {number}; startLabel and openLabel take {number} and {title}; startFor takes {demonstration} and {unit}.",
       "properties": {
@@ -241,7 +245,8 @@
           "additionalProperties": false,
           "required": [
             "answered",
-            "open"
+            "open",
+            "not-issued"
           ],
           "$comment": "One label per question state (view program questions state).",
           "properties": {
@@ -249,6 +254,9 @@
               "$ref": "#/$defs/text"
             },
             "open": {
+              "$ref": "#/$defs/text"
+            },
+            "not-issued": {
               "$ref": "#/$defs/text"
             }
           }
@@ -274,7 +282,8 @@
           "required": [
             "not-started",
             "in-progress",
-            "done"
+            "done",
+            "not-issued"
           ],
           "$comment": "One label per demonstration state (view program demonstrations state).",
           "properties": {
@@ -285,6 +294,9 @@
               "$ref": "#/$defs/text"
             },
             "done": {
+              "$ref": "#/$defs/text"
+            },
+            "not-issued": {
               "$ref": "#/$defs/text"
             }
           }
@@ -502,6 +514,93 @@
         "waits": {
           "$ref": "#/$defs/text",
           "$comment": "v2: before what a unit waits on."
+        },
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "hint",
+            "none",
+            "noneText",
+            "notDeclared",
+            "notDeclaredText",
+            "notIssued",
+            "notIssuedText",
+            "issued",
+            "issuedText",
+            "ask",
+            "askAgain",
+            "askHint",
+            "conversationTitle",
+            "receipt",
+            "receiptText",
+            "evidence"
+          ],
+          "$comment": "The board's words for the estate's decisions (view program decision): none, not declared, not issued, issued with its revision; asking the estate (a proposed turn, approved on its card); a claim's receipt and the evidence it rests on. {revision}, {time}, {program} and {contract} are filled with the decision's data.",
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/text"
+            },
+            "hint": {
+              "$ref": "#/$defs/text"
+            },
+            "none": {
+              "$ref": "#/$defs/text"
+            },
+            "noneText": {
+              "$ref": "#/$defs/text"
+            },
+            "notDeclared": {
+              "$ref": "#/$defs/text"
+            },
+            "notDeclaredText": {
+              "$ref": "#/$defs/text"
+            },
+            "notIssued": {
+              "$ref": "#/$defs/text"
+            },
+            "notIssuedText": {
+              "$ref": "#/$defs/text"
+            },
+            "issued": {
+              "$ref": "#/$defs/text"
+            },
+            "issuedText": {
+              "$ref": "#/$defs/text"
+            },
+            "ask": {
+              "$ref": "#/$defs/text"
+            },
+            "askAgain": {
+              "$ref": "#/$defs/text"
+            },
+            "askHint": {
+              "$ref": "#/$defs/text"
+            },
+            "conversationTitle": {
+              "$ref": "#/$defs/text"
+            },
+            "receipt": {
+              "$ref": "#/$defs/text"
+            },
+            "receiptText": {
+              "$ref": "#/$defs/text"
+            },
+            "evidence": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "runState": {
+          "$ref": "#/$defs/text",
+          "$comment": "Said before a unit's state: the state is its own run's progress, never an assessment (C10)."
+        },
+        "noUnit": {
+          "$ref": "#/$defs/text"
+        },
+        "noUnitText": {
+          "$ref": "#/$defs/text"
         }
       }
     },

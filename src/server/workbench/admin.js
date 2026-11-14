@@ -59,7 +59,7 @@ import { createDeclarations } from './declarations.js';
 import { createReview } from './review.js';
 import { createActions, evaluationOf } from './actions.js';
 import { conversationOf, listOf, navOf, pollingOf, reviewOf, stateOf } from './view.js';
-import { afterOf, boardOf, unitOf } from './programs.js';
+import { afterOf, boardOf, ownDecision, payloadFor, unitOf } from './programs.js';
 import { providersOf } from './machinery.js';
 import { answerBounds, outcomesOf } from './outcomes.js';
 import { createRetainedOutcomes } from './retained-outcomes.js';
@@ -82,7 +82,7 @@ import { createCaptures } from './captures.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'program-decision'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /**
@@ -120,7 +120,8 @@ const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
   home: ['objective', 'service'],
-  project: ['objective', 'service'],
+  // Track PA (audit F02): a program's board asks the estate for its decision (a proposed turn; it admits nothing, W1).
+  project: ['objective', 'service', 'program-decision'],
   // The review's Page tab posts retrieve to its conversation (U8): it proposes one retrieval turn and admits nothing.
   conversation: ['objective', 'service', 'approve', 'action', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete', 'retrieve'],
   'network-providers': ['inspect'],
@@ -178,6 +179,7 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   services: readonly import('../../content/workbench.js').WorkbenchService[],
  *   providers: readonly import('../../content/workbench.js').WorkbenchProvider[],
  *   programs: readonly import('../../content/workbench.js').WorkbenchProgram[],
+ *   programWords?: {conversationTitle: string},
  *   renderer: import('../render.js').Renderer,
  *   http: import('../../lib/http.js').Http,
  *   respond: import('../respond.js').Responder,
@@ -201,7 +203,7 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   delivered document's headers (GD12).
  */
 export function createWorkbenchAdmin(deps) {
-  const { config, gate, store, runs, estate, api, apiState, policy, copy, composeCopy, authorCopy, projects, services, providers, programs, renderer, http, respond, logger, tokens, endpoints, protocol, now, signOutForm, bearer, sessionExpiry, responseClasses } = deps;
+  const { config, gate, store, runs, estate, api, apiState, policy, copy, composeCopy, authorCopy, projects, services, providers, programs, programWords, renderer, http, respond, logger, tokens, endpoints, protocol, now, signOutForm, bearer, sessionExpiry, responseClasses } = deps;
   const paths = workbenchPaths(endpoints.adminWorkbench);
   // The journey's engine (docs/gcp-integration-plan.md 6.2): each part is handed read functions only (X2); the
   // one admission of an approved action goes to actions alone.
@@ -550,10 +552,25 @@ export function createWorkbenchAdmin(deps) {
   }
 
   /**
+   * A program's board for the viewer (GD7; track PA, docs/consumer-stability-audit.md F02, C05): each unit's own run
+   * progress, and the estate's decisions as the viewer's own latest kept decision for the program delivered them
+   * (workbench/query-capture surface program, ./programs.js ownDecision), with whose approved run it was and when; and
+   * whether a declared action keeps program, so the viewer can ask the estate. The store only: viewing reads nothing from
+   * the API and admits nothing (X2).
+   * @param {Viewer} viewer @param {import('../../content/workbench.js').WorkbenchProgram} program @param {any[]} docs
+   */
+  async function boardFor(viewer, program, docs) {
+    const query = captures.queryOf('program');
+    const kept = ownDecision(await captures.list('program', program.id), program.id, principalOf(viewer));
+    return boardOf(program, docs, { query: { state: query.state }, ...(kept ? { kept, asRead: captures.asReadOf(opsRequest(viewer, null, {}), kept) } : {}) });
+  }
+
+  /**
    * A project's page: its conversations, and its program's board when it declares one (GD7, R1). The board's
    * composer starts a unit: the one the page names (?unit=, or the unit a refused post named) when the workbench can
-   * start it, else the next one nobody has started; it is pre-filled with that unit's request unless it shows a
-   * refused objective again. Viewing the board runs nothing and reads nothing from the API.
+   * start it, else the unit the estate's decision names next (C05: the board never picks one itself); it is pre-filled
+   * with that unit's request unless it shows a refused objective again. Viewing the board runs nothing and reads nothing
+   * from the API.
    * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} id
    * @param {{notice?: Record<string, any>, composer?: ComposerState, status?: number, query?: Record<string, string>}} [state]
    */
@@ -562,7 +579,7 @@ export function createWorkbenchAdmin(deps) {
     if (!project) return renderer.notFound(req, res, url);
     const docs = await docsOf(viewer);
     const program = project.program ? programs.find((p) => p.id === project.program) : undefined;
-    const board = program ? boardOf(program, docs) : undefined;
+    const board = program ? await boardFor(viewer, program, docs) : undefined;
     const named = state.query?.unit ?? state.composer?.unit;
     const key = program ? [named, board?.next].find((k) => k !== undefined && unitOf(program, k) !== null) : undefined;
     const unit = program && key ? unitOf(program, key) : null;
@@ -1020,7 +1037,40 @@ export function createWorkbenchAdmin(deps) {
     if (route.kind === 'network-providers') return postInspect(req, res, url, viewer, posted);
     if (route.kind === 'network-incident' || route.kind === 'network-run') return postOperations(req, res, url, viewer, route, posted);
     if (route.kind === 'project' && !projectFor(route.id, viewer)) return renderer.notFound(req, res, url);
+    if (route.kind === 'project' && posted.intent === 'program-decision') return postDecision(req, res, url, viewer, route.id, posted);
     return postStart(req, res, url, viewer, route, posted);
+  }
+
+  /**
+   * "Ask the estate" on a program's board (track PA; docs/consumer-stability-audit.md F02, C05): proposes one turn of the
+   * declared action that keeps program (policy/workbench actions keeps; ./captures.js queryOf), its payload the viewer
+   * and the board's program (./programs.js payloadFor), in a conversation of its own moved into the board's project. It
+   * admits nothing (W1): the person approves it on its card, the approved run's decision is kept by the service's finish
+   * (./captures.js keep) and the board displays it. The action, its capability and its payload come from the policy, the
+   * route and the session, never from the post; while no declared action keeps program, nothing is proposed (X8).
+   * @param {Req} req @param {Res} res @param {URL} url @param {Viewer} viewer @param {string} projectId @param {Post} post
+   */
+  async function postDecision(req, res, url, viewer, projectId, post) {
+    const back = paths.project(projectId);
+    if (post.expired) return done(res, back, 'expired');
+    const project = projectFor(projectId, viewer);
+    const program = project?.program ? programs.find((p) => p.id === project.program) : undefined;
+    if (!project || !program) return renderer.notFound(req, res, url);
+    const query = captures.queryOf('program');
+    if (query.state !== 'ok') return done(res, back, 'not-declared');
+    if (actions.forbids(query.action, viewer.roles)) return forbidden(req, res);
+    if (!runs) return done(res, back, 'disabled');
+    const principal = principalOf(viewer);
+    if (!principal) return done(res, back, 'needs-identity');
+    const payload = payloadFor(api.payloadOf ? api.payloadOf(query.action) : [], { principalId: principal.toLowerCase(), programId: program.id });
+    if (!payload) return done(res, back, 'not-declared');
+    const title = programWords ? programWords.conversationTitle.replace('{program}', program.title) : program.title;
+    const proposed = await service.proposeTurn(principal, { action: { actionId: query.action, payload }, title });
+    if (proposed.disposition !== 'proposed') return done(res, back, proposed.disposition === 'empty' || proposed.disposition === 'too-long' ? 'not-declared' : proposed.disposition);
+    // The decision's conversation lives in the board's project, beside the program's other conversations (GD15).
+    await service.move(principal, proposed.conversationId, project.id);
+    logger.info('workbench program decision proposed', { programId: program.id, conversationId: proposed.conversationId, turnId: proposed.turnId });
+    return done(res, paths.conversation(proposed.conversationId), 'act-proposed');
   }
 
   /** Methods each route answers. @param {WorkbenchRoute | null} route */

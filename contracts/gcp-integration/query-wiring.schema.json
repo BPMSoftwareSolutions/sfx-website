@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/gcp-integration/query-wiring/v1.json",
-  "title": "Incident operations query declarations",
-  "description": "scripts/gcp-integration/queries/wiring.json: the query capabilities incident operations declares to the estate (docs/incident-operations-plan.md 3.5, 7.6, U19 to U21), which queries.mjs builds offline into DSL sources and flights. Each capability reads the caller's retained runs' outcomes through the estate's own reader (sql-database-reader on a declared DATA_SOURCE) with one statement of sql/, over three ports: a transformation that composes the reader's request, the reader invoked by its declared PROVIDER, and a transformation that returns the reader's value. Each names its words (intent, outcome, inquiries, scenario), its contracts by $id in contracts/external/sfx-estate/, its variants and its first call, which its flight sends after the declaration is read back. queries.mjs validates this file before it reads anything else.",
+  "title": "Estate query declarations",
+  "description": "scripts/gcp-integration/queries/wiring.json: the query capabilities incident operations declares to the estate (docs/incident-operations-plan.md 3.5, 7.6, U19 to U21) and the program board's decision query (track PA, docs/consumer-stability-audit.md F02: read-program-decision), which queries.mjs builds offline into DSL sources and flights. Each capability reads the caller's retained runs' outcomes through the estate's own reader (sql-database-reader on a declared DATA_SOURCE) with one statement of sql/, over three ports: a transformation that composes the reader's request, the reader invoked by its declared PROVIDER, and a transformation that returns the reader's value. Each names its words (intent, outcome, inquiries, scenario), its contracts by $id in contracts/external/sfx-estate/, its variants and its first call, which its flight sends after the declaration is read back. queries.mjs validates this file before it reads anything else.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "$comment", "owner", "tag", "reader", "ports", "capabilities"],
@@ -59,7 +59,8 @@
       "properties": {
         "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
         "flight": { "type": "string", "pattern": "^Q[1-9]$", "$comment": "Its flight's code: one flight per capability (7.6: each is approved at its own digest)." },
-        "request": { "enum": ["U19", "U20", "U21"], "$comment": "The request of the plan's section 11 it answers." },
+        "request": { "enum": ["U19", "U20", "U21", "F02"], "$comment": "The request it answers: of incident operations' section 11 (U19 to U21), or the consumer-stability audit's finding F02 (a program's progression and assessment are the estate's decisions, track PA)." },
+        "family": { "enum": ["incident-query", "program-decision"], "$comment": "Whose query it is, which its flight's promise id and words name: absent, incident-query (incident operations 3.5); program-decision for a program board's decision query (track PA)." },
         "dsl": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.dsl$", "$comment": "The DSL source beside queries.mjs, which `queries.mjs sources` writes." },
         "statement": { "type": "string", "pattern": "^sql/[a-z0-9][a-z0-9-]*\\.sql$", "$comment": "Its statement, run by the reader with the capability's input bound to @input." },
         "intent": { "$ref": "#/$defs/words" },

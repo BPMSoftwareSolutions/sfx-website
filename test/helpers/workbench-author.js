@@ -72,8 +72,9 @@ const PICKS = new Set(['case', 'to']);
  * The run output the fake answers for a check, as the case's estate answer says: the output contract's own
  * route-shaped example, with the call the estate's record names and that capability's result. With structured
  * (workbench/authoring-case v4), the final call received its request as a structured value: the text it was sent,
- * parsed (left as text when it is not JSON). `sent` is always the text the final call received (a structured value's
- * canonical-json.v1 text).
+ * parsed (left as text when it is not JSON); another structured input is the same request with one member more (its
+ * text with one character more parses to an equal value, which would be no other input at all). `sent` is always the
+ * text the final call received (a structured value's canonical-json.v1 text).
  * @param {{answer: string, target?: string, result?: Record<string, unknown>, structured?: boolean, calls?: {target?: string, request: {from?: string, text?: string}}[]}} estate @param {string} requestText
  */
 function estateOutput(estate, requestText) {
@@ -106,6 +107,7 @@ function estateOutput(estate, requestText) {
     } catch {
       value = undefined;
     }
+    if (estate.answer === 'other-input' && value !== null && typeof value === 'object' && !Array.isArray(value)) value = { ...value, rewritten: true };
     if (value !== null && typeof value === 'object') final.input = { input: value };
   }
   const received = final?.input?.input;
@@ -130,6 +132,13 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
   const clock = { t: START };
   /** Runs admitted by an approval the crawl posted through a rendered form: the only admissions X2 allows. */
   let approvals = 0;
+  /** When each approval admitted its run, on the crawl's clock: the person's admissions per hour are a policy bound (W7). */
+  const admittedAt = /** @type {number[]} */ ([]);
+  /** Let the crawl's clock pass the policy's hour when the next approval would exceed it, as a person's would. */
+  const withinAdmissionBound = () => {
+    const hour = 3600 * 1000;
+    while (admittedAt.filter((at) => clock.t - at < hour).length >= workbenchPolicy.limits.admissionsPerHour) clock.t = Math.min(...admittedAt.filter((at) => clock.t - at < hour)) + hour;
+  };
   const consumerBefore = consumerDigest();
   const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
   const requestsBefore = owner.fake.requests.length;
@@ -444,8 +453,10 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         } else owner.fake.planRuns({ states: [null, 'running', 'failed'], output: 'not-found' });
         const at = paths.conversation(/** @type {string} */ (conversationId));
         const turn = workbenchForms(asked.page.text, at, 'approve').at(-1)?.get('turn');
+        withinAdmissionBound();
         const done = await send(`${c.caseId}: approve the ${k.concern} check`, asked.page, at, { intent: 'approve', turn: String(turn) });
         assert.equal(noticeIn(done.location), 'admitted', `${c.caseId}: the ${k.concern} check is admitted by its approval`);
+        admittedAt.push(clock.t);
         approved = 1;
         if (Object.hasOwn(k.estate, 'currentContract')) {
           const current = k.estate.currentContract;
