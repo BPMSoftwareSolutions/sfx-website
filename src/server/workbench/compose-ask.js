@@ -138,7 +138,8 @@ export function createComposeAsk(deps) {
     const none = { thread: { state: 'none' }, conversation: null, outcomes: new Map() };
     if (!principal || !(await ownConversation(principal, doc))) return none;
     const labels = declarations.labels(principal);
-    const shown = await service.refresh(principal, doc.conversationId, token, null, { labels, follow: false });
+    // viewer: whose run a finished action's kept result is (H2, the person track).
+    const shown = await service.refresh(principal, doc.conversationId, token, null, { labels, follow: false, viewer: ctx.viewer });
     if (!shown) return none;
     const { doc: conversation, live } = shown;
     /** @type {Map<string, Record<string, any>>} */

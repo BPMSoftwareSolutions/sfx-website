@@ -48,7 +48,7 @@ import { actionApproval } from './actions.js';
 import { outcomeCard } from './outcome/index.js';
 import { isViewContractId } from '../../lib/outcome.js';
 import { cc } from './compose/frame.js';
-import { advisoryBlock } from './advisory.js';
+import { advisoryBlock, endedInCard } from './advisory.js';
 import { continuesChip } from './runs.js';
 import { aboutChip } from './incidents.js';
 
@@ -313,6 +313,7 @@ function runResult(ctx, d, turn, o) {
         ${took !== null ? html`<span class="wb-run-elapsed" title="${ui.turn.duration}">${duration(took)}</span>` : ''}
       </div>
       ${turn.declaredOutcome ? outcomeBlock(turn.declaredOutcome) : ''}
+      ${/* The person track (screen 16): what exists and what is missing of a run that ended undelivered, in the card. */ endedInCard(turn.advisory)}
       ${turn.evidence ? resultTile(d.conversation.id, turn) : ''}
       ${out && (out.objectiveFulfillment || out.disposition || out.pursuitDisposition)
         ? html`<div class="wb-badges">${badge(ui.turn.fulfillment, out.objectiveFulfillment)}${badge(ui.turn.disposition, out.disposition)}${badge(ui.turn.pursuit, out.pursuitDisposition)}</div>`

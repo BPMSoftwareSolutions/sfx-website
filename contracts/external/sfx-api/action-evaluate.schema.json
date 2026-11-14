@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-api/action-evaluate/v1.json",
+  "title": "Action admission request: evaluate (proposed)",
+  "description": "The body the website would send to POST /sfx/v1/runs (operation admitRun, the same operation as the OV3 entry's) to admit one approved run of the evaluate act (policy/workbench actions evaluate; docs/gcp-integration-plan.md 6.8 and M2): the service's levels evaluated once, as the person's own run, its result kept by the finished turn as an evaluation (workbench/evaluation). The client validates it before anything is sent (H3, H4).",
+  "$comment": "PROPOSED, new in this build (v1; the person track's fix pass, H2). The capability is not declared (the evidence record of 2026-11-14: evaluate-review-service-levels listed false), so there is no declared input contract to mirror: the input contract id and its payload (the person's principal and the service) are proposals, only a crawl's policy declares the action, and the shipped policy declares none (X8). When unit 9 declares the capability, this contract is replaced by a mirror of its declared input, read through the capability's scenario read (the P0.2(j) method), in a new version. The envelope is the admission's, with the action's capability, namespace and input contract const as the policy pins them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["object", "operation", "subject", "namespace", "input"],
+  "properties": {
+    "object": { "const": "capability" },
+    "operation": { "const": "observe" },
+    "subject": { "const": "evaluate-review-service-levels" },
+    "namespace": { "const": "sidefx:capabilities" },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractId", "payload"],
+      "properties": {
+        "contractId": { "const": "service-level-evaluation-request.v1" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["principalId", "service"],
+          "properties": {
+            "principalId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId", "$comment": "The person whose session approves and admits it." },
+            "service": { "$ref": "https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/serviceKey", "$comment": "The service whose levels are evaluated, as the condition read names it." }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "evaluate-review-service-levels",
+      "namespace": "sidefx:capabilities",
+      "input": {
+        "contractId": "service-level-evaluation-request.v1",
+        "payload": {
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "service": "executive-financial-review"
+        }
+      }
+    }
+  ]
+}

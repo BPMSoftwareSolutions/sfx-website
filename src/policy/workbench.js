@@ -26,10 +26,11 @@ import { loadData } from '../lib/data.js';
  *   The run pages' and the kept run account's bounds (v6, docs/incident-operations-plan.md 7.8).
  * @typedef {{
  *   capability: string, namespace: string, inputContract: string,
- *   approval: 'card'|'send', about: 'required'|'none', role?: 'operations',
+ *   approval: 'card'|'send', about: 'required'|'none', role?: 'operations', keeps?: 'evaluation',
  * }} DeclaredAction
  *   A declared action (plan 6.8): the capability, namespace and input contract it admits (each const in the policy
- *   contract), how it is approved, and whether it concerns an earlier delivered turn.
+ *   contract), how it is approved, whether it concerns an earlier delivered turn, and what its finished turn keeps its
+ *   result as (keeps: the evaluate act's evaluation, H2).
  * @typedef {{
  *   maxEventBytes: number, maxEvents: number, maxSeconds: number, keepaliveTimeoutSeconds: number, idleStopSeconds: number,
  *   progressWriteSeconds: number, stepsMax: number, keptMax: number, retrySeconds: number, reconnectDelaysMs: number[], maxFollowers: number,

@@ -6,9 +6,10 @@
  *   14  running   inside the running card, so it is swapped with it (the card's advisory revision, data-wb-advisory, is
  *                 what the state answer repeats: workbench/state v3)
  *   15  kept      below the finished turn: its last state, kept with the turn when the run ended
- *   16  viewed    below a turn whose run ended undelivered: what exists and what is missing as its retained facts carry
- *                 them, the advisory as read when the conversation was viewed, and the next action (the person's to
- *                 approve once an outcome names one, A2, U11: until then said to be named by none)
+ *   16  viewed    for a turn whose run ended undelivered: inside its finished card, what exists and what is missing as its
+ *                 retained facts carry them (endedInCard, the card's one hook in ./turns.js); below it, the advisory as
+ *                 read when the conversation was viewed, and the next action (the person's to approve once an outcome
+ *                 names one, A2, U11: until then said to be named by none)
  *
  * Statement by statement, each with the fact it rests on (this run, a kept digest, the service's state), its words and
  * labels as the estate composed them (X1), its record as answered one step away (Data). Nothing of the incident's inside,
@@ -126,9 +127,19 @@ function nextAction() {
   return html`<section class="wb-pn-nextline" aria-label="${C.head}">${icon('info', 'wb-i-sm')}<div><b>${C.head}</b><span>${C.notNamed}</span></div></section>`;
 }
 
-/** @param {any} a workbench/operations/person advisory (the view turn's), or undefined */
+/**
+ * The advisory below a turn (15, 16) or inside its running card (14); for a turn whose run ended undelivered, the advisory
+ * as read on viewing and its next action (what exists and what is missing is drawn inside the card: endedInCard).
+ * @param {any} a workbench/operations/person advisory (the view turn's), or undefined
+ */
 export function advisoryBlock(a) {
   if (!a) return '';
   if (!a.ended) return a.read ? readBlock(a.read) : '';
-  return html`<div class="wb-pn-end">${exists(a.ended)}${a.read ? readBlock(a.read) : ''}${nextAction()}</div>`;
+  return html`<div class="wb-pn-end">${a.read ? readBlock(a.read) : ''}${nextAction()}</div>`;
 }
+
+/**
+ * Screen 16, inside the finished run card as the design draws it (after the outcome): what exists and what is missing.
+ * @param {any} a workbench/operations/person advisory (the view turn's), or undefined
+ */
+export const endedInCard = (a) => (a?.ended ? exists(a.ended) : '');

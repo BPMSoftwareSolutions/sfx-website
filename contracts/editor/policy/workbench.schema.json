@@ -514,6 +514,40 @@
               "const": "none"
             }
           }
+        },
+        "evaluate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capability",
+            "namespace",
+            "inputContract",
+            "approval",
+            "about",
+            "keeps"
+          ],
+          "$comment": "PERSON TRACK fix pass (H2; docs/gcp-integration-plan.md 6.8 evaluate, M2; docs/incident-operations-plan.md 7.5 \"Evaluate now\"): the evaluate act, whose finished run's result the turn keeps as an evaluation (keeps). PROPOSED, like the U8 precedent's unpublished reads: its capability is the GCP plan's proposed name, which the catalogue does not declare (the evidence record of 2026-11-14: evaluate-review-service-levels listed false; FE1 proposes evaluate-service-level), and its input contract is a proposed name with nothing read to mirror (P0.2(j) has nothing to read). So the shipped src/policy/workbench.json must not declare it (X8: never offered, never stubbed in production); only a crawl's policy does, to exercise keeping a finished turn's evaluation (workbench/evaluation, the health track's conditions.keepEvaluation). When unit 9 declares the capability, this entry takes its declared name and input contract in a new version, its body contract external/sfx-api/action-evaluate is mirrored from the declaration, and GCP 6.8's role operations joins with the role check on the approval.",
+          "properties": {
+            "capability": {
+              "const": "evaluate-review-service-levels"
+            },
+            "namespace": {
+              "const": "sidefx:capabilities"
+            },
+            "inputContract": {
+              "const": "service-level-evaluation-request.v1"
+            },
+            "approval": {
+              "const": "card"
+            },
+            "about": {
+              "const": "none"
+            },
+            "keeps": {
+              "const": "evaluation",
+              "$comment": "What the finished turn keeps its run's result as (H2): the run's output, the evaluation record as answered, kept once in the collection evaluations (workbench/evaluation) with whose run it was, when and its digest. The service's finish reads this member; no module names an action or a capability (X1)."
+            }
+          }
         }
       }
     },

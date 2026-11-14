@@ -55,7 +55,7 @@ import { viewerKey } from '../viewer.js';
 import { createWorkbenchService, lengthOf, normalizeObjective } from './service.js';
 import { createDeclarations } from './declarations.js';
 import { createReview } from './review.js';
-import { createActions } from './actions.js';
+import { createActions, evaluationOf } from './actions.js';
 import { conversationOf, listOf, navOf, pollingOf, reviewOf, stateOf } from './view.js';
 import { afterOf, boardOf, unitOf } from './programs.js';
 import { providersOf } from './machinery.js';
@@ -206,7 +206,16 @@ export function createWorkbenchAdmin(deps) {
   // person's advisory is read with the run, through the service's seam (RD8).
   const operationsReads = api.operations ?? null;
   const advisories = createAdvisories({ reads: operationsReads, policy, logger, now });
-  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, advisories, policy, logger, now });
+  // H2 (the person track): a finished action turn keeps its result where its declared action says (policy actions keeps):
+  // an evaluation in the health track's kept evaluations, as the person's own run (conditions is built below; called later).
+  /** @type {import('./service.js').ResultsSeam} */
+  const results = {
+    keep: async (as, viewer, answer) => {
+      const evaluation = as === 'evaluation' ? evaluationOf(answer) : null;
+      return evaluation ? conditions.keepEvaluation(opsRequest(viewer, null, {}), evaluation) : 'not-an-evaluation';
+    },
+  };
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, meaningOf: declarations.meaning, answersOf, advisories, results, policy, logger, now });
   // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
   // through (RD5); both modules still hold read functions only (X2).
   const conditions = createConditions({ reads: operationsReads, store, published: lifecycle.published, policy, logger, now });
@@ -402,7 +411,7 @@ export function createWorkbenchAdmin(deps) {
     const token = principal ? bearer(req) : null;
     // A running turn's steps take the declared names this person's reads found (6.5 rule 2); reading them runs nothing.
     const labels = declarations.labels(principal);
-    const refreshed = principal ? await service.refresh(principal, id, token, sessionExpiry(req), { labels }) : null;
+    const refreshed = principal ? await service.refresh(principal, id, token, sessionExpiry(req), { labels, viewer }) : null;
     if (!principal || !refreshed) return null;
     const { doc, live } = refreshed;
     /** @type {Map<string, Record<string, any>>} */
@@ -540,7 +549,7 @@ export function createWorkbenchAdmin(deps) {
    */
   async function sendState(req, res, url, viewer, id) {
     const principal = principalOf(viewer);
-    const refreshed = principal ? await service.refresh(principal, id, bearer(req), sessionExpiry(req)) : null;
+    const refreshed = principal ? await service.refresh(principal, id, bearer(req), sessionExpiry(req), { viewer }) : null;
     if (!principal || !refreshed) return renderer.notFound(req, res, url);
     const answer = stateOf(refreshed.doc, refreshed.live, policy.pollSeconds);
     if (!validateState(answer)) {

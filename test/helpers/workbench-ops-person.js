@@ -36,20 +36,24 @@ import { paths, schemaOf } from './workbench-ops.js';
 const ACTION = 'approve-plan';
 const ACTION_CONTRACT = `external/sfx-api/action-${ACTION}.schema.json`;
 
-/** The action as the policy's contract pins it (each member const). */
-function declaredAction() {
-  const entry = schemaOf('policy/workbench.schema.json').properties.actions.properties[ACTION].properties;
+/** Every action the policy's contract permits, by id. @returns {string[]} */
+const actionIds = () => Object.keys(schemaOf('policy/workbench.schema.json').properties.actions.properties);
+
+/** An action as the policy's contract pins it (each member const). @param {string} [id] */
+function declaredAction(id = ACTION) {
+  const entry = schemaOf('policy/workbench.schema.json').properties.actions.properties[id].properties;
   return /** @type {import('../../src/policy/workbench.js').DeclaredAction} */ (Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, /** @type {any} */ (v).const])));
 }
 
 /**
- * The owner's workbench policy in the incident operations' crawl: the shipped file with approve-plan declared, as its
- * contract pins it (A1; the shipped file declares none), proven against the policy contract like the shipped file.
+ * The owner's workbench policy in the incident operations' crawl: the shipped file with every action its contract permits
+ * declared as the contract pins it (A1: approve-plan; H2: the proposed evaluate act, whose result its turn keeps as an
+ * evaluation; the shipped file declares none), proven against the policy contract like the shipped file.
  * @returns {import('../../src/policy/workbench.js').WorkbenchPolicy}
  */
 export function crawlWorkbenchPolicy() {
-  const policy = { ...structuredClone(workbenchPolicy), actions: { [ACTION]: declaredAction() } };
-  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, 'the crawl\'s workbench policy (approve-plan declared)');
+  const policy = { ...structuredClone(workbenchPolicy), actions: Object.fromEntries(actionIds().map((id) => [id, declaredAction(id)])) };
+  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, 'the crawl\'s workbench policy (every action declared)');
   return policy;
 }
 
@@ -59,8 +63,8 @@ export function crawlWorkbenchPolicy() {
  * @param {any} body
  */
 export function admissionContract(body) {
-  const action = schemaOf(ACTION_CONTRACT);
-  return body?.subject === action.properties.subject.const ? ACTION_CONTRACT : 'external/sfx-api/admission.schema.json';
+  const id = actionIds().find((a) => body?.subject === schemaOf(`external/sfx-api/action-${a}.schema.json`).properties.subject.const);
+  return id ? `external/sfx-api/action-${id}.schema.json` : 'external/sfx-api/admission.schema.json';
 }
 
 /** A conversation id from a /c/{id} location. @param {string} at */
@@ -229,6 +233,30 @@ export async function drivePerson(d) {
   assert.equal(noticeIn(unsent.location), 'unavailable', 'nothing was sent');
   assert.equal((await conversation(invalid.cid)).turns[1].phase, 'ready', 'the turn waits for approval again');
   assert.equal(fake.admissions.length, count + 1, 'neither admitted anything (X8, H3)');
+
+  // H2: the evaluate act (proposed; declared only by the crawl's policy): its finished turn keeps its run's result as an
+  // evaluation (policy actions keeps), once, as the person's own run. The fake answers the output contract's evaluation
+  // example (its sixth), the evaluation record as answered.
+  const evaluate = declaredAction('evaluate');
+  const evaluateExample = schemaOf('external/sfx-api/action-evaluate.schema.json').examples[0];
+  const evaluationOutput = schemaOf('external/sfx-api/output.schema.json').examples.findIndex((/** @type {any} */ e) => typeof e.output.service === 'string' && e.output.window);
+  fake.planRuns({ states: [null, 'running', 'completed'], output: evaluationOutput });
+  const keptBefore = (await stored('evaluations')).length;
+  const e = await proposed('an evaluate action turn (H2)', { actionId: 'evaluate', capabilityId: evaluate.capability, namespaceId: evaluate.namespace, inputContract: evaluate.inputContract, payload: { ...evaluateExample.input.payload, principalId: owner.principalId.toLowerCase() } });
+  const evaluated = await submit(b, 'approve the evaluate act on its card (H2)', e.page, paths.conversation(e.cid), { intent: 'action', turn: e.turn.turnId });
+  assert.equal(noticeIn(evaluated.location), 'admitted', 'the evaluate act is admitted on its card');
+  d.approved();
+  const evaluationRun = await finishRun(d, paths.conversation(e.cid), 'the evaluate act\'s run');
+  const runOfEvaluation = evaluationRun.doc.turns[1].runId;
+  await expect(b, 'the evaluate act\'s finished turn, viewed again', paths.conversation(e.cid), 200);
+  const keptNow = (await stored('evaluations')).filter((x) => x.runId === runOfEvaluation);
+  assert.equal(keptNow.length, 1, 'the finished turn keeps its run\'s evaluation once (H2), and viewing again keeps nothing more');
+  assert.equal((await stored('evaluations')).length, keptBefore + 1, 'one evaluation kept');
+  assert.equal(keptNow[0].capturedBy.principalId, owner.principalId.toLowerCase(), 'kept as the person\'s own run (GD10)');
+  await expect(b, 'service levels: the evaluation the act kept', paths.networkServiceLevels(), 200);
+  // An approve-plan run keeps nothing (its declared action keeps nothing).
+  assert.ok(!(await stored('evaluations')).some((x) => x.runId === finished.doc.turns[1].runId), 'an action that keeps nothing kept nothing');
+  fake.planRuns();
 
   // W6: every advisory read named the reader's own run.
   const own = new Set([...fake.admissions.map((r) => r.runId), ...d.heldRuns]);

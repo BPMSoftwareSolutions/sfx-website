@@ -17,6 +17,9 @@
  *   X8  an action the policy does not declare now, or declares otherwise than the turn showed it (another capability,
  *       namespace or input contract), is not admitted: nothing is sent, and the turn says not declared.
  *   X9  nothing here logs a payload: the service's lines name the action id, the turn, the run and the disposition.
+ *   H2  what a finished action turn keeps its result as is its declared action's `keeps` (keepsOf; the evaluate act's
+ *       evaluation): the service's finish hands the run's output, once, to the keeper admin.js wires (evaluationOf, then
+ *       the health track's conditions.keepEvaluation). No action or capability is named in code (X1).
  *
  * proposedBy: the action a finished turn's outcome names as its next step (A2's render-page, A4's approve-plan). No outcome
  * names one yet: the route's outcome contract with its next action is U11 (prepare-executive-financial-review is not
@@ -66,6 +69,18 @@ export function createActions({ admitAction, policy, logger }) {
     admissible,
 
     /**
+     * What a finished action turn keeps its run's result as (H2): its declared action's `keeps` (policy/workbench actions,
+     * const in the contract: the evaluate act's `evaluation`), when the policy declares the action as the turn ran it;
+     * otherwise nothing is kept. No action or capability is named here (X1).
+     * @param {Record<string, any>} turn the turn as stored
+     * @returns {'evaluation' | undefined}
+     */
+    keepsOf(turn) {
+      if (turn.kind !== 'action' || !turn.action || admissible(turn.action) === 'not-declared') return undefined;
+      return actions[turn.action.actionId].keeps;
+    },
+
+    /**
      * The action a finished turn's outcome or output names as its next step, as a proposed action turn's `action`
      * (workbench/journey actionRef), or null when it names none the policy declares. No outcome names one yet (U11; A4).
      * @param {Record<string, any>} turn the finished turn, as stored
@@ -92,3 +107,23 @@ export function createActions({ admitAction, policy, logger }) {
 }
 
 /** @typedef {ReturnType<typeof createActions>} Actions */
+
+const TIMESTAMP = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z$/;
+/** An instant as the store keeps it (workbench/defs timestamp), or undefined. @param {unknown} v */
+const instant = (v) => (typeof v === 'string' && TIMESTAMP.test(v) && !Number.isNaN(Date.parse(v)) ? new Date(Date.parse(v)).toISOString() : undefined);
+
+/**
+ * A finished evaluate run's result as a kept evaluation (H2; workbench/evaluation, the health track's
+ * conditions.keepEvaluation): the run's output is the evaluation record as answered (an object that names its contract,
+ * never validated against it here), with the two members the frame reads beside it, its service and its window, as the
+ * record names them. Null when the output names no contract or no service: nothing is kept, and the turn is unchanged.
+ * @param {{runId: string, digest: string, output: Record<string, unknown>}} answer the run's output read at its end
+ * @returns {{runId: string, digest: string, service: string, window?: {from: string, to: string}, record: Record<string, unknown>} | null}
+ */
+export function evaluationOf({ runId, digest, output }) {
+  if (typeof output.contractId !== 'string' || typeof output.service !== 'string') return null;
+  const w = /** @type {Record<string, unknown> | undefined} */ (output.window && typeof output.window === 'object' ? output.window : undefined);
+  const from = instant(w?.from);
+  const to = instant(w?.to);
+  return { runId, digest, service: output.service, ...(from && to ? { window: { from, to } } : {}), record: output };
+}
