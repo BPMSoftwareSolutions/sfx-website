@@ -66,8 +66,8 @@ The G3/G7/G11/G12 post-coverage work remains separate and is not claimed by this
 
 ## Verified result
 
-The earlier baseline at `d41f806` was **459 tests, 449 passing, 10 failing, zero skipped**. The updated run at the first revision reported 466 tests, 454 passing, 12 failing; that is history. After the build, `node --test test` reports **<<FINAL>> tests, <<FINAL>> passing, <<FINAL>> failing, <<FINAL>> skipped/cancelled**; the failing observations, if any, are **<<FINAL>>**.
+The earlier baseline at `d41f806` was **459 tests, 449 passing, 10 failing, zero skipped**. The updated run at the first revision reported 466 tests, 454 passing, 12 failing; that is history. After the build, `node --test test` reports **675 tests, 675 passing, 0 failing, 0 skipped/cancelled/todo**; no observation fails, the owner's two consumer-stability migration checks (continuity, program authority) and the API boundary's three checks included.
 
-Schema generation, versioning against `HEAD` (**<<FINAL>> authored contracts**), TypeScript and whitespace checks: **<<FINAL>>**. The source/registration contract suites: **<<FINAL>>**. No live deployment is claimed; the live transport record is `qualified: false` for its first run, and the second run is in the plan's section 6.6. Nothing was pushed.
+Schema generation, versioning against `main` (**427 authored contracts**), TypeScript and whitespace checks: **pass**. The source/registration contract suites pass within the 675. The live transport runs are in the plan's section 6.6: delivery through OV3 is not a qualified path, which is estate work kept apart from these invariants. Pushed to main at the owner's word on 2026-11-14.
 
 Use `node --test test` (the repository's `npm test` target). Unqualified discovery can include other checkouts under `.claude/worktrees`; those are not this checkout's qualification.
