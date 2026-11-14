@@ -18,7 +18,7 @@ A new reusable interaction primitive can justify a consumer release. Security, a
 
 | Owner | Responsibilities |
 |---|---|
-| Consumer | Generic rendering and interaction primitives; local presentation state; accessibility; honest display of unavailable/unsupported data |
+| Consumer | Generic rendering, interaction and authoring foundation; versioned verification minimum; candidate-scoped evidence acceptance; local presentation state; accessibility; honest unavailable/unsupported states |
 | Established Host API | Transport, identity, authorization, supported operations, and evidence delivery across the existing external boundary |
 | Estate | Experience declarations, courses, scenarios, progression, simulations, providers, fixtures, assessments, lifecycle and evidence |
 
@@ -34,7 +34,9 @@ flowchart LR
 
 The consumer can author drafts and render editors. Domain compatibility judgments, executable meaning, simulation results and admission remain estate-owned. A local canonical layout, selection or undo operation is different from a verdict about whether the experience works.
 
-Generic local authoring includes deterministic construction of unadmitted candidates from typed declarations, with immutable revisions and artifact digests. Its mechanisms must be independent of business subject, capability identity, provider and language under the supported grammar. The [authoring component port assessment](capability-authoring-port-assessment.md) defines what can be adapted from the platform components and what remains estate/kernel behavior. It was built on 2026-11-14 (capability drafts, `/admin/workbench/author`), and its six authoring observations are in the table below.
+The consumer owns the stable authoring foundation: generic grammar, local schema evaluation, deterministic construction, projection, immutable revisions and evidence acceptance. Those mechanisms must survive changes or absence in estate declarations without a consumer release for supported variation. The [component port](capability-authoring-port-assessment.md) is partial; the [conformance plan](authoring-conformance-plan.md) and [governance record](authoring-governance.md) define the remaining work.
+
+The consumer enforces its own versioned verification minimum in addition to the producer schema pinned to execution. A current schema cannot reinterpret old evidence; absent validation/provenance is unverified even when the request matches. Profile definitions are reusable data; fulfilled obligations and assessments are bound to candidate/request/profile revisions and authorized run/output evidence. Semantic edits make old assessments stale without discarding them. Whole-request budgets include projection expansion, JSON escaping and admission envelopes; complete forwarding or retained-reference retrieval must be observed. These requirements extend C08–C12 without giving the consumer authority to execute capabilities or manufacture external outcomes.
 
 This contract does not invent a Host API operation or redesign its boundary. Names such as `getExperience`, and the illustrative primitive names in the supplied text, are conceptual examples. Published operations and admitted schemas must be established before integration. Repository references to unavailable operations describe this checkout's evidence, not all live estate capabilities.
 
@@ -79,7 +81,7 @@ The first executable target contracts are:
 | [`consumer-program-authority`](../contracts/observed/consumer-program-authority.schema.json) | C05/C09 | Actual next-unit, demonstration-completion and question-answer claims require estate decision receipts |
 | `observed/authoring-grammar`, `-validation`, `-determinism`, `-evidence`, `-revisions`, `-independence` (2026-11-14) | C01, C08, C09, C10, C11, C12 for authoring | Contracted case documents through the real drafts path: whole documents or explicit unsupported results; verdicts against the reference evaluator; reproducible digests; estate evidence bound by the exact request text and candidate; immutable revisions; the consumer artifact, operations and identity mentions measured across unrelated declarations. Independence is red for audit F08's advisory read on the run path |
 
-Both are intentionally red on the audited consumer. They run under `npm test`; there is no skip, expected-failure wrapper, allowlist or parallel architecture test framework. The schema examples are valid target examples, not deliberately invalid fixtures. The driver uses the existing contract-derived API fixtures and real HTTP journey.
+The authoring observations also include contract fidelity, full transport, consumer verification, profile scope and local stability. Their requirements are consumer-owned schemas; estate declarations cannot select a weaker minimum. Required gates remain red on the audited implementation. They run under `npm test`; there is no skip, expected-failure wrapper, allowlist or parallel architecture test framework. The schema examples are valid target examples, not deliberately invalid fixtures. The driver uses contract-derived API fixtures and the real HTTP journey.
 
 The provenance schema introduces a proposed internal consumer receipt requirement, not a new Host API contract. Its shared `authorityReceipt` definition is reusable for other semantic decisions. It is a **necessary structural gate**, not proof of origin. An implementation cannot claim compliance merely by attaching `owner: estate` to the current local calculation. Receipt identity, revision and evidence references must be checked against actual estate delivery; a source-verified observation must accompany that migration. Existing closed payload schemas will need versioned changes when the implementation changes.
 

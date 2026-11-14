@@ -95,5 +95,10 @@
         "expectEquals": "\"zone\""
       }
     }
+  ],
+  "estateModes": [
+    "normal",
+    "down",
+    "garbage"
   ]
 }

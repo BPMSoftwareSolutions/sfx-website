@@ -73,7 +73,7 @@ import zlib from 'node:zlib';
 import { contractId, contractValidator } from './contracts.js';
 
 /** @typedef {'normal'|'down'|'slow'|'garbage'|'html502'|'unavailable'|'throttled'} FakeMode */
-/** @typedef {{method: string, path: string, query: Record<string, string>, headers: import('node:http').IncomingHttpHeaders, body: unknown}} FakeRequest */
+/** @typedef {{method: string, path: string, query: Record<string, string>, headers: import('node:http').IncomingHttpHeaders, body: unknown, raw: string}} FakeRequest */
 /** @typedef {{method: string, path: string, mode: FakeMode, status: number, body: unknown}} FakeAnswer */
 /** @typedef {{principalId: string, sessionId: string, expiresAt: number, revoked: boolean}} FakeSession */
 /**
@@ -187,6 +187,8 @@ export async function fakeSfxApi(t, opts = {}) {
   const sessions = new Map();
   /** @type {FakeRequest[]} */
   const requests = [];
+  /** Versioned declarations served by the established scenario read. @type {Map<string, any>} */
+  const declarations = new Map();
   /** @type {FakeAnswer[]} */
   const answers = [];
   /** Every stream frame written, in order. @type {FakeFrame[]} */
@@ -470,7 +472,7 @@ export async function fakeSfxApi(t, opts = {}) {
     }
     const url = new URL(req.url ?? '', 'http://fake.invalid');
     const path = url.pathname;
-    requests.push({ method: String(req.method), path, query: Object.fromEntries(url.searchParams), headers: req.headers, body });
+    requests.push({ method: String(req.method), path, query: Object.fromEntries(url.searchParams), headers: req.headers, body, raw });
     answering.set(res, { method: String(req.method), path });
 
     if (mode === 'down') return req.socket.destroy();
@@ -515,6 +517,17 @@ export async function fakeSfxApi(t, opts = {}) {
     if (req.method === 'GET' && circuit) {
       if (!live(req)) return json(res, 401, callerRequired);
       const capabilityId = decodeURIComponent(circuit[1]);
+      if (circuit[2] === 'scenario' && declarations.has(capabilityId)) {
+        const declaration = declarations.get(capabilityId);
+        if (!declaration) return json(res, 404, { error: { code: 'CELL_EXECUTION_FAILED', message: 'LIVE_CIRCUIT_DETAIL_NOT_FOUND' } });
+        const item = { id: `contract:${declaration.revision}`, kind: 'contract', label: declaration.id, definitionDigest: declaration.digest, definitionPk: declaration.revision };
+        return json(res, 200, {
+          contractId: 'live-scenario-circuit.v1', status: 'AVAILABLE', capabilityId,
+          identity: { capabilityVersionPk: declaration.revision, definitionDigest: declaration.digest.replace(/^sha256:/, '') },
+          navigation: { items: [item] },
+          ...(url.searchParams.has('detailId') ? { detail: { ...item, body: declaration.schema } } : {}),
+        });
+      }
       const row = /** @type {any[]} */ (Array.isArray(catalog) ? catalog : []).find((r) => r.capabilityId === capabilityId);
       if (circuit[2] === 'details') {
         const [read, notFound] = examplesOf('external/sfx-api/details.schema.json');
@@ -641,6 +654,10 @@ export async function fakeSfxApi(t, opts = {}) {
     /** Replace the circuit catalog live callers read (default: the circuits contract's example). @param {unknown} next */
     setCatalog(next) {
       catalog = next;
+    },
+    /** @param {string} capabilityId @param {any} declaration Null makes the current declaration unavailable. */
+    setContract(capabilityId, declaration) {
+      declarations.set(capabilityId, structuredClone(declaration));
     },
     /** The catalog live callers read now. */
     catalog: () => catalog,

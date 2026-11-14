@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v2.json",
   "title": "Authoring boundary contract fidelity",
-  "description": "Every declared qualification contract is evaluated against the actual request, retained result, stored draft or rendered view. A missing value or a schema violation is a failure, regardless of capability identity. These are offline qualification contracts, not proof of live estate publication.",
+  "description": "Every declared qualification contract is evaluated against the actual request, retained result, stored draft or rendered view. A missing value or a schema violation is a failure, regardless of capability identity. These are offline qualification contracts, not proof of live estate publication. v2 preserves bad results and requires nonconforming/unavailable presentation instead of requiring the consumer to repair producer output.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -30,10 +30,13 @@
     },
     "errors": {
       "type": "array",
-      "maxItems": 0,
       "items": {
         "type": "object"
       }
+    },
+    "rendered": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "examples": [
@@ -167,80 +170,58 @@
       "$comment": "Target P02: a COMPOSED clone result needs nonempty comparative evidence. This qualification does not invent a Host API operation."
     },
     "profileVerification": {
-      "type": "object",
-      "required": [
-        "profile",
-        "obligations",
-        "evidence"
-      ],
-      "properties": {
-        "profile": {
-          "type": "object",
-          "required": [
-            "id",
-            "revision",
-            "digest"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "minLength": 1
-            },
-            "revision": {
-              "type": "string",
-              "minLength": 1
-            },
-            "digest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            }
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json#/$defs/profileState"
+    }
+  },
+  "$comment": "Shared, versioned qualification definitions are authority. Case documents select their references; they do not carry mutable copies of the rules. Source-profile compatibility is distinct from universal authoring grammar.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "boundary": {
+            "const": "result"
           }
         },
-        "obligations": {
-          "type": "array",
-          "minItems": 0,
-          "items": {
-            "type": "object",
-            "required": [
-              "id",
-              "state"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "state": {
+        "required": [
+          "boundary"
+        ]
+      },
+      "then": {
+        "required": [
+          "rendered"
+        ],
+        "if": {
+          "properties": {
+            "errors": {
+              "type": "array",
+              "minItems": 1
+            }
+          },
+          "required": [
+            "errors"
+          ]
+        },
+        "then": {
+          "properties": {
+            "rendered": {
+              "not": {
                 "enum": [
-                  "pending",
-                  "fulfilled",
-                  "refused",
-                  "unavailable"
+                  "bound",
+                  "stale"
                 ]
               }
             }
           }
-        },
-        "evidence": {
-          "type": "object",
-          "required": [
-            "runId",
-            "outputDigest"
-          ],
-          "properties": {
-            "runId": {
-              "type": "string",
-              "minLength": 1
-            },
-            "outputDigest": {
-              "type": "string",
-              "pattern": "^sha256:[a-f0-9]{64}$"
-            }
-          }
         }
       },
-      "$comment": "Target internal consumer view: resolved estate profile, revision, obligations and evidence. Not an external API schema or a claim of existing publication. Receipt shape alone does not prove origin."
+      "else": {
+        "properties": {
+          "errors": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      }
     }
-  },
-  "$comment": "Shared, versioned qualification definitions are authority. Case documents select their references; they do not carry mutable copies of the rules. Source-profile compatibility is distinct from universal authoring grammar."
+  ]
 }

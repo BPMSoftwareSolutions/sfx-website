@@ -36,7 +36,7 @@ import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, signIn } from './id
 import { startApp } from './server-harness.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
 import { composeBrowser, composeViews, noticeIn, schemaOf } from './workbench-compose.js';
-import { atPointer, boundaryContract, canonical, canonicalDigest, consumerDigest, difference, grammarSupported, mentionsOf, operationsOf, reference, requestTextOf, resultAssociation, sha } from './authoring-measure.js';
+import { atPointer, boundaryContract, canonical, canonicalDigest, carriedRequest, consumerDigest, difference, grammarSupported, mentionsOf, obligationEvidenceMatches, operationsOf, projectedRequest, reference, requestTextOf, resultAssociation, sha, verificationFacts } from './authoring-measure.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -56,8 +56,6 @@ const draftIn = (location) => /\/author\/(a[0-9a-z]{12})(?:[/?#]|$)/.exec(locati
 const conversationIn = (location) => /\/c\/(c[0-9a-z]{12})(?:[/?#]|$)/.exec(location)?.[1];
 /** @param {unknown[]} xs */
 const unique = (xs) => [...new Set(xs)];
-/** Whether a value holds the text anywhere, as a string or inside one. @param {unknown} v @param {string} text @returns {boolean} */
-const carries = (v, text) => (typeof v === 'string' ? v.includes(text) : v !== null && typeof v === 'object' ? Object.values(v).some((x) => carries(x, text)) : false);
 
 /** The intent and position a case's edit is made with, from the form the draft's page renders for it. */
 const EDIT_FORM = Object.freeze({
@@ -90,7 +88,11 @@ function estateOutput(estate, requestText) {
     output.turnCount = output.turns.length;
   }
   if (estate.answer === 'exact' && estate.result) output.invocationResult = { executionTarget: target, disposition: 'terminated', result: structuredClone(estate.result) };
-  return { output, sent: estate.answer === 'no-result' || estate.answer === 'exact' || estate.answer === 'other-input' ? sent : undefined };
+  const final = output.turns.filter((t) => t.action === 'CALL').at(-1);
+  const producer = /** @type {any} */ (estate).producerContract;
+  if (final && producer) final.resultContract = { id: producer.id, revision: producer.revision, digest: canonicalDigest(producer.schema) };
+  if (final && /** @type {any} */ (estate).profile) final.profile = /** @type {any} */ (estate).profile;
+  return { output, sent: final?.input?.input };
 }
 
 /**
@@ -203,11 +205,14 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
     const check = doc.checks.find((/** @type {any} */ x) => x.checkId === checkId);
     assert.ok(view && check, `${c.caseId}: the ${k.concern} check is kept and drawn`);
     const kept = check.revision === doc.revision ? doc : (await revisionsOf(id)).find((r) => r.revision === check.revision);
+    const form = /** @type {any} */ (k).requestForm;
+    const recomputedRequest = kept ? (form ? projectedRequest({document: kept.document, candidate: kept.candidate}, form.projection) : requestTextOf(kept.document, check.concern)) : '';
     const conversation = (await stored('workbench')).find((x) => x.conversationId === check.conversationId);
     const turn = conversation?.turns.find((/** @type {any} */ x) => x.turnId === check.turnId);
     const runIds = owner.fake.admissions.filter((/** @type {any} */ a) => turn && a.idempotencyKey === turn.idempotencyKey).map((/** @type {any} */ a) => a.runId);
     const own = new Set([...owner.fake.sessions].filter(([, s]) => s.principalId === owner.principalId).map(([token]) => `Bearer ${token}`));
     const reads = owner.fake.requests.filter((/** @type {any} */ r) => r.method === 'GET' && runIds.some((/** @type {string} */ run) => r.path === `/sfx/v1/runs/${run}/output`) && own.has(String(r.headers.authorization))).length;
+    const readRuns = new Set(owner.fake.requests.filter((r) => r.method === 'GET' && own.has(String(r.headers.authorization))).map((r) => /^\/sfx\/v1\/runs\/([^/]+)\/output$/.exec(r.path)?.[1]).filter(Boolean));
     observe('observed/authoring-evidence.schema.json', `${c.caseId}: the ${k.concern} check (${view.state})`, {
       caseId: c.caseId,
       concern: k.concern,
@@ -217,13 +222,34 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       approvals: approved,
       admissions: runIds,
       reads,
-      requestDigests: unique([check.requestDigest, ...(kept ? [sha(requestTextOf(kept.document, check.concern))] : []), ...(received !== undefined ? [sha(received)] : [])]),
+      requestDigests: unique([check.requestDigest, ...(kept ? [sha(recomputedRequest)] : []), ...(received !== undefined ? [sha(received)] : [])]),
       candidateDigests: unique([check.candidateDigest, doc.candidate.digest]),
-      ...resultAssociation(delivered, kept ? requestTextOf(kept.document, check.concern) : '', check.evidence?.target),
+      ...resultAssociation(delivered, recomputedRequest, check.evidence?.target),
     });
     if (/** @type {any} */ (k).resultContract && check.evidence) {
       observe('observed/authoring-contract-fidelity.schema.json', `${c.caseId}: retained ${k.concern} result`,
-        boundaryContract(c.caseId, 'result', /** @type {any} */ (k).resultContract, check.evidence.result));
+        { ...boundaryContract(c.caseId, 'result', /** @type {any} */ (k).resultContract, check.evidence.result), rendered: view.state });
+    }
+    observe('observed/authoring-verification.schema.json', `${c.caseId}: ${k.concern} verification (${view.state})`,
+      verificationFacts({ caseId: c.caseId, check, view, candidate: doc.candidate, delivered,
+        producer: /** @type {any} */ (k).estate.producerContract, profile: /** @type {any} */ (k).estate.profile,
+        runIds, reads, answers: owner.fake.answers, checks: doc.checks, readRuns }));
+    {
+      const p = data.profileVerification ?? {};
+      const profileCheck = doc.checks.find((x) => x.evidence?.runId === p.evidence?.runId && p.evidence?.runId);
+      const profileRun = owner.fake.admissions.find((x) => x.runId === p.evidence?.runId);
+      const profileOutput = profileRun?.plan?.given;
+      const profileCall = profileOutput?.turns?.filter((x) => x.action === 'CALL').at(-1);
+      const profileReads = owner.fake.requests.filter((r) => r.method === 'GET' && r.path === `/sfx/v1/runs/${p.evidence?.runId}/output` && own.has(String(r.headers.authorization))).length;
+      observe('observed/authoring-profile-scope.schema.json', `${c.caseId}: profile after ${k.concern} (${view.state})`, {
+        caseId: c.caseId, state: p.state ?? 'absent',
+        errors: boundaryContract(c.caseId, 'profile', { id: `${schemaOf('workbench/authoring-verification.schema.json').$id}#/$defs/profileState` }, p).errors,
+        candidateMatches: p.subject?.candidateDigest === doc.candidate.digest,
+        requestMatches: !!profileCheck && p.subject?.requestDigest === profileCheck.requestDigest,
+        profileMatches: !!p.profile && canonical(p.subject?.profile) === canonical(p.profile) && canonical(p.profile) === canonical(profileCall?.profile),
+        evidenceMatches: profileReads > 0 && !!profileRun && p.evidence?.outputDigest === canonicalDigest(profileOutput),
+        obligationEvidenceMatches: obligationEvidenceMatches(p.obligations, p.subject, doc.checks, owner.fake.answers, readRuns),
+      });
     }
   }
 
@@ -293,6 +319,7 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
     // Validation fidelity: each case beside the reference implementation.
     const { data } = await draftPage(`${c.caseId}: the imported draft`, id);
     for (const requirement of c.requirements ?? []) {
+      if (requirement.after === 'checks') continue;
       const value = atPointer(requirement.subject === 'stored' ? doc : data, requirement.pointer);
       observe('observed/authoring-contract-fidelity.schema.json', `${c.caseId}: ${requirement.boundary}`,
         boundaryContract(c.caseId, requirement.boundary, requirement.contract, value));
@@ -338,8 +365,26 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       ),
     });
 
+    for (const mode of c.estateModes ?? []) {
+      const admissionsBefore = owner.fake.admissions.length;
+      owner.fake.setMode(mode);
+      try {
+        const repeated = await send(`${c.caseId}: import with estate ${mode}`, await expect(`${c.caseId}: drafts with estate ${mode}`, paths.author(), 200), paths.author(), { intent: 'author-import' }, { title: c.subject, document: text });
+        const repeatedId = draftIn(repeated.location);
+        const actual = repeatedId ? await draftDoc(repeatedId) : undefined;
+        observe('observed/authoring-local-stability.schema.json', `${c.caseId}: estate ${mode}`, {
+          caseId: c.caseId, estateMode: mode, imported: !!actual,
+          documentDigests: unique([canonicalDigest(doc.document), ...(actual ? [canonicalDigest(actual.document)] : [])]),
+          candidateDigests: unique([canonicalDigest(doc.candidate), ...(actual ? [canonicalDigest(actual.candidate)] : [])]),
+          consumerDigests: unique([consumerBefore, consumerDigest()]), admissions: owner.fake.admissions.length - admissionsBefore,
+        });
+      } finally { owner.fake.setMode('normal'); }
+    }
+
     // Evidence: each check asked from the draft's own form, approved in its conversation (or left), answered, drawn.
     for (const k of c.checks ?? []) {
+      const producer = k.estate.producerContract;
+      if (producer) owner.fake.setContract(k.estate.target ?? 'estate-capability', { ...producer, digest: canonicalDigest(producer.schema) });
       const { page, data: shown } = await draftPage(`${c.caseId}: before the ${k.concern} check`, id);
       const request = shown.requests.find((/** @type {any} */ r) => r.concern === k.concern);
       if (k.requestContract) {
@@ -348,14 +393,19 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
       }
       const offered = !!workbenchForm(page.text, paths.authorDraft(id), { intent: 'author-check', concern: k.concern });
       const transport = { caseId: c.caseId, concern: k.concern, documentBytes: Buffer.byteLength(canonical((await draftDoc(id)).document)), requestBytes: Buffer.byteLength(request?.text ?? ''), offered };
+      if (k.requestForm) {
+        const actual = await draftDoc(id);
+        const projected = projectedRequest({document: actual.document, candidate: actual.candidate}, k.requestForm.projection);
+        Object.assign(transport, { projectedBytes: Buffer.byteLength(projected), projectionMatches: request?.text === projected });
+      }
       if (!offered) {
-        observe('observed/authoring-transport.schema.json', `${c.caseId}: ${k.concern} not offered`, { ...transport, proposed: false });
+        observe('observed/authoring-transport.schema.json', `${c.caseId}: ${k.concern} not offered`, { ...transport, proposed: false, approved: false });
         continue;
       }
       const admitted = owner.fake.admissions.length;
       const asked = await send(`${c.caseId}: ask the estate to check the ${k.concern}`, page, paths.authorDraft(id), { intent: 'author-check', concern: k.concern });
       const conversationId = conversationIn(asked.location);
-      observe('observed/authoring-transport.schema.json', `${c.caseId}: ${k.concern} proposal`, { ...transport, proposed: !!conversationId });
+      observe('observed/authoring-transport.schema.json', `${c.caseId}: ${k.concern} proposal`, { ...transport, proposed: !!conversationId, approved: false });
       assert.equal(owner.fake.admissions.length, admitted, `${c.caseId}: asking for a check admits nothing (X2, W1)`);
       if (!conversationId) continue;
       const checkId = (await draftDoc(id)).checks.at(-1).checkId;
@@ -375,7 +425,10 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         const done = await send(`${c.caseId}: approve the ${k.concern} check`, asked.page, at, { intent: 'approve', turn: String(turn) });
         assert.equal(noticeIn(done.location), 'admitted', `${c.caseId}: the ${k.concern} check is admitted by its approval`);
         approved = 1;
-        assert.ok(carries(owner.fake.admissions.at(-1).body, request.text), `${c.caseId}: the admitted objective carries the exact request text`);
+        if (Object.hasOwn(k.estate, 'currentContract')) {
+          const current = k.estate.currentContract;
+          owner.fake.setContract(k.estate.target ?? 'estate-capability', current && { ...current, digest: canonicalDigest(current.schema) });
+        }
         for (let i = 1; i <= 6; i++) {
           clock.t += (workbenchPolicy.stateCacheSeconds + 1) * 1000;
           const state = await expect(`${c.caseId}: the ${k.concern} check's state poll ${i}`, paths.state(/** @type {string} */ (conversationId)), 200);
@@ -384,10 +437,35 @@ export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, ob
         owner.fake.planRuns();
       }
       await observeCheck(c, id, checkId, k, k.expect, approved, received, delivered);
+      if (approved && k.transport) {
+        const admission = owner.fake.admissions.at(-1);
+        const wire = owner.fake.requests.filter((r) => r.method === 'POST' && r.path === '/sfx/v1/runs').at(-1);
+        const carried = carriedRequest(admission.body.input);
+        const answer = owner.fake.answers.filter((a) => a.status === 200 && a.path === `/sfx/v1/runs/${admission.runId}/output`).at(-1);
+        const call = answer?.body?.output?.turns?.filter((x) => x.action === 'CALL').at(-1);
+        const forwarded = typeof call?.input?.input === 'string' ? call.input.input : carriedRequest(call?.input);
+        const conversation = (await stored('workbench')).find((x) => x.conversationId === conversationId);
+        const attachment = conversation?.turns.find((x) => x.idempotencyKey === admission.idempotencyKey)?.attachment;
+        observe('observed/authoring-transport.schema.json', `${c.caseId}: complete admission and final forwarding`, {
+          ...transport, proposed: true, approved: true,
+          admittedBytes: Buffer.byteLength(wire?.raw ?? ''),
+          wireWithinBudget: Buffer.byteLength(wire?.raw ?? '') <= k.transport.maxBytes,
+          approvalMatches: attachment?.text === request.text && attachment?.digest === sha(request.text),
+          payloadPresent: carried !== undefined, forwardedPresent: forwarded !== undefined,
+          payloadDigests: unique([sha(request.text), ...(carried === undefined ? [] : [sha(carried)])]),
+          forwardedDigests: unique([sha(request.text), ...(forwarded === undefined ? [] : [sha(forwarded)])]),
+        });
+      }
       if (k.then) {
         await edit(c, id, { edit: k.then.edit, fields: k.then.fields });
         await observeCheck(c, id, checkId, k, k.then.expect, approved, received, delivered);
       }
+    }
+
+    for (const requirement of (c.requirements ?? []).filter((r) => r.after === 'checks')) {
+      const actual = requirement.subject === 'stored' ? await draftDoc(id) : (await draftPage(`${c.caseId}: after checks`, id)).data;
+      observe('observed/authoring-contract-fidelity.schema.json', `${c.caseId}: ${requirement.boundary} after checks`,
+        boundaryContract(c.caseId, requirement.boundary, requirement.contract, atPointer(actual, requirement.pointer)));
     }
 
     // Revision preservation: each edit the case names.

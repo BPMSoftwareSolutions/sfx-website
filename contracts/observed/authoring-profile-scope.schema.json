@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-profile-scope/v1.json",
+  "title": "Profile assessments belong to a candidate, not a profile label",
+  "description": "Measured from actual view state and independently recorded approved invocation. A reusable profile definition cannot carry candidate results to a changed source, contract or proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "state",
+    "errors",
+    "candidateMatches",
+    "requestMatches",
+    "profileMatches",
+    "evidenceMatches",
+    "obligationEvidenceMatches"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "absent",
+        "unresolved",
+        "verified",
+        "stale"
+      ]
+    },
+    "errors": {
+      "type": "array",
+      "maxItems": 0,
+      "items": {
+        "type": "object"
+      }
+    },
+    "candidateMatches": {
+      "type": "boolean"
+    },
+    "requestMatches": {
+      "type": "boolean"
+    },
+    "profileMatches": {
+      "type": "boolean"
+    },
+    "evidenceMatches": {
+      "type": "boolean"
+    },
+    "obligationEvidenceMatches": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "verified"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "candidateMatches": {
+            "const": true
+          },
+          "requestMatches": {
+            "const": true
+          },
+          "profileMatches": {
+            "const": true
+          },
+          "evidenceMatches": {
+            "const": true
+          },
+          "obligationEvidenceMatches": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "stale"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "requestMatches": {
+            "const": true
+          },
+          "profileMatches": {
+            "const": true
+          },
+          "evidenceMatches": {
+            "const": true
+          },
+          "obligationEvidenceMatches": {
+            "const": true
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "caseId": "unresolved-profile",
+      "state": "unresolved",
+      "errors": [],
+      "candidateMatches": false,
+      "requestMatches": false,
+      "profileMatches": false,
+      "evidenceMatches": false,
+      "obligationEvidenceMatches": false
+    }
+  ]
+}

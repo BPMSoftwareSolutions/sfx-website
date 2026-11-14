@@ -2508,7 +2508,7 @@
       "carries": "The authoring observations (grammar, validation fidelity, determinism, evidence binding, revisions, consumer independence) over contracted case documents through the real path",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v3.json",
           "enforcedBy": [
             "manifest-source"
           ]
@@ -2532,7 +2532,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-evidence/v2.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-evidence/v3.json",
           "enforcedBy": [
             "observed"
           ]
@@ -2550,13 +2550,31 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-contract-fidelity/v2.json",
           "enforcedBy": [
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/authoring-transport/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-transport/v2.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-verification/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-local-stability/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-profile-scope/v1.json",
           "enforcedBy": [
             "observed"
           ]

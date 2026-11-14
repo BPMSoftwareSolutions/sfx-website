@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/authoring-transport/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-transport/v2.json",
   "title": "Authoring transport covers accepted documents",
-  "description": "Every requested check of an accepted authoring document must be offered and proposed intact. An objective prose limit cannot reduce the authoring document domain. Resource budgets remain; larger artifacts require the established authorized transport or retained references, not truncation or a consumer-only refusal.",
+  "description": "Every requested check of an accepted authoring document must be offered and proposed intact. An objective prose limit cannot reduce the authoring document domain. Resource budgets remain; larger artifacts require the established authorized transport or retained references, not truncation or a consumer-only refusal. v2 measures the approved payload, final-call payload, full serialized admission and its budget. A permissive input schema is not forwarding evidence; projections may expand or escape source bytes.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,8 @@
     "documentBytes",
     "requestBytes",
     "offered",
-    "proposed"
+    "proposed",
+    "approved"
   ],
   "properties": {
     "caseId": {
@@ -35,6 +36,48 @@
     },
     "proposed": {
       "const": true
+    },
+    "approved": {
+      "type": "boolean"
+    },
+    "admittedBytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "wireWithinBudget": {
+      "type": "boolean"
+    },
+    "payloadDigests": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[a-f0-9]{64}$"
+      }
+    },
+    "forwardedDigests": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[a-f0-9]{64}$"
+      }
+    },
+    "payloadPresent": {
+      "type": "boolean"
+    },
+    "forwardedPresent": {
+      "type": "boolean"
+    },
+    "projectedBytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "projectionMatches": {
+      "const": true
+    },
+    "approvalMatches": {
+      "type": "boolean"
     }
   },
   "examples": [
@@ -44,7 +87,73 @@
       "documentBytes": 200,
       "requestBytes": 100,
       "offered": true,
-      "proposed": true
+      "proposed": true,
+      "approved": false
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "approved": {
+            "const": true
+          }
+        },
+        "required": [
+          "approved"
+        ]
+      },
+      "then": {
+        "required": [
+          "admittedBytes",
+          "wireWithinBudget",
+          "payloadDigests",
+          "forwardedDigests",
+          "payloadPresent",
+          "forwardedPresent",
+          "approvalMatches"
+        ],
+        "properties": {
+          "admittedBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "wireWithinBudget": {
+            "const": true
+          },
+          "payloadPresent": {
+            "const": true
+          },
+          "forwardedPresent": {
+            "const": true
+          },
+          "payloadDigests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "forwardedDigests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "approvalMatches": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "projectedBytes"
+        ]
+      },
+      "then": {
+        "required": [
+          "projectionMatches"
+        ]
+      }
     }
   ]
 }

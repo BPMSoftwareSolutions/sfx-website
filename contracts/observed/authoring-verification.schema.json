@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-verification/v1.json",
+  "title": "Consumer verification cannot be weakened by estate variability",
+  "description": "Facts from actual stored checks, rendered states, the delivered output, and the pinned producer contract in the case. Correlated or unvalidated answers cannot be rendered bound/stale. Producer schema drift never changes the consumer evidence minimum.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "rendered",
+    "conformance",
+    "minimumErrors",
+    "snapshotPresent",
+    "snapshotMatchesExecution",
+    "snapshotMatchesBytes",
+    "candidateMatches",
+    "requestMatches",
+    "profileMatches",
+    "invocationMatches",
+    "resultPreserved",
+    "snapshotObserved",
+    "producerErrors",
+    "obligationEvidenceMatches"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rendered": {
+      "type": "string",
+      "minLength": 1
+    },
+    "conformance": {
+      "enum": [
+        "absent",
+        "conforms",
+        "violates",
+        "unavailable"
+      ]
+    },
+    "minimumErrors": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "snapshotPresent": {
+      "type": "boolean"
+    },
+    "snapshotMatchesExecution": {
+      "type": "boolean"
+    },
+    "snapshotMatchesBytes": {
+      "type": "boolean"
+    },
+    "candidateMatches": {
+      "type": "boolean"
+    },
+    "requestMatches": {
+      "type": "boolean"
+    },
+    "profileMatches": {
+      "type": "boolean"
+    },
+    "invocationMatches": {
+      "type": "boolean"
+    },
+    "resultPreserved": {
+      "const": true
+    },
+    "snapshotObserved": {
+      "type": "boolean"
+    },
+    "producerErrors": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "obligationEvidenceMatches": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "rendered": {
+            "enum": [
+              "bound",
+              "stale"
+            ]
+          }
+        },
+        "required": [
+          "rendered"
+        ]
+      },
+      "then": {
+        "properties": {
+          "conformance": {
+            "const": "conforms"
+          },
+          "minimumErrors": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "snapshotPresent": {
+            "const": true
+          },
+          "snapshotMatchesExecution": {
+            "const": true
+          },
+          "snapshotMatchesBytes": {
+            "const": true
+          },
+          "requestMatches": {
+            "const": true
+          },
+          "invocationMatches": {
+            "const": true
+          },
+          "snapshotObserved": {
+            "const": true
+          },
+          "producerErrors": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "obligationEvidenceMatches": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rendered": {
+            "const": "bound"
+          }
+        },
+        "required": [
+          "rendered"
+        ]
+      },
+      "then": {
+        "properties": {
+          "candidateMatches": {
+            "const": true
+          },
+          "profileMatches": {
+            "const": true
+          },
+          "obligationEvidenceMatches": {
+            "const": true
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "caseId": "example",
+      "rendered": "unavailable",
+      "conformance": "unavailable",
+      "minimumErrors": [],
+      "snapshotPresent": false,
+      "snapshotMatchesExecution": false,
+      "snapshotMatchesBytes": false,
+      "candidateMatches": false,
+      "requestMatches": false,
+      "profileMatches": false,
+      "invocationMatches": false,
+      "resultPreserved": true,
+      "snapshotObserved": false,
+      "producerErrors": [],
+      "obligationEvidenceMatches": false
+    }
+  ]
+}

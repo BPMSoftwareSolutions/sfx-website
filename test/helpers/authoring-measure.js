@@ -51,6 +51,7 @@ export function requestTextOf(doc, concern) {
     contracts: { capabilityId: id, contracts: doc.contracts },
     mechanic: { capabilityId: id, profile: doc.profile, mechanic: doc.mechanic },
     proof: { capabilityId: id, inputContract: doc.contracts.input, proof: doc.proof },
+    profile: { profile: doc.profile },
   };
   return canonical(parts[concern]);
 }
@@ -101,6 +102,95 @@ export function boundaryContract(caseId, boundary, contract, value) {
   if (!validate) throw new Error(`Unknown authoring qualification contract: ${contract.id}`);
   validate(value);
   return { caseId, boundary, contractId: contract.id, present: value !== undefined, errors: structuredClone(validate.errors ?? []) };
+}
+
+/** Consumer-owned verification facts, independent of a producer's current schema.
+ * @param {any} args Actual stored/view values and the output/declaration served by the fake.
+ */
+export function verificationFacts({ caseId, check, view, candidate, delivered, producer, profile, runIds, reads, answers, checks, readRuns }) {
+  const verification = check.evidence?.verification;
+  const snapshot = verification?.contractSnapshot;
+  const finalCall = delivered?.turns?.filter((/** @type {any} */ t) => t.action === 'CALL').at(-1);
+  const pin = producer && { id: producer.id, revision: producer.revision, digest: canonicalDigest(producer.schema) };
+  const same = (/** @type {any} */ a, /** @type {any} */ b) => a !== undefined && b !== undefined && canonical(a) === canonical(b);
+  const errors = boundaryContract(caseId, 'verification', { id: contractId('workbench/authoring-verification.schema.json') }, verification).errors;
+  let producerErrors = [{ message: 'No execution-pinned schema' }];
+  if (producer) {
+    try {
+      const validate = new Ajv2020({ strict: false, allErrors: true }).compile(producer.schema);
+      validate(check.evidence?.result);
+      producerErrors = structuredClone(validate.errors ?? []);
+    } catch { producerErrors = [{ message: 'Execution-pinned schema cannot be evaluated' }]; }
+  }
+  return {
+    caseId, rendered: view.state,
+    conformance: check.evidence?.conformance?.state ?? 'absent', minimumErrors: errors, producerErrors,
+    snapshotPresent: !!snapshot,
+    snapshotMatchesExecution: !!snapshot && same({ id: snapshot.id, revision: snapshot.revision, digest: snapshot.digest }, pin) && same(finalCall?.resultContract, pin),
+    snapshotMatchesBytes: !!snapshot && snapshot.digest === canonicalDigest(snapshot.schema),
+    snapshotObserved: !!snapshot && answers.some((/** @type {any} */ a) => a.status === 200 && same(a.body?.detail?.body, snapshot.schema) && a.body?.detail?.label === snapshot.id && a.body?.identity?.capabilityVersionPk === snapshot.revision),
+    candidateMatches: verification?.subject?.candidateDigest === candidate.digest,
+    requestMatches: !!verification && verification.subject?.requestDigest === check.requestDigest && verification.invocation?.requestDigest === check.requestDigest,
+    profileMatches: !!verification && same(verification.subject?.profile, profile),
+    invocationMatches: !!verification && reads > 0 && runIds.includes(verification.invocation?.runId) && verification.invocation?.outputDigest === canonicalDigest(delivered),
+    obligationEvidenceMatches: !!verification && obligationEvidenceMatches(verification.obligations, verification.subject, checks, answers, readRuns),
+    resultPreserved: delivered?.invocationResult?.result === undefined || same(check.evidence?.result, delivered.invocationResult.result),
+  };
+}
+
+/** Fulfillment must be present at a pointer in authorized output for this candidate/profile.
+ * These are generic evidence links, not a business-specific result interpreter.
+ * @param {any[]} obligations @param {any} subject @param {any[]} checks @param {any[]} answers @param {Set<string>} readRuns
+ */
+export function obligationEvidenceMatches(obligations, subject, checks, answers, readRuns) {
+  return Array.isArray(obligations) && obligations.every((obligation) => obligation.state !== 'fulfilled' ||
+    (obligation.evidence?.length > 0 && obligation.evidence.every((ref) => {
+      const origin = checks.find((c) => c.evidence?.runId === ref.runId);
+      const output = answers.filter((a) => a.status === 200 && a.path === `/sfx/v1/runs/${ref.runId}/output`).at(-1)?.body?.output;
+      const claim = typeof ref.pointer === 'string' ? atPointer(output?.invocationResult?.result, ref.pointer) : undefined;
+      return readRuns.has(ref.runId) && !!output && origin?.evidence?.binding === 'exact' &&
+        origin.candidateDigest === subject?.candidateDigest && !!subject?.profile &&
+        canonical(origin.evidence?.verification?.subject?.profile) === canonical(subject.profile) &&
+        ref.outputDigest === canonicalDigest(output) && claim?.id === obligation.id && claim?.state === obligation.state;
+    })));
+}
+
+/** Read only the contracted structured carrier, never a substring in an objective.
+ * @param {any} input
+ */
+export function carriedRequest(input) {
+  const payload = input?.payload;
+  if (typeof payload?.payload?.input === 'string') return payload.payload.input;
+  if (typeof payload?.input === 'string') return payload.input;
+  return undefined;
+}
+
+/** Independent copy projection for fixture-declared forms. No capability-specific renderer.
+ * @param {any} source @param {{from:string,to:string}[]} rules
+ */
+export function projectedRequest(source, rules) {
+  const result = {};
+  const partsOf = (p) => p.slice(1).split('/').map((s) => s.replace(/~1/g, '/').replace(/~0/g, '~'));
+  const expand = (value, parts, indexes = []) => {
+    if (!parts.length) return [{value, indexes}];
+    const [head, ...tail] = parts;
+    if (head === '*') return Array.isArray(value) ? value.flatMap((v, i) => expand(v, tail, [...indexes, String(i)])) : [];
+    return value !== null && typeof value === 'object' && Object.hasOwn(value, head) ? expand(value[head], tail, indexes) : [];
+  };
+  for (const rule of rules) {
+    for (const {value, indexes} of expand(source, partsOf(rule.from))) {
+      let n = 0;
+      const parts = partsOf(rule.to).map((p) => p === '*' ? indexes[n++] : p);
+      if (parts.some((p) => p === undefined)) continue;
+      let into = result;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!Object.hasOwn(into, parts[i])) Object.defineProperty(into, parts[i], {value: /^\d+$/.test(parts[i+1]) ? [] : {}, enumerable: true, configurable: true});
+        into = into[parts[i]];
+      }
+      Object.defineProperty(into, parts.at(-1), {value: structuredClone(value), enumerable: true, configurable: true});
+    }
+  }
+  return canonical(result);
 }
 
 /**
