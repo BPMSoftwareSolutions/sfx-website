@@ -114606,7 +114606,7 @@ validate2883.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract31 = validate3792;
-const schema487 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/authoring-evaluation/v1.json","title":"Declared-schema evaluation profile","description":"src/policy/authoring-evaluation.json: the one statement of how a capability draft's declared input and outcome contracts are evaluated (docs/authoring-conformance-plan.md 6.1). It states the dialect, the vocabularies that assert or apply, the annotation behaviour, the reference-resolution policy, the exact reference implementation with its version and options, and the pinned corpus revision. The target is documented JSON Schema Draft 2020-12: a vendor extension (nullable, $async, discriminator) or a keyword of an earlier draft is never an implicit requirement, so it is an annotation like every other unknown keyword. The consumer takes its semantics from this profile, injected (Ring 0 imports no policy: src/server/workbench/authoring.js hands it to src/lib/json-schema.js). The independent measurer (test/helpers/authoring-measure.js reference()) takes its configuration from the same profile and fails when the installed reference differs from the version and options declared here. Changing any value is a declared change of semantics: it takes a new version of this contract and before/after results on the preserved corpus, never an edit of an expectation.","type":"object","additionalProperties":false,"required":["$schema","profileId","version","dialect","vocabularies","annotations","references","reference","corpus"],"properties":{"$schema":{"const":"../../contracts/editor/policy/authoring-evaluation.schema.json"},"profileId":{"const":"authoring-declared-schema-evaluation"},"version":{"type":"integer","minimum":1},"dialect":{"type":"object","additionalProperties":false,"required":["id","specification"],"properties":{"id":{"const":"https://json-schema.org/draft/2020-12/schema","$comment":"$schema may name it with or without the empty fragment (Core 8.1.1); any other dialect is unsupported."},"specification":{"type":"object","additionalProperties":false,"required":["core","validation"],"properties":{"core":{"const":"draft-bhutton-json-schema-01"},"validation":{"const":"draft-bhutton-json-schema-validation-01"}}}}},"vocabularies":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/vocabulary"},"$comment":"The vocabularies the evaluator applies or asserts. A keyword named here is evaluated; the evaluator states unsupported when it does not implement one."},"annotations":{"type":"object","additionalProperties":false,"required":["vocabularies","metaSchemaCompatibility","unknownKeywords","vendorExtensions"],"properties":{"vocabularies":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/vocabulary"},"$comment":"Annotation-only vocabularies (Validation 7 to 9, Meta-Data): their keyword values keep the shapes the meta-schema gives them and are never asserted; format and content* are annotations here, as in the reference configuration."},"metaSchemaCompatibility":{"type":"array","uniqueItems":true,"items":{"type":"string"},"$comment":"Keywords the Draft 2020-12 meta-schema still gives a value shape for compatibility (definitions, dependencies): the shape is checked, the keyword is an annotation, and the subschemas it holds are schemas for identifiers and references."},"unknownKeywords":{"const":"annotation"},"vendorExtensions":{"type":"object","additionalProperties":false,"required":["requirement","keywords"],"properties":{"requirement":{"const":"never-implicit"},"keywords":{"type":"array","uniqueItems":true,"items":{"type":"string"},"$comment":"Extensions and earlier-draft keywords that an implementation may happen to apply: under this profile each is an annotation."}}}}},"references":{"type":"object","additionalProperties":false,"required":["resolution","unresolved","fetch"],"properties":{"resolution":{"const":"internal","$comment":"$ref and $dynamicRef resolve to a resource, anchor or pointer of the declared schema only."},"unresolved":{"const":"invalid","$comment":"A reference to anything else makes the schema invalid, with a diagnostic (schema-invalid, the keyword's pointer); no instance is judged valid against it."},"fetch":{"const":false}}},"reference":{"type":"object","additionalProperties":false,"required":["implementation","package","version","module","options","removedKeywords","verdict"],"properties":{"implementation":{"const":"ajv"},"package":{"const":"ajv"},"version":{"type":"string","pattern":"^[0-9]+\\.[0-9]+\\.[0-9]+$","$comment":"The exact version; package-lock.json must lock the same one, and the measurer fails on any other."},"module":{"const":"ajv/dist/2020.js"},"options":{"type":"object","additionalProperties":false,"required":["strict","allErrors","validateFormats"],"properties":{"strict":{"type":"boolean"},"allErrors":{"type":"boolean"},"validateFormats":{"type":"boolean"}}},"removedKeywords":{"type":"array","uniqueItems":true,"items":{"type":"string"},"$comment":"Keywords the reference applies that this dialect does not define; removed with the reference's documented removeKeyword so the reference evaluates the declared semantics."},"verdict":{"const":"awaited-boolean","$comment":"A compiled validator's result is a boolean, or a promise (a schema naming $async: true compiles to one) that is awaited: it resolves for a valid instance and rejects with the reference's validation error for an invalid one. Anything else is a configuration mismatch, never a verdict."}}},"corpus":{"type":"object","additionalProperties":false,"required":["name","repository","commit","license","dialect","manifest"],"properties":{"name":{"const":"JSON-Schema-Test-Suite"},"repository":{"const":"https://github.com/json-schema-org/JSON-Schema-Test-Suite"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"},"license":{"const":"MIT"},"dialect":{"const":"2020","$comment":"The suite's compatibility token for this dialect."},"manifest":{"type":"string","pattern":"^test/fixtures/[a-z0-9/-]+\\.json$","$comment":"The corpus manifest (workbench/authoring/validation-corpus) that lists the required cases."}}}},"$defs":{"vocabulary":{"type":"object","additionalProperties":false,"required":["id","keywords"],"properties":{"id":{"type":"string","pattern":"^https://[^ ]+$"},"keywords":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}}}}}};
+const schema487 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/authoring-evaluation/v1.json","title":"Declared-schema evaluation profile","description":"src/policy/authoring-evaluation.json: the one statement of how a capability draft's declared input and outcome contracts are evaluated (docs/authoring-conformance-plan.md 6.1). It states the dialect, the vocabularies that assert or apply, the annotation behaviour, the reference-resolution policy, the exact reference implementation with its version and options (since this version @hyperjump/json-schema; Ajv no longer is the reference: a declared change, not unchanged acceptance), and the pinned corpus revision. The target is documented JSON Schema Draft 2020-12: a vendor extension (nullable, $async, discriminator) or a keyword of an earlier draft is never an implicit requirement, so it is an annotation like every other unknown keyword. The consumer takes its semantics from this profile, injected (Ring 0 imports no policy: src/server/workbench/authoring.js hands it to src/lib/json-schema.js). The independent measurer (test/helpers/authoring-measure.js reference()) takes its configuration from the same profile, never fetches, and fails when the installed reference differs from the version declared here. Changing any value is a declared change of semantics: it takes a new version of this contract and before/after results on the preserved corpus, never an edit of an expectation.","type":"object","additionalProperties":false,"required":["$schema","profileId","version","dialect","vocabularies","annotations","references","reference","corpus"],"properties":{"$schema":{"const":"../../contracts/editor/policy/authoring-evaluation.schema.json"},"profileId":{"const":"authoring-declared-schema-evaluation"},"version":{"type":"integer","minimum":1},"dialect":{"type":"object","additionalProperties":false,"required":["id","specification"],"properties":{"id":{"const":"https://json-schema.org/draft/2020-12/schema","$comment":"$schema may name it with or without the empty fragment (Core 8.1.1); any other dialect is unsupported."},"specification":{"type":"object","additionalProperties":false,"required":["core","validation"],"properties":{"core":{"const":"draft-bhutton-json-schema-01"},"validation":{"const":"draft-bhutton-json-schema-validation-01"}}}}},"vocabularies":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/vocabulary"},"$comment":"The vocabularies the evaluator applies or asserts. A keyword named here is evaluated; the evaluator states unsupported when it does not implement one."},"annotations":{"type":"object","additionalProperties":false,"required":["vocabularies","metaSchemaCompatibility","unknownKeywords","vendorExtensions"],"properties":{"vocabularies":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/vocabulary"},"$comment":"Annotation-only vocabularies (Validation 7 to 9, Meta-Data): their keyword values keep the shapes the meta-schema gives them and are never asserted; format and content* are annotations here, as in the reference configuration."},"metaSchemaCompatibility":{"type":"array","uniqueItems":true,"items":{"type":"string"},"$comment":"Keywords the Draft 2020-12 meta-schema still gives a value shape for compatibility (definitions, dependencies): the shape is checked, the keyword is an annotation, and the subschemas it holds are schemas for identifiers and references."},"unknownKeywords":{"const":"annotation"},"vendorExtensions":{"type":"object","additionalProperties":false,"required":["requirement","keywords"],"properties":{"requirement":{"const":"never-implicit"},"keywords":{"type":"array","uniqueItems":true,"items":{"type":"string"},"$comment":"Extensions and earlier-draft keywords an implementation may happen to apply: under this profile each is an annotation."}}}}},"references":{"type":"object","additionalProperties":false,"required":["resolution","unresolved","fetch"],"properties":{"resolution":{"const":"internal","$comment":"$ref and $dynamicRef resolve to a resource, anchor or pointer of the declared schema only."},"unresolved":{"const":"invalid","$comment":"A reference to anything else makes the schema invalid, with a diagnostic (schema-invalid, the keyword's pointer); no instance is judged valid against it."},"fetch":{"const":false}}},"reference":{"type":"object","additionalProperties":false,"required":["implementation","package","version","module","options","verdict","supersedes"],"properties":{"implementation":{"const":"hyperjump-json-schema"},"package":{"const":"@hyperjump/json-schema"},"version":{"type":"string","pattern":"^[0-9]+.[0-9]+.[0-9]+$","$comment":"The exact version; package.json and package-lock.json must lock the same one, and the measurer fails on any other."},"module":{"const":"@hyperjump/json-schema/draft-2020-12"},"options":{"type":"object","additionalProperties":false,"required":["retrieval","format","content"],"properties":{"retrieval":{"const":"none","$comment":"The reference never fetches: the schema is registered locally and every other resource is unresolved."},"format":{"const":"annotation"},"content":{"const":"annotation"}}},"verdict":{"const":"boolean"},"supersedes":{"type":"object","additionalProperties":false,"required":["implementation","version","role"],"properties":{"implementation":{"const":"ajv"},"version":{"type":"string"},"role":{"type":"string"}},"$comment":"Declared change: the reference implementation was Ajv (8.20.0, Draft 2020-12 with documented removeKeyword) until the corpus showed it contradicts the declared semantics (hard-wired nullable and $recursiveAnchor, inexact multipleOf, empty enum refused, $dynamicRef, relative $id references, unevaluated* through if and $dynamicRef). Ajv remains the generator's compiler for the website contracts only."}}},"corpus":{"type":"object","additionalProperties":false,"required":["name","repository","commit","license","dialect","manifest"],"properties":{"name":{"const":"JSON-Schema-Test-Suite"},"repository":{"const":"https://github.com/json-schema-org/JSON-Schema-Test-Suite"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"},"license":{"const":"MIT"},"dialect":{"const":"2020","$comment":"The suite's compatibility token for this dialect."},"manifest":{"type":"string","pattern":"^test/fixtures/[a-z0-9/-]+\\.json$","$comment":"The corpus manifest (workbench/authoring/validation-corpus) that lists the required cases."}}}},"$defs":{"vocabulary":{"type":"object","additionalProperties":false,"required":["id","keywords"],"properties":{"id":{"type":"string","pattern":"^https://[^ ]+$"},"keywords":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}}}}}};
 const schema488 = {"type":"object","additionalProperties":false,"required":["id","keywords"],"properties":{"id":{"type":"string","pattern":"^https://[^ ]+$"},"keywords":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}}}};
 const pattern287 = new RegExp("^https://[^ ]+$", "u");
 
@@ -114769,7 +114769,7 @@ return errors === 0;
 }
 validate3793.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern288 = new RegExp("^[0-9]+\\.[0-9]+\\.[0-9]+$", "u");
+const pattern288 = new RegExp("^[0-9]+.[0-9]+.[0-9]+$", "u");
 const pattern289 = new RegExp("^[0-9a-f]{40}$", "u");
 const pattern290 = new RegExp("^test/fixtures/[a-z0-9/-]+\\.json$", "u");
 
@@ -115538,8 +115538,8 @@ vErrors.push(err60);
 }
 errors++;
 }
-if(data24.removedKeywords === undefined){
-const err61 = {instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/required",keyword:"required",params:{missingProperty: "removedKeywords"},message:"must have required property '"+"removedKeywords"+"'"};
+if(data24.verdict === undefined){
+const err61 = {instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/required",keyword:"required",params:{missingProperty: "verdict"},message:"must have required property '"+"verdict"+"'"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -115548,8 +115548,8 @@ vErrors.push(err61);
 }
 errors++;
 }
-if(data24.verdict === undefined){
-const err62 = {instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/required",keyword:"required",params:{missingProperty: "verdict"},message:"must have required property '"+"verdict"+"'"};
+if(data24.supersedes === undefined){
+const err62 = {instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/required",keyword:"required",params:{missingProperty: "supersedes"},message:"must have required property '"+"supersedes"+"'"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -115559,7 +115559,7 @@ vErrors.push(err62);
 errors++;
 }
 for(const key6 in data24){
-if(!(((((((key6 === "implementation") || (key6 === "package")) || (key6 === "version")) || (key6 === "module")) || (key6 === "options")) || (key6 === "removedKeywords")) || (key6 === "verdict"))){
+if(!(((((((key6 === "implementation") || (key6 === "package")) || (key6 === "version")) || (key6 === "module")) || (key6 === "options")) || (key6 === "verdict")) || (key6 === "supersedes"))){
 const err63 = {instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err63];
@@ -115571,8 +115571,8 @@ errors++;
 }
 }
 if(data24.implementation !== undefined){
-if("ajv" !== data24.implementation){
-const err64 = {instancePath:instancePath+"/reference/implementation",schemaPath:"#/properties/reference/properties/implementation/const",keyword:"const",params:{allowedValue: "ajv"},message:"must be equal to constant"};
+if("hyperjump-json-schema" !== data24.implementation){
+const err64 = {instancePath:instancePath+"/reference/implementation",schemaPath:"#/properties/reference/properties/implementation/const",keyword:"const",params:{allowedValue: "hyperjump-json-schema"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err64];
 }
@@ -115583,8 +115583,8 @@ errors++;
 }
 }
 if(data24.package !== undefined){
-if("ajv" !== data24.package){
-const err65 = {instancePath:instancePath+"/reference/package",schemaPath:"#/properties/reference/properties/package/const",keyword:"const",params:{allowedValue: "ajv"},message:"must be equal to constant"};
+if("@hyperjump/json-schema" !== data24.package){
+const err65 = {instancePath:instancePath+"/reference/package",schemaPath:"#/properties/reference/properties/package/const",keyword:"const",params:{allowedValue: "@hyperjump/json-schema"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -115598,7 +115598,7 @@ if(data24.version !== undefined){
 let data27 = data24.version;
 if(typeof data27 === "string"){
 if(!pattern288.test(data27)){
-const err66 = {instancePath:instancePath+"/reference/version",schemaPath:"#/properties/reference/properties/version/pattern",keyword:"pattern",params:{pattern: "^[0-9]+\\.[0-9]+\\.[0-9]+$"},message:"must match pattern \""+"^[0-9]+\\.[0-9]+\\.[0-9]+$"+"\""};
+const err66 = {instancePath:instancePath+"/reference/version",schemaPath:"#/properties/reference/properties/version/pattern",keyword:"pattern",params:{pattern: "^[0-9]+.[0-9]+.[0-9]+$"},message:"must match pattern \""+"^[0-9]+.[0-9]+.[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err66];
 }
@@ -115620,8 +115620,8 @@ errors++;
 }
 }
 if(data24.module !== undefined){
-if("ajv/dist/2020.js" !== data24.module){
-const err68 = {instancePath:instancePath+"/reference/module",schemaPath:"#/properties/reference/properties/module/const",keyword:"const",params:{allowedValue: "ajv/dist/2020.js"},message:"must be equal to constant"};
+if("@hyperjump/json-schema/draft-2020-12" !== data24.module){
+const err68 = {instancePath:instancePath+"/reference/module",schemaPath:"#/properties/reference/properties/module/const",keyword:"const",params:{allowedValue: "@hyperjump/json-schema/draft-2020-12"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err68];
 }
@@ -115634,8 +115634,8 @@ errors++;
 if(data24.options !== undefined){
 let data29 = data24.options;
 if(data29 && typeof data29 == "object" && !Array.isArray(data29)){
-if(data29.strict === undefined){
-const err69 = {instancePath:instancePath+"/reference/options",schemaPath:"#/properties/reference/properties/options/required",keyword:"required",params:{missingProperty: "strict"},message:"must have required property '"+"strict"+"'"};
+if(data29.retrieval === undefined){
+const err69 = {instancePath:instancePath+"/reference/options",schemaPath:"#/properties/reference/properties/options/required",keyword:"required",params:{missingProperty: "retrieval"},message:"must have required property '"+"retrieval"+"'"};
 if(vErrors === null){
 vErrors = [err69];
 }
@@ -115644,8 +115644,8 @@ vErrors.push(err69);
 }
 errors++;
 }
-if(data29.allErrors === undefined){
-const err70 = {instancePath:instancePath+"/reference/options",schemaPath:"#/properties/reference/properties/options/required",keyword:"required",params:{missingProperty: "allErrors"},message:"must have required property '"+"allErrors"+"'"};
+if(data29.format === undefined){
+const err70 = {instancePath:instancePath+"/reference/options",schemaPath:"#/properties/reference/properties/options/required",keyword:"required",params:{missingProperty: "format"},message:"must have required property '"+"format"+"'"};
 if(vErrors === null){
 vErrors = [err70];
 }
@@ -115654,8 +115654,8 @@ vErrors.push(err70);
 }
 errors++;
 }
-if(data29.validateFormats === undefined){
-const err71 = {instancePath:instancePath+"/reference/options",schemaPath:"#/properties/reference/properties/options/required",keyword:"required",params:{missingProperty: "validateFormats"},message:"must have required property '"+"validateFormats"+"'"};
+if(data29.content === undefined){
+const err71 = {instancePath:instancePath+"/reference/options",schemaPath:"#/properties/reference/properties/options/required",keyword:"required",params:{missingProperty: "content"},message:"must have required property '"+"content"+"'"};
 if(vErrors === null){
 vErrors = [err71];
 }
@@ -115665,7 +115665,7 @@ vErrors.push(err71);
 errors++;
 }
 for(const key7 in data29){
-if(!(((key7 === "strict") || (key7 === "allErrors")) || (key7 === "validateFormats"))){
+if(!(((key7 === "retrieval") || (key7 === "format")) || (key7 === "content"))){
 const err72 = {instancePath:instancePath+"/reference/options",schemaPath:"#/properties/reference/properties/options/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err72];
@@ -115676,9 +115676,9 @@ vErrors.push(err72);
 errors++;
 }
 }
-if(data29.strict !== undefined){
-if(typeof data29.strict !== "boolean"){
-const err73 = {instancePath:instancePath+"/reference/options/strict",schemaPath:"#/properties/reference/properties/options/properties/strict/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(data29.retrieval !== undefined){
+if("none" !== data29.retrieval){
+const err73 = {instancePath:instancePath+"/reference/options/retrieval",schemaPath:"#/properties/reference/properties/options/properties/retrieval/const",keyword:"const",params:{allowedValue: "none"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err73];
 }
@@ -115688,9 +115688,9 @@ vErrors.push(err73);
 errors++;
 }
 }
-if(data29.allErrors !== undefined){
-if(typeof data29.allErrors !== "boolean"){
-const err74 = {instancePath:instancePath+"/reference/options/allErrors",schemaPath:"#/properties/reference/properties/options/properties/allErrors/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(data29.format !== undefined){
+if("annotation" !== data29.format){
+const err74 = {instancePath:instancePath+"/reference/options/format",schemaPath:"#/properties/reference/properties/options/properties/format/const",keyword:"const",params:{allowedValue: "annotation"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err74];
 }
@@ -115700,9 +115700,9 @@ vErrors.push(err74);
 errors++;
 }
 }
-if(data29.validateFormats !== undefined){
-if(typeof data29.validateFormats !== "boolean"){
-const err75 = {instancePath:instancePath+"/reference/options/validateFormats",schemaPath:"#/properties/reference/properties/options/properties/validateFormats/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(data29.content !== undefined){
+if("annotation" !== data29.content){
+const err75 = {instancePath:instancePath+"/reference/options/content",schemaPath:"#/properties/reference/properties/options/properties/content/const",keyword:"const",params:{allowedValue: "annotation"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err75];
 }
@@ -115724,13 +115724,9 @@ vErrors.push(err76);
 errors++;
 }
 }
-if(data24.removedKeywords !== undefined){
-let data33 = data24.removedKeywords;
-if(Array.isArray(data33)){
-const len4 = data33.length;
-for(let i7=0; i7<len4; i7++){
-if(typeof data33[i7] !== "string"){
-const err77 = {instancePath:instancePath+"/reference/removedKeywords/" + i7,schemaPath:"#/properties/reference/properties/removedKeywords/items/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data24.verdict !== undefined){
+if("boolean" !== data24.verdict){
+const err77 = {instancePath:instancePath+"/reference/verdict",schemaPath:"#/properties/reference/properties/verdict/const",keyword:"const",params:{allowedValue: "boolean"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err77];
 }
@@ -115740,18 +115736,11 @@ vErrors.push(err77);
 errors++;
 }
 }
-let i8 = data33.length;
-let j3;
-if(i8 > 1){
-const indices2 = {};
-for(;i8--;){
-let item2 = data33[i8];
-if(typeof item2 !== "string"){
-continue;
-}
-if(typeof indices2[item2] == "number"){
-j3 = indices2[item2];
-const err78 = {instancePath:instancePath+"/reference/removedKeywords",schemaPath:"#/properties/reference/properties/removedKeywords/uniqueItems",keyword:"uniqueItems",params:{i: i8, j: j3},message:"must NOT have duplicate items (items ## "+j3+" and "+i8+" are identical)"};
+if(data24.supersedes !== undefined){
+let data34 = data24.supersedes;
+if(data34 && typeof data34 == "object" && !Array.isArray(data34)){
+if(data34.implementation === undefined){
+const err78 = {instancePath:instancePath+"/reference/supersedes",schemaPath:"#/properties/reference/properties/supersedes/required",keyword:"required",params:{missingProperty: "implementation"},message:"must have required property '"+"implementation"+"'"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -115759,14 +115748,9 @@ else {
 vErrors.push(err78);
 }
 errors++;
-break;
 }
-indices2[item2] = i8;
-}
-}
-}
-else {
-const err79 = {instancePath:instancePath+"/reference/removedKeywords",schemaPath:"#/properties/reference/properties/removedKeywords/type",keyword:"type",params:{type: "array"},message:"must be array"};
+if(data34.version === undefined){
+const err79 = {instancePath:instancePath+"/reference/supersedes",schemaPath:"#/properties/reference/properties/supersedes/required",keyword:"required",params:{missingProperty: "version"},message:"must have required property '"+"version"+"'"};
 if(vErrors === null){
 vErrors = [err79];
 }
@@ -115775,10 +115759,8 @@ vErrors.push(err79);
 }
 errors++;
 }
-}
-if(data24.verdict !== undefined){
-if("awaited-boolean" !== data24.verdict){
-const err80 = {instancePath:instancePath+"/reference/verdict",schemaPath:"#/properties/reference/properties/verdict/const",keyword:"const",params:{allowedValue: "awaited-boolean"},message:"must be equal to constant"};
+if(data34.role === undefined){
+const err80 = {instancePath:instancePath+"/reference/supersedes",schemaPath:"#/properties/reference/properties/supersedes/required",keyword:"required",params:{missingProperty: "role"},message:"must have required property '"+"role"+"'"};
 if(vErrors === null){
 vErrors = [err80];
 }
@@ -115787,10 +115769,9 @@ vErrors.push(err80);
 }
 errors++;
 }
-}
-}
-else {
-const err81 = {instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/type",keyword:"type",params:{type: "object"},message:"must be object"};
+for(const key8 in data34){
+if(!(((key8 === "implementation") || (key8 === "version")) || (key8 === "role"))){
+const err81 = {instancePath:instancePath+"/reference/supersedes",schemaPath:"#/properties/reference/properties/supersedes/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err81];
 }
@@ -115800,11 +115781,9 @@ vErrors.push(err81);
 errors++;
 }
 }
-if(data.corpus !== undefined){
-let data36 = data.corpus;
-if(data36 && typeof data36 == "object" && !Array.isArray(data36)){
-if(data36.name === undefined){
-const err82 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
+if(data34.implementation !== undefined){
+if("ajv" !== data34.implementation){
+const err82 = {instancePath:instancePath+"/reference/supersedes/implementation",schemaPath:"#/properties/reference/properties/supersedes/properties/implementation/const",keyword:"const",params:{allowedValue: "ajv"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err82];
 }
@@ -115813,8 +115792,10 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(data36.repository === undefined){
-const err83 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "repository"},message:"must have required property '"+"repository"+"'"};
+}
+if(data34.version !== undefined){
+if(typeof data34.version !== "string"){
+const err83 = {instancePath:instancePath+"/reference/supersedes/version",schemaPath:"#/properties/reference/properties/supersedes/properties/version/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err83];
 }
@@ -115823,8 +115804,10 @@ vErrors.push(err83);
 }
 errors++;
 }
-if(data36.commit === undefined){
-const err84 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "commit"},message:"must have required property '"+"commit"+"'"};
+}
+if(data34.role !== undefined){
+if(typeof data34.role !== "string"){
+const err84 = {instancePath:instancePath+"/reference/supersedes/role",schemaPath:"#/properties/reference/properties/supersedes/properties/role/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err84];
 }
@@ -115833,8 +115816,10 @@ vErrors.push(err84);
 }
 errors++;
 }
-if(data36.license === undefined){
-const err85 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "license"},message:"must have required property '"+"license"+"'"};
+}
+}
+else {
+const err85 = {instancePath:instancePath+"/reference/supersedes",schemaPath:"#/properties/reference/properties/supersedes/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err85];
 }
@@ -115843,8 +115828,10 @@ vErrors.push(err85);
 }
 errors++;
 }
-if(data36.dialect === undefined){
-const err86 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "dialect"},message:"must have required property '"+"dialect"+"'"};
+}
+}
+else {
+const err86 = {instancePath:instancePath+"/reference",schemaPath:"#/properties/reference/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err86];
 }
@@ -115853,8 +115840,12 @@ vErrors.push(err86);
 }
 errors++;
 }
-if(data36.manifest === undefined){
-const err87 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "manifest"},message:"must have required property '"+"manifest"+"'"};
+}
+if(data.corpus !== undefined){
+let data38 = data.corpus;
+if(data38 && typeof data38 == "object" && !Array.isArray(data38)){
+if(data38.name === undefined){
+const err87 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "name"},message:"must have required property '"+"name"+"'"};
 if(vErrors === null){
 vErrors = [err87];
 }
@@ -115863,9 +115854,8 @@ vErrors.push(err87);
 }
 errors++;
 }
-for(const key8 in data36){
-if(!((((((key8 === "name") || (key8 === "repository")) || (key8 === "commit")) || (key8 === "license")) || (key8 === "dialect")) || (key8 === "manifest"))){
-const err88 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
+if(data38.repository === undefined){
+const err88 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "repository"},message:"must have required property '"+"repository"+"'"};
 if(vErrors === null){
 vErrors = [err88];
 }
@@ -115874,10 +115864,8 @@ vErrors.push(err88);
 }
 errors++;
 }
-}
-if(data36.name !== undefined){
-if("JSON-Schema-Test-Suite" !== data36.name){
-const err89 = {instancePath:instancePath+"/corpus/name",schemaPath:"#/properties/corpus/properties/name/const",keyword:"const",params:{allowedValue: "JSON-Schema-Test-Suite"},message:"must be equal to constant"};
+if(data38.commit === undefined){
+const err89 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "commit"},message:"must have required property '"+"commit"+"'"};
 if(vErrors === null){
 vErrors = [err89];
 }
@@ -115886,10 +115874,8 @@ vErrors.push(err89);
 }
 errors++;
 }
-}
-if(data36.repository !== undefined){
-if("https://github.com/json-schema-org/JSON-Schema-Test-Suite" !== data36.repository){
-const err90 = {instancePath:instancePath+"/corpus/repository",schemaPath:"#/properties/corpus/properties/repository/const",keyword:"const",params:{allowedValue: "https://github.com/json-schema-org/JSON-Schema-Test-Suite"},message:"must be equal to constant"};
+if(data38.license === undefined){
+const err90 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "license"},message:"must have required property '"+"license"+"'"};
 if(vErrors === null){
 vErrors = [err90];
 }
@@ -115898,12 +115884,8 @@ vErrors.push(err90);
 }
 errors++;
 }
-}
-if(data36.commit !== undefined){
-let data39 = data36.commit;
-if(typeof data39 === "string"){
-if(!pattern289.test(data39)){
-const err91 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
+if(data38.dialect === undefined){
+const err91 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "dialect"},message:"must have required property '"+"dialect"+"'"};
 if(vErrors === null){
 vErrors = [err91];
 }
@@ -115912,9 +115894,8 @@ vErrors.push(err91);
 }
 errors++;
 }
-}
-else {
-const err92 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data38.manifest === undefined){
+const err92 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/required",keyword:"required",params:{missingProperty: "manifest"},message:"must have required property '"+"manifest"+"'"};
 if(vErrors === null){
 vErrors = [err92];
 }
@@ -115923,10 +115904,9 @@ vErrors.push(err92);
 }
 errors++;
 }
-}
-if(data36.license !== undefined){
-if("MIT" !== data36.license){
-const err93 = {instancePath:instancePath+"/corpus/license",schemaPath:"#/properties/corpus/properties/license/const",keyword:"const",params:{allowedValue: "MIT"},message:"must be equal to constant"};
+for(const key9 in data38){
+if(!((((((key9 === "name") || (key9 === "repository")) || (key9 === "commit")) || (key9 === "license")) || (key9 === "dialect")) || (key9 === "manifest"))){
+const err93 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key9},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err93];
 }
@@ -115936,9 +115916,9 @@ vErrors.push(err93);
 errors++;
 }
 }
-if(data36.dialect !== undefined){
-if("2020" !== data36.dialect){
-const err94 = {instancePath:instancePath+"/corpus/dialect",schemaPath:"#/properties/corpus/properties/dialect/const",keyword:"const",params:{allowedValue: "2020"},message:"must be equal to constant"};
+if(data38.name !== undefined){
+if("JSON-Schema-Test-Suite" !== data38.name){
+const err94 = {instancePath:instancePath+"/corpus/name",schemaPath:"#/properties/corpus/properties/name/const",keyword:"const",params:{allowedValue: "JSON-Schema-Test-Suite"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err94];
 }
@@ -115948,11 +115928,9 @@ vErrors.push(err94);
 errors++;
 }
 }
-if(data36.manifest !== undefined){
-let data42 = data36.manifest;
-if(typeof data42 === "string"){
-if(!pattern290.test(data42)){
-const err95 = {instancePath:instancePath+"/corpus/manifest",schemaPath:"#/properties/corpus/properties/manifest/pattern",keyword:"pattern",params:{pattern: "^test/fixtures/[a-z0-9/-]+\\.json$"},message:"must match pattern \""+"^test/fixtures/[a-z0-9/-]+\\.json$"+"\""};
+if(data38.repository !== undefined){
+if("https://github.com/json-schema-org/JSON-Schema-Test-Suite" !== data38.repository){
+const err95 = {instancePath:instancePath+"/corpus/repository",schemaPath:"#/properties/corpus/properties/repository/const",keyword:"const",params:{allowedValue: "https://github.com/json-schema-org/JSON-Schema-Test-Suite"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err95];
 }
@@ -115962,8 +115940,11 @@ vErrors.push(err95);
 errors++;
 }
 }
-else {
-const err96 = {instancePath:instancePath+"/corpus/manifest",schemaPath:"#/properties/corpus/properties/manifest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data38.commit !== undefined){
+let data41 = data38.commit;
+if(typeof data41 === "string"){
+if(!pattern289.test(data41)){
+const err96 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
 if(vErrors === null){
 vErrors = [err96];
 }
@@ -115973,9 +115954,8 @@ vErrors.push(err96);
 errors++;
 }
 }
-}
 else {
-const err97 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err97 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err97];
 }
@@ -115985,14 +115965,75 @@ vErrors.push(err97);
 errors++;
 }
 }
-}
-else {
-const err98 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data38.license !== undefined){
+if("MIT" !== data38.license){
+const err98 = {instancePath:instancePath+"/corpus/license",schemaPath:"#/properties/corpus/properties/license/const",keyword:"const",params:{allowedValue: "MIT"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err98];
 }
 else {
 vErrors.push(err98);
+}
+errors++;
+}
+}
+if(data38.dialect !== undefined){
+if("2020" !== data38.dialect){
+const err99 = {instancePath:instancePath+"/corpus/dialect",schemaPath:"#/properties/corpus/properties/dialect/const",keyword:"const",params:{allowedValue: "2020"},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err99];
+}
+else {
+vErrors.push(err99);
+}
+errors++;
+}
+}
+if(data38.manifest !== undefined){
+let data44 = data38.manifest;
+if(typeof data44 === "string"){
+if(!pattern290.test(data44)){
+const err100 = {instancePath:instancePath+"/corpus/manifest",schemaPath:"#/properties/corpus/properties/manifest/pattern",keyword:"pattern",params:{pattern: "^test/fixtures/[a-z0-9/-]+\\.json$"},message:"must match pattern \""+"^test/fixtures/[a-z0-9/-]+\\.json$"+"\""};
+if(vErrors === null){
+vErrors = [err100];
+}
+else {
+vErrors.push(err100);
+}
+errors++;
+}
+}
+else {
+const err101 = {instancePath:instancePath+"/corpus/manifest",schemaPath:"#/properties/corpus/properties/manifest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err101];
+}
+else {
+vErrors.push(err101);
+}
+errors++;
+}
+}
+}
+else {
+const err102 = {instancePath:instancePath+"/corpus",schemaPath:"#/properties/corpus/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err102];
+}
+else {
+vErrors.push(err102);
+}
+errors++;
+}
+}
+}
+else {
+const err103 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err103];
+}
+else {
+vErrors.push(err103);
 }
 errors++;
 }

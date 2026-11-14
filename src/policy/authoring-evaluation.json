@@ -4,36 +4,148 @@
   "version": 1,
   "dialect": {
     "id": "https://json-schema.org/draft/2020-12/schema",
-    "specification": { "core": "draft-bhutton-json-schema-01", "validation": "draft-bhutton-json-schema-validation-01" }
+    "specification": {
+      "core": "draft-bhutton-json-schema-01",
+      "validation": "draft-bhutton-json-schema-validation-01"
+    }
   },
   "vocabularies": [
-    { "id": "https://json-schema.org/draft/2020-12/vocab/core", "keywords": ["$schema", "$id", "$anchor", "$dynamicAnchor", "$ref", "$dynamicRef", "$defs", "$comment", "$vocabulary"] },
-    { "id": "https://json-schema.org/draft/2020-12/vocab/applicator", "keywords": ["prefixItems", "items", "contains", "additionalProperties", "properties", "patternProperties", "dependentSchemas", "propertyNames", "if", "then", "else", "allOf", "anyOf", "oneOf", "not"] },
-    { "id": "https://json-schema.org/draft/2020-12/vocab/unevaluated", "keywords": ["unevaluatedItems", "unevaluatedProperties"] },
-    { "id": "https://json-schema.org/draft/2020-12/vocab/validation", "keywords": ["type", "const", "enum", "multipleOf", "maximum", "exclusiveMaximum", "minimum", "exclusiveMinimum", "maxLength", "minLength", "pattern", "maxItems", "minItems", "uniqueItems", "maxContains", "minContains", "maxProperties", "minProperties", "required", "dependentRequired"] }
+    {
+      "id": "https://json-schema.org/draft/2020-12/vocab/core",
+      "keywords": [
+        "$schema",
+        "$id",
+        "$anchor",
+        "$dynamicAnchor",
+        "$ref",
+        "$dynamicRef",
+        "$defs",
+        "$comment",
+        "$vocabulary"
+      ]
+    },
+    {
+      "id": "https://json-schema.org/draft/2020-12/vocab/applicator",
+      "keywords": [
+        "prefixItems",
+        "items",
+        "contains",
+        "additionalProperties",
+        "properties",
+        "patternProperties",
+        "dependentSchemas",
+        "propertyNames",
+        "if",
+        "then",
+        "else",
+        "allOf",
+        "anyOf",
+        "oneOf",
+        "not"
+      ]
+    },
+    {
+      "id": "https://json-schema.org/draft/2020-12/vocab/unevaluated",
+      "keywords": [
+        "unevaluatedItems",
+        "unevaluatedProperties"
+      ]
+    },
+    {
+      "id": "https://json-schema.org/draft/2020-12/vocab/validation",
+      "keywords": [
+        "type",
+        "const",
+        "enum",
+        "multipleOf",
+        "maximum",
+        "exclusiveMaximum",
+        "minimum",
+        "exclusiveMinimum",
+        "maxLength",
+        "minLength",
+        "pattern",
+        "maxItems",
+        "minItems",
+        "uniqueItems",
+        "maxContains",
+        "minContains",
+        "maxProperties",
+        "minProperties",
+        "required",
+        "dependentRequired"
+      ]
+    }
   ],
   "annotations": {
     "vocabularies": [
-      { "id": "https://json-schema.org/draft/2020-12/vocab/meta-data", "keywords": ["title", "description", "default", "deprecated", "readOnly", "writeOnly", "examples"] },
-      { "id": "https://json-schema.org/draft/2020-12/vocab/format-annotation", "keywords": ["format"] },
-      { "id": "https://json-schema.org/draft/2020-12/vocab/content", "keywords": ["contentEncoding", "contentMediaType", "contentSchema"] }
+      {
+        "id": "https://json-schema.org/draft/2020-12/vocab/meta-data",
+        "keywords": [
+          "title",
+          "description",
+          "default",
+          "deprecated",
+          "readOnly",
+          "writeOnly",
+          "examples"
+        ]
+      },
+      {
+        "id": "https://json-schema.org/draft/2020-12/vocab/format-annotation",
+        "keywords": [
+          "format"
+        ]
+      },
+      {
+        "id": "https://json-schema.org/draft/2020-12/vocab/content",
+        "keywords": [
+          "contentEncoding",
+          "contentMediaType",
+          "contentSchema"
+        ]
+      }
     ],
-    "metaSchemaCompatibility": ["definitions", "dependencies"],
+    "metaSchemaCompatibility": [
+      "definitions",
+      "dependencies"
+    ],
     "unknownKeywords": "annotation",
     "vendorExtensions": {
       "requirement": "never-implicit",
-      "keywords": ["nullable", "discriminator", "$async", "id", "dependencies", "additionalItems", "$recursiveAnchor", "$recursiveRef"]
+      "keywords": [
+        "nullable",
+        "discriminator",
+        "$async",
+        "id",
+        "dependencies",
+        "additionalItems",
+        "$recursiveAnchor",
+        "$recursiveRef"
+      ]
     }
   },
-  "references": { "resolution": "internal", "unresolved": "invalid", "fetch": false },
+  "references": {
+    "resolution": "internal",
+    "unresolved": "invalid",
+    "fetch": false
+  },
   "reference": {
-    "implementation": "ajv",
-    "package": "ajv",
-    "version": "8.20.0",
-    "module": "ajv/dist/2020.js",
-    "options": { "strict": false, "allErrors": true, "validateFormats": false },
-    "removedKeywords": ["nullable", "dependencies", "id", "$recursiveAnchor", "$recursiveRef"],
-    "verdict": "awaited-boolean"
+    "implementation": "hyperjump-json-schema",
+    "package": "@hyperjump/json-schema",
+    "version": "1.18.0",
+    "module": "@hyperjump/json-schema/draft-2020-12",
+    "options": {
+      "retrieval": "none",
+      "format": "annotation",
+      "content": "annotation"
+    },
+    "verdict": "boolean",
+    "supersedes": {
+      "implementation": "ajv",
+      "version": "8.20.0",
+      "role": "compiles the website contracts (generator, validators); not the reference of declared-schema evaluation"
+    }
   },
   "corpus": {
     "name": "JSON-Schema-Test-Suite",

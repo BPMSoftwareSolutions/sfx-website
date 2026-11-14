@@ -3,7 +3,7 @@
  * The capability authoring's measurements (docs/capability-authoring-port-assessment.md, Contract-driven qualification):
  * the facts the observed contracts observed/authoring-* judge, taken independently of the consumer's own code. It
  * computes digests itself (its own canonical JSON and SHA-256), evaluates declared schemas with the reference
- * implementation the evaluation profile declares (src/policy/authoring-evaluation.json: Ajv, its version and options),
+ * implementation the evaluation profile declares (src/policy/authoring-evaluation.json: @hyperjump/json-schema, its exact version),
  * digests the consumer artifact
  * (every file the image ships), maps the fake API's requests onto the established operation surface
  * (contracts/architecture/sfx-api-boundary) and searches the consumer artifact for identities. Nothing here decides
@@ -78,15 +78,15 @@ function installedVersions(name) {
   return { installed, lock };
 }
 
-/** @type {{profile: any, ajv: any} | undefined} */
+/** @type {{profile: any, hyperjump: any} | undefined} */
 let configured;
 
 /**
  * The reference evaluator, configured exactly as the evaluation profile declares: its package at the declared version
  * (the installed one and the lockfile's must both equal it: a mismatch fails the measurement, it is never tolerated),
- * its declared options, and its documented removeKeyword for every keyword the profile excludes from the dialect.
+ * loaded from the declared module, with no retrieval of any kind (see reference()).
  */
-export function referenceConfiguration() {
+export async function referenceConfiguration() {
   if (configured) return configured;
   const profile = evaluationProfile();
   const declared = profile.reference;
@@ -94,57 +94,54 @@ export function referenceConfiguration() {
   if (installed !== declared.version || lock !== declared.version) {
     throw new Error(`Reference configuration mismatch: the profile declares ${declared.package}@${declared.version}, node_modules holds ${installed}, package-lock.json locks ${lock}`);
   }
-  const ajv = new Ajv2020({ ...declared.options });
-  for (const keyword of declared.removedKeywords) ajv.removeKeyword(keyword);
-  configured = { profile, ajv };
+  const hyperjump = await import(declared.module);
+  configured = { profile, hyperjump };
   return configured;
 }
 
+let registered = 0;
+
 /**
  * Evaluate the declared schema with the profile's reference implementation, independently of the consumer. The states
- * are the profile's: absent; unsupported (a dialect the profile does not name); invalid (the reference cannot compile
- * it: a malformed keyword value, an unresolved reference, ...); evaluable, with a verdict per instance. A verdict is a
- * boolean, or an awaited promise (profile reference.verdict); anything else is a configuration mismatch and throws.
+ * are the profile's: absent; unsupported (a dialect the profile does not name); invalid (the reference cannot evaluate
+ * it: a malformed keyword value, a reference to anything outside the document, ...); evaluable, with a verdict per
+ * instance. The reference never fetches: the schema is registered locally under a private URI, the global fetch is
+ * replaced by a refusal while it runs, and a reference to any other resource is therefore unresolved (invalid). A verdict
+ * is a boolean; anything else is a configuration mismatch and throws.
  * @param {unknown} schema @param {unknown[]} instances
  * @returns {Promise<{schema: 'absent'|'evaluable'|'invalid'|'unsupported', compiles: boolean, verdicts: ('valid'|'invalid'|'not-evaluated')[]}>}
  */
 export async function reference(schema, instances) {
   const none = instances.map(() => /** @type {const} */ ('not-evaluated'));
   if (schema === undefined) return { schema: 'absent', compiles: false, verdicts: none };
-  const { profile, ajv } = referenceConfiguration();
+  const { profile, hyperjump } = await referenceConfiguration();
   const dialect = profile.dialect.id;
   const named = schema !== null && typeof schema === 'object' && !Array.isArray(schema) ? /** @type {any} */ (schema).$schema : undefined;
   if (named !== undefined && named !== dialect && named !== `${dialect}#`) return { schema: 'unsupported', compiles: false, verdicts: none };
-  let validate;
+  const uri = `https://qualification.invalid/schema-${registered++}`;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = /** @type {any} */ (async () => { throw new Error('retrieval is not permitted by the evaluation profile'); });
   try {
-    ajv.removeSchema();
-    validate = ajv.compile(/** @type {any} */ (schema));
-  } catch {
-    return { schema: 'invalid', compiles: false, verdicts: none };
-  }
-  const verdicts = [];
-  for (const instance of instances) {
-    let result;
+    /** @type {any} */
+    let check;
     try {
-      result = validate(instance);
-    } catch (err) {
-      if (!(err instanceof RangeError)) throw err;
-      verdicts.push('not-evaluated');
-      continue;
+      hyperjump.registerSchema(structuredClone(schema), uri, dialect);
+      check = await hyperjump.validate(uri);
+    } catch {
+      return { schema: 'invalid', compiles: false, verdicts: none };
     }
-    if (result !== null && typeof result === 'object' && typeof result.then === 'function') {
-      try {
-        await result;
-        result = true;
-      } catch (err) {
-        if (/** @type {any} */ (err)?.validation !== true) throw new Error(`Reference configuration mismatch: the validator rejected without a validation error (${/** @type {any} */ (err)?.message})`);
-        result = false;
-      }
+    const verdicts = [];
+    for (const instance of instances) {
+      const result = check(structuredClone(instance));
+      const verdict = typeof result === 'boolean' ? result : result?.valid;
+      if (typeof verdict !== 'boolean') throw new Error(`Reference configuration mismatch: the validator returned ${typeof result}, not a verdict`);
+      verdicts.push(/** @type {const} */ (verdict ? 'valid' : 'invalid'));
     }
-    if (typeof result !== 'boolean') throw new Error(`Reference configuration mismatch: the validator returned ${typeof result}, not a verdict`);
-    verdicts.push(/** @type {const} */ (result ? 'valid' : 'invalid'));
+    return { schema: 'evaluable', compiles: true, verdicts };
+  } finally {
+    globalThis.fetch = realFetch;
+    try { hyperjump.unregisterSchema(uri); } catch { /* nothing registered */ }
   }
-  return { schema: 'evaluable', compiles: true, verdicts };
 }
 
 /** Read a JSON pointer without interpreting capability identities. @param {any} value @param {string} pointer */
