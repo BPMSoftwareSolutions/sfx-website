@@ -6,36 +6,50 @@
  *   requestFor    the exact request a check of one concern sends, projected from {document, candidate} by the selected
  *                 form (profiles.selectionOf: a retained definition's form for the concern when one applies, else the
  *                 grammar's own, policy/workbench authoring.grammarForms), with its digest, bytes, the form pinned, the
- *                 source members the form left out and the projection's diagnostics; with `at`, exactly the form a kept
- *                 check pinned, from the revision it was asked about (never the current selection)
+ *                 members of the document the form leaves out, the projection's diagnostics and, when the form declares
+ *                 a request schema, the request judged against it by the consumer's own evaluator (shown, never
+ *                 repaired); with `at`, exactly the form a kept check pinned, from the revision it was asked about
+ *                 (never the current selection)
  *   admissionFor  the objective, the turn's title and the attachment that carry a request, and whether the complete
- *                 serialized admission fits its budget (policy/workbench authoring.delivery), measured, never cut
+ *                 serialized admission fits its budget (policy/workbench authoring.delivery), measured, never cut; a
+ *                 request the form could not project has nothing to carry and is not offered
  *   view          the requests part of the draft's view data (workbench/author/requests v1)
  *
- * The RQ track fills requestFor (one generic projection, ../../lib/authoring-projection.js) and view; the TR track
- * admissionFor's carrier and measurement (the serialized-admission helper in src/sfx-api/runs.js). Until then they keep
- * the port's behaviour: the grammar's request (../../lib/authoring.js requestOf, which the policy's grammar forms
- * reproduce exactly), carried in the objective template, offered while the objective fits policy limits.objectiveMaxChars.
+ * One generic projection (../../lib/authoring-projection.js) applies every form, the grammar's included: no form is
+ * special-cased and no member name of a declared form is known here. The TR track fills admissionFor's carrier and
+ * measurement (the serialized-admission helper in src/sfx-api/runs.js); until then a request is carried in the objective
+ * template, offered while the objective fits policy limits.objectiveMaxChars.
  */
-import { CHECK_CONCERNS, GRAMMAR, canonicalDigest, requestOf } from '../../lib/authoring.js';
+import { CHECK_CONCERNS, GRAMMAR, canonicalDigest, sha256 } from '../../lib/authoring.js';
+import { project } from '../../lib/authoring-projection.js';
 
 /**
  * @typedef {import('../../lib/authoring.js').CheckConcern} CheckConcern
  * @typedef {import('../../lib/authoring.js').AuthoringDocument} AuthoringDocument
+ * @typedef {import('../../lib/authoring.js').Judges} Judges
  * @typedef {import('../../lib/authoring-projection.js').ProjectionDiagnostic} ProjectionDiagnostic
+ * @typedef {import('../../lib/authoring-profile.js').ProfileForm} ProfileForm
+ * @typedef {import('./authoring-profiles.js').SelectionOf} SelectionOf
  * @typedef {import('./authoring.js').ViewContext} ViewContext
  * @typedef {{
  *   source: 'grammar'|'profile', id: string, revision: string, digest: string, contractId?: string,
  *   profile?: import('../../lib/authoring-profile.js').ProfilePin,
  * }} FormPin
  *   contracts/workbench/authoring-check v1 formPin: the form a request was projected with, kept with each check.
- * @typedef {{state: 'conforms'|'violates'|'unavailable', errors?: {at: string, keyword: string}[]}} RequestConformance
+ * @typedef {{
+ *   state: 'conforms'|'violates'|'unavailable', reason?: 'schema-unsupported'|'schema-invalid'|'time'|'depth',
+ *   errors?: {at: string, keyword: string}[],
+ * }} RequestConformance
  *   The projected request against the form's declared schema (the consumer's evaluator), when it declares one.
  * @typedef {{
- *   concern: CheckConcern, text: string, digest: string, bytes: number, form: FormPin, omitted: string[],
- *   diagnostics: ProjectionDiagnostic[], conformance?: RequestConformance,
+ *   concern: CheckConcern, projected: boolean, text: string, digest: string, bytes: number, form: FormPin,
+ *   omitted: string[], omittedCount: number, diagnostics: ProjectionDiagnostic[], conformance?: RequestConformance,
  * }} RequestOf
- *   text: canonical-json.v1, complete; digest: utf8-text.v1 over it; bytes: its UTF-8 length.
+ *   projected: the form made a request (no diagnostic but source-missing). text: canonical-json.v1, complete; digest:
+ *   utf8-text.v1 over it; bytes: its UTF-8 length. Nothing projected: text '' and the digest of no text, which no kept
+ *   check's request digest equals (a check is only ever asked with a projected request), so it correlates nothing.
+ *   omitted: the members of the document the form leaves out (at most policy authoring.projection.omittedListed of
+ *   them; omittedCount, how many in all).
  * @typedef {{document: AuthoringDocument, candidate: any, form?: FormPin}} RequestAt
  *   A revision's document and candidate (a kept one, or the draft's own), and the form a kept check pinned.
  * @typedef {{mediaType: 'application/json', text: string, digest: string, bytes: number, label: string}} Attachment
@@ -43,17 +57,22 @@ import { CHECK_CONCERNS, GRAMMAR, canonicalDigest, requestOf } from '../../lib/a
  * @typedef {{objective: string, title: string, attachment?: Attachment, admissionBytes?: number, fits: boolean}} Delivery
  *   What a check's turn is proposed with; admissionBytes: the measured UTF-8 length of the complete serialized admission
  *   (envelope and escaping included) once it is measured; fits: whether it may be offered (never cut).
+ * @typedef {{pin: FormPin, form: ProfileForm}} Chosen
+ *   A form as it is applied ({projection, contractId?, schema?}), with its pin.
  */
 
 /**
  * @param {{
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   profiles: import('./authoring-profiles.js').Profiles,
- * }} deps
+ *   judges?: Judges | null,
+ * }} deps judges: the consumer's own schema evaluator (src/server/workbench/authoring.js builds it for construction);
+ *   without it a form's declared schema is not judged (conformance unavailable).
  */
-export function createRequests({ policy, profiles }) {
-  void profiles;
+export function createRequests({ policy, profiles, judges = null }) {
   const forms = policy.authoring.grammarForms;
+  const bounds = policy.authoring.projection;
+  const nothing = sha256('');
 
   /**
    * The grammar's own form for a concern, pinned: the grammar's id and version, and the canonical digest of the form as
@@ -62,16 +81,88 @@ export function createRequests({ policy, profiles }) {
    */
   const grammarPin = (concern) => ({ source: 'grammar', id: GRAMMAR.id, revision: String(GRAMMAR.version), digest: canonicalDigest({ projection: forms[concern] }) });
 
+  /** The grammar's own form for a concern. @param {CheckConcern} concern @returns {Chosen} */
+  const grammarForm = (concern) => ({ pin: grammarPin(concern), form: { projection: [...forms[concern]] } });
+
   /**
-   * The exact request a check of one concern sends.
+   * The form a concern's request is projected with under a draft's selection: the selected retained definition's form
+   * for the concern when the selection applies to the document's profile and declares one, else the grammar's own.
+   * @param {SelectionOf} selection @param {CheckConcern} concern @returns {Chosen}
+   */
+  function formOf(selection, concern) {
+    const form = selection.source === 'profile' && selection.applicable ? selection.definition?.forms?.[concern] : undefined;
+    if (selection.source !== 'profile' || !form || !Array.isArray(form.projection)) return grammarForm(concern);
+    const { id, revision, digest } = selection.profile;
+    return {
+      pin: { source: 'profile', id, revision, digest: canonicalDigest(form), ...(form.contractId !== undefined ? { contractId: form.contractId } : {}), profile: { id, revision, digest } },
+      form,
+    };
+  }
+
+  /**
+   * Exactly the form a kept check pinned, or null when it is no longer to be had (a grammar form a later release
+   * replaced, a retained definition no longer kept or not declaring it): never another form in its place.
+   * @param {string} principalId @param {CheckConcern} concern @param {FormPin} pin @returns {Promise<Chosen | null>}
+   */
+  async function pinnedForm(principalId, concern, pin) {
+    if (pin.source === 'grammar') {
+      const own = grammarForm(concern);
+      return own.pin.id === pin.id && own.pin.revision === pin.revision && own.pin.digest === pin.digest ? own : null;
+    }
+    if (!pin.profile) return null;
+    const kept = await profiles.definitionFor(principalId, { id: pin.profile.id, revision: pin.profile.revision });
+    const form = kept && kept.profile.digest === pin.profile.digest ? kept.definition.forms?.[concern] : undefined;
+    return form && Array.isArray(form.projection) && canonicalDigest(form) === pin.digest ? { pin, form } : null;
+  }
+
+  /**
+   * A projected request judged against the request schema its form declares, by the consumer's own evaluator: an
+   * incompatibility is shown, never repaired.
+   * @param {unknown} schema @param {unknown} request @returns {RequestConformance}
+   */
+  function judged(schema, request) {
+    if (!judges) return { state: 'unavailable' };
+    if (typeof schema !== 'boolean' && !judges.vocabulary(schema).ok) return { state: 'unavailable', reason: 'schema-unsupported' };
+    const evaluation = judges.evaluate(schema, [request]);
+    if (evaluation.state === 'invalid') return { state: 'unavailable', reason: 'schema-invalid' };
+    if (evaluation.state !== 'supported') return { state: 'unavailable', reason: evaluation.problem };
+    const [verdict] = evaluation.results;
+    return verdict.valid ? { state: 'conforms' } : { state: 'violates', errors: verdict.errors.slice(0, 50).map(({ at, keyword }) => ({ at, keyword })) };
+  }
+
+  /**
+   * One concern's request from a revision, projected with a chosen form.
+   * @param {CheckConcern} concern @param {Chosen} chosen @param {{document: unknown, candidate: unknown}} at
+   * @returns {RequestOf}
+   */
+  function projected(concern, chosen, at) {
+    const p = project({ document: at.document, candidate: at.candidate }, chosen.form.projection, bounds);
+    const facts = { concern, form: chosen.pin, omitted: p.omitted, omittedCount: p.omittedCount, diagnostics: p.diagnostics };
+    if (p.text === undefined || p.bytes === undefined) return { ...facts, projected: false, text: '', digest: nothing, bytes: 0 };
+    return {
+      ...facts,
+      projected: true,
+      text: p.text,
+      digest: sha256(p.text),
+      bytes: p.bytes,
+      ...(chosen.form.schema !== undefined ? { conformance: judged(chosen.form.schema, p.value) } : {}),
+    };
+  }
+
+  /**
+   * The exact request a check of one concern sends: without `at`, from the draft as it stands with its selection (what a
+   * check asked now sends); with `at`, a kept check's, from the revision it was asked about with exactly the form it
+   * pinned (one kept without a pin was asked before forms were pinned, so with the grammar's own), never the current
+   * selection.
    * @param {string} principalId @param {any} draft the draft as read (its forms selection, its document and candidate)
-   * @param {CheckConcern} concern @param {RequestAt} [at] another revision, and the form a kept check pinned
+   * @param {CheckConcern} concern @param {RequestAt} [at] the revision a kept check was asked about, and its form
    * @returns {Promise<RequestOf>}
    */
   async function requestFor(principalId, draft, concern, at) {
-    void principalId;
-    const r = requestOf((at ?? draft).document, concern);
-    return { concern, text: r.text, digest: r.digest, bytes: Buffer.byteLength(r.text, 'utf8'), form: at?.form ?? grammarPin(concern), omitted: [], diagnostics: [] };
+    if (!at) return projected(concern, formOf(await profiles.selectionOf(principalId, draft), concern), draft);
+    const chosen = at.form ? await pinnedForm(principalId, concern, at.form) : grammarForm(concern);
+    if (!chosen) return { concern, projected: false, text: '', digest: nothing, bytes: 0, form: /** @type {FormPin} */ (at.form), omitted: [], omittedCount: 0, diagnostics: [] };
+    return projected(concern, chosen, at);
   }
 
   /**
@@ -86,25 +177,54 @@ export function createRequests({ policy, profiles }) {
     return { objective, title: d.title, fits: [...objective].length <= policy.limits.objectiveMaxChars };
   }
 
+  /**
+   * How a request travels, when there is one: a request its form could not project has no text to carry, so it is not
+   * offered (fits false: ask refuses it), never cut, repaired or replaced by another form's; any other, admissionFor.
+   * @param {string} principalId @param {RequestOf} request @param {any} words content/workbench-author
+   * @returns {Promise<Delivery>}
+   */
+  async function deliveryOf(principalId, request, words) {
+    if (!request.projected) return { objective: '', title: words.draft.delivery.title, fits: false };
+    return admissionFor(principalId, request, words);
+  }
+
   return {
     requestFor,
-    admissionFor,
+    admissionFor: deliveryOf,
 
     /**
      * The requests part of the draft's view data (workbench/author/requests v1): one per check concern, for the revision
-     * the page shows.
+     * the page shows, projected with the draft's selection as a check asked now would be; and the bounds it is held to.
      * @param {ViewContext} ctx
-     * @returns {Promise<{requests: Record<string, unknown>[]}>}
+     * @returns {Promise<{requests: Record<string, unknown>[], requestLimits: {rulesMax: number, outputMaxBytes: number, admissionMaxBytes: number}}>}
      */
     async view(ctx) {
+      const selection = await profiles.selectionOf(ctx.principalId, ctx.draft);
       /** @type {Record<string, unknown>[]} */
       const requests = [];
       for (const concern of CHECK_CONCERNS) {
-        const r = await requestFor(ctx.principalId, ctx.draft, concern, { document: ctx.shown.document, candidate: ctx.shown.candidate });
-        const d = await admissionFor(ctx.principalId, r, ctx.words);
-        requests.push({ concern, text: r.text, digest: r.digest, chars: [...r.text].length, bytes: r.bytes, form: r.form, fits: d.fits });
+        const r = projected(concern, formOf(selection, concern), ctx.shown);
+        const d = await deliveryOf(ctx.principalId, r, ctx.words);
+        requests.push({
+          concern,
+          form: r.form,
+          ...(r.projected
+            ? {
+                text: r.text,
+                digest: r.digest,
+                chars: [...r.text].length,
+                bytes: r.bytes,
+                omitted: r.omitted,
+                ...(r.omittedCount > r.omitted.length ? { omittedMore: r.omittedCount - r.omitted.length } : {}),
+              }
+            : {}),
+          diagnostics: r.diagnostics,
+          ...(r.conformance ? { conformance: r.conformance } : {}),
+          ...(d.admissionBytes !== undefined ? { admissionBytes: d.admissionBytes } : {}),
+          fits: d.fits,
+        });
       }
-      return { requests };
+      return { requests, requestLimits: { rulesMax: bounds.rulesMax, outputMaxBytes: bounds.outputMaxBytes, admissionMaxBytes: policy.authoring.delivery.admissionMaxBytes } };
     },
   };
 }

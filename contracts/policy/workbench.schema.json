@@ -1148,20 +1148,27 @@
           "additionalProperties": false,
           "required": [
             "rulesMax",
-            "outputMaxBytes"
+            "outputMaxBytes",
+            "omittedListed"
           ],
           "properties": {
             "rulesMax": {
               "type": "integer",
               "minimum": 1,
               "maximum": 200,
-              "$comment": "Rules one form may apply: at most workbench/authoring-profile v1 rules' 200. A form with more is refused (rules-exceeded)."
+              "$comment": "Rules one form may apply: at most workbench/authoring-profile v1 rules' 200. A form with more is refused (rules-exceeded). 64: the grammar's largest form has 7 rules and the qualified declared forms at most 5, so a form an order of magnitude larger still applies; the work stays bounded (each rule copies at most the source once per array index its * segments reach, and the copying stops at outputMaxBytes)."
             },
             "outputMaxBytes": {
               "type": "integer",
               "minimum": 1024,
               "maximum": 1048576,
-              "$comment": "A projected request's canonical-json.v1 text, in UTF-8 bytes: at most the request view's and the attachment's 1048576. A projection past it is refused (expansion-exceeded), never cut. A form may copy a member more than once, so it is twice documentMaxBytes."
+              "$comment": "A projected request's canonical-json.v1 text, in UTF-8 bytes: at most the request view's and the attachment's 1048576. A projection past it is refused (expansion-exceeded), never cut. Twice documentMaxBytes: the grammar's own forms carry each member of an accepted document at most once (with the capability id and member names), so every grammar request fits with half the bound to spare, and a declared form may carry the document's members about twice over (a member copied to two places) before it is refused."
+            },
+            "omittedListed": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "$comment": "The members of the document a request leaves out that the page lists one by one: at most workbench/author/requests v1 omitted's 200; past it the page says how many more there are (omittedMore), never drops them silently. 200: the grammar's forms leave out at most about a dozen members, so only a declared form that copies a few members of every element of a long array reaches it."
             }
           },
           "$comment": "The closed, data-only projection grammar's work and expansion bounds (src/lib/authoring-projection.js receives them injected)."

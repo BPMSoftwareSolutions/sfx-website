@@ -661,11 +661,21 @@
             "lede",
             "request",
             "requestDigest",
+            "size",
             "chars",
+            "bytes",
             "ask",
             "tooLarge",
+            "overBudget",
+            "admission",
             "readOnly",
-            "noRun"
+            "noRun",
+            "form",
+            "omitted",
+            "diagnostics",
+            "notProjected",
+            "otherForms",
+            "conformance"
           ],
           "properties": {
             "lede": {
@@ -677,7 +687,13 @@
             "requestDigest": {
               "$ref": "#/$defs/words"
             },
+            "size": {
+              "$ref": "#/$defs/words"
+            },
             "chars": {
+              "$ref": "#/$defs/words"
+            },
+            "bytes": {
               "$ref": "#/$defs/words"
             },
             "ask": {
@@ -686,14 +702,168 @@
             "tooLarge": {
               "$ref": "#/$defs/words"
             },
+            "overBudget": {
+              "$ref": "#/$defs/words"
+            },
+            "admission": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "value": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
             "readOnly": {
               "$ref": "#/$defs/words"
             },
             "noRun": {
               "$ref": "#/$defs/words"
+            },
+            "form": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "grammar",
+                "profile",
+                "contract",
+                "digest"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "grammar": {
+                  "$ref": "#/$defs/words"
+                },
+                "profile": {
+                  "$ref": "#/$defs/words"
+                },
+                "contract": {
+                  "$ref": "#/$defs/words"
+                },
+                "digest": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "omitted": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "none",
+                "more"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "none": {
+                  "$ref": "#/$defs/words"
+                },
+                "more": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "diagnostics": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "rule",
+                "at",
+                "count",
+                "code"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "rule": {
+                  "$ref": "#/$defs/words"
+                },
+                "at": {
+                  "$ref": "#/$defs/words"
+                },
+                "count": {
+                  "$ref": "#/$defs/words"
+                },
+                "code": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source-missing",
+                    "destination-conflict",
+                    "wildcard-mismatch",
+                    "rules-exceeded",
+                    "expansion-exceeded",
+                    "unsupported-construct"
+                  ],
+                  "properties": {
+                    "source-missing": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "destination-conflict": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "wildcard-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "rules-exceeded": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "expansion-exceeded": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "unsupported-construct": {
+                      "$ref": "#/$defs/words"
+                    }
+                  }
+                }
+              }
+            },
+            "notProjected": {
+              "$ref": "#/$defs/words"
+            },
+            "otherForms": {
+              "$ref": "#/$defs/words"
+            },
+            "conformance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "conforms",
+                "violates",
+                "error",
+                "unavailable"
+              ],
+              "properties": {
+                "conforms": {
+                  "$ref": "#/$defs/words"
+                },
+                "violates": {
+                  "$ref": "#/$defs/words"
+                },
+                "error": {
+                  "$ref": "#/$defs/words"
+                },
+                "unavailable": {
+                  "$ref": "#/$defs/words"
+                }
+              }
             }
           },
-          "$comment": "The requests part (src/views/workbench/author-requests.js): the exact request each concern would send and the form that proposes it."
+          "$comment": "The requests part (src/views/workbench/author-requests.js): the exact request each concern would send, the form it is projected with (src/lib/authoring-projection.js), what the form leaves out, its diagnostics and declared-schema conformance, the admission against its budget, and the form that proposes it."
         },
         "checks": {
           "type": "object",

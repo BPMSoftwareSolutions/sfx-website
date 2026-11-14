@@ -58,7 +58,7 @@ import { loadData } from '../lib/data.js';
  *   draftsPerPrincipal: number, revisionsKept: number, titleMaxChars: number, importMaxChars: number, documentMaxBytes: number,
  *   lineMaxChars: number, inquiriesMax: number, variantsMax: number, casesMax: number, referencesMax: number,
  *   schemaMaxChars: number, sourceMaxChars: number, evaluationMs: number, checksKept: number, evidenceMaxBytes: number,
- *   projection: {rulesMax: number, outputMaxBytes: number},
+ *   projection: {rulesMax: number, outputMaxBytes: number, omittedListed: number},
  *   grammarForms: Readonly<Record<AuthoringConcern, ProjectionRules>>,
  *   delivery: {admissionMaxBytes: number, attachmentMaxBytes: number},
  *   verification: {obligationClaims: string, execution: {resultContract: string, profile: string}},
