@@ -502,6 +502,18 @@
       "dir": "docs/records",
       "match": "^compose-evidence-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\\.json$",
       "description": "The Capability Composer's first evidence (docs/capability-composer-plan.md EV1 to EV6), one dated record per run of scripts/records/compose-evidence.mjs: shapes, codes, counts and published ids, never content (docs/records/README.md)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json",
+      "dir": "scripts/records",
+      "match": "^incident-evidence\\.config\\.json$",
+      "description": "What the incident operations evidence script reads and the judgments its record keeps (FE1 resolutions, search reviews, FE2 answers, FE7 sources, P0.2(j) actions), as data; the script validates the file before anything is read."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/records/incident-evidence/v1.json",
+      "dir": "docs/records",
+      "match": "^incident-evidence-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\\.json$",
+      "description": "Incident operations first evidence (docs/incident-operations-plan.md FE1, FE2, FE7; the GCP plan P0.2(j)), one dated record per run of scripts/records/incident-evidence.mjs: published ids, codes, digests, counts and the configuration's judgments, never a declaration's words (docs/records/README.md)."
     }
   ],
   "enums": [

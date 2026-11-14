@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/records/incident-evidence/v1.json",
+  "title": "Incident operations first evidence record",
+  "description": "docs/records/incident-evidence-<date>[-n].json, written by scripts/records/incident-evidence.mjs (docs/incident-operations-plan.md 9.2: FE1, FE2 and FE7; the GCP plan's P0.2(j)) from GET reads through the installed SideFX CLI's session: nothing admitted, run or changed. FE1: the whole catalogue searched, and the nine proposed identities resolved against it (reuse, revise or new), each with the definition digests of the declared capabilities it names. FE2: what a flight plan, a clearance and a flight recording can carry, each answer with the declared facts it rests on and whether the read shows them. FE7: which keywords the estate's validation of a declared contract enforces, from the estate's readable sources, and which keywords the declared contracts read today use. P0.2(j): whether each declared action's input contract can be read and checked against its schema digest. The record keeps published capability, contract and navigation ids, codes, member names, digests, counts and the judgments' own sentences; never a token, a session, an objective or a declaration's words (a name, a promise, a user story or a schema's descriptions are matched and measured, never kept). gcp-integration/catalogue-baseline cannot hold it: it has no member for a proposed identity, a resolution, a search's matches or an answer, and it keeps declarations' words. The script validates the record against this contract before it writes it; one that violates it is not written.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record", "format", "recordedAt", "api", "website", "signIn", "signOut", "admittedRuns", "configDigest", "catalog", "capabilities", "schemas", "fe1", "fe2", "fe7", "p02j", "answers", "contracts", "seconds"],
+  "properties": {
+    "record": { "const": "incident-evidence" },
+    "format": { "const": 1 },
+    "recordedAt": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant", "$comment": "When the run started, UTC." },
+    "api": { "type": "string", "maxLength": 253, "pattern": "^[a-z0-9.-]+(?::[0-9]{1,5})?$", "$comment": "The API's host (the CLI session's endpoint)." },
+    "website": { "anyOf": [{ "type": "string", "pattern": "^[0-9a-f]{4,40}$" }, { "type": "null" }], "$comment": "The website's commit the script ran from." },
+    "signIn": { "const": "cli-session" },
+    "signOut": { "const": "not-exercised" },
+    "admittedRuns": { "const": 0, "$comment": "GET reads only: no run was admitted." },
+    "configDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest", "$comment": "The SHA-256 of scripts/records/incident-evidence.config.json as the script read it: the judgments the record keeps are that file's." },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route", "disposition", "rows", "digest", "namespaces"],
+      "properties": {
+        "route": { "const": "GET /sfx/v1/circuits" },
+        "disposition": { "$ref": "#/$defs/disposition" },
+        "rows": { "$ref": "#/$defs/count" },
+        "digest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" }, { "type": "null" }], "$comment": "The SHA-256 of the answer's bytes." },
+        "namespaces": { "$ref": "#/$defs/count" }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 100,
+      "x-uniqueBy": "capabilityId",
+      "items": { "$ref": "#/$defs/capability" },
+      "$comment": "Every capability the record names, as the catalogue lists it and as its details read answered."
+    },
+    "schemas": {
+      "type": "array",
+      "maxItems": 300,
+      "items": { "$ref": "#/$defs/schemaRead" },
+      "$comment": "Every declared contract whose schema was read through the scenario read's ?detailId=contract:<pk>: its structure, and whether its digest is the one the details declare."
+    },
+    "fe1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows", "search", "reviews"],
+      "properties": {
+        "rows": { "type": "array", "maxItems": 20, "x-uniqueBy": "proposed", "items": { "$ref": "#/$defs/row" } },
+        "search": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["members", "rows", "terms", "matches", "matchesKept"],
+          "properties": {
+            "members": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "enum": ["capabilityId", "name", "promise", "userStory"] } },
+            "rows": { "$ref": "#/$defs/count" },
+            "terms": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["term", "pattern", "rows"],
+                "properties": {
+                  "term": { "$ref": "#/$defs/key" },
+                  "pattern": { "type": "string", "minLength": 1, "maxLength": 400 },
+                  "rows": { "$ref": "#/$defs/count" }
+                }
+              }
+            },
+            "matches": {
+              "type": "array",
+              "maxItems": 1000,
+              "x-uniqueBy": "capabilityId",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["capabilityId", "definitionDigest", "terms", "members"],
+                "properties": {
+                  "capabilityId": { "$ref": "#/$defs/id" },
+                  "definitionDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" }, { "type": "null" }] },
+                  "terms": { "type": "array", "minItems": 1, "maxItems": 30, "uniqueItems": true, "items": { "$ref": "#/$defs/key" } },
+                  "members": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "enum": ["capabilityId", "name", "promise", "userStory"] } }
+                }
+              }
+            },
+            "matchesKept": { "$ref": "#/$defs/count" }
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "maxItems": 1000,
+          "x-uniqueBy": "capabilityId",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capabilityId", "disposition", "basis"],
+            "properties": {
+              "capabilityId": { "$ref": "#/$defs/id" },
+              "disposition": { "enum": ["NEAREST", "NOT_INCIDENT_SHAPED", "UNREVIEWED"] },
+              "basis": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }, { "type": "null" }] }
+            },
+            "if": { "properties": { "disposition": { "const": "UNREVIEWED" } } },
+            "then": { "properties": { "basis": { "type": "null" } } },
+            "else": { "properties": { "basis": { "type": "string" } } }
+          },
+          "$comment": "One per match: the configuration's review, or UNREVIEWED."
+        }
+      }
+    },
+    "fe2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answers"],
+      "properties": {
+        "answers": {
+          "type": "array",
+          "maxItems": 4,
+          "x-uniqueBy": "question",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question", "answer", "statement", "corrects", "basis", "held"],
+            "properties": {
+              "question": { "$ref": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/question" },
+              "answer": { "$ref": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/answer" },
+              "statement": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+              "corrects": { "type": "array", "maxItems": 10, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" } },
+              "basis": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["capabilityId", "contractId", "member", "value", "variant", "absent", "definitionDigest", "held"],
+                  "properties": {
+                    "capabilityId": { "$ref": "#/$defs/id" },
+                    "contractId": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+                    "member": { "anyOf": [{ "type": "string", "maxLength": 100, "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }, { "type": "null" }] },
+                    "value": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }] },
+                    "variant": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }] },
+                    "absent": { "type": "boolean" },
+                    "definitionDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" }, { "type": "null" }] },
+                    "held": { "type": "boolean", "$comment": "Whether the read shows the fact: the capability listed, the contract in its details, the member in (or, when absent, not in) its schema, the value in the member's enum or const, the variant in its scenarios." }
+                  }
+                }
+              },
+              "held": { "type": "boolean", "$comment": "Every basis held." }
+            }
+          }
+        }
+      }
+    },
+    "fe7": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "census"],
+      "properties": {
+        "sources": { "$ref": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/fe7" },
+        "census": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schemas", "dialects", "keywords"],
+          "properties": {
+            "schemas": { "$ref": "#/$defs/count", "$comment": "Distinct declared schemas read (by schema digest)." },
+            "dialects": { "type": "array", "maxItems": 10, "items": { "type": "object", "additionalProperties": false, "required": ["dialect", "schemas"], "properties": { "dialect": { "anyOf": [{ "type": "string", "maxLength": 200, "pattern": "^https?://[A-Za-z0-9./_#-]+$" }, { "type": "null" }] }, "schemas": { "$ref": "#/$defs/count" } } }, "$comment": "The $schema each declared schema names, or null." },
+            "keywords": {
+              "type": "array",
+              "maxItems": 80,
+              "x-uniqueBy": "keyword",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["keyword", "schemas", "state"],
+                "properties": {
+                  "keyword": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[$A-Za-z][A-Za-z0-9-]*$" },
+                  "schemas": { "$ref": "#/$defs/count" },
+                  "state": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/keywordState" }, { "const": "NOT_LISTED" }], "$comment": "The keyword's state in the sources' table, or NOT_LISTED." }
+                }
+              },
+              "$comment": "Every keyword the declared schemas read use, in schema positions, with how many schemas use it."
+            }
+          }
+        }
+      }
+    },
+    "p02j": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actions", "byId"],
+      "properties": {
+        "actions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["action", "capabilityId", "listed", "definitionDigest", "inputs"],
+            "properties": {
+              "action": { "$ref": "#/$defs/key" },
+              "capabilityId": { "$ref": "#/$defs/id" },
+              "listed": { "type": "boolean" },
+              "definitionDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" }, { "type": "null" }] },
+              "inputs": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["contractId", "itemId", "disposition", "schemaDigest", "digestMatches"],
+                  "properties": {
+                    "contractId": { "$ref": "#/$defs/id" },
+                    "itemId": { "anyOf": [{ "type": "string", "pattern": "^contract:[0-9]{1,18}$" }, { "type": "null" }] },
+                    "disposition": { "anyOf": [{ "$ref": "#/$defs/disposition" }, { "const": "no-item" }] },
+                    "schemaDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" }, { "type": "null" }] },
+                    "digestMatches": { "anyOf": [{ "type": "boolean" }, { "type": "null" }], "$comment": "Whether the SHA-256 of the schema as answered (serialized compactly, members in the answer's order) is the details' schema digest; null when no schema was read." }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "byId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }
+      }
+    },
+    "answers": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/answer" }, "$comment": "Every answer the client read, in order: operation (capability ids in the path, query keys only), status, milliseconds, bytes, the contract it was read with, whether it passed and the rules it broke. No answer's content." },
+    "contracts": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contract", "answers", "passed", "failed", "problems"],
+        "properties": {
+          "contract": { "type": "string", "pattern": "^external/sfx-api/[a-z-]+$" },
+          "answers": { "$ref": "#/$defs/count" },
+          "passed": { "$ref": "#/$defs/count" },
+          "failed": { "$ref": "#/$defs/count" },
+          "problems": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/problem" } }
+        }
+      }
+    },
+    "seconds": { "type": "number", "minimum": 0 }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "key": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$", "$comment": "A capability, contract, namespace or navigation id: the API's vocabulary." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "^[A-Za-z0-9_$@][A-Za-z0-9_$@.:/-]*$" },
+    "disposition": { "enum": ["answer", "not-found", "ended", "unavailable", "not-read"] },
+    "problem": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[^\\u0000-\\u001f\\u007f]+$" },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "why", "listed", "namespaceId", "definitionDigest", "details"],
+      "properties": {
+        "capabilityId": { "$ref": "#/$defs/id" },
+        "why": { "type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": { "enum": ["named", "proposed", "candidate", "nearest", "fe2", "p02j"] } },
+        "listed": { "type": "boolean" },
+        "namespaceId": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+        "definitionDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" }, { "type": "null" }] },
+        "details": {
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["disposition", "status", "scenarios", "variants", "contracts"],
+              "properties": {
+                "disposition": { "$ref": "#/$defs/disposition" },
+                "status": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }] },
+                "scenarios": { "$ref": "#/$defs/count" },
+                "variants": { "type": "array", "maxItems": 40, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, "$comment": "Every outcome variant its scenarios declare." },
+                "contracts": {
+                  "type": "array",
+                  "maxItems": 40,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["scenarioId", "role", "contractId", "versionPk", "definitionDigest", "schemaDigest"],
+                    "properties": {
+                      "scenarioId": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+                      "role": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }] },
+                      "contractId": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+                      "versionPk": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] },
+                      "definitionDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" }, { "type": "null" }] },
+                      "schemaDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" }, { "type": "null" }] }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "$comment": "null when the capability is not listed, so nothing was read."
+        }
+      }
+    },
+    "schemaRead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "contractId", "role", "itemId", "disposition", "status", "schemaDigest", "digestMatches", "dialect", "closed", "required", "properties", "keywords"],
+      "properties": {
+        "capabilityId": { "$ref": "#/$defs/id" },
+        "contractId": { "$ref": "#/$defs/id" },
+        "role": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }] },
+        "itemId": { "type": "string", "pattern": "^contract:[0-9]{1,18}$" },
+        "disposition": { "$ref": "#/$defs/disposition" },
+        "status": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, { "type": "null" }], "$comment": "The detail's own status (DECLARED)." },
+        "schemaDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex" }, { "type": "null" }], "$comment": "The schema digest the details declare for the contract." },
+        "digestMatches": { "anyOf": [{ "type": "boolean" }, { "type": "null" }] },
+        "dialect": { "anyOf": [{ "type": "string", "maxLength": 200, "pattern": "^https?://[A-Za-z0-9./_#-]+$" }, { "type": "null" }] },
+        "closed": { "anyOf": [{ "type": "boolean" }, { "type": "null" }], "$comment": "Whether its top level is additionalProperties false." },
+        "required": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/name" } },
+        "properties": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "types", "values"],
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "types": { "type": "array", "maxItems": 7, "items": { "enum": ["string", "integer", "number", "boolean", "null", "object", "array"] } },
+              "values": { "type": "array", "maxItems": 40, "items": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code" }, "$comment": "Its enum or const values when every one is a code." }
+            }
+          },
+          "$comment": "Its top-level members."
+        },
+        "keywords": { "type": "array", "maxItems": 80, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[$A-Za-z][A-Za-z0-9-]*$" }, "$comment": "Every keyword it uses in schema positions." }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposed", "alternatives", "listed", "resolution", "candidates", "basis", "held", "failures"],
+      "properties": {
+        "proposed": { "$ref": "#/$defs/id" },
+        "alternatives": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/id" } },
+        "listed": { "type": "boolean", "$comment": "Whether the catalogue lists the proposed identity or an alternative name." },
+        "resolution": { "$ref": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json#/$defs/resolution" },
+        "candidates": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capabilityId", "definitionDigest"],
+            "properties": {
+              "capabilityId": { "$ref": "#/$defs/id" },
+              "definitionDigest": { "anyOf": [{ "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest" }, { "type": "null" }], "$comment": "null when the catalogue does not list it." }
+            }
+          }
+        },
+        "basis": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+        "held": { "type": "boolean" },
+        "failures": { "type": "array", "maxItems": 10, "uniqueItems": true, "items": { "enum": ["PROPOSED_DECLARED", "CANDIDATE_NOT_DECLARED"] }, "$comment": "Why the resolution does not hold against the read: a new or revised identity the catalogue already lists, or a candidate it does not." }
+      },
+      "if": { "properties": { "held": { "const": true } } },
+      "then": { "properties": { "failures": { "type": "array", "maxItems": 0 } } },
+      "else": { "properties": { "failures": { "type": "array", "minItems": 1 } } }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "status", "ms", "bytes", "contract"],
+      "properties": {
+        "operation": { "type": "string", "maxLength": 300, "pattern": "^GET /[A-Za-z0-9._:/{}-]*(?: \\?[A-Za-z0-9&]+)?$" },
+        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "ms": { "$ref": "#/$defs/count" },
+        "bytes": { "$ref": "#/$defs/count" },
+        "contract": { "anyOf": [{ "type": "string", "pattern": "^(?:circuits|details|scenario|refusal)$" }, { "type": "null" }] },
+        "passed": { "type": "boolean" },
+        "problems": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/problem" } }
+      }
+    }
+  }
+}

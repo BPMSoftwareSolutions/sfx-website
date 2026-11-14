@@ -2054,6 +2054,139 @@
           ]
         }
       ]
+    },
+    {
+      "id": "incident-evidence",
+      "from": "sfx-api",
+      "to": "operator",
+      "carries": "Incident operations first evidence (FE1, FE2, FE7, P0.2(j)) from GET reads: published ids, codes, digests, counts, declared schemas' structure and the judgments checked against them; never a token or a declaration's words",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/records/incident-evidence/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/records/incident-evidence-config/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incident-records",
+      "from": "operator",
+      "to": "sfx-api",
+      "carries": "The incident operations record and declaration contracts this program declares to the estate, with the laws of the circuit (RI1, RI5 to RI10, RI13 to RI15); each unit validates its record against them when it reads it back",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-signal/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/signal-channel/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-condition/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-level-evaluation/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-impact/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-protocol/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-response-profile/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-response-plan/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-response-act/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-communication/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-restoration-assessment/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-learning/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/reliability-scenario/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/reliability-rehearsal/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        }
+      ]
     }
   ]
 }

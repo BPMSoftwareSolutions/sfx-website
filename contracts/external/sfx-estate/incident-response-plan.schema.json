@@ -1,0 +1,508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-response-plan/v1.json",
+  "title": "Estate record incident-response-plan.v1",
+  "description": "The protocol and authority that apply to one incident (plan 3.2), produced by resolve-incident-response. RI3: each act names its authority (delegated, with its delegation, or approved, with its approver); a model’s proposal is kept as a proposal and admits nothing (state const PROPOSED). With no protocol, a person is required, and the plan says why. Acts are 0..n (4.3 rule 5). RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).",
+  "examples": [
+    {
+      "contractId": "incident-response-plan.v1",
+      "planId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "protocol": {
+        "id": "renderer-unavailable-during-render",
+        "revision": 1,
+        "digest": "sha256:4c70bef30514ace2840442330dc2630448f4ed2511f52f3fe245a64ed1597343"
+      },
+      "resolvedAt": "2026-12-03T19:16:31.507Z",
+      "resolvedBy": {
+        "capability": "resolve-incident-response",
+        "run": "5a9e1c3d-8b7f-4f24-a6d0-e2b4c9f1d783"
+      },
+      "flightPlan": {
+        "digest": "sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e",
+        "review": "CONFORMANT"
+      },
+      "acts": [
+        {
+          "actId": "act-restart-5b2d8e40",
+          "act": "Restart the renderer’s workload",
+          "capability": "coordinate-incident-response",
+          "kind": "NEW_EFFECT",
+          "authority": "DELEGATED",
+          "delegation": "renderer-recovery r2",
+          "state": "EXECUTING"
+        },
+        {
+          "actId": "act-switch-5b2d8e40",
+          "act": "Switch the page capability to the in-kernel renderer",
+          "capability": "approve-flight-plan",
+          "kind": "NEW_EFFECT",
+          "authority": "APPROVAL",
+          "approver": "Sidney Jones",
+          "state": "WAITING_APPROVAL"
+        }
+      ],
+      "notPermitted": [
+        {
+          "act": "Generate the review again",
+          "why": "The analysis is kept; generating it again is a new effect the protocol does not admit"
+        }
+      ],
+      "personRequired": {
+        "required": false,
+        "when": [
+          "The restart’s effect is not established within 5 minutes",
+          "A second restart would be needed",
+          "No permitted act applies"
+        ]
+      },
+      "proposals": [
+        {
+          "author": {
+            "kind": "MODEL",
+            "id": "ask-model",
+            "name": "A model"
+          },
+          "at": "2026-12-03T19:16:31.507Z",
+          "text": "Raise the renderer’s memory limit from 2 GiB to 3 GiB.",
+          "state": "PROPOSED",
+          "admits": "Nothing: a change to the operating envelope is a provider release, reviewed through the governed change"
+        }
+      ]
+    },
+    {
+      "contractId": "incident-response-plan.v1",
+      "planId": "0f3c7a8e-2d6b-4e15-9a4c-7b8e1d0f5c93",
+      "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+      "cohort": "SERVICE",
+      "protocol": {
+        "id": "renderer-unavailable-during-render",
+        "revision": 1,
+        "digest": "sha256:4c70bef30514ace2840442330dc2630448f4ed2511f52f3fe245a64ed1597343"
+      },
+      "resolvedAt": "2026-12-03T19:16:31.507Z",
+      "resolvedBy": {
+        "capability": "resolve-incident-response",
+        "run": "5a9e1c3d-8b7f-4f24-a6d0-e2b4c9f1d783"
+      },
+      "flightPlan": {
+        "digest": "sha256:8f8ee0ea30dd934c6c0b6d039e55328e70a23bad75dc309a7a2eda2ed90e9d0e",
+        "review": "CONFORMANT"
+      },
+      "acts": [
+        {
+          "actId": "act-restart-5b2d8e40",
+          "act": "Restart the renderer’s workload",
+          "capability": "coordinate-incident-response",
+          "kind": "NEW_EFFECT",
+          "authority": "DELEGATED",
+          "delegation": "renderer-recovery r2",
+          "state": "EXECUTED"
+        },
+        {
+          "actId": "act-switch-5b2d8e40",
+          "act": "Switch the page capability to the in-kernel renderer",
+          "capability": "approve-flight-plan",
+          "kind": "NEW_EFFECT",
+          "authority": "APPROVAL",
+          "approver": "Sidney Jones",
+          "state": "WITHDRAWN"
+        }
+      ],
+      "notPermitted": [
+        {
+          "act": "Generate the review again",
+          "why": "The analysis is kept; generating it again is a new effect the protocol does not admit"
+        }
+      ],
+      "personRequired": {
+        "required": false,
+        "when": [
+          "The restart’s effect is not established within 5 minutes",
+          "A second restart would be needed",
+          "No permitted act applies"
+        ]
+      },
+      "proposals": [
+        {
+          "author": {
+            "kind": "MODEL",
+            "id": "ask-model",
+            "name": "A model"
+          },
+          "at": "2026-12-03T19:16:31.507Z",
+          "text": "Raise the renderer’s memory limit from 2 GiB to 3 GiB.",
+          "state": "PROPOSED",
+          "admits": "Nothing: a change to the operating envelope is a provider release, reviewed through the governed change"
+        }
+      ]
+    },
+    {
+      "contractId": "incident-response-plan.v1",
+      "planId": "e7a3c9f1-2b5d-4e86-9c04-d1f8b6a2e359",
+      "incidentId": "a83f0d2c-5e71-4b96-8c04-2d9e6f1a7b35",
+      "cohort": "SERVICE",
+      "protocol": null,
+      "resolvedAt": "2026-12-05T15:41:15.000Z",
+      "resolvedBy": {
+        "capability": "resolve-incident-response",
+        "run": "3f6b9e2c-7a1d-4c58-b0e4-a9d2f5c8e163"
+      },
+      "flightPlan": null,
+      "acts": [],
+      "notPermitted": [],
+      "personRequired": {
+        "required": true,
+        "why": "No admitted protocol covers a workload refusing an image that is not admitted",
+        "since": "2026-12-05T15:41:15.000Z"
+      },
+      "handover": {
+        "act": "Hand the incident to an accountable owner",
+        "capability": "coordinate-incident-response",
+        "authority": "APPROVAL",
+        "note": "An act like any other: it names the person and waits for an approval"
+      },
+      "proposals": []
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "planId",
+    "incidentId",
+    "cohort",
+    "protocol",
+    "resolvedAt",
+    "resolvedBy",
+    "flightPlan",
+    "acts",
+    "notPermitted",
+    "personRequired",
+    "proposals"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "incident-response-plan.v1"
+    },
+    "planId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "incidentId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"
+    },
+    "cohort": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"
+    },
+    "protocol": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resolvedAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+    },
+    "resolvedBy": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/by"
+    },
+    "flightPlan": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest",
+            "review"
+          ],
+          "properties": {
+            "digest": {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"
+            },
+            "review": {
+              "enum": [
+                "CONFORMANT",
+                "NOT_CONFORMANT"
+              ]
+            }
+          },
+          "$comment": "The response flight’s plan, reviewed by review-flight-plan."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "acts": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actId",
+          "act",
+          "capability",
+          "kind",
+          "authority",
+          "state"
+        ],
+        "properties": {
+          "actId": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"
+          },
+          "act": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "capability": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId"
+          },
+          "kind": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/actKind"
+          },
+          "authority": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/authorityKind"
+          },
+          "delegation": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "approver": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/personName"
+          },
+          "state": {
+            "enum": [
+              "PLANNED",
+              "WAITING_APPROVAL",
+              "EXECUTING",
+              "EXECUTED",
+              "WITHDRAWN",
+              "REFUSED"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "authority": {
+                  "const": "DELEGATED"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "delegation"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "authority": {
+                  "const": "APPROVAL"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "approver"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "notPermitted": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "act",
+          "why"
+        ],
+        "properties": {
+          "act": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "why": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "personRequired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "when": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          }
+        },
+        "why": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "since": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+        }
+      }
+    },
+    "handover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "act",
+        "capability",
+        "authority"
+      ],
+      "properties": {
+        "act": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        },
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId"
+        },
+        "authority": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/authorityKind"
+        },
+        "note": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+        }
+      }
+    },
+    "proposals": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "author",
+          "at",
+          "text",
+          "state",
+          "admits"
+        ],
+        "properties": {
+          "author": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "MODEL",
+                  "PERSON"
+                ]
+              },
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+              },
+              "name": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+              }
+            }
+          },
+          "at": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+          },
+          "text": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          },
+          "state": {
+            "const": "PROPOSED",
+            "$comment": "RI3: a proposal admits nothing; adopting one is the governed change, never a state of this record."
+          },
+          "admits": {
+            "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "protocol": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "personRequired": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "$comment": "No protocol applies: a person is required."
+    },
+    {
+      "if": {
+        "properties": {
+          "personRequired": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "personRequired": {
+            "type": "object",
+            "required": [
+              "why",
+              "since"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
