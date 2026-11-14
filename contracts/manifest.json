@@ -440,6 +440,18 @@
       "description": "The sql-database-reader read of the DEPENDENCY opentofu-cli that every build starts from: read-only."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/query-wiring/v1.json",
+      "dir": "scripts/gcp-integration/queries",
+      "match": "^wiring\\.json$",
+      "description": "The incident operations query capabilities queries.mjs declares to the estate (docs/incident-operations-plan.md 3.5, U19 to U21): their words, statements, contracts by $id in contracts/external/sfx-estate/, variants and first calls. queries.mjs validates it before it reads anything else."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/gcp-integration/query-build-manifest/v1.json",
+      "dir": "scripts/gcp-integration/queries",
+      "match": "^manifest\\.json$",
+      "description": "What the owner approves for the query capabilities: each declaration by digest, each flight with its plan digest and effects, and every call in order. Written by `queries.mjs sources`; `queries.mjs check` proves it is what the sources build."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/gcp-integration/catalogue-baseline/v1.json",
       "dir": "docs/gcp-integration",
       "match": "^catalogue-baseline-[0-9]{4}-[0-9]{2}-[0-9]{2}\\.json$",
@@ -1534,7 +1546,7 @@
         "suffix": ".schema.json"
       },
       "out": "scripts/gcp-integration/generated/sfx-estate.js",
-      "description": "Contracts the SideFX estate declares, as flown, with compiled validators, generated beside the GCP tooling (never shipped): the tooling validates every plan and apply request before it is written or sent (the configuration guard included, which the estate's admission does not enforce) and every plan and apply outcome before it uses one; build.mjs derives the declared text from them."
+      "description": "Contracts the SideFX estate declares, as flown, with compiled validators, generated beside the GCP tooling (never shipped): the tooling validates every plan and apply request before it is written or sent (the configuration guard included, which the estate's admission does not enforce) and every plan and apply outcome before it uses one; build.mjs derives the declared text from them. The incident operations record contracts, read back by each unit (7.6), and the query capabilities' inputs and outcomes, from which queries.mjs derives their declared texts and against which it reads each first call back."
     },
     {
       "from": {

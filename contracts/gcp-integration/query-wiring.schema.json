@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/gcp-integration/query-wiring/v1.json",
+  "title": "Incident operations query declarations",
+  "description": "scripts/gcp-integration/queries/wiring.json: the query capabilities incident operations declares to the estate (docs/incident-operations-plan.md 3.5, 7.6, U19 to U21), which queries.mjs builds offline into DSL sources and flights. Each capability reads the caller's retained runs' outcomes through the estate's own reader (sql-database-reader on a declared DATA_SOURCE) with one statement of sql/, over three ports: a transformation that composes the reader's request, the reader invoked by its declared PROVIDER, and a transformation that returns the reader's value. Each names its words (intent, outcome, inquiries, scenario), its contracts by $id in contracts/external/sfx-estate/, its variants and its first call, which its flight sends after the declaration is read back. queries.mjs validates this file before it reads anything else.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "$comment", "owner", "tag", "reader", "ports", "capabilities"],
+  "properties": {
+    "$schema": { "const": "../../../contracts/editor/gcp-integration/query-wiring.schema.json" },
+    "$comment": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" },
+    "owner": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid", "$comment": "The owner's principal: every flight call is the owner's, and every first call reads the owner's own retained runs." },
+    "tag": { "$ref": "https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/tag" },
+    "reader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "providerId", "dataSource", "resultColumn", "inputContract"],
+      "properties": {
+        "capabilityId": { "const": "sql-database-reader" },
+        "providerId": { "const": "sql-database-reader", "$comment": "The declared PROVIDER the store port's invocation names (a provider identity, so the capability's provider conformance holds)." },
+        "dataSource": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId", "$comment": "The declared DATA_SOURCE whose database holds the run evidence store." },
+        "resultColumn": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]{0,30}$" },
+        "inputContract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "schema", "knownSchemaDigest"],
+          "properties": {
+            "id": { "const": "sql-database-reader-request.v1" },
+            "schema": { "const": "https://www.sidefx.io/contracts/external/sfx-estate/sql-database-reader-request/v1.json" },
+            "knownSchemaDigest": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex", "$comment": "The SHA-256 of the reader's declared input text, read from the estate: queries.mjs checks the catalog's copy still digests to it." }
+          }
+        }
+      }
+    },
+    "ports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prepare", "store", "return"],
+      "properties": {
+        "prepare": { "const": "sda-authority-transformation-port.v1" },
+        "store": { "const": "generic-capability-invocation.v1", "$comment": "The estate's own identity for invoking a declared capability by its provider (not sda-node-consumer-runtime.v1, which the estate's violation ledger records as debt to move: EV-002)." },
+        "return": { "const": "sda-authority-transformation-port.v1" }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 9,
+      "x-uniqueBy": "capabilityId",
+      "items": { "$ref": "#/$defs/capability" }
+    }
+  },
+  "$defs": {
+    "words": { "type": "string", "minLength": 1, "maxLength": 2000, "pattern": "^[ -~]+$", "$comment": "A DSL line's words: printable ASCII on one line (compile-capability-dsl takes ASCII)." },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capabilityId", "flight", "request", "dsl", "statement", "intent", "outcome", "inquiries", "given", "when", "then", "inputContract", "outputContract", "variants", "firstCall"],
+      "properties": {
+        "capabilityId": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId" },
+        "flight": { "type": "string", "pattern": "^Q[1-9]$", "$comment": "Its flight's code: one flight per capability (7.6: each is approved at its own digest)." },
+        "request": { "enum": ["U19", "U20", "U21"], "$comment": "The request of the plan's section 11 it answers." },
+        "dsl": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.dsl$", "$comment": "The DSL source beside queries.mjs, which `queries.mjs sources` writes." },
+        "statement": { "type": "string", "pattern": "^sql/[a-z0-9][a-z0-9-]*\\.sql$", "$comment": "Its statement, run by the reader with the capability's input bound to @input." },
+        "intent": { "$ref": "#/$defs/words" },
+        "outcome": { "$ref": "#/$defs/words" },
+        "inquiries": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/$defs/words" } },
+        "given": { "$ref": "#/$defs/words" },
+        "when": { "$ref": "#/$defs/words" },
+        "then": { "$ref": "#/$defs/words" },
+        "inputContract": { "$ref": "#/$defs/contract" },
+        "outputContract": { "$ref": "#/$defs/contract" },
+        "variants": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "x-uniqueBy": "variantId",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["variantId", "classification", "terminal"],
+            "properties": {
+              "variantId": { "enum": ["READ", "NOT_FOUND", "INVALID_REQUEST"], "$comment": "The outcome contract's status values." },
+              "classification": { "enum": ["success", "failure"] },
+              "terminal": { "const": true }
+            }
+          }
+        },
+        "firstCall": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input", "expect", "basis"],
+          "properties": {
+            "input": { "type": "object", "$comment": "The capability's input, held to its input contract by queries.mjs before anything is written." },
+            "expect": { "enum": ["READ", "NOT_FOUND"], "$comment": "The status its first call must answer for the owner: nothing of the circuit is retained yet, so READ (empty) or NOT_FOUND." },
+            "basis": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose" }
+          }
+        }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "schema"],
+      "properties": {
+        "id": { "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId" },
+        "schema": { "type": "string", "maxLength": 200, "pattern": "^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$" }
+      }
+    }
+  }
+}
