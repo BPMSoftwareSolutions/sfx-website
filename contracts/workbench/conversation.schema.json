@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v5.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/conversation/v6.json",
   "title": "Workbench conversation",
-  "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. A conversation started from an incident keeps it, and a turn may keep its advisory or continue a kept continuation (v5). Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown.",
+  "description": "One person's workbench conversation, as the content store keeps it (collection `workbench`; docs/workbench-plan.md section 7, docs/gcp-integration-plan.md section 6.4): its title, its project, the program unit it was started from, whether it is pinned or archived, and its turns. Each turn is one objective for OV3 or one declared action, its approval and, once admitted, the run with its progress while it ran and what it returned. A conversation started from an incident keeps it, and a turn may keep its advisory or continue a kept continuation (v5). Validated before every write and after every read (src/store/content/documents.js); a document that violates it is never shown. v6: a finished turn keeps the final capability's structured outcome whole, within its bound, or the record that it was not kept (workbench/retained-result v1; Consumer Stability C09).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -149,7 +149,8 @@
           }
         },
         "result": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/result"
+          "$ref": "https://www.sidefx.io/contracts/workbench/retained-result/v1.json",
+          "$comment": "v6 (C09, F03): what the finished run retains, with the final capability's structured outcome kept whole within its bound or recorded as not kept (workbench/retained-result v1)."
         },
         "kind": {
           "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/turnKind"
@@ -726,5 +727,5 @@
       ]
     }
   ],
-  "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn. v4 (docs/capability-composer-plan.md 4.5, CD8): a conversation started from a composition keeps the composition (compositionId), and a turn composed from one keeps the candidate revision and digest it carried and the instruction (compose). Both optional, nothing narrowed: every conversation stored under v1, v2 or v3 validates unchanged (X10). v5 (docs/incident-operations-plan.md 4.5, 7.3, 7.8): a conversation started from an incident keeps it (incidentId), an act's turn may be about an incident (about), a turn keeps its advisory's last state, written once at its run's end (advisory, RD8), and a turn that continues a kept continuation names the run it continues (continues, RN3). Every member optional and nothing narrowed: every conversation stored under v1 to v4 validates unchanged (X10), and their examples are kept."
+  "$comment": "v2 (docs/outcome-views-plan.md, VD6): a turn's result is workbench/defs v2's, whose reply and summary may hold 64,000 characters and which records a cut reply (replyOmitted). v3 (docs/gcp-integration-plan.md, X10): v2 and the GCP integration's members together. Every member either adds is optional and nothing v1 or v2 allowed is narrowed, so every conversation stored under v1 or v2 validates unchanged; v1's example is kept as the first example. A turn with no kind is an objective turn. v4 (docs/capability-composer-plan.md 4.5, CD8): a conversation started from a composition keeps the composition (compositionId), and a turn composed from one keeps the candidate revision and digest it carried and the instruction (compose). Both optional, nothing narrowed: every conversation stored under v1, v2 or v3 validates unchanged (X10). v5 (docs/incident-operations-plan.md 4.5, 7.3, 7.8): a conversation started from an incident keeps it (incidentId), an act's turn may be about an incident (about), a turn keeps its advisory's last state, written once at its run's end (advisory, RD8), and a turn that continues a kept continuation names the run it continues (continues, RN3). Every member optional and nothing narrowed: every conversation stored under v1 to v4 validates unchanged (X10), and their examples are kept. v6 (docs/consumer-stability-audit.md F03, Consumer Stability C09): a turn's result is workbench/retained-result v1, which is defs v2's result with two optional members (structured, structuredOmitted). Nothing narrowed: every conversation stored under v1 to v5 validates unchanged (X10), and their examples are kept."
 }

@@ -64,7 +64,7 @@ import { loadData } from '../lib/data.js';
  *   catalogCacheSeconds: number,
  *   admittingMaxSeconds: number,
  *   formBodyBytes: number,
- *   retained: {replyMaxChars: number, stepsMax: number, reasonMaxChars: number},
+ *   retained: {replyMaxChars: number, stepsMax: number, reasonMaxChars: number, structuredPointer: string, structuredMaxBytes: number},
  *   outcomes: {
  *     parseMaxDepth: number, parseMaxMembers: number, maxBlocks: number, maxBindings: number,
  *     maxMapEntries: number, maxLabelChars: number, maxCalloutChars: number, maxTableRows: number,

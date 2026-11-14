@@ -33,8 +33,8 @@ import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders
 import { CONTRACTS_DIR } from '../../scripts/contracts/lib.mjs';
 import { assertContract, contractId } from './contracts.js';
 import { assertCspSafe } from './csp.js';
-import { classifyOutcome } from '../../src/lib/outcome.js';
 import { resolveOutcome } from '../../src/lib/outcome-view.js';
+import { answerBounds, answerSources } from '../../src/server/workbench/outcomes.js';
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const ORIGIN = 'http://workbench-fixtures.invalid';
@@ -345,10 +345,15 @@ function result(runState, o = {}) {
  *   confirmDelete?: boolean, notice?: any, run?: any, composer?: any, network?: string}} o
  */
 function conversationData(o) {
+  // Each finished turn's answer as the service draws it (src/server/workbench/outcomes.js): its kept structured outcome,
+  // with the reply beside it, else the reply; no view is published for the fixtures.
+  /** @param {import('../../src/lib/outcome.js').ClassifiedOutcome} c */
+  const resolve = (c) => resolveOutcome(c, { bounds: workbenchPolicy.outcomes, views: () => undefined });
   const turns = o.turns.map((t, i) => {
-    const reply = t.result?.output?.reply;
-    const outcome = t.outcome ?? (typeof reply === 'string' ? resolveOutcome(classifyOutcome(reply, workbenchPolicy.outcomes), { bounds: workbenchPolicy.outcomes, views: () => undefined }) : undefined);
-    return { ...t, latest: i === o.turns.length - 1, ...(outcome ? { outcome } : {}) };
+    const found = t.outcome ? undefined : answerSources(t.result?.output, answerBounds(workbenchPolicy));
+    const outcome = t.outcome ?? (found ? resolve(found.answer) : undefined);
+    const reply = found?.reply ? resolve(found.reply) : undefined;
+    return { ...t, latest: i === o.turns.length - 1, ...(outcome ? { outcome } : {}), ...(reply ? { reply } : {}) };
   });
   const conversation = { id: cid(), title: o.title, projectId: o.projectId ?? null, pinned: o.pinned ?? false, archived: o.archived ?? false, createdAt: ts(300), updatedAt: ts(2), turns };
   return {
@@ -390,6 +395,16 @@ function fixtures() {
     const data = conversationData({ title: name, turns: [turn('completed', { result: result('completed'), outcome })] });
     out.push({ label: `outcome primitive ${primitive}`, key: 'workbench-conversation', path: paths.conversation(data.conversation.id), data, viewer: IDENTITY });
   }
+
+  // The final capability's structured outcome (Consumer Stability C09; workbench/retained-result v1): kept whole and drawn as
+  // the answer, OV3's reply beside it; and not kept, for each bound it can pass, with its run's page. The retained result's
+  // own examples, each on a finished turn of this fixture run.
+  const [, kept, ...omitted] = schema('workbench/retained-result.schema.json').examples;
+  const bounds = { depth: workbenchPolicy.outcomes.parseMaxDepth, members: workbenchPolicy.outcomes.parseMaxMembers };
+  const notKept = [...omitted, { ...omitted[0], output: { ...omitted[0].output, structuredOmitted: { reason: 'depth', bound: bounds.depth } } }, { ...omitted[0], output: { ...omitted[0].output, structuredOmitted: { reason: 'value' } } }];
+  const structuredTurns = [kept, ...notKept].map((r, i) => turn('completed', { approvedAt: ts(70 - i * 5), admittedAt: ts(69 - i * 5), runId: runId(), result: { ...result('completed'), ...r, readAt: ts(66 - i * 5) } }));
+  const structuredData = conversationData({ title: 'The final capability’s structured outcome', turns: structuredTurns });
+  out.push({ label: 'conversation (a structured outcome kept whole, and not kept)', key: 'workbench-conversation', path: paths.conversation(structuredData.conversation.id), data: structuredData, viewer: IDENTITY, title: structuredData.conversation.title });
 
   // The new-objective page: signed in, empty, every reason a viewer can't run, every composer error, every notice.
   home('', {}, IDENTITY);

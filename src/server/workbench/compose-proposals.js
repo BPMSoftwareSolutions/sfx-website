@@ -162,8 +162,9 @@ export function createComposeProposals(deps) {
 
   /**
    * Every answer of the conversation that names the proposal contract (CC9): a finished ask of the composition's own
-   * conversation whose answer, as drawn (./outcomes.js), is an outcome with the contract id policy pins. The answer's
-   * exact data is its JSON as received. Newest last, at most ITEMS_MAX.
+   * conversation whose answer, as drawn (./outcomes.js), is an outcome with the contract id policy pins: its kept
+   * structured outcome, else OV3's reply drawn beside it (C09: a proposal is recognized wherever the turn kept it,
+   * whole). The answer's exact data is its JSON as received. Newest last, at most ITEMS_MAX.
    * @param {Thread} read
    * @returns {Answer[]}
    */
@@ -173,8 +174,9 @@ export function createComposeProposals(deps) {
     const out = [];
     for (const turn of read.conversation.turns) {
       if (!turn.compose || turn.phase !== 'completed' || !turn.result) continue;
-      const model = read.outcomes.get(turn.turnId);
-      if (!model || model.kind === 'prose' || !('contractId' in model) || model.contractId !== policy.compose.proposal) continue;
+      const drawn = read.outcomes.get(turn.turnId);
+      const model = [drawn?.outcome, drawn?.reply].find((m) => m && m.kind !== 'prose' && 'contractId' in m && m.contractId === policy.compose.proposal);
+      if (!model || model.kind === 'prose') continue;
       /** @type {unknown} */
       let value;
       try {
@@ -268,7 +270,9 @@ export function createComposeProposals(deps) {
    */
   async function itemOf(ctx, doc, a, conversationId, kept) {
     const t = a.turn;
-    const base = { turn: t.turnId, conversationId, ...(t.runId ? { runId: t.runId } : {}), readAt: t.result.readAt };
+    // contractId (compose/proposal v2): the contract the recognized answer names, so the panel draws the proposal in place
+    // of that answer only and every other answer the turn kept as the conversation draws it.
+    const base = { turn: t.turnId, conversationId, ...(t.runId ? { runId: t.runId } : {}), readAt: t.result.readAt, contractId: policy.compose.proposal };
     if (a.errors.length) return { ...base, state: 'violation', violation: violationOf(a.value, a.errors) };
     const record = /** @type {Proposal} */ (a.value);
     const made = await madeFor(doc, t, record.candidateDigest, kept);

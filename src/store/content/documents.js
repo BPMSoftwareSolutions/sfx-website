@@ -47,7 +47,7 @@ export const COLLECTIONS = Object.freeze({
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
   readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
   // One person's workbench conversations (docs/workbench-plan.md section 7), keyed by principal (W6).
-  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v5.json', validate: /** @type {Validator} */ (validateConversation) },
+  workbench: { contract: 'https://www.sidefx.io/contracts/workbench/conversation/v6.json', validate: /** @type {Validator} */ (validateConversation) },
   views: { contract: 'https://www.sidefx.io/contracts/workbench/view-record/v2.json', validate: /** @type {Validator} */ (validateViewRecord) },
   'view-revisions': { contract: 'https://www.sidefx.io/contracts/workbench/view-revision/v2.json', validate: /** @type {Validator} */ (validateViewRevision) },
   // Provider inspections read from the registry, each with who read it and when (docs/gcp-integration-plan.md GD10).
