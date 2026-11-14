@@ -148,21 +148,21 @@ The source's own sample reads "Service: Degraded · Incident: Responding · Reco
 
 **Three facts the frame draws itself.** The laws of the circuit turn on three facts, and a view must not be able to recolor them: a view is data, changed with no review. So each read answers them as members of their own, with no code to interpret, and the frame draws them above any view, as the run card is drawn above an answer (V7): whether the service is **observed**, and if not since when; whether the incident is **active or closed**; and whether its restoration is **verified**. Everything else a record says is its view's to draw.
 
-### 3.5 The nine capabilities against the catalogue (first pass)
+### 3.5 The nine capabilities against the catalogue
 
-The source proposes identities and asks that they be resolved against the catalogue before any is introduced. From the baseline only; FE1 completes it.
+The source proposes identities and asks that they be resolved against the catalogue before any is introduced. FE1 read the whole catalogue on 2026-11-14 with the owner's session, admitting nothing (840 entries; the record is [records/incident-evidence-2026-11-14.json](records/incident-evidence-2026-11-14.json), reproduced by `scripts/records/incident-evidence.mjs --cli-session`). None of the nine is declared, and no entry is shaped like an incident, an alert, a service level, a restoration, a rehearsal or a disturbance: 18 entries match one of those words in another sense ("sla" names an authoring workflow). The digests are the catalogue's definition digests, shortened; all are in `sidefx:capabilities`.
 
-| Proposed | Result | Nearest declared today | First resolution |
+| Proposed | Result | Nearest declared today | Resolution (FE1) |
 |---|---|---|---|
-| `observe-service-condition` | An identified condition with its source evidence | None. `publish-estate-live-observation` publishes executions into the estate's live channel, a different responsibility | New |
-| `evaluate-service-level` | A service-level evaluation | The program's `evaluate-review-service-levels`, proposed and not declared | One capability, not two: unit 9's. Unit 9 settles whether its identity is general or the review's before it is declared |
+| `observe-service-condition` | An identified condition with its source evidence | None. `publish-estate-live-observation` (`740a76db…`) publishes executions into the estate's live channel, a different responsibility | New |
+| `evaluate-service-level` | A service-level evaluation | None. The program's `evaluate-review-service-levels` is not declared; `verify-objective-fulfillment` (`5b133b57…`) and `prove-experience-closure` (`b1d016e6…`) judge one artifact or one experience, never a service over a window | New, and one capability, not two: unit 9's. Unit 9 settles whether its identity is general or the review's before it is declared |
 | `resolve-incident-impact` | An impact assessment | None | New |
 | `establish-incident` | A retained incident record | None | New |
-| `resolve-incident-response` | A response plan | None. `review-flight-plan` and `approve-flight-plan` give conformance and clearance to a plan already written | New. Its plan is a flight plan, reviewed and cleared by the existing chain |
-| `coordinate-incident-response` | Response execution evidence | `fly-flight-plan` for a cleared plan; `start-`, `assign-` and `fly-workflow-run` for steps assigned to people | Resolve to these before adding an identity (FE1, FE2) |
-| `verify-service-restoration` | A restoration assessment | `verify-objective-fulfillment` (one published artifact against one objective), `read-flight-closure` (one flight against its promise) | New. Restoration is about the service's promise observed again; it uses both as evidence |
+| `resolve-incident-response` | A response plan | The plan is made and cleared by the existing chain: `start-workflow-run` (`2aee289a…`) composes a workflow's run into a flight plan, then `record-flight-plan` (`f9b6300f…`), `review-flight-plan` (`72c637aa…`), `approve-flight-plan` (`a4d33f35…`) and `resolve-flight-clearance` (`ba329ec6…`) | Revise: the new identity only chooses the protocol and the authority and writes the response plan's record. Its plan is a flight plan made and cleared by that chain |
+| `coordinate-incident-response` | Response execution evidence | Acts are flown by `start-`, `assign-` and `fly-workflow-run` (`2aee289a…`, `8e1d68e7…`, `8a6f14d6…`), `fly-flight-plan` (`358701f0…`), `fly-flight-step` (`2fa31851…`) and read by `read-flight-closure` (`08d176e4…`). A person's decision is `await-owner-decision` (`9e6417c3…`) answered by `record-owner-decision` (`47edd4a8…`) | Revise: the acts reuse these; the new identity sends the updates and writes the act and communication records |
+| `verify-service-restoration` | A restoration assessment | `verify-objective-fulfillment` (one published artifact against one objective), `read-flight-closure` (one flight against its promise), `prove-experience-closure` | New. Restoration is about the service's promise observed again; it uses all three as evidence |
 | `resolve-incident-learning` | An incident learning product | None | New |
-| `rehearse-reliability-scenario` | Rehearsal evidence | `verify-provider-scenario` runs one declared scenario and keeps its verdict; nothing declares a disturbance | New for the disturbance; scenarios and verdicts reuse the registry's |
+| `rehearse-reliability-scenario` | Rehearsal evidence | `verify-provider-scenario` (`3e949556…`) runs one declared scenario and keeps its verdict; nothing declares a disturbance | New for the disturbance; scenarios and verdicts reuse the registry's |
 
 ### 3.6 What a response protocol needs from a flight plan
 
@@ -174,9 +174,12 @@ The source (section 4) builds protocols on seven elements of a flight plan. Thre
 | Applicable SLO | Proposed only: the four objectives, none adopted | Unit 9 and the program's owner input 2 |
 | Workload and provider profile | Proposed: the operating envelope and the three limits (Demonstration 1, unit 5), the provider's registry rows (unit 4) | Units 4 and 5 |
 | Scenario blueprint | The registry's declared scenarios, verified one at a time. The plan set has no "blueprint" | The incident scenarios (RS1) |
-| Failure and recovery variants | Proposed: the route's outcome (`DELIVERED`, `PARTIAL`, `NO_EVIDENCE`, `NOT_DELIVERED`, a named refusal) and the declared recovery behavior | Unit 7, and the protocol |
-| Authority profile | Clearance: the owner's statement with a plan's digest, one plan at a time. "A pre-authorized remediation runs within its scope" states the idea; nothing declares one | The response profile: which low-risk acts are delegated in advance, to whom (RS1, FE2) |
+| Failure and recovery variants | Proposed: the route's outcome (`DELIVERED`, `PARTIAL`, `NO_EVIDENCE`, `NOT_DELIVERED`, a named refusal) and the declared recovery behavior. Declared (FE2): a step's `recover`. `fly-flight-step` sends the recover step with the failed attempt's evidence, answers `CONTINUE` or `STOP` and keeps every attempt, and the plan's report shows each step's recovery before approval. The shape of `recover` is not published | Unit 7, and the protocol, whose acts are steps with their `recover` |
+| Authority profile | Clearance: the owner's statement with a plan's digest, one plan at a time (`approve-flight-plan`; `resolve-flight-clearance`, whose policy is not readable because `flight-clearance.v1` is an open object; `assign-` and `fly-workflow-run` check it again, and `NOT_CLEARED` stops them). No standing clearance for a class of act is declared (FE2) | The response profile is a new declaration (RS1): which low-risk acts are delegated in advance, to whom. How a delegation meets a clearance policy is U38 |
 | Required evidence | Each obligation's evidence, each step's expectation, the closure per obligation | The restoration condition (RV1) |
+| A person in the response (FE2) | A unit of work goes to a work group's workers, never to a person. A person enters a run only as the owner's decision point: `await-owner-decision` waits (`AWAITING_DECISION`) until `record-owner-decision` records the decision | Command, operations and communications held by people are the estate's delegations (RD4). Whether a person with `operations` who is not the owner may decide is U39 |
+
+**Work class** (FE2). A workflow names its run's work class, and `workflow-run.v1` answers `workClass` as an open string; which work classes `review-flight-plan` accepts is not published (`record-flight-plan` takes the plan as an untyped `stepsJson`). A response flight's work class comes from its workflow, and RS1's first review shows whether it is accepted.
 
 **Words.** A *flight recording* here is the estate's: what `fly-flight-plan` opens and closes. The realization also uses the words for a capture of the JVM's process; in this plan that is a JVM capture.
 
@@ -543,25 +546,28 @@ The run pages of 7.8 are the exception: their four reads (`readRun`, `readRunOut
 
 ### 7.5 The incident's acts
 
-They join `policy/workbench` `actions` under the GCP plan's rule (6.8): a closed map, each capability `const`, each added in the version that ships with its declared capability, each with its body contract mirrored from the declared input. All need `operations`. All wait for the actions engine (A1).
+They join `policy/workbench` `actions` under the GCP plan's rule (6.8): a closed map, each capability `const`, each added in the version that ships with its declared capability, each with its body contract mirrored from the declared input. All need `operations`. The actions engine (the GCP plan's A1) is built with this plan (section 9); each act still waits for its capability's declaration. A declared input contract is readable today: the details read names it with its `contract_version_pk` and schema digest, and `GET /circuits/{id}/scenario?detailId=contract:<pk>` answers the schema itself, whose SHA-256 equals that digest (2026-11-14; `approve-flight-plan`'s `flight-plan-approval-request.v1` is closed and requires `principalId`, `agentId`, `planDigest` and `ownerStatement`).
 
 | Act | Capability (proposed) | Approval |
 |---|---|---|
 | Evaluate now | Unit 9's | Card (the GCP plan's `evaluate`) |
 | Resolve the response | `resolve-incident-response` | Card |
-| Approve one act of the plan | `approve-flight-plan` on the response flight's plan, or what FE2 finds | Card: the plan's digest and the person's statement |
+| Approve one act of the plan | `record-owner-decision` when the act is a stage of a running response (it answers that response's `await-owner-decision`); `approve-flight-plan` at the plan's digest when the act is its own flight (FE2) | Card: the decision, or the plan's digest, with the person's statement. Both capabilities are the owner's today, so whether a person with `operations` who is not the owner may approve is U39 |
 | Send an update | `coordinate-incident-response` | Card, naming the exact text |
 | Verify restoration | `verify-service-restoration` | Card |
 | Rehearse a scenario | `rehearse-reliability-scenario` | Card, naming the scenario, the confinement and the window |
 | Promote a correction | `approve-flight-plan` (the GCP plan's `approve-plan`, A4) | Card |
+| Hand the incident over | `coordinate-incident-response`, when its declaration offers the handover. Nothing declares one today (FE1, FE2) | Card, naming the person |
 
-Establishing an incident and resolving its impact are not acts a person starts from the workbench in the first proof: the circuit runs them from the observation. They join the set only if the design shows a person needs to start one.
+Establishing an incident and resolving its impact are not acts a person starts from the workbench in the first proof: the circuit runs them from the observation. They join the set only if the design shows a person needs to start one. **Delegated acts are not workbench acts:** a profile's delegated act is executed by the estate, and the incident's page shows it as executed under that delegation (RI3).
 
 ### 7.6 The estate's units
 
 Each capability is authored, reviewed, approved by the owner at an exact digest, flown and closed through the chain of 2.3, with this repository's builder. Its contracts are kept as declared in `contracts/external/sfx-estate/`, and every input the tooling writes is validated before it is sent, as today. The tooling lives under `scripts/gcp-integration/` until a second cloud needs it. It stays outside the image and imports inward only. Its validators are generated into `scripts/gcp-integration/generated/`, and what it knows about the environment and its own waits and limits stays in `environment.json` and `limits.json`, never in its code.
 
-Each record names its contract (so it is an outcome, V1), keeps the identities of what it rests on, and carries its cohort, service or rehearsal. A unit closes only after it has read its record back through the CLI and validated it against the contract as flown. That check is the crossing where this repository enforces the record contracts (`tool-validator`), and it covers any keyword the estate's own validation turns out not to enforce (FE7). The three scenarios of the source's section 6 are each capability's first declared scenario: an attributable incident disposition; an authorized response plan; a restoration disposition.
+Each record names its contract (so it is an outcome, V1), keeps the identities of what it rests on, and carries its cohort, service or rehearsal. A unit closes only after it has read its record back through the CLI and validated it against the contract as flown. That check is the crossing where this repository enforces the record contracts (`tool-validator`), and it covers any keyword the estate's own validation turns out not to enforce (FE7). The record contracts are written: `contracts/external/sfx-estate/` holds one per record of 3.2 (the signal, the alert's channel, the condition, the evaluation, the impact, the incident, the protocol, the response profile, the response plan, the act, the communication, the restoration assessment, the learning product, the scenario, the rehearsal and the person's advisory, `run-advisory.v1`), with shared definitions, each law of 4.2 as a constraint and the design's sample records as their `examples` (boundary `incident-records`, bundled into `scripts/gcp-integration/generated/`).
+
+**What the estate enforces** (FE7, from the sources, 2026-11-14). The estate's validator is hand-written in the kernel sfx-api deploys. When it runs, it enforces `if`/`then`/`else`, `not`, `uniqueItems`, `const`, `enum`, `minItems`, `oneOf` and `$ref`; it accepts `format` and annotations without checking them; it refuses any other keyword, every `x-` keyword included, so the record contracts use none. Declaring a contract only checks that it is JSON, no source shows the check running on the API's run path for a declared input or outcome, and an input contract's `not` pattern went unenforced on 2026-11-12. So today only each unit's read-back check enforces the record laws. The first declared record contract shows the rest: one deliberately bad record refused (`OUTCOME_REJECTED`) on the unit's path, one each for `if`/`then`, `not` and `uniqueItems`, whether a `$ref` to the shared definitions resolves in the estate or must be inlined (the builder inlines nothing today), and which kernel build is deployed. The three scenarios of the source's section 6 are each capability's first declared scenario: an attributable incident disposition; an authorized response plan; a restoration disposition.
 
 ### 7.7 What Google Cloud provides
 
@@ -647,7 +653,7 @@ Statuses: Not started, In progress, Done, Blocked (by what is named). W is the w
 | ID | Item | Done when | Depends on | Status |
 |---|---|---|---|---|
 | DS1 | The design, by section 6 | 6.10 holds; the review page is published privately | Nothing | Done: draft 1, 2026-11-12 (29 screens; published privately) |
-| DS2 | The owner's review | A row in section 13 | DS1 | Not started |
+| DS2 | The owner's review | A row in section 13 | DS1 | Done, 2026-11-13: the owner asked to implement the plan from the design ("spin up multiple agents and let's implement incident operations plan"), so the design stands as drawn (section 13) |
 | DS3 | This plan corrected from the design: 6.3 gains what is built and what is missing per screen; section 8 names the primitives; sections 5 and 7 take what the design found; the design's sample records are set aside as the record contracts' `examples` | The plan and the design agree | DS2 | Not started |
 
 ### 9.2 FE: first evidence
@@ -656,13 +662,13 @@ Reads and records. Nothing is built on a shape that one of these could change.
 
 | ID | Item | Done when | Depends on | Status |
 |---|---|---|---|---|
-| FE1 | Read the whole catalogue (a read; it admits nothing) and resolve the nine identities | Each row of 3.5 says reuse, revise or new, with the entry's digest; the read is kept as a dated record under the catalogue baseline's contract | The owner's session | Not started |
-| FE2 | What a flight plan, a clearance and a flight recording can carry today: a work class that is not a capability build, a step's recovery, a standing clearance for a class of act, a step assigned to a person | 3.6 and 7.5 corrected | The owner's session | Not started |
+| FE1 | Read the whole catalogue (a read; it admits nothing) and resolve the nine identities | Each row of 3.5 says reuse, revise or new, with the entry's digest; the read is kept as a dated record under the catalogue baseline's contract | The owner's session | Done, 2026-11-14: 3.5. The record is [records/incident-evidence-2026-11-14.json](records/incident-evidence-2026-11-14.json), under a contract of its own (`records/incident-evidence` v1), because the baseline's has no member for a resolution |
+| FE2 | What a flight plan, a clearance and a flight recording can carry today: a work class that is not a capability build, a step's recovery, a standing clearance for a class of act, a step assigned to a person | 3.6 and 7.5 corrected | The owner's session | Done, 2026-11-14, in the same record: 3.6 (recovery declared, no standing clearance, a person only as the owner's decision point, the work class) and 7.5 (who approves an act); U38 and U39 |
 | FE3 | Who can read a run that a machine caller admitted, and how a person's own session reads the advisory for their own run, open or ended | U19 and U21 are answered by sfx-api | sfx-api | Not started |
 | FE4 | What a Cloud Monitoring notification on Pub/Sub carries, and what identifies a repeat: recorded as a contract example | An `examples` value in the observation's input contract | SL2 | Not started |
 | FE5 | How a disturbance is confined in the one development cluster: its own subject workload and requests, or a window with no pilot request | A statement in Demonstration 2's unit 1 | The program's Demonstration 2 | Not started |
 | FE6 | Whether the project can read Personalized Service Health events, and what one carries | A dated record | LT1's trigger | Not started |
-| FE7 | Which keywords the estate's own validation of a declared contract enforces (`if`/`then`, `not`, `uniqueItems`). architecture.md already records a `not`-pattern its admission does not enforce | A statement in 7.6: what the estate enforces, and what only the unit's own check of its record does | The owner's session; the first record contract written | Not started |
+| FE7 | Which keywords the estate's own validation of a declared contract enforces (`if`/`then`, `not`, `uniqueItems`). architecture.md already records a `not`-pattern its admission does not enforce | A statement in 7.6: what the estate enforces, and what only the unit's own check of its record does | The owner's session; the first record contract written | Done, 2026-11-14, from the sources (7.6). What only a declared record contract can show is listed there, for the first unit that declares one (SL3 or IN1) |
 
 ### 9.3 SL: connect service-level evidence and cloud signals (proof step 1)
 
@@ -761,6 +767,9 @@ Numbered after the outcome views' U16–U18. The website never works around them
 | U23 | OV3's input accepts a kept continuation's resume input (its conversation id with the original objective), so a person can continue a run that stopped at its turn budget. Today the admission sends `{objective}` only, and each run starts a new OV3 conversation | the estate (OV3), sfx-api | RN3; screen 24 |
 | U24 | The retained evidence keeps each control turn's reason: which capability a turn considered and which argument it found no evidence for. In run `82edb03d`, payloads stop after turn 3 and the five model answers are not retained. The retained-run read should also name a run's flight recording, or say the run was not flown | the estate, sfx-api | Screens 24 to 26; troubleshooting without a person reading the trace |
 | U25 | A published read of the caller's own runs (id, capability, admitted, state), bounded and paged, so the Runs tab can list runs started outside the workbench without the person knowing their ids | sfx-api | RN1; screen 23 |
+
+| U38 | A standing clearance for a class of act: how a response profile's delegation (an act permitted in advance, to whom, within which scope) meets a clearance policy, so a delegated act runs without a clearance per plan. Today clearance is resolved for one plan at its digest, and `flight-clearance.v1` is an open object whose policy is not readable (FE2) | the estate | RS1; RI3; 3.6's authority profile |
+| U39 | Who may decide in a response: `record-owner-decision` and `approve-flight-plan` are the owner's today, so whether a person with the `operations` role who is not the owner may approve an act, as a delegation the estate answers, is the estate's to declare (FE2) | the estate | RD4; 7.5's "Approve one act of the plan" |
 
 Already asked, and needed here too: U10 (the offered services and providers), U11 (the route's outcome and next action), U17 (an outcome contract's schema by id, for the views' checks), and the GCP plan's P0.2(j) and A1 (the declared actions).
 
