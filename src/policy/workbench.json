@@ -153,5 +153,22 @@
     "spansMax": 500,
     "turnsMax": 500,
     "textMaxChars": 2000
+  },
+  "authoring": {
+    "draftsPerPrincipal": 50,
+    "revisionsKept": 50,
+    "titleMaxChars": 80,
+    "importMaxChars": 20000,
+    "documentMaxBytes": 131072,
+    "lineMaxChars": 2000,
+    "inquiriesMax": 10,
+    "variantsMax": 20,
+    "casesMax": 50,
+    "referencesMax": 20,
+    "schemaMaxChars": 20000,
+    "sourceMaxChars": 20000,
+    "evaluationMs": 250,
+    "checksKept": 20,
+    "evidenceMaxBytes": 32768
   }
 }

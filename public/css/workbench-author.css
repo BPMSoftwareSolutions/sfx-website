@@ -1,0 +1,81 @@
+/* Capability drafts (docs/capability-authoring-port-assessment.md): the drafts list and one draft's page, in the
+   workbench's shell. Every colour derives from the design tokens; nothing here varies by capability. */
+
+.wb-au-page{display:flex;flex-direction:column;gap:22px}
+.wb-au-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px;font-size:13px;color:var(--muted)}
+.wb-au-meta code,.wb-au-table code,.wb-au-arts code,.wb-au-diag code,.wb-au-dl code,.wb-au-sub code{font-family:var(--mono);font-size:12px;color:var(--text)}
+.wb-au-origin{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+.wb-au-origin a{color:var(--accent-light)}
+
+.wb-au-nav{display:flex;gap:4px;overflow-x:auto;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);scrollbar-width:thin}
+.wb-au-nav a{flex:none;padding:6px 11px;border-radius:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.wb-au-nav a:hover,.wb-au-nav a:focus-visible{background:var(--panel-2);color:var(--text)}
+
+.wb-au-sec{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);scroll-margin-top:72px}
+.wb-au-sec h2{font-size:16px;font-weight:650;color:var(--text)}
+.wb-au-sec h3{margin-top:4px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+
+.wb-au-starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;margin-top:18px}
+.wb-au-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.wb-au-card h2{font-size:15px;font-weight:650}
+
+.wb-au-form{display:flex;flex-direction:column;gap:12px}
+.wb-au-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.wb-au-field label{font-size:12.5px;font-weight:600;color:var(--muted)}
+.wb-au-input{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font:inherit;font-size:14px;line-height:1.45}
+.wb-au-input:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.wb-au-input:disabled{opacity:.55}
+.wb-au-mono{font-family:var(--mono);font-size:12.5px}
+textarea.wb-au-input{resize:vertical}
+.wb-au-hint{font-size:12px;color:var(--muted-2)}
+.wb-au-err{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--danger)}
+.wb-au-field.is-invalid .wb-au-input{border-color:var(--danger-line);background:var(--danger-bg)}
+
+.wb-au-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wb-au-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+
+.wb-au-pre{max-height:360px;overflow:auto;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);color:var(--text);font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.wb-au-details summary{cursor:pointer;font-size:13px;color:var(--accent-light)}
+.wb-au-details[open] summary{margin-bottom:8px}
+
+.wb-au-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:13px}
+.wb-au-dl dt{color:var(--muted)}
+.wb-au-dl dd{margin:0;min-width:0;overflow-wrap:anywhere;color:var(--text)}
+
+.wb-au-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line-2);font-size:12px;color:var(--muted);white-space:nowrap}
+.wb-au-chip.is-complete,.wb-au-chip.is-valid,.wb-au-chip.is-supported,.wb-au-chip.is-bound{border-color:rgba(var(--green-rgb),.45);color:var(--green)}
+.wb-au-chip.is-open,.wb-au-chip.is-unvalidated,.wb-au-chip.is-absent,.wb-au-chip.is-proposed,.wb-au-chip.is-running,.wb-au-chip.is-ended{border-color:var(--line-2);color:var(--muted)}
+.wb-au-chip.is-invalid,.wb-au-chip.is-unsupported,.wb-au-chip.is-unbound,.wb-au-chip.is-incomplete{border-color:var(--danger-line);color:var(--danger)}
+.wb-au-chip.is-unavailable,.wb-au-chip.is-stale{border-color:rgba(var(--gold-rgb),.5);color:var(--gold)}
+
+.wb-au-diags,.wb-au-arts,.wb-au-cases,.wb-au-requests,.wb-au-checks,.wb-au-problems{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.wb-au-diag,.wb-au-arts li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.wb-au-concern{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-light)}
+.wb-au-problems li{font-size:12.5px;color:var(--danger)}
+
+.wb-au-case,.wb-au-request,.wb-au-check{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.wb-au-case-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--text)}
+.wb-au-case-h span{font-weight:500}
+.wb-au-check-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13.5px}
+.wb-au-check-h a{color:var(--accent-light)}
+.wb-au-check.is-bound{border-color:rgba(var(--green-rgb),.35)}
+.wb-au-check.is-stale{border-color:rgba(var(--gold-rgb),.35)}
+.wb-au-check.is-unbound,.wb-au-check.is-incomplete{border-color:var(--danger-line)}
+.wb-au-check.is-proposed,.wb-au-check.is-running,.wb-au-check.is-ended,.wb-au-check.is-unavailable{border-style:dashed}
+
+.wb-au-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.wb-au-table{width:100%;border-collapse:collapse;font-size:13px}
+.wb-au-table th,.wb-au-table td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.wb-au-table thead th{font-size:12px;font-weight:600;color:var(--muted);background:var(--panel)}
+.wb-au-table tbody tr:last-child th,.wb-au-table tbody tr:last-child td{border-bottom:0}
+.wb-au-table tr[aria-current] th,.wb-au-table tr[aria-current] td{background:var(--panel-2)}
+.wb-au-link{color:var(--text);font-weight:600}
+.wb-au-link:hover{color:var(--accent-light)}
+.wb-au-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid var(--line-2);font-size:11px;color:var(--muted)}
+.wb-au-sub{display:block;margin-top:2px}
+
+@media (max-width:760px){
+  .wb-au-starts,.wb-au-grid2,.wb-au-grid3{grid-template-columns:minmax(0,1fr)}
+  .wb-au-sec{padding:14px}
+  .wb-au-dl{grid-template-columns:minmax(0,1fr)}
+}

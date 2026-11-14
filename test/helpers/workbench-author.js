@@ -1,0 +1,459 @@
+// @ts-check
+/**
+ * The capability drafts in the crawls (docs/capability-authoring-port-assessment.md, Contract-driven qualification): one
+ * generic driver that submits every case document (test/fixtures/authoring-cases/, contract workbench/authoring-case)
+ * through the real consumer path, signed in with SideFX against the fake API, and records what happened. It names no
+ * case, capability, subject or profile: each case document supplies its variation and its expected classifications,
+ * and the observed contracts observed/authoring-* decide acceptance from the facts recorded here and measured by
+ * ./authoring-measure.js. Wired into both crawls:
+ *
+ *   renderWorkbenchAuthorPages   every page state, through the real app, for G2 and the rendered-classes contract
+ *                                (real-app.js)
+ *   observeWorkbenchAuthor       for the contract crawl (observe.js): the six authoring observations, every page
+ *                                context, every post the drafts' forms make (workbench/input/author-*), the drafts'
+ *                                query on every redirect and link (query/workbench-author), every stored draft and
+ *                                kept revision, and every log line
+ *
+ * For each case: import it (supported grammar); when stored, its cases' validity beside the reference implementation
+ * (validation fidelity); a second import, a rename and its kept revision against independent digests (deterministic
+ * construction); each estate check it names, asked from the draft's own form, approved in its conversation (or left
+ * proposed), its run answered by the fake as the case says, and the draft page read again (evidence completeness and
+ * binding), then the edit that should make it stale; and each edit it names (revision preservation). Across all cases:
+ * the consumer artifact before and after, the operations used and any identity mention (consumer independence). The
+ * crawl extends the workbench's existing assertions only: X2 (nothing here admits a run but an approval) and W6
+ * (another person's draft answers 404).
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT_DIR } from '../../src/config.js';
+import { endpoints } from '../../src/policy/endpoints.js';
+import { workbenchPolicy } from '../../src/policy/workbench.js';
+import { workbenchPaths } from '../../src/lib/workbench-paths.js';
+import { readQuery } from '../../src/lib/validate.js';
+import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
+import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, signIn } from './identity.js';
+import { startApp } from './server-harness.js';
+import { workbenchForm, workbenchForms } from './workbench-forms.js';
+import { composeBrowser, composeViews, noticeIn, schemaOf } from './workbench-compose.js';
+import { canonical, canonicalDigest, consumerDigest, difference, grammarSupported, mentionsOf, operationsOf, reference, requestTextOf, sha } from './authoring-measure.js';
+
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const paths = workbenchPaths(endpoints.adminWorkbench);
+const CASES_DIR = path.join(ROOT_DIR, 'test', 'fixtures', 'authoring-cases');
+/** The crawl's clock. */
+const START = Date.parse('2026-11-14T12:00:00.000Z');
+/** A value no contract accepts for any declared query parameter. */
+const HOSTILE = `<x y="z">\n${'x'.repeat(300)}`;
+
+/** Every case document, in file order. @returns {any[]} */
+export const authoringCases = () =>
+  fs.readdirSync(CASES_DIR).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(CASES_DIR, f), 'utf8')));
+
+/** The draft id a path names. @param {string} location */
+const draftIn = (location) => /\/author\/(a[0-9a-z]{12})(?:[/?#]|$)/.exec(location)?.[1];
+/** The conversation id a path names. @param {string} location */
+const conversationIn = (location) => /\/c\/(c[0-9a-z]{12})(?:[/?#]|$)/.exec(location)?.[1];
+/** @param {unknown[]} xs */
+const unique = (xs) => [...new Set(xs)];
+/** Whether a value holds the text anywhere, as a string or inside one. @param {unknown} v @param {string} text @returns {boolean} */
+const carries = (v, text) => (typeof v === 'string' ? v.includes(text) : v !== null && typeof v === 'object' ? Object.values(v).some((x) => carries(x, text)) : false);
+
+/** The intent and position a case's edit is made with, from the form the draft's page renders for it. */
+const EDIT_FORM = Object.freeze({
+  feature: 'author-feature', contracts: 'author-contracts', mechanic: 'author-mechanic', case: 'author-case', 'case-remove': 'author-case-remove',
+  restore: 'author-restore', rename: 'author-rename', copy: 'author-copy',
+});
+/** The form fields that pick which form, not what it says. */
+const PICKS = new Set(['case', 'to']);
+
+/**
+ * The run output the fake answers for a check, as the case's estate answer says: the output contract's own
+ * route-shaped example, with the call the estate's record names and that capability's result.
+ * @param {{answer: string, target?: string, result?: Record<string, unknown>}} estate @param {string} requestText
+ */
+function estateOutput(estate, requestText) {
+  const routed = structuredClone(schemaOf('external/sfx-api/output.schema.json').examples.find((/** @type {any} */ e) => e.output.invocationResult)).output;
+  const target = estate.target ?? 'estate-capability';
+  const call = (/** @type {string} */ text) => ({ turn: 2, action: 'CALL', capability: target, input: { input: text }, disposition: 'terminated', status: 'COMPLETE' });
+  delete routed.invocationResult;
+  delete routed.capabilityId;
+  if (estate.answer === 'no-call') return { output: { ...routed, turnCount: 1, turns: [{ turn: 1, action: 'ANSWER', disposition: 'RETURNED' }], calls: [] }, sent: undefined };
+  // Another input: the same request with one character more, as an agent that rewrote it would send it.
+  const sent = estate.answer === 'other-input' ? `${requestText} ` : requestText;
+  const output = { ...routed, turnCount: 2, turns: [{ turn: 1, action: 'CONTROL' }, call(sent)], capabilityId: target };
+  if (estate.answer === 'exact' && estate.result) output.invocationResult = { executionTarget: target, disposition: 'terminated', result: structuredClone(estate.result) };
+  return { output, sent: estate.answer === 'no-result' || estate.answer === 'exact' || estate.answer === 'other-input' ? sent : undefined };
+}
+
+/**
+ * Drive the capability drafts through every case.
+ * @param {{
+ *   t: import('node:test').TestContext,
+ *   boot: (t: import('node:test').TestContext, opts?: any) => Promise<any>,
+ *   bootOpts: Record<string, unknown>,
+ *   fetchFor: (app: any) => (label: string, req: import('./server-harness.js').RequestOptions) => Promise<{status: number, text: string, headers: import('node:http').IncomingHttpHeaders}>,
+ *   lastData: (key: string) => any,
+ *   observe?: (file: string, label: string, value: unknown) => void,
+ *   onPost?: (intent: string, label: string, body: Record<string, string>) => void,
+ *   onRedirect?: (label: string, location: string) => void,
+ * }} ctx
+ * @returns {Promise<{apps: any[]}>}
+ */
+export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, observe = () => {}, onPost, onRedirect }) {
+  const clock = { t: START };
+  /** Runs admitted by an approval the crawl posted through a rendered form: the only admissions X2 allows. */
+  let approvals = 0;
+  const consumerBefore = consumerDigest();
+  const owner = await bootIdentity(t, boot, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: bootOpts });
+  const requestsBefore = owner.fake.requests.length;
+  const fetch = fetchFor(owner.app);
+  const { cookie } = await signIn(owner.app);
+  assert.ok(cookie, 'the owner signs in with SideFX');
+  const b = composeBrowser(owner.app, fetch, { cookie: /** @type {string} */ (cookie) });
+
+  /** @param {string} label @param {string} p @param {number} status */
+  const expect = async (label, p, status) => {
+    const res = await b.get(`author: ${label}`, p);
+    assert.equal(res.status, status, `author: ${label}: status`);
+    return res;
+  };
+  /**
+   * Post the rendered form that matches, with fields set; follow a redirect. Returns the response, its location and the
+   * page it lands on (or the page shown again).
+   * @param {string} label @param {{text: string}} page @param {string} action @param {Record<string, string> | URLSearchParams} match
+   * @param {Record<string, string>} [set] @param {{browser?: ReturnType<typeof composeBrowser>}} [opts]
+   */
+  const send = async (label, page, action, match, set = {}, opts = {}) => {
+    const fields = match instanceof URLSearchParams ? match : workbenchForm(page.text, action, match);
+    assert.ok(fields, `author: ${label}: the page renders the form ${JSON.stringify(match)} posting to ${action}`);
+    for (const [k, v] of Object.entries(set)) fields.set(k, v);
+    const br = opts.browser ?? b;
+    const res = await br.post(`author: ${label}`, action, fields);
+    // A post its contract refused for what was typed is not an observation of that contract: only accepted posts are.
+    if (res.status !== 303) return { res, location: '', page: res };
+    onPost?.(String(fields.get('intent')), `author: ${label}`, Object.fromEntries(fields));
+    const location = String(res.headers.location);
+    if (fields.get('intent') === 'approve' && noticeIn(location) === 'admitted') approvals += 1;
+    onRedirect?.(`author: ${label}`, location);
+    return { res, location, page: await br.get(`author: ${label} -> ${location}`, location) };
+  };
+  /** @param {'authoring-drafts'|'authoring-revisions'|'workbench'} collection */
+  const stored = async (collection) => (await owner.app.content.list(collection)).map((/** @type {any} */ r) => r.doc);
+  /** @param {string} id */
+  const draftDoc = async (id) => (await stored('authoring-drafts')).find((d) => d.draftId === id);
+  /** @param {string} id */
+  const revisionsOf = async (id) => (await stored('authoring-revisions')).filter((r) => r.draftId === id);
+  /** The draft page, and the data its view received. @param {string} label @param {string} id */
+  const draftPage = async (label, id) => {
+    const page = await expect(label, paths.authorDraft(id), 200);
+    return { page, data: lastData('workbench-author') };
+  };
+
+  // ------------------------------------------------------------------ the drafts page, a new draft, a refused form
+  let list = await expect('drafts (none yet)', paths.author(), 200);
+  const made = await send('start a draft', list, paths.author(), { intent: 'author-new' }, { title: schemaOf('workbench/input/author-new.schema.json').examples[0].title });
+  assert.equal(noticeIn(made.location), 'draft-created', 'a new draft is created');
+  const emptyId = /** @type {string} */ (draftIn(made.location));
+  // A line with a line break is refused for what was typed: the form is shown again with the field named.
+  const refusedLine = await send('a feature line with a line break', made.page, paths.authorDraft(emptyId), { intent: 'author-feature' }, { featureIntent: 'two\nlines' });
+  assert.equal(refusedLine.res.status, 422, 'a refused line shows the form again');
+  assert.deepEqual(lastData('workbench-author').error?.fields, ['featureIntent'], 'the refused field is named');
+  // A schema that is not JSON, likewise.
+  const refusedJson = await send('a schema that is not JSON', made.page, paths.authorDraft(emptyId), { intent: 'author-contracts' }, { inputSchema: '{not json' });
+  assert.equal(refusedJson.res.status, 422, 'a schema that is not JSON shows the form again');
+  // A form shown for an earlier revision changes nothing.
+  const saved = await send('the first feature', made.page, paths.authorDraft(emptyId), { intent: 'author-feature' }, { capabilityId: 'x' });
+  assert.equal(noticeIn(saved.location), 'draft-saved');
+  const stale = await send('a form for an earlier revision', made.page, paths.authorDraft(emptyId), { intent: 'author-feature' }, { outcome: 'y' });
+  assert.equal(noticeIn(stale.location), 'stale', 'a form rendered for an earlier revision changes nothing');
+  await expect('the delete confirmation', paths.withQuery(paths.authorDraft(emptyId), { confirm: 'delete' }), 200);
+  await expect('a kept revision, read-only', paths.withQuery(paths.authorDraft(emptyId), { revision: '0' }), 200);
+  const gone = await send('delete the empty draft', (await expect('the delete confirmation again', paths.withQuery(paths.authorDraft(emptyId), { confirm: 'delete' }), 200)), paths.authorDraft(emptyId), { intent: 'author-delete' });
+  assert.equal(noticeIn(gone.location), 'draft-deleted');
+  await expect('the deleted draft (404)', paths.authorDraft(emptyId), 404);
+
+  // ------------------------------------------------------------------ every case
+  /** @type {Set<string>} */
+  const declarations = new Set();
+  /** @type {Set<string>} */
+  const subjects = new Set();
+  /** @type {Set<string>} */
+  const profiles = new Set();
+  /** Every identity, profile, contract and subject a case introduces (searched for in the consumer artifact). @type {string[]} */
+  const identities = [];
+
+  /**
+   * Observe one check as drawn now.
+   * @param {any} c the case @param {string} id the draft @param {string} checkId @param {{concern: string}} k
+   * @param {string | undefined} expected @param {number} approved @param {string | undefined} received the text the estate's call received
+   */
+  async function observeCheck(c, id, checkId, k, expected, approved, received) {
+    const { data } = await draftPage(`${c.caseId}: the ${k.concern} check drawn`, id);
+    const doc = await draftDoc(id);
+    const view = data.checks.find((/** @type {any} */ x) => x.checkId === checkId);
+    const check = doc.checks.find((/** @type {any} */ x) => x.checkId === checkId);
+    assert.ok(view && check, `${c.caseId}: the ${k.concern} check is kept and drawn`);
+    const kept = check.revision === doc.revision ? doc : (await revisionsOf(id)).find((r) => r.revision === check.revision);
+    const conversation = (await stored('workbench')).find((x) => x.conversationId === check.conversationId);
+    const turn = conversation?.turns.find((/** @type {any} */ x) => x.turnId === check.turnId);
+    const runIds = owner.fake.admissions.filter((/** @type {any} */ a) => turn && a.idempotencyKey === turn.idempotencyKey).map((/** @type {any} */ a) => a.runId);
+    const own = new Set([...owner.fake.sessions].filter(([, s]) => s.principalId === owner.principalId).map(([token]) => `Bearer ${token}`));
+    const reads = owner.fake.requests.filter((/** @type {any} */ r) => r.method === 'GET' && runIds.some((/** @type {string} */ run) => r.path === `/sfx/v1/runs/${run}/output`) && own.has(String(r.headers.authorization))).length;
+    observe('observed/authoring-evidence.schema.json', `${c.caseId}: the ${k.concern} check (${view.state})`, {
+      caseId: c.caseId,
+      concern: k.concern,
+      rendered: view.state,
+      ...(expected ? { expected } : {}),
+      ...(check.evidence ? { stored: check.evidence.binding } : {}),
+      approvals: approved,
+      admissions: runIds,
+      reads,
+      requestDigests: unique([check.requestDigest, ...(kept ? [sha(requestTextOf(kept.document, check.concern))] : []), ...(received !== undefined ? [sha(received)] : [])]),
+      candidateDigests: unique([check.candidateDigest, doc.candidate.digest]),
+    });
+  }
+
+  /**
+   * One edit through the draft's own form, observed with the kept revisions before and after it.
+   * @param {any} c @param {string} id @param {{edit: string, fields?: Record<string, string>}} e
+   * @returns {Promise<string>} the draft the edit leaves (a copy's own)
+   */
+  async function edit(c, id, e) {
+    const before = { doc: await draftDoc(id), revisions: await revisionsOf(id) };
+    const { page } = await draftPage(`${c.caseId}: before the ${e.edit} edit`, id);
+    const at = paths.authorDraft(id);
+    const intent = /** @type {Record<string, string>} */ (EDIT_FORM)[e.edit];
+    const fields = e.fields ?? {};
+    const match =
+      e.edit === 'case' && fields.case === undefined
+        ? workbenchForms(page.text, at, intent).find((f) => !f.has('case'))
+        : workbenchForm(page.text, at, { intent, ...Object.fromEntries(Object.entries(fields).filter(([k]) => PICKS.has(k))) });
+    assert.ok(match, `${c.caseId}: the page renders the ${e.edit} form`);
+    const set = Object.fromEntries(Object.entries(fields).filter(([k]) => !PICKS.has(k)));
+    const done = await send(`${c.caseId}: ${e.edit}`, page, at, /** @type {URLSearchParams} */ (match), set);
+    assert.equal(done.res.status, 303, `${c.caseId}: the ${e.edit} edit is accepted`);
+    const into = e.edit === 'copy' ? /** @type {string} */ (draftIn(done.location)) : id;
+    const after = { doc: await draftDoc(into), revisions: await revisionsOf(into) };
+    const earlier = new Map(before.revisions.map((r) => [r.revision, canonical(r)]));
+    const later = new Map((e.edit === 'copy' ? await revisionsOf(id) : after.revisions).map((r) => [r.revision, canonical(r)]));
+    const newest = after.revisions.reduce((m, r) => (r.revision > m.revision ? r : m), after.revisions[0]);
+    observe('observed/authoring-revisions.schema.json', `${c.caseId}: ${e.edit} (${noticeIn(done.location)})`, {
+      caseId: c.caseId,
+      edit: e.edit,
+      changed: canonicalDigest(before.doc.document) !== canonicalDigest(after.doc.document),
+      newRevisions: e.edit === 'copy' ? after.revisions.map((r) => r.revision) : after.revisions.filter((r) => !earlier.has(r.revision)).map((r) => r.revision),
+      changedEarlier: [...earlier].filter(([r, text]) => later.has(r) && later.get(r) !== text).map(([r]) => `/revisions/${r}`),
+      lostEarlier: [...earlier].filter(([r]) => !later.has(r)).map(([r]) => `/revisions/${r}`),
+      current: unique([after.doc.revision, newest.revision]),
+      digests: unique([after.doc.candidate.digest, newest.candidate.digest]),
+      checks: after.doc.checks.length,
+    });
+    if (e.edit === 'copy') {
+      declarations.add(after.doc.document.feature.capabilityId);
+      identities.push(after.doc.document.feature.capabilityId);
+    }
+    return into;
+  }
+
+  for (const c of authoringCases()) {
+    list = await expect(`${c.caseId}: the drafts page`, paths.author(), 200);
+    const text = 'json' in c.submit ? JSON.stringify(c.submit.json, null, 2) : c.submit.text;
+    const imported = await send(`${c.caseId}: import`, list, paths.author(), { intent: 'author-import' }, { title: c.subject, document: text });
+    const notice = imported.res.status === 303 ? noticeIn(imported.location) : lastData('workbench-author-list')?.notice?.code;
+    const disposition = notice === 'draft-imported' ? 'stored' : ['unsupported-grammar', 'outside-grammar', 'not-json'].includes(String(notice)) ? notice : 'refused';
+    const id = draftIn(imported.location);
+    const doc = id ? await draftDoc(id) : undefined;
+    observe('observed/authoring-grammar.schema.json', `${c.caseId}: import (${disposition})`, {
+      caseId: c.caseId,
+      expected: c.expect.import,
+      disposition,
+      supported: 'json' in c.submit && grammarSupported(c.submit.json),
+      ...(doc ? { ...difference(c.submit.json, doc.document), digests: unique([canonicalDigest(c.submit.json), doc.candidate.digest, doc.origin?.submittedDigest]) } : {}),
+    });
+    if (!id || !doc) continue;
+    subjects.add(c.subject);
+    if (doc.document.feature.capabilityId) declarations.add(doc.document.feature.capabilityId);
+    if (doc.document.profile) profiles.add(doc.document.profile.id);
+    identities.push(c.subject, doc.document.feature.capabilityId, doc.document.profile?.id, doc.document.contracts.input.contractId, doc.document.contracts.output.contractId);
+
+    // Validation fidelity: each case beside the reference implementation.
+    const { data } = await draftPage(`${c.caseId}: the imported draft`, id);
+    const inputs = doc.document.proof.cases.map((/** @type {any} */ k) => k.input);
+    const ref = reference(doc.document.contracts.input.schema, inputs);
+    doc.document.proof.cases.forEach((/** @type {any} */ k, /** @type {number} */ i) => {
+      const expected = c.expect.cases?.[k.name];
+      observe('observed/authoring-validation.schema.json', `${c.caseId}: case "${k.name}"`, {
+        caseId: c.caseId,
+        case: k.name,
+        vocabulary: ref.vocabulary,
+        compiles: ref.compiles,
+        reference: ref.verdicts[i],
+        ...(expected ? { expected } : {}),
+        stored: doc.candidate.cases[i].state,
+        rendered: data.candidate.cases[i].state,
+        schemaStored: doc.candidate.schemas.input,
+        schemaRendered: data.candidate.schemas.input,
+      });
+    });
+
+    // Deterministic construction: a second import, a rename, the kept revision and independent digests.
+    const again = await send(`${c.caseId}: import again`, await expect(`${c.caseId}: the drafts page again`, paths.author(), 200), paths.author(), { intent: 'author-import' }, { title: c.subject, document: text });
+    const doc2 = await draftDoc(/** @type {string} */ (draftIn(again.location)));
+    await edit(c, id, { edit: 'rename', fields: { title: `${c.subject} · ${c.caseId}` } });
+    const renamed = await draftDoc(id);
+    const kept = (await revisionsOf(id)).find((r) => r.revision === doc.revision);
+    const recomputed = {
+      input: doc.document.contracts.input.schema !== undefined ? canonicalDigest(doc.document.contracts.input.schema) : undefined,
+      output: doc.document.contracts.output.schema !== undefined ? canonicalDigest(doc.document.contracts.output.schema) : undefined,
+      source: doc.document.mechanic.source ? sha(doc.document.mechanic.source.text) : undefined,
+      proof: doc.document.proof.cases.length ? canonicalDigest(doc.document.proof.cases) : undefined,
+      feature: data.featureText !== undefined ? sha(data.featureText) : undefined,
+    };
+    observe('observed/authoring-determinism.schema.json', `${c.caseId}: constructed twice, renamed and kept`, {
+      caseId: c.caseId,
+      semanticDigests: unique([doc.candidate.digest, doc2.candidate.digest, renamed.candidate.digest, kept?.candidate.digest, canonicalDigest(doc.document)]),
+      candidates: unique([canonicalDigest(doc.candidate), canonicalDigest(doc2.candidate), canonicalDigest(kept?.candidate)]),
+      revisions: unique([doc.revision, renamed.revision]),
+      artifacts: Object.fromEntries(
+        Object.keys(doc.candidate.artifacts).map((name) => [name, unique([doc.candidate.artifacts[name].digest, doc2.candidate.artifacts[name]?.digest, /** @type {any} */ (recomputed)[name]].filter(Boolean))])
+      ),
+    });
+
+    // Evidence: each check asked from the draft's own form, approved in its conversation (or left), answered, drawn.
+    for (const k of c.checks ?? []) {
+      const { page, data: shown } = await draftPage(`${c.caseId}: before the ${k.concern} check`, id);
+      const request = shown.requests.find((/** @type {any} */ r) => r.concern === k.concern);
+      const admitted = owner.fake.admissions.length;
+      const asked = await send(`${c.caseId}: ask the estate to check the ${k.concern}`, page, paths.authorDraft(id), { intent: 'author-check', concern: k.concern });
+      const conversationId = conversationIn(asked.location);
+      assert.ok(conversationId, `${c.caseId}: the ${k.concern} check is proposed in a conversation`);
+      assert.equal(owner.fake.admissions.length, admitted, `${c.caseId}: asking for a check admits nothing (X2, W1)`);
+      const checkId = (await draftDoc(id)).checks.at(-1).checkId;
+      let approved = 0;
+      /** @type {string | undefined} */
+      let received;
+      if (k.approve !== false) {
+        const scripted = k.estate.answer === 'failed' ? null : estateOutput(k.estate, request.text);
+        if (scripted) {
+          owner.fake.planRuns({ given: scripted.output });
+          received = scripted.sent;
+        } else owner.fake.planRuns({ states: [null, 'running', 'failed'], output: 'not-found' });
+        const at = paths.conversation(/** @type {string} */ (conversationId));
+        const turn = workbenchForms(asked.page.text, at, 'approve').at(-1)?.get('turn');
+        const done = await send(`${c.caseId}: approve the ${k.concern} check`, asked.page, at, { intent: 'approve', turn: String(turn) });
+        assert.equal(noticeIn(done.location), 'admitted', `${c.caseId}: the ${k.concern} check is admitted by its approval`);
+        approved = 1;
+        assert.ok(carries(owner.fake.admissions.at(-1).body, request.text), `${c.caseId}: the admitted objective carries the exact request text`);
+        for (let i = 1; i <= 6; i++) {
+          clock.t += (workbenchPolicy.stateCacheSeconds + 1) * 1000;
+          const state = await expect(`${c.caseId}: the ${k.concern} check's state poll ${i}`, paths.state(/** @type {string} */ (conversationId)), 200);
+          if (JSON.parse(state.text).turns.every((/** @type {any} */ x) => x.terminal)) break;
+        }
+        owner.fake.planRuns();
+      }
+      await observeCheck(c, id, checkId, k, k.expect, approved, received);
+      if (k.then) {
+        await edit(c, id, { edit: k.then.edit, fields: k.then.fields });
+        await observeCheck(c, id, checkId, k, k.then.expect, approved, received);
+      }
+    }
+
+    // Revision preservation: each edit the case names.
+    for (const e of c.edits ?? []) await edit(c, id, e);
+  }
+
+  // ------------------------------------------------------------------ W6, and a viewer without a SideFX session
+  const other = structuredClone(schemaOf('workbench/authoring-draft.schema.json').examples[0]);
+  await owner.app.content.put('authoring-drafts', other.id, other);
+  await expect("another person's draft (404)", paths.authorDraft(other.draftId), 404);
+  await expect('an unknown draft (404)', paths.authorDraft('a000000000000'), 404);
+  const glass = composeBrowser(owner.app, fetch, { auth: breakGlassAuth(owner.app) });
+  const glassList = await glass.get('author: break-glass: drafts (needs a SideFX session)', paths.author());
+  assert.equal(glassList.status, 200);
+  const glassNew = await send('break-glass: start a draft', glassList, paths.author(), { intent: 'author-new' }, { title: schemaOf('workbench/input/author-new.schema.json').examples[0].title }, { browser: glass });
+  assert.equal(noticeIn(glassNew.location), 'needs-identity', 'a viewer without a SideFX session keeps no draft');
+
+  // ------------------------------------------------------------------ consumer independence, X2
+  const used = operationsOf(owner.fake.requests.slice(requestsBefore));
+  observe('observed/authoring-independence.schema.json', 'every case, through one consumer artifact', {
+    declarations: [...declarations],
+    subjects: [...subjects],
+    profiles: [...profiles],
+    consumerDigests: unique([consumerBefore, consumerDigest()]),
+    operations: used.operations,
+    unknown: used.unknown,
+    mentions: mentionsOf(identities.filter((x) => typeof x === 'string')),
+  });
+  assert.equal(owner.fake.admissions.length, approvals, 'nothing on the capability drafts admits a run but an approval, one run each (X2, W1, W2)');
+  return { apps: [owner.app] };
+}
+
+/**
+ * @param {{
+ *   t: import('node:test').TestContext,
+ *   grab: (app: any, label: string, req: import('./server-harness.js').RequestOptions) => Promise<any>,
+ *   bootReal: (t: import('node:test').TestContext, opts?: any) => Promise<any>,
+ * }} ctx
+ */
+export async function renderWorkbenchAuthorPages({ t, grab, bootReal }) {
+  /** @type {Map<string, any>} */
+  const last = new Map();
+  const views = composeViews((key, ctx) => last.set(key, ctx.data));
+  await driveAuthoring({ t, boot: bootReal, bootOpts: { loadView: views.loadView }, lastData: (key) => last.get(key), fetchFor: (app) => (label, req) => grab(app, `workbench author: ${label}`, req) });
+}
+
+/**
+ * @param {{t: import('node:test').TestContext, add: (file: string, label: string, value: unknown) => void}} ctx
+ */
+export async function observeWorkbenchAuthor({ t, add }) {
+  /** @type {{key: string, ctx: any}[]} */
+  const seen = [];
+  /** @type {Map<string, any>} */
+  const last = new Map();
+  const views = composeViews((key, ctx) => {
+    seen.push({ key, ctx });
+    last.set(key, ctx.data);
+  });
+  /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
+  const kept = { 'authoring-drafts': new Map(), 'authoring-revisions': new Map() };
+  /** @param {string} label @param {string} location */
+  const query = (label, location) => {
+    const url = new URL(location, 'http://redirect.invalid');
+    if (!/\/author(?:\/|$)/.test(url.pathname)) return;
+    add('query/workbench-author.schema.json', label, readQuery(/** @type {any} */ (querySchemas)['workbench-author'], /** @type {any} */ (queryValidators)['workbench-author'], url.searchParams));
+  };
+  const { apps } = await driveAuthoring({
+    t,
+    boot: startApp,
+    bootOpts: { loadView: views.loadView, publicDir: PUBLIC_DIR, captureLogs: true },
+    lastData: (key) => last.get(key),
+    observe: add,
+    fetchFor: (app) => {
+      const snapshot = async () => {
+        for (const collection of /** @type {const} */ (['authoring-drafts', 'authoring-revisions'])) for (const { doc } of await app.content.list(collection)) kept[collection].set(JSON.stringify(doc), doc);
+      };
+      return async (label, req) => {
+        await snapshot();
+        const res = await app.request(req);
+        for (const m of res.text.matchAll(/\shref="([^"#]*)"/g)) {
+          const href = m[1].replace(/&amp;/g, '&');
+          if (href.startsWith(endpoints.adminWorkbench) && href.includes('?')) query(`workbench author: ${label}: link ${href}`, href);
+        }
+        await snapshot();
+        return res;
+      };
+    },
+    onPost: (intent, label, body) => {
+      if (intent.startsWith('author-')) add(`workbench/input/${intent}.schema.json`, `${label}: the post`, body);
+    },
+    onRedirect: (label, location) => query(`${location} (redirect after ${label})`, location),
+  });
+  add('query/workbench-author.schema.json', 'the drafts query with a hostile value for every parameter', readQuery(/** @type {any} */ (querySchemas)['workbench-author'], /** @type {any} */ (queryValidators)['workbench-author'], new URLSearchParams(Object.keys(/** @type {any} */ (querySchemas)['workbench-author'].properties).map((p) => [p, HOSTILE]))));
+  [...kept['authoring-drafts'].values()].forEach((doc, i) => add('workbench/authoring-draft.schema.json', `workbench author: stored draft ${i + 1} (${doc.draftId} r${doc.revision})`, doc));
+  [...kept['authoring-revisions'].values()].forEach((doc, i) => add('workbench/authoring-revision.schema.json', `workbench author: kept revision ${i + 1} (${doc.id})`, doc));
+  for (const app of apps) app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench author log line ${n + 1} ("${record.msg}")`, record));
+  const keys = new Set(seen.map((s) => s.key));
+  for (const key of ['workbench-author-list', 'workbench-author']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  for (const { key, ctx } of seen) if (key.startsWith('workbench-author')) add('page-context.schema.json', `workbench author: ctx for view "${key}" at ${ctx.path}`, ctx);
+}

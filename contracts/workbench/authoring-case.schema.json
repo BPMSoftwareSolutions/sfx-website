@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/authoring-case/v1.json",
+  "title": "Capability authoring conformance case",
+  "description": "One case the generic authoring driver submits through the consumer path (test/fixtures/authoring-cases/, a manifest directory source; docs/capability-authoring-port-assessment.md, Contract-driven qualification): an authoring document as JSON (or raw text that is not JSON), the business subject it stands for, its expected import classification, the expected validity of its proof cases, the edits to make, and the estate checks to ask for with the answer the fake estate gives each and the state the page must draw. Variation lives here, never in code.",
+  "$comment": "The document is deliberately unconstrained: adversarial cases submit unknown grammars, members outside the grammar and wrong nested types. The estate answer is what the fake API's run output carries for the check's run: exact (a call that received exactly the check's request text, with the capability's result), other-input (a call that received another text), no-call, no-result (the matching call without a result), failed (the run fails without an output). target and result are the estate capability's identity and result as data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "subject",
+    "description",
+    "submit",
+    "expect"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "submit": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "json"
+          ],
+          "properties": {
+            "json": true
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 20000
+            }
+          }
+        }
+      ]
+    },
+    "expect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "import"
+      ],
+      "properties": {
+        "import": {
+          "enum": [
+            "stored",
+            "unsupported-grammar",
+            "outside-grammar",
+            "not-json"
+          ]
+        },
+        "cases": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "valid",
+              "invalid"
+            ]
+          },
+          "$comment": "By case name: the input's validity against the declared input contract."
+        }
+      }
+    },
+    "edits": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edit"
+        ],
+        "properties": {
+          "edit": {
+            "enum": [
+              "feature",
+              "contracts",
+              "mechanic",
+              "case",
+              "case-remove",
+              "restore",
+              "rename",
+              "copy"
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "$comment": "The form fields the edit posts, beside the revision the driver reads from the page."
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "concern",
+          "estate",
+          "expect"
+        ],
+        "properties": {
+          "concern": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkConcern"
+          },
+          "estate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "answer"
+            ],
+            "properties": {
+              "answer": {
+                "enum": [
+                  "exact",
+                  "other-input",
+                  "no-call",
+                  "no-result",
+                  "failed"
+                ]
+              },
+              "target": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier"
+              },
+              "result": {
+                "type": "object"
+              }
+            }
+          },
+          "expect": {
+            "enum": [
+              "proposed",
+              "running",
+              "bound",
+              "stale",
+              "unbound",
+              "incomplete",
+              "ended",
+              "unavailable"
+            ]
+          },
+          "approve": {
+            "type": "boolean",
+            "$comment": "False: leave the turn proposed (default true)."
+          },
+          "then": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "edit",
+              "expect"
+            ],
+            "properties": {
+              "edit": {
+                "enum": [
+                  "feature",
+                  "contracts",
+                  "mechanic",
+                  "case",
+                  "case-remove",
+                  "restore",
+                  "rename",
+                  "copy"
+                ]
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 20000
+                }
+              },
+              "expect": {
+                "enum": [
+                  "proposed",
+                  "running",
+                  "bound",
+                  "stale",
+                  "unbound",
+                  "incomplete",
+                  "ended",
+                  "unavailable"
+                ]
+              }
+            },
+            "$comment": "An edit after the evidence is kept, and the state the check must be drawn in afterwards (stale after a change of meaning)."
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "caseId": "example-case",
+      "subject": "example subject",
+      "description": "An empty document of the supported grammar.",
+      "submit": {
+        "json": {
+          "grammar": {
+            "id": "sidefx-capability-authoring",
+            "version": 1
+          },
+          "profile": null,
+          "feature": {
+            "inquiries": [],
+            "scenario": {}
+          },
+          "contracts": {
+            "input": {},
+            "output": {},
+            "variants": []
+          },
+          "mechanic": {
+            "references": []
+          },
+          "proof": {
+            "cases": []
+          }
+        }
+      },
+      "expect": {
+        "import": "stored"
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-import/v1.json",
+  "title": "Import an authoring document",
+  "description": "An authoring document delivered elsewhere, as JSON text, made into a new draft: parsed, held to the grammar it names, and stored only whole. A grammar the website does not support is an explicit unsupported result; a member the grammar does not declare is refused with its pointer, never dropped. policy/workbench authoring.importMaxChars bounds the text further.",
+  "$comment": "A local import of an already delivered document: it carries no evidence (the document contract has no member for one), and the new draft starts unchecked.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "title",
+    "document"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-import"
+    },
+    "title": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/title"
+    },
+    "document": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 60000,
+      "$comment": "JSON text of a workbench/authoring-defs document. Parsed by the server; the form body bound (policy/workbench formBodyBytes) holds it."
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-import",
+      "title": "Imported pick list",
+      "document": "{\"grammar\":{\"id\":\"sidefx-capability-authoring\",\"version\":1},\"profile\":null,\"feature\":{\"inquiries\":[],\"scenario\":{}},\"contracts\":{\"input\":{},\"output\":{},\"variants\":[]},\"mechanic\":{\"references\":[]},\"proof\":{\"cases\":[]}}"
+    }
+  ]
+}

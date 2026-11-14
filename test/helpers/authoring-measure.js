@@ -1,0 +1,170 @@
+// @ts-check
+/**
+ * The capability authoring's measurements (docs/capability-authoring-port-assessment.md, Contract-driven qualification):
+ * the facts the observed contracts observed/authoring-* judge, taken independently of the consumer's own code. It
+ * computes digests itself (its own canonical JSON and SHA-256), evaluates declared schemas with the reference
+ * implementation (Ajv, Draft 2020-12) and holds them to the vocabulary contract with Ajv, digests the consumer artifact
+ * (every file the image ships), maps the fake API's requests onto the established operation surface
+ * (contracts/architecture/sfx-api-boundary) and searches the consumer artifact for identities. Nothing here decides
+ * what is acceptable: the schemas do. Nothing imports src/lib/authoring.js or src/lib/json-schema.js.
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import Ajv2020Import from 'ajv/dist/2020.js';
+import { ROOT_DIR } from '../../src/config.js';
+import { contractId, contractValidator } from './contracts.js';
+
+const Ajv2020 = /** @type {any} */ (Ajv2020Import).default ?? Ajv2020Import;
+
+/** SHA-256 of a text's UTF-8 bytes, as sha256:<hex>. @param {string} text */
+export const sha = (text) => `sha256:${crypto.createHash('sha256').update(text, 'utf8').digest('hex')}`;
+
+/**
+ * Canonical JSON, written here from its definition (contracts/workbench/authoring-defs: canonical-json.v1): object keys
+ * in code-point order, no whitespace, arrays as given, absent members left out.
+ * @param {unknown} v @returns {string}
+ */
+export function canonical(v) {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  if (v !== null && typeof v === 'object') {
+    const o = /** @type {Record<string, unknown>} */ (v);
+    const keys = Object.keys(o).filter((k) => o[k] !== undefined).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(v);
+}
+
+/** @param {unknown} v */
+export const canonicalDigest = (v) => sha(canonical(v));
+
+/**
+ * A concern's request text, from the grammar's definition of a check's request (a capability id and the concern's part),
+ * recomputed here from a document as kept.
+ * @param {any} doc @param {'feature'|'contracts'|'mechanic'|'proof'} concern
+ */
+export function requestTextOf(doc, concern) {
+  const f = doc.feature;
+  const id = f.capabilityId;
+  const parts = {
+    feature: { capabilityId: id, feature: { intent: f.intent, outcome: f.outcome, inquiries: f.inquiries, given: f.scenario.given, when: f.scenario.when, then: f.scenario.then } },
+    contracts: { capabilityId: id, contracts: doc.contracts },
+    mechanic: { capabilityId: id, profile: doc.profile, mechanic: doc.mechanic },
+    proof: { capabilityId: id, inputContract: doc.contracts.input, proof: doc.proof },
+  };
+  return canonical(parts[concern]);
+}
+
+/** Whether a submitted document names the supported grammar, by the grammar's own contract definition. @param {unknown} doc */
+export function grammarSupported(doc) {
+  const validate = contractValidator().getSchema(`${contractId('workbench/authoring-defs.schema.json')}#/$defs/grammar`);
+  return !!doc && typeof doc === 'object' && !!validate && validate(/** @type {any} */ (doc).grammar) === true;
+}
+
+/**
+ * A declared schema against the vocabulary contract and the reference implementation: whether its vocabulary is
+ * supported, whether Ajv compiles it, and Ajv's verdict on each instance (only when both hold).
+ * @param {unknown} schema @param {unknown[]} instances
+ * @returns {{vocabulary: 'absent'|'supported'|'unsupported', compiles: boolean, verdicts: ('valid'|'invalid'|'not-evaluated')[]}}
+ */
+export function reference(schema, instances) {
+  const none = instances.map(() => /** @type {const} */ ('not-evaluated'));
+  if (schema === undefined) return { vocabulary: 'absent', compiles: false, verdicts: none };
+  const vocabulary = contractValidator().getSchema(contractId('workbench/authoring/vocabulary.schema.json'));
+  if (!vocabulary || !vocabulary(schema)) return { vocabulary: 'unsupported', compiles: true, verdicts: none };
+  let validate;
+  try {
+    validate = new Ajv2020({ strict: false, allErrors: true }).compile(/** @type {any} */ (schema));
+  } catch {
+    return { vocabulary: 'supported', compiles: false, verdicts: none };
+  }
+  return { vocabulary: 'supported', compiles: true, verdicts: instances.map((i) => (validate(i) ? 'valid' : 'invalid')) };
+}
+
+/**
+ * Every leaf of a JSON value by its pointer, with its canonical text (an empty object or array is a leaf).
+ * @param {unknown} v @param {string} [at] @param {Map<string, string>} [out]
+ */
+export function leaves(v, at = '', out = new Map()) {
+  const esc = (/** @type {string} */ k) => k.replace(/~/g, '~0').replace(/\//g, '~1');
+  if (Array.isArray(v) && v.length) v.forEach((x, i) => leaves(x, `${at}/${i}`, out));
+  else if (v !== null && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length) for (const [k, x] of Object.entries(v)) leaves(x, `${at}/${esc(k)}`, out);
+  else out.set(at, canonical(v));
+  return out;
+}
+
+/** What was submitted and is not stored the same (lost), and what is stored and was not submitted (added). @param {unknown} submitted @param {unknown} stored */
+export function difference(submitted, stored) {
+  const a = leaves(submitted);
+  const b = leaves(stored);
+  return { lost: [...a].filter(([p, v]) => b.get(p) !== v).map(([p]) => p), added: [...b].filter(([p, v]) => a.get(p) !== v).map(([p]) => p) };
+}
+
+/** The files the image ships (Dockerfile: package.json, server.js, src and public), relative to the repository. */
+function consumerFiles() {
+  /** @type {string[]} */
+  const out = ['package.json', 'server.js'];
+  /** @param {string} dir */
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(path.join(ROOT_DIR, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(rel);
+      else out.push(rel);
+    }
+  };
+  walk('src');
+  walk('public');
+  return out.sort();
+}
+
+/** The consumer artifact's digest: every shipped file's path and SHA-256, in path order. */
+export function consumerDigest() {
+  const lines = consumerFiles().map((f) => `${f}\u0000${crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT_DIR, f))).digest('hex')}`);
+  return sha(lines.join('\n'));
+}
+
+/**
+ * Where any of the given identities appears in the consumer artifact, as "<identity> in <file>" (case-insensitive).
+ * @param {string[]} identities
+ */
+export function mentionsOf(identities) {
+  const wanted = [...new Set(identities.filter((s) => s.length >= 6))];
+  /** @type {string[]} */
+  const found = [];
+  for (const f of consumerFiles()) {
+    const text = fs.readFileSync(path.join(ROOT_DIR, f), 'latin1').toLowerCase();
+    for (const s of wanted) if (text.includes(s.toLowerCase())) found.push(`${s} in ${f}`);
+  }
+  return found;
+}
+
+/** The established operations, by method and path pattern (contracts/architecture/sfx-api-boundary). */
+function establishedOperations() {
+  const schema = /** @type {any} */ (contractValidator().getSchema(contractId('architecture/sfx-api-boundary.schema.json')))?.schema;
+  const prefix = schema.properties.prefix.const;
+  return Object.entries(/** @type {Record<string, any>} */ (schema.properties.operations.properties)).map(([name, op]) => ({
+    name,
+    method: op.properties.method.const,
+    pattern: new RegExp(`^${(prefix + op.properties.path.const).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{[^}]+\\?\}/g, '[^/]+').replace(/\{[^}]+\}/g, '[^/]+')}$`),
+  }));
+}
+
+/**
+ * The operations a list of fake API requests used, and the requests that match none.
+ * @param {{method: string, path: string}[]} requests
+ */
+export function operationsOf(requests) {
+  const ops = establishedOperations();
+  /** @type {Set<string>} */
+  const used = new Set();
+  /** @type {Set<string>} */
+  const unknown = new Set();
+  for (const r of requests) {
+    const p = r.path.split('?')[0];
+    const op = ops.find((o) => o.method === r.method && o.pattern.test(p));
+    if (op) used.add(op.name);
+    // Named by its shape, not its run: one entry per operation the drive used outside the established surface.
+    else unknown.add(`${r.method} ${p.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '{runId}')}`);
+  }
+  return { operations: [...used].sort(), unknown: [...unknown].sort() };
+}

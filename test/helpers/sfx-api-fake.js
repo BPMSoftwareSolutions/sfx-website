@@ -82,6 +82,7 @@ import { contractId, contractValidator } from './contracts.js';
  * shape (OV3's own, or route-shaped with an outcome variant) and OV3's reply in it, the nested capability its events
  * name, how its stream, its retained events and its page answer. output 'continuation': OV3's output of the owner's run
  * 82edb03d (the output contract's third example), which kept a continuation (docs/incident-operations-plan.md 7.8, RN3).
+ * given: the run's output answered verbatim (a crawl's scripted estate answer: test/helpers/workbench-author.js).
  * retained 'complete': the retained-run read says the capture and the trace are complete (the retained contract's second
  * example), so the run's account may be kept (RN2); by default it says incomplete (its first).
  * @typedef {{
@@ -96,6 +97,7 @@ import { contractId, contractValidator } from './contracts.js';
  *   events: 'ok'|'none'|'digest'|'expand',
  *   graph: 'ok'|'unavailable',
  *   page: 'not-published'|'match'|'wrong'|'length'|'mislabeled',
+ *   given?: Record<string, unknown>,
  * }} RunPlan
  */
 /** @typedef {{runId: string, principalId: string, idempotencyKey: string | undefined, body: unknown, plan: RunPlan, reads: number, admittedAt: number, streams: number}} FakeRun */
@@ -265,6 +267,8 @@ export async function fakeSfxApi(t, opts = {}) {
 
   /** The run's output: OV3's own (with the plan's reply, when it names one), or route-shaped with the plan's variant. @param {FakeRun} run */
   const outputOf = (run) => {
+    // An output a crawl scripts whole (the capability authoring's estate answers, test/fixtures/authoring-cases/).
+    if (run.plan.given) return { status: 'READ', runId: run.runId, output: structuredClone(run.plan.given) };
     if (run.plan.output === 'continuation') return { ...structuredClone(examplesOf('external/sfx-api/output.schema.json')[2]), runId: run.runId };
     if (run.plan.output !== 'route') {
       const output = run.plan.reply === undefined ? outputExample.output : { ...outputExample.output, reply: run.plan.reply };

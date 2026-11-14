@@ -9,7 +9,10 @@
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
-          "enforcedBy": ["manifest-source", "observed"]
+          "enforcedBy": [
+            "manifest-source",
+            "observed"
+          ]
         }
       ]
     },
@@ -21,7 +24,9 @@
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v1.json",
-          "enforcedBy": ["observed"]
+          "enforcedBy": [
+            "observed"
+          ]
         }
       ]
     },
@@ -33,7 +38,9 @@
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v1.json",
-          "enforcedBy": ["observed"]
+          "enforcedBy": [
+            "observed"
+          ]
         }
       ]
     },
@@ -110,6 +117,13 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/workbench-author/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -140,7 +154,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v14.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v15.json",
           "enforcedBy": [
             "observed"
           ]
@@ -883,6 +897,13 @@
             "manifest-source",
             "editor-bundle"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-author/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
         }
       ]
     },
@@ -1509,6 +1530,90 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-new/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-import/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-rename/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-delete/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-feature/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-contracts/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-mechanic/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-case/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-case-remove/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-restore/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-copy/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/author-check/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
         }
       ]
     },
@@ -1599,7 +1704,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/workbench/v6.json",
+          "schema": "https://www.sidefx.io/contracts/policy/workbench/v7.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -2358,6 +2463,90 @@
           "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json",
           "enforcedBy": [
             "tool-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capability-authoring",
+      "from": "admin",
+      "to": "server",
+      "carries": "Capability drafts: the grammar v1 authoring document, its deterministic candidate, kept revisions, estate checks with bound evidence, and the supported declared-schema vocabulary",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-document/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring/vocabulary/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capability-authoring-conformance",
+      "from": "server",
+      "to": "browser",
+      "carries": "The authoring observations (grammar, validation fidelity, determinism, evidence binding, revisions, consumer independence) over contracted case documents through the real path",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v1.json",
+          "enforcedBy": [
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-grammar/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-determinism/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-evidence/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-revisions/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/authoring-independence/v1.json",
+          "enforcedBy": [
+            "observed"
           ]
         }
       ]

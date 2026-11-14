@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v14.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v15.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1436,7 +1436,9 @@
                         "workbench-network-rehearsals",
                         "workbench-network-rehearsal",
                         "workbench-network-runs",
-                        "workbench-network-run"
+                        "workbench-network-run",
+                        "workbench-author-list",
+                        "workbench-author"
                       ]
                     }
                   }
@@ -1593,6 +1595,70 @@
           "required": [
             "readings"
           ]
+        }
+      }
+    },
+    {
+      "$comment": "v15 (docs/capability-authoring-port-assessment.md): the capability drafts' view workbench-author-list receives data in its own shape (workbench/author-view list).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-author-list"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v1.json#/$defs/list"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v15 (docs/capability-authoring-port-assessment.md): the capability drafts' view workbench-author receives data in its own shape (workbench/author-view draft).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-author"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/author-view/v1.json#/$defs/draft"
+          }
         }
       }
     }
@@ -2173,7 +2239,9 @@
             "workbench-network-rehearsals",
             "workbench-network-rehearsal",
             "workbench-network-runs",
-            "workbench-network-run"
+            "workbench-network-run",
+            "workbench-author-list",
+            "workbench-author"
           ]
         },
         "title": {
@@ -2195,5 +2263,5 @@
       }
     }
   },
-  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it. v12: the Capability Composer's pages receive workbench/compose-view v2. v13: the Capability Composer's view data at compose-view v3 (OV3's proposals, CC9). v14 (docs/incident-operations-plan.md 7.2, 7.8, 8): the incident operations' pages (workbench-network-incidents, -incident, -signal, -rehearsals, -rehearsal, -runs, -run), each receiving data as contracts/workbench/operations-view.schema.json defines it; the Service levels tab's data moved there too; every workbench page's data at workbench/view v6."
+  "$comment": "v6: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v6 also: `viewer`, the signed-in admin (name, roles, sign-out form) on admin-space pages only, and the admin sign-in view (docs/sfx-api-integration-plan.md, Phase 1). And `signIn`, the header's sign-in link, identical for every visitor. v11 (docs/capability-composer-plan.md 8): the Capability Composer's pages (workbench-compose-list, workbench-compose, workbench-compose-simulate, workbench-compose-review, workbench-compose-assembly), each receiving data as contracts/workbench/compose-view.schema.json defines it. v12: the Capability Composer's pages receive workbench/compose-view v2. v13: the Capability Composer's view data at compose-view v3 (OV3's proposals, CC9). v14 (docs/incident-operations-plan.md 7.2, 7.8, 8): the incident operations' pages (workbench-network-incidents, -incident, -signal, -rehearsals, -rehearsal, -runs, -run), each receiving data as contracts/workbench/operations-view.schema.json defines it; the Service levels tab's data moved there too; every workbench page's data at workbench/view v6. v15 (docs/capability-authoring-port-assessment.md): the capability drafts' pages (workbench-author-list, workbench-author), each receiving data as contracts/workbench/author-view.schema.json defines it."
 }

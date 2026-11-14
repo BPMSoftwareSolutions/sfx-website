@@ -11,6 +11,8 @@ import { isViewContractId } from './outcome.js';
 
 /** A conversation id (contracts/workbench/defs.schema.json conversationId). */
 export const CONVERSATION_ID = /^c[0-9a-z]{12}$/;
+/** A capability draft id (contracts/workbench/authoring-defs.schema.json draftId). */
+export const DRAFT_ID = /^a[0-9a-z]{12}$/;
 /** A composition id (contracts/workbench/compose-defs.schema.json compositionId). */
 export const COMPOSITION_ID = /^m[0-9a-z]{12}$/;
 /** An assembly id as the estate would name one (compose-defs basis.assemblyId); no assembly read is published yet (U30). */
@@ -59,7 +61,9 @@ export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
  *   | {kind: 'composition', id: string}
  *   | {kind: 'compose-simulate', id: string}
  *   | {kind: 'compose-review', id: string}
- *   | {kind: 'compose-assembly', id: string}} WorkbenchRoute
+ *   | {kind: 'compose-assembly', id: string}
+ *   | {kind: 'author-list'}
+ *   | {kind: 'author', id: string}} WorkbenchRoute
  */
 
 /** @param {string} base the adminWorkbench endpoint, e.g. "/admin/workbench" */
@@ -118,6 +122,10 @@ export function workbenchPaths(base) {
     composeReview: (id) => `${base}/compose/${id}/review`,
     /** An admitted assembly, read-only (CC11). @param {string} id */
     composeAssembly: (id) => `${base}/compose/assemblies/${encodeURIComponent(id)}`,
+    /** The capability drafts (docs/capability-authoring-port-assessment.md). */
+    author: () => `${base}/author`,
+    /** One capability draft; ?revision= a kept revision, read-only. @param {string} id */
+    authorDraft: (id) => `${base}/author/${id}`,
 
     /**
      * A path with query parameters (undefined values left out).
@@ -145,6 +153,7 @@ export function workbenchPaths(base) {
         if (parts[0] === 'network') return { kind: 'network' };
         if (parts[0] === 'archived') return { kind: 'archived' };
         if (parts[0] === 'compose') return { kind: 'compose' };
+        if (parts[0] === 'author') return { kind: 'author-list' };
         return null;
       }
       if (parts[0] === 'network' && parts[1] === 'views') {
@@ -193,6 +202,7 @@ export function workbenchPaths(base) {
         if (parts.length === 3 && parts[2] === 'review') return { kind: 'compose-review', id: parts[1] };
         return null;
       }
+      if (parts[0] === 'author') return parts.length === 2 && DRAFT_ID.test(parts[1]) ? { kind: 'author', id: parts[1] } : null;
       if (parts[0] === 'p' && PROJECT_ID.test(parts[1])) {
         if (parts.length === 2) return { kind: 'project', id: parts[1] };
         if (parts.length === 3 && parts[2] === 'after') return { kind: 'project-after', id: parts[1] };

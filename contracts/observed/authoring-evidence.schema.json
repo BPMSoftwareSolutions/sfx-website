@@ -1,0 +1,488 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-evidence/v1.json",
+  "title": "Capability authoring: evidence completeness and binding",
+  "description": "Every estate check the crawl asks for, as the draft page draws it, beside the facts of its provenance: the runs the fake API admitted for its turn (only after an approval), the output reads it served with the person's own bearer, and the request digests: the one the check kept, the one the measurer recomputes from the kept revision, and the one of the text the estate's call actually received. Evidence is drawn as about the candidate (bound) only when all three agree and the candidate as it stands is the one asked about; an earlier revision's evidence is stale; an answer about another input, a missing result or a missing call is never drawn as about the candidate. A pasted receipt has no path here (P02, P03). Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js (Ajv as the reference evaluator, its own canonical digests, the fake API's record of admissions and reads). The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/).",
+  "$comment": "admissions: run ids the fake admitted under the check's turn's idempotency key; reads: output reads of those runs carrying the viewer's bearer; approvals: approve posts the driver made for the turn. requestDigests and candidateDigests are sets: one member means agreement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "concern",
+    "rendered",
+    "approvals",
+    "admissions",
+    "reads",
+    "requestDigests",
+    "candidateDigests"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "concern": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/checkConcern"
+    },
+    "rendered": {
+      "enum": [
+        "proposed",
+        "running",
+        "bound",
+        "stale",
+        "unbound",
+        "incomplete",
+        "ended",
+        "unavailable"
+      ]
+    },
+    "expected": {
+      "enum": [
+        "proposed",
+        "running",
+        "bound",
+        "stale",
+        "unbound",
+        "incomplete",
+        "ended",
+        "unavailable"
+      ],
+      "$comment": "The case document's expected state for this check."
+    },
+    "stored": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidence/properties/binding",
+      "$comment": "The binding the stored check's evidence names, when evidence is kept."
+    },
+    "approvals": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "admissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+      }
+    },
+    "reads": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "requestDigests": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+      }
+    },
+    "candidateDigests": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "proposed"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "proposed"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "running"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "running"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "bound"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "bound"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "stale"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "stale"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "unbound"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "unbound"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "incomplete"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "incomplete"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "ended"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "ended"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "unavailable"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "unavailable"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rendered": {
+            "const": "proposed"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "admissions": {
+            "maxItems": 0,
+            "type": "array"
+          },
+          "approvals": {
+            "const": 0
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "approvals": {
+            "const": 0
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "admissions": {
+            "maxItems": 0,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rendered": {
+            "enum": [
+              "bound",
+              "stale",
+              "unbound",
+              "incomplete"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "stored"
+        ],
+        "properties": {
+          "approvals": {
+            "minimum": 1,
+            "type": "number"
+          },
+          "admissions": {
+            "minItems": 1,
+            "maxItems": 1,
+            "type": "array"
+          },
+          "reads": {
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rendered": {
+            "const": "bound"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "stored": {
+            "const": "exact"
+          },
+          "requestDigests": {
+            "maxItems": 1,
+            "type": "array"
+          },
+          "candidateDigests": {
+            "maxItems": 1,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rendered": {
+            "const": "stale"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "stored": {
+            "const": "exact"
+          },
+          "requestDigests": {
+            "maxItems": 1,
+            "type": "array"
+          },
+          "candidateDigests": {
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "rendered": {
+            "const": "unbound"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "stored": {
+            "enum": [
+              "other-input",
+              "no-call"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stored": {
+            "const": "other-input"
+          }
+        },
+        "required": [
+          "stored"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "requestDigests": {
+            "minItems": 2,
+            "type": "array"
+          },
+          "rendered": {
+            "const": "unbound"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "stored": {
+            "const": "no-result"
+          }
+        },
+        "required": [
+          "stored"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "rendered": {
+            "const": "incomplete"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "caseId": "example-case",
+      "concern": "proof",
+      "rendered": "bound",
+      "expected": "bound",
+      "stored": "exact",
+      "approvals": 1,
+      "admissions": [
+        "6f891600-ebec-8848-b8b9-22a780323cce"
+      ],
+      "reads": 1,
+      "requestDigests": [
+        "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      ],
+      "candidateDigests": [
+        "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      ]
+    },
+    {
+      "caseId": "example-case",
+      "concern": "feature",
+      "rendered": "proposed",
+      "approvals": 0,
+      "admissions": [],
+      "reads": 0,
+      "requestDigests": [
+        "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      ],
+      "candidateDigests": [
+        "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      ]
+    }
+  ]
+}

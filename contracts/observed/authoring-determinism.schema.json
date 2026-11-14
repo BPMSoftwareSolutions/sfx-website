@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-determinism/v1.json",
+  "title": "Capability authoring: deterministic construction",
+  "description": "Every stored case document, constructed more than once: imported twice (two drafts), renamed (a presentation edit), its kept revision read back, and its digests recomputed independently. Identical versioned inputs make identical artifacts and candidates, and a presentation-only edit keeps the semantic digest and makes no revision. Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js (Ajv as the reference evaluator, its own canonical digests, the fake API's record of admissions and reads). The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/).",
+  "$comment": "Each set holds every digest observed for the same thing; one member means they agree. The candidate's own digest domain (canonical-json.v1 over the document) leaves the draft's title, ids, times, origin and checks out, which is why a second import and a rename may not change it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "semanticDigests",
+    "candidates",
+    "revisions",
+    "artifacts"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "semanticDigests": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+      },
+      "$comment": "The stored candidate digest after the first import, after the second, after the rename, the kept revision's, and the measurer's own canonical-json.v1 digest of the stored document."
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+      },
+      "$comment": "The measurer's canonical-json.v1 digest of the whole stored candidate (artifacts, states, diagnostics) after each construction."
+    },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "$comment": "The draft's revision before and after the rename."
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "feature": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+          },
+          "$comment": "The feature artifact's digest as stored after each construction, and as the measurer recomputes it in its declared domain."
+        },
+        "input": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+          },
+          "$comment": "The input artifact's digest as stored after each construction, and as the measurer recomputes it in its declared domain."
+        },
+        "output": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+          },
+          "$comment": "The output artifact's digest as stored after each construction, and as the measurer recomputes it in its declared domain."
+        },
+        "source": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+          },
+          "$comment": "The source artifact's digest as stored after each construction, and as the measurer recomputes it in its declared domain."
+        },
+        "proof": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+          },
+          "$comment": "The proof artifact's digest as stored after each construction, and as the measurer recomputes it in its declared domain."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "caseId": "example-case",
+      "semanticDigests": [
+        "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "candidates": [
+        "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "revisions": [
+        1
+      ],
+      "artifacts": {
+        "input": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      }
+    }
+  ]
+}

@@ -46,6 +46,12 @@ import { loadData } from '../lib/data.js';
  *   (docs/capability-composer-plan.md 7.3, CC14, CC15); proposal: the outcome contract id that makes an OV3 answer a
  *   proposal for a composition (CC9), and proposalsKept: how many proposals' dispositions a composition keeps.
  * @typedef {{
+ *   draftsPerPrincipal: number, revisionsKept: number, titleMaxChars: number, importMaxChars: number, documentMaxBytes: number,
+ *   lineMaxChars: number, inquiriesMax: number, variantsMax: number, casesMax: number, referencesMax: number,
+ *   schemaMaxChars: number, sourceMaxChars: number, evaluationMs: number, checksKept: number, evidenceMaxBytes: number,
+ * }} AuthoringPolicy
+ *   The capability drafts' bounds (docs/capability-authoring-port-assessment.md; policy/workbench v7 authoring).
+ * @typedef {{
  *   ov3: Ov3Entry,
  *   limits: {objectiveMaxChars: number, titleMaxChars: number, conversationsPerPrincipal: number, turnsPerConversation: number, admissionsPerHour: number},
  *   pollSeconds: number,
@@ -67,6 +73,7 @@ import { loadData } from '../lib/data.js';
  *   inspection: {sectionsMax: number, rowsMax: number, valueMaxChars: number, resultSets: string[]},
  *   actions: Readonly<Record<string, DeclaredAction>>,
  *   compose: ComposePolicy,
+ *   authoring: AuthoringPolicy,
  *   surfaces: Surfaces,
  *   operations: OperationsPolicy,
  *   runs: RunsPolicy,

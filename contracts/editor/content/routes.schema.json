@@ -282,7 +282,8 @@
         "contact",
         "editor",
         "signin",
-        "workbench"
+        "workbench",
+        "workbench-author"
       ]
     }
   }

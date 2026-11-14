@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-validation/v1.json",
+  "title": "Capability authoring: validation fidelity",
+  "description": "Every proof case of every stored case document, with the consumer's verdict on its input (as stored with the candidate and as the page renders it) beside the reference implementation's (Ajv, Draft 2020-12, on the same declared schema). A candidate cannot call an input valid when the reference finds errors, cannot call it invalid when the reference finds none, and cannot call anything valid against a schema whose vocabulary is unsupported or that does not compile (P01). Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js (Ajv as the reference evaluator, its own canonical digests, the fake API's record of admissions and reads). The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/).",
+  "$comment": "vocabulary: the measurer holds the declared input schema to contracts/workbench/authoring/vocabulary with Ajv; compiles: Ajv compiled it; reference: Ajv's verdict on the case input (only when both hold). stored and rendered: the consumer's case state (workbench/authoring-defs caseState) in the stored candidate and in the draft page's data; schemaStored and schemaRendered: its state for the input schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "case",
+    "vocabulary",
+    "compiles",
+    "reference",
+    "stored",
+    "rendered",
+    "schemaStored",
+    "schemaRendered"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "case": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "vocabulary": {
+      "enum": [
+        "supported",
+        "unsupported",
+        "absent"
+      ]
+    },
+    "compiles": {
+      "type": "boolean"
+    },
+    "reference": {
+      "enum": [
+        "valid",
+        "invalid",
+        "not-evaluated"
+      ]
+    },
+    "expected": {
+      "enum": [
+        "valid",
+        "invalid"
+      ],
+      "$comment": "The case document's own expectation, when it states one."
+    },
+    "stored": {
+      "enum": [
+        "valid",
+        "invalid",
+        "unvalidated",
+        "unavailable"
+      ]
+    },
+    "rendered": {
+      "enum": [
+        "valid",
+        "invalid",
+        "unvalidated",
+        "unavailable"
+      ]
+    },
+    "schemaStored": {
+      "enum": [
+        "absent",
+        "supported",
+        "unsupported",
+        "invalid"
+      ]
+    },
+    "schemaRendered": {
+      "enum": [
+        "absent",
+        "supported",
+        "unsupported",
+        "invalid"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "vocabulary": {
+            "const": "absent"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schemaStored": {
+            "const": "absent"
+          },
+          "schemaRendered": {
+            "const": "absent"
+          },
+          "stored": {
+            "const": "unvalidated"
+          },
+          "rendered": {
+            "const": "unvalidated"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vocabulary": {
+            "const": "unsupported"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schemaStored": {
+            "const": "unsupported"
+          },
+          "schemaRendered": {
+            "const": "unsupported"
+          },
+          "stored": {
+            "const": "unvalidated"
+          },
+          "rendered": {
+            "const": "unvalidated"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "vocabulary": {
+            "const": "supported"
+          },
+          "compiles": {
+            "const": false
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schemaStored": {
+            "const": "invalid"
+          },
+          "schemaRendered": {
+            "const": "invalid"
+          },
+          "stored": {
+            "const": "unvalidated"
+          },
+          "rendered": {
+            "const": "unvalidated"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reference": {
+            "const": "valid"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schemaStored": {
+            "const": "supported"
+          },
+          "schemaRendered": {
+            "const": "supported"
+          },
+          "stored": {
+            "const": "valid"
+          },
+          "rendered": {
+            "const": "valid"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reference": {
+            "const": "invalid"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "schemaStored": {
+            "const": "supported"
+          },
+          "schemaRendered": {
+            "const": "supported"
+          },
+          "stored": {
+            "const": "invalid"
+          },
+          "rendered": {
+            "const": "invalid"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "valid"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "reference": {
+            "const": "valid"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "invalid"
+          }
+        },
+        "required": [
+          "expected"
+        ],
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "reference": {
+            "const": "invalid"
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "caseId": "example-case",
+      "case": "wrong nested type",
+      "vocabulary": "supported",
+      "compiles": true,
+      "reference": "invalid",
+      "expected": "invalid",
+      "stored": "invalid",
+      "rendered": "invalid",
+      "schemaStored": "supported",
+      "schemaRendered": "supported"
+    },
+    {
+      "caseId": "example-case",
+      "case": "format keyword",
+      "vocabulary": "unsupported",
+      "compiles": true,
+      "reference": "not-evaluated",
+      "stored": "unvalidated",
+      "rendered": "unvalidated",
+      "schemaStored": "unsupported",
+      "schemaRendered": "unsupported"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "caseId": "telemetry-label-normalization",
+  "subject": "telemetry label normalization",
+  "description": "A document whose input contract uses only supported vocabulary but does not compile: its pattern is not a regular expression. No case is called valid or invalid against it. The contracts are then corrected, which makes a new revision, and a case is added through its form.",
+  "submit": {
+    "json": {
+      "grammar": {
+        "id": "sidefx-capability-authoring",
+        "version": 1
+      },
+      "profile": {
+        "id": "sql-procedure-capability-scaffold.v1"
+      },
+      "feature": {
+        "capabilityId": "normalize-telemetry-label-set",
+        "intent": "Normalize a set of telemetry labels to their canonical spelling",
+        "outcome": "Each label in its canonical spelling, or refused",
+        "inquiries": [
+          "Which labels were changed?"
+        ],
+        "scenario": {
+          "given": "a set of labels in mixed case",
+          "when": "it is normalized",
+          "then": "each label is lower case and known"
+        }
+      },
+      "contracts": {
+        "input": {
+          "contractId": "normalize-telemetry-label-set-request.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "([a-z"
+              }
+            }
+          }
+        },
+        "output": {
+          "contractId": "normalize-telemetry-label-set.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "variants": []
+      },
+      "mechanic": {
+        "references": [
+          {
+            "role": "table",
+            "ref": "telemetry-label-dictionary"
+          }
+        ]
+      },
+      "proof": {
+        "cases": [
+          {
+            "name": "one label",
+            "input": {
+              "label": "region"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "import": "stored"
+  },
+  "edits": [
+    {
+      "edit": "contracts",
+      "fields": {
+        "inputSchema": "{\"type\":\"object\",\"required\":[\"label\"],\"properties\":{\"label\":{\"type\":\"string\",\"pattern\":\"^[a-z]+$\"}}}"
+      }
+    },
+    {
+      "edit": "case",
+      "fields": {
+        "name": "two labels",
+        "input": "{\"label\":\"zone\"}",
+        "expectPath": "$.label",
+        "expectEquals": "\"zone\""
+      }
+    }
+  ]
+}

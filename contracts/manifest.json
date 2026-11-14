@@ -361,7 +361,7 @@
       "description": "How a public page states an estate reading's provenance beside the number it backs (src/views/features/home.js stats): one line for every reading of every kind."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/workbench/v6.json",
+      "schema": "https://www.sidefx.io/contracts/policy/workbench/v7.json",
       "file": "src/policy/workbench.json",
       "description": "Workbench policy: the objective entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7); validated at load (src/policy/workbench.js)."
     },
@@ -542,6 +542,17 @@
       "dir": "test/fixtures/record-views",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+\\.json$",
       "description": "One outcome view per record contract of the incident operations (docs/incident-operations-plan.md IN3, from the design's views in designs/incident-operations/js/records.js), as drafts the crawl saves and publishes through the Views editor and draws every record sample through (test/helpers/workbench-ops-views.js). Fixtures: no view is shipped; a view is the owner's data, published on the Views tab."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-author/v1.json",
+      "file": "src/content/workbench-author.json",
+      "description": "The capability drafts' own words (src/content/workbench.js authorCopy; docs/capability-authoring-port-assessment.md): navigation, labels, states, one message per diagnostic and notice code, and the check objective template. The chrome's words only."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-case/v1.json",
+      "dir": "test/fixtures/authoring-cases",
+      "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
+      "description": "The capability authoring conformance cases the generic driver submits through the consumer path (test/helpers/workbench-author.js): unrelated subjects, identities and profiles, and the assessment's adversarial cases (docs/capability-authoring-port-assessment.md). Fixtures: no case is shipped."
     }
   ],
   "enums": [
@@ -885,6 +896,21 @@
       "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
       "out": "src/generated/validators/workbench-evaluation.js",
       "description": "Every kept evaluation (collection evaluations, create-only) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v1.json",
+      "out": "src/generated/validators/workbench-authoring-draft.js",
+      "description": "Every capability draft is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v1.json",
+      "out": "src/generated/validators/workbench-authoring-revision.js",
+      "description": "Every kept draft revision is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-document/v1.json",
+      "out": "src/generated/validators/workbench-authoring-document.js",
+      "description": "Every imported authoring document is held to grammar v1 whole before anything is stored (src/server/workbench/authoring.js); refused members are named by their pointers"
     }
   ],
   "observed": [
@@ -917,7 +943,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v14.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v15.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -1383,6 +1409,90 @@
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/action/v1.json",
       "description": "The action post (approving one proposed action turn on its card, A1), exercised by the incident operations' crawl under a policy that declares an action (test/helpers/workbench-ops-person.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v1.json",
+      "description": "Every capability draft the content store holds after each request of the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v1.json",
+      "description": "Every kept draft revision the content store holds after the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/query/workbench-author/v1.json",
+      "description": "What the capability drafts' pages read from each redirect and link the server produces during the authoring crawl (test/helpers/workbench-author.js), plus a hostile value"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-new/v1.json",
+      "description": "Every new post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-import/v1.json",
+      "description": "Every import post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-rename/v1.json",
+      "description": "Every rename post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-delete/v1.json",
+      "description": "Every delete post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-feature/v1.json",
+      "description": "Every feature post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-contracts/v1.json",
+      "description": "Every contracts post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-mechanic/v1.json",
+      "description": "Every mechanic post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-case/v1.json",
+      "description": "Every case post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-case-remove/v1.json",
+      "description": "Every case-remove post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-restore/v1.json",
+      "description": "Every restore post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-copy/v1.json",
+      "description": "Every copy post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/input/author-check/v1.json",
+      "description": "Every check post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-grammar/v1.json",
+      "description": "Supported grammar: every case document imported through the consumer path (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-validation/v1.json",
+      "description": "Validation fidelity: every proof case's verdict beside the reference implementation's (test/helpers/workbench-author.js, test/helpers/authoring-measure.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-determinism/v1.json",
+      "description": "Deterministic construction: every case constructed more than once, with independent digests (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-evidence/v1.json",
+      "description": "Evidence completeness and binding: every estate check as drawn, beside its admissions, reads and request digests (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-revisions/v1.json",
+      "description": "Revision preservation: every edit with the kept revisions before and after it (test/helpers/workbench-author.js)"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/authoring-independence/v1.json",
+      "description": "Consumer independence: the consumer artifact, the operations used and identity mentions across all cases (test/helpers/workbench-author.js)"
     }
   ],
   "dispatches": [
@@ -1535,6 +1645,14 @@
       },
       "out": "scripts/records/generated/records.js",
       "description": "The records' contracts with compiled validators, generated beside scripts/records/ (never shipped): p0-2-evidence.mjs and compose-evidence.mjs validate their records before they write them."
+    },
+    {
+      "from": {
+        "dir": "contracts/workbench/authoring",
+        "suffix": ".schema.json"
+      },
+      "out": "src/generated/workbench-authoring.js",
+      "description": "The capability drafts' supported declared-schema vocabulary, schema and compiled validator: src/server/workbench/authoring.js holds every declared schema to it, and hands its keyword list to the evaluator (src/lib/json-schema.js), so the contract is the one statement of what is evaluated"
     }
   ],
   "tokens": [

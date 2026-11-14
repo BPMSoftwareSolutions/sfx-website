@@ -17,7 +17,7 @@
  */
 import { html, raw, cx } from '../../lib/html.js';
 import { layout } from '../layout.js';
-import { composeCopy } from '../../content/workbench.js';
+import { authorCopy, composeCopy } from '../../content/workbench.js';
 import { ui, notices, fill, conversationCount } from './copy.js';
 import { icon, iconSprite } from './icons.js';
 import { hidden, post, UNDO_FIELD } from './forms.js';
@@ -26,7 +26,7 @@ import { initials } from './format.js';
 import { incidentPill, operationsPalette } from './incidents.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose', id?: string}} Where */
+/** @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose'|'author', id?: string}} Where */
 
 const CURRENT = raw(' aria-current="page"');
 
@@ -41,7 +41,12 @@ const TONE = {
   expired: 'warn', busy: 'warn', conflict: 'warn', 'limit-conversations': 'warn', 'limit-turns': 'warn', 'limit-admissions': 'warn',
   'needs-identity': 'warn', disabled: 'warn', ended: 'warn', refused: 'error', uncertain: 'warn', unavailable: 'error', 'not-found': 'error',
   'proposal-stale': 'warn', 'proposal-not-applicable': 'warn',
+  // The capability drafts' notices (content/workbench-author notices): every refusal is something to check.
+  stale: 'warn', 'limit-drafts': 'warn', 'limit-checks': 'warn', 'too-large': 'warn', 'not-json': 'warn', 'unsupported-grammar': 'warn',
+  'outside-grammar': 'warn', 'check-too-large': 'warn', 'draft-unchanged': 'warn',
 };
+/** The capability drafts' own notice words, for a code the workbench's copy does not hold. @type {Record<string, string>} */
+const AUTHOR_NOTICES = authorCopy.notices;
 const TONE_ICON = { ok: 'check-circle', warn: 'info', error: 'alert' };
 /**
  * The Capability Composer's notices of a change of meaning that Undo takes back (docs/capability-composer-plan.md 6.8:
@@ -70,6 +75,7 @@ function rail(ctx, d, where, sideClosed) {
     ${railLink(paths.home(), 'home', ui.rail.home, at(where, 'home', 'conversation'))}
     ${railLink(paths.projects(), 'folders', ui.rail.projects, at(where, 'projects', 'project'), html`<span class="wb-rail-soon" aria-hidden="true"></span>`)}
     ${railLink(paths.compose(), 'canvas', ui.rail.compose, at(where, 'compose'))}
+    ${railLink(paths.author(), 'pencil', authorCopy.nav.rail, at(where, 'author'))}
     ${railLink(paths.capabilities(), 'hexagons', ui.rail.capabilities, at(where, 'capabilities'), html`<span class="wb-rail-soon" aria-hidden="true"></span>`)}
     ${railLink(paths.network(), 'network', ui.rail.network, at(where, 'network'), html`<span class="${cx('wb-rail-dot', `wb-state-${d.network.state}`)}" aria-hidden="true"></span>`)}
     ${railLink(paths.archived(), 'archive', ui.rail.archived, at(where, 'archived'))}
@@ -171,6 +177,7 @@ function sidebar(ctx, d, where) {
       <nav class="wb-side-dest" aria-label="${ui.side.destinations}">
         ${destRow(paths.projects(), 'folders', ui.side.projects, at(where, 'projects', 'project'), soon)}
         ${destRow(paths.compose(), 'canvas', ui.side.compose, at(where, 'compose'))}
+        ${destRow(paths.author(), 'pencil', authorCopy.nav.side, at(where, 'author'))}
         ${destRow(paths.capabilities(), 'hexagons', ui.side.capabilities, at(where, 'capabilities'), soon)}
         ${destRow(paths.network(), 'network', ui.side.network, at(where, 'network'))}
         ${destRow(paths.archived(), 'archive', ui.side.archived, at(where, 'archived'), n.archivedCount ? html`<span class="wb-end-count">${n.archivedCount}</span>` : '')}
@@ -209,7 +216,7 @@ function toast(ctx, d, conversationPath, compositionPath) {
   const n = d.notice;
   if (!n) return '';
   const tone = TONE[n.code] ?? 'ok';
-  const words = fill(notices[n.code] ?? n.code, { project: n.project ?? '' });
+  const words = fill(notices[n.code] ?? AUTHOR_NOTICES[n.code] ?? n.code, { project: n.project ?? '' });
   const act = html`<button class="wb-toast-act" type="submit">${icon('undo', 'wb-i-xs')}${ui.toast.undo}</button>`;
   const c = d.composition;
   const undo = n.undo && conversationPath
@@ -297,6 +304,7 @@ function palette(d) {
         item(paths.network(), 'network', ui.side.network),
         item(paths.compose(), 'canvas', ui.side.compose),
         item(paths.composeLatest(), 'canvas', CF.palette.latest),
+        item(paths.author(), 'pencil', authorCopy.nav.side),
         item(paths.projects(), 'folders', ui.side.projects, ui.soon),
         item(paths.capabilities(), 'hexagons', ui.side.capabilities, ui.soon),
         item(paths.archived(), 'archive', ui.side.archived, n.archivedCount ? String(n.archivedCount) : undefined),

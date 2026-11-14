@@ -48,6 +48,7 @@ import { observeWorkbenchPublic } from './workbench-public.js';
 import { observeWorkbenchProgram } from './workbench-program.js';
 import { observeWorkbenchCompose } from './workbench-compose.js';
 import { observeWorkbenchOperations } from './workbench-ops.js';
+import { observeWorkbenchAuthor } from './workbench-author.js';
 import { FORM_HEADERS, formBody, startApp } from './server-harness.js';
 
 /** @typedef {{label: string, value: unknown}} Observation */
@@ -266,6 +267,8 @@ export async function observeSite(t) {
   await observeWorkbenchCompose({ t, add });
   // The incident operations (docs/incident-operations-plan.md section 10): the foundation's driver and its five track files.
   await observeWorkbenchOperations({ t, add });
+  // The capability drafts (docs/capability-authoring-port-assessment.md): the generic authoring driver over every case document.
+  await observeWorkbenchAuthor({ t, add });
 
   // check-leads over a file store holding valid, legacy (one per declared migration), violating and corrupt records.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-observe-'));

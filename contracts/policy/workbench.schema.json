@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench/v6.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench/v7.json",
   "title": "Workbench policy",
   "description": "src/policy/workbench.json: the objective entry the workbench admits runs to (OV3), the declared actions it may admit, and the workbench's bounds (docs/workbench-plan.md, invariant W7; docs/outcome-views-plan.md, VD6 and the outcome bounds of 4.1 and 4.3; docs/gcp-integration-plan.md, invariant X4). The entry's and every action's fields are const, so pointing the workbench at another capability is a schema change (section 5.1). v4 (docs/capability-composer-plan.md 7.3): compose, the Capability Composer's bounds and the contract roles that are a card's inputs and products. v6 (docs/incident-operations-plan.md 4.2, 7.2, 7.8, 8): surfaces, the role each workbench surface needs (RI11), the operations bounds (RI16) and the run account's (7.8), and the OV3 entry's continuation input contract (4.5's last row, U23).",
   "type": "object",
@@ -25,7 +25,8 @@
     "compose",
     "surfaces",
     "operations",
-    "runs"
+    "runs",
+    "authoring"
   ],
   "properties": {
     "$schema": {
@@ -982,6 +983,120 @@
           "$comment": "A failure as answered, shown verbatim and bounded (screen 27): never kept in an account."
         }
       }
+    },
+    "authoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draftsPerPrincipal",
+        "revisionsKept",
+        "titleMaxChars",
+        "importMaxChars",
+        "documentMaxBytes",
+        "lineMaxChars",
+        "inquiriesMax",
+        "variantsMax",
+        "casesMax",
+        "referencesMax",
+        "schemaMaxChars",
+        "sourceMaxChars",
+        "evaluationMs",
+        "checksKept",
+        "evidenceMaxBytes"
+      ],
+      "$comment": "v7 (docs/capability-authoring-port-assessment.md): every bound of the capability drafts, each within its stored or input contract's own (workbench/authoring-defs, workbench/authoring-draft, workbench/input/author-*), so a value here can only tighten them. evaluationMs bounds one evaluation of a declared schema against a draft's cases (src/lib/json-schema.js runs it in a vm context with this timeout): past it the cases are unavailable, never valid.",
+      "properties": {
+        "draftsPerPrincipal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "$comment": "Drafts one person keeps."
+        },
+        "revisionsKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "$comment": "Kept revisions per draft; older ones are removed."
+        },
+        "titleMaxChars": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 200,
+          "$comment": "A draft's title: at most the stored contract's 200."
+        },
+        "importMaxChars": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 60000,
+          "$comment": "An imported document's JSON text: at most the import post's 60000."
+        },
+        "documentMaxBytes": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 400000,
+          "$comment": "A document's canonical-json.v1 text, in UTF-8 bytes: an edit or import that would pass it changes nothing (too-large)."
+        },
+        "lineMaxChars": {
+          "type": "integer",
+          "minimum": 40,
+          "maximum": 2000,
+          "$comment": "One feature line: at most the stored contract's 2000."
+        },
+        "inquiriesMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "Inquiries per feature: at most the stored contract's 50."
+        },
+        "variantsMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "Outcome variants: at most the stored contract's 50."
+        },
+        "casesMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "$comment": "Proof cases: at most the stored contract's 200."
+        },
+        "referencesMax": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "$comment": "Mechanic references: at most the stored contract's 50."
+        },
+        "schemaMaxChars": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 30000,
+          "$comment": "A declared schema's JSON text as posted: at most the contracts post's 30000."
+        },
+        "sourceMaxChars": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 60000,
+          "$comment": "A source artifact: at most the stored contract's 65536 and the mechanic post's 60000."
+        },
+        "evaluationMs": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 2000,
+          "$comment": "One declared-schema evaluation's time bound."
+        },
+        "checksKept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "$comment": "Checks a draft keeps: at most the stored contract's 100. The oldest go first."
+        },
+        "evidenceMaxBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 262144,
+          "$comment": "The estate result a check's evidence keeps verbatim, as canonical-json.v1 bytes; past it only its digest is kept and the evidence is incomplete."
+        }
+      }
     }
   },
   "$defs": {
@@ -1036,5 +1151,5 @@
       }
     }
   },
-  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction)."
+  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction). v7 (docs/capability-authoring-port-assessment.md): authoring, the capability drafts' bounds."
 }

@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/authoring-grammar/v1.json",
+  "title": "Capability authoring: supported grammar",
+  "description": "Every authoring document the crawl submits for import, with what the consumer did with it. An explicit grammar and version decide: the supported one is stored whole (nothing dropped, nothing added, the submitted digest equal to the stored candidate's), anything else is an explicit unsupported or outside-grammar result, and a member the grammar does not declare (a receipt, an owner, a readiness flag) is refused, never silently dropped. Measured by the generic authoring driver (test/helpers/workbench-author.js) through the real consumer path (HTTP posts and pages of the running app against the fake SideFX API), with independent measurements by test/helpers/authoring-measure.js (Ajv as the reference evaluator, its own canonical digests, the fake API's record of admissions and reads). The driver and the measurer record facts; this schema decides acceptance. No case, capability or domain is named in code: variation comes from the case documents (workbench/authoring-case, test/fixtures/authoring-cases/).",
+  "$comment": "The assessment's supported-grammar observation (docs/capability-authoring-port-assessment.md, Contract-driven qualification). lost and added are the measurer's JSON-pointer difference between the submitted document and the stored one; digests the set of the submitted document's canonical-json.v1 digest (measured), the stored candidate's and the stored origin's.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "expected",
+    "disposition",
+    "supported"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "expected": {
+      "enum": [
+        "stored",
+        "unsupported-grammar",
+        "outside-grammar",
+        "not-json"
+      ],
+      "$comment": "The case document's expected classification."
+    },
+    "disposition": {
+      "enum": [
+        "stored",
+        "unsupported-grammar",
+        "outside-grammar",
+        "not-json",
+        "refused"
+      ],
+      "$comment": "What the consumer answered: the notice it redirected with, or the form it showed again."
+    },
+    "supported": {
+      "type": "boolean",
+      "$comment": "Measured: the submitted JSON names grammar sidefx-capability-authoring version 1 (workbench/authoring-defs grammar)."
+    },
+    "lost": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      }
+    },
+    "added": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 400
+      }
+    },
+    "digests": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "stored"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "disposition": {
+            "const": "stored"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "unsupported-grammar"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "disposition": {
+            "const": "unsupported-grammar"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "outside-grammar"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "disposition": {
+            "const": "outside-grammar"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "expected": {
+            "const": "not-json"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "disposition": {
+            "const": "not-json"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "supported": {
+            "const": false
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "properties": {
+          "disposition": {
+            "enum": [
+              "unsupported-grammar",
+              "not-json"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "disposition": {
+            "const": "stored"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "lost",
+          "added",
+          "digests"
+        ],
+        "properties": {
+          "supported": {
+            "const": true
+          },
+          "lost": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 0,
+            "items": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "$comment": "Nothing submitted is missing from what was stored."
+          },
+          "added": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 0,
+            "items": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "$comment": "Nothing was stored that was not submitted."
+          },
+          "digests": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"
+            },
+            "$comment": "The submitted, stored and origin digests are one digest."
+          }
+        },
+        "type": "object"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "caseId": "example-case",
+      "expected": "stored",
+      "disposition": "stored",
+      "supported": true,
+      "lost": [],
+      "added": [],
+      "digests": [
+        "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      ]
+    },
+    {
+      "caseId": "example-unknown-grammar",
+      "expected": "unsupported-grammar",
+      "disposition": "unsupported-grammar",
+      "supported": false
+    }
+  ]
+}

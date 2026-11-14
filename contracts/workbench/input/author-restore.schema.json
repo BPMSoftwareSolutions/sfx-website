@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/author-restore/v1.json",
+  "title": "Restore a kept revision",
+  "description": "Making a kept revision of the draft the route names its newest: a new revision with that revision's document, so its candidate digest is the kept one's.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "revision",
+    "to"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "author-restore"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,5})$",
+      "$comment": "The revision the form showed. A post for an earlier revision changes nothing (stale)."
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,5})$"
+    }
+  },
+  "examples": [
+    {
+      "_token": "token",
+      "intent": "author-restore",
+      "revision": "5",
+      "to": "3"
+    }
+  ]
+}

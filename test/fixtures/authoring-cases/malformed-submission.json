@@ -1,0 +1,7 @@
+{
+  "caseId": "malformed-submission",
+  "subject": "malformed submission",
+  "description": "Text that is not JSON at all: refused as not JSON, nothing stored, the text shown again.",
+  "submit": { "text": "{\"grammar\": {\"id\": \"sidefx-capability-authoring\", \"version\": 1}," },
+  "expect": { "import": "not-json" }
+}
