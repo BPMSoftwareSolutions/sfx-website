@@ -49,6 +49,7 @@ import { validate as validOutcome } from '../../generated/validators/workbench-o
 /** @typedef {'all'|'not-fulfilled'|'failed'|'not-kept'|'running'} RunFilter */
 /** @typedef {'readRun'|'readRunOutput'|'readRunEvents'|'readRetainedRun'} ReadName */
 /** @typedef {'ok'|'kept'|'none'|'unavailable'|'not-read'} ReadState */
+/** @typedef {import('../../sfx-api/client.js').ReadFailure} ReadFailure */
 /** @typedef {{code: string, label?: string, tone?: string}} Word */
 /**
  * The four published run reads (src/app.js over src/sfx-api/runs.js and events.js).
@@ -461,7 +462,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
   /**
    * A run's page from its account body (kept or read now) and the outcome read now, with the view's words.
    * @param {OpsRequest} r @param {{runId: string, tab: RunTab, state: string, readAt?: string, kept?: boolean,
-   *   reads: Record<ReadName, ReadState>, body: Record<string, any> | null, facetStates: {run: string, outcome: string, evidence: string},
+   *   reads: Record<ReadName, ReadState>, causes?: Partial<Record<ReadName, ReadFailure>>, body: Record<string, any> | null, facetStates: {run: string, outcome: string, evidence: string},
    *   retained: Record<string, any> | null, output: Record<string, any> | null, docs: any[]}} p
    */
   async function compose(r, p) {
@@ -487,7 +488,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       state: p.state,
       ...(p.readAt ? { readAt: p.readAt } : {}),
       ...(p.kept ? { kept: true } : {}),
-      reads: /** @type {ReadName[]} */ (['readRun', 'readRetainedRun', 'readRunEvents', 'readRunOutput']).map((read) => ({ read, state: p.reads[read] })),
+      reads: /** @type {ReadName[]} */ (['readRun', 'readRetainedRun', 'readRunEvents', 'readRunOutput']).map((read) => ({ read, state: p.reads[read], ...(p.reads[read] === 'unavailable' ? { cause: p.causes?.[read] ?? 'failed' } : {}) })),
       origin: originOf(r, home),
       ...(what ? { what } : {}),
       ...(home?.turn?.continues?.runId ? { continues: { runId: home.turn.continues.runId } } : {}),
@@ -643,6 +644,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
         return compose(r, {
           runId, tab, state: 'as-read', readAt: account.readAt, kept: true,
           reads: { readRun: 'kept', readRetainedRun: 'kept', readRunEvents: 'kept', readRunOutput: outputState },
+          causes: out?.kind === 'unavailable' ? { readRunOutput: out.cause } : {},
           body: account,
           facetStates: { run: 'ok', outcome: !account.outcome ? 'none' : outputState === 'ok' ? 'ok' : 'unavailable', evidence: 'ok' },
           retained: null,
@@ -656,18 +658,27 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
       const readAt = new Date(now()).toISOString();
       /** @type {Record<ReadName, ReadState>} */
       const states = { readRun: run.kind === 'run' ? (run.run ? 'ok' : 'none') : 'unavailable', readRetainedRun: 'not-read', readRunEvents: 'not-read', readRunOutput: 'not-read' };
+      // Why each read was unavailable (failed, contract, bound): said on the page, nothing of the answer used (H4).
+      /** @type {Partial<Record<ReadName, ReadFailure>>} */
+      const causes = {};
+      /** @param {ReadName} name @param {{kind: string, cause?: ReadFailure}} read */
+      const noteCause = (name, read) => void (read.kind === 'unavailable' && read.cause ? (causes[name] = read.cause) : undefined);
+      noteCause('readRun', run);
       const runDoc = run.kind === 'run' ? run.run : null;
       const retained = await reads.readRetainedRun({ runId, token });
       if (retained.kind === 'ended') return { runId, tab, state: 'needs-identity' };
       states.readRetainedRun = stateOfRead(retained, 'retained');
+      noteCause('readRetainedRun', retained);
       const events = await reads.readEvents({ runId, token });
       if (events.kind === 'ended') return { runId, tab, state: 'needs-identity' };
       states.readRunEvents = events.kind === 'events' ? (events.events.length ? 'ok' : 'none') : stateOfRead(events, 'events');
+      noteCause('readRunEvents', events);
       // The output is read once the run store says the run answered one (a running run answers none).
       const available = isObject(runDoc?.output) && runDoc.output.available === true;
       const output = available ? await reads.readOutput({ runId, token }) : null;
       if (output?.kind === 'ended') return { runId, tab, state: 'needs-identity' };
       if (output) states.readRunOutput = stateOfRead(output, 'output');
+      if (output) noteCause('readRunOutput', output);
       else if (runDoc && isObject(runDoc.output)) states.readRunOutput = 'none';
       const retainedRun = retained.kind === 'retained' ? retained.run : null;
       const eventList = events.kind === 'events' ? events.events : null;
@@ -687,7 +698,7 @@ export function createRunsInspected({ reads, store, conversations, proposeTurn, 
         }
       }
       return compose(r, {
-        runId, tab, state: unavailable ? 'unavailable' : 'partial', readAt, reads: states,
+        runId, tab, state: unavailable ? 'unavailable' : 'partial', readAt, reads: states, causes,
         body: runDoc || retainedRun || eventList ? body : null,
         facetStates: {
           run: states.readRun === 'unavailable' ? 'unavailable' : runDoc ? 'ok' : 'none',

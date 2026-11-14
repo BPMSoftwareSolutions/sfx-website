@@ -424,7 +424,7 @@ export async function fakeSfxApi(t, opts = {}) {
   /**
    * A held run's retained events, generated from its account's counts by kind (the run-account contract's example of it):
    * admitted and started first, exited last, each kind's events from the event contract's example of that kind (or a
-   * delivery phase's, renamed), brotli chunks of at most 500 events with their digests. Computed once.
+   * delivery phase's, renamed), brotli chunks of at most 500 events with their digests. Computed once, when the run is held (holdRun).
    * @param {HeldRun} h
    */
   const heldChunks = (h) => {
@@ -673,7 +673,11 @@ export async function fakeSfxApi(t, opts = {}) {
       const retainedRun = pick('external/sfx-api/retained.schema.json');
       const account = pick('workbench/run-account.schema.json');
       if (!run || !output || !retainedRun || !account) throw new Error(`no contract example holds run ${runId}`);
-      held.set(runId, { principalId, runId, run, output, retained: retainedRun, kinds: account.events.kinds });
+      const h = { principalId, runId, run, output, retained: retainedRun, kinds: account.events.kinds };
+      // Built now, not on the first read: generating and compressing thousands of events (5,567 for 82edb03d) took longer
+      // than the client's timeout, so a first read timed out in the fake only. The chunks served are the same.
+      heldChunks(h);
+      held.set(runId, h);
     },
     /** Runs held for a principal (holdRun), by id. */
     held,

@@ -197,13 +197,13 @@ function head(x, d) {
   </div>`;
 }
 
-/** The reads that were unavailable, by name. @param {any} x */
-const failedReads = (x) => (x.reads ?? []).filter((/** @type {any} */ r) => r.state === 'unavailable').map((/** @type {any} */ r) => r.read);
+/** The reads that were unavailable, each with its cause (7.8: "says which"). @param {any} x */
+const failedReads = (x) => (x.reads ?? []).filter((/** @type {any} */ r) => r.state === 'unavailable');
 
 /** The state above the tab's body: unavailable says which read; partial offers Check now. @param {any} x */
 function banner(x) {
   const check = html`<a class="wb-btn wb-btn-ghost wb-btn-sm" href="${paths.withQuery(paths.networkRun(x.runId), x.tab === 'summary' ? {} : { tab: x.tab })}">${icon('refresh', 'wb-i-sm')}${C.checkNow}</a>`;
-  if (x.state === 'unavailable') return html`<div class="wb-rn-banner">${absence('unavailable', { title: C.unavailable.title, text: C.unavailable.text })}<div class="wb-rn-check"><p class="wb-rn-reads"><span>${C.facet.unavailable}</span>${failedReads(x).map((/** @type {string} */ n) => readChip(n, 'unavailable'))}</p>${check}</div></div>`;
+  if (x.state === 'unavailable') return html`<div class="wb-rn-banner">${absence('unavailable', { title: C.unavailable.title, text: C.unavailable.text })}<div class="wb-rn-check"><ul class="wb-rn-why">${failedReads(x).map((/** @type {any} */ r) => html`<li>${readChip(r.read, 'unavailable')}<span>${C.readCauses[r.cause]}</span></li>`)}</ul>${check}</div></div>`;
   if (x.state === 'partial') {
     const run = x.facets?.run?.run;
     const since = run?.startedAt ?? run?.admittedAt;
@@ -550,7 +550,7 @@ function ledgerRows(x) {
   rows.push({
     what: L.reads, reads: (x.reads ?? []).filter((/** @type {any} */ r) => r.state !== 'not-read').map((/** @type {any} */ r) => r.read), state: 'as-read',
     value: x.readAt ? fillHtml(L.readBy, { name: opsCopy.frame.you, time: time(x.readAt) }) : muted(C.facet.notReported),
-    facts: (x.reads ?? []).map((/** @type {any} */ r) => [r.read, C.readStates[r.state]]),
+    facts: (x.reads ?? []).map((/** @type {any} */ r) => [r.read, r.cause ? html`${C.readStates[r.state]}. ${C.readCauses[r.cause]}` : C.readStates[r.state]]),
     note: L.readsNote,
   });
   return rows;

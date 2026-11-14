@@ -1625,6 +1625,7 @@
         "tabs",
         "tabsLabel",
         "lede",
+        "readCauses",
         "inspect",
         "filters",
         "filterTitles",
@@ -1878,6 +1879,21 @@
         },
         "readsLabel": {
           "$ref": "#/$defs/text"
+        },
+        "readCauses": {
+          "type": "object",
+          "required": [
+            "failed",
+            "contract",
+            "bound"
+          ],
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/operations/runs/v1.json#/$defs/run/properties/reads/items/properties/cause"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per cause a run page gives an unavailable read."
         },
         "readStates": {
           "type": "object",

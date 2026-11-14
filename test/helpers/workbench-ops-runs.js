@@ -23,6 +23,7 @@
 import assert from 'node:assert/strict';
 import { RUN_TABS } from '../../src/lib/workbench-paths.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
+import { operationsCopy } from '../../src/content/workbench.js';
 import { noticeIn } from './workbench-compose.js';
 import { workbenchForm } from './workbench-forms.js';
 import { paths, schemaOf } from './workbench-ops.js';
@@ -89,6 +90,7 @@ export async function driveRuns(d) {
     owner.fake.held.set(runId, { ...base, runId, chunks: undefined, ...answers(runId) });
     const page = await expect(b, `a run whose ${read} is unavailable`, paths.networkRun(runId), 200);
     assert.ok(page.text.includes(`<code>${read}</code>`), `the page names the unavailable read (${read})`);
+    assert.ok(page.text.includes(/** @type {any} */ (operationsCopy).runs.readCauses.contract), `the page says why: an answer outside its contract (${read}, 7.8)`);
     assert.ok(!(await kept(runId)), `a read that is unavailable keeps nothing (${read}, H4)`);
     owner.fake.held.delete(runId);
   }
