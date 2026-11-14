@@ -421,6 +421,10 @@ export async function observeWorkbenchProgram({ t, add }) {
   const keys = new Set(seen.map((s) => s.key));
   for (const key of ['workbench-network', 'workbench-network-providers', 'workbench-network-service-levels', 'workbench-project', 'workbench-project-after']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
   const boards = seen.filter((s) => s.ctx.data?.program).map((s) => s.ctx.data.program);
+  // These board contexts are the server's actual decisions; the driver patches
+  // only provider views. The additional contract governs decision provenance,
+  // while the existing page-context contract still governs the emitted shape.
+  for (const board of boards) add('observed/consumer-program-authority.schema.json', `consumer authority: program ${board.id}`, board);
   const reached = (/** @type {(g: any) => string[]} */ states) => new Set(boards.flatMap(states));
   assert.deepEqual([...reached((g) => g.demonstrations.flatMap((d) => d.units.map((u) => u.state)))].sort(), [...UNIT_STATES].sort(), 'the crawl rendered a unit in every state');
   assert.deepEqual([...reached((g) => g.demonstrations.map((d) => d.state))].sort(), [...DEMONSTRATION_STATES].sort(), 'the crawl rendered a demonstration in every state');

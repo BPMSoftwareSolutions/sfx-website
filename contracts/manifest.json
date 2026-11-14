@@ -829,6 +829,14 @@
   ],
   "observed": [
     {
+      "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v1.json",
+      "description": "Consumer Stability C09 target: exact structured outcome continuity from accepted API answers through stored turns to rendered Raw data, observed in the existing workbench crawl; initially red."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v1.json",
+      "description": "Consumer Stability C05/C09 target: actual program progression and assessment claims carry estate decision receipts; initially red. Structural provenance is necessary but does not itself prove estate origin."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
       "description": "Headers of real responses of every class (pages, form/private, admin, versioned/unversioned assets, feeds, redirects, protocol and error pages, the workbench review page and the delivered document its page route serves) in development, HTTPS and production modes (test/contracts/observed.test.js)"
     },

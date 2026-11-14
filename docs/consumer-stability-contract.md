@@ -1,0 +1,97 @@
+# Consumer Stability Contract v1
+
+**Decision date:** 2026-11-14. **Status:** target architecture; migration required. The [gap audit](consumer-stability-audit.md) records the current implementation and executable coverage. Existing architecture documentation describes the system as built, not proof of compliance with this stronger contract.
+
+This record normalizes the owner's supplied “SideFX — Consumer Stability Contract v1” and the instruction to establish initially red, JSON Schema contract-driven tests. It excludes the pasted renderer/CSS debris. Source attachment: `Pasted text.txt`, SHA-256 `1736647b8766a5a2b0b2acbe7cca9069e405369f146ea6d695e9c7c362bc4f24`.
+
+## Governing law
+
+The consumer must remain structurally independent of the number, identity, complexity, lifecycle and subject matter of estate capabilities. A new course, scenario, simulation, integration or experience that uses supported primitives must be introduced through admitted estate declarations without changing or redeploying the consumer.
+
+“In JSON” is insufficient. JSON bundled into the website image, enumerated into generated validators, or interpreted by domain-specific controllers still couples estate changes to consumer releases. Likewise, inward imports and pure functions do not establish the correct owner of a decision.
+
+A new reusable interaction primitive can justify a consumer release. Security, accessibility and maintenance fixes can also require releases; they must not become a route for adding domain semantics to the consumer.
+
+## Ownership boundary
+
+| Owner | Responsibilities |
+|---|---|
+| Consumer | Generic rendering and interaction primitives; local presentation state; accessibility; honest display of unavailable/unsupported data |
+| Established Host API | Transport, identity, authorization, supported operations, and evidence delivery across the existing external boundary |
+| Estate | Experience declarations, courses, scenarios, progression, simulations, providers, fixtures, assessments, lifecycle and evidence |
+
+```mermaid
+flowchart LR
+  E[Estate declarations and decisions] --> H[Established Host API]
+  H --> V[Validate version and supported features]
+  V --> R[Stable consumer primitives]
+  R --> U[User interaction]
+  U --> H
+  V --> X[Explicit unsupported or unavailable result]
+```
+
+The consumer can author drafts and render editors. Domain compatibility judgments, executable meaning, simulation results and admission remain estate-owned. A local canonical layout, selection or undo operation is different from a verdict about whether the experience works.
+
+This contract does not invent a Host API operation or redesign its boundary. Names such as `getExperience`, and the illustrative primitive names in the supplied text, are conceptual examples. Published operations and admitted schemas must be established before integration. Repository references to unavailable operations describe this checkout's evidence, not all live estate capabilities.
+
+## Invariants
+
+| ID | Requirement | Acceptable consumer behavior | Violation |
+|---|---|---|---|
+| C01 | Domain sterility | Dispatch on a supported primitive or contract version | Branch on a capability/course/provider identity to decide behavior |
+| C02 | Data-owned variability | Load admitted declarations at runtime | Add a bundled registry entry, generated identity enum or page module for each experience |
+| C03 | Stable interaction grammar | Reuse bounded, typed inputs, actions, navigation and evidence primitives | Build an interaction handler for each scenario |
+| C04 | Declarative presentation | Resolve declared bindings, formatting, ordering and semantic mappings through shared primitives | Copy resolvers or hard-code a domain's fields and meanings in a view |
+| C05 | No workflow ownership | Present estate-issued progression and available actions | Select the next lesson/unit, infer prerequisites, or compute completion locally |
+| C06 | No simulation ownership | Request and display estate simulation evidence | Execute a scenario simulator or manufacture its results in the website |
+| C07 | No provider ownership | Invoke an authorized operation through the Host API | Embed provider operational behavior, credentials or provider-specific orchestration in consumer UI code |
+| C08 | Lifecycle independence | Admit, revise and retire supported experiences without consumer deployment | Require a consumer image rebuild for estate variability |
+| C09 | Evidence fidelity | Preserve structured evidence and distinguish transport completion from domain success | Discard outcome fields, infer an answer from a completed run, or hide an incompatible binding |
+| C10 | Generic local state only | Keep selection, filtering, layout, drafts and presentation preferences | Maintain authoritative progression, assessments or execution state locally |
+| C11 | Versioned compatibility | Explicitly report unsupported versions/primitives, preserve readable evidence, use a documented generic fallback | Guess domain behavior, silently execute arbitrary code, or label an unsupported experience compatible |
+| C12 | Consumer growth gate | Require an observed no-consumer-change proof for additions using supported grammar | Treat a green shape check or a new JSON file in this repository as release independence |
+
+C07 does not forbid infrastructure code for the website's own storage. Azure Table/Blob adapters are not evidence that the UI owns an estate lesson provider. C09 does not require retaining arbitrary unbounded payloads: bounds, truncation and retrievable artifact references must be explicit contracts, with observed evidence that the source remains available.
+
+## How changes enter the system
+
+1. An estate addition declares its inputs, presentation, authorized actions, evidence, compatibility and lifecycle through admitted contracts.
+2. The consumer verifies the supported grammar and versions. Supported additions use existing primitives. Unsupported additions receive an explicit incompatibility result.
+3. Interaction invokes only an established authorized operation with the existing approval, session, idempotency and same-origin protections.
+4. The estate returns decisions and evidence. The consumer preserves and presents them without adding semantic conclusions.
+5. The addition's conformance record proves that the consumer source, operation surface and shipped bundle did not change.
+
+When a reusable primitive is genuinely missing, first define its versioned schema and observations. Implement it once in the foundation; exercise it with unrelated declarations. A design prototype can discover that need, but copied prototype behavior is not an admitted primitive.
+
+## Contract-driven enforcement
+
+Schemas state rules; generic tests validate observations. The existing `contracts/manifest.json`, `contracts/boundaries.json` and `test/contracts/observed.test.js` remain the mechanism. Observer adapters collect actual inputs and outputs; they must not decide what is acceptable or encode domain-specific expected answers.
+
+The first executable target contracts are:
+
+| Contract | Invariants | Measurement |
+|---|---|---|
+| [`consumer-outcome-continuity`](../contracts/observed/consumer-outcome-continuity.schema.json) | C09, prerequisite for C04 | Exact structured values in accepted API outputs survive in retained turns and rendered Raw data for the same run |
+| [`consumer-program-authority`](../contracts/observed/consumer-program-authority.schema.json) | C05/C09 | Actual next-unit, demonstration-completion and question-answer claims require estate decision receipts |
+
+Both are intentionally red on the audited consumer. They run under `npm test`; there is no skip, expected-failure wrapper, allowlist or parallel architecture test framework. The schema examples are valid target examples, not deliberately invalid fixtures. The driver uses the existing contract-derived API fixtures and real HTTP journey.
+
+The provenance schema introduces a proposed internal consumer receipt requirement, not a new Host API contract. Its shared `authorityReceipt` definition is reusable for other semantic decisions. It is a **necessary structural gate**, not proof of origin. An implementation cannot claim compliance merely by attaching `owner: estate` to the current local calculation. Receipt identity, revision and evidence references must be checked against actual estate delivery; a source-verified observation must accompany that migration. Existing closed payload schemas will need versioned changes when the implementation changes.
+
+The continuity observer compares complete JSON values, independent of object key order. It accepts JSON serialization in Raw data, but not a summary, digest or a selected field list. It covers the existing crawl's small nested outcome documents. It does not yet prove every history/editor/Composer path, arbitrary large outcomes, or reference retrieval. Those are extensions of the same boundary measurements, not reasons to weaken the requirement.
+
+## Final acceptance proof
+
+The target is not complete until a single generic conformance runner can consume independently authored declarations for at least these three unrelated experiences:
+
+| Experience | Domain variability | Consumer expectation |
+|---|---|---|
+| AKS/Spring incident | Service topology, investigation, remediation and assessment | Supported primitives only |
+| GKE recovery | Different provider, failure, progression and recovery evidence | Same consumer artifact |
+| Warehouse fulfillment | Non-cloud workflow, entities, actions and outcomes | Same consumer artifact |
+
+For each addition and revision, a schema-governed receipt must contain observed consumer source/build differences, consumer bundle digests before and after, API operation-set differences, supported-feature results and independently evaluated estate outcome evidence. Acceptance requires zero consumer source changes, zero added consumer domain branches, zero new Host API operations for an already supported interaction, equal consumer bundle digests, distinct declarations, and successful execution with independent assessment. Author-supplied “zero” counters do not count: the runner must measure them.
+
+Adversarial cases must include an unsupported primitive/version, changed capability identity with unchanged grammar, a completed run with an unfulfilled objective, absent evidence, binding mismatch, truncated evidence and incompatible revisions. The consumer must expose incompatibility/unavailability and preserve what it knows; no fallback may invent a semantic answer or execute supplied scripts.
+
+The cross-experience runner and measured release receipt are **not implemented by the initial two observations**. Do not report a percentage of compliance or use green structural tests as evidence of lifecycle independence. See the [audit and migration sequence](consumer-stability-audit.md) for the remaining boundaries.

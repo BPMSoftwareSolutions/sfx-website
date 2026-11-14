@@ -1,0 +1,185 @@
+# Consumer stability: implementation gap audit
+
+**As of:** 2026-11-14. **Audited revision:** `7ffe4c951ac10fe556046a807f25902481c57194` (`main` at the start of this work). **Target:** [Consumer Stability Contract v1](consumer-stability-contract.md).
+
+This is a repository audit plus local contract observations. No deployed consumer, live Host API or complete estate was certified. Source locations below refer to the audited revision; symbols are the durable anchors as lines move. The audit distinguishes an implemented foundation, a bypass of that foundation, and a boundary the foundation does not yet support.
+
+## Assessment
+
+The consumer has substantial reusable foundations, especially rendering, validation and safe interaction. It is not yet structurally independent of estate variability. The largest gaps are release coupling through bundled identities, consumer-owned progression/assessment, and loss of structured outcomes before the renderer. Shared components alone cannot close those gaps.
+
+Of the twelve target invariants, **two are aligned in the inspected consumer scope, seven are partial, and three conflict with current behavior or lack the required mechanism**. This is a qualitative classification, not “17% complete,” a code-rewrite estimate, or a deployed conformance score.
+
+| ID | Current state | Evidence / remaining requirement |
+|---|---|---|
+| C01 | Partial | Generic outcome and composition code; bundled named services/providers/programs still shape the consumer |
+| C02 | Partial | Content, forms and outcome views are declarative; many declarations are build inputs |
+| C03 | Partial | Stable output blocks and generic editing operations; service input/action grammar remains narrow |
+| C04 | Partial | Shared resolver and published views; fixed workbench sections and prototype forks remain |
+| C05 | Conflicts | `boardOf` selects the next unit and derives demonstration/question states |
+| C06 | Aligned in scope | Composer reports unavailable simulation capabilities and replays evidence; no consumer domain simulator found |
+| C07 | Aligned in scope | UI delegates through the API; operator scripts are outside the consumer image; website storage adapters are legitimate infrastructure |
+| C08 | Missing | Bundled estate registries and generated validators require a new image for changes |
+| C09 | Partial | Raw data/mismatch behavior is good; nested outcomes are reduced and program answers are inferred |
+| C10 | Partial | Generic layout/draft state is appropriate; locally maintained program semantics and provisional authoring dialect need separation |
+| C11 | Partial | Versioned schemas and unknown outcome-block rejection exist; complete experience feature negotiation is absent |
+| C12 | Missing | No measured cross-domain, unchanged-consumer-artifact proof |
+
+## Foundations already worth preserving
+
+| Stable foundation | Code anchors | What it enables / limit |
+|---|---|---|
+| Outcome classification | `src/lib/outcome.js:149`, `classifyOutcome` | Bounded JSON/prose classification and an optional structured source; callers must actually supply it |
+| Outcome presentation | `src/lib/outcome-view.js:300`, `resolveOutcome`; `src/views/workbench/outcome/blocks.js:21,106` | Exact contract lookup, 13 primitives, generic fallback, explicit binding mismatch and uncovered fields |
+| Neutral semantic display | `src/lib/outcome-display.js:49`, `codeValue` | Unmapped values remain neutral rather than receiving invented meaning |
+| Shared outcome card | `src/views/workbench/outcome/index.js`, `outcomeCard` | Same renderer for live output and editor preview; Raw data remains separate from interpretation and run status |
+| Runtime view revisions | `src/server/workbench/views.js:34,64,84,149` | Stored immutable revisions, conditional writes and latest published view without website deployment; current authority is still website-owned |
+| Marketing page grammar | `src/views/blocks/index.js:31`; `src/views/blocks/page.js:44` | Twelve block types and pages composed from content rather than new page modules |
+| Schema-derived forms | `src/content/forms.js:63,90`; `src/views/forms.js:183`, `renderField` | Shared constraints and copy drive lead forms; CMS/workbench do not uniformly reuse this derivation |
+| Contract and token generation | `src/lib/data.js:53`; `contracts/manifest.json`; `designs/tokens.json` | Validated sources, generated enums/validators/editor schemas, CSS/JS tokens and optional RGB channels |
+| Generic authoring mechanics | `src/lib/composition.js`, `canonicalCandidate`, edit operations, `bindingFacts` | Canonical draft edits and digest-aware estate facts; no local compatibility judgment is necessary |
+| Inward dependency enforcement | `test/invariants/deps.test.js` | Prevents reverse imports and isolates the API client; cannot determine whether a pure function owns the wrong decision |
+
+The audited workbench footprint is 23 server modules / 6,357 nonblank lines; 38 workbench view modules / 5,511 nonblank lines; and 20 workbench page modules / 820 nonblank lines. Composer accounts for 10 server modules / 2,805 nonblank lines and 8 view modules / 2,525 nonblank lines. These are search scopes, not quantities to delete. There are 13 outcome primitive schemas and 12 marketing block schemas. Counts exclude generated code and are a snapshot, not acceptance thresholds.
+
+## Findings and closure conditions
+
+### F01 — Estate identity remains part of the consumer build
+
+**Priority: architectural blocker. C01/C02/C08/C12.**
+
+`src/content/workbench-services.json` declares two services (`executive-financial-review`, `executive-financial-report`) with capability identities, namespace, a text input and objective templates, plus one provider. `workbench-projects.json` declares five projects; `workbench-programs.json` declares one program. `src/content/workbench.js` loads them and exports identity sets and service-input dispatch rules.
+
+`contracts/manifest.json` generates project/service/provider/program enums and service-input dispatch. `contracts/workbench/input/service.schema.json:38` consumes that dispatch. `Dockerfile` copies `src` and `public` into the image. A supported new service can therefore be a JSON-only edit and still require generation and a consumer deployment. The Composer catalog is a useful counterexample: it can list API-declared rows without adding every capability to this registry first.
+
+**Close when:** supported estate identity additions/revisions/retirements arrive through admitted runtime declarations; consumer validation describes stable grammar and authorization rather than an estate identity allowlist compiled into the image. Measure source/build and API operation differences and bundle digest equality. Do not remove authorization checks to achieve extensibility.
+
+### F02 — The website owns progression and manufactures assessment claims
+
+**Priority: architectural blocker. C05/C09/C10.**
+
+`src/server/workbench/programs.js:52`, `boardOf`, chooses the first unstarted non-owner unit (`next`, line 64), marks a demonstration `done` when its non-owner units have completed turns (line 68), and marks its questions `answered` (line 90). Owner units are excluded. `src/server/workbench/admin.js:409` uses this board and falls back to `board.next` when starting a unit. `src/views/workbench/program.js:80` presents the answer state using the machinery copy.
+
+Run completion is a transport fact; it does not prove fulfillment or assessment. A local exploratory probe supplied completed turns whose outputs all said `objectiveFulfillment: UNFULFILLED`: the real `boardOf` marked all three demonstrations done, five questions answered and no next unit. This probe illustrates the defect; it is not a new per-domain unit test. The existing real-app crawl also emits next-unit and answered/done claims without estate receipts, now rejected by the target provenance schema.
+
+This behavior implements the older GD7 rule deliberately. The new target changes the ownership requirement. Moving GD7's arithmetic into another JSON file in this repository would preserve the same defect.
+
+**Close when:** the estate supplies progression and assessment with verified evidence; the consumer displays it. Local run progress can remain visibly distinct. The schema's receipt requirement must be backed by observed estate delivery, not metadata attached to the old computation.
+
+### F03 — The outcome foundation is bypassed before rendering
+
+**Priority: architectural blocker. C04/C09.**
+
+`src/server/workbench/service.js:289`, `outputOf`, keeps selected strings, codes and counts. At line 350, `outcomeOf` notices `invocationResult.result` but reduces it to selected top-level/one-level fields. `src/server/workbench/outcomes.js:21` classifies only `output.reply`; a summary becomes prose at line 23. `src/server/workbench/views-admin.js:58` similarly samples replies. The classifier's structured-input support exists but does not fix a source already discarded by retention.
+
+With the route-shaped example from `contracts/external/sfx-api/output.schema.json`, direct classification of the nested document identifies its outcome contract. `outcomesOf` with the same envelope produces prose and performs no published-view lookup. The new continuity observation joins API delivery, stored turns and rendered models by run ID and requires exact structural preservation. Current reduced fields and summaries fail it.
+
+**Close when:** introduce a bounded, versioned structured-retention or retrievable-artifact contract; preserve the source through storage, live display, history, editor samples and proposal consumption. All surfaces use the shared classifier/resolver. Keep explicit truncation, raw evidence and mismatch behavior. Do not merely pass a transient structured argument in one live view.
+
+### F04 — Runtime presentation exists, but estate-owned experience delivery does not
+
+**Priority: boundary work. C02/C03/C04/C08/C11.**
+
+`src/server/workbench/views.js` stores and publishes outcome views without deployment. This solves a valuable part of presentation variability. It does not establish estate admission, a whole-experience declaration, feature negotiation, progression, or a runtime action grammar. U17/U18 in the repository plans concern schema/presentation reads; U16 concerns artifact bytes. Their local status is not evidence that those capabilities are unavailable everywhere.
+
+**Close when:** integrate the established published Host API contracts for admitted declarations, supported versions/features and evidence references. Unknown primitives produce explicit incompatibility. The existing unknown outcome-block schema rejection is useful but narrower than whole-experience negotiation. Reuse the renderer; do not create an experience-specific page family.
+
+### F05 — Service inputs and authorized actions are not a complete interaction grammar
+
+**Priority: boundary work. C03/C08/C11.**
+
+`src/views/workbench/services.js` renders the registered service's one text input. `src/server/workbench/actions.js` lists policy keys but has no implemented proposal/admission path (`proposedBy` returns null; admission refuses). `src/policy/workbench.json` has zero actions. `contracts/policy/workbench.schema.json:476` closes that map with no properties and explicitly requires a schema version for a newly admitted action. The current OV3 approval path is real; arbitrary declarative actions are not.
+
+**Close when:** a stable typed input and authorized-action reference contract supports unrelated experiences through existing authorized operations. Maintain the approval/session/idempotency boundaries. Accepting a posted capability ID without authorization is not the solution.
+
+### F06 — Composer is partly a good consumer, partly provisional website authority
+
+**Priority: clarify and migrate authority. C01/C04/C06/C10.**
+
+The current checkout includes the built Composer and CB2 (`docs/capability-composer-plan.md:3`), beyond the earlier design-only revision `134c331`. `src/server/workbench/compose-records.js`, `modelsOf`, supplies structured records to the shared classifier/resolver; `admin.js:160` injects published views. `src/views/workbench/compose/inspector.js:35` and `simulate.js:28` import the real `outcomeCard`. These are positive reuse, correcting the earlier prototype-only assessment.
+
+`src/lib/composition.js` owns layout edits and referential integrity, and preserves estate check facts with candidate digests. `compose-simulate.js` reports walkthrough not published, fixtures not declared, review/admission unavailable and replays existing evidence. It does not implement cloud incident simulation. A replay matched by capability identity is not proof the current candidate executed.
+
+However, `compose-proposals.js:171`, `answersOf`, consumes `composition-change-proposal.v1`, a website-authored dialect pinned by `contracts/policy/workbench.schema.json:658`. `src/content/workbench-compose.json:836` prompts OV3 to produce that exact format. U34 tracks estate ownership. User-applied draft edits are legitimate; the local dialect cannot be treated as estate-admitted executable meaning.
+
+**Close when:** explicitly separate local draft/layout schema from admitted semantic composition, proposal and simulation contracts. Adopt published estate authority for the latter; preserve shared outcome rendering and explicit unavailable states.
+
+### F07 — Presentation decisions and constraints still live in downstream views
+
+**Priority: consolidation after authority boundaries. C03/C04.**
+
+| Area | Locations | Drift |
+|---|---|---|
+| Tabs and sections | `src/views/workbench/network-tabs.js:24`, `program.js:61,209`, `after.js:24` | Fixed compositions of capability/program information |
+| Provider categories | `src/views/workbench/providers.js:73` | Fixed scenario/experiment/access sections |
+| Phase/status/icon maps | `src/views/workbench/turns.js:40`, `progress.js:19`, `program.js:28,29,113`, `basis.js:16` | Repeated presentation mappings alongside the declarative outcome format/meaning foundation |
+| CMS form constraints | `src/views/pages/admin-content-article.js:81`; `src/views/pages/admin-content-entity.js:13`, `FORMS` | Field bounds and layouts repeated instead of consistently derived from schemas and form data |
+| Lead layouts | `src/views/features/lead-forms.js:15,25` | Per-form layout options remain in code despite schema-derived form definitions |
+| Color channels | `public/css/workbench.css:12,43` | Literal RGB triples duplicate token colors instead of generated channels |
+
+**Close when:** move genuinely variable presentation into admitted schema-governed declarations and shared primitives. Stable shell/navigation mechanics may remain code. Do not force every component into an outcome block, and do not attempt to cure semantic ownership by making labels configurable.
+
+## Did `/designs/*` cause this?
+
+**It is a documented propagation path, not the sole origin.** Designs are outside the production image; copying their implementations into production is the boundary that needs protection.
+
+| History/evidence | What it supports |
+|---|---|
+| Workbench design `28c1983` → production UI `2594394`, 2026-11-11 | Prototype presentation and duplicated CSS channels reached production |
+| GCP design `6ddb112` → UI `947b8cf`, machinery `609bd68`, engine `cf92640`, 2026-11-12 | A feature prototype became several dedicated consumer surfaces |
+| Outcome foundation `1730fda` / merge `ec66d82`, 2026-11-12 | Some downstream UI predates the shared foundation; it needs consolidation, not a claim it knowingly ignored a foundation already present |
+| CMS `f5d0885`, 2026-11-10 | Hard-coded constraints existed independently and earlier |
+| `designs/capability-composer/js/core.js:293,314,398,465` | Prototype copies pointer resolution, formatting, outcome resolution and block rendering |
+| `designs/incident-operations/js/core.js:63,177,184,267,372,404,449` | Another prototype repeats them and explores timeline/relations/comparison; these are candidate primitives, not shipped product capabilities |
+| `docs/capability-composer-plan.md`, section 6.1 | The plan explicitly calls for stylesheet snapshots, copied chrome/resolver behavior and lifting CSS, making copying a repeatable process |
+| `scripts/design/sign-in-experience.mjs:4` | Existing better pattern: render the actual app with controlled fake API data |
+
+The deeper issue is a design-to-production process that admits copied behavior without proving whether it is foundation or variability. Contract shape checks and import guards can all pass while the consumer owns progression. Future designs should exercise real primitives with contract-valid declarations; new primitive experiments must be admitted centrally before production reuse. The current production Composer's reuse demonstrates that consolidation is possible.
+
+## Executable coverage and honest limits
+
+The initial change adds **two observed target contracts**, registered in the existing manifest and boundary registry. `test/contracts/observed.test.js` stays unchanged. Observation adapters reuse the existing real-app crawl, contract examples and fake API. `test/helpers/consumer-continuity.js` only measures complete JSON equality locations; the schema's `minItems` decides acceptance. Program models are observed directly, not patched with expected authority.
+
+| Requirement | Current enforcement | Remaining gap |
+|---|---|---|
+| Boundary registration, examples, source validation | Existing generic contract suite | Shape coverage is not ownership coverage |
+| Nested outcome preservation | New `consumer-outcome-continuity` observation, initially red | Reference retrieval, limits, history/editor/Composer continuity |
+| Progression/assessment provenance | New `consumer-program-authority` observation, initially red | Verified estate origin and evidence resolution; current target is a necessary structural gate |
+| Supported declaration change without consumer release | Audit evidence of build coupling only | Generic measured before/after artifact receipt and runtime declaration delivery |
+| Whole-experience compatibility | Existing primitive schema rejection only | Runtime negotiation and unsupported-feature observations |
+| Domain sterility and independent semantics | Source review | Three independent cross-domain declarations and estate evaluation through one runner |
+
+There are no new per-domain unit tests, source-string bans, capability-name allowlists, xfails or green baselines. Adding another outcome contract to the existing crawl requires no new expectation code. Adding a new experience should extend declarative fixtures and the same generic observation mechanism. A genuinely new boundary may need an observation adapter; its rules still belong to schemas.
+
+The two red contracts deliberately block the ordinary test/release gate until addressed. This is the owner's requested migration baseline. Do not delete them or mark them skipped to restore green. They are not evidence that all twelve invariants have executable coverage.
+
+## Migration sequence
+
+| Order | Work | Exit evidence |
+|---|---|---|
+| 1 | Preserve bounded structured outcomes through retention and every presentation surface | Continuity schema green on actual API/store/view observations, with explicit large/unavailable cases |
+| 2 | Transfer progression/assessment to estate decisions | Provenance schema green **and** evidence references verified against delivered estate decisions; completed-but-unfulfilled case cannot become answered |
+| 3 | Establish admitted runtime experience/presentation/action declarations through the published Host API | Versioned declaration and compatibility contracts; unsupported feature yields explicit incompatibility; no invented API operation |
+| 4 | Remove supported estate identities from consumer build inputs | Identity changes and lifecycle operations leave source/generated assets and consumer bundle unchanged |
+| 5 | Consolidate downstream mappings and design prototypes onto shared primitives | One resolver/formatter/renderer path; presentation differences expressed by declarations; token/form derivation reused |
+| 6 | Prove consumer stability across unrelated experiences | AKS/Spring, GKE and warehouse declarations pass one generic schema-driven runner with equal consumer digests, zero source/domain-branch/operation additions and independent estate outcomes |
+
+Steps 1–2 can begin against known boundaries. Steps 3–4 depend on published estate authority and operations. Step 5 can proceed in parallel where it is purely presentation, but cannot substitute for steps 1–4. No credible calendar estimate follows from this audit alone; the main uncertainty is boundary availability and admitted ownership, not the volume of JSX/templates to change.
+
+## Validation record
+
+Before adding target observations, `node scripts/contracts/generate.mjs --check` passed and `node --test test/invariants/deps.test.js` passed all ten import checks. Local probes confirmed F02/F03.
+
+Final validation on 2026-11-14:
+
+| Command | Result |
+|---|---|
+| `node --test` (the `npm test` script) | 1,860 tests reported: 1,857 passed; the two new observed contracts failed, plus their parent test. Zero skipped or todo. No other failures. |
+| `node scripts/contracts/generate.mjs --check` | Passed; generated artifacts remain current |
+| `node node_modules/typescript/lib/tsc.js -p .` | Passed; direct equivalent of the typecheck script |
+| `node scripts/contracts/compat.mjs --base HEAD --require-base` | Passed; 315 authored contracts checked; no existing version changed semantically |
+| `git diff --check` | Passed |
+
+The continuity failure reports empty exact-match lists for retained results and rendered Raw data. The provenance failure reports `next` without `authority` in an actual program model. The schemas also govern later observations, including done/answered claims; the generic suite reports the first violating observation per contract. An observer must produce at least one value or the generic suite fails, so an empty crawl cannot turn these targets green.
+
+The local `npm` launcher could not find its installed CLI modules, so tests and typechecking used the script-equivalent direct commands above. The generic contract suite compiled the new schemas, validated their target examples and registry entries, and exercised the real server through HTTP. A small observer sanity check confirmed that reordered object keys match, while changed scalar types and reduced documents do not. No production behavior was changed to disguise the gaps.

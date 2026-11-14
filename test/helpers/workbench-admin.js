@@ -48,6 +48,7 @@ import { assertContract, contractId, contractValidator } from './contracts.js';
 import { BREAK_GLASS_PASSWORD, bootIdentity, breakGlassAuth, sessionCookie, signIn } from './identity.js';
 import { FORM_HEADERS, startApp } from './server-harness.js';
 import { answerContract, observeFrames } from './sfx-api.js';
+import { matchingLocations } from './consumer-continuity.js';
 import { workbenchForm, workbenchForms } from './workbench-forms.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
@@ -807,4 +808,26 @@ export async function observeWorkbenchAdmin({ t, add }) {
   }
   const model = /** @type {any} */ (contractValidator().getSchema(contractId('workbench/outcome-model.schema.json')))?.schema;
   assert.deepEqual([...outcomes].sort(), model.oneOf.map((/** @type {any} */ branch) => branch.properties.kind.const).sort(), 'the workbench renders every outcome state');
+
+  // Architectural continuity over the same real HTTP journey; no second crawl or
+  // capability-specific fixture. Join only accepted output answers to the run
+  // that actually retained and rendered them. Rules live in the observed schema.
+  const outputContract = contractValidator().getSchema(contractId('external/sfx-api/output.schema.json'));
+  for (const fake of fakes) {
+    for (const answer of fake.answers) {
+      if (answerContract(answer) !== 'external/sfx-api/output.schema.json' || !outputContract?.(answer.body)) continue;
+      const { runId, output } = /** @type {any} */ (answer.body);
+      const source = output.invocationResult?.result;
+      if (!source || typeof source.contractId !== 'string') continue;
+      const turns = [...stored.values()].flatMap((doc) => doc.turns).filter((turn) => turn.runId === runId && turn.result);
+      const rendered = seen.flatMap(({ ctx }) => ctx.data?.conversation?.turns ?? []).filter((turn) => turn.runId === runId && turn.result);
+      add('observed/consumer-outcome-continuity.schema.json', `consumer continuity: ${runId} (${source.contractId})`, {
+        runId,
+        contractId: source.contractId,
+        sourceBytes: Buffer.byteLength(JSON.stringify(source)),
+        retainedMatches: turns.map((turn) => matchingLocations(source, turn.result)),
+        renderedMatches: rendered.map((turn) => matchingLocations(source, turn.outcome?.data)),
+      });
+    }
+  }
 }

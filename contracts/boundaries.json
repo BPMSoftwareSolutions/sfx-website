@@ -2,6 +2,30 @@
   "$schema": "editor/boundaries.schema.json",
   "boundaries": [
     {
+      "id": "consumer-outcome-continuity",
+      "from": "sfx-api",
+      "to": "browser",
+      "carries": "Structured outcomes across API delivery, conversation retention and rendered Raw data. Target C09 conformance, observed on the real app against contract-derived fake API answers.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v1.json",
+          "enforcedBy": ["observed"]
+        }
+      ]
+    },
+    {
+      "id": "consumer-program-authority",
+      "from": "server",
+      "to": "browser",
+      "carries": "Program models whose progression and assessment claims require estate decision provenance. Target C05/C09 structural gate; source verification remains a separate migration obligation.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v1.json",
+          "enforcedBy": ["observed"]
+        }
+      ]
+    },
+    {
       "id": "lead-form-submission",
       "from": "browser",
       "to": "server",
