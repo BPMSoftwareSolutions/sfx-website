@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/service-conditions/v1.json",
+  "title": "Estate contract service-conditions.v1",
+  "description": "The outcome of read-service-conditions (plan 3.5, U20; screens 1 to 3): each service the caller's retained records cover (or the one asked for), whether it is observed and if not since when, its current condition, its latest signals and its alert channels, each record as its own contract. A service asked for with nothing retained is unobserved with since null: no observation, never health (RI5). The records are the caller's retained runs' outcomes in the estate's run evidence store (sfx-identity evidence.run with evidence.run_completion), read by sql-database-reader on the DATA_SOURCE sfx-identity-database: a record is a run's whole outcome naming its contract, and an identity's current record is its latest retained one. Facts are 0..n (plan 4.3): with nothing retained the answer is READ and empty, never invented. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).",
+  "examples": [
+    {
+      "contractId": "service-conditions.v1",
+      "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "readAt": "2026-12-03T19:30:00.000Z",
+      "services": [
+        {
+          "service": "executive-financial-review",
+          "observed": true,
+          "since": null,
+          "observedAt": "2026-12-03T19:16:12.930Z",
+          "condition": {
+            "run": "b90a2761-d13a-4169-8ffb-9b414263b63b",
+            "retainedAt": "2026-12-03T19:20:00.000Z",
+            "recordDigest": "sha256:ddc956be5aaa0a66cd11b97567d2a31ae258473d5dcfff4be9714ce4855ef677",
+            "record": {
+              "contractId": "service-condition.v1",
+              "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
+              "cohort": "SERVICE",
+              "service": "executive-financial-review",
+              "state": "DEGRADED",
+              "observedAt": "2026-12-03T19:16:12.930Z",
+              "since": "2026-12-03T19:15:40.000Z",
+              "signals": [
+                {
+                  "signalId": "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+                  "source": "cloud-monitoring",
+                  "sourceIdentity": "0.nf2k7c4r1x9d",
+                  "kind": "PHYSICAL"
+                },
+                {
+                  "signalId": "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79",
+                  "source": "sidefx-estate",
+                  "sourceIdentity": "run:c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845#render-markdown-html-page",
+                  "kind": "SERVICE"
+                }
+              ],
+              "classifiedBy": {
+                "capability": "observe-service-condition",
+                "run": "8b4e2a7f-1d6c-4e93-b0a5-f3c8d1e6b294"
+              },
+              "digest": "sha256:3ddcd0d807f5c6bfa9567b74da94f4ccea4ba0225b4baf7ace965c46560cbac5",
+              "observed": true
+            }
+          },
+          "signals": [
+            {
+              "run": "f409d2dd-f5d9-4874-883f-287b388bbe11",
+              "retainedAt": "2026-12-03T19:20:00.000Z",
+              "recordDigest": "sha256:4b0d1ffdfbe8cabc37663f90c10100bdaef013753ef8e7f0ee15446eac7c2730",
+              "record": {
+                "contractId": "service-signal.v1",
+                "signalId": "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16",
+                "cohort": "SERVICE",
+                "kind": "PHYSICAL",
+                "source": "cloud-monitoring",
+                "sourceIdentity": "0.nf2k7c4r1x9d",
+                "service": "executive-financial-review",
+                "observedAt": "2026-12-03T19:15:40.000Z",
+                "lastNotifiedAt": "2026-12-03T19:17:40.000Z",
+                "notifications": 3,
+                "payloadDigest": "sha256:ec2ea6a58125f41d268753a42d92f469093392c5837509a5d4ccd54665990714",
+                "takenAs": "INCIDENT",
+                "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
+                "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+                "asGiven": {
+                  "version": "1.2",
+                  "incident": {
+                    "incident_id": "0.nf2k7c4r1x9d",
+                    "scoping_project_id": "sidefx-514513",
+                    "policy_name": "Renderer workload unavailable",
+                    "condition_name": "Available replicas below 1 for 30 s",
+                    "resource_type_display_name": "Kubernetes Container",
+                    "resource": {
+                      "type": "k8s_container",
+                      "labels": {
+                        "project_id": "sidefx-514513",
+                        "location": "us-east4",
+                        "cluster_name": "sfx-development",
+                        "namespace_name": "default",
+                        "container_name": "sfx-renderer"
+                      }
+                    },
+                    "state": "open",
+                    "started_at": 1796325340,
+                    "ended_at": null,
+                    "summary": "Available replicas for sfx-renderer in sfx-development is below the threshold of 1 for 30 s."
+                  }
+                },
+                "transport": {
+                  "topic": "projects/sidefx-514513/topics/sfx-monitoring-alerts",
+                  "subscription": "projects/sidefx-514513/subscriptions/estate-receiver",
+                  "delivery": "pull",
+                  "messages": [
+                    {
+                      "messageId": "17289934560112871",
+                      "publishTime": "2026-12-03T19:15:40.000Z"
+                    },
+                    {
+                      "messageId": "17289934560119044",
+                      "publishTime": "2026-12-03T19:16:40.000Z"
+                    },
+                    {
+                      "messageId": "17289934560125317",
+                      "publishTime": "2026-12-03T19:17:40.000Z"
+                    }
+                  ]
+                },
+                "correlation": {
+                  "with": [
+                    "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"
+                  ],
+                  "basis": "The same service and the same step: the renderer’s workload and the render step of a run whose page is not established",
+                  "proves": false
+                }
+              }
+            },
+            {
+              "run": "ec57ba86-8ce1-4a77-8f55-51444b2d164f",
+              "retainedAt": "2026-12-03T19:20:00.000Z",
+              "recordDigest": "sha256:234e1ad4de81667c737166ac2a02e578d6f11ee578d16648117fc05d3100dab1",
+              "record": {
+                "contractId": "service-signal.v1",
+                "signalId": "9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79",
+                "cohort": "SERVICE",
+                "kind": "SERVICE",
+                "source": "sidefx-estate",
+                "sourceIdentity": "run:c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845#render-markdown-html-page",
+                "service": "executive-financial-review",
+                "observedAt": "2026-12-03T19:15:52.611Z",
+                "lastNotifiedAt": "2026-12-03T19:15:52.611Z",
+                "notifications": 1,
+                "payloadDigest": "sha256:9b85baf2dc0f0a335a0568929bd1bc638e078f2bce4d8a4d981eea8643729a66",
+                "takenAs": "INCIDENT",
+                "conditionId": "4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28",
+                "incidentId": "5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58",
+                "asGiven": {
+                  "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+                  "step": "render-markdown-html-page",
+                  "stepEstablished": false,
+                  "analysisKept": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4",
+                  "deadline": "2026-12-03T19:16:05.214Z"
+                },
+                "correlation": {
+                  "with": [
+                    "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16"
+                  ],
+                  "basis": "The render step waits on the renderer whose workload Cloud Monitoring reports unavailable",
+                  "proves": false
+                }
+              }
+            },
+            {
+              "run": "9877df87-3adc-4372-8659-2a62ced46aad",
+              "retainedAt": "2026-12-03T19:20:00.000Z",
+              "recordDigest": "sha256:2974719ee951cad84e01bc273f497841b584c49a9ad9b446c10aca749ff07e27",
+              "record": {
+                "contractId": "service-signal.v1",
+                "signalId": "7e40b2c9-1a5d-4e6f-8b3c-0d9f2a6e5c81",
+                "cohort": "SERVICE",
+                "kind": "PROVIDER",
+                "source": "service-health",
+                "sourceIdentity": "projects/sidefx-514513/locations/global/events/cf7a2b91-4e3d-4c5a-9b80-1d6e2f4a7c35",
+                "service": "executive-financial-review",
+                "observedAt": "2026-12-03T19:18:20.000Z",
+                "lastNotifiedAt": "2026-12-03T19:18:20.000Z",
+                "notifications": 1,
+                "payloadDigest": "sha256:f11b5b098cbda37462232b374139483b698439985811faaf80d4da6dcdb7c4e3",
+                "takenAs": "MAY_AFFECT",
+                "asGiven": {
+                  "name": "projects/sidefx-514513/locations/global/events/cf7a2b91-4e3d-4c5a-9b80-1d6e2f4a7c35",
+                  "title": "Google Kubernetes Engine: elevated error rates",
+                  "category": "INCIDENT",
+                  "state": "ACTIVE",
+                  "detailedState": "CONFIRMED",
+                  "relevance": "RELATED",
+                  "eventImpacts": [
+                    {
+                      "product": {
+                        "productName": "Google Kubernetes Engine"
+                      },
+                      "location": {
+                        "locationName": "us-east4"
+                      }
+                    }
+                  ],
+                  "updateTime": "2026-12-03T19:18:20.000Z"
+                },
+                "correlation": {
+                  "with": [
+                    "2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16"
+                  ],
+                  "basis": "The same product and region as the renderer’s workload. The estate’s own evidence does not establish that it affected the service",
+                  "proves": false
+                }
+              }
+            },
+            {
+              "run": "214d79ba-aca4-45b2-81a1-b56945bbf266",
+              "retainedAt": "2026-12-03T19:20:00.000Z",
+              "recordDigest": "sha256:f397f03aa524a2af1f28b051c06333ebacdd2b9f8de14bfd9377efaa99dba0d3",
+              "record": {
+                "contractId": "service-signal.v1",
+                "signalId": "e1b5c8d2-9f30-4a67-b2e4-6c1d8a0f3b95",
+                "cohort": "SERVICE",
+                "kind": "PHYSICAL",
+                "source": "cloud-monitoring",
+                "sourceIdentity": "0.nd8r3k6w2p5m",
+                "service": "executive-financial-review",
+                "observedAt": "2026-12-03T16:02:00.000Z",
+                "lastNotifiedAt": "2026-12-03T16:02:00.000Z",
+                "notifications": 1,
+                "payloadDigest": "sha256:2e7c91d04b6a8f35e1c7d9a2b04f6e8c3a5d7b9e1f0c2a4d6b8e0f1a3c5e7d92",
+                "takenAs": "TREND",
+                "asGiven": {
+                  "version": "1.2",
+                  "incident": {
+                    "incident_id": "0.nd8r3k6w2p5m",
+                    "scoping_project_id": "sidefx-514513",
+                    "policy_name": "Renderer p95 render time above 9 s",
+                    "condition_name": "p95 over 10 min above 9 s",
+                    "resource_type_display_name": "Kubernetes Container",
+                    "resource": {
+                      "type": "k8s_container",
+                      "labels": {
+                        "project_id": "sidefx-514513",
+                        "location": "us-east4",
+                        "cluster_name": "sfx-development",
+                        "namespace_name": "default",
+                        "container_name": "sfx-renderer"
+                      }
+                    },
+                    "state": "closed",
+                    "started_at": 1796313720,
+                    "ended_at": 1796314440
+                  }
+                }
+              }
+            }
+          ],
+          "channels": [
+            {
+              "run": "00c72734-8e7e-423b-8aac-864f4220f3c5",
+              "retainedAt": "2026-12-03T19:20:00.000Z",
+              "recordDigest": "sha256:16c84b11c49de32db1c3a40fbd13d2598f0706f186099c33f015399905dde7bd",
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/subscriptions/estate-receiver",
+                "topic": "projects/sidefx-514513/topics/sfx-monitoring-alerts",
+                "backlog": 0,
+                "oldestUnackedMessageAgeSeconds": 0,
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "ESTATE",
+                "medium": "PUBSUB",
+                "state": "DELIVERING",
+                "lastNotificationAt": "2026-12-03T19:17:40.000Z",
+                "reportedBy": "sidefx-estate"
+              }
+            },
+            {
+              "run": "89e9911d-1360-4c01-8dc3-a3561d2ec0d9",
+              "retainedAt": "2026-12-03T19:20:00.000Z",
+              "recordDigest": "sha256:1103b3581c7925d0cfc01dad650cd5cd59c93ed2aa4f88c6ee4427c874221021",
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/notificationChannels/8841206537214490112",
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "OWNER",
+                "medium": "EMAIL",
+                "state": "ENABLED",
+                "verification": "VERIFIED",
+                "lastNotificationAt": null,
+                "reportedBy": "cloud-monitoring"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "contractId": "service-conditions.v1",
+      "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "readAt": "2026-12-03T19:30:00.000Z",
+      "services": [
+        {
+          "service": "executive-financial-review",
+          "observed": false,
+          "since": "2026-12-03T09:12:00.000Z",
+          "observedAt": null,
+          "condition": {
+            "run": "7a6229f8-97ea-4723-8a06-e1e295c9f5bf",
+            "retainedAt": "2026-12-03T19:20:00.000Z",
+            "recordDigest": "sha256:84ec0abb917567fa38aca60fa64c422fab00129830e62dc7453a97cdb53fa01a",
+            "record": {
+              "contractId": "service-condition.v1",
+              "conditionId": "0e6a3d9c-2f7b-4a15-b8c1-d4e9f2a6c073",
+              "cohort": "SERVICE",
+              "service": "executive-financial-review",
+              "state": "UNOBSERVED",
+              "since": "2026-12-03T09:12:00.000Z",
+              "signals": [],
+              "classifiedBy": {
+                "capability": "observe-service-condition",
+                "run": "9d4f1b7e-3a8c-4e62-b5d0-a7c2e9f4b186"
+              },
+              "observed": false
+            }
+          },
+          "signals": [],
+          "channels": [
+            {
+              "run": "89e9911d-1360-4c01-8dc3-a3561d2ec0d9",
+              "retainedAt": "2026-12-03T19:20:00.000Z",
+              "recordDigest": "sha256:1103b3581c7925d0cfc01dad650cd5cd59c93ed2aa4f88c6ee4427c874221021",
+              "record": {
+                "contractId": "signal-channel.v1",
+                "channelId": "projects/sidefx-514513/notificationChannels/8841206537214490112",
+                "cohort": "SERVICE",
+                "service": "executive-financial-review",
+                "consumer": "OWNER",
+                "medium": "EMAIL",
+                "state": "ENABLED",
+                "verification": "VERIFIED",
+                "lastNotificationAt": null,
+                "reportedBy": "cloud-monitoring"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "contractId": "service-conditions.v1",
+      "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "readAt": "2026-12-03T19:30:00.000Z",
+      "services": []
+    },
+    {
+      "contractId": "service-conditions.v1",
+      "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "readAt": "2026-12-03T19:30:00.000Z",
+      "services": [
+        {
+          "service": "executive-financial-review",
+          "observed": false,
+          "since": null,
+          "observedAt": null,
+          "condition": null,
+          "signals": [],
+          "channels": []
+        }
+      ]
+    },
+    {
+      "contractId": "service-conditions.v1",
+      "status": "INVALID_REQUEST"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "service-conditions.v1"
+    },
+    "status": {
+      "enum": [
+        "READ",
+        "INVALID_REQUEST"
+      ],
+      "$comment": "READ is the answer; INVALID_REQUEST answers a request the statement cannot read (it carries nothing else); NOT_FOUND answers a one-record read the caller's retained runs do not hold, without saying whether another principal's do. A reader failure is the runtime's named refusal (sql-database-reader), never a status here."
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "readAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/readAt"
+    },
+    "services": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/service"
+      },
+      "$comment": "0..n: empty when no record of the caller's covers a service (4.3)."
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "READ"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "principalId",
+      "readAt",
+      "services"
+    ]
+  },
+  "else": {
+    "maxProperties": 2
+  },
+  "$defs": {
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service",
+        "observed",
+        "since",
+        "observedAt",
+        "condition",
+        "signals",
+        "channels"
+      ],
+      "properties": {
+        "service": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"
+        },
+        "observed": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/observed"
+        },
+        "since": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/since"
+        },
+        "observedAt": {
+          "anyOf": [
+            {
+              "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "$comment": "The current condition's observation time, as it states it."
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/retainedCondition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "$comment": "The service's latest retained condition, or null when none was retained."
+        },
+        "signals": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "retainedAt",
+              "recordDigest",
+              "record"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId"
+              },
+              "retainedAt": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/retainedAt"
+              },
+              "recordDigest": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/recordDigest"
+              },
+              "record": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/service-signal/v1.json"
+              }
+            },
+            "$comment": "One retained service-signal.v1 as the run evidence store holds it, with the run whose outcome it is."
+          },
+          "$comment": "Its latest signals, newest observation first, each signal's latest revision."
+        },
+        "channels": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run",
+              "retainedAt",
+              "recordDigest",
+              "record"
+            ],
+            "properties": {
+              "run": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId"
+              },
+              "retainedAt": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/retainedAt"
+              },
+              "recordDigest": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/recordDigest"
+              },
+              "record": {
+                "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/signal-channel/v1.json"
+              }
+            },
+            "$comment": "One retained signal-channel.v1 as the run evidence store holds it, with the run whose outcome it is."
+          },
+          "$comment": "Its alert channels (RD11), each channel's latest report."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "observed": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "condition": {
+                "type": "object"
+              },
+              "since": {
+                "type": "null"
+              }
+            }
+          },
+          "$comment": "Observed rests on a retained condition (RI5)."
+        }
+      ]
+    },
+    "retainedCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "retainedAt",
+        "recordDigest",
+        "record"
+      ],
+      "properties": {
+        "run": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId"
+        },
+        "retainedAt": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/retainedAt"
+        },
+        "recordDigest": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/recordDigest"
+        },
+        "record": {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/service-condition/v1.json"
+        }
+      },
+      "$comment": "One retained service-condition.v1 as the run evidence store holds it, with the run whose outcome it is."
+    }
+  }
+}

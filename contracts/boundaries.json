@@ -1920,13 +1920,13 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/gcp-integration/estate-call/v1.json",
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json",
           "enforcedBy": [
             "tool-validator"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/gcp-integration/flight-plan/v1.json",
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/flight-plan/v2.json",
           "enforcedBy": [
             "tool-validator"
           ]
@@ -2356,6 +2356,114 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "incident-queries",
+      "from": "operator",
+      "to": "sfx-api",
+      "carries": "The incident operations query capabilities (plan 3.5, U19 to U21): their wiring, inputs and outcomes, the reader input they compose and the build manifest the owner approves; each first call is read back against its outcome (7.6)",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/query-wiring/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/gcp-integration/query-build-manifest/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/service-conditions/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-list/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/incident-read/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-read/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/sql-database-reader-request/v1.json",
           "enforcedBy": [
             "tool-validator"
           ]

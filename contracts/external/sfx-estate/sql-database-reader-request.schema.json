@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/sql-database-reader-request/v1.json",
+  "title": "Estate contract sql-database-reader-request.v1",
+  "description": "The input of the estate capability sql-database-reader, as the estate declares it (contract_version_pk 125431, schema digest 2dd55fb8befdd47bbc0f71664050c59d736bcfd302df6110cb8ba41f88814b41, read 2026-11-14 through GET /circuits/sql-database-reader/scenario?detailId=contract:125431). Its validation keywords are the declared schema exactly; scripts/gcp-integration/queries/queries.mjs checks that its declared text still digests to that value and holds each query's prepare-port dispatch request to it before a DSL source is written.",
+  "examples": [
+    {
+      "dataSource": "sfx-identity-database",
+      "statement": "SET NOCOUNT ON; SELECT N'{}' AS value;",
+      "resultColumn": "value"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataSource",
+    "statement"
+  ],
+  "properties": {
+    "dataSource": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resultColumn": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {}
+  }
+}

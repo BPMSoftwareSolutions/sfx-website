@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read/v1.json",
+  "title": "Estate contract rehearsal-read.v1",
+  "description": "The outcome of read-rehearsal (plan 3.5, U19; screen 19): one rehearsal at its latest retained revision (its disturbance, confinement, hypothesis, the predicted circuit beside the recording and its verdict, in its record) and the scenario revision it rehearsed, or null when that revision is not retained. NOT_FOUND when the caller's retained runs hold no such rehearsal. The records are the caller's retained runs' outcomes in the estate's run evidence store (sfx-identity evidence.run with evidence.run_completion), read by sql-database-reader on the DATA_SOURCE sfx-identity-database: a record is a run's whole outcome naming its contract, and an identity's current record is its latest retained one. Facts are 0..n (plan 4.3): with nothing retained the answer is READ and empty, never invented. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).",
+  "examples": [
+    {
+      "contractId": "rehearsal-read.v1",
+      "status": "READ",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "readAt": "2026-12-03T19:30:00.000Z",
+      "rehearsal": {
+        "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
+        "scenarioId": "renderer-unavailable-during-render",
+        "at": "2026-11-26T16:00:00.000Z",
+        "run": "fb7efef3-ea6e-4c32-821c-59d6672e4c78",
+        "retainedAt": "2026-12-03T19:20:00.000Z",
+        "recordDigest": "sha256:c86d468f5681dbbd1b1d0e5b3badc6bb3d93e4e589d16e4c82b861c15a3103da",
+        "record": {
+          "contractId": "reliability-rehearsal.v1",
+          "rehearsalId": "f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529",
+          "cohort": "REHEARSAL",
+          "scenario": "renderer-unavailable-during-render",
+          "scenarioRevision": 1,
+          "at": "2026-11-26T16:00:00.000Z",
+          "confinement": {
+            "where": "Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development",
+            "window": "30 minutes, no pilot request admitted",
+            "requests": "Six reference reviews by digest, admitted by the rehearsal"
+          },
+          "disturbance": "Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)",
+          "hypothesis": null,
+          "predicted": [
+            {
+              "step": "SIGNAL",
+              "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"
+            },
+            {
+              "step": "CONDITION",
+              "line": "The service is classified degraded from both signals"
+            },
+            {
+              "step": "INCIDENT",
+              "line": "One incident is established, severity 3, with its owner"
+            },
+            {
+              "step": "RESPONSE",
+              "line": "The protocol applies; the restart runs under its delegation"
+            },
+            {
+              "step": "ADVISORY",
+              "line": "The affected person is told: delayed, retained, working"
+            },
+            {
+              "step": "RECOVERY",
+              "line": "The Deployment’s replica is ready; recovery stays unverified"
+            },
+            {
+              "step": "RESTORATION",
+              "line": "A new review renders through the route; restoration verified"
+            }
+          ],
+          "recorded": [
+            {
+              "step": "SIGNAL",
+              "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established",
+              "at": "+30 s",
+              "verdict": "AS_PREDICTED"
+            },
+            {
+              "step": "CONDITION",
+              "line": "The service is classified degraded from both signals",
+              "at": "+41 s",
+              "verdict": "AS_PREDICTED"
+            },
+            {
+              "step": "INCIDENT",
+              "line": "One incident is established, severity 3, with its owner",
+              "at": "+46 s",
+              "verdict": "AS_PREDICTED"
+            },
+            {
+              "step": "RESPONSE",
+              "line": "The protocol applies; the restart runs under its delegation",
+              "at": "+58 s",
+              "verdict": "AS_PREDICTED"
+            },
+            {
+              "step": "ADVISORY",
+              "line": "The affected person is told: delayed, retained, working",
+              "at": "+61 s",
+              "verdict": "AS_PREDICTED"
+            },
+            {
+              "step": "RECOVERY",
+              "line": "The Deployment’s replica is ready; recovery stays unverified",
+              "at": "+134 s",
+              "verdict": "AS_PREDICTED"
+            },
+            {
+              "step": "RESTORATION",
+              "line": "A new review renders through the route; restoration verified",
+              "at": "+165 s",
+              "verdict": "AS_PREDICTED"
+            }
+          ],
+          "verdict": "HELD",
+          "run": "c8e2a6f0-4d9b-4b13-a7c5-e1f3d8b2a649",
+          "digest": "sha256:785f23f91c9fec9042555b1a9af2a5434eb85aaa894e5751d38975de3d3c41ec"
+        }
+      },
+      "scenario": {
+        "scenarioId": "renderer-unavailable-during-render",
+        "revision": 1,
+        "run": "00f77eb1-2185-4131-842e-4db35fc27da9",
+        "retainedAt": "2026-12-03T19:20:00.000Z",
+        "recordDigest": "sha256:bdcc46c366b1a78e8eeb41dc446501bd1e66e78d2064363af69ec83d0382d8bf",
+        "record": {
+          "contractId": "reliability-scenario.v1",
+          "scenarioId": "renderer-unavailable-during-render",
+          "revision": 1,
+          "statement": "The renderer on GKE is delayed or unavailable while a review’s page is rendered",
+          "protocol": "renderer-unavailable-during-render r1",
+          "predicted": [
+            {
+              "step": "SIGNAL",
+              "line": "A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"
+            },
+            {
+              "step": "CONDITION",
+              "line": "The service is classified degraded from both signals"
+            },
+            {
+              "step": "INCIDENT",
+              "line": "One incident is established, severity 3, with its owner"
+            },
+            {
+              "step": "RESPONSE",
+              "line": "The protocol applies; the restart runs under its delegation"
+            },
+            {
+              "step": "ADVISORY",
+              "line": "The affected person is told: delayed, retained, working"
+            },
+            {
+              "step": "RECOVERY",
+              "line": "The Deployment’s replica is ready; recovery stays unverified"
+            },
+            {
+              "step": "RESTORATION",
+              "line": "A new review renders through the route; restoration verified"
+            }
+          ],
+          "rehearsals": 3
+        }
+      }
+    },
+    {
+      "contractId": "rehearsal-read.v1",
+      "status": "NOT_FOUND"
+    },
+    {
+      "contractId": "rehearsal-read.v1",
+      "status": "INVALID_REQUEST"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "status"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "rehearsal-read.v1"
+    },
+    "status": {
+      "enum": [
+        "READ",
+        "NOT_FOUND",
+        "INVALID_REQUEST"
+      ],
+      "$comment": "READ is the answer; INVALID_REQUEST answers a request the statement cannot read (it carries nothing else); NOT_FOUND answers a one-record read the caller's retained runs do not hold, without saying whether another principal's do. A reader failure is the runtime's named refusal (sql-database-reader), never a status here."
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"
+    },
+    "readAt": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/readAt"
+    },
+    "rehearsal": {
+      "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list/v1.json#/$defs/rehearsal"
+    },
+    "scenario": {
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list/v1.json#/$defs/scenario"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "READ"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "principalId",
+      "readAt",
+      "rehearsal",
+      "scenario"
+    ]
+  },
+  "else": {
+    "maxProperties": 2
+  }
+}
