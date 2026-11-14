@@ -33,8 +33,8 @@ import { fakeSfxApi } from './sfx-api-fake.js';
 import { surfaceOf } from '../../scripts/contracts/sources/sfx-api-boundary.mjs';
 
 /**
- * The shipped policy with test-sized waits and bounds, and the reads only the fake serves (the page read, U8; the incident
- * operations' six reads, U19 to U21: docs/incident-operations-plan.md 7.4), proven contract-valid.
+ * The shipped policy with test-sized waits and bounds, and the reads only the fake serves (the incident operations' six
+ * reads, U19 to U21: docs/incident-operations-plan.md 7.4), proven contract-valid.
  * @param {Partial<import('../../src/policy/sfx-api.js').SfxApiPolicy>} [overrides]
  * @returns {import('../../src/policy/sfx-api.js').SfxApiPolicy}
  */
@@ -49,7 +49,6 @@ export function testPolicy(overrides = {}) {
       readRunEvents: { ...shipped.operations.readRunEvents, maxDecodedBytes: 65536, timeoutSeconds: 1 },
       readCircuitScenario: { ...shipped.operations.readCircuitScenario, timeoutSeconds: 1 },
       readProviderInspection: { ...shipped.operations.readProviderInspection, timeoutSeconds: 1 },
-      readRunPage: { method: /** @type {const} */ ('GET'), path: '/runs/{runId}/page', retry: false, maxResponseBytes: 1048576 },
       ...OPERATIONS_READS,
     },
     ...overrides,
@@ -107,7 +106,6 @@ export function answerContract(a) {
   if (/^\/sfx\/v1\/retained-runs\//.test(a.path)) return 'external/sfx-api/retained.schema.json';
   if (/\/events$/.test(a.path)) return 'external/sfx-api/events.schema.json';
   if (/\/graph$/.test(a.path)) return 'external/sfx-api/graph.schema.json';
-  if (/\/page$/.test(a.path)) return 'external/sfx-api/page.schema.json';
   // The incident operations' reads (docs/incident-operations-plan.md 7.4; only the fake serves them).
   if (a.path === '/sfx/v1/service-conditions') return 'external/sfx-api/conditions.schema.json';
   if (a.path === '/sfx/v1/incidents') return 'external/sfx-api/incidents.schema.json';
@@ -317,13 +315,6 @@ export async function observeSfxApi({ t, add }) {
   }
   switchTo('normal');
 
-  // A delivered page (only the fake serves the read, U8): not published, matching, wrong, mis-sized, mislabeled.
-  for (const [plan, kind] of /** @type {const} */ ([['not-published', 'not-published'], ['match', 'bytes'], ['wrong', 'bytes'], ['length', 'unavailable'], ['mislabeled', 'unavailable']])) {
-    const id = await admitUnder({ output: 'route', page: plan });
-    await endRun(id);
-    assert.equal((await evidence.readPage({ runId: id, token: live })).kind, kind, `a page read (${plan})`);
-  }
-
   // Declarations: a capability's details and scenario (and a contract's detail), a provider's inspection.
   const declared = /** @type {any[]} */ (fake.catalog())[0].capabilityId;
   assert.equal((await estate.readDetails({ capabilityId: declared, token: live })).disposition, 'answer', 'a declared capability\'s details are read');
@@ -340,7 +331,7 @@ export async function observeSfxApi({ t, add }) {
     assert.equal((await estate.readInspection({ providerId: 'sfx-vault-file-host', token: live })).disposition, 'unavailable', `an inspection while the API is ${failure}`);
   }
   switchTo('normal');
-  assert.equal(fake.admissions.length, admissionsBefore + 15, 'reading streams, events, graphs, pages, declarations and inspections admitted nothing');
+  assert.equal(fake.admissions.length, admissionsBefore + 10, 'reading streams, events, graphs, declarations and inspections admitted nothing');
 
   // What the client sent: every sign-in body, every admission body.
   fake.requests

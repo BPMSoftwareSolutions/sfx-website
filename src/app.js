@@ -336,8 +336,9 @@ export function createApp(opts) {
   // Only this root imports the API client (G1), and it hands each part exactly the reads it needs, so the follower,
   // the declarations and the review can never reach an admission (X2). The stream's bounds are policy/workbench
   // observe's; the events read's decoded bound is policy/sfx-api readRunEvents'. The actions engine alone is handed the
-  // admission of an approved declared action (A1); the shipped policy declares none yet. The page read answers
-  // not-published without a call while the policy declares no readRunPage (U8).
+  // admission of an approved declared action (A1): the shipped policy declares retrieve-page, the review's Page tab
+  // retrieving the delivered page through the estate capability read-retained-artifact (U8). The review reads that
+  // approved run's output through the established run output read, never a Host read of its own.
   const evidenceReads = apiClient ? createRunEvidence({ client: apiClient, maxDecodedBytes: apiPolicy.operations.readRunEvents.maxDecodedBytes, logger }) : null;
   const objectiveRuns = apiClient ? createRuns({ client: apiClient, policy: activeWorkbenchPolicy }) : null;
   // The incident operations' reads (docs/incident-operations-plan.md 7.1, 7.4): six reads, each answering not-published
@@ -361,12 +362,14 @@ export function createApp(opts) {
       ? {
           readEvents: (req) => evidenceReads.readEvents(req),
           readGraph: (req) => evidenceReads.readGraph(req),
-          readPage: (req) => evidenceReads.readPage(req),
+          readOutput: (req) => /** @type {NonNullable<typeof objectiveRuns>} */ (objectiveRuns).readOutput(req),
         }
       : null,
     // A1 (person track, shared edit): the one admission of an approved declared action, handed to the actions engine only
-    // (src/server/workbench/actions.js); what it may admit is the policy's actions, none in the shipped file (X8).
+    // (src/server/workbench/actions.js); what it may admit is the policy's actions (X8): retrieve-page in the shipped file.
     admitAction: objectiveRuns ? (req) => objectiveRuns.admitAction(req) : null,
+    // What a declared action's body contract requires of its payload (the review's retrieval takes it from the outcome, U8).
+    payloadOf: objectiveRuns ? (actionId) => objectiveRuns.payloadMembers(actionId) : null,
     operations: operationsReads
       ? {
           readServiceConditions: (req) => operationsReads.readServiceConditions(req),

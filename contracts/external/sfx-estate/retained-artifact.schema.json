@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/retained-artifact/v1.json",
+  "title": "Estate contract retained-artifact.v1",
+  "description": "The outcome of the estate capability read-retained-artifact (\"Expose a retained content-addressed artifact for authenticated retrieval by any authorized consumer\"), as the estate declares it: the artifact bytes with their digest, byte length and text or base64 form (variant READ), or an explicit NOT_FOUND. It is a direct capability run's output, so the website reads it through the established run output read (readRunOutput, external/sfx-api/output), never through a Host operation of its own (docs/sfx-api-foundation-boundary.md). Its validation keywords are the declared schema exactly; their declared text (this file without $schema, $id and annotations, written compactly) has the SHA-256 the estate recorded as its schema digest.",
+  "$comment": "Read with the owner's CLI session on 2026-11-14 (GET reads only, nothing admitted): GET /sfx/v1/circuits/read-retained-artifact/details (capability-details.v1, capabilityVersionPk 4902248, definition digest eb8d38c52996e47278051131f9037bc5264cc6a2465d84e44933e3877d132f20; the root scenario read-retained-artifact, scenario_version_pk 113844, variants READ (success) and NOT_FOUND (failure); its contract row OUTCOME retained-artifact.v1, contract_version_pk 124782, definition digest 4dabda2fa94a70b96a3c16d85aa0eb634f06008d9d6eb7a2c78b98d722cfcc89, schema digest 419dfebb045f5bed26056843fb34913acb5fa4fffda9ecd047c7d1ae9cd4fd8e) and GET …/scenario?detailId=contract:124782, whose detail.body's SHA-256 is that schema digest. The declared schema names contractId and status only and allows every other member; the members a READ carries are named by the capability's declared outcome intent (\"The artifact bytes with its digest, byte length and text or base64 form; or an explicit NOT_FOUND\") and read, as these examples carry them, by sfx-api's own consumer of this outcome (providers/hosted/ContentProjection.cs at f97bd66: contentDigest, byteLength, isText with text, else contentBase64). The review reads exactly those (src/server/workbench/review.js) and serves bytes only when their length is the declared one and their SHA-256 is both the declared contentDigest and the digest the delivered turn's outcome named (X3); anything else is never used (H4). The first example is the delivered page the route-shaped run output's outcome names (external/sfx-api/output's second example); the second is the explicit NOT_FOUND.",
+  "examples": [
+    {
+      "contractId": "retained-artifact.v1",
+      "status": "READ",
+      "contentDigest": "sha256:975e5ffe2ac2992d8057e631624300a8ab2a2fe6b292c2a483368cb2552a0cf4",
+      "byteLength": 332,
+      "isText": true,
+      "text": "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>Executive financial review</title><style>body{font-family:Georgia,serif;margin:2rem}h1{font-size:1.6rem}</style></head><body><h1>Executive financial review</h1><p>Prepared from the retained review. Rendered with the approved presentation profile.</p></body></html>\n"
+    },
+    {
+      "contractId": "retained-artifact.v1",
+      "status": "NOT_FOUND"
+    }
+  ],
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["contractId", "status"],
+  "properties": {
+    "contractId": { "type": "string" }
+  }
+}

@@ -140,7 +140,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v14.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v15.json",
           "enforcedBy": [
             "observed"
           ]
@@ -813,7 +813,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench/v6.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench/v7.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1161,7 +1161,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v5.json",
+          "schema": "https://www.sidefx.io/contracts/policy/sfx-api/v6.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1599,7 +1599,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/workbench/v6.json",
+          "schema": "https://www.sidefx.io/contracts/policy/workbench/v7.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1755,10 +1755,23 @@
       "id": "workbench-review",
       "from": "sfx-api",
       "to": "browser",
-      "carries": "A delivered page's bytes in the API's byte carrier, served by the review's page route only when their SHA-256 is a digest the outcome named (X3). No such read is published yet (U8): only the fake API serves it",
+      "carries": "A delivered page's bytes from an approved read-retained-artifact run (U8), admitted through admitRun and read through readRunOutput, served by the page route only when their SHA-256 is the digest the outcome named (X3)",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/external/sfx-api/page/v1.json",
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-retrieve-page/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-estate/retained-artifact/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/retrieve/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"

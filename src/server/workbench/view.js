@@ -195,7 +195,7 @@ export function stateOf(doc, live, pollSeconds) {
 
 /**
  * The review panel (contracts/workbench/view.schema.json review; docs/gcp-integration-plan.md 6.7) for one finished
- * turn of a conversation, from its stored evidence and the page's verified state. Opening it runs nothing.
+ * turn of a conversation, from its stored evidence and the page's state (U8: its retrieval). Opening it runs nothing.
  * @param {any} doc @param {string} turnId @param {'page'|'basis'|'timing'} tab
  * @param {import('./review.js').PageAnswer} page
  */
@@ -208,12 +208,16 @@ export function reviewOf(doc, turnId, tab, page) {
     turnId,
     tab,
     turns: finished.map((/** @type {any} */ t) => ({ turnId: t.turnId, createdAt: t.createdAt, ...(t.result.endedAt ? { endedAt: t.result.endedAt } : {}) })),
-    page:
-      page.state === 'verified'
+    // The Page tab's state (U8): the retrieval turn it comes from and whether Retrieve is offered, never the bytes.
+    page: {
+      ...(page.state === 'verified'
         ? { state: 'verified', digest: page.digest, size: page.size, ...(turn?.result?.endedAt ? { deliveredAt: turn.result.endedAt } : {}) }
         : page.state === 'unverified'
           ? { state: 'unverified', expected: page.expected, read: page.read }
-          : { state: page.state, ...(page.digest ? { digest: page.digest } : {}), ...(page.size !== undefined ? { size: page.size } : {}), ...(page.state === 'not-published' && turn?.result?.endedAt ? { deliveredAt: turn.result.endedAt } : {}) },
+          : { state: page.state, ...(page.digest ? { digest: page.digest } : {}) }),
+      ...(page.retrievalTurn ? { retrievalTurn: page.retrievalTurn } : {}),
+      ...(page.offer ? { offer: true } : {}),
+    },
     basis: e ? { state: e.state, readAt: e.readAt, rows: e.basis ?? [], ...(e.truncated ? { truncated: true } : {}) } : { state: 'none', rows: [] },
     // The events read answered no events: the run retained none, which the panel says rather than a timing of nothing.
     timing:

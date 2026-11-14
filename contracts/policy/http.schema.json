@@ -131,7 +131,7 @@
             "frameOptions": { "const": "SAMEORIGIN" },
             "cacheControl": { "const": "private, no-store", "$comment": "The page is the person's (X7), and kept in memory only (policy/workbench review.pageCacheSeconds): never stored by a cache." },
             "contentTypeOptions": { "const": "nosniff" },
-            "contentType": { "const": "text/html; charset=utf-8", "$comment": "The carrier's own media type and encoding (external/sfx-api/page)." },
+            "contentType": { "const": "text/html; charset=utf-8", "$comment": "A delivered page's media type and encoding: the HTML the estate's retrieval answers (external/sfx-estate/retained-artifact, U8), served only verified." },
             "disposition": {
               "type": "object",
               "additionalProperties": false,

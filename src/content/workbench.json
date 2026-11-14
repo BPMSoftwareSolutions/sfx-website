@@ -695,20 +695,29 @@
       "size": "Size",
       "page": {
         "verified": "Digest verified",
-        "not-published": "Not published to this consumer yet",
+        "offered": "Retrieve the delivered page",
+        "retrieving": "Retrieving the page",
+        "not-found": "SideFX holds no page at this digest",
         "unverified": "The bytes didn’t match",
         "unavailable": "The page couldn’t be read",
+        "not-declared": "Retrieval isn’t declared",
         "none": "No page"
       },
       "pageText": {
         "verified": "These are the delivered bytes, checked against the digest the outcome named.",
-        "not-published": "SideFX doesn’t publish delivered pages to the workbench yet, so the bytes can’t be shown or checked here.",
+        "offered": "Retrieving the page this run delivered asks SideFX for it by its digest: one read with your own session, after you approve it. The bytes are shown only if they match the digest the outcome named.",
+        "retrieving": "The retrieval is in your conversation. Approve it on its card, and the page shows here once its bytes match the digest the outcome named.",
+        "not-found": "The retrieval answered that SideFX holds no artifact at the digest the outcome named, so nothing is shown.",
         "unverified": "The bytes read didn’t match the digest the outcome named, so nothing is shown.",
-        "unavailable": "The page couldn’t be read just now. Nothing is shown until it can be read and checked.",
-        "none": "This run’s outcome names no page."
+        "unavailable": "The page couldn’t be retrieved or read just now. Nothing is shown until it can be read and checked.",
+        "not-declared": "No retrieval of delivered pages is declared to the workbench, so the bytes can’t be shown or checked here.",
+        "none": "This run’s outcome names no page to retrieve."
       },
       "expected": "Expected",
       "read": "Read",
+      "retrieve": "Retrieve the page",
+      "retrieveNote": "Nothing runs until you approve it",
+      "retrievalCard": "Go to its card",
       "units": {
         "bytes": "{n} B",
         "kilobytes": "{n} KB",
