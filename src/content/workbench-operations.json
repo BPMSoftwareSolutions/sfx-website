@@ -491,6 +491,11 @@
       "unavailable": "Unavailable: it failed, broke its contract or passed its bound, so nothing of it is used",
       "not-read": "Not read for this page"
     },
+    "readCauses": {
+      "failed": "It failed: no answer came back to use",
+      "contract": "It broke its contract: the answer was not what the read promises",
+      "bound": "It passed its bound: the answer was larger than the workbench reads"
+    },
     "checkNow": "Check now",
     "checkedAt": "Read {time}, with your own session",
     "completedNote": "Completed is the run store’s word for a process that ended. It says nothing about the objective: that is the outcome’s to say.",

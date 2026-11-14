@@ -27,6 +27,7 @@ import zlib from 'node:zlib';
 import { promisify } from 'node:util';
 import { validators } from '../generated/sfx-api.js';
 import { describeErrors } from '../lib/validate.js';
+import { failureOf } from './client.js';
 
 const brotliDecompress = promisify(zlib.brotliDecompress);
 
@@ -34,22 +35,24 @@ const brotliDecompress = promisify(zlib.brotliDecompress);
 const EVENT_ID = /^urn:sfx-api:run-event:([0-9a-f-]{36}):([1-9][0-9]{0,15})$/;
 
 /**
- * @typedef {{kind: 'events', events: Record<string, unknown>[], digest: string} | {kind: 'not-found'|'ended'|'unavailable'}} EventsRead
- * @typedef {{kind: 'graph', graphs: unknown[] | null, digest: string} | {kind: 'not-found'|'ended'|'unavailable'}} GraphRead
- * @typedef {{kind: 'retained', run: Record<string, unknown>, digest: string} | {kind: 'not-found'|'ended'|'unavailable'}} RetainedRead
- * @typedef {{kind: 'bytes', bytes: Buffer, contentType: string, digest: string} | {kind: 'not-published'|'not-found'|'ended'|'unavailable'}} PageRead
+ * @typedef {{kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable', cause: import('./client.js').ReadFailure}} NotRead
+ *   unavailable: with its cause (client.js ReadFailure: failed, contract, bound), and nothing of the answer (H4).
+ * @typedef {{kind: 'events', events: Record<string, unknown>[], digest: string} | NotRead} EventsRead
+ * @typedef {{kind: 'graph', graphs: unknown[] | null, digest: string} | NotRead} GraphRead
+ * @typedef {{kind: 'retained', run: Record<string, unknown>, digest: string} | NotRead} RetainedRead
+ * @typedef {{kind: 'bytes', bytes: Buffer, contentType: string, digest: string} | {kind: 'not-published'} | NotRead} PageRead
  *   digest: the SHA-256 of the bytes as read (sha256:<hex>), equal to the carrier's declared digest.
  */
 
 /**
  * A read that brought no answer, as its disposition.
  * @param {import('./client.js').Outcome} outcome
- * @returns {{kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable'}}
+ * @returns {NotRead}
  */
 function notRead(outcome) {
   if (outcome.kind === 'refused' && outcome.status === 404) return { kind: 'not-found' };
   if (outcome.kind === 'refused' && outcome.status === 401) return { kind: 'ended' };
-  return { kind: 'unavailable' };
+  return { kind: 'unavailable', cause: failureOf(/** @type {any} */ (outcome)) };
 }
 
 /**
@@ -60,10 +63,10 @@ function notRead(outcome) {
  * }} deps  maxDecodedBytes: policy/sfx-api readRunEvents.maxDecodedBytes, what one read's chunks may expand to.
  */
 export function createRunEvidence({ client, maxDecodedBytes, logger }) {
-  /** @param {string} why */
-  const refuse = (why) => {
+  /** @param {string} why @param {import('./client.js').ReadFailure} [cause] contract unless the decoded bound was passed */
+  const refuse = (why, cause = 'contract') => {
     logger.warn('sfx-api events read refused', { operation: 'readRunEvents', problems: [why] });
-    return /** @type {const} */ ({ kind: 'unavailable' });
+    return /** @type {const} */ ({ kind: 'unavailable', cause });
   };
 
   return {
@@ -92,10 +95,10 @@ export function createRunEvidence({ client, maxDecodedBytes, logger }) {
         try {
           decoded = /** @type {Buffer} */ (await brotliDecompress(compressed, { maxOutputLength: Math.max(1, budget) }));
         } catch {
-          return refuse('a chunk does not decompress within the decoded-bytes bound');
+          return refuse('a chunk does not decompress within the decoded-bytes bound', 'bound');
         }
         budget -= decoded.length;
-        if (budget < 0) return refuse('the chunks expand past the decoded-bytes bound');
+        if (budget < 0) return refuse('the chunks expand past the decoded-bytes bound', 'bound');
         let batch;
         try {
           batch = JSON.parse(decoded.toString('utf8'));
@@ -123,7 +126,7 @@ export function createRunEvidence({ client, maxDecodedBytes, logger }) {
       const outcome = await client.call('readRunGraph', { answer: 'graph', token, params: { runId } });
       if (outcome.kind !== 'answer') return notRead(outcome);
       const body = /** @type {{runId: string, graphs: unknown[] | null}} */ (outcome.body);
-      if (body.runId !== runId) return { kind: 'unavailable' };
+      if (body.runId !== runId) return { kind: 'unavailable', cause: 'contract' };
       return { kind: 'graph', graphs: body.graphs, digest: outcome.digest };
     },
 
@@ -136,7 +139,7 @@ export function createRunEvidence({ client, maxDecodedBytes, logger }) {
       const outcome = await client.call('readRetainedRun', { answer: 'retained', token, params: { runId } });
       if (outcome.kind !== 'answer') return notRead(outcome);
       const body = /** @type {Record<string, unknown> & {runId: string}} */ (outcome.body);
-      if (body.runId !== runId) return { kind: 'unavailable' };
+      if (body.runId !== runId) return { kind: 'unavailable', cause: 'contract' };
       return { kind: 'retained', run: body, digest: outcome.digest };
     },
 
@@ -157,12 +160,12 @@ export function createRunEvidence({ client, maxDecodedBytes, logger }) {
       const bytes = Buffer.from(carrier.base64, 'base64');
       if (bytes.toString('base64') !== carrier.base64 || bytes.length !== carrier.byteLength) {
         logger.warn('sfx-api page read refused', { operation: 'readRunPage', problems: ['the bytes are not the declared length or not canonical base64'] });
-        return { kind: 'unavailable' };
+        return { kind: 'unavailable', cause: 'contract' };
       }
       const digest = `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
       if (digest !== carrier.contentDigest) {
         logger.warn('sfx-api page read refused', { operation: 'readRunPage', problems: ['the bytes differ from their declared digest'] });
-        return { kind: 'unavailable' };
+        return { kind: 'unavailable', cause: 'contract' };
       }
       return { kind: 'bytes', bytes, contentType: `${carrier.mediaType}; charset=${carrier.encoding}`, digest };
     },

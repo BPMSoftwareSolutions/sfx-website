@@ -1624,6 +1624,7 @@
         "tabs",
         "tabsLabel",
         "lede",
+        "readCauses",
         "inspect",
         "filters",
         "filterTitles",
@@ -1877,6 +1878,21 @@
         },
         "readsLabel": {
           "$ref": "#/$defs/text"
+        },
+        "readCauses": {
+          "type": "object",
+          "required": [
+            "failed",
+            "contract",
+            "bound"
+          ],
+          "propertyNames": {
+            "$ref": "#/$defs/bundled:workbench.operations.runs.v1/$defs/run/properties/reads/items/properties/cause"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          },
+          "$comment": "Exactly one entry per cause a run page gives an unavailable read."
         },
         "readStates": {
           "type": "object",
@@ -6487,6 +6503,38 @@
                       "not-read"
                     ],
                     "$comment": "ok: it answered just now. kept: what it answered is in the kept account. none: it answered nothing yet (no document, no output, no chunks). unavailable: it failed, broke its contract or passed its bound, and nothing of it is used (H4). not-read: this page did not need it."
+                  },
+                  "cause": {
+                    "enum": [
+                      "failed",
+                      "contract",
+                      "bound"
+                    ],
+                    "$comment": "Why the read was unavailable (7.8: \"unavailable and says which\"; src/sfx-api/client.js ReadFailure): failed, no answer to use (a timeout, the network, a status, a refusal); contract, an answer outside its contract (not JSON, a body its contract refuses, an answer about another run, chunks that are not what they say); bound, an answer past its response bound or expanding past its decoded bound. Nothing of the answer is carried (H4)."
+                  }
+                },
+                "if": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "const": "unavailable"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "cause"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "type": "object",
+                    "required": [
+                      "cause"
+                    ]
                   }
                 }
               },

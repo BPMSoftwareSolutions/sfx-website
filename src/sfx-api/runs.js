@@ -20,6 +20,8 @@
  *   readOutput  run id: unavailable. 404: not-found. 401: ended. Anything else: unavailable.
  */
 
+import { failureOf } from './client.js';
+
 /**
  * @typedef {'timeout'|'network'|'status'|'not-json'|'too-large'|'contract'} UnavailableReason
  * @typedef {{kind: 'admitted', runId: string}
@@ -32,10 +34,11 @@
  *   a network failure, an answer outside its contract), so the run may exist (W2). invalid-request: the body
  *   violated its contract and nothing was sent.
  * @typedef {{kind: 'run', run: Record<string, unknown> | null, digest: string}
- *   | {kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable'}} RunRead
+ *   | {kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable', cause: import('./client.js').ReadFailure}} RunRead
  *   run: the run store's answer (external/sfx-api/run); null while the run's document isn't written yet.
  * @typedef {{kind: 'output', output: Record<string, unknown>, digest: string}
- *   | {kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable'}} OutputRead
+ *   | {kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable', cause: import('./client.js').ReadFailure}} OutputRead
+ *   unavailable: with its cause (client.js ReadFailure: failed, contract, bound), and nothing of the answer (H4).
  *   output: the run's output (external/sfx-api/output), with the SHA-256 of the answer's bytes.
  */
 
@@ -52,12 +55,12 @@ const refusalCode = (refusal) => (refusal.message && REFUSAL_CODE.test(refusal.m
 /**
  * A read that brought no answer, as its disposition.
  * @param {import('./client.js').Outcome} outcome
- * @returns {{kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable'}}
+ * @returns {{kind: 'not-found'} | {kind: 'ended'} | {kind: 'unavailable', cause: import('./client.js').ReadFailure}}
  */
 function notRead(outcome) {
   if (outcome.kind === 'refused' && outcome.status === 404) return { kind: 'not-found' };
   if (outcome.kind === 'refused' && outcome.status === 401) return { kind: 'ended' };
-  return { kind: 'unavailable' };
+  return { kind: 'unavailable', cause: failureOf(/** @type {any} */ (outcome)) };
 }
 
 /**
@@ -134,7 +137,7 @@ export function createRuns({ client, policy }) {
       if (outcome.kind !== 'answer') return notRead(outcome);
       const body = /** @type {{runId: string, run: (Record<string, unknown> & {runId: string}) | null}} */ (outcome.body);
       // An answer about another run is never used (H4).
-      if (body.runId !== runId || (body.run !== null && body.run.runId !== runId)) return { kind: 'unavailable' };
+      if (body.runId !== runId || (body.run !== null && body.run.runId !== runId)) return { kind: 'unavailable', cause: 'contract' };
       return { kind: 'run', run: body.run, digest: outcome.digest };
     },
 
@@ -147,7 +150,7 @@ export function createRuns({ client, policy }) {
       const outcome = await client.call('readRunOutput', { answer: 'output', token, params: { runId } });
       if (outcome.kind !== 'answer') return notRead(outcome);
       const body = /** @type {{runId: string, output: Record<string, unknown>}} */ (outcome.body);
-      if (body.runId !== runId) return { kind: 'unavailable' };
+      if (body.runId !== runId) return { kind: 'unavailable', cause: 'contract' };
       return { kind: 'output', output: body.output, digest: outcome.digest };
     },
   };

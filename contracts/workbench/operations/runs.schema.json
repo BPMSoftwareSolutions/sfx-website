@@ -124,7 +124,10 @@
         },
         "counts": {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
           "required": [
             "all",
             "not-fulfilled",
@@ -134,10 +137,6 @@
           ],
           "propertyNames": {
             "$ref": "#/$defs/filter"
-          },
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 0
           },
           "$comment": "How many of the person's runs each filter shows."
         },
@@ -440,6 +439,38 @@
                   "not-read"
                 ],
                 "$comment": "ok: it answered just now. kept: what it answered is in the kept account. none: it answered nothing yet (no document, no output, no chunks). unavailable: it failed, broke its contract or passed its bound, and nothing of it is used (H4). not-read: this page did not need it."
+              },
+              "cause": {
+                "enum": [
+                  "failed",
+                  "contract",
+                  "bound"
+                ],
+                "$comment": "Why the read was unavailable (7.8: \"unavailable and says which\"; src/sfx-api/client.js ReadFailure): failed, no answer to use (a timeout, the network, a status, a refusal); contract, an answer outside its contract (not JSON, a body its contract refuses, an answer about another run, chunks that are not what they say); bound, an answer past its response bound or expanding past its decoded bound. Nothing of the answer is carried (H4)."
+              }
+            },
+            "if": {
+              "type": "object",
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "cause"
+              ]
+            },
+            "else": {
+              "not": {
+                "type": "object",
+                "required": [
+                  "cause"
+                ]
               }
             }
           },

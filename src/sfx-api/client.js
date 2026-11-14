@@ -47,6 +47,27 @@ import { describeErrors } from '../lib/validate.js';
  */
 
 /**
+ * Why a read brought no usable answer, as the closed code a page states (docs/incident-operations-plan.md 7.8: "A read that
+ * fails, breaks its contract or passes its bound is unavailable and says which"): failed, no answer to use (a timeout, the
+ * network, a status or a refusal); contract, an answer outside its contract (not JSON, a body its contract refuses, an
+ * answer about another run); bound, an answer past its response bound or one that expands past its decoded bound. Nothing
+ * of a broken answer is carried with it (H4).
+ * @typedef {'failed'|'contract'|'bound'} ReadFailure
+ */
+
+/**
+ * The cause of a call that brought no answer: the client's own outcome, as a ReadFailure.
+ * @param {Exclude<Outcome, {kind: 'answer'}>} outcome
+ * @returns {ReadFailure}
+ */
+export function failureOf(outcome) {
+  if (outcome.kind !== 'unavailable') return 'failed';
+  if (outcome.reason === 'too-large') return 'bound';
+  if (outcome.reason === 'contract' || outcome.reason === 'not-json') return 'contract';
+  return 'failed';
+}
+
+/**
  * The outcome of opening a stream operation: `stream` with the response, whose body the caller reads and cancels;
  * otherwise a call's outcome (a refusal, unavailable, invalid-request).
  * @typedef {{kind: 'stream', response: Response} | Exclude<Outcome, {kind: 'answer'}>} OpenOutcome

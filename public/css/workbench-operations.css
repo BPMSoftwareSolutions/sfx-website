@@ -1511,6 +1511,8 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
 .wb-rn-top-m a{color:var(--accent-light);text-decoration:underline;text-underline-offset:2px}
 .wb-rn-banner{display:grid;gap:8px;min-width:0}
 .wb-rn-check{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;min-width:0}
+.wb-rn-why{list-style:none;display:grid;gap:6px;margin:0;padding:0;min-width:0}
+.wb-rn-why>li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;line-height:1.5;color:var(--text)}
 .wb-rn-body{display:grid;gap:0;min-width:0}
 /* A code no published view labels: shown as itself, neutral. */
 .wb-code-raw code{font-size:11px;color:var(--text)}
