@@ -66,6 +66,8 @@ This behavior implements the older GD7 rule deliberately. The new target changes
 
 **Close when:** the estate supplies progression and assessment with verified evidence; the consumer displays it. Local run progress can remain visibly distinct. The schema's receipt requirement must be backed by observed estate delivery, not metadata attached to the old computation.
 
+**Status (2026-11-14, the authoring conformance build):** consumer side built (`0f4f32f`, `447149c`, merged `8265417`). The board shows estate decisions with receipts and computes no progression or assessment; the action `program-decision` ("Ask the estate") reads a decision through an approved run, and `workbench/program-decision` v1 fixes where the record sits. Each claim is bound to one delivered decision record (`observed/consumer-decision-delivery`, `consumer-decision-cases`); a diagnostic-fields-only counterexample is refused in the crawl. The estate does not yet supply the decisions: the catalogue read that day (840 entries) has no capability that issues program progression, so the estate query `read-program-decision` (flight Q7, family `program-decision`) is authored offline in `scripts/gcp-integration/queries` and nothing was sent. Until it is admitted, a board shows no progression. The action is declared in the crawl's policy only; shipped policy declares none. This is not a claim that F02 is closed in production.
+
 ### F03 — The outcome foundation is bypassed before rendering
 
 **Priority: architectural blocker. C04/C09.**
@@ -75,6 +77,8 @@ This behavior implements the older GD7 rule deliberately. The new target changes
 With the route-shaped example from `contracts/external/sfx-api/output.schema.json`, direct classification of the nested document identifies its outcome contract. `outcomesOf` with the same envelope produces prose and performs no published-view lookup. The new continuity observation joins API delivery, stored turns and rendered models by run ID and requires exact structural preservation. Current reduced fields and summaries fail it.
 
 **Close when:** introduce a bounded, versioned structured-retention or retrievable-artifact contract; preserve the source through storage, live display, history, editor samples and proposal consumption. All surfaces use the shared classifier/resolver. Keep explicit truncation, raw evidence and mismatch behavior. Do not merely pass a transient structured argument in one live view.
+
+**Status (2026-11-14, the authoring conformance build):** the first pass (`a36f8a1`, merged `bb14369`) added `workbench/retained-result` v1 and a shared `structuredFit`, with every surface through the shared classifier and resolver, but did not close F03: an API-valid 59,714-byte outcome past 2,000 members was omitted. The follow-up on `ac-co` (`8de4ad8`) keeps the exact JSON in per-run `workbench/retained-outcome` v1 documents, bounded by the API's delivery bound, and draws it whole in Raw data and the run page's Data view, under unchanged continuity v1. Counterexamples of 59,714 bytes and of 2,097,152 bytes (the `readRunOutput` bound) run through the crawl, and each rendered surface is required independently. Whether the observation is green is in [authoring governance](authoring-governance.md), Verified result.
 
 ### F04 — Runtime presentation exists, but estate-owned experience delivery does not
 
@@ -143,6 +147,8 @@ The owner's supplied incident-build account names six such operations. That late
 
 **Validation of F08, 2026-11-14:** the generic source/registry suite (`node --test test/contracts/contracts.test.js test/contracts/boundaries.test.js`) reports 195 passes and one intended failure: the permitted surface includes `readRunPage`. The observed suite reports 107 passes and three failing contracts (plus their parent): the new exercised-surface check and the two earlier continuity/provenance targets. No skips or todos. The shipped surface passes; strict schema compilation, examples and boundary registration pass. Generation freshness, direct TypeScript checking, the version gate against `HEAD` (316 authored contracts) and whitespace checking pass. These are the affected checks, not a claim that the full suite was rerun for F08.
 
+**Status (2026-11-14, the authoring conformance build):** the F08 correction (`22fc42b`) is merged into the build (`3432ecf`); the boundary's shipped, permitted and exercised checks and the authoring independence observation were green at that merge (467 tests, 458 passing; the failures were the then-pending checks of other tracks). The authoring build adds no Host operation: the program decision and the retained page are estate capabilities read through approved runs, and the transport release script uses only the established admission and output reads.
+
 ## Did `/designs/*` cause this?
 
 See also F08 above: the consumer's own API policy and fake were another propagation path, independent of prototype copying.
@@ -169,13 +175,13 @@ The initial change adds **two observed target contracts**, registered in the exi
 | Requirement | Current enforcement | Remaining gap |
 |---|---|---|
 | Boundary registration, examples, source validation | Existing generic contract suite | Shape coverage is not ownership coverage |
-| Nested outcome preservation | New `consumer-outcome-continuity` observation, initially red | Reference retrieval, limits, history/editor/Composer continuity |
-| Progression/assessment provenance | New `consumer-program-authority` observation, initially red | Verified estate origin and evidence resolution; current target is a necessary structural gate |
+| Nested outcome preservation | `consumer-outcome-continuity`, initially red; `workbench/retained-outcome` v1 keeps the exact JSON per run (2026-11-14) with 59,714-byte and 2,097,152-byte counterexamples in the crawl | Reference retrieval beyond the API's delivery bound; Composer continuity |
+| Progression/assessment provenance | `consumer-program-authority`, initially red; since 2026-11-14 `consumer-decision-delivery` and `consumer-decision-cases` bind every claim to one delivered decision record | The estate's decision capability (Q7 is authored, not sent); estate origin is shown by delivery, not by the receipt's shape |
 | Host transport stability (F08 addendum) | Independent `architecture/sfx-api-boundary` source and observed checks; permitted/exercised surfaces red | Migrate the old page adapter/fixtures; no invented endpoint may be admitted into the baseline |
 | Supported declaration change without consumer release | Audit evidence of build coupling only | Generic measured before/after artifact receipt and runtime declaration delivery |
 | Whole-experience compatibility | Existing primitive schema rejection only | Runtime negotiation and unsupported-feature observations |
 | Domain sterility and independent semantics | Source review | Three independent cross-domain declarations and estate evaluation through one runner |
-| Capability authoring (2026-11-14) | Six `observed/authoring-*` contracts over contracted cases: grammar, validation fidelity, determinism, evidence binding, revisions, consumer independence (four declarations, four subjects, three profiles) | Independence red for F08's advisory read on the run path; a live estate check is seen only on a real approved run |
+| Capability authoring (2026-11-14) | The `observed/authoring-*` contracts over contracted cases (grammar, validation v3 and its 182-case corpus, determinism, evidence, revisions, independence, verification, profile scope, local stability, transport v2) | Independence red for F08's advisory read on the run path; a live estate check is seen only on a real approved run |
 
 There are no new per-domain unit tests, source-string bans, capability-name allowlists, xfails or green baselines. Adding another outcome contract to the existing crawl requires no new expectation code. Adding a new experience should extend declarative fixtures and the same generic observation mechanism. A genuinely new boundary may need an observation adapter; its rules still belong to schemas.
 
@@ -185,8 +191,8 @@ The two red contracts deliberately block the ordinary test/release gate until ad
 
 | Order | Work | Exit evidence |
 |---|---|---|
-| 1 | Preserve bounded structured outcomes through retention and every presentation surface | Continuity schema green on actual API/store/view observations, with explicit large/unavailable cases |
-| 2 | Transfer progression/assessment to estate decisions | Provenance schema green **and** evidence references verified against delivered estate decisions; completed-but-unfulfilled case cannot become answered |
+| 1 | Preserve bounded structured outcomes through retention and every presentation surface | Continuity schema green on actual API/store/view observations, with explicit large/unavailable cases. **Built 2026-11-14** (`a36f8a1` and the `ac-co` follow-up `8de4ad8`); green or red as recorded in [governance](authoring-governance.md) |
+| 2 | Transfer progression/assessment to estate decisions | Provenance schema green **and** evidence references verified against delivered estate decisions; completed-but-unfulfilled case cannot become answered. **Consumer side built 2026-11-14** (`0f4f32f`, `447149c`); the estate's decision capability (Q7) is authored and not sent |
 | 3 | Establish admitted runtime experience/presentation/action declarations through the published Host API | Versioned declaration and compatibility contracts; unsupported feature yields explicit incompatibility; no invented API operation |
 | 4 | Remove supported estate identities from consumer build inputs | Identity changes and lifecycle operations leave source/generated assets and consumer bundle unchanged |
 | 5 | Consolidate downstream mappings and design prototypes onto shared primitives | One resolver/formatter/renderer path; presentation differences expressed by declarations; token/form derivation reused |
