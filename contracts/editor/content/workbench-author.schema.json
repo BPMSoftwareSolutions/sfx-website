@@ -1470,11 +1470,11 @@
                 }
               ],
               "maxLength": 1200,
-              "pattern": "\\{request\\}",
+              "pattern": "^(?=[\\s\\S]*\\{digest\\})(?=[\\s\\S]*\\{bytes\\})(?![\\s\\S]*\\{request\\})",
               "not": {
                 "pattern": "(?:^|[^a-z0-9-])[a-z][a-z0-9]*(?:-[a-z0-9]+){2,}(?:[^a-z0-9-]|$)"
               },
-              "$comment": "The check objective template: the request text replaces {request} verbatim and the concern replaces {concern}. Like all workbench copy (X1), no string shaped like a capability id: OV3 chooses the estate capability, and the evidence binds by the exact request text only.",
+              "$comment": "The check objective template (plan 6.6): the concern replaces {concern}, the request's digest {digest} and its bytes {bytes}. It names the request and never holds it ({request} is refused): the exact request travels as the turn's attachment. Like all workbench copy (X1), no string shaped like a capability id: OV3 chooses the estate capability, and the evidence binds by the request's digest.",
               "type": "string"
             },
             "title": {
@@ -1485,7 +1485,7 @@
               "$comment": "The label of the exact request a check's turn carries ({concern})."
             }
           },
-          "$comment": "How a check travels (src/server/workbench/authoring-requests.js admissionFor): the objective template, the proposed turn's title and the attachment's label."
+          "$comment": "How a check travels (src/server/workbench/authoring-requests.js admissionFor): the objective template (naming the concern, digest and bytes), the proposed turn's title and the attachment's label."
         },
         "revisions": {
           "type": "object",

@@ -344,7 +344,7 @@
       }
     },
     "delivery": {
-      "objective": "Check a capability draft's {concern} with the estate's own capability that composes a capability's {concern}. Call it once, with this exact text as its input (do not change a character), and answer with its result:\n\n{request}",
+      "objective": "Check a capability draft's {concern} with the estate's own capability that composes a capability's {concern}. The exact request is attached to this turn ({bytes} bytes, {digest}). Call it once, with the attached request as its input, exactly as attached (do not change a character), and answer with its result.",
       "title": "Estate check of a capability draft",
       "label": "Exact {concern} request"
     },
@@ -438,7 +438,7 @@
     "not-json": "That is not JSON.",
     "unsupported-grammar": "That document names a grammar or version the website does not support, so nothing was imported.",
     "outside-grammar": "That document has members the grammar does not declare, so nothing was imported.",
-    "check-too-large": "That request is longer than an objective can carry, so no check was asked for.",
+    "check-too-large": "That request is larger than the complete admission may be, so no check was asked for. Nothing was cut and your draft is unchanged.",
     "needs-identity": "Drafts are kept for a SideFX identity. Sign in with SideFX.",
     "disabled": "Runs are off while SideFX sign-in is off, so checks cannot be asked for.",
     "busy": "The draft's conversation has a turn in flight. Wait for it, then ask again.",

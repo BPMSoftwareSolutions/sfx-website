@@ -16,12 +16,14 @@
  *   view          the requests part of the draft's view data (workbench/author/requests v1)
  *
  * One generic projection (../../lib/authoring-projection.js) applies every form, the grammar's included: no form is
- * special-cased and no member name of a declared form is known here. The TR track fills admissionFor's carrier and
- * measurement (the serialized-admission helper in src/sfx-api/runs.js); until then a request is carried in the objective
- * template, offered while the objective fits policy limits.objectiveMaxChars.
+ * special-cased and no member name of a declared form is known here. A request travels as the turn's attachment and is
+ * admitted by its approval to OV3's declared payload contract (src/lib/admission-body.js builds both the admission sent
+ * and the one measured here); the objective never carries it.
  */
 import { CHECK_CONCERNS, GRAMMAR, canonicalDigest, sha256 } from '../../lib/authoring.js';
 import { project } from '../../lib/authoring-projection.js';
+import { admissionBodyOf, bytesOf } from '../../lib/admission-body.js';
+import { principalOf } from './store.js';
 
 /**
  * @typedef {import('../../lib/authoring.js').CheckConcern} CheckConcern
@@ -166,15 +168,25 @@ export function createRequests({ policy, profiles, judges = null }) {
   }
 
   /**
-   * How a request travels: the objective, the turn's title and the attachment, measured against the budget.
+   * How a request travels (plan 6.6): as the turn's attachment, the exact request text, never inside the objective. The
+   * objective is the copy template naming the concern, the digest and the bytes only. fits: the request within the
+   * attachment budget, the objective within the objective bound, and the complete serialized admission, built exactly as
+   * the admission will be (src/lib/admission-body.js) and measured in UTF-8 bytes, within authoring.delivery.admissionMaxBytes.
+   * Over a budget it is not offered (ask answers check-too-large); nothing is truncated.
    * @param {string} principalId @param {RequestOf} request @param {any} words content/workbench-author (draft.delivery, draft.concerns)
    * @returns {Promise<Delivery>}
    */
   async function admissionFor(principalId, request, words) {
-    void principalId;
     const d = words.draft.delivery;
-    const objective = d.objective.split('{concern}').join(words.draft.concerns[request.concern]).split('{request}').join(request.text);
-    return { objective, title: d.title, fits: [...objective].length <= policy.limits.objectiveMaxChars };
+    const fill = (/** @type {string} */ template) => template.split('{concern}').join(words.draft.concerns[request.concern]);
+    const objective = fill(d.objective).split('{digest}').join(request.digest).split('{bytes}').join(String(request.bytes));
+    /** @type {Attachment} */
+    const attachment = { mediaType: 'application/json', text: request.text, digest: request.digest, bytes: request.bytes, label: fill(d.label) };
+    const admissionBytes = bytesOf(admissionBodyOf(policy.ov3, { objective, principalId: principalOf(principalId), input: request.text }));
+    const fits = request.bytes <= policy.authoring.delivery.attachmentMaxBytes
+      && admissionBytes <= policy.authoring.delivery.admissionMaxBytes
+      && [...objective].length <= policy.limits.objectiveMaxChars;
+    return { objective, title: d.title, attachment, admissionBytes, fits };
   }
 
   /**

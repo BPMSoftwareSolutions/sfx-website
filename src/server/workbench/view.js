@@ -123,6 +123,7 @@ function turnOf(turn, latest, live, scope, names, drawn) {
   return {
     turnId: turn.turnId,
     ...(turn.objective !== undefined ? { objective: turn.objective } : {}),
+    ...(turn.attachment ? { attachment: turn.attachment } : {}),
     phase: turn.phase,
     createdAt: turn.createdAt,
     latest,

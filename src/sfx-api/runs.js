@@ -24,6 +24,7 @@
 
 import { schemas } from '../generated/sfx-api.js';
 import { failureOf } from './client.js';
+import { admissionBodyOf, bytesOf } from '../lib/admission-body.js';
 
 /**
  * @typedef {'timeout'|'network'|'status'|'not-json'|'too-large'|'contract'} UnavailableReason
@@ -95,20 +96,17 @@ export function createRuns({ client, policy }) {
      * A turn that continues a kept continuation (docs/incident-operations-plan.md 7.8, RN3; U23) is admitted to the input
      * contract OV3 declares for it (policy ov3.continuationContract), with OV3's own conversation id and the person's
      * principal beside the original objective (external/sfx-api/admission v2).
-     * @param {{objective: string, token: string, idempotencyKey: string, continuation?: {conversationId: string, principalId: string}}} req
+     * A turn that carries its exact request as an attachment (an authoring check's, docs/authoring-conformance-plan.md 6.6)
+     * is admitted to policy ov3.payloadContract with the objective, the person and the request text verbatim as
+     * payload.input (external/sfx-api/admission v3). The complete serialized body is measured against policy
+     * authoring.delivery.admissionMaxBytes first: over it, nothing is truncated and nothing is sent (invalid-request).
+     * @param {{objective: string, token: string, idempotencyKey: string, continuation?: {conversationId: string, principalId: string}, attachment?: {text: string, principalId: string}}} req
      * @returns {Promise<Admission>}
      */
-    async admit({ objective, token, idempotencyKey, continuation }) {
+    async admit({ objective, token, idempotencyKey, continuation, attachment }) {
       // Everything but the objective is the policy's fixed entry; the admission contract pins the same values.
-      const body = {
-        object: entry.object,
-        operation: entry.operation,
-        subject: entry.capability,
-        namespace: entry.namespace,
-        input: continuation
-          ? { contractId: entry.continuationContract, payload: { conversationId: continuation.conversationId, objective, principalId: continuation.principalId } }
-          : { contractId: entry.inputContract, payload: { objective } },
-      };
+      const body = admissionBodyOf(entry, { objective, ...(continuation ? { continuation } : {}), ...(attachment ? { input: attachment.text, principalId: attachment.principalId } : {}) });
+      if (attachment && bytesOf(body) > policy.authoring.delivery.admissionMaxBytes) return { kind: 'invalid-request' };
       return admissionOf(await client.call('admitRun', { answer: 'admitted', request: { contract: 'admission', body }, token, idempotencyKey }));
     },
 

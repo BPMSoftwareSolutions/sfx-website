@@ -366,6 +366,10 @@
         "uncertain": {
           "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/uncertain"
         },
+        "attachment": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/conversation/v6.json#/$defs/turn/properties/attachment",
+          "$comment": "An objective turn that carries its exact request (an authoring check): shown completely on its approval card, so the approval covers exactly those bytes."
+        },
         "live": {
           "type": "object",
           "additionalProperties": false,

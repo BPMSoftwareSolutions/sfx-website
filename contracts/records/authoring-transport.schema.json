@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/records/authoring-transport/v1.json",
+  "title": "Authoring transport release qualification record",
+  "description": "docs/records/authoring-transport-<date>[-n].json, written by scripts/records/authoring-transport.mjs (docs/authoring-conformance-plan.md 6.6, release qualification) from an authorized execution through the installed SideFX CLI's session: the consumer's own admission code (src/lib/admission-body.js, src/sfx-api/runs.js) admits one large and one expanding request to OV3 on the established path, each carried as the payload of objective-pursuit-request.v1, then reads each run's output back and compares the final CALL's input with the request admitted. Forwarding is proven only by that readback: a fake cannot establish it, and a budget the consumer chose is not a Host cap. The record keeps byte counts, digests, dispositions and verdicts; never a token, a principal, a run id, an objective or any of the request's or the output's content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record",
+    "format",
+    "recordedAt",
+    "api",
+    "website",
+    "signIn",
+    "budget",
+    "cases",
+    "qualified",
+    "seconds"
+  ],
+  "properties": {
+    "record": {
+      "const": "authoring-transport"
+    },
+    "format": {
+      "const": 1
+    },
+    "recordedAt": {
+      "$ref": "https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant",
+      "$comment": "When the run started, UTC."
+    },
+    "api": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^[a-z0-9.-]+(?::[0-9]{1,5})?$",
+      "$comment": "The API's host (the CLI session's endpoint)."
+    },
+    "website": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{4,40}$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "$comment": "The website's commit the script ran from."
+    },
+    "signIn": {
+      "const": "cli-session"
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "admissionMaxBytes",
+        "attachmentMaxBytes"
+      ],
+      "properties": {
+        "admissionMaxBytes": {
+          "type": "integer",
+          "minimum": 4096,
+          "maximum": 2228224,
+          "$comment": "policy/workbench authoring.delivery.admissionMaxBytes as the run applied it."
+        },
+        "attachmentMaxBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1048576,
+          "$comment": "policy/workbench authoring.delivery.attachmentMaxBytes as the run applied it."
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "prefixItems": [
+        {
+          "properties": {
+            "kind": {
+              "const": "large"
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/case"
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "expanding"
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/case"
+            }
+          ],
+          "type": "object"
+        }
+      ],
+      "items": false,
+      "$comment": "One large request near the attachment bound, then one whose serialization expands (quotes and backslashes, each doubled by the admission's string embedding)."
+    },
+    "qualified": {
+      "type": "boolean",
+      "$comment": "True only when every case was offered within the budget, admitted, read back and its final CALL's input was the exact request. False leaves transport qualification open (plan 6.6): it is never a limitation to accept."
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "qualified": {
+            "const": true
+          }
+        },
+        "required": [
+          "qualified"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "offered": {
+                  "const": true
+                },
+                "admitted": {
+                  "const": true
+                },
+                "readBack": {
+                  "const": true
+                },
+                "forwardedExact": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "requestBytes",
+        "requestDigest",
+        "objectiveChars",
+        "admissionBytes",
+        "offered",
+        "admitted",
+        "readBack",
+        "forwardedExact"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "large",
+            "expanding"
+          ]
+        },
+        "requestBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576,
+          "$comment": "The exact request's UTF-8 length."
+        },
+        "requestDigest": {
+          "$ref": "#/$defs/digest",
+          "$comment": "utf8-text.v1 over the exact request."
+        },
+        "objectiveChars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000,
+          "$comment": "The objective carried beside it: never the request."
+        },
+        "admissionBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2228224,
+          "$comment": "The complete serialized admission, UTF-8, escaping and envelope included."
+        },
+        "expansion": {
+          "type": "number",
+          "minimum": 0,
+          "$comment": "admissionBytes over requestBytes."
+        },
+        "offered": {
+          "type": "boolean",
+          "$comment": "The consumer's own delivery (requests.admissionFor) fits both budgets: otherwise nothing is sent."
+        },
+        "admitted": {
+          "type": "boolean",
+          "$comment": "The Host answered a run id for the admission."
+        },
+        "admission": {
+          "enum": [
+            "admitted",
+            "refused",
+            "ended",
+            "uncertain",
+            "invalid-request",
+            "not-sent"
+          ],
+          "$comment": "The consumer's own admission disposition (src/sfx-api/runs.js)."
+        },
+        "refusalStatus": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599
+        },
+        "refusalCode": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,79}$"
+        },
+        "run": {
+          "enum": [
+            "completed",
+            "failed",
+            "running",
+            "unread"
+          ],
+          "$comment": "The run's state when the readback ended; running: the bounded wait ran out."
+        },
+        "readBack": {
+          "type": "boolean",
+          "$comment": "The run's output was read and held a final CALL."
+        },
+        "finalCallInputBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "finalCallInputDigest": {
+          "$ref": "#/$defs/digest",
+          "$comment": "utf8-text.v1 over the text the final CALL received as its input."
+        },
+        "forwardedExact": {
+          "type": "boolean",
+          "$comment": "The final CALL's input is exactly the request admitted (digests equal)."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "offered": {
+                "const": false
+              }
+            },
+            "required": [
+              "offered"
+            ]
+          },
+          "then": {
+            "properties": {
+              "admitted": {
+                "const": false
+              },
+              "admission": {
+                "const": "not-sent"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "forwardedExact": {
+                "const": true
+              }
+            },
+            "required": [
+              "forwardedExact"
+            ]
+          },
+          "then": {
+            "required": [
+              "finalCallInputDigest",
+              "finalCallInputBytes",
+              "expansion"
+            ],
+            "properties": {
+              "readBack": {
+                "const": true
+              },
+              "admitted": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "record": "authoring-transport",
+      "format": 1,
+      "recordedAt": "2026-11-14T12:00:00.000Z",
+      "api": "api.example.test",
+      "website": "0b12a48",
+      "signIn": "cli-session",
+      "budget": {
+        "admissionMaxBytes": 589824,
+        "attachmentMaxBytes": 262144
+      },
+      "cases": [
+        {
+          "kind": "large",
+          "requestBytes": 260000,
+          "requestDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "objectiveChars": 330,
+          "admissionBytes": 260700,
+          "expansion": 1.0027,
+          "offered": true,
+          "admission": "admitted",
+          "admitted": true,
+          "run": "completed",
+          "readBack": true,
+          "finalCallInputBytes": 260000,
+          "finalCallInputDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "forwardedExact": true
+        },
+        {
+          "kind": "expanding",
+          "requestBytes": 262000,
+          "requestDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "objectiveChars": 330,
+          "admissionBytes": 524900,
+          "expansion": 2.0034,
+          "offered": true,
+          "admission": "admitted",
+          "admitted": true,
+          "run": "completed",
+          "readBack": true,
+          "finalCallInputBytes": 262000,
+          "finalCallInputDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "forwardedExact": true
+        }
+      ],
+      "qualified": true,
+      "seconds": 90.5
+    }
+  ]
+}
