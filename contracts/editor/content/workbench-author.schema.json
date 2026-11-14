@@ -1178,7 +1178,10 @@
           "required": [
             "lede",
             "state",
+            "staleWhy",
             "facts",
+            "earlier",
+            "deliveries",
             "forms"
           ],
           "properties": {
@@ -1206,18 +1209,44 @@
               },
               "$comment": "One message per profile assessment state (workbench/authoring-verification v1 profileState)."
             },
+            "staleWhy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "candidate",
+                "profile"
+              ],
+              "properties": {
+                "candidate": {
+                  "$ref": "#/$defs/words"
+                },
+                "profile": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "Why an assessment is stale: made for an earlier candidate, or against another profile pin than the forms in use."
+            },
             "facts": {
               "type": "object",
               "additionalProperties": false,
               "required": [
                 "profile",
+                "candidate",
+                "request",
                 "run",
                 "output",
                 "obligations",
+                "noObligations",
                 "obligation"
               ],
               "properties": {
                 "profile": {
+                  "$ref": "#/$defs/words"
+                },
+                "candidate": {
+                  "$ref": "#/$defs/words"
+                },
+                "request": {
                   "$ref": "#/$defs/words"
                 },
                 "run": {
@@ -1227,6 +1256,9 @@
                   "$ref": "#/$defs/words"
                 },
                 "obligations": {
+                  "$ref": "#/$defs/words"
+                },
+                "noObligations": {
                   "$ref": "#/$defs/words"
                 },
                 "obligation": {
@@ -1255,7 +1287,113 @@
                   "$comment": "One message per obligation state (workbench/authoring-verification v1 obligation)."
                 }
               },
-              "$comment": "What a resolved assessment shows: the profile pin it is about, the run and output it was read from, and each obligation in its state."
+              "$comment": "What a resolved assessment shows: the profile pin it is about, the candidate and request it was made for, the run and output it was read from, and each obligation in its state."
+            },
+            "earlier": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "heading",
+                "lede"
+              ],
+              "properties": {
+                "heading": {
+                  "$ref": "#/$defs/words"
+                },
+                "lede": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              "$comment": "Every earlier accepted assessment, kept as made and marked for the current candidate and forms."
+            },
+            "deliveries": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "heading",
+                "lede",
+                "check",
+                "outcome",
+                "why"
+              ],
+              "properties": {
+                "heading": {
+                  "$ref": "#/$defs/words"
+                },
+                "lede": {
+                  "$ref": "#/$defs/words"
+                },
+                "check": {
+                  "$ref": "#/$defs/words"
+                },
+                "outcome": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "retained",
+                    "conflict",
+                    "not-kept",
+                    "refused"
+                  ],
+                  "properties": {
+                    "retained": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "conflict": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "not-kept": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "refused": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "One message per delivery outcome (workbench/authoring-profile v1 outcome)."
+                },
+                "why": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "conflict",
+                    "not-kept",
+                    "result-omitted",
+                    "not-a-delivery",
+                    "definition-mismatch",
+                    "digest-mismatch",
+                    "profile-mismatch",
+                    "nonconforming"
+                  ],
+                  "properties": {
+                    "conflict": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "not-kept": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "result-omitted": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "not-a-delivery": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "definition-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "digest-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "profile-mismatch": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "nonconforming": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "$comment": "Why a delivered definition is not kept: one message per outcome that keeps nothing and per refusal (workbench/authoring-profile v1 refusal)."
+                }
+              },
+              "$comment": "What became of each answered profile check's delivered definition: kept, or why not."
             },
             "forms": {
               "type": "object",
@@ -1265,10 +1403,14 @@
                 "lede",
                 "grammar",
                 "profile",
+                "concerns",
+                "noConcerns",
                 "inUse",
                 "use",
                 "notApplicable",
-                "none"
+                "notKept",
+                "none",
+                "noProfile"
               ],
               "properties": {
                 "heading": {
@@ -1283,6 +1425,12 @@
                 "profile": {
                   "$ref": "#/$defs/words"
                 },
+                "concerns": {
+                  "$ref": "#/$defs/words"
+                },
+                "noConcerns": {
+                  "$ref": "#/$defs/words"
+                },
                 "inUse": {
                   "$ref": "#/$defs/words"
                 },
@@ -1292,7 +1440,13 @@
                 "notApplicable": {
                   "$ref": "#/$defs/words"
                 },
+                "notKept": {
+                  "$ref": "#/$defs/words"
+                },
                 "none": {
+                  "$ref": "#/$defs/words"
+                },
+                "noProfile": {
                   "$ref": "#/$defs/words"
                 }
               }

@@ -108,12 +108,13 @@ textarea.wb-au-input{resize:vertical}
 /* ---- part: profile (contracts/workbench/author/profile; src/views/workbench/author-profile.js). The PR track's section. ---- */
 .wb-au-profile{display:flex;flex-direction:column;gap:10px}
 .wb-au-profile-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13.5px}
-.wb-au-chip.is-unresolved,.wb-au-chip.is-pending{border-color:var(--line-2);color:var(--muted)}
-.wb-au-chip.is-verified,.wb-au-chip.is-fulfilled{border-color:rgba(var(--green-rgb),.45);color:var(--green)}
-.wb-au-chip.is-refused{border-color:var(--danger-line);color:var(--danger)}
-.wb-au-obligations,.wb-au-forms{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.wb-au-obligations li,.wb-au-forms-opt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
-.wb-au-obligations code,.wb-au-forms-opt code{font-family:var(--mono);font-size:12px;color:var(--text)}
+.wb-au-chip.is-unresolved,.wb-au-chip.is-pending,.wb-au-chip.is-not-kept{border-color:var(--line-2);color:var(--muted)}
+.wb-au-chip.is-verified,.wb-au-chip.is-fulfilled,.wb-au-chip.is-retained{border-color:rgba(var(--green-rgb),.45);color:var(--green)}
+.wb-au-chip.is-refused,.wb-au-chip.is-conflict{border-color:var(--danger-line);color:var(--danger)}
+.wb-au-obligations,.wb-au-forms,.wb-au-assessments,.wb-au-deliveries{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.wb-au-obligations li,.wb-au-forms-opt,.wb-au-assessments li,.wb-au-deliveries li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.wb-au-obligations code,.wb-au-forms-opt code,.wb-au-assessments code,.wb-au-deliveries code{font-family:var(--mono);font-size:12px;color:var(--text);overflow-wrap:anywhere}
+.wb-au-why{flex-basis:100%;color:var(--muted);font-size:12.5px}
 .wb-au-forms-opt.is-current{border-color:rgba(var(--accent-rgb),.45);background:var(--panel-2)}
 /* ---- end part: profile ---- */
 
