@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json",
+  "title": "Incident operations: shared record definitions",
+  "description": "The definitions the incident operations record contracts share (docs/incident-operations-plan.md 4.2, 4.3 rule 2, 7.6): identities, digests, the cohort, an evidence reference, an obligation, a severity with its criteria, the closed lists of signal kinds, condition, recovery, act and authority codes. Proposals of the plan, not declared to the estate: each record contract is declared by its unit (section 9), with its build. Only keywords the estate’s validator admits appear here and in every record contract: no x- keyword, no format, no patternProperties, propertyNames or exclusive bounds, since the estate refuses a value checked against a schema that carries a keyword outside its vocabulary (FE7, docs/records/incident-evidence-2026-11-14.json). A record contract declared to the estate carries these definitions inlined (its declared text is the schema without identity and annotations, as build.mjs derives it): no $ref to this file reaches the estate.",
+  "$defs": {
+    "instant": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$",
+      "$comment": "An instant, UTC."
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "recordId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9.:-]*$",
+      "$comment": "A record’s identity in the estate: a UUID, or a lower-case id an act or a communication is named by."
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "capabilityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9][a-z0-9.-]*$",
+      "$comment": "A declared id: a service, a source, a protocol, a scenario, a profile. A source is an identifier as answered, never an enum (4.3)."
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,79}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+      "$comment": "Words a record carries: a statement, a line, a basis."
+    },
+    "cohort": {
+      "enum": [
+        "SERVICE",
+        "REHEARSAL"
+      ],
+      "$comment": "RI15: every record names its cohort, so a rehearsal is never counted with real ones."
+    },
+    "principal": {
+      "$ref": "#/$defs/uuid",
+      "$comment": "A person’s principal id."
+    },
+    "by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "run"
+      ],
+      "properties": {
+        "capability": {
+          "$ref": "#/$defs/capabilityId"
+        },
+        "run": {
+          "$ref": "#/$defs/uuid"
+        }
+      },
+      "$comment": "The capability run that produced the record."
+    },
+    "signalKind": {
+      "enum": [
+        "SERVICE",
+        "PHYSICAL",
+        "PROVIDER"
+      ],
+      "$comment": "RI1: the three kinds of signal (3.3), never merged: meaning, so a closed list."
+    },
+    "conditionState": {
+      "enum": [
+        "WITHIN_OBJECTIVE",
+        "AT_RISK",
+        "DEGRADED",
+        "UNAVAILABLE",
+        "UNOBSERVED"
+      ],
+      "$comment": "RI5: UNOBSERVED is a state of its own."
+    },
+    "recoveryState": {
+      "enum": [
+        "UNVERIFIED",
+        "VERIFIED",
+        "NOT_RESTORED"
+      ],
+      "$comment": "RI6: a successful restart leaves it UNVERIFIED."
+    },
+    "actKind": {
+      "enum": [
+        "REPEAT_READ",
+        "CONTINUE_RETAINED",
+        "NEW_EFFECT"
+      ],
+      "$comment": "The three kinds of act (3.2): repeating a read, continuing retained work, starting a new effect."
+    },
+    "authorityKind": {
+      "enum": [
+        "DELEGATED",
+        "APPROVAL"
+      ],
+      "$comment": "RI3: delegated in advance by a response profile, or approved by a person."
+    },
+    "personName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "label",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "signal",
+            "source",
+            "record",
+            "trace",
+            "flight",
+            "run",
+            "digest",
+            "state"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "value": {
+          "$ref": "#/$defs/text"
+        },
+        "owner": {
+          "$ref": "#/$defs/principal",
+          "$comment": "Whose run a run reference is, so the workbench links it only for its owner (RI11)."
+        }
+      },
+      "$comment": "One fact a statement, an effect or a finding rests on (4.3 rule 2): a source’s identity, a run, a digest, a record or a state."
+    },
+    "signalRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signalId",
+        "source",
+        "sourceIdentity",
+        "kind"
+      ],
+      "properties": {
+        "signalId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "source": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sourceIdentity": {
+          "$ref": "#/$defs/sourceIdentity"
+        },
+        "kind": {
+          "$ref": "#/$defs/signalKind"
+        }
+      },
+      "$comment": "RI1: a signal named with its source’s own identity for it and its kind, through every correlation; never a copy of the signal."
+    },
+    "sourceIdentity": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+      "$comment": "The source’s own identity for what it reported (Cloud Monitoring’s incident_id, a run and step, a Service Health event name)."
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "state",
+        "owner"
+      ],
+      "properties": {
+        "obligationId": {
+          "$ref": "#/$defs/recordId"
+        },
+        "run": {
+          "$ref": "#/$defs/uuid"
+        },
+        "service": {
+          "$ref": "#/$defs/identifier"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "THREATENED",
+            "MET",
+            "LATE",
+            "MISSED"
+          ],
+          "$comment": "RI7: threatened while the request is open; met, late or missed at its end, kept apart."
+        },
+        "at": {
+          "$ref": "#/$defs/instant"
+        },
+        "deliveredAt": {
+          "$ref": "#/$defs/instant"
+        },
+        "lateBySeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "owner": {
+          "$ref": "#/$defs/principal"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "LATE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "deliveredAt",
+              "lateBySeconds"
+            ]
+          },
+          "$comment": "A late delivery says when it was delivered and by how much it was late."
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "MISSED"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "deliveredAt"
+                  ]
+                },
+                {
+                  "required": [
+                    "lateBySeconds"
+                  ]
+                }
+              ]
+            }
+          },
+          "$comment": "A missed obligation was never delivered: recovery erases nothing (RI7)."
+        }
+      ],
+      "$comment": "A promised experience owed to someone: one request of a declared service (3.2)."
+    },
+    "severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "criteria"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "criterion",
+              "basis"
+            ],
+            "properties": {
+              "criterion": {
+                "$ref": "#/$defs/text"
+              },
+              "basis": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          },
+          "$comment": "RI8: a severity rests on at least one criterion (composition, 4.3 rule 5)."
+        }
+      }
+    },
+    "restorationCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "observation"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "#/$defs/text"
+        },
+        "observation": {
+          "$ref": "#/$defs/capabilityId"
+        },
+        "within": {
+          "type": "integer",
+          "minimum": 1,
+          "$comment": "Seconds."
+        }
+      },
+      "$comment": "What a new observation of the promised experience must show for restoration to be verified (RV1)."
+    },
+    "predictedStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "line"
+      ],
+      "properties": {
+        "step": {
+          "enum": [
+            "SIGNAL",
+            "CONDITION",
+            "INCIDENT",
+            "RESPONSE",
+            "ADVISORY",
+            "RECOVERY",
+            "RESTORATION"
+          ]
+        },
+        "line": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "declaredBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "statement"
+      ],
+      "properties": {
+        "capability": {
+          "$ref": "#/$defs/capabilityId"
+        },
+        "statement": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "The governed change that admitted a declaration: the capability and the owner’s statement."
+    }
+  }
+}
