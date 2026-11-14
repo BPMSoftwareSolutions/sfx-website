@@ -122,14 +122,17 @@ export function verdictOf(evidence, profileId, grammar) {
 /**
  * The verification record a profile check's evidence carries when the consumer accepted it as an assessment: an exact
  * answer whose result conformed to its pinned producer schema and met the consumer minimum, and whose record is about
- * this very check (its candidate, request, run and output). Null otherwise.
+ * this very check (its candidate and request, and the run its evidence was read from). The record's invocation names
+ * the output by its canonical-json.v1 digest of the whole run output, the evidence's own outputDigest digests the bytes as
+ * delivered, another fact, and the kept evidence holds only the result: so the output is not compared here (the record is built by the
+ * consumer from this same evidence, src/lib/authoring-evidence.js, and names it). Null otherwise.
  * @param {KeptCheck} check @returns {VerificationRecord | null}
  */
 export function acceptedRecordOf(check) {
   const e = check.evidence;
   const v = e?.verification;
   if (!e || !v || e.binding !== 'exact' || e.conformance?.state !== 'conforms' || e.minimum?.state !== 'met') return null;
-  const about = v.subject.candidateDigest === check.candidateDigest && v.subject.requestDigest === check.requestDigest && v.invocation.requestDigest === check.requestDigest && v.invocation.runId === e.runId && v.invocation.outputDigest === e.outputDigest;
+  const about = v.subject.candidateDigest === check.candidateDigest && v.subject.requestDigest === check.requestDigest && v.invocation.requestDigest === check.requestDigest && v.invocation.runId === e.runId;
   return about ? v : null;
 }
 
@@ -152,7 +155,6 @@ export function assessmentsOf(drawn, current, selection, grammar, retained = [])
     if (check.concern !== 'profile') continue;
     const v = acceptedRecordOf(check);
     if (!v || !deliveryOf(check.evidence?.result, v.subject.profile.id, (d) => grammar(d, check)).ok) continue;
-    const e = /** @type {NonNullable<KeptCheck['evidence']>} */ (check.evidence);
     const verified = v.subject.candidateDigest === current && (selection.source !== 'profile' || samePin(v.subject.profile, selection.profile));
     const claimed = new Set(v.obligations.map((o) => o.id));
     const declared = retained.find((r) => samePin(r.profile, v.subject.profile))?.definition.obligations ?? [];
@@ -161,7 +163,8 @@ export function assessmentsOf(drawn, current, selection, grammar, retained = [])
       subject: structuredClone(v.subject),
       profile: structuredClone(v.subject.profile),
       obligations: [...structuredClone(v.obligations), ...declared.filter((o) => !claimed.has(o.id)).map((o) => ({ id: o.id, state: /** @type {const} */ ('pending'), evidence: [] }))],
-      evidence: { runId: e.runId, outputDigest: e.outputDigest },
+      // The read-back run and its output, as the record names them (the output by its canonical digest).
+      evidence: { runId: v.invocation.runId, outputDigest: v.invocation.outputDigest },
     });
   }
   return out;
