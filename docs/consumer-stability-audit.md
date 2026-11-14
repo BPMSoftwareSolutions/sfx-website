@@ -104,6 +104,8 @@ However, `compose-proposals.js:171`, `answersOf`, consumes `composition-change-p
 
 **Close when:** explicitly separate local draft/layout schema from admitted semantic composition, proposal and simulation contracts. Adopt published estate authority for the latter; preserve shared outcome rendering and explicit unavailable states.
 
+**Authoring follow-up (2026-11-14):** the [component port assessment](capability-authoring-port-assessment.md) inspects `sfx-platform/tools/capability-composition/components` against website revision `85f30b0`. Feature, contract and proof composition are adaptation candidates; SQL mechanics, estate reads and admission decisions are not consumer ports. It records reproduced partial-schema-validation and missing-clone-evidence defects, the existing website mechanisms to retain, and the shared observations needed before claiming a generic authoring foundation.
+
 ### F07 — Presentation decisions and constraints still live in downstream views
 
 **Priority: consolidation after authority boundaries. C03/C04.**
