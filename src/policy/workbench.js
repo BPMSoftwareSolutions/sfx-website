@@ -23,7 +23,7 @@ import { loadData } from '../lib/data.js';
  * }} OperationsPolicy
  *   The incident operations' intervals and bounds (v6, RI16; docs/incident-operations-plan.md 7.2, RD7, RD8). v7: the
  *   kept query outcome's bound and the contract id the person's advisory names in their own run's events and output.
- * @typedef {'service-conditions'|'incidents'|'incident'|'rehearsals'|'rehearsal'} QuerySurface
+ * @typedef {'service-conditions'|'incidents'|'incident'|'rehearsals'|'rehearsal'|'program'} QuerySurface
  *   The surface a declared estate query capability answers (workbench/query-capture surface; plan 3.5, RD7).
  * @typedef {{
  *   runsShown: number, accountsPerPrincipal: number, kindsMax: number, iterationsMax: number, invocationsMax: number,

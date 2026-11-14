@@ -137,6 +137,27 @@
         "NOT_FOUND",
         "INVALID_REQUEST"
       ]
+    },
+    {
+      "capabilityId": "read-program-decision",
+      "dsl": "read-program-decision.dsl",
+      "dslChars": 6354,
+      "dslDigest": "d6600071a6d784be77a727a534388cd88ab5b34b9fea2f7386859deffe02f342",
+      "statementDigest": "528c75bd6c8271d119f4f0d4ee61ff61654ea4f6c532fb4e69b53dc198ded6ea",
+      "inputContract": {
+        "id": "program-decision-request.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json",
+        "declaredTextDigest": "6756c7f0bbc4dd97fe727661406a9228298833ff06f0b47d51229a45446e70e6"
+      },
+      "outputContract": {
+        "id": "program-decision-read.v1",
+        "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json",
+        "declaredTextDigest": "211d87e4f4f10b2e86b952c4a1a58e02e6989d5f9f35bb16d907fff76bb340ce"
+      },
+      "variants": [
+        "READ",
+        "INVALID_REQUEST"
+      ]
     }
   ],
   "flights": [
@@ -281,6 +302,30 @@
         "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
         "Writes what every flight writes in the chain: the promise incident-query-read-run-advisory-r1 as a content artifact, the flight plan of agent incident-query-read-run-advisory-r1 with its review, the approval at this digest, the flight recording and its closure.",
         "Runs read-run-advisory once as the owner (step first-call-read-run-advisory): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer READ.",
+        "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
+      ]
+    },
+    {
+      "code": "Q7",
+      "capabilityId": "read-program-decision",
+      "request": "F02",
+      "agentId": "program-decision-read-program-decision-r1",
+      "promiseId": "program-decision-read-program-decision-r1",
+      "objective": "Program decision query Q7 (F02): declare read-program-decision from DSL over sql-database-reader on sfx-identity-database, read it back, prove it CONFORMANT and call it once as the owner.",
+      "planDigest": "08375f0099cda9e1e2bac714155b4908a87f1a3366530cdfe3dc67002ef403ef",
+      "steps": [
+        "declare-read-program-decision",
+        "variants-read-program-decision",
+        "prove-read-program-decision-declared",
+        "prove-read-program-decision-conformant",
+        "first-call-read-program-decision"
+      ],
+      "stepsJsonChars": 9917,
+      "effects": [
+        "Declares one new capability in the estate, read-program-decision, from read-program-decision.dsl: its root scenario with the variants READ, INVALID_REQUEST; three ports, read-program-decision-prepare and read-program-decision-return on sda-authority-transformation-port.v1 and read-program-decision-store on generic-capability-invocation.v1 bound to the PROVIDER sql-database-reader; and two new contracts, program-decision-request.v1 and program-decision-read.v1. Not MCP tooling: it is not offered to agents.",
+        "Changes no other declaration: no DEPENDENCY, PROVIDER, mechanic, runner binding, DATA_SOURCE or database object, and no existing capability or contract.",
+        "Writes what every flight writes in the chain: the promise program-decision-read-program-decision-r1 as a content artifact, the flight plan of agent program-decision-read-program-decision-r1 with its review, the approval at this digest, the flight recording and its closure.",
+        "Runs read-program-decision once as the owner (step first-call-read-program-decision): one statement on sfx-identity-database that reads the owner's own retained runs in the run evidence store and writes nothing; it must answer READ.",
         "Admits no other run. The workbench can invoke it only once its policy/workbench action is added as a data edit of its own, behind the person's approval; viewing or polling never admits it."
       ]
     }
@@ -555,6 +600,51 @@
       "file": "queries.mjs readback read-run-advisory <the fly run's output, saved>",
       "capability": "read-run-advisory",
       "expect": "the first call's outcome holds to run-advisory-read.v1: the unit closes (7.6)"
+    },
+    {
+      "file": "C-compile-read-program-decision.json",
+      "capability": "compile-capability-dsl",
+      "expect": "COMPILED with no diagnostics (read only; before Q7)"
+    },
+    {
+      "file": "Q7-1-promise.json",
+      "capability": "apply-declared-change",
+      "expect": "$.disposition = COMMITTED"
+    },
+    {
+      "file": "Q7-2-record.json",
+      "capability": "record-flight-plan",
+      "expect": "$.status = RECORDED; planDigest = 08375f0099cda9e1e2bac714155b4908a87f1a3366530cdfe3dc67002ef403ef (anything else: stop, approve nothing); keep planRevision"
+    },
+    {
+      "file": "Q7-3-review.json",
+      "capability": "review-flight-plan",
+      "expect": "$.verdict = CONFORMANT, findingCount 0"
+    },
+    {
+      "file": "Q7-4-report.json",
+      "capability": "generate-flight-plan-report-md",
+      "expect": "the report; the owner reads it before approving"
+    },
+    {
+      "file": "Q7-5-approve.template.json",
+      "capability": "approve-flight-plan",
+      "expect": "$.clearanceStatus = CLEARED for planDigest 08375f0099cda9e1e2bac714155b4908a87f1a3366530cdfe3dc67002ef403ef"
+    },
+    {
+      "file": "Q7-6-fly.template.json",
+      "capability": "fly-flight-plan",
+      "expect": "$.status = COMPLETE, 5 of 5 steps PASSED"
+    },
+    {
+      "file": "Q7-7-closure.json",
+      "capability": "read-flight-closure",
+      "expect": "$.verdict = PROMISE_CLOSED"
+    },
+    {
+      "file": "queries.mjs readback read-program-decision <the fly run's output, saved>",
+      "capability": "read-program-decision",
+      "expect": "the first call's outcome holds to program-decision-read.v1: the unit closes (7.6)"
     }
   ]
 }

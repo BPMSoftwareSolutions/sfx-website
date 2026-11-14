@@ -1,0 +1,58 @@
+{
+  "caseId": "pd-2-in-progress",
+  "description": "A first decision (the outcome contract's second example): the second demonstration stays in progress although every one of the viewer's runs for it completed, and its question stays open. A completed run decides nothing; the board shows what the estate decided.",
+  "stands": {
+    "viewer": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "viewerRun": "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+  },
+  "delivered": {
+    "contractId": "program-decision-read.v1",
+    "status": "READ",
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "programId": "gcp-integration",
+    "readAt": "2026-11-14T15:10:00.000Z",
+    "decision": {
+      "run": "6b0e3f1a-2c4d-4e8f-a1b3-5c7d9e2f4a60",
+      "retainedAt": "2026-11-14T15:05:02.000Z",
+      "recordDigest": "sha256:40923b2cbb3cd1a52a5ef7b7ed4f9ef73cb257d2a43f7c3be427902a6d80a4ca",
+      "record": {
+        "contractId": "program-decision.v1",
+        "programId": "gcp-integration",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "revision": "r1",
+        "issuedAt": "2026-11-14T15:05:00.000Z",
+        "demonstrations": [
+          {
+            "number": 1,
+            "state": "in-progress",
+            "evidence": [
+              "9d1c2b7e-5a3f-4e60-8b21-7c4d9e0f1a32"
+            ]
+          },
+          {
+            "number": 2,
+            "state": "in-progress",
+            "evidence": [
+              "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "which-provider",
+            "state": "open",
+            "evidence": []
+          },
+          {
+            "id": "disturbance",
+            "state": "open",
+            "evidence": [
+              "4f6a8c2e-1b3d-4e5f-9a7b-8c9d0e1f2a3b"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "expect": "issued"
+}

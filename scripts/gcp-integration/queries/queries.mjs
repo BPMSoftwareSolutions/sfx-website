@@ -3,7 +3,9 @@
 /**
  * Offline, deterministic builder for incident operations' query capabilities (docs/incident-operations-plan.md 3.5,
  * 7.6, section 11 U19 to U21): read-service-conditions, list-incidents, read-incident, list-rehearsals, read-rehearsal
- * and read-run-advisory. Each is declared from DSL over three ports: a transformation that composes the request of the
+ * and read-run-advisory; and the program board's decision query read-program-decision (track PA, docs/consumer-stability-
+ * audit.md F02: the latest program-decision.v1 the estate retained about the caller's progression through a program, its
+ * own family's words and promise ids). Each is declared from DSL over three ports: a transformation that composes the request of the
  * estate's own reader (sql-database-reader, on the DATA_SOURCE sfx-identity-database, with one statement of sql/), the
  * reader invoked by its declared PROVIDER (generic-capability-invocation.v1), and a transformation that returns the
  * reader's value. The statements read the caller's retained runs' outcomes in the run evidence store and write nothing.
@@ -182,10 +184,13 @@ const pending = new Map();
 /** @param {string} file @param {string} capabilityId @param {unknown} input */
 const putInput = (file, capabilityId, input) => { holds('estate-call', { capabilityId, input }, `${file} (the input of ${capabilityId})`); pending.set(file, JSON.stringify(input)); };
 
+/** The words each family of query names its flights with (query-wiring capability family; absent: incident-query). */
+const FAMILY = /** @type {Record<string, string>} */ ({ 'incident-query': 'Incident operations query', 'program-decision': 'Program decision query' });
+
 /** @param {any} c @param {string} source */
 function flightOf(c, source) {
-  const tag = wiring.tag, id = c.capabilityId;
-  const promiseId = `incident-query-${id}-${tag}`, agentId = promiseId;
+  const tag = wiring.tag, id = c.capabilityId, family = c.family ?? 'incident-query';
+  const promiseId = `${family}-${id}-${tag}`, agentId = promiseId;
   if (promiseId.length > 60) fail(`promise id over 60 characters: ${promiseId}`);
   const input = holds(estateName(c.inputContract.schema), c.firstCall.input, `${id}'s first call`);
   const inText = declaredText(c.inputContract.schema), outText = declaredText(c.outputContract.schema);
@@ -205,8 +210,8 @@ function flightOf(c, source) {
   holds('flight-plan', { header, steps }, `${c.flight}'s plan`);
   const stepsJson = JSON.stringify([header, ...steps]);
   if (stepsJson.length > limits.flightStepsChars) fail(`${c.flight}'s steps are ${stepsJson.length} characters, over the ${limits.flightStepsChars}-character flight limit`);
-  const objective = `Incident operations query ${c.flight} (${c.request}): declare ${id} from DSL over sql-database-reader on ${wiring.reader.dataSource}, read it back, prove it CONFORMANT and call it once as the owner.`;
-  const statement = `Incident operations query ${c.flight} (${c.request}): ${id} is declared in the estate from DSL, read back and CONFORMANT, and answers ${c.outputContract.id} for the owner. It reads the caller's retained runs' outcomes in the run evidence store through sql-database-reader on ${wiring.reader.dataSource} and writes nothing.`;
+  const objective = `${FAMILY[family]} ${c.flight} (${c.request}): declare ${id} from DSL over sql-database-reader on ${wiring.reader.dataSource}, read it back, prove it CONFORMANT and call it once as the owner.`;
+  const statement = `${FAMILY[family]} ${c.flight} (${c.request}): ${id} is declared in the estate from DSL, read back and CONFORMANT, and answers ${c.outputContract.id} for the owner. It reads the caller's retained runs' outcomes in the run evidence store through sql-database-reader on ${wiring.reader.dataSource} and writes nothing.`;
   const promise = holds('flight-promise', { contractId: 'flight-promise.v1', promiseId, workClass: 'capability-build', statement, obligations }, `${c.flight}'s promise`);
   const planDigest = sha(`${objective}\u0000${stepsJson}`);
   const code = c.flight;

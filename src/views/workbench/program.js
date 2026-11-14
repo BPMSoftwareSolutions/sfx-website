@@ -3,31 +3,41 @@
  * A project's program (docs/gcp-integration-plan.md GD7, section 6.10; R1, screen 16; docs/incident-operations-plan.md
  * PG1, screen 21): the plan it is written from, the program's tabs (Demonstrations, the After tab under the program's own
  * name, and the board's Conversations), and the board: done when; the
- * questions, each answered or "No answer yet"; the demonstrations with their depths and units, each unit with its
- * state (derived from the viewer's own conversations, never typed), its plan item, kind and what it waits on when the
- * program declares them, and a link to its conversation or a way to start
- * it; the owner inputs; and a composer that starts a unit, pre-filled with its request. Every word about the
+ * questions, each with the estate's answer state or "Not decided"; the estate's decision (track PA, C05: not declared,
+ * not asked, not issued, or issued with its revision, whose approved run delivered it and how old, and a way to ask the
+ * estate); the demonstrations with their depths and units, each demonstration with the estate's assessment and each claim
+ * with its receipt (decided by the estate: the decision's contract and revision, and the evidence it rests on, linked
+ * when it is the viewer's own run); each unit with its own run's progress (its conversation's latest turn phase, said as
+ * "Your run", never an assessment), its plan item, kind and what it waits on when the program declares them, and a link
+ * to its conversation or a way to start it; the owner inputs; and a composer that starts the unit the page names or the
+ * estate names next, pre-filled with its request (the board picks none itself). Every word about the
  * program is ctx.data, the program's declared data (X1); the chrome's words are src/content/workbench-machinery.json.
  * ctx.data: contracts/workbench/view.schema.json#/$defs/project with program, and #/$defs/projectAfter.
  *
  * Forms (test/helpers/workbench-forms.js finds them by these): the unit composer posts intent objective to the
  * project page with hidden project and unit fields and a textarea named objective, by the composer's conventions
  * (./composer.js). It is the page's composer for the client script (data-wb-composer): Enter sends, Shift+Enter
- * breaks a line, and it grows with its text.
+ * breaks a line, and it grows with its text. Asking the estate posts intent program-decision to the project page (a
+ * proposed turn, approved on its card: it admits nothing), only while a declared action keeps program.
  */
 import { html, raw, cx } from '../../lib/html.js';
 import { machineryCopy } from '../../content/workbench.js';
-import { ui, fill } from './copy.js';
+import { ui, fill, fillHtml } from './copy.js';
 import { icon } from './icons.js';
-import { time } from './format.js';
-import { hidden } from './forms.js';
+import { time, shortDigest } from './format.js';
+import { hidden, post } from './forms.js';
+import { asRead } from './operations-frame.js';
 import { conversationItem, emptyState } from './lists.js';
 import { paths } from './shell.js';
 
 const CURRENT = raw(' aria-current="page"');
 
 /** A tag's tone per state: green when it is done or given, gold when it needs the owner, indigo while it moves. */
-const DEMONSTRATION_TONE = /** @type {Record<string, string>} */ ({ 'not-started': 'muted', 'in-progress': 'indigo', done: 'green' });
+const DEMONSTRATION_TONE = /** @type {Record<string, string>} */ ({ 'not-issued': 'muted', 'not-started': 'muted', 'in-progress': 'indigo', done: 'green' });
+/** A question's tag tone: green once the estate answered it. */
+const QUESTION_TONE = /** @type {Record<string, string>} */ ({ 'not-issued': 'muted', open: 'muted', answered: 'green' });
+/** The decision's tag tone per state. */
+const DECISION_TONE = /** @type {Record<string, string>} */ ({ none: 'muted', 'not-issued': 'gold', issued: 'green' });
 const INPUT_TONE = /** @type {Record<string, string>} */ ({ needed: 'gold', default: 'muted', provided: 'green' });
 
 /** A small label. @param {unknown} label @param {string} tone green (the default), indigo, gold, muted or danger */
@@ -74,6 +84,48 @@ export function programTabs(d, active) {
   </nav>`;
 }
 
+/**
+ * A claim's receipt (track PA; C05, C09): decided by the estate, with the decision's contract and revision, and every
+ * reference it rests on as delivered (the approved run that delivered it, the estate run whose outcome it is, the
+ * record's digest, then the claim's own evidence), each linked to its conversation when it is the viewer's own run.
+ * @param {any} g the board @param {any} authority the claim's receipt
+ */
+function receipt(g, authority) {
+  const m = machineryCopy.program.decision;
+  const links = new Map((g.evidenceLinks ?? []).map((/** @type {any} */ l) => [l.ref, l.conversationId]));
+  return html`<details class="wbm-receipt"><summary>${icon('shield', 'wb-i-xs')}<span>${m.receipt}</span><small>${fill(m.receiptText, { contract: authority.contractId, revision: authority.revision })}</small></summary>
+    <p class="wbm-receipt-refs"><span>${m.evidence}</span>${authority.evidenceRefs.map((/** @type {string} */ ref) =>
+      links.has(ref) ? html`<a href="${paths.conversation(links.get(ref))}"><code title="${ref}">${shortDigest(ref)}</code></a>` : html`<code title="${ref}">${shortDigest(ref)}</code>`
+    )}</p>
+  </details>`;
+}
+
+/**
+ * The estate's decision (track PA; C05, C10): not declared (nothing offered), not asked yet, not issued, or issued with
+ * its revision and when; whose approved run delivered it and how old; and, while a declared action keeps program, a way
+ * to ask the estate (a proposed turn in a conversation of its own: nothing runs until the person approves it there).
+ * @param {any} d ctx.data (program, project, run, token)
+ */
+function decisionPanel(d) {
+  const m = machineryCopy.program.decision;
+  const x = d.program.decision;
+  const declared = x.query.state === 'ok';
+  const label = x.state === 'issued' ? fill(m.issued, { revision: x.revision }) : x.state === 'not-issued' ? m.notIssued : declared ? m.none : m.notDeclared;
+  const text = x.state === 'issued' ? fillHtml(m.issuedText, { time: time(x.issuedAt) }) : x.state === 'not-issued' ? m.notIssuedText : declared ? m.noneText : m.notDeclaredText;
+  const blocked = d.run.canRun ? '' : machineryCopy.program.blocked[d.run.reason ?? 'needs-identity'];
+  return html`<section class="wbm-decision" aria-labelledby="wbm-decision-h">
+    <div class="wb-section-h wbm-wrap"><h2 id="wbm-decision-h">${m.heading}</h2>${tag(label, declared || x.state !== 'none' ? DECISION_TONE[x.state] : 'muted')}</div>
+    <p class="wbm-decision-text">${text}</p>
+    ${x.asRead ? asRead(x.asRead) : ''}
+    <p class="wbm-hint wbm-hint-row">${icon('info', 'wb-i-xs')}<span>${m.hint}</span></p>
+    ${declared
+      ? html`${post({ cls: 'wbm-decision-ask', action: paths.project(d.project.id), intent: 'program-decision', token: d.token, body: html`<button class="wb-btn wb-btn-ghost" type="submit">${icon('sparkle', 'wb-i-sm')}${x.state === 'none' ? m.ask : m.askAgain}</button>` })}
+        <p class="wbm-hint">${m.askHint}</p>
+        ${blocked ? html`<p class="wb-blocked-note wb-blocked-left">${icon('lock', 'wb-i-xs')}<span>${blocked}</span></p>` : ''}`
+      : ''}
+  </section>`;
+}
+
 /** Done when, and the questions that need retained answers. @param {any} g the board */
 function doneWhen(g) {
   const m = machineryCopy.program;
@@ -82,8 +134,8 @@ function doneWhen(g) {
     ${g.questions.length
       ? html`<div class="wbm-mvp-q"><h3>${m.questions}</h3><ul class="wbm-questions">${g.questions.map(
           (/** @type {any} */ q) => html`<li class="${cx('wbm-q', q.state === 'answered' && 'wbm-q-answered')}">
-            <div><b>${q.text}</b>${q.detail ? html`<small>${q.detail}</small>` : ''}<small class="wbm-q-from">${fill(q.onward ? m.questionFromOnward : m.questionFrom, { number: q.demonstration })}</small></div>
-            ${tag(m.questionState[q.state], q.state === 'answered' ? 'green' : 'muted')}
+            <div><b>${q.text}</b>${q.detail ? html`<small>${q.detail}</small>` : ''}<small class="wbm-q-from">${fill(q.onward ? m.questionFromOnward : m.questionFrom, { number: q.demonstration })}</small>${q.authority ? receipt(g, q.authority) : ''}</div>
+            ${tag(m.questionState[q.state], QUESTION_TONE[q.state])}
           </li>`
         )}</ul></div>`
       : ''}
@@ -110,7 +162,7 @@ function unitRow(d, u) {
       ${u.waits?.length ? html`<p class="wb-hl-waits">${icon('hourglass', 'wb-i-xs')}<span>${m.waits}</span>${u.waits.map((/** @type {string} */ w) => (/^[A-Z]{1,3}[0-9]{1,2}(?:\.[0-9]{1,2})?$/.test(w) ? html`<code>${w}</code>` : html`<span class="wb-hl-wait">${w}</span>`))}</p>` : ''}
       ${u.detail ? html`<details class="wbm-more"><summary>${m.details}</summary><p>${u.detail}</p></details>` : ''}
       ${u.evidence?.length ? evidenceOf(u.evidence) : ''}
-      <p class="wbm-unit-foot"><span class="wbm-unit-state">${m.unitState[u.state]}</span>${go}</p>
+      <p class="wbm-unit-foot"><span class="wbm-unit-state">${u.owner ? '' : html`<span class="wbm-run-label">${m.runState}</span> `}${m.unitState[u.state]}</span>${go}</p>
     </div>
   </li>`;
 }
@@ -139,6 +191,7 @@ function demonstration(d, x) {
       <p class="wbm-demo-n"><b>${fill(m.demonstration, { number: x.number })}</b>${tag(m.demonstrationState[x.state], DEMONSTRATION_TONE[x.state])}</p>
       <h3 id="${id}">${x.title}</h3>
       ${x.detail ? html`<p class="wbm-demo-detail">${x.detail}</p>` : ''}
+      ${x.authority ? receipt(d.program, x.authority) : ''}
       ${x.depths.length ? html`<ul class="wbm-depths" aria-label="${m.depths}">${x.depths.map((/** @type {string} */ depth) => html`<li class="wbm-tag wbm-tag-indigo">${depth}</li>`)}</ul>` : ''}
     </div>
     ${x.firstEvidence
@@ -176,8 +229,9 @@ function unitComposer(d) {
 }
 
 /**
- * Starting a unit: which unit the composer starts (the one the page named, else the next one), the composer, and
- * what it does; or, when every unit the workbench can start has a conversation, where to go instead.
+ * Starting a unit: which unit the composer starts (the one the page named, else the one the estate's decision names
+ * next), the composer, and what it does; with neither, a way to choose one (the board picks none, C05); or, when every
+ * unit the workbench can start has a conversation, where to go instead.
  * @param {any} d ctx.data
  */
 function start(d) {
@@ -187,15 +241,20 @@ function start(d) {
   const demo = key ? g.demonstrations.find((/** @type {any} */ x) => x.units.some((/** @type {any} */ u) => u.key === key)) : undefined;
   const unit = demo?.units.find((/** @type {any} */ u) => u.key === key);
   const blocked = d.run.canRun ? '' : m.blocked[d.run.reason ?? 'needs-identity'];
+  // C05: with no unit named and none the estate names next, the board picks none: the person chooses one.
+  const open = g.demonstrations.some((/** @type {any} */ x) => x.units.some((/** @type {any} */ u) => !u.owner && u.state === 'not-started'));
+  const heading = unit ? (key === g.next ? m.startNext : m.startChosen) : m.noUnit;
   return html`<section class="wbm-start" id="wbm-start" aria-labelledby="wbm-start-h">
-    <div class="wb-section-h"><h2 id="wbm-start-h">${unit && key !== g.next ? m.startChosen : m.startNext}</h2></div>
+    <div class="wb-section-h"><h2 id="wbm-start-h">${heading}</h2></div>
     ${unit
       ? html`<p class="wbm-start-for">${tag(fill(m.startFor, { demonstration: demo.number, unit: unit.number }), 'indigo')}<b>${unit.title}</b></p>
         ${unitComposer(d)}
         ${blocked ? html`<p class="wb-blocked-note wb-blocked-left">${icon('lock', 'wb-i-xs')}<span>${blocked}</span></p>` : ''}
         <p class="wbm-hint wbm-hint-row">${icon('shield', 'wb-i-xs')}<span>${m.startHint}</span></p>
         <p class="wbm-hint wbm-hint-row">${icon('clip', 'wb-i-xs')}<span>${m.attachSoon}${g.source.href ? html` ${sourceTitle(g.source)}` : ''}</span></p>`
-      : emptyState('check-circle', m.noneLeft, m.noneLeftText)}
+      : open
+        ? html`<p class="wbm-hint wbm-hint-row">${icon('route', 'wb-i-xs')}<span>${m.noUnitText}</span></p>`
+        : emptyState('check-circle', m.noneLeft, m.noneLeftText)}
   </section>`;
 }
 
@@ -226,6 +285,7 @@ export function programBoard(d) {
   const m = machineryCopy.program;
   const g = d.program;
   return html`${doneWhen(g)}
+    ${decisionPanel(d)}
     <div class="wb-section-h wbm-wrap"><h2>${m.demonstrations}</h2><span class="wb-muted">${m.statesHint}</span></div>
     ${kindsLegend(g)}
     <div class="wbm-demos">${g.demonstrations.map((/** @type {any} */ x) => demonstration(d, x))}</div>
