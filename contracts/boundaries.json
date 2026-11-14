@@ -2,6 +2,18 @@
   "$schema": "editor/boundaries.schema.json",
   "boundaries": [
     {
+      "id": "sfx-api-foundation",
+      "from": "server",
+      "to": "sfx-api",
+      "carries": "The established transport surface, independent of estate domains: configured operations, optional operations allowed by policy schemas, and operations exercised by the contract crawl.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
+          "enforcedBy": ["manifest-source", "observed"]
+        }
+      ]
+    },
+    {
       "id": "consumer-outcome-continuity",
       "from": "sfx-api",
       "to": "browser",

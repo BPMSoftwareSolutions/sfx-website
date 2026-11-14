@@ -12,6 +12,8 @@ Decided 2026-11-10. This file is the decision record: it resolves every open poi
 
 ## 1. What runs
 
+**Registered 2026-11-14, owner requested:** `architecture/sfx-api-boundary` independently constrains the established Host transport surface. The generic manifest-source suite validates configured operations and all properties permitted by the API policy schema (optional entries included); the existing API crawl records its exercised policy for the generic observed suite. The extraction adapter contains no approved-operation list or assertion. New domain capabilities require no new test case. The existing fake-only `readRunPage` makes permitted/exercised conformance red until migrated. See [the foundation boundary](sfx-api-foundation-boundary.md).
+
 | Class | Where | What it is | Who decides what's in it |
 |---|---|---|---|
 | **Contract suite** | `test/contracts/` | Generic over `contracts/manifest.json` and `contracts/boundaries.json`. It validates every data file, editor bundle and registry claim, and every **observed** contract against what the running site actually emits. Every folder source must match at least one file, and every JSON file in a folder the manifest closes (`closedDirectories`, or a folder a source covers) must be accepted by some source, so a record or tool input can't exist without a contract (registered 2026-11-12, see below) | Grows only with contracts; never names a file, field, path or value |

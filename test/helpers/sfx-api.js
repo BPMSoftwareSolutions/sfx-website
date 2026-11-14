@@ -30,6 +30,7 @@ import { createRunEvidence } from '../../src/sfx-api/events.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { assertContract, contractId, contractValidator } from './contracts.js';
 import { fakeSfxApi } from './sfx-api-fake.js';
+import { surfaceOf } from '../../scripts/contracts/sources/sfx-api-boundary.mjs';
 
 /**
  * The shipped policy with test-sized waits and bounds, and the page read only the fake serves, proven contract-valid.
@@ -138,6 +139,7 @@ export async function observeSfxApi({ t, add }) {
     return res;
   };
   const policy = testPolicy();
+  add('architecture/sfx-api-boundary.schema.json', 'sfx-api: policy exercised by the real client against the fake', surfaceOf(policy, 'exercised'));
   const client = createSfxApiClient({ origin: fake.origin, policy, logger, fetch: recordingFetch });
   const identity = createIdentity({ client });
   const estate = createEstate({ client });

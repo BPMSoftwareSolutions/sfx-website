@@ -119,7 +119,25 @@ However, `compose-proposals.js:171`, `answersOf`, consumes `composition-change-p
 
 **Close when:** move genuinely variable presentation into admitted schema-governed declarations and shared primitives. Stable shell/navigation mechanics may remain code. Do not force every component into an outcome block, and do not attempt to cure semantic ownership by making labels configurable.
 
+### F08 — The consumer could invent the API that its tests validated
+
+**Added 2026-11-14, inspected at `fbd2d8f`. Priority: foundational boundary violation. C01/C02/C08/C12.**
+
+The original architecture established “API only” and a closed website policy, but did not make the Host transport surface independent of consumer feature work. A consumer could add an optional operation to its policy schema, author the expected answer and fake it in tests, then ask sfx-api to implement it. Validating those mutually consistent consumer-authored artifacts proved no upstream authority. The initial two stability observations govern evidence continuity and decision provenance; they did not close this separate hole.
+
+The owner's supplied incident-build account names six such operations. That later runtime build is absent from this checkout; the local incident plan does contain the corresponding requests. The precedent is directly present: `contracts/policy/sfx-api.schema.json:208` permits `readRunPage` at `/runs/{runId}/page`, explicitly saying only the fake serves it, and `test/helpers/sfx-api.js`, `testPolicy`, enables it. Shipped policy omits it. This is not a compliant extension merely because production makes no call.
+
+**Correction:** [architecture section 3](architecture.md#3-target-model-invariant-core-variability-shell) and H1 now state API stability directly. The incident plan assigns its information needs to declared estate capabilities, using existing authorized admission/output/evidence operations. U8 and U10 in the GCP plan now belong to the estate as well. Optional and fake-only operations receive no exemption. Historical descriptions remain evidence of the old design, not authorization to repeat it.
+
+**Enforcement:** [`architecture/sfx-api-boundary`](../contracts/architecture/sfx-api-boundary.schema.json) independently pins the established consumer operation names, methods, paths and prefix. The generic suite applies it to shipped policy, every schema-permitted operation (including optional entries), and the effective test-client policy. The extractor contains no accepted-operation list or assertion. The fourteen-operation baseline was checked against committed Host-owned source, not inferred from a fake; see [the boundary decision](sfx-api-foundation-boundary.md) for provenance and coverage limits.
+
+**Close when:** the old page adapter/fixtures and any later incident adapters consume estate capabilities through existing transport; the foundation schema passes without adding the invented endpoints to its baseline. Estate query capabilities still require authorization and approval. A page refresh must not silently admit a run. The generic action/runtime-declaration gaps in F01/F05 remain separate migration work.
+
+**Validation of F08, 2026-11-14:** the generic source/registry suite (`node --test test/contracts/contracts.test.js test/contracts/boundaries.test.js`) reports 195 passes and one intended failure: the permitted surface includes `readRunPage`. The observed suite reports 107 passes and three failing contracts (plus their parent): the new exercised-surface check and the two earlier continuity/provenance targets. No skips or todos. The shipped surface passes; strict schema compilation, examples and boundary registration pass. Generation freshness, direct TypeScript checking, the version gate against `HEAD` (316 authored contracts) and whitespace checking pass. These are the affected checks, not a claim that the full suite was rerun for F08.
+
 ## Did `/designs/*` cause this?
+
+See also F08 above: the consumer's own API policy and fake were another propagation path, independent of prototype copying.
 
 **It is a documented propagation path, not the sole origin.** Designs are outside the production image; copying their implementations into production is the boundary that needs protection.
 
@@ -145,6 +163,7 @@ The initial change adds **two observed target contracts**, registered in the exi
 | Boundary registration, examples, source validation | Existing generic contract suite | Shape coverage is not ownership coverage |
 | Nested outcome preservation | New `consumer-outcome-continuity` observation, initially red | Reference retrieval, limits, history/editor/Composer continuity |
 | Progression/assessment provenance | New `consumer-program-authority` observation, initially red | Verified estate origin and evidence resolution; current target is a necessary structural gate |
+| Host transport stability (F08 addendum) | Independent `architecture/sfx-api-boundary` source and observed checks; permitted/exercised surfaces red | Migrate the old page adapter/fixtures; no invented endpoint may be admitted into the baseline |
 | Supported declaration change without consumer release | Audit evidence of build coupling only | Generic measured before/after artifact receipt and runtime declaration delivery |
 | Whole-experience compatibility | Existing primitive schema rejection only | Runtime negotiation and unsupported-feature observations |
 | Domain sterility and independent semantics | Source review | Three independent cross-domain declarations and estate evaluation through one runner |
@@ -170,7 +189,7 @@ Steps 1–2 can begin against known boundaries. Steps 3–4 depend on published 
 
 Before adding target observations, `node scripts/contracts/generate.mjs --check` passed and `node --test test/invariants/deps.test.js` passed all ten import checks. Local probes confirmed F02/F03.
 
-Final validation on 2026-11-14:
+Initial continuity/provenance validation on 2026-11-14, before the F08 addendum (F08 records its own affected-check results above):
 
 | Command | Result |
 |---|---|

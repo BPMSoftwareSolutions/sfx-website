@@ -2,6 +2,18 @@
   "$schema": "./manifest.schema.json",
   "sources": [
     {
+      "schema": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
+      "module": "scripts/contracts/sources/sfx-api-boundary.mjs",
+      "export": "shippedSurface",
+      "description": "The configured consumer API surface must stay within the independently established sfx-api foundation."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
+      "module": "scripts/contracts/sources/sfx-api-boundary.mjs",
+      "export": "permittedSurface",
+      "description": "Every operation permitted by policy/sfx-api, optional operations included, must respect the foundation; absence from shipped policy is no exemption."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/policy/http/v2.json",
       "file": "src/policy/http.json",
       "description": "HTTP policy: CSP, security headers, HSTS, the two response classes of the review (the delivered document and the review page that frames it), cache classes, compression, static types, limits, form tokens, admin brute-force bounds. The contract encodes the security invariants; validated at load (src/policy/http.js)."
@@ -828,6 +840,10 @@
     }
   ],
   "observed": [
+    {
+      "schema": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
+      "description": "The policy actually passed to the API client in the existing contract crawl; fake-only HTTP operations receive no exemption from the foundation."
+    },
     {
       "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v1.json",
       "description": "Consumer Stability C09 target: exact structured outcome continuity from accepted API answers through stored turns to rendered Raw data, observed in the existing workbench crawl; initially red."

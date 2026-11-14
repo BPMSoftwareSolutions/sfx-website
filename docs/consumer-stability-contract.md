@@ -14,6 +14,8 @@ A new reusable interaction primitive can justify a consumer release. Security, a
 
 ## Ownership boundary
 
+**sfx-api itself is a foundational invariant.** Consumer features do not change its established transport surface. New reads of the estate, identity data and providers are declared estate capabilities invoked through existing authorized operations. Optional, “not published” and fake-only operations are subject to the same rule. This is stated directly in [architecture section 3](architecture.md#3-target-model-invariant-core-variability-shell), with independent [JSON Schema enforcement](sfx-api-foundation-boundary.md), not merely implied by this target contract.
+
 | Owner | Responsibilities |
 |---|---|
 | Consumer | Generic rendering and interaction primitives; local presentation state; accessibility; honest display of unavailable/unsupported data |
