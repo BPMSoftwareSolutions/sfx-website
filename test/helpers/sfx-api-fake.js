@@ -87,7 +87,7 @@ import { contractId, contractValidator } from './contracts.js';
  * @typedef {{
  *   states: Array<null|'running'|'completed'|'failed'>,
  *   read: 'ok'|'not-found',
- *   output: 'ok'|'not-found'|'route'|'continuation'|number,
+ *   output: 'ok'|'not-found'|'route'|'continuation',
  *   retained?: 'incomplete'|'complete',
  *   reply?: string,
  *   variant?: string,
@@ -266,8 +266,6 @@ export async function fakeSfxApi(t, opts = {}) {
   /** The run's output: OV3's own (with the plan's reply, when it names one), or route-shaped with the plan's variant. @param {FakeRun} run */
   const outputOf = (run) => {
     if (run.plan.output === 'continuation') return { ...structuredClone(examplesOf('external/sfx-api/output.schema.json')[2]), runId: run.runId };
-    // A number: that example of the output contract (the person track: the evaluate act's evaluation, its sixth).
-    if (typeof run.plan.output === 'number') return { ...structuredClone(examplesOf('external/sfx-api/output.schema.json')[run.plan.output]), runId: run.runId };
     if (run.plan.output !== 'route') {
       const output = run.plan.reply === undefined ? outputExample.output : { ...outputExample.output, reply: run.plan.reply };
       return { ...outputExample, runId: run.runId, output };

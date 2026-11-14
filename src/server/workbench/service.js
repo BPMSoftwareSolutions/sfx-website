@@ -693,9 +693,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * @param {string} principalId @param {string} conversationId @param {string} turnId @param {string | null} token
      * @param {'objective'|'action'} [kind] which post approves it: the approve post an objective turn, the action post an
      *   action turn (docs/gcp-integration-plan.md 6.8). A turn of the other kind is a conflict.
-     * @returns {Promise<'admitted'|'refused'|'uncertain'|'ended'|'unavailable'|'busy'|'conflict'|'limit-admissions'|'disabled'|'needs-identity'|'not-declared'|'not-found'>}
+     * @param {readonly string[]} [roles] the viewer's roles: an action turn is admitted only for a viewer holding its
+     *   declared role (RI3); forbidden otherwise, and nothing is written or admitted.
+     * @returns {Promise<'admitted'|'refused'|'uncertain'|'ended'|'unavailable'|'busy'|'conflict'|'limit-admissions'|'disabled'|'needs-identity'|'not-declared'|'forbidden'|'not-found'>}
      */
-    async approve(principalId, conversationId, turnId, token, kind = 'objective') {
+    async approve(principalId, conversationId, turnId, token, kind = 'objective', roles = []) {
       if (!runs) return 'disabled';
       if (!token) return 'needs-identity';
       const row = await store.get(principalId, conversationId);
@@ -709,7 +711,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       // its card showed it, and only by the post its approval names (card: this one). One the policy no longer declares is
       // not offered (X8): nothing is sent.
       if (kind === 'action') {
-        const admissible = actions ? actions.admissible(turn.action) : 'not-declared';
+        const admissible = actions ? actions.admissible(turn.action, roles) : 'not-declared';
         if (admissible !== 'ok') return admissible;
       }
       if ((await admissionsInLastHour(principalId)) >= policy.limits.admissionsPerHour) {
@@ -736,7 +738,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       // An action turn: its declared action, with the payload its card showed (actions.admit, src/sfx-api/runs.js admitAction).
       const admission =
         kind === 'action'
-          ? await /** @type {import('./actions.js').Actions} */ (actions).admit({ action: turn.action, token, idempotencyKey: turn.idempotencyKey })
+          ? await /** @type {import('./actions.js').Actions} */ (actions).admit({ action: turn.action, token, idempotencyKey: turn.idempotencyKey, roles })
           : await runs.admit({ objective: turn.objective, token, idempotencyKey: turn.idempotencyKey, ...(turn.continues ? { continuation: { conversationId: turn.continues.conversationId, principalId: principalOf(principalId) } } : {}) });
       const at = iso();
       /** @type {(t: any) => any} */

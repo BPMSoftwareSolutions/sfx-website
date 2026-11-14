@@ -1355,10 +1355,6 @@
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/action/v1.json",
       "description": "The action post (approving one proposed action turn on its card, A1), exercised by the incident operations' crawl under a policy that declares an action (test/helpers/workbench-ops-person.js)"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-evaluate/v1.json",
-      "description": "Every admission body of the evaluate act (proposed) the website sent to the fake API during the incident operations' crawl (test/helpers/workbench-ops-person.js: H2, under a crawl policy that declares it; the shipped policy declares none)"
     }
   ],
   "dispatches": [

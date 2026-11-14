@@ -690,6 +690,8 @@ export function createWorkbenchAdmin(deps) {
     if (post.expired) return done(res, back, 'expired');
     if (!runs) return done(res, back, 'disabled');
     if (!principalOf(viewer)) return done(res, back, 'needs-identity');
+    // RI3 (the person track): an action is proposed only for a viewer holding its declared role; otherwise 403, nothing stored.
+    if (route.kind === 'network-incident' && actions.forbids(post.input.action, viewer.roles)) return forbidden(req, res);
     const r = opsRequest(viewer, req, {});
     const answer = route.kind === 'network-incident'
       ? await incidents.propose(r, /** @type {any} */ (route).id, { act: post.input.act, action: post.input.action })
@@ -882,8 +884,12 @@ export function createWorkbenchAdmin(deps) {
         if (verdict === 'not-found') return renderer.notFound(req, res, url);
         return done(res, await answeredTo(principal, id), verdict);
       }
-      case 'action':
-        return answer(await service.approve(principal, id, input.turn, bearer(req), 'action'));
+      case 'action': {
+        // RI3 (the person track): an action is admitted only for a viewer holding its declared role; otherwise 403, and
+        // nothing is written or admitted.
+        const verdict = await service.approve(principal, id, input.turn, bearer(req), 'action', viewer.roles);
+        return verdict === 'forbidden' ? forbidden(req, res) : answer(verdict);
+      }
       case 'cancel':
       case 'restore': {
         // Cancel and restore return to the composition as approval does (6.8): the OV3 panel posts them there.

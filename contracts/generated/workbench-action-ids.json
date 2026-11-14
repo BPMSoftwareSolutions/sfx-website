@@ -5,7 +5,6 @@
   "description": "The declared actions the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, docs/gcp-integration-plan.md 6.8; the shipped src/policy/workbench.json offers a subset, none yet); an action turn may only name these",
   "type": "string",
   "enum": [
-    "approve-plan",
-    "evaluate"
+    "approve-plan"
   ]
 }

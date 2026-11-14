@@ -17,11 +17,12 @@
  *   A1  an action turn approved on its card admits the declared action once with its own body contract (observed:
  *       external/sfx-api/action-approve-plan); approving again admits nothing (W1, W2); an action the policy declares
  *       otherwise than the turn showed is not declared and nothing is sent (X8); a payload outside its body contract is
- *       never sent (H3) and the turn waits for approval again.
+ *       never sent (H3) and the turn waits for approval again; an action that keeps nothing keeps no evaluation (H2).
+ *   RI3 a workbench-only viewer (the pilot) gets no action turn proposed or admitted: 403, nothing stored, nothing admitted.
  *   X2, W6  no view, poll or advisory read admits; every advisory read names the reader's own run.
  *
- * Exports for the driver: crawlWorkbenchPolicy (the owner's policy: the shipped one with the declared action approve-plan,
- * as its contract pins it, the U8 precedent) and admissionContract (which contract an admission body the fake recorded is
+ * Exports for the driver: crawlWorkbenchPolicy (the owner's and the pilot's policy: the shipped one with every action its
+ * contract permits declared, approve-plan, as the contract pins it, the U8 precedent) and admissionContract (which contract an admission body the fake recorded is
  * observed against).
  */
 import assert from 'node:assert/strict';
@@ -234,29 +235,27 @@ export async function drivePerson(d) {
   assert.equal((await conversation(invalid.cid)).turns[1].phase, 'ready', 'the turn waits for approval again');
   assert.equal(fake.admissions.length, count + 1, 'neither admitted anything (X8, H3)');
 
-  // H2: the evaluate act (proposed; declared only by the crawl's policy): its finished turn keeps its run's result as an
-  // evaluation (policy actions keeps), once, as the person's own run. The fake answers the output contract's evaluation
-  // example (its sixth), the evaluation record as answered.
-  const evaluate = declaredAction('evaluate');
-  const evaluateExample = schemaOf('external/sfx-api/action-evaluate.schema.json').examples[0];
-  const evaluationOutput = schemaOf('external/sfx-api/output.schema.json').examples.findIndex((/** @type {any} */ e) => typeof e.output.service === 'string' && e.output.window);
-  fake.planRuns({ states: [null, 'running', 'completed'], output: evaluationOutput });
-  const keptBefore = (await stored('evaluations')).length;
-  const e = await proposed('an evaluate action turn (H2)', { actionId: 'evaluate', capabilityId: evaluate.capability, namespaceId: evaluate.namespace, inputContract: evaluate.inputContract, payload: { ...evaluateExample.input.payload, principalId: owner.principalId.toLowerCase() } });
-  const evaluated = await submit(b, 'approve the evaluate act on its card (H2)', e.page, paths.conversation(e.cid), { intent: 'action', turn: e.turn.turnId });
-  assert.equal(noticeIn(evaluated.location), 'admitted', 'the evaluate act is admitted on its card');
-  d.approved();
-  const evaluationRun = await finishRun(d, paths.conversation(e.cid), 'the evaluate act\'s run');
-  const runOfEvaluation = evaluationRun.doc.turns[1].runId;
-  await expect(b, 'the evaluate act\'s finished turn, viewed again', paths.conversation(e.cid), 200);
-  const keptNow = (await stored('evaluations')).filter((x) => x.runId === runOfEvaluation);
-  assert.equal(keptNow.length, 1, 'the finished turn keeps its run\'s evaluation once (H2), and viewing again keeps nothing more');
-  assert.equal((await stored('evaluations')).length, keptBefore + 1, 'one evaluation kept');
-  assert.equal(keptNow[0].capturedBy.principalId, owner.principalId.toLowerCase(), 'kept as the person\'s own run (GD10)');
-  await expect(b, 'service levels: the evaluation the act kept', paths.networkServiceLevels(), 200);
-  // An approve-plan run keeps nothing (its declared action keeps nothing).
-  assert.ok(!(await stored('evaluations')).some((x) => x.runId === finished.doc.turns[1].runId), 'an action that keeps nothing kept nothing');
-  fake.planRuns();
+  // An approve-plan run keeps its result nowhere but the turn (its declared action keeps nothing, H2).
+  assert.ok(!(await stored('evaluations')).some((x) => x.runId === finished.doc.turns[1].runId), 'an action that keeps nothing kept nothing (H2)');
+
+  // RI3: a workbench-only viewer (the pilot, whose policy declares approve-plan too) gets no action turn proposed or
+  // admitted: an incident's propose post answers 403 (its surface's role), and the action post on a turn in their own
+  // conversation answers 403 (the action's role): nothing is stored and nothing is admitted (X2: the pilot's fake counts 0).
+  const { pb, pilot } = d;
+  const pilotHome = await expect(pb, 'pilot: home', paths.home(), 200);
+  const incidentId = schemaOf('external/sfx-api/incident.schema.json').examples[0].incidentId;
+  await d.postBody(pb, 'pilot: propose an act (403: the role)', pilotHome, paths.networkIncident(incidentId), { intent: 'propose', act: 'act-1', action: ACTION }, { status: 403, observe: false });
+  const ps = await submit(pb, 'pilot: a conversation', pilotHome, paths.home(), { intent: 'objective' }, { set: { objective } });
+  const pid = conversationOf(ps.location);
+  const pdoc = (await pilot.app.content.list('workbench')).map((/** @type {any} */ r) => r.doc).find((/** @type {any} */ x) => x.conversationId === pid);
+  const pat = new Date(clock.t).toISOString();
+  const pturn = { turnId: turnId(), kind: 'action', phase: 'ready', createdAt: pat, idempotencyKey: crypto.randomUUID(), action: { ...action, payload: { ...action.payload, principalId: pilot.principalId.toLowerCase() } } };
+  await pilot.app.content.put('workbench', pdoc.id, { ...pdoc, updatedAt: pat, turns: [{ ...pdoc.turns[0], phase: 'superseded' }, pturn] });
+  const pcard = await expect(pb, 'pilot: an approve-plan turn in their own conversation', paths.conversation(pid), 200);
+  await submit(pb, 'pilot: approve the action (403: the action’s role, RI3)', pcard, paths.conversation(pid), { intent: 'action', turn: pturn.turnId }, { status: 403 });
+  const pafter = (await pilot.app.content.list('workbench')).map((/** @type {any} */ r) => r.doc).find((/** @type {any} */ x) => x.conversationId === pid);
+  assert.equal(pafter.turns[1].phase, 'ready', 'nothing was written: the turn still waits');
+  assert.equal(pilot.fake.admissions.length, 0, 'nothing was admitted for a viewer without the action’s role (RI3, X2)');
 
   // W6: every advisory read named the reader's own run.
   const own = new Set([...fake.admissions.map((r) => r.runId), ...d.heldRuns]);

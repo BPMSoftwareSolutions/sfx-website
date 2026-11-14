@@ -484,33 +484,36 @@
     "actions": {
       "type": "object",
       "additionalProperties": false,
-      "$comment": "v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1). Source of the generated enum workbench-action-ids (scripts/contracts/sources/actions.mjs reads these properties: every action this contract permits, so a stored action turn stays readable whatever the shipped file declares, X10). v6 (A1; PERSON TRACK shared edit, this member only): approve-plan, whose capability is declared and whose input contract P0.2(j) read on 2026-11-14 (docs/records/incident-evidence-2026-11-14.json p02j), each member const, and its body contract external/sfx-api/action-approve-plan; optional, so the shipped src/policy/workbench.json declares none and nothing is offered (X8); a crawl's policy declares it (the U8 precedent). Pinning it in the shipped file is a policy change and a review (RI3), not this build. render-page joins when its input contract's constants are read (P0.2(j) recorded render-markdown-html-page-request.v1's members and keywords, not its const, oneOf and pattern values) and an outcome names it (A2, U11).",
+      "$comment": "v2: the declared actions the workbench may admit (docs/gcp-integration-plan.md 6.8): a closed set, each pinned to its capability, namespace and input contract with const, as the OV3 entry is. Which capabilities the workbench may admit is an invariant, so adding one is a schema version: an action joins only once its capability is declared (section 5.1), and one whose declaration is missing is not offered, never stubbed (X8). Source of the generated enum workbench-action-ids (scripts/contracts/sources/actions.mjs reads these properties: every action this contract permits, so a stored action turn stays readable whatever the shipped file declares, X10). v6 (A1; PERSON TRACK shared edit, this member and $defs declaredAction only): each entry is a declaredAction, every member const: approve-plan, whose capability is declared and whose input contract P0.2(j) read on 2026-11-14 (docs/records/incident-evidence-2026-11-14.json p02j), with its body contract external/sfx-api/action-approve-plan and its role operations (RI3); optional, so the shipped src/policy/workbench.json declares none and nothing is offered (X8); a crawl's policy declares it (the U8 precedent). Pinning it in the shipped file is a policy change and a review (RI3), not this build. render-page joins when its input contract's constants are read (P0.2(j) recorded render-markdown-html-page-request.v1's members and keywords, not its const, oneOf and pattern values) and an outcome names it (A2, U11); evaluate joins when unit 9 declares its capability (FE1, 2026-11-14: the catalogue does not), with keeps evaluation.",
       "properties": {
         "approve-plan": {
           "type": "object",
-          "additionalProperties": false,
-          "required": ["capability", "namespace", "inputContract", "approval", "about"],
-          "$comment": "The governed change's approval (docs/gcp-integration-plan.md 6.8, A4) and an incident's \"Approve one act of the plan\" and \"Promote a correction\" (docs/incident-operations-plan.md 7.5): approve-flight-plan (declared: definition sha256:a4d33f35…, the evidence record of 2026-11-14), admitted with the person's own bearer on its card, once (W1, W2). Its input is flight-plan-approval-request.v1 (contract:125357, schema sha256 507a57a5…: closed; principalId, agentId, planDigest and ownerStatement, each a string, all required), mirrored by external/sfx-api/action-approve-plan.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/declaredAction"
+            }
+          ],
+          "$comment": "The governed change's approval (docs/gcp-integration-plan.md 6.8, A4) and an incident's \"Approve one act of the plan\" and \"Promote a correction\" (docs/incident-operations-plan.md 7.5): approve-flight-plan (declared: definition sha256:a4d33f35…, the evidence record of 2026-11-14), admitted with the person's own bearer on its card, once (W1, W2), proposed and approved only by a viewer holding operations (RI3). Its input is flight-plan-approval-request.v1 (contract:125357, schema sha256 507a57a5…: closed; principalId, agentId, planDigest and ownerStatement, each a string, all required), mirrored by external/sfx-api/action-approve-plan. Its result is kept nowhere but the turn (keeps absent).",
           "properties": {
-            "capability": { "const": "approve-flight-plan" },
-            "namespace": { "const": "sidefx:capabilities" },
-            "inputContract": { "const": "flight-plan-approval-request.v1" },
-            "approval": { "const": "card" },
-            "about": { "const": "none" }
-          }
-        },
-        "evaluate": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["capability", "namespace", "inputContract", "approval", "about", "keeps"],
-          "$comment": "PERSON TRACK fix pass (H2; docs/gcp-integration-plan.md 6.8 evaluate, M2; docs/incident-operations-plan.md 7.5 \"Evaluate now\"): the evaluate act, whose finished run's result the turn keeps as an evaluation (keeps). PROPOSED, like the U8 precedent's unpublished reads: its capability is the GCP plan's proposed name, which the catalogue does not declare (the evidence record of 2026-11-14: evaluate-review-service-levels listed false; FE1 proposes evaluate-service-level), and its input contract is a proposed name with nothing read to mirror (P0.2(j) has nothing to read). So the shipped src/policy/workbench.json must not declare it (X8: never offered, never stubbed in production); only a crawl's policy does, to exercise keeping a finished turn's evaluation (workbench/evaluation, the health track's conditions.keepEvaluation). When unit 9 declares the capability, this entry takes its declared name and input contract in a new version, its body contract external/sfx-api/action-evaluate is mirrored from the declaration, and GCP 6.8's role operations joins with the role check on the approval.",
-          "properties": {
-            "capability": { "const": "evaluate-review-service-levels" },
-            "namespace": { "const": "sidefx:capabilities" },
-            "inputContract": { "const": "service-level-evaluation-request.v1" },
-            "approval": { "const": "card" },
-            "about": { "const": "none" },
-            "keeps": { "const": "evaluation", "$comment": "What the finished turn keeps its run's result as (H2): the run's output, the evaluation record as answered, kept once in the collection evaluations (workbench/evaluation) with whose run it was, when and its digest. The service's finish reads this member; no module names an action or a capability (X1)." }
+            "capability": {
+              "const": "approve-flight-plan"
+            },
+            "namespace": {
+              "const": "sidefx:capabilities"
+            },
+            "inputContract": {
+              "const": "flight-plan-approval-request.v1"
+            },
+            "approval": {
+              "const": "card"
+            },
+            "about": {
+              "const": "none"
+            },
+            "role": {
+              "const": "operations"
+            },
+            "keeps": false
           }
         }
       }
@@ -981,5 +984,57 @@
       }
     }
   },
-  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions stays empty: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13)."
+  "$defs": {
+    "declaredAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "namespace",
+        "inputContract",
+        "approval",
+        "about",
+        "role"
+      ],
+      "$comment": "One declared action (docs/gcp-integration-plan.md 6.8; docs/incident-operations-plan.md RI3; the person track): what each entry of actions holds, each entry pinning every member it carries with const. Read by src/server/workbench/actions.js and the service's approve and finish paths; no module names an action or a capability (X1).",
+      "properties": {
+        "capability": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/capabilityId",
+          "$comment": "The capability it admits, as the catalogue declares it."
+        },
+        "namespace": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/namespaceId"
+        },
+        "inputContract": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code",
+          "$comment": "The declared input contract its body mirrors (external/sfx-api/action-<id>)."
+        },
+        "approval": {
+          "enum": [
+            "card",
+            "send"
+          ],
+          "$comment": "card: approved on its card by the action post; send: its Send post (A3), which no declared action uses yet."
+        },
+        "about": {
+          "enum": [
+            "required",
+            "none"
+          ],
+          "$comment": "Whether it concerns an earlier delivered turn."
+        },
+        "role": {
+          "$ref": "https://www.sidefx.io/contracts/policy/access/v4.json#/$defs/role",
+          "$comment": "RI3, H8 (as surfaces): the role a viewer must hold for the action to be proposed or admitted for them; from the access contract's role list. The engine refuses a viewer without it: the propose and action posts answer 403, nothing is stored and nothing is admitted (X2)."
+        },
+        "keeps": {
+          "enum": [
+            "evaluation"
+          ],
+          "$comment": "H2: what the action's finished turn keeps its run's result as, once (absent: kept nowhere but the turn). evaluation: the run's output, the evaluation record as answered, in the collection evaluations (workbench/evaluation, the health track's conditions.keepEvaluation), as the person's own run; the service's finish reads this member through src/server/workbench/actions.js keepsOf, and admin.js hands the keeper in. A closed enum: a new kind of kept result is a schema version. No declared action keeps a result yet: the chain is observed when the first declared action whose result is an evaluation enters this contract (the evaluate act, once unit 9 declares its capability; the catalogue does not, FE1 2026-11-14)."
+        }
+      }
+    }
+  },
+  "$comment": "v6: surfaces (RI11: no role literal remains under src/server/workbench/), operations and runs (RI16, 7.8: every interval and bound with a range), ov3.continuationContract (U23 met: OV3's declaration names objective-pursuit-request.v1). actions declares none in the shipped file: no incident act is declared (the catalogue declares none of the plan's nine capabilities, 2026-11-13); the contract permits approve-plan (A1) and each entry names its role (RI3, $defs declaredAction)."
 }

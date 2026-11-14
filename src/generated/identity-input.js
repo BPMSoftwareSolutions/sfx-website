@@ -3,22 +3,22 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_signin = validate785;
-const schema1024 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/input/signin/v1.json","title":"Sign-in post","description":"The sign-in form post (endpoint adminSignIn). Read only after the same-origin check, the content type, the body limit (policy/sfx-api signIn.maxBodyBytes), the shared admin lockout and the signed form token (plan section 4.3).","type":"object","additionalProperties":false,"required":["_token","identifier","password"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken"},"identifier":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier"},"password":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password"},"return":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath"}},"examples":[{"_token":"1762884000000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","identifier":"editor@example.com","password":"correct horse battery staple","return":"/admin/content"}]};
-const schema1025 = {"type":"string","maxLength":200,"$comment":"A signed form token (src/lib/form-token.js). Sign-in carries one bound to the sign-in form, because nobody is signed in yet to bind it to, with no minimum fill time (a password manager submits within a second; the shared lockout damps guessing); sign-out carries one bound to the signed-in viewer, as editor posts do."};
-const schema1015 = {"type":"string","pattern":"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$","$comment":"The sign-in identifier, exactly as sfx-api's edge accepts it: 1-254 characters, no control characters, not blank.","examples":["editor@example.com"]};
-const schema1016 = {"type":"string","pattern":"^[^\\x00]{1,1024}$","$comment":"The password, exactly as sfx-api's edge accepts it: 1-1024 characters, no NUL. Sent once to the API and never stored, logged or rendered again (plan H5).","examples":["correct horse battery staple"]};
+export const validate_signin = validate784;
+const schema1021 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/input/signin/v1.json","title":"Sign-in post","description":"The sign-in form post (endpoint adminSignIn). Read only after the same-origin check, the content type, the body limit (policy/sfx-api signIn.maxBodyBytes), the shared admin lockout and the signed form token (plan section 4.3).","type":"object","additionalProperties":false,"required":["_token","identifier","password"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken"},"identifier":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier"},"password":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password"},"return":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/returnPath"}},"examples":[{"_token":"1762884000000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","identifier":"editor@example.com","password":"correct horse battery staple","return":"/admin/content"}]};
+const schema1022 = {"type":"string","maxLength":200,"$comment":"A signed form token (src/lib/form-token.js). Sign-in carries one bound to the sign-in form, because nobody is signed in yet to bind it to, with no minimum fill time (a password manager submits within a second; the shared lockout damps guessing); sign-out carries one bound to the signed-in viewer, as editor posts do."};
+const schema1012 = {"type":"string","pattern":"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$","$comment":"The sign-in identifier, exactly as sfx-api's edge accepts it: 1-254 characters, no control characters, not blank.","examples":["editor@example.com"]};
+const schema1013 = {"type":"string","pattern":"^[^\\x00]{1,1024}$","$comment":"The password, exactly as sfx-api's edge accepts it: 1-1024 characters, no NUL. Sent once to the API and never stored, logged or rendered again (plan H5).","examples":["correct horse battery staple"]};
 const schema865 = {"type":"string","maxLength":512,"pattern":"^/admin(?:/[A-Za-z0-9._~-]+)*(?:\\?[A-Za-z0-9._~=&%+-]*)?$","$comment":"Where to go after signing in: a path in the admin URL space (policy/endpoints keeps admin const at /admin), never another origin, never // or a backslash (G6: no redirect leaves the site).","examples":["/admin/content"]};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern572 = new RegExp("^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$", "u");
-const pattern573 = new RegExp("^[^\\x00]{1,1024}$", "u");
+const pattern570 = new RegExp("^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$", "u");
+const pattern571 = new RegExp("^[^\\x00]{1,1024}$", "u");
 const pattern461 = new RegExp("^/admin(?:/[A-Za-z0-9._~-]+)*(?:\\?[A-Za-z0-9._~=&%+-]*)?$", "u");
 
-function validate785(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate784(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/identity/input/signin/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate785.evaluated;
+const evaluated0 = validate784.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -96,7 +96,7 @@ errors++;
 if(data.identifier !== undefined){
 let data1 = data.identifier;
 if(typeof data1 === "string"){
-if(!pattern572.test(data1)){
+if(!pattern570.test(data1)){
 const err6 = {instancePath:instancePath+"/identifier",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$"},message:"must match pattern \""+"^(?=.*\\S)[^\\x00-\\x1F\\x7F]{1,254}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -121,7 +121,7 @@ errors++;
 if(data.password !== undefined){
 let data2 = data.password;
 if(typeof data2 === "string"){
-if(!pattern573.test(data2)){
+if(!pattern571.test(data2)){
 const err8 = {instancePath:instancePath+"/password",schemaPath:"https://www.sidefx.io/contracts/external/sfx-api-defs/v1.json#/$defs/password/pattern",keyword:"pattern",params:{pattern: "^[^\\x00]{1,1024}$"},message:"must match pattern \""+"^[^\\x00]{1,1024}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -189,20 +189,20 @@ vErrors.push(err13);
 }
 errors++;
 }
-validate785.errors = vErrors;
+validate784.errors = vErrors;
 return errors === 0;
 }
-validate785.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate784.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate_signout = validate786;
-const schema1029 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/input/signout/v1.json","title":"Sign-out post","description":"The sign-out form post (endpoint adminSignOut), an ordinary admin post: same-origin, content type, body limit, then a signed form token bound to the signed-in viewer.","type":"object","additionalProperties":false,"required":["_token"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken"}},"examples":[{"_token":"1762884000000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]};
+export const validate_signout = validate785;
+const schema1026 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/identity/input/signout/v1.json","title":"Sign-out post","description":"The sign-out form post (endpoint adminSignOut), an ordinary admin post: same-origin, content type, body limit, then a signed form token bound to the signed-in viewer.","type":"object","additionalProperties":false,"required":["_token"],"properties":{"_token":{"$ref":"https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken"}},"examples":[{"_token":"1762884000000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}]};
 
-function validate786(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate785(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/identity/input/signout/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate786.evaluated;
+const evaluated0 = validate785.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -268,10 +268,10 @@ vErrors.push(err4);
 }
 errors++;
 }
-validate786.errors = vErrors;
+validate785.errors = vErrors;
 return errors === 0;
 }
-validate786.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate785.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 /** Schema documents by name (base name of the file in contracts/identity/input). */
 export const schemas = {
