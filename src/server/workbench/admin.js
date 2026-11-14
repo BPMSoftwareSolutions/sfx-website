@@ -212,7 +212,9 @@ export function createWorkbenchAdmin(deps) {
   const proposeTurn = service.proposeTurn.bind(service);
   const incidents = createIncidents({ reads: operationsReads, store, proposeTurn, policy, logger, now });
   const runsInspected = createRunsInspected({ reads: api.runReads ?? null, store, conversations: (principalId) => service.list(principalId), proposeTurn, policy, logger, now });
-  const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done, keptRecords: (viewer) => incidents.keptRecords(opsRequest(viewer, null, {})) });
+  // Shared edit (views track, V8 as docs/incident-operations-plan.md 4.5 restates it; RI11): a kept incident's records are
+  // preview samples only for an editor who also holds the incidents surface's role.
+  const viewAdmin = createOutcomeViewsAdmin({ paths, lifecycle, policy: policy.outcomes, renderer, render, done, keptRecords: async (viewer) => (holds(viewer, 'incidents') ? incidents.keptRecords(opsRequest(viewer, null, {})) : []) });
   const privateHeaders = () => ({ 'Cache-Control': http.cacheControl.private });
   // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
   const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });

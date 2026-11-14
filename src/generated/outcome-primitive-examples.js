@@ -12,7 +12,7 @@ export const examples = Object.freeze({
   },
   "comparison": {
     "primitive": "comparison",
-    "label": "Predicted and recorded",
+    "label": "The predicted circuit beside the recording",
     "left": {
       "label": "Predicted",
       "rows": {
@@ -25,7 +25,10 @@ export const examples = Object.freeze({
         "pointer": "/recorded"
       }
     },
-    "key": "/step",
+    "key": {
+      "pointer": "/step",
+      "label": "Step"
+    },
     "line": {
       "pointer": "/line",
       "as": "text"
@@ -33,8 +36,10 @@ export const examples = Object.freeze({
     "verdict": {
       "pointer": "/verdict",
       "as": "code",
-      "map": "verdicts"
-    }
+      "map": "stepVerdicts"
+    },
+    "verdictLabel": "Verdict",
+    "empty": "Nothing was predicted or recorded"
   },
   "document": {
     "primitive": "document",
@@ -144,7 +149,7 @@ export const examples = Object.freeze({
   },
   "relations": {
     "primitive": "relations",
-    "label": "Affected",
+    "label": "From the service down to the workload",
     "nodes": {
       "pointer": "/graph/nodes"
     },
@@ -153,13 +158,18 @@ export const examples = Object.freeze({
       "as": "id"
     },
     "name": {
-      "pointer": "/name",
+      "pointer": "/label",
       "as": "text"
+    },
+    "kind": {
+      "pointer": "/kind",
+      "as": "code",
+      "map": "nodeKinds"
     },
     "state": {
       "pointer": "/state",
       "as": "code",
-      "map": "states"
+      "map": "nodeStates"
     },
     "edges": {
       "pointer": "/graph/edges"
@@ -171,7 +181,8 @@ export const examples = Object.freeze({
     "to": {
       "pointer": "/to",
       "as": "id"
-    }
+    },
+    "empty": "Nothing is affected"
   },
   "score": {
     "primitive": "score",
@@ -242,7 +253,7 @@ export const examples = Object.freeze({
   },
   "timeline": {
     "primitive": "timeline",
-    "label": "Timeline",
+    "label": "What happened, in order",
     "entries": {
       "pointer": "/timeline"
     },
@@ -265,8 +276,11 @@ export const examples = Object.freeze({
     },
     "evidence": {
       "pointer": "/evidence",
-      "as": "references"
-    }
+      "as": "references",
+      "optional": true,
+      "absence": "No evidence named"
+    },
+    "empty": "Nothing has happened yet"
   }
 });
 export const formats = Object.freeze(["text","code","number","integer","decimal","percent","currency","date-time","date","duration","bytes","digest","id","principal","boolean","verbatim","references"]);

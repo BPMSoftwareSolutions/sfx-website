@@ -1503,7 +1503,29 @@ a.wb-rn-row-a:hover{border-color:var(--line-2);background:var(--panel-2);color:v
 /* The incident track's own rules go here. */
 
 /* === track: views === */
-/* The views track's own rules go here. */
+/* The three primitives' own states and the two grammar formats (docs/incident-operations-plan.md 6.8, 13): the day a
+ * timeline's times share, said once; a recording's time under a comparison's line; a node drawn above; one field shown
+ * verbatim (outcome-defs v2), bounded so a payload never pushes a card off the page; evidence references in a table
+ * cell or a timeline entry wrap instead of widening it. */
+.wb-tl-day{margin:-2px 0 8px;font:500 11.5px/1.5 var(--mono);color:var(--muted-2)}
+.wb-vs-at{display:block;margin-top:2px;font:500 11.5px/1.4 var(--mono);color:var(--muted-2)}
+.wb-rel-again .wb-rel-ref{width:auto;max-width:196px}
+.wb-out-verbatim{max-height:320px;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.55}
+.wb-out-verbatim:focus-visible{outline:2px solid var(--accent-light);outline-offset:2px}
+.wb-out-table td .wb-refs,.wb-out-facts dd .wb-refs,.wb-tl-ev .wb-refs{max-width:100%}
+.wb-out-table td .wb-out-verbatim{min-width:220px}
+@container (max-width:720px){
+  .wb-rel-again .wb-rel-ref{max-width:none}
+}
+/* The Views editor's preview drawn from a kept incident's record (4.5, V8): said so under the sample control. */
+.wv-kept{display:flex;align-items:center;gap:6px;flex-basis:100%;margin:0;font-size:12px;color:var(--muted)}
+.wv-kept .wb-i{flex:none;color:var(--muted-2)}
+/* The Views editor without its script (4.7: a schema-checked JSON form): the block pane stays hidden, so the preview, a
+ * record's view, takes the wide column instead of the block pane's narrow one. */
+.wv-workspace:has(>#wv-visual[hidden]){grid-template-columns:minmax(300px,2fr) minmax(180px,.9fr)}
+@media(max-width:1180px){
+  .wv-workspace:has(>#wv-visual[hidden]){grid-template-columns:minmax(0,1fr)}
+}
 
 /* === track: person === */
 /* The person track's own rules go here. */

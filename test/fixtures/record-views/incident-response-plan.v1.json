@@ -1,0 +1,433 @@
+{
+  "contractId": "incident-response-plan.v1",
+  "name": "Response plan",
+  "revision": 1,
+  "state": "draft",
+  "blocks": [
+    {
+      "primitive": "table",
+      "label": "The acts and their authority",
+      "rows": {
+        "pointer": "/acts"
+      },
+      "columns": [
+        {
+          "label": "Act",
+          "value": {
+            "pointer": "/act",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Kind",
+          "value": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "kinds"
+          }
+        },
+        {
+          "label": "Authority",
+          "value": {
+            "pointer": "/authority",
+            "as": "code",
+            "map": "authority"
+          }
+        },
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "actStates"
+          }
+        },
+        {
+          "label": "Delegated by",
+          "value": {
+            "pointer": "/delegation",
+            "as": "text",
+            "optional": true,
+            "absence": "Not delegated"
+          }
+        },
+        {
+          "label": "Approved by",
+          "value": {
+            "pointer": "/approver",
+            "as": "text",
+            "optional": true,
+            "absence": "No approval needed"
+          }
+        },
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/capability",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Act id",
+          "value": {
+            "pointer": "/actId",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Not permitted",
+      "rows": {
+        "pointer": "/notPermitted"
+      },
+      "columns": [
+        {
+          "label": "Act",
+          "value": {
+            "pointer": "/act",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Why",
+          "value": {
+            "pointer": "/why",
+            "as": "text"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "A person",
+      "rows": [
+        {
+          "label": "Required now",
+          "value": {
+            "pointer": "/personRequired/required",
+            "as": "boolean"
+          }
+        },
+        {
+          "label": "Why",
+          "value": {
+            "pointer": "/personRequired/why",
+            "as": "text",
+            "optional": true,
+            "absence": "Not required"
+          }
+        },
+        {
+          "label": "Since",
+          "value": {
+            "pointer": "/personRequired/since",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not required"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "list",
+      "label": "A person is required when",
+      "items": {
+        "pointer": "/personRequired/when",
+        "optional": true,
+        "absence": "Not named"
+      },
+      "style": "bullets"
+    },
+    {
+      "primitive": "table",
+      "label": "Proposals: drafted, never decided",
+      "rows": {
+        "pointer": "/proposals",
+        "optional": true,
+        "absence": "No proposal"
+      },
+      "columns": [
+        {
+          "label": "Proposal",
+          "value": {
+            "pointer": "/text",
+            "as": "text"
+          }
+        },
+        {
+          "label": "By",
+          "value": {
+            "pointer": "/author/name",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Author",
+          "value": {
+            "pointer": "/author/kind",
+            "as": "code",
+            "map": "authorKinds"
+          }
+        },
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "proposalStates"
+          }
+        },
+        {
+          "label": "What it admits",
+          "value": {
+            "pointer": "/admits",
+            "as": "text"
+          }
+        },
+        {
+          "label": "At",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Author id",
+          "value": {
+            "pointer": "/author/id",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Handover",
+      "rows": [
+        {
+          "label": "Act",
+          "value": {
+            "pointer": "/handover/act",
+            "as": "text",
+            "optional": true,
+            "absence": "No handover"
+          }
+        },
+        {
+          "label": "Authority",
+          "value": {
+            "pointer": "/handover/authority",
+            "as": "code",
+            "map": "authority",
+            "optional": true,
+            "absence": "No handover"
+          }
+        },
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/handover/capability",
+            "as": "id",
+            "optional": true,
+            "absence": "No handover"
+          }
+        },
+        {
+          "label": "Note",
+          "value": {
+            "pointer": "/handover/note",
+            "as": "text",
+            "optional": true,
+            "absence": "No handover"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "evidence",
+      "label": "Resolved by",
+      "items": [
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/resolvedBy/capability",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/resolvedBy/run",
+            "as": "id"
+          }
+        },
+        {
+          "label": "At",
+          "value": {
+            "pointer": "/resolvedAt",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Protocol",
+          "value": {
+            "pointer": "/protocol/id",
+            "as": "id",
+            "optional": true,
+            "absence": "No protocol applies"
+          }
+        },
+        {
+          "label": "Protocol revision",
+          "value": {
+            "pointer": "/protocol/revision",
+            "as": "integer",
+            "optional": true,
+            "absence": "No protocol applies"
+          }
+        },
+        {
+          "label": "Protocol digest",
+          "value": {
+            "pointer": "/protocol/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "No protocol applies"
+          }
+        },
+        {
+          "label": "Flight plan",
+          "value": {
+            "pointer": "/flightPlan/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "No flight plan"
+          }
+        },
+        {
+          "label": "Its review",
+          "value": {
+            "pointer": "/flightPlan/review",
+            "as": "code",
+            "map": "reviews",
+            "optional": true,
+            "absence": "No flight plan"
+          }
+        },
+        {
+          "label": "Plan",
+          "value": {
+            "pointer": "/planId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Incident",
+          "value": {
+            "pointer": "/incidentId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "kinds": {
+      "REPEAT_READ": {
+        "label": "Repeating a read"
+      },
+      "CONTINUE_RETAINED": {
+        "label": "Continuing retained work"
+      },
+      "NEW_EFFECT": {
+        "label": "Starting a new effect"
+      }
+    },
+    "authority": {
+      "DELEGATED": {
+        "label": "Delegated in advance",
+        "tone": "neutral"
+      },
+      "APPROVAL": {
+        "label": "Needs an approval",
+        "tone": "caution"
+      },
+      "NOT_PERMITTED": {
+        "label": "Not permitted",
+        "tone": "negative"
+      }
+    },
+    "authorKinds": {
+      "CAPABILITY": {
+        "label": "A capability"
+      },
+      "PERSON": {
+        "label": "A person"
+      },
+      "MODEL": {
+        "label": "A model: a proposal, never a decision"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    },
+    "actStates": {
+      "NOT_STARTED": {
+        "label": "Not started",
+        "tone": "neutral"
+      },
+      "EXECUTING": {
+        "label": "Executing",
+        "tone": "caution"
+      },
+      "EXECUTED": {
+        "label": "Executed",
+        "tone": "neutral"
+      },
+      "WAITING_APPROVAL": {
+        "label": "Waiting for approval",
+        "tone": "caution"
+      },
+      "WITHDRAWN": {
+        "label": "Withdrawn",
+        "tone": "neutral"
+      },
+      "REFUSED": {
+        "label": "Refused",
+        "tone": "negative"
+      }
+    },
+    "proposalStates": {
+      "PROPOSED": {
+        "label": "Proposed",
+        "tone": "neutral"
+      }
+    },
+    "reviews": {
+      "CONFORMANT": {
+        "label": "Conformant",
+        "tone": "neutral"
+      },
+      "NOT_CONFORMANT": {
+        "label": "Not conformant",
+        "tone": "negative"
+      }
+    }
+  }
+}

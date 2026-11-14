@@ -1499,7 +1499,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "manifest-source"
           ]
         },
         {

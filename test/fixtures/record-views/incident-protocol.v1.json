@@ -1,0 +1,304 @@
+{
+  "contractId": "incident-protocol.v1",
+  "name": "Protocol",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/state",
+    "map": "protocolStates"
+  },
+  "blocks": [
+    {
+      "primitive": "headline",
+      "kicker": "Protocol",
+      "title": {
+        "pointer": "/scenario",
+        "as": "text"
+      },
+      "subtitle": {
+        "pointer": "/protocolId",
+        "as": "id"
+      },
+      "status": {
+        "pointer": "/state",
+        "as": "code",
+        "map": "protocolStates"
+      }
+    },
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "Service",
+          "value": {
+            "pointer": "/service",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Revision",
+          "value": {
+            "pointer": "/revision",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Admitted",
+          "value": {
+            "pointer": "/admittedAt",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Admitted by",
+          "value": {
+            "pointer": "/admittedBy/capability",
+            "as": "id"
+          }
+        },
+        {
+          "label": "As approved",
+          "value": {
+            "pointer": "/admittedBy/statement",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Permitted acts",
+      "rows": {
+        "pointer": "/permittedActs"
+      },
+      "columns": [
+        {
+          "label": "Act",
+          "value": {
+            "pointer": "/act",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Kind",
+          "value": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "kinds"
+          }
+        },
+        {
+          "label": "Authority",
+          "value": {
+            "pointer": "/authority",
+            "as": "code",
+            "map": "authority"
+          }
+        },
+        {
+          "label": "What may repeat",
+          "value": {
+            "pointer": "/mayRepeat",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Operation",
+          "value": {
+            "pointer": "/operation",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/capability",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Delegated by",
+          "value": {
+            "pointer": "/delegation/profile",
+            "as": "id",
+            "optional": true,
+            "absence": "Not delegated"
+          }
+        },
+        {
+          "label": "Its revision",
+          "value": {
+            "pointer": "/delegation/revision",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not delegated"
+          }
+        },
+        {
+          "label": "Its digest",
+          "value": {
+            "pointer": "/delegation/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not delegated"
+          }
+        },
+        {
+          "label": "Approved by",
+          "value": {
+            "pointer": "/approver/role",
+            "as": "text",
+            "optional": true,
+            "absence": "No approval needed"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Not permitted",
+      "rows": {
+        "pointer": "/notPermitted"
+      },
+      "columns": [
+        {
+          "label": "Act",
+          "value": {
+            "pointer": "/act",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Why",
+          "value": {
+            "pointer": "/why",
+            "as": "text"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Not an act of the response",
+      "rows": [
+        {
+          "label": "The route’s own recovery",
+          "value": {
+            "pointer": "/routeRecovery/statement",
+            "as": "text",
+            "optional": true,
+            "absence": "None declared"
+          }
+        },
+        {
+          "label": "Kind",
+          "value": {
+            "pointer": "/routeRecovery/kind",
+            "as": "code",
+            "map": "kinds",
+            "optional": true,
+            "absence": "None declared"
+          }
+        },
+        {
+          "label": "Declared by",
+          "value": {
+            "pointer": "/routeRecovery/declaredBy",
+            "as": "id",
+            "optional": true,
+            "absence": "None declared"
+          }
+        },
+        {
+          "label": "What may repeat",
+          "value": {
+            "pointer": "/routeRecovery/mayRepeat",
+            "as": "text",
+            "optional": true,
+            "absence": "None declared"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "list",
+      "label": "A person is required when",
+      "items": {
+        "pointer": "/personRequiredWhen"
+      },
+      "style": "bullets"
+    },
+    {
+      "primitive": "facts",
+      "label": "Restoration condition",
+      "rows": [
+        {
+          "label": "Condition",
+          "value": {
+            "pointer": "/restorationCondition/statement",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Observed by",
+          "value": {
+            "pointer": "/restorationCondition/observation",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Within",
+          "value": {
+            "pointer": "/restorationCondition/within",
+            "as": "duration"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "protocolStates": {
+      "ADMITTED": {
+        "label": "Admitted",
+        "tone": "neutral"
+      },
+      "PROPOSED": {
+        "label": "Proposed",
+        "tone": "neutral"
+      }
+    },
+    "kinds": {
+      "REPEAT_READ": {
+        "label": "Repeating a read"
+      },
+      "CONTINUE_RETAINED": {
+        "label": "Continuing retained work"
+      },
+      "NEW_EFFECT": {
+        "label": "Starting a new effect"
+      }
+    },
+    "authority": {
+      "DELEGATED": {
+        "label": "Delegated in advance",
+        "tone": "neutral"
+      },
+      "APPROVAL": {
+        "label": "Needs an approval",
+        "tone": "caution"
+      },
+      "NOT_PERMITTED": {
+        "label": "Not permitted",
+        "tone": "negative"
+      }
+    }
+  }
+}

@@ -1,0 +1,314 @@
+{
+  "contractId": "incident-impact.v1",
+  "name": "Impact",
+  "revision": 1,
+  "state": "draft",
+  "outcomeStatus": {
+    "pointer": "/severity/code",
+    "map": "severity"
+  },
+  "blocks": [
+    {
+      "primitive": "status",
+      "items": [
+        {
+          "label": "Severity",
+          "value": {
+            "pointer": "/severity/code",
+            "as": "code",
+            "map": "severity"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "Assessed",
+          "value": {
+            "pointer": "/assessedAt",
+            "as": "date-time"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "relations",
+      "label": "From the service down to the workload",
+      "nodes": {
+        "pointer": "/graph/nodes"
+      },
+      "id": {
+        "pointer": "/id",
+        "as": "id"
+      },
+      "name": {
+        "pointer": "/label",
+        "as": "text"
+      },
+      "kind": {
+        "pointer": "/kind",
+        "as": "code",
+        "map": "nodeKinds"
+      },
+      "state": {
+        "pointer": "/state",
+        "as": "code",
+        "map": "nodeStates"
+      },
+      "edges": {
+        "pointer": "/graph/edges"
+      },
+      "from": {
+        "pointer": "/from",
+        "as": "id"
+      },
+      "to": {
+        "pointer": "/to",
+        "as": "id"
+      },
+      "empty": "Nothing is affected"
+    },
+    {
+      "primitive": "table",
+      "label": "Obligations",
+      "rows": {
+        "pointer": "/obligations"
+      },
+      "columns": [
+        {
+          "label": "Request",
+          "value": {
+            "pointer": "/run",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Deadline",
+          "value": {
+            "pointer": "/deadline",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "obligations"
+          }
+        },
+        {
+          "label": "Since",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Service",
+          "value": {
+            "pointer": "/service",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Whose",
+          "value": {
+            "pointer": "/owner",
+            "as": "principal"
+          }
+        },
+        {
+          "label": "Obligation",
+          "value": {
+            "pointer": "/obligationId",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Consumers",
+      "rows": {
+        "pointer": "/consumers"
+      },
+      "columns": [
+        {
+          "label": "Consumer",
+          "value": {
+            "pointer": "/label",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Requests",
+          "value": {
+            "pointer": "/requests",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Identity",
+          "value": {
+            "pointer": "/id",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Severity: the criteria that set it",
+      "rows": {
+        "pointer": "/severity/criteria"
+      },
+      "columns": [
+        {
+          "label": "Criterion",
+          "value": {
+            "pointer": "/criterion",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Basis",
+          "value": {
+            "pointer": "/basis",
+            "as": "text"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "evidence",
+      "label": "Assessed by",
+      "items": [
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/assessedBy/capability",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/assessedBy/run",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Condition",
+          "value": {
+            "pointer": "/conditionId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Impact",
+          "value": {
+            "pointer": "/impactId",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "severity": {
+      "S1": {
+        "label": "Severity 1",
+        "tone": "negative"
+      },
+      "S2": {
+        "label": "Severity 2",
+        "tone": "negative"
+      },
+      "S3": {
+        "label": "Severity 3",
+        "tone": "caution"
+      },
+      "S4": {
+        "label": "Severity 4",
+        "tone": "neutral"
+      }
+    },
+    "nodeKinds": {
+      "SERVICE": {
+        "label": "Service"
+      },
+      "CAPABILITY": {
+        "label": "Capability"
+      },
+      "PROVIDER": {
+        "label": "Provider"
+      },
+      "WORKLOAD": {
+        "label": "Workload"
+      }
+    },
+    "nodeStates": {
+      "AFFECTED": {
+        "label": "Affected",
+        "tone": "caution"
+      },
+      "NOT_AFFECTED": {
+        "label": "Not affected",
+        "tone": "neutral"
+      },
+      "UNAVAILABLE": {
+        "label": "Unavailable",
+        "tone": "negative"
+      }
+    },
+    "obligations": {
+      "THREATENED": {
+        "label": "Threatened",
+        "tone": "caution"
+      },
+      "MISSED": {
+        "label": "Deadline missed",
+        "tone": "negative"
+      },
+      "LATE": {
+        "label": "Delivered late",
+        "tone": "caution"
+      },
+      "MET": {
+        "label": "Met",
+        "tone": "neutral"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

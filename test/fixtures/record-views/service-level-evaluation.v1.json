@@ -1,0 +1,507 @@
+{
+  "contractId": "service-level-evaluation.v1",
+  "name": "Service-level evaluation",
+  "revision": 1,
+  "state": "draft",
+  "blocks": [
+    {
+      "primitive": "facts",
+      "label": "The evaluation",
+      "rows": [
+        {
+          "label": "Service",
+          "value": {
+            "pointer": "/service",
+            "as": "id"
+          }
+        },
+        {
+          "label": "From",
+          "value": {
+            "pointer": "/window/from",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "To",
+          "value": {
+            "pointer": "/window/to",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Evaluated",
+          "value": {
+            "pointer": "/evaluatedAt",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Objectives",
+          "value": {
+            "pointer": "/objectivesState",
+            "as": "code",
+            "map": "objectivesStates"
+          }
+        },
+        {
+          "label": "Objectives revision",
+          "value": {
+            "pointer": "/objectivesRevision",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort"
+          }
+        },
+        {
+          "label": "Evaluation",
+          "value": {
+            "pointer": "/evaluationId",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Objectives, counts first",
+      "rows": {
+        "pointer": "/objectives"
+      },
+      "columns": [
+        {
+          "label": "Question",
+          "value": {
+            "pointer": "/question",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Eligible (total events)",
+          "value": {
+            "pointer": "/counts/eligible",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Good (good events)",
+          "value": {
+            "pointer": "/counts/good",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Late",
+          "value": {
+            "pointer": "/counts/late",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Failed",
+          "value": {
+            "pointer": "/counts/failed",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Unresolved",
+          "value": {
+            "pointer": "/counts/unresolved",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Pending",
+          "value": {
+            "pointer": "/counts/pending",
+            "as": "integer"
+          }
+        },
+        {
+          "label": "Measured as",
+          "value": {
+            "pointer": "/measure",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Target",
+          "value": {
+            "pointer": "/target",
+            "as": "percent",
+            "encoding": "ratio"
+          }
+        },
+        {
+          "label": "Objective",
+          "value": {
+            "pointer": "/objective",
+            "as": "id"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "In Cloud Monitoring",
+      "rows": [
+        {
+          "label": "Service",
+          "value": {
+            "pointer": "/monitoring/service",
+            "as": "id",
+            "optional": true,
+            "absence": "Not in Cloud Monitoring"
+          }
+        },
+        {
+          "label": "Service kind",
+          "value": {
+            "pointer": "/monitoring/serviceKind",
+            "as": "text",
+            "optional": true,
+            "absence": "Not in Cloud Monitoring"
+          }
+        },
+        {
+          "label": "SLI",
+          "value": {
+            "pointer": "/monitoring/sli",
+            "as": "text",
+            "optional": true,
+            "absence": "Not in Cloud Monitoring"
+          }
+        },
+        {
+          "label": "Compliance period",
+          "value": {
+            "pointer": "/monitoring/compliancePeriod",
+            "as": "text",
+            "optional": true,
+            "absence": "Not in Cloud Monitoring"
+          }
+        },
+        {
+          "label": "User-defined metric",
+          "value": {
+            "pointer": "/monitoring/metric/type",
+            "as": "id",
+            "optional": true,
+            "absence": "Not in Cloud Monitoring"
+          }
+        },
+        {
+          "label": "Metric kind",
+          "value": {
+            "pointer": "/monitoring/metric/kind",
+            "as": "code",
+            "map": "metricKinds",
+            "optional": true,
+            "absence": "Not in Cloud Monitoring"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "list",
+      "label": "The metric’s labels",
+      "items": {
+        "pointer": "/monitoring/metric/labels",
+        "optional": true,
+        "absence": "Not in Cloud Monitoring"
+      },
+      "style": "chips"
+    },
+    {
+      "primitive": "table",
+      "label": "Every bad outcome",
+      "rows": {
+        "pointer": "/badOutcomes"
+      },
+      "columns": [
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/run",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Counted as",
+          "value": {
+            "pointer": "/countedAs",
+            "as": "code",
+            "map": "counted"
+          }
+        },
+        {
+          "label": "Outcome",
+          "value": {
+            "pointer": "/outcome",
+            "as": "code",
+            "map": "outcomes",
+            "optional": true,
+            "absence": "No outcome"
+          }
+        },
+        {
+          "label": "Late by",
+          "value": {
+            "pointer": "/lateBySeconds",
+            "as": "duration",
+            "optional": true,
+            "absence": "Not late"
+          }
+        },
+        {
+          "label": "Incident",
+          "value": {
+            "pointer": "/incidentId",
+            "as": "id",
+            "optional": true,
+            "absence": "None"
+          }
+        },
+        {
+          "label": "When",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time"
+          }
+        },
+        {
+          "label": "Whose",
+          "value": {
+            "pointer": "/owner",
+            "as": "principal"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "label": "Reconciled with Cloud Monitoring",
+      "rows": [
+        {
+          "label": "Counts match",
+          "value": {
+            "pointer": "/reconciliation/matches",
+            "as": "boolean",
+            "optional": true,
+            "absence": "Not reconciled"
+          }
+        },
+        {
+          "label": "Good",
+          "value": {
+            "pointer": "/reconciliation/good",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not reconciled"
+          }
+        },
+        {
+          "label": "Total",
+          "value": {
+            "pointer": "/reconciliation/total",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not reconciled"
+          }
+        },
+        {
+          "label": "Through",
+          "value": {
+            "pointer": "/reconciliation/through",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not reconciled"
+          }
+        },
+        {
+          "label": "Restarts",
+          "value": {
+            "pointer": "/reconciliation/restarts",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not reconciled"
+          }
+        },
+        {
+          "label": "Empty exports",
+          "value": {
+            "pointer": "/reconciliation/emptyExports",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not reconciled"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "table",
+      "label": "Burn-rate alerting policies",
+      "rows": {
+        "pointer": "/burnSignals",
+        "optional": true,
+        "absence": "No burn-rate policy"
+      },
+      "columns": [
+        {
+          "label": "Policy",
+          "value": {
+            "pointer": "/policy",
+            "as": "text"
+          }
+        },
+        {
+          "label": "State",
+          "value": {
+            "pointer": "/state",
+            "as": "code",
+            "map": "burnStates"
+          }
+        },
+        {
+          "label": "Since",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not open"
+          }
+        },
+        {
+          "label": "Signal",
+          "value": {
+            "pointer": "/signalId",
+            "as": "id",
+            "optional": true,
+            "absence": "No signal"
+          }
+        },
+        {
+          "label": "Alert policy",
+          "value": {
+            "pointer": "/alertPolicy",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Selector",
+          "value": {
+            "pointer": "/selector",
+            "as": "text"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "evidence",
+      "label": "Evaluated by",
+      "items": [
+        {
+          "label": "Capability",
+          "value": {
+            "pointer": "/evaluatedBy/capability",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/evaluatedBy/run",
+            "as": "id"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "counted": {
+      "LATE": {
+        "label": "Late",
+        "tone": "caution"
+      },
+      "FAILED": {
+        "label": "Failed",
+        "tone": "negative"
+      },
+      "UNRESOLVED": {
+        "label": "Unresolved",
+        "tone": "caution"
+      },
+      "PENDING": {
+        "label": "Pending",
+        "tone": "neutral"
+      }
+    },
+    "outcomes": {
+      "DELIVERED": {
+        "label": "Delivered"
+      },
+      "NOT_DELIVERED": {
+        "label": "Not delivered"
+      },
+      "PARTIAL": {
+        "label": "Partly delivered"
+      }
+    },
+    "objectivesStates": {
+      "PROPOSED": {
+        "label": "Proposed, not adopted",
+        "tone": "caution"
+      },
+      "ADOPTED": {
+        "label": "Adopted",
+        "tone": "neutral"
+      }
+    },
+    "metricKinds": {
+      "DELTA": {
+        "label": "DELTA"
+      },
+      "GAUGE": {
+        "label": "GAUGE"
+      },
+      "CUMULATIVE": {
+        "label": "CUMULATIVE"
+      }
+    },
+    "burnStates": {
+      "open": {
+        "label": "Open",
+        "tone": "caution"
+      },
+      "closed": {
+        "label": "Closed",
+        "tone": "neutral"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "contractId": "run-advisory.v1",
+  "name": "Advisory",
+  "revision": 1,
+  "state": "draft",
+  "blocks": [
+    {
+      "primitive": "table",
+      "label": "Statements, each with the fact it rests on",
+      "rows": {
+        "pointer": "/statements"
+      },
+      "columns": [
+        {
+          "label": "Statement",
+          "value": {
+            "pointer": "/text",
+            "as": "text"
+          }
+        },
+        {
+          "label": "Kind",
+          "value": {
+            "pointer": "/kind",
+            "as": "code",
+            "map": "statementKinds"
+          }
+        },
+        {
+          "label": "Rests on, as answered",
+          "value": {
+            "pointer": "/evidence",
+            "as": "verbatim"
+          }
+        }
+      ]
+    },
+    {
+      "primitive": "facts",
+      "rows": [
+        {
+          "label": "Revision",
+          "value": {
+            "pointer": "/revision",
+            "as": "integer",
+            "optional": true,
+            "absence": "Not numbered"
+          }
+        },
+        {
+          "label": "At",
+          "value": {
+            "pointer": "/at",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Sent",
+          "value": {
+            "pointer": "/sentAt",
+            "as": "date-time",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Run",
+          "value": {
+            "pointer": "/run",
+            "as": "id",
+            "optional": true,
+            "absence": "This run"
+          }
+        },
+        {
+          "label": "Cohort",
+          "value": {
+            "pointer": "/cohort",
+            "as": "code",
+            "map": "cohort",
+            "optional": true,
+            "absence": "Not reported"
+          }
+        },
+        {
+          "label": "Digest",
+          "value": {
+            "pointer": "/digest",
+            "as": "digest",
+            "optional": true,
+            "absence": "Not named"
+          }
+        }
+      ]
+    }
+  ],
+  "omitted": [],
+  "maps": {
+    "statementKinds": {
+      "DELAYED": {
+        "label": "Delayed"
+      },
+      "RETAINED": {
+        "label": "Retained"
+      },
+      "WORKING": {
+        "label": "Working"
+      },
+      "DELIVERED_LATE": {
+        "label": "Delivered late"
+      },
+      "ENDED_UNDELIVERED": {
+        "label": "Ended undelivered"
+      },
+      "RESTORED": {
+        "label": "Restored"
+      }
+    },
+    "cohort": {
+      "SERVICE": {
+        "label": "The service"
+      },
+      "REHEARSAL": {
+        "label": "A rehearsal"
+      }
+    }
+  }
+}

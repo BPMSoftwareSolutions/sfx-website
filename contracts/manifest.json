@@ -512,6 +512,12 @@
       "dir": "docs/records",
       "match": "^compose-evidence-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\\.json$",
       "description": "The Capability Composer's first evidence (docs/capability-composer-plan.md EV1 to EV6), one dated record per run of scripts/records/compose-evidence.mjs: shapes, codes, counts and published ids, never content (docs/records/README.md)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json",
+      "dir": "test/fixtures/record-views",
+      "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+\\.json$",
+      "description": "One outcome view per record contract of the incident operations (docs/incident-operations-plan.md IN3, from the design's views in designs/incident-operations/js/records.js), as drafts the crawl saves and publishes through the Views editor and draws every record sample through (test/helpers/workbench-ops-views.js). Fixtures: no view is shipped; a view is the owner's data, published on the Views tab."
     }
   ],
   "enums": [

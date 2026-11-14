@@ -7,6 +7,7 @@ import { crumb, pageTitle, paths, workbenchPage } from './shell.js';
 import { time, utcText } from './format.js';
 import { viewsCopy as c, viewsStylesheet } from './views-navigation.js';
 import { networkTabs } from './network-tabs.js';
+import { operationsCopy as opsCopy } from '../../content/workbench.js';
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
 
@@ -78,15 +79,22 @@ function actionBar(e, action, token) {
   </div>`;
 }
 
-/** @param {any} e */
+/**
+ * The preview's sample: one of the editor's own retained turns, or (V8 as docs/incident-operations-plan.md 4.5 restates
+ * it) one record of a kept incident, offered only to an editor who also holds operations, and said to be one. Words for a
+ * kept record: src/content/workbench-operations.json views.
+ * @param {any} e
+ */
 function sampleControl(e) {
+  const kept = opsCopy.views;
   const selected = e.samples.find((/** @type {any} */ sample) => sample.id === e.selectedSample);
   return e.samples.length ? html`<form class="wv-samples" method="get" action="${paths.view(e.contractId)}">
     <label for="wv-sample">${c.sample}</label>
-    <select id="wv-sample" name="sample">${e.samples.map((/** @type {any} */ sample) => html`<option value="${sample.id}"${sample.id === e.selectedSample ? html` selected` : ''}>${utcText(sample.at)} · ${sample.id}</option>`)}</select>
+    <select id="wv-sample" name="sample">${e.samples.map((/** @type {any} */ sample) => html`<option value="${sample.id}"${sample.id === e.selectedSample ? html` selected` : ''}>${utcText(sample.at)} · ${sample.incidentId ? html`${kept.keptRecord} · ` : ''}${sample.id}</option>`)}</select>
     <button class="wb-btn wb-btn-ghost" type="submit">${c.chooseSample}</button>
-    ${selected ? html`<a href="${paths.conversation(selected.conversationId)}#turn-${selected.id}">${c.openRun}</a>` : ''}
-  </form>` : '';
+    ${selected?.incidentId ? html`<a href="${paths.networkIncident(selected.incidentId)}">${kept.openIncident}</a>`
+      : selected ? html`<a href="${paths.conversation(selected.conversationId)}#turn-${selected.id}">${c.openRun}</a>` : ''}
+  </form>${selected?.incidentId ? html`<p class="wv-kept">${icon('info', 'wb-i-xs')}<span>${kept.keptRecordNote}</span></p>` : ''}` : '';
 }
 
 /** @param {PageContext} ctx @param {{outcomeCard: (model: any, options: {id: string, preview: boolean}) => unknown, examples: Record<string, any>, formats: readonly string[]}} assets */
