@@ -39,7 +39,7 @@ import { principalOf } from './store.js';
  * }} FormPin
  *   contracts/workbench/authoring-check v1 formPin: the form a request was projected with, kept with each check.
  * @typedef {{
- *   state: 'conforms'|'violates'|'unavailable', reason?: 'schema-unsupported'|'schema-invalid'|'time'|'depth',
+ *   state: 'conforms'|'violates'|'unavailable', reason?: 'schema-unsupported'|'schema-invalid'|'time'|'depth'|'error',
  *   errors?: {at: string, keyword: string}[],
  * }} RequestConformance
  *   The projected request against the form's declared schema (the consumer's evaluator), when it declares one.
@@ -128,7 +128,7 @@ export function createRequests({ policy, profiles, judges = null }) {
     const evaluation = judges.evaluate(schema, [request]);
     if (evaluation.state === 'invalid') return { state: 'unavailable', reason: 'schema-invalid' };
     if (evaluation.state === 'unsupported') return { state: 'unavailable', reason: 'schema-unsupported' };
-    if (evaluation.state !== 'supported') return { state: 'unavailable', reason: /** @type {'time'|'depth'} */ (evaluation.problem) };
+    if (evaluation.state !== 'supported') return { state: 'unavailable', reason: evaluation.problem };
     const [verdict] = evaluation.results;
     return verdict.valid ? { state: 'conforms' } : { state: 'violates', errors: verdict.errors.slice(0, 50).map(({ at, keyword }) => ({ at, keyword })) };
   }

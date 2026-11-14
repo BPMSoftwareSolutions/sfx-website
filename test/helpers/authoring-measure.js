@@ -12,11 +12,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import Ajv2020Import from 'ajv/dist/2020.js';
 import { ROOT_DIR } from '../../src/config.js';
 import { contractId, contractValidator } from './contracts.js';
 
-const Ajv2020 = /** @type {any} */ (Ajv2020Import).default ?? Ajv2020Import;
 
 /** SHA-256 of a text's UTF-8 bytes, as sha256:<hex>. @param {string} text */
 export const sha = (text) => `sha256:${crypto.createHash('sha256').update(text, 'utf8').digest('hex')}`;
@@ -169,7 +167,7 @@ export function boundaryContract(caseId, boundary, contract, value) {
 /** Consumer-owned verification facts, independent of a producer's current schema.
  * @param {any} args Actual stored/view values and the output/declaration served by the fake.
  */
-export function verificationFacts({ caseId, check, view, candidate, delivered, producer, profile, runIds, reads, answers, checks, readRuns }) {
+export async function verificationFacts({ caseId, check, view, candidate, delivered, producer, profile, runIds, reads, answers, checks, readRuns }) {
   const verification = check.evidence?.verification;
   const snapshot = verification?.contractSnapshot;
   const finalCall = delivered?.turns?.filter((/** @type {any} */ t) => t.action === 'CALL').at(-1);
@@ -178,11 +176,9 @@ export function verificationFacts({ caseId, check, view, candidate, delivered, p
   const errors = boundaryContract(caseId, 'verification', { id: contractId('workbench/authoring-verification.schema.json') }, verification).errors;
   let producerErrors = [{ message: 'No execution-pinned schema' }];
   if (producer) {
-    try {
-      const validate = new Ajv2020({ strict: false, allErrors: true }).compile(producer.schema);
-      validate(check.evidence?.result);
-      producerErrors = structuredClone(validate.errors ?? []);
-    } catch { producerErrors = [{ message: 'Execution-pinned schema cannot be evaluated' }]; }
+    const result = check.evidence?.result;
+    const judged = await reference(producer.schema, result === undefined ? [] : [JSON.parse(JSON.stringify(result))]);
+    producerErrors = result === undefined ? [{ message: 'No result to judge' }] : judged.schema !== 'evaluable' ? [{ message: 'Execution-pinned schema cannot be evaluated' }] : judged.verdicts[0] === 'valid' ? [] : [{ message: 'The result violates the execution-pinned schema' }];
   }
   return {
     caseId, rendered: view.state,

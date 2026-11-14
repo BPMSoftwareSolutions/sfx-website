@@ -50,7 +50,7 @@ function conformanceOf(R, c) {
   if (!c) return '';
   const C = R.conformance;
   if (c.state === 'conforms') return html`<p class="wb-au-request-ok">${icon('check', 'wb-i-xs')}${C.conforms}</p>`;
-  if (c.state === 'unavailable') return html`<p class="wb-muted">${C.unavailable}</p>`;
+  if (c.state === 'unavailable') return html`<p class="wb-muted">${C.unavailable}${c.reason ? html` ${C.reasons[c.reason]}` : ''}</p>`;
   return html`<p class="wb-au-err">${icon('alert', 'wb-i-xs')}${C.violates}</p><ul class="wb-au-pointers">${c.errors.map((/** @type {any} */ e) => html`<li>${fillHtml(C.error, { pointer: code(e.at === '' ? '/' : e.at), keyword: code(e.keyword) })}</li>`)}</ul>`;
 }
 
