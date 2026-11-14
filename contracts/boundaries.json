@@ -2736,6 +2736,20 @@
           ]
         }
       ]
+    },
+    {
+      "id": "authoring-transport-qualification",
+      "from": "sfx-api",
+      "to": "operator",
+      "carries": "The authoring transport's dated release qualification: a large and an expanding request admitted on the established path and read back, as byte counts, digests and verdicts; never a token, a run id or content",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/records/authoring-transport/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        }
+      ]
     }
   ]
 }

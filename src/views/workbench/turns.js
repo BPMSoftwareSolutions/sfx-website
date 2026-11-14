@@ -130,6 +130,15 @@ function objectiveWas(turn, o) {
 }
 
 /**
+ * The exact request a turn carries (plan 6.6), shown completely on its approval card: its label, bytes and digest, and
+ * the whole text, so the approval covers exactly those bytes. Never cut.
+ * @param {{text: string, digest: string, bytes: number, label: string}} a
+ */
+function attached(a) {
+  return html`<div class="wb-plan-block wb-span2" data-wb-attachment><p class="wb-plan-h">${ui.turn.attachment}</p><p class="wb-plan-row">${icon('file', 'wb-i-sm')}<span>${fill(ui.turn.attachmentFacts, { label: a.label, bytes: num(a.bytes), digest: a.digest })}</span></p><details class="wb-attachment"><summary>${ui.turn.attachmentShow}</summary><pre class="wb-attachment-text" data-wb-attachment-text>${a.text}</pre></details></div>`;
+}
+
+/**
  * @param {PageContext} ctx @param {any} d @param {any} turn @param {string} action @param {TurnOptions} o
  */
 function approval(ctx, d, turn, action, o) {
@@ -154,6 +163,7 @@ function approval(ctx, d, turn, action, o) {
     <div class="wb-approve-head"><span class="wb-ah-ico">${icon('route', 'wb-i-sm')}</span><div class="wb-ah-txt"><b id="${id}">${ui.turn.proposed}</b><span>${ui.turn.proposedSub}</span></div>${phasePill('ready')}</div>
     <div class="wb-plan-grid">
       <div class="wb-plan-block wb-span2"><p class="wb-plan-h">${ui.turn.objective}</p><p class="wb-plan-objective">${turn.objective}</p></div>
+      ${turn.attachment ? attached(turn.attachment) : ''}
       ${turn.service ? scopeBlocks(turn) : ''}
       <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.entry}</p><p class="wb-plan-row">${icon('network', 'wb-i-sm')}<code>${d.network.capability}</code></p><p class="wb-plan-row wb-muted">${turn.service ? ui.scope.entry : d.network.namespace}</p></div>
       <div class="wb-plan-block"><p class="wb-plan-h">${ui.turn.session}</p><p class="wb-plan-row">${icon('lock', 'wb-i-sm')}<span>${viewer?.kind === 'identity' ? viewer.name : ui.turn.sessionText}</span></p><p class="wb-plan-row wb-muted">${ui.account.identity}</p></div>

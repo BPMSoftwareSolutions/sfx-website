@@ -954,7 +954,10 @@
             "superseded",
             "archived",
             "archivedRestore",
-            "pill"
+            "pill",
+            "attachment",
+            "attachmentFacts",
+            "attachmentShow"
           ],
           "properties": {
             "you": {
@@ -1208,6 +1211,15 @@
                 "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/phase"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
+            },
+            "attachment": {
+              "$ref": "#/$defs/text"
+            },
+            "attachmentFacts": {
+              "$ref": "#/$defs/text"
+            },
+            "attachmentShow": {
+              "$ref": "#/$defs/text"
             }
           },
           "$comment": "A turn in a conversation: the approval card, the run card, OV3's result as answered, and the honest notes of the other phases (one pill per phase)."

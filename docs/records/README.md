@@ -179,3 +179,31 @@ v1 ([contracts/records/incident-evidence.schema.json](../../contracts/records/in
 validated before the record is written. Its source (`docs/records`, `^incident-evidence-<date>[-n].json$`) and the
 configuration's were registered with the first record, on the `incident-evidence` boundary. What it settles goes into
 the incident operations plan in place, with the date (its section 12): FE1 into 3.5, FE2 into 3.6 and 7.5, FE7 into 7.6.
+
+## Authoring transport qualification: `authoring-transport-<date>[-n].json`
+
+Written by `scripts/records/authoring-transport.mjs` ([authoring-conformance-plan.md](../authoring-conformance-plan.md),
+section 6.6: release qualification), by the owner's approval and never by CI. It **admits two OV3 runs** through the
+user session the installed SideFX CLI holds (the same custody path as above) and reads them back:
+
+```
+node scripts/records/authoring-transport.mjs --cli-session --principal <your SideFX principal id> --yes
+```
+
+The requests are the largest the accepted document domain projects (`authoring.projection.outputMaxBytes`): a large
+one, and one of quotes and backslashes that the admission's string embedding doubles. Each is built into its delivery by
+the website's own `requests.admissionFor` (measured against `authoring.delivery.admissionMaxBytes`), admitted by
+`runs.admit` as the payload of `objective-pursuit-request.v1`, and its run's output is read back: the final CALL's input
+must be exactly the request admitted. The record (`records/authoring-transport`) holds byte counts, digests,
+dispositions and verdicts only, and `qualified` is true only when both cases were forwarded exactly; anything else
+leaves transport qualification open, and the exit code is 1.
+
+`docs/records` is a closed directory: every record file needs a contract source in `contracts/manifest.json`, and a
+directory source must accept a file, so the source for this record is added in the same commit as its first record
+(before then the script's own validation against `records/authoring-transport` is its enforcement):
+
+```json
+{ "schema": "https://www.sidefx.io/contracts/records/authoring-transport/v1.json", "dir": "docs/records", "match": "^authoring-transport-[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[0-9]+)?\.json$", "description": "The authoring transport's release qualification (plan 6.6), one dated record per authorized run of scripts/records/authoring-transport.mjs: byte counts, digests and verdicts, never content." }
+```
+
+with `manifest-source` added to the boundary `authoring-transport-qualification` in `contracts/boundaries.json`.

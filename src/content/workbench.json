@@ -411,7 +411,10 @@
         "refused": "Refused",
         "cancelled": "Cancelled",
         "superseded": "Replaced"
-      }
+      },
+      "attachment": "The attached request",
+      "attachmentFacts": "{label}: {bytes} bytes, {digest}",
+      "attachmentShow": "Show the whole attached request"
     },
     "toast": {
       "dismiss": "Dismiss",

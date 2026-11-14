@@ -954,7 +954,10 @@
             "superseded",
             "archived",
             "archivedRestore",
-            "pill"
+            "pill",
+            "attachment",
+            "attachmentFacts",
+            "attachmentShow"
           ],
           "properties": {
             "you": {
@@ -1208,6 +1211,15 @@
                 "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/phase"
               },
               "$comment": "Exactly one entry per value of the referenced enum."
+            },
+            "attachment": {
+              "$ref": "#/$defs/text"
+            },
+            "attachmentFacts": {
+              "$ref": "#/$defs/text"
+            },
+            "attachmentShow": {
+              "$ref": "#/$defs/text"
             }
           },
           "$comment": "A turn in a conversation: the approval card, the run card, OV3's result as answered, and the honest notes of the other phases (one pill per phase)."
@@ -3585,6 +3597,10 @@
             },
             "uncertain": {
               "$ref": "#/$defs/bundled:workbench.conversation.v6/$defs/turn/properties/uncertain"
+            },
+            "attachment": {
+              "$ref": "#/$defs/bundled:workbench.conversation.v6/$defs/turn/properties/attachment",
+              "$comment": "An objective turn that carries its exact request (an authoring check): shown completely on its approval card, so the approval covers exactly those bytes."
             },
             "live": {
               "type": "object",

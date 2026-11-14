@@ -779,7 +779,12 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       const admission =
         kind === 'action'
           ? await /** @type {import('./actions.js').Actions} */ (actions).admit({ action: turn.action, token, idempotencyKey: turn.idempotencyKey, roles })
-          : await runs.admit({ objective: turn.objective, token, idempotencyKey: turn.idempotencyKey, ...(turn.continues ? { continuation: { conversationId: turn.continues.conversationId, principalId: principalOf(principalId) } } : {}) });
+          : await runs.admit({
+              objective: turn.objective, token, idempotencyKey: turn.idempotencyKey,
+              ...(turn.continues ? { continuation: { conversationId: turn.continues.conversationId, principalId: principalOf(principalId) } } : {}),
+              // A turn that carries its exact request (an authoring check's) admits those stored bytes, exactly as its card showed them.
+              ...(turn.attachment ? { attachment: { text: turn.attachment.text, principalId: principalOf(principalId) } } : {}),
+            });
       const at = iso();
       /** @type {(t: any) => any} */
       const next =
@@ -824,13 +829,14 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
      * @param {string} principalId
      * @param {{
      *   conversationId?: string, objective?: string, continues?: {runId: string, conversationId: string},
+     *   attachment?: {mediaType: 'application/json', text: string, digest: string, bytes: number, label: string},
      *   action?: {actionId: string, payload: Record<string, string | number | boolean>, about?: string}, about?: {incidentId: string},
      *   incidentId?: string, title?: string,
      * }} input
      * @returns {Promise<{disposition: 'proposed', conversationId: string, turnId: string}
      *   | {disposition: 'not-declared'|'not-found'|'busy'|'limit-turns'|'limit-conversations'|'empty'|'too-long'|'conflict'}>}
      */
-    async proposeTurn(principalId, { conversationId, objective, continues, action, about, incidentId, title }) {
+    async proposeTurn(principalId, { conversationId, objective, continues, attachment, action, about, incidentId, title }) {
       const at = iso();
       /** @type {Record<string, any>} */
       let turn;
@@ -846,7 +852,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
       } else {
         const checked = objectiveFrom(objective ?? '');
         if ('error' in checked) return { disposition: checked.error };
-        turn = { ...newTurn(checked.objective, at), ...(continues ? { continues } : {}) };
+        turn = { ...newTurn(checked.objective, at), ...(continues ? { continues } : {}), ...(attachment ? { attachment } : {}) };
       }
       if (conversationId) {
         /** @type {'proposed'|'busy'|'limit-turns'} */
