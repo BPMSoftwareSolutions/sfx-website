@@ -2481,6 +2481,12 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
         }
       ]
     },

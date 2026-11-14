@@ -206,7 +206,7 @@
         "profile": {
           "id": "sql-procedure-capability-scaffold.v1",
           "revision": "1",
-          "digest": "sha256:2670e9e331b13be8d64a01c4f9684471e6bc0dac58d227b81843b14d19be7456"
+          "digest": "sha256:345be5015dab9cfdc9b2c01b3c4ac3e953ebe7739ad6e89da45b5f719258ff43"
         }
       },
       "expect": "bound",

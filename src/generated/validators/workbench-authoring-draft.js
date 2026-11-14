@@ -4154,7 +4154,7 @@ return errors === 0;
 }
 validate781.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema980 = {"type":"object","additionalProperties":false,"required":["runId","readAt","outputDigest","binding"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the run's output answer as the API delivered it (readRunOutput, the person's own bearer)."},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidence/properties/binding","$comment":"The final CALL alone: exact (it received exactly this request and the output carries its result), no-result (it received this request, without its result), other-input (it received another), no-call (there is none, or it names no readable request)."},"target":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier","$comment":"The capability the final call names: data, never matched against a list."},"callDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"utf8-text.v1 over the request the final call received (a structured payload as its canonical-json.v1 text)."},"result":{"type":"object","$comment":"The final call's own result, verbatim, when it fits policy/workbench authoring.evidenceMaxBytes."},"resultDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"canonical-json.v1 over the result."},"resultOmitted":{"const":true,"$comment":"The result was past its bound: only its digest is kept, and the evidence is drawn incomplete."},"execution":{"$ref":"#/$defs/execution"},"snapshot":{"$ref":"#/$defs/snapshot"},"conformance":{"$ref":"#/$defs/conformance"},"minimum":{"$ref":"#/$defs/minimum"},"verification":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json","$comment":"The consumer verification record, kept only when the minimum is met."}},"allOf":[{"if":{"properties":{"binding":{"const":"exact"}},"type":"object"},"then":{"required":["callDigest","resultDigest"],"type":"object"}},{"if":{"properties":{"binding":{"const":"other-input"}},"type":"object"},"then":{"required":["callDigest"],"type":"object"}},{"not":{"required":["result","resultOmitted"],"type":"object"}},{"if":{"required":["resultDigest"],"type":"object"},"then":{"anyOf":[{"required":["result"],"type":"object"},{"required":["resultOmitted"],"type":"object"}]}},{"$comment":"Verification follows an exact correlation only.","if":{"anyOf":[{"required":["snapshot"],"type":"object"},{"required":["conformance"],"type":"object"},{"required":["minimum"],"type":"object"},{"required":["verification"],"type":"object"}],"type":"object"},"then":{"properties":{"binding":{"const":"exact"}},"type":"object"}},{"$comment":"A verification record exists only when the minimum was met.","if":{"required":["verification"],"type":"object"},"then":{"required":["minimum","snapshot","conformance"],"properties":{"minimum":{"properties":{"state":{"const":"met"}},"type":"object"}},"type":"object"}}],"$comment":"Kept once, from the run the turn admitted, read through the established readRunOutput with the person's own bearer, and never rewritten: a later declaration read never re-judges it. Every member workbench/authoring-defs v1 evidence has, with the same constraints, plus the verification members."};
+const schema980 = {"type":"object","additionalProperties":false,"required":["runId","readAt","outputDigest","binding"],"properties":{"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"readAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"outputDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest","$comment":"The SHA-256 of the run's output answer as the API delivered it (readRunOutput, the person's own bearer)."},"binding":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidence/properties/binding","$comment":"The final CALL alone: exact (it received exactly this request and the output carries its result), no-result (it received this request, without its result), other-input (it received another), no-call (there is none, or it names no readable request)."},"target":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier","$comment":"The capability the final call names: data, never matched against a list."},"callDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"utf8-text.v1 over the request the final call received (a structured payload as its canonical-json.v1 text)."},"result":{"type":"object","$comment":"The run's own result (its invocationResult), verbatim, when it fits policy/workbench authoring.evidenceMaxBytes: preserved as delivered whatever the binding, and about this check's request only when the binding is exact."},"resultDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest","$comment":"canonical-json.v1 over the result."},"resultOmitted":{"const":true,"$comment":"The result was past its bound: only its digest is kept, and the evidence is drawn incomplete."},"execution":{"$ref":"#/$defs/execution"},"snapshot":{"$ref":"#/$defs/snapshot"},"conformance":{"$ref":"#/$defs/conformance"},"minimum":{"$ref":"#/$defs/minimum"},"verification":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json","$comment":"The consumer verification record, kept only when the minimum is met."}},"allOf":[{"if":{"properties":{"binding":{"const":"exact"}},"type":"object"},"then":{"required":["callDigest","resultDigest"],"type":"object"}},{"if":{"properties":{"binding":{"const":"other-input"}},"type":"object"},"then":{"required":["callDigest"],"type":"object"}},{"not":{"required":["result","resultOmitted"],"type":"object"}},{"if":{"required":["resultDigest"],"type":"object"},"then":{"anyOf":[{"required":["result"],"type":"object"},{"required":["resultOmitted"],"type":"object"}]}},{"$comment":"Verification follows an exact correlation only.","if":{"anyOf":[{"required":["snapshot"],"type":"object"},{"required":["conformance"],"type":"object"},{"required":["minimum"],"type":"object"},{"required":["verification"],"type":"object"}],"type":"object"},"then":{"properties":{"binding":{"const":"exact"}},"type":"object"}},{"$comment":"A verification record exists only when the minimum was met.","if":{"required":["verification"],"type":"object"},"then":{"required":["minimum","snapshot","conformance"],"properties":{"minimum":{"properties":{"state":{"const":"met"}},"type":"object"}},"type":"object"}},{"$comment":"A conformance verdict is about the kept snapshot.","if":{"required":["conformance"],"properties":{"conformance":{"properties":{"state":{"enum":["conforms","violates"]}},"type":"object"}},"type":"object"},"then":{"required":["snapshot"],"type":"object"}},{"$comment":"A kept snapshot was evaluated.","if":{"required":["snapshot"],"type":"object"},"then":{"required":["conformance"],"type":"object"}},{"$comment":"A met minimum keeps its record.","if":{"required":["minimum"],"properties":{"minimum":{"properties":{"state":{"const":"met"}},"type":"object"}},"type":"object"},"then":{"required":["verification"],"type":"object"}}],"$comment":"Kept once, from the run the turn admitted, read through the established readRunOutput with the person's own bearer, and never rewritten: a later declaration read never re-judges it. Every member workbench/authoring-defs v1 evidence has, with the same constraints, plus the verification members."};
 const schema161 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
 const schema165 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
 const schema984 = {"enum":["exact","other-input","no-call","no-result"],"$comment":"exact: the estate capability the run called received exactly the candidate's request text for this check, and its own result is kept. other-input: it called a capability with another input (the candidate was not what it judged). no-call: the run called no capability with a request text. no-result: the matching call left no result in the output. Only exact evidence is ever drawn as about this candidate."};
@@ -4439,7 +4439,7 @@ return errors === 0;
 }
 validate790.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema991 = {"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"enum":["conforms","violates","unavailable"]},"reason":{"enum":["execution-contract-absent","snapshot-unavailable","snapshot-mismatch","evaluation-unavailable","schema-invalid"]},"errors":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/finding"}}},"allOf":[{"if":{"properties":{"state":{"const":"unavailable"}},"type":"object"},"then":{"required":["reason"],"type":"object"}},{"if":{"properties":{"state":{"const":"violates"}},"type":"object"},"then":{"required":["errors"],"properties":{"errors":{"type":"array","minItems":1}},"type":"object"}}],"$comment":"The kept result against the snapshot's schema, evaluated by the consumer's own evaluator: conforms, violates (its first 50 findings), or unavailable with why. A producer schema of true conforms but never lowers the consumer minimum."};
+const schema991 = {"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"enum":["conforms","violates","unavailable"]},"reason":{"enum":["execution-contract-absent","snapshot-unavailable","snapshot-mismatch","snapshot-too-large","schema-unsupported","schema-invalid","evaluation-unavailable"],"$comment":"Why the result was not evaluated: the final call named no result contract (execution-contract-absent); the established scenario read answered that it has no such declaration (snapshot-unavailable); it answered another contract, another revision or other bytes than the execution's pin (snapshot-mismatch); the pinned schema is past policy/workbench authoring.verification.snapshotMaxBytes, so it is not kept and pins nothing (snapshot-too-large); it uses a keyword the consumer's vocabulary does not hold (schema-unsupported); it does not compile (schema-invalid); the evaluation passed its time or depth bound (evaluation-unavailable)."},"errors":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/finding"}}},"allOf":[{"if":{"properties":{"state":{"const":"unavailable"}},"type":"object"},"then":{"required":["reason"],"type":"object"}},{"if":{"properties":{"state":{"const":"violates"}},"type":"object"},"then":{"required":["errors"],"properties":{"errors":{"type":"array","minItems":1}},"type":"object"}}],"$comment":"The kept result against the snapshot's schema, evaluated by the consumer's own evaluator (the vocabulary and evaluator construction uses): conforms, violates (its first 50 findings), or unavailable with why. A producer schema of true conforms but never lowers the consumer minimum."};
 const schema992 = {"type":"object","additionalProperties":false,"required":["at","keyword"],"properties":{"at":{"type":"string","maxLength":2000},"keyword":{"type":"string","maxLength":200}}};
 
 function validate792(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -4676,7 +4676,7 @@ errors++;
 }
 if(data.reason !== undefined){
 let data4 = data.reason;
-if(!(((((data4 === "execution-contract-absent") || (data4 === "snapshot-unavailable")) || (data4 === "snapshot-mismatch")) || (data4 === "evaluation-unavailable")) || (data4 === "schema-invalid"))){
+if(!(((((((data4 === "execution-contract-absent") || (data4 === "snapshot-unavailable")) || (data4 === "snapshot-mismatch")) || (data4 === "snapshot-too-large")) || (data4 === "schema-unsupported")) || (data4 === "schema-invalid")) || (data4 === "evaluation-unavailable"))){
 const err15 = {instancePath:instancePath+"/reason",schemaPath:"#/properties/reason/enum",keyword:"enum",params:{allowedValues: schema991.properties.reason.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
@@ -4826,7 +4826,7 @@ return errors === 0;
 }
 validate792.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema993 = {"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"enum":["met","violated","unavailable"]},"reason":{"enum":["execution-profile-absent","snapshot-absent","profile-mismatch","obligation-claims-malformed","record-invalid"]},"problems":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/finding"}}},"allOf":[{"if":{"properties":{"state":{"enum":["violated","unavailable"]}},"type":"object"},"then":{"required":["reason"],"type":"object"}}],"$comment":"The consumer verification minimum (workbench/authoring-verification v1) for this evidence: met when the record built from the evidence is valid against it, violated with its problems, or unavailable with why."};
+const schema993 = {"type":"object","additionalProperties":false,"required":["state"],"properties":{"state":{"enum":["met","violated","unavailable"]},"reason":{"enum":["execution-profile-absent","snapshot-absent","profile-mismatch","obligation-claims-malformed","record-invalid"],"$comment":"Why the minimum is not met: the final call named no execution profile (execution-profile-absent); no snapshot is kept, so the record has no contract (snapshot-absent); the execution profile does not name the document's profile id, or not the digest of the definition the person retained for that id and revision (profile-mismatch); the result's obligation claims (policy/workbench authoring.verification.obligationClaims) are not an array of distinct {id, state} (obligation-claims-malformed); the record is refused by workbench/authoring-verification v1 (record-invalid)."},"problems":{"type":"array","maxItems":50,"items":{"$ref":"#/$defs/finding"}}},"allOf":[{"if":{"properties":{"state":{"enum":["violated","unavailable"]}},"type":"object"},"then":{"required":["reason"],"type":"object"}}],"$comment":"The consumer verification minimum (workbench/authoring-verification v1) for this evidence: met when the record built from the evidence is valid against it, violated with its problems, or unavailable with why."};
 
 function validate794(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6787,9 +6787,14 @@ props0 = props0 || {};
 Object.assign(props0, props1);
 }
 }
+const _errs59 = errors;
+let valid14 = true;
+const _errs60 = errors;
+if(errors === _errs60){
 if(data && typeof data == "object" && !Array.isArray(data)){
-if(data.runId === undefined){
-const err44 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "runId"},message:"must have required property '"+"runId"+"'"};
+let missing7;
+if((data.conformance === undefined) && (missing7 = "conformance")){
+const err44 = {};
 if(vErrors === null){
 vErrors = [err44];
 }
@@ -6798,8 +6803,16 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(data.readAt === undefined){
-const err45 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "readAt"},message:"must have required property '"+"readAt"+"'"};
+else {
+if(data.conformance !== undefined){
+let data5 = data.conformance;
+const _errs62 = errors;
+if(errors === _errs62){
+if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
+if(data5.state !== undefined){
+let data6 = data5.state;
+if(!((data6 === "conforms") || (data6 === "violates"))){
+const err45 = {};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -6808,8 +6821,10 @@ vErrors.push(err45);
 }
 errors++;
 }
-if(data.outputDigest === undefined){
-const err46 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "outputDigest"},message:"must have required property '"+"outputDigest"+"'"};
+}
+}
+else {
+const err46 = {};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -6818,8 +6833,12 @@ vErrors.push(err46);
 }
 errors++;
 }
-if(data.binding === undefined){
-const err47 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "binding"},message:"must have required property '"+"binding"+"'"};
+}
+}
+}
+}
+else {
+const err47 = {};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -6828,9 +6847,22 @@ vErrors.push(err47);
 }
 errors++;
 }
-for(const key0 in data){
-if(!(func52.call(schema980.properties, key0))){
-const err48 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+}
+var _valid7 = _errs60 === errors;
+errors = _errs59;
+if(vErrors !== null){
+if(_errs59){
+vErrors.length = _errs59;
+}
+else {
+vErrors = null;
+}
+}
+if(_valid7){
+const _errs65 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.snapshot === undefined){
+const err48 = {instancePath,schemaPath:"#/allOf/6/then/required",keyword:"required",params:{missingProperty: "snapshot"},message:"must have required property '"+"snapshot"+"'"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -6840,11 +6872,8 @@ vErrors.push(err48);
 errors++;
 }
 }
-if(data.runId !== undefined){
-let data5 = data.runId;
-if(typeof data5 === "string"){
-if(!pattern121.test(data5)){
-const err49 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
+else {
+const err49 = {instancePath,schemaPath:"#/allOf/6/then/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -6853,9 +6882,11 @@ vErrors.push(err49);
 }
 errors++;
 }
+var _valid7 = _errs65 === errors;
+valid14 = _valid7;
 }
-else {
-const err50 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(!valid14){
+const err50 = {instancePath,schemaPath:"#/allOf/6/if",keyword:"if",params:{failingKeyword: "then"},message:"must match \"then\" schema"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -6864,12 +6895,18 @@ vErrors.push(err50);
 }
 errors++;
 }
+if(props0 !== true){
+props0 = props0 || {};
+props0.conformance = true;
 }
-if(data.readAt !== undefined){
-let data6 = data.readAt;
-if(typeof data6 === "string"){
-if(!pattern99.test(data6)){
-const err51 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+const _errs69 = errors;
+let valid17 = true;
+const _errs70 = errors;
+if(errors === _errs70){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing8;
+if((data.snapshot === undefined) && (missing8 = "snapshot")){
+const err51 = {};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -6880,7 +6917,7 @@ errors++;
 }
 }
 else {
-const err52 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err52 = {};
 if(vErrors === null){
 vErrors = [err52];
 }
@@ -6890,11 +6927,21 @@ vErrors.push(err52);
 errors++;
 }
 }
-if(data.outputDigest !== undefined){
-let data7 = data.outputDigest;
-if(typeof data7 === "string"){
-if(!pattern112.test(data7)){
-const err53 = {instancePath:instancePath+"/outputDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+var _valid8 = _errs70 === errors;
+errors = _errs69;
+if(vErrors !== null){
+if(_errs69){
+vErrors.length = _errs69;
+}
+else {
+vErrors = null;
+}
+}
+if(_valid8){
+const _errs72 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.conformance === undefined){
+const err53 = {instancePath,schemaPath:"#/allOf/7/then/required",keyword:"required",params:{missingProperty: "conformance"},message:"must have required property '"+"conformance"+"'"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -6905,7 +6952,7 @@ errors++;
 }
 }
 else {
-const err54 = {instancePath:instancePath+"/outputDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err54 = {instancePath,schemaPath:"#/allOf/7/then/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err54];
 }
@@ -6914,11 +6961,11 @@ vErrors.push(err54);
 }
 errors++;
 }
+var _valid8 = _errs72 === errors;
+valid17 = _valid8;
 }
-if(data.binding !== undefined){
-let data8 = data.binding;
-if(!((((data8 === "exact") || (data8 === "other-input")) || (data8 === "no-call")) || (data8 === "no-result"))){
-const err55 = {instancePath:instancePath+"/binding",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidence/properties/binding/enum",keyword:"enum",params:{allowedValues: schema984.enum},message:"must be equal to one of the allowed values"};
+if(!valid17){
+const err55 = {instancePath,schemaPath:"#/allOf/7/if",keyword:"if",params:{failingKeyword: "then"},message:"must match \"then\" schema"};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -6927,12 +6974,14 @@ vErrors.push(err55);
 }
 errors++;
 }
-}
-if(data.target !== undefined){
-let data9 = data.target;
-if(typeof data9 === "string"){
-if(func1(data9) > 200){
-const err56 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+const _errs76 = errors;
+let valid18 = true;
+const _errs77 = errors;
+if(errors === _errs77){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing9;
+if((data.minimum === undefined) && (missing9 = "minimum")){
+const err56 = {};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -6941,8 +6990,15 @@ vErrors.push(err56);
 }
 errors++;
 }
-if(func1(data9) < 1){
-const err57 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+else {
+if(data.minimum !== undefined){
+let data7 = data.minimum;
+const _errs79 = errors;
+if(errors === _errs79){
+if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
+if(data7.state !== undefined){
+if("met" !== data7.state){
+const err57 = {};
 if(vErrors === null){
 vErrors = [err57];
 }
@@ -6951,8 +7007,10 @@ vErrors.push(err57);
 }
 errors++;
 }
-if(!pattern502.test(data9)){
-const err58 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
+}
+}
+else {
+const err58 = {};
 if(vErrors === null){
 vErrors = [err58];
 }
@@ -6962,8 +7020,11 @@ vErrors.push(err58);
 errors++;
 }
 }
+}
+}
+}
 else {
-const err59 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err59 = {};
 if(vErrors === null){
 vErrors = [err59];
 }
@@ -6973,11 +7034,21 @@ vErrors.push(err59);
 errors++;
 }
 }
-if(data.callDigest !== undefined){
-let data10 = data.callDigest;
-if(typeof data10 === "string"){
-if(!pattern112.test(data10)){
-const err60 = {instancePath:instancePath+"/callDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+var _valid9 = _errs77 === errors;
+errors = _errs76;
+if(vErrors !== null){
+if(_errs76){
+vErrors.length = _errs76;
+}
+else {
+vErrors = null;
+}
+}
+if(_valid9){
+const _errs82 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.verification === undefined){
+const err60 = {instancePath,schemaPath:"#/allOf/8/then/required",keyword:"required",params:{missingProperty: "verification"},message:"must have required property '"+"verification"+"'"};
 if(vErrors === null){
 vErrors = [err60];
 }
@@ -6988,7 +7059,7 @@ errors++;
 }
 }
 else {
-const err61 = {instancePath:instancePath+"/callDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err61 = {instancePath,schemaPath:"#/allOf/8/then/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -6997,11 +7068,11 @@ vErrors.push(err61);
 }
 errors++;
 }
+var _valid9 = _errs82 === errors;
+valid18 = _valid9;
 }
-if(data.result !== undefined){
-let data11 = data.result;
-if(!(data11 && typeof data11 == "object" && !Array.isArray(data11))){
-const err62 = {instancePath:instancePath+"/result",schemaPath:"#/properties/result/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(!valid18){
+const err62 = {instancePath,schemaPath:"#/allOf/8/if",keyword:"if",params:{failingKeyword: "then"},message:"must match \"then\" schema"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -7010,12 +7081,13 @@ vErrors.push(err62);
 }
 errors++;
 }
+if(props0 !== true){
+props0 = props0 || {};
+props0.minimum = true;
 }
-if(data.resultDigest !== undefined){
-let data12 = data.resultDigest;
-if(typeof data12 === "string"){
-if(!pattern112.test(data12)){
-const err63 = {instancePath:instancePath+"/resultDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.runId === undefined){
+const err63 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "runId"},message:"must have required property '"+"runId"+"'"};
 if(vErrors === null){
 vErrors = [err63];
 }
@@ -7024,9 +7096,8 @@ vErrors.push(err63);
 }
 errors++;
 }
-}
-else {
-const err64 = {instancePath:instancePath+"/resultDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.readAt === undefined){
+const err64 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "readAt"},message:"must have required property '"+"readAt"+"'"};
 if(vErrors === null){
 vErrors = [err64];
 }
@@ -7035,15 +7106,242 @@ vErrors.push(err64);
 }
 errors++;
 }
-}
-if(data.resultOmitted !== undefined){
-if(true !== data.resultOmitted){
-const err65 = {instancePath:instancePath+"/resultOmitted",schemaPath:"#/properties/resultOmitted/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+if(data.outputDigest === undefined){
+const err65 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "outputDigest"},message:"must have required property '"+"outputDigest"+"'"};
 if(vErrors === null){
 vErrors = [err65];
 }
 else {
 vErrors.push(err65);
+}
+errors++;
+}
+if(data.binding === undefined){
+const err66 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "binding"},message:"must have required property '"+"binding"+"'"};
+if(vErrors === null){
+vErrors = [err66];
+}
+else {
+vErrors.push(err66);
+}
+errors++;
+}
+for(const key0 in data){
+if(!(func52.call(schema980.properties, key0))){
+const err67 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+if(vErrors === null){
+vErrors = [err67];
+}
+else {
+vErrors.push(err67);
+}
+errors++;
+}
+}
+if(data.runId !== undefined){
+let data9 = data.runId;
+if(typeof data9 === "string"){
+if(!pattern121.test(data9)){
+const err68 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
+if(vErrors === null){
+vErrors = [err68];
+}
+else {
+vErrors.push(err68);
+}
+errors++;
+}
+}
+else {
+const err69 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err69];
+}
+else {
+vErrors.push(err69);
+}
+errors++;
+}
+}
+if(data.readAt !== undefined){
+let data10 = data.readAt;
+if(typeof data10 === "string"){
+if(!pattern99.test(data10)){
+const err70 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
+if(vErrors === null){
+vErrors = [err70];
+}
+else {
+vErrors.push(err70);
+}
+errors++;
+}
+}
+else {
+const err71 = {instancePath:instancePath+"/readAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err71];
+}
+else {
+vErrors.push(err71);
+}
+errors++;
+}
+}
+if(data.outputDigest !== undefined){
+let data11 = data.outputDigest;
+if(typeof data11 === "string"){
+if(!pattern112.test(data11)){
+const err72 = {instancePath:instancePath+"/outputDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err72];
+}
+else {
+vErrors.push(err72);
+}
+errors++;
+}
+}
+else {
+const err73 = {instancePath:instancePath+"/outputDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err73];
+}
+else {
+vErrors.push(err73);
+}
+errors++;
+}
+}
+if(data.binding !== undefined){
+let data12 = data.binding;
+if(!((((data12 === "exact") || (data12 === "other-input")) || (data12 === "no-call")) || (data12 === "no-result"))){
+const err74 = {instancePath:instancePath+"/binding",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/evidence/properties/binding/enum",keyword:"enum",params:{allowedValues: schema984.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err74];
+}
+else {
+vErrors.push(err74);
+}
+errors++;
+}
+}
+if(data.target !== undefined){
+let data13 = data.target;
+if(typeof data13 === "string"){
+if(func1(data13) > 200){
+const err75 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/maxLength",keyword:"maxLength",params:{limit: 200},message:"must NOT have more than 200 characters"};
+if(vErrors === null){
+vErrors = [err75];
+}
+else {
+vErrors.push(err75);
+}
+errors++;
+}
+if(func1(data13) < 1){
+const err76 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err76];
+}
+else {
+vErrors.push(err76);
+}
+errors++;
+}
+if(!pattern502.test(data13)){
+const err77 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._:/+-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err77];
+}
+else {
+vErrors.push(err77);
+}
+errors++;
+}
+}
+else {
+const err78 = {instancePath:instancePath+"/target",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/identifier/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err78];
+}
+else {
+vErrors.push(err78);
+}
+errors++;
+}
+}
+if(data.callDigest !== undefined){
+let data14 = data.callDigest;
+if(typeof data14 === "string"){
+if(!pattern112.test(data14)){
+const err79 = {instancePath:instancePath+"/callDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err79];
+}
+else {
+vErrors.push(err79);
+}
+errors++;
+}
+}
+else {
+const err80 = {instancePath:instancePath+"/callDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err80];
+}
+else {
+vErrors.push(err80);
+}
+errors++;
+}
+}
+if(data.result !== undefined){
+let data15 = data.result;
+if(!(data15 && typeof data15 == "object" && !Array.isArray(data15))){
+const err81 = {instancePath:instancePath+"/result",schemaPath:"#/properties/result/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err81];
+}
+else {
+vErrors.push(err81);
+}
+errors++;
+}
+}
+if(data.resultDigest !== undefined){
+let data16 = data.resultDigest;
+if(typeof data16 === "string"){
+if(!pattern112.test(data16)){
+const err82 = {instancePath:instancePath+"/resultDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{64}$"+"\""};
+if(vErrors === null){
+vErrors = [err82];
+}
+else {
+vErrors.push(err82);
+}
+errors++;
+}
+}
+else {
+const err83 = {instancePath:instancePath+"/resultDigest",schemaPath:"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err83];
+}
+else {
+vErrors.push(err83);
+}
+errors++;
+}
+}
+if(data.resultOmitted !== undefined){
+if(true !== data.resultOmitted){
+const err84 = {instancePath:instancePath+"/resultOmitted",schemaPath:"#/properties/resultOmitted/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
+if(vErrors === null){
+vErrors = [err84];
+}
+else {
+vErrors.push(err84);
 }
 errors++;
 }
@@ -7080,12 +7378,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err66 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err85 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err66];
+vErrors = [err85];
 }
 else {
-vErrors.push(err66);
+vErrors.push(err85);
 }
 errors++;
 }

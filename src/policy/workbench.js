@@ -61,7 +61,7 @@ import { loadData } from '../lib/data.js';
  *   projection: {rulesMax: number, outputMaxBytes: number},
  *   grammarForms: Readonly<Record<AuthoringConcern, ProjectionRules>>,
  *   delivery: {admissionMaxBytes: number, attachmentMaxBytes: number},
- *   verification: {obligationClaims: string, execution: {resultContract: string, profile: string}},
+ *   verification: {snapshotMaxBytes: number, obligationClaims: string, execution: {resultContract: string, profile: string}},
  *   profilesKept: number,
  * }} AuthoringPolicy
  *   The capability drafts' bounds (docs/capability-authoring-port-assessment.md; policy/workbench v7 authoring). v9

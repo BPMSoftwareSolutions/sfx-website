@@ -157,8 +157,726 @@
             ],
             "type": "object"
           }
+        },
+        {
+          "$comment": "Bound or stale only with verified evidence: the exact result kept, conforming to the execution-pinned schema kept with it, and the consumer minimum met with its record (docs/authoring-conformance-plan.md 6.4).",
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "bound",
+                  "stale"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "object",
+                "required": [
+                  "snapshot",
+                  "conformance",
+                  "minimum",
+                  "verification"
+                ],
+                "properties": {
+                  "binding": {
+                    "const": "exact"
+                  },
+                  "conformance": {
+                    "properties": {
+                      "state": {
+                        "const": "conforms"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "minimum": {
+                    "properties": {
+                      "state": {
+                        "const": "met"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "resultOmitted"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "Correlated: the final call received exactly this request and its result is kept, but nothing verified it, and nothing refused it.",
+          "if": {
+            "properties": {
+              "state": {
+                "const": "correlated"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "binding": {
+                    "const": "exact"
+                  },
+                  "conformance": {
+                    "properties": {
+                      "state": {
+                        "not": {
+                          "const": "violates"
+                        }
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "minimum": {
+                    "properties": {
+                      "state": {
+                        "not": {
+                          "const": "violated"
+                        }
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "resultOmitted"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "required": [
+                            "verification"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "required": [
+                            "conformance"
+                          ],
+                          "properties": {
+                            "conformance": {
+                              "properties": {
+                                "state": {
+                                  "const": "conforms"
+                                }
+                              },
+                              "type": "object"
+                            }
+                          },
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "Nonconforming: the kept result violates its execution-pinned schema, or the consumer minimum refused the record; the result is preserved, never repaired.",
+          "if": {
+            "properties": {
+              "state": {
+                "const": "nonconforming"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "binding": {
+                    "const": "exact"
+                  }
+                },
+                "not": {
+                  "required": [
+                    "resultOmitted"
+                  ],
+                  "type": "object"
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "conformance"
+                    ],
+                    "properties": {
+                      "conformance": {
+                        "properties": {
+                          "state": {
+                            "const": "violates"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "required": [
+                      "minimum"
+                    ],
+                    "properties": {
+                      "minimum": {
+                        "properties": {
+                          "state": {
+                            "const": "violated"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  }
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "Unbound: the final call judged another input, or there was none with a readable request.",
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unbound"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "object",
+                "properties": {
+                  "binding": {
+                    "enum": [
+                      "other-input",
+                      "no-call"
+                    ]
+                  }
+                }
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "Incomplete: the final call received this request, but its result is missing or past its bound.",
+          "if": {
+            "properties": {
+              "state": {
+                "const": "incomplete"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "evidence": {
+                "type": "object",
+                "anyOf": [
+                  {
+                    "properties": {
+                      "binding": {
+                        "const": "no-result"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "required": [
+                      "resultOmitted"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "$comment": "Waiting, running, ended or unread: a check in these states keeps no evidence (kept evidence always decides the state).",
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "proposed",
+                  "running",
+                  "ended",
+                  "unavailable"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "not": {
+              "required": [
+                "evidence"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          }
         }
       ]
+    },
+    "drawnUnpinned": {
+      "$comment": "Qualification definition (a workbench/authoring-case requirement selects it at /checks/<i> of the view): drawn correlated because the final call named no producer result contract: the exact result is kept, nothing is pinned, the conformance is unavailable for that reason and nothing is verified.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/check"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "state",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "const": "correlated"
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "resultDigest",
+            "execution",
+            "conformance",
+            "minimum"
+          ],
+          "properties": {
+            "binding": {
+              "const": "exact"
+            },
+            "execution": {
+              "not": {
+                "required": [
+                  "resultContract"
+                ],
+                "type": "object"
+              },
+              "type": "object"
+            },
+            "conformance": {
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                },
+                "reason": {
+                  "const": "execution-contract-absent"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "minimum": {
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "snapshot"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "verification"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "drawnProfileAbsent": {
+      "$comment": "Qualification definition (a workbench/authoring-case requirement selects it at /checks/<i> of the view): drawn correlated because the final call named no execution profile: the pinned schema is kept and the result conforms to it, but the consumer minimum is unavailable for that reason, so nothing is verified.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/check"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "state",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "const": "correlated"
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "resultDigest",
+            "snapshot",
+            "conformance",
+            "minimum"
+          ],
+          "properties": {
+            "binding": {
+              "const": "exact"
+            },
+            "conformance": {
+              "properties": {
+                "state": {
+                  "const": "conforms"
+                }
+              },
+              "type": "object"
+            },
+            "minimum": {
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                },
+                "reason": {
+                  "const": "execution-profile-absent"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "verification"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "drawnSnapshotRefused": {
+      "$comment": "Qualification definition (a workbench/authoring-case requirement selects it at /checks/<i> of the view): drawn correlated because the executed contract revision could not be read back as it executed (the estate no longer has it, or answers another revision or other bytes): no snapshot is kept, the conformance is unavailable for that reason, and a current, more permissive declaration never upgrades the answer.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/check"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "state",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "const": "correlated"
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "resultDigest",
+            "execution",
+            "conformance",
+            "minimum"
+          ],
+          "properties": {
+            "binding": {
+              "const": "exact"
+            },
+            "execution": {
+              "required": [
+                "resultContract"
+              ],
+              "type": "object"
+            },
+            "conformance": {
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                },
+                "reason": {
+                  "enum": [
+                    "snapshot-unavailable",
+                    "snapshot-mismatch"
+                  ]
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "minimum": {
+              "properties": {
+                "state": {
+                  "const": "unavailable"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "snapshot"
+                ],
+                "type": "object"
+              },
+              {
+                "required": [
+                  "verification"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "drawnResultViolation": {
+      "$comment": "Qualification definition (a workbench/authoring-case requirement selects it at /checks/<i> of the view): drawn nonconforming because the kept result violates the schema the run executed under: the schema is pinned and kept, the findings are kept, and the result is preserved (its digest kept), never repaired.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/check"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "state",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "const": "nonconforming"
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "resultDigest",
+            "snapshot",
+            "conformance"
+          ],
+          "properties": {
+            "binding": {
+              "const": "exact"
+            },
+            "conformance": {
+              "properties": {
+                "state": {
+                  "const": "violates"
+                },
+                "errors": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "errors"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "drawnProfileMismatch": {
+      "$comment": "Qualification definition (a workbench/authoring-case requirement selects it at /checks/<i> of the view): drawn nonconforming because the execution profile does not name the document's profile: the consumer minimum refuses it and nothing is verified.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/check"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "state",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "const": "nonconforming"
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "resultDigest",
+            "minimum"
+          ],
+          "properties": {
+            "binding": {
+              "const": "exact"
+            },
+            "minimum": {
+              "properties": {
+                "state": {
+                  "const": "violated"
+                },
+                "reason": {
+                  "const": "profile-mismatch"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "verification"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "drawnClaimsRefused": {
+      "$comment": "Qualification definition (a workbench/authoring-case requirement selects it at /checks/<i> of the view): drawn nonconforming because the result's obligation claims are malformed, under a producer schema of true that accepts anything: the result conforms to that schema, and the consumer minimum still refuses it (a producer schema never lowers the floor).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/check"
+        }
+      ],
+      "type": "object",
+      "required": [
+        "state",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "const": "nonconforming"
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "resultDigest",
+            "snapshot",
+            "conformance",
+            "minimum"
+          ],
+          "properties": {
+            "binding": {
+              "const": "exact"
+            },
+            "snapshot": {
+              "properties": {
+                "schema": {
+                  "const": true
+                }
+              },
+              "type": "object"
+            },
+            "conformance": {
+              "properties": {
+                "state": {
+                  "const": "conforms"
+                }
+              },
+              "type": "object"
+            },
+            "minimum": {
+              "properties": {
+                "state": {
+                  "const": "violated"
+                },
+                "reason": {
+                  "const": "obligation-claims-malformed"
+                },
+                "problems": {
+                  "type": "array",
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "reason",
+                "problems"
+              ],
+              "type": "object"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "verification"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "examples": [
@@ -194,6 +912,10 @@
             "conformance": {
               "state": "unavailable",
               "reason": "execution-contract-absent"
+            },
+            "minimum": {
+              "state": "unavailable",
+              "reason": "execution-profile-absent"
             }
           }
         },

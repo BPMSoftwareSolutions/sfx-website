@@ -267,6 +267,7 @@
       "attachmentMaxBytes": 262144
     },
     "verification": {
+      "snapshotMaxBytes": 65536,
       "obligationClaims": "/obligations",
       "execution": {
         "resultContract": "/resultContract",
