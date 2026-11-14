@@ -166,6 +166,8 @@ export async function driveViews(d) {
     done.add(view.contractId);
     const page = await publish(b, 'owner (kept record)', view, ref);
     assert.ok(page.text.includes(operationsCopy.views.keptRecordNote), 'the preview says it is drawn from a kept incident\'s record (V8)');
+    const control = /<label for="wv-sample">([^<]*)<\/label>/.exec(page.text)?.[1];
+    assert.ok(control === operationsCopy.views.keptRecord || control === operationsCopy.views.sampleEither, 'the sample control names a kept incident\'s record as one, never as the editor\'s run');
   }
   for (const { ref, record } of refs) await expect(b, `owner: the ${record.contractId} view previewed against kept record ${ref}`, paths.withQuery(paths.view(record.contractId), { sample: ref }), 200);
   // The incident's pages draw its records through the views just published (IN3).

@@ -108,7 +108,8 @@
             "as": "id"
           }
         }
-      ]
+      ],
+      "empty": "No signal: an unobserved service rests on none"
     },
     {
       "primitive": "list",
@@ -118,7 +119,8 @@
         "pointer": "/evaluations",
         "optional": true,
         "absence": "None: it rests on its signals"
-      }
+      },
+      "empty": "None: it rests on its signals"
     },
     {
       "primitive": "evidence",

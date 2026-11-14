@@ -78,7 +78,8 @@
             "as": "text"
           }
         }
-      ]
+      ],
+      "empty": "Nothing is predicted yet"
     }
   ],
   "omitted": [],

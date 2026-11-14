@@ -53,7 +53,8 @@
             "as": "digest"
           }
         }
-      ]
+      ],
+      "empty": "No finding yet"
     },
     {
       "primitive": "table",
@@ -139,7 +140,8 @@
             "as": "digest"
           }
         }
-      ]
+      ],
+      "empty": "No hypothesis yet"
     },
     {
       "primitive": "list",
@@ -149,7 +151,8 @@
         "optional": true,
         "absence": "None"
       },
-      "style": "bullets"
+      "style": "bullets",
+      "empty": "No candidate correction"
     },
     {
       "primitive": "facts",
@@ -181,7 +184,8 @@
       "items": {
         "pointer": "/incidents"
       },
-      "style": "chips"
+      "style": "chips",
+      "empty": "No incident named"
     },
     {
       "primitive": "evidence",

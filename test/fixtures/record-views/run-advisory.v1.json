@@ -33,7 +33,8 @@
             "as": "verbatim"
           }
         }
-      ]
+      ],
+      "empty": "No statement"
     },
     {
       "primitive": "facts",

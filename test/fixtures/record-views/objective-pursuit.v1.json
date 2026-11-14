@@ -280,7 +280,8 @@
             "absence": "None"
           }
         }
-      ]
+      ],
+      "empty": "No turn was taken"
     },
     {
       "primitive": "table",
@@ -321,7 +322,8 @@
             "map": "dispositions"
           }
         }
-      ]
+      ],
+      "empty": "No capability was called"
     },
     {
       "primitive": "nested",
@@ -345,7 +347,8 @@
         "optional": true,
         "absence": "Not reported"
       },
-      "style": "chips"
+      "style": "chips",
+      "empty": "Nothing remembered"
     },
     {
       "primitive": "facts",

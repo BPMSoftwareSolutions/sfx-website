@@ -4,10 +4,10 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate = validate578;
-const schema618 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/view-record/v2.json","title":"Outcome view record","description":"The conditionally written head of an outcome view. A draft may name the last published revision while editors prepare its replacement.","type":"object","additionalProperties":false,"required":["id","view","updatedBy","updatedAt","action"],"properties":{"id":{"$ref":"#/$defs/contractId"},"view":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-view/v2.json"},"updatedBy":{"$ref":"https://www.sidefx.io/contracts/identity/actor/v1.json"},"updatedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"action":{"$ref":"#/$defs/action"},"publishedRevision":{"$ref":"#/$defs/revision"},"restoredFrom":{"$ref":"#/$defs/revision"}},"$defs":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId","examples":["example-outcome.v1"]},"revision":{"type":"integer","minimum":1,"maximum":999999},"action":{"enum":["save","publish","restore","archive"]},"etag":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","examples":["new","\"b62f52bead613650\""]}},"$comment":"Examples (the runs track's fixtures, docs/incident-operations-plan.md 7.8): the published outcome views of the three run outcomes the run pages draw, as their owners would author them on the Views tab, from the design's views (designs/incident-operations/js/records.js VIEWS); flight-plan-closure.v1 is the design's invented flight outcome (screen 29). The crawl publishes them so a run's codes take their views' words (W10).","examples":[{"id":"objective-pursuit.v1","view":{"contractId":"objective-pursuit.v1","name":"Objective pursuit","revision":1,"state":"published","outcomeStatus":{"pointer":"/objectiveFulfillment","map":"fulfillment"},"blocks":[{"primitive":"status","items":[{"label":"Objective","value":{"pointer":"/objectiveFulfillment","as":"code","map":"fulfillment"}},{"label":"Disposition","value":{"pointer":"/disposition","as":"code","map":"dispositions"}},{"label":"Pursuit","value":{"pointer":"/pursuitDisposition","as":"code","map":"pursuit"}},{"label":"Summary","value":{"pointer":"/summaryStatus","as":"code","map":"summary","optional":true,"absence":"Not answered"}}]},{"primitive":"facts","label":"Counted","rows":[{"label":"Turns","value":{"pointer":"/turnCount","as":"integer"}},{"label":"Calls failed","value":{"pointer":"/callsFailed","as":"integer"}},{"label":"Calls deviated","value":{"pointer":"/callsDeviated","as":"integer"}}]},{"primitive":"table","label":"Turns","rows":{"pointer":"/turns"},"columns":[{"label":"Turn","value":{"pointer":"/turn","as":"integer"}},{"label":"Kind","value":{"pointer":"/action","as":"code","map":"actions"}},{"label":"Decision","value":{"pointer":"/detail","as":"code","map":"details","optional":true,"absence":"None"}}]},{"primitive":"nested","label":"Continuation","pointer":"/continuation","optional":true,"absence":"No continuation was kept."}],"omitted":[],"maps":{"fulfillment":{"FULFILLED":{"label":"Fulfilled","tone":"positive"},"NOT_FULFILLED":{"label":"Not fulfilled","tone":"negative"},"PARTIALLY_FULFILLED":{"label":"Partly fulfilled","tone":"caution"}},"dispositions":{"NO_DISPATCH_EVIDENCE":{"label":"No capability was called","tone":"caution"},"RETURNED":{"label":"Returned","tone":"neutral"}},"pursuit":{"CONTINUATION_REQUIRED":{"label":"Continuation required","tone":"caution"},"ANSWERED":{"label":"Answered","tone":"neutral"}},"summary":{"UNAVAILABLE":{"label":"Not available","tone":"caution"},"AVAILABLE":{"label":"Available","tone":"neutral"}},"actions":{"CONTROL":{"label":"Control"},"CALL":{"label":"Call"},"ANSWER":{"label":"Answer"}},"details":{"INTERPRET_OBJECTIVE":{"label":"Interpreted the objective"},"ADMIT_OBJECTIVE":{"label":"Admitted the objective"},"NEXT_CATALOGUE_PAGE":{"label":"Read the next catalogue page"},"ARGUMENT_EVIDENCE_REQUIRED":{"label":"Argument evidence required","tone":"caution"},"SEGMENT_BUDGET_RETAINED_CONTINUATION":{"label":"Turn budget reached: continuation kept","tone":"caution"}}}},"updatedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"updatedAt":"2026-11-13T12:00:00.000Z","action":"publish","publishedRevision":1},{"id":"infrastructure-plan.v1","view":{"contractId":"infrastructure-plan.v1","name":"Infrastructure plan","revision":1,"state":"published","outcomeStatus":{"pointer":"/status","map":"statuses"},"blocks":[{"primitive":"facts","rows":[{"label":"Status","value":{"pointer":"/status","as":"code","map":"statuses"}},{"label":"Workspace","value":{"pointer":"/workspace","as":"id"}},{"label":"Plan digest","value":{"pointer":"/planDigest","as":"id"}}]},{"primitive":"facts","label":"Diagnostics: init","rows":[{"label":"Exit code","value":{"pointer":"/diagnostics/init/exitCode","as":"integer","optional":true,"absence":"None"}},{"label":"Standard error","value":{"pointer":"/diagnostics/init/stderr","as":"verbatim","optional":true,"absence":"None"}}]},{"primitive":"facts","label":"Diagnostics: plan","rows":[{"label":"Exit code","value":{"pointer":"/diagnostics/plan/exitCode","as":"integer","optional":true,"absence":"None"}},{"label":"Standard error","value":{"pointer":"/diagnostics/plan/stderr","as":"verbatim","optional":true,"absence":"None"}}]}],"omitted":[{"pointer":"/plan","reason":"No plan was saved"},{"pointer":"/diagnostics/showExitCode","reason":"Not reached"},{"pointer":"/diagnostics/showStderr","reason":"Not reached"}],"maps":{"statuses":{"PLANNED":{"label":"Planned","tone":"neutral"},"PLAN_FAILED":{"label":"Plan failed","tone":"negative"},"NO_CHANGES":{"label":"No changes","tone":"neutral"}}}},"updatedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"updatedAt":"2026-11-13T12:00:00.000Z","action":"publish","publishedRevision":1},{"id":"flight-plan-closure.v1","view":{"contractId":"flight-plan-closure.v1","name":"Flight closure","revision":1,"state":"published","outcomeStatus":{"pointer":"/closure","map":"verdicts"},"blocks":[{"primitive":"headline","kicker":"Flight","title":{"pointer":"/promise","as":"text"},"status":{"pointer":"/verdict","as":"code","map":"verdicts"}},{"primitive":"facts","label":"Its flight","rows":[{"label":"Plan","value":{"pointer":"/planDigest","as":"digest"}},{"label":"Clearance","value":{"pointer":"/clearance/kind","as":"code","map":"authority"}},{"label":"Profile","value":{"pointer":"/clearance/profile","as":"text"}},{"label":"Recording","value":{"pointer":"/recording","as":"id"}},{"label":"Verdict","value":{"pointer":"/verdict","as":"code","map":"verdicts"}},{"label":"Closure","value":{"pointer":"/closure","as":"code","map":"verdicts"}},{"label":"Closure digest","value":{"pointer":"/closureDigest","as":"digest"}}]},{"primitive":"table","label":"Each obligation, with its evidence","rows":{"pointer":"/obligations"},"columns":[{"label":"Obligation","value":{"pointer":"/obligation","as":"text"}},{"label":"Its evidence","value":{"pointer":"/evidence","as":"text"}},{"label":"State","value":{"pointer":"/state","as":"code","map":"obligations"}}]},{"primitive":"table","label":"Its steps","rows":{"pointer":"/steps"},"columns":[{"label":"Step","value":{"pointer":"/step","as":"text"}},{"label":"At","value":{"pointer":"/at","as":"date-time"}},{"label":"Verdict","value":{"pointer":"/verdict","as":"code","map":"verdicts"}}]}],"omitted":[{"pointer":"/clearance/digest","reason":"Shown on the clearance’s own record"},{"pointer":"/recordingDigest","reason":"Shown on the recording’s own record"}],"maps":{"verdicts":{"CLEARED":{"label":"Cleared","tone":"neutral"},"COMPLETE":{"label":"Complete","tone":"neutral"},"DEVIATED":{"label":"Deviated","tone":"caution"},"NOT_CLEARED":{"label":"Not cleared","tone":"negative"},"PROMISE_CLOSED":{"label":"Promise closed","tone":"neutral"}},"authority":{"DELEGATED":{"label":"Delegated in advance","tone":"neutral"},"APPROVAL":{"label":"Needs an approval","tone":"caution"}},"obligations":{"MET":{"label":"Met","tone":"neutral"},"MISSED":{"label":"Missed","tone":"negative"},"LATE":{"label":"Late","tone":"caution"}}}},"updatedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"updatedAt":"2026-11-13T12:00:00.000Z","action":"publish","publishedRevision":1}]};
+const schema624 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/view-record/v2.json","title":"Outcome view record","description":"The conditionally written head of an outcome view. A draft may name the last published revision while editors prepare its replacement.","type":"object","additionalProperties":false,"required":["id","view","updatedBy","updatedAt","action"],"properties":{"id":{"$ref":"#/$defs/contractId"},"view":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-view/v2.json"},"updatedBy":{"$ref":"https://www.sidefx.io/contracts/identity/actor/v1.json"},"updatedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"action":{"$ref":"#/$defs/action"},"publishedRevision":{"$ref":"#/$defs/revision"},"restoredFrom":{"$ref":"#/$defs/revision"}},"$defs":{"contractId":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/contractId","examples":["example-outcome.v1"]},"revision":{"type":"integer","minimum":1,"maximum":999999},"action":{"enum":["save","publish","restore","archive"]},"etag":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","examples":["new","\"b62f52bead613650\""]}},"$comment":"Examples (the runs track's fixtures, docs/incident-operations-plan.md 7.8): the published outcome views of the three run outcomes the run pages draw, as their owners would author them on the Views tab, from the design's views (designs/incident-operations/js/records.js VIEWS); flight-plan-closure.v1 is the design's invented flight outcome (screen 29). The crawl publishes them so a run's codes take their views' words (W10).","examples":[{"id":"objective-pursuit.v1","view":{"contractId":"objective-pursuit.v1","name":"Objective pursuit","revision":1,"state":"published","outcomeStatus":{"pointer":"/objectiveFulfillment","map":"fulfillment"},"blocks":[{"primitive":"status","items":[{"label":"Objective","value":{"pointer":"/objectiveFulfillment","as":"code","map":"fulfillment"}},{"label":"Disposition","value":{"pointer":"/disposition","as":"code","map":"dispositions"}},{"label":"Pursuit","value":{"pointer":"/pursuitDisposition","as":"code","map":"pursuit"}},{"label":"Summary","value":{"pointer":"/summaryStatus","as":"code","map":"summary","optional":true,"absence":"Not answered"}}]},{"primitive":"facts","label":"Counted","rows":[{"label":"Turns","value":{"pointer":"/turnCount","as":"integer"}},{"label":"Calls failed","value":{"pointer":"/callsFailed","as":"integer"}},{"label":"Calls deviated","value":{"pointer":"/callsDeviated","as":"integer"}}]},{"primitive":"table","label":"Turns","rows":{"pointer":"/turns"},"columns":[{"label":"Turn","value":{"pointer":"/turn","as":"integer"}},{"label":"Kind","value":{"pointer":"/action","as":"code","map":"actions"}},{"label":"Decision","value":{"pointer":"/detail","as":"code","map":"details","optional":true,"absence":"None"}}]},{"primitive":"nested","label":"Continuation","pointer":"/continuation","optional":true,"absence":"No continuation was kept."}],"omitted":[],"maps":{"fulfillment":{"FULFILLED":{"label":"Fulfilled","tone":"positive"},"NOT_FULFILLED":{"label":"Not fulfilled","tone":"negative"},"PARTIALLY_FULFILLED":{"label":"Partly fulfilled","tone":"caution"}},"dispositions":{"NO_DISPATCH_EVIDENCE":{"label":"No capability was called","tone":"caution"},"RETURNED":{"label":"Returned","tone":"neutral"}},"pursuit":{"CONTINUATION_REQUIRED":{"label":"Continuation required","tone":"caution"},"ANSWERED":{"label":"Answered","tone":"neutral"}},"summary":{"UNAVAILABLE":{"label":"Not available","tone":"caution"},"AVAILABLE":{"label":"Available","tone":"neutral"}},"actions":{"CONTROL":{"label":"Control"},"CALL":{"label":"Call"},"ANSWER":{"label":"Answer"}},"details":{"INTERPRET_OBJECTIVE":{"label":"Interpreted the objective"},"ADMIT_OBJECTIVE":{"label":"Admitted the objective"},"NEXT_CATALOGUE_PAGE":{"label":"Read the next catalogue page"},"ARGUMENT_EVIDENCE_REQUIRED":{"label":"Argument evidence required","tone":"caution"},"SEGMENT_BUDGET_RETAINED_CONTINUATION":{"label":"Turn budget reached: continuation kept","tone":"caution"}}}},"updatedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"updatedAt":"2026-11-13T12:00:00.000Z","action":"publish","publishedRevision":1},{"id":"infrastructure-plan.v1","view":{"contractId":"infrastructure-plan.v1","name":"Infrastructure plan","revision":1,"state":"published","outcomeStatus":{"pointer":"/status","map":"statuses"},"blocks":[{"primitive":"facts","rows":[{"label":"Status","value":{"pointer":"/status","as":"code","map":"statuses"}},{"label":"Workspace","value":{"pointer":"/workspace","as":"id"}},{"label":"Plan digest","value":{"pointer":"/planDigest","as":"id"}}]},{"primitive":"facts","label":"Diagnostics: init","rows":[{"label":"Exit code","value":{"pointer":"/diagnostics/init/exitCode","as":"integer","optional":true,"absence":"None"}},{"label":"Standard error","value":{"pointer":"/diagnostics/init/stderr","as":"verbatim","optional":true,"absence":"None"}}]},{"primitive":"facts","label":"Diagnostics: plan","rows":[{"label":"Exit code","value":{"pointer":"/diagnostics/plan/exitCode","as":"integer","optional":true,"absence":"None"}},{"label":"Standard error","value":{"pointer":"/diagnostics/plan/stderr","as":"verbatim","optional":true,"absence":"None"}}]}],"omitted":[{"pointer":"/plan","reason":"No plan was saved"},{"pointer":"/diagnostics/showExitCode","reason":"Not reached"},{"pointer":"/diagnostics/showStderr","reason":"Not reached"}],"maps":{"statuses":{"PLANNED":{"label":"Planned","tone":"neutral"},"PLAN_FAILED":{"label":"Plan failed","tone":"negative"},"NO_CHANGES":{"label":"No changes","tone":"neutral"}}}},"updatedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"updatedAt":"2026-11-13T12:00:00.000Z","action":"publish","publishedRevision":1},{"id":"flight-plan-closure.v1","view":{"contractId":"flight-plan-closure.v1","name":"Flight closure","revision":1,"state":"published","outcomeStatus":{"pointer":"/closure","map":"verdicts"},"blocks":[{"primitive":"headline","kicker":"Flight","title":{"pointer":"/promise","as":"text"},"status":{"pointer":"/verdict","as":"code","map":"verdicts"}},{"primitive":"facts","label":"Its flight","rows":[{"label":"Plan","value":{"pointer":"/planDigest","as":"digest"}},{"label":"Clearance","value":{"pointer":"/clearance/kind","as":"code","map":"authority"}},{"label":"Profile","value":{"pointer":"/clearance/profile","as":"text"}},{"label":"Recording","value":{"pointer":"/recording","as":"id"}},{"label":"Verdict","value":{"pointer":"/verdict","as":"code","map":"verdicts"}},{"label":"Closure","value":{"pointer":"/closure","as":"code","map":"verdicts"}},{"label":"Closure digest","value":{"pointer":"/closureDigest","as":"digest"}}]},{"primitive":"table","label":"Each obligation, with its evidence","rows":{"pointer":"/obligations"},"columns":[{"label":"Obligation","value":{"pointer":"/obligation","as":"text"}},{"label":"Its evidence","value":{"pointer":"/evidence","as":"text"}},{"label":"State","value":{"pointer":"/state","as":"code","map":"obligations"}}]},{"primitive":"table","label":"Its steps","rows":{"pointer":"/steps"},"columns":[{"label":"Step","value":{"pointer":"/step","as":"text"}},{"label":"At","value":{"pointer":"/at","as":"date-time"}},{"label":"Verdict","value":{"pointer":"/verdict","as":"code","map":"verdicts"}}]}],"omitted":[{"pointer":"/clearance/digest","reason":"Shown on the clearance’s own record"},{"pointer":"/recordingDigest","reason":"Shown on the recording’s own record"}],"maps":{"verdicts":{"CLEARED":{"label":"Cleared","tone":"neutral"},"COMPLETE":{"label":"Complete","tone":"neutral"},"DEVIATED":{"label":"Deviated","tone":"caution"},"NOT_CLEARED":{"label":"Not cleared","tone":"negative"},"PROMISE_CLOSED":{"label":"Promise closed","tone":"neutral"}},"authority":{"DELEGATED":{"label":"Delegated in advance","tone":"neutral"},"APPROVAL":{"label":"Needs an approval","tone":"caution"}},"obligations":{"MET":{"label":"Met","tone":"neutral"},"MISSED":{"label":"Missed","tone":"negative"},"LATE":{"label":"Late","tone":"caution"}}}},"updatedBy":{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","name":"Sidney Jones"},"updatedAt":"2026-11-13T12:00:00.000Z","action":"publish","publishedRevision":1}]};
 const schema151 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
-const schema622 = {"enum":["save","publish","restore","archive"]};
-const schema623 = {"type":"integer","minimum":1,"maximum":999999};
+const schema628 = {"enum":["save","publish","restore","archive"]};
+const schema629 = {"type":"integer","minimum":1,"maximum":999999};
 const schema270 = {"$ref":"#/$defs/namedContractId","type":"string","maxLength":93};
 const schema271 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$"};
 const pattern217 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+$", "u");
@@ -137,7 +137,7 @@ return errors === 0;
 validate124.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 const schema276 = {"type":"object","required":["primitive"],"properties":{"primitive":{"$ref":"https://www.sidefx.io/contracts/generated/outcome-primitives.json"}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/generated/outcome-blocks.json"}]};
-const schema524 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/outcome-primitives.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Outcome primitive types are the contracts in contracts/workbench/primitives.","type":"string","enum":["callout","comparison","document","evidence","facts","figure","headline","list","markdown","nested","relations","score","section","status","table","timeline"]};
+const schema528 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/outcome-primitives.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Outcome primitive types are the contracts in contracts/workbench/primitives.","type":"string","enum":["callout","comparison","document","evidence","facts","figure","headline","list","markdown","nested","relations","score","section","status","table","timeline"]};
 const schema277 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/generated/outcome-blocks.json","$comment":"GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs","description":"Each outcome primitive selects its declaration contract.","allOf":[{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"callout"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/callout/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"comparison"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/comparison/v1.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"document"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/document/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"evidence"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/evidence/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"facts"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/facts/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"figure"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/figure/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"headline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/headline/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"list"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/list/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"markdown"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/markdown/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"nested"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/nested/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"relations"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/relations/v1.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"score"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/score/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"section"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/section/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"status"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/status/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"table"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/table/v2.json#/$defs/declaration"}},{"if":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"timeline"}}},"then":{"$ref":"https://www.sidefx.io/contracts/workbench/primitives/timeline/v1.json#/$defs/declaration"}}]};
 const schema279 = {"type":"object","additionalProperties":false,"required":["primitive","when","tone","text"],"properties":{"primitive":{"const":"callout"},"when":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/condition"},"tone":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"},"text":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/callout"}},"examples":[{"primitive":"callout","when":{"pointer":"/analysisStatus","equals":"REFUSED"},"tone":"caution","text":"The analysis step refused this company."}]};
 const schema286 = {"enum":["positive","neutral","caution","negative"]};
@@ -12078,7 +12078,7 @@ return errors === 0;
 }
 validate306.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema432 = {"type":"object","additionalProperties":false,"required":["primitive","items","style"],"properties":{"primitive":{"const":"list"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"items":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"style":{"enum":["chips","bullets"]}},"examples":[{"primitive":"list","label":"Regions","style":"chips","items":{"pointer":"/regions"}}]};
+const schema432 = {"type":"object","additionalProperties":false,"required":["primitive","items","style"],"properties":{"primitive":{"const":"list"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"items":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"style":{"enum":["chips","bullets"]},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says. Without it, the frame's word."}},"examples":[{"primitive":"list","label":"Regions","style":"chips","items":{"pointer":"/regions"}}]};
 
 function validate313(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -12380,7 +12380,7 @@ vErrors.push(err2);
 errors++;
 }
 for(const key0 in data){
-if(!((((key0 === "primitive") || (key0 === "label")) || (key0 === "items")) || (key0 === "style"))){
+if(!(((((key0 === "primitive") || (key0 === "label")) || (key0 === "items")) || (key0 === "style")) || (key0 === "empty"))){
 const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err3];
@@ -12457,9 +12457,11 @@ vErrors.push(err8);
 errors++;
 }
 }
-}
-else {
-const err9 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.empty !== undefined){
+let data4 = data.empty;
+if(typeof data4 === "string"){
+if(func1(data4) > 120){
+const err9 = {instancePath:instancePath+"/empty",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label/maxLength",keyword:"maxLength",params:{limit: 120},message:"must NOT have more than 120 characters"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -12468,12 +12470,45 @@ vErrors.push(err9);
 }
 errors++;
 }
+if(func1(data4) < 1){
+const err10 = {instancePath:instancePath+"/empty",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err10];
+}
+else {
+vErrors.push(err10);
+}
+errors++;
+}
+}
+else {
+const err11 = {instancePath:instancePath+"/empty",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err11];
+}
+else {
+vErrors.push(err11);
+}
+errors++;
+}
+}
+}
+else {
+const err12 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err12];
+}
+else {
+vErrors.push(err12);
+}
+errors++;
+}
 validate316.errors = vErrors;
 return errors === 0;
 }
 validate316.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema440 = {"type":"object","additionalProperties":false,"required":["primitive","value"],"properties":{"primitive":{"const":"markdown"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"}},"examples":[{"primitive":"markdown","label":"Summary","value":{"pointer":"/summary","as":"text"}}]};
+const schema442 = {"type":"object","additionalProperties":false,"required":["primitive","value"],"properties":{"primitive":{"const":"markdown"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"}},"examples":[{"primitive":"markdown","label":"Summary","value":{"pointer":"/summary","as":"text"}}]};
 
 function validate321(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -12867,7 +12902,7 @@ return errors === 0;
 }
 validate324.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema448 = {"type":"object","additionalProperties":false,"required":["primitive","pointer"],"properties":{"primitive":{"const":"nested"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}},"examples":[{"primitive":"nested","label":"Delivery receipt","pointer":"/delivery","optional":true,"absence":"No delivery receipt was supplied."}]};
+const schema450 = {"type":"object","additionalProperties":false,"required":["primitive","pointer"],"properties":{"primitive":{"const":"nested"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"pointer":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointer"},"optional":{"type":"boolean"},"absence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"}},"if":{"type":"object","required":["optional"],"properties":{"optional":{"const":true}}},"then":{"required":["absence"]},"else":{"not":{"type":"object","required":["absence"]}},"examples":[{"primitive":"nested","label":"Delivery receipt","pointer":"/delivery","optional":true,"absence":"No delivery receipt was supplied."}]};
 
 function validate330(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -13183,7 +13218,7 @@ return errors === 0;
 }
 validate330.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema457 = {"type":"object","additionalProperties":false,"required":["primitive","nodes","id","name","edges","from","to"],"properties":{"primitive":{"const":"relations"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"nodes":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per node."},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: its identity, which the edges name."},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: what it is (a service, a capability, a provider, a workload), a code through the view's map."},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: a code through the view's map, whose tone also marks the node's card."},"edges":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per edge. Optional (with its absence) when a record may name no edges: the nodes are then drawn as roots."},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an edge: a node's identity."},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an edge: a node's identity."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What no nodes says (4.3). Without it, the frame's words."}},"examples":[{"primitive":"relations","label":"From the service down to the workload","nodes":{"pointer":"/graph/nodes"},"id":{"pointer":"/id","as":"id"},"name":{"pointer":"/label","as":"text"},"kind":{"pointer":"/kind","as":"code","map":"nodeKinds"},"state":{"pointer":"/state","as":"code","map":"nodeStates"},"edges":{"pointer":"/graph/edges"},"from":{"pointer":"/from","as":"id"},"to":{"pointer":"/to","as":"id"},"empty":"Nothing is affected"}]};
+const schema459 = {"type":"object","additionalProperties":false,"required":["primitive","nodes","id","name","edges","from","to"],"properties":{"primitive":{"const":"relations"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"nodes":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per node."},"id":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: its identity, which the edges name."},"name":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: what it is (a service, a capability, a provider, a workload), a code through the view's map."},"state":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to a node: a code through the view's map, whose tone also marks the node's card."},"edges":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per edge. Optional (with its absence) when a record may name no edges: the nodes are then drawn as roots."},"from":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an edge: a node's identity."},"to":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an edge: a node's identity."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What no nodes says (4.3). Without it, the frame's words."}},"examples":[{"primitive":"relations","label":"From the service down to the workload","nodes":{"pointer":"/graph/nodes"},"id":{"pointer":"/id","as":"id"},"name":{"pointer":"/label","as":"text"},"kind":{"pointer":"/kind","as":"code","map":"nodeKinds"},"state":{"pointer":"/state","as":"code","map":"nodeStates"},"edges":{"pointer":"/graph/edges"},"from":{"pointer":"/from","as":"id"},"to":{"pointer":"/to","as":"id"},"empty":"Nothing is affected"}]};
 
 function validate334(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -13881,7 +13916,7 @@ vErrors.push(err6);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema457.properties, key0))){
+if(!(func52.call(schema459.properties, key0))){
 const err7 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
@@ -14038,7 +14073,7 @@ return errors === 0;
 }
 validate362.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema468 = {"type":"object","additionalProperties":false,"required":["primitive","label","value"],"properties":{"primitive":{"const":"score"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"}]},"grade":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}]},"scale":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}}},"examples":[{"primitive":"score","label":"Score","value":{"pointer":"/fpaScore","as":"decimal","places":2},"grade":{"pointer":"/fpaGrade","as":"text"},"scale":{"min":0,"max":5}}]};
+const schema470 = {"type":"object","additionalProperties":false,"required":["primitive","label","value"],"properties":{"primitive":{"const":"score"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/numberBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/integerBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/decimalBinding"}]},"grade":{"oneOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/textBinding"},{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}]},"scale":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"}}}},"examples":[{"primitive":"score","label":"Score","value":{"pointer":"/fpaScore","as":"decimal","places":2},"grade":{"pointer":"/fpaGrade","as":"text"},"scale":{"min":0,"max":5}}]};
 
 function validate374(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -15842,7 +15877,7 @@ return errors === 0;
 }
 validate385.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema489 = {"type":"object","additionalProperties":false,"required":["primitive","label","blocks"],"properties":{"primitive":{"const":"section"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"blocks":{"type":"array","minItems":1,"maxItems":40,"items":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/block"},{"not":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"section"}}}}]}}},"examples":[{"primitive":"section","label":"Summary","blocks":[{"primitive":"markdown","value":{"pointer":"/summary","as":"text"}}]}]};
+const schema491 = {"type":"object","additionalProperties":false,"required":["primitive","label","blocks"],"properties":{"primitive":{"const":"section"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"blocks":{"type":"array","minItems":1,"maxItems":40,"items":{"allOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/block"},{"not":{"type":"object","required":["primitive"],"properties":{"primitive":{"const":"section"}}}}]}}},"examples":[{"primitive":"section","label":"Summary","blocks":[{"primitive":"markdown","value":{"pointer":"/summary","as":"text"}}]}]};
 const wrapper0 = {validate: validate126};
 
 function validate395(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -16067,7 +16102,7 @@ return errors === 0;
 }
 validate395.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema494 = {"type":"object","additionalProperties":false,"required":["primitive","items"],"properties":{"primitive":{"const":"status"},"items":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}}}}},"examples":[{"primitive":"status","items":[{"label":"Delivery","value":{"pointer":"/deliveryDisposition","as":"code","map":"states"}}]}]};
+const schema496 = {"type":"object","additionalProperties":false,"required":["primitive","items"],"properties":{"primitive":{"const":"status"},"items":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/codeBinding"}}}}},"examples":[{"primitive":"status","items":[{"label":"Delivery","value":{"pointer":"/deliveryDisposition","as":"code","map":"states"}}]}]};
 
 function validate399(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -16589,7 +16624,7 @@ return errors === 0;
 }
 validate402.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema503 = {"type":"object","additionalProperties":false,"required":["primitive","rows","columns"],"properties":{"primitive":{"const":"table"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"rows":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"columns":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"}}}}},"examples":[{"primitive":"table","label":"Quarters","rows":{"pointer":"/quarters"},"columns":[{"label":"Period","value":{"pointer":"/period","as":"text"}},{"label":"Revenue","value":{"pointer":"/revenue","as":"currency","currency":"USD"}}]}]};
+const schema505 = {"type":"object","additionalProperties":false,"required":["primitive","rows","columns"],"properties":{"primitive":{"const":"table"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"rows":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding"},"columns":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"value":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding"}}}},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"v2 (docs/incident-operations-plan.md 4.3 rule 1: every empty state is data): what an empty array says, drawn instead of headers with no rows. Without it, the frame's word."}},"examples":[{"primitive":"table","label":"Quarters","rows":{"pointer":"/quarters"},"columns":[{"label":"Period","value":{"pointer":"/period","as":"text"}},{"label":"Revenue","value":{"pointer":"/revenue","as":"currency","currency":"USD"}}]}]};
 
 function validate407(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -17247,7 +17282,7 @@ vErrors.push(err2);
 errors++;
 }
 for(const key0 in data){
-if(!((((key0 === "primitive") || (key0 === "label")) || (key0 === "rows")) || (key0 === "columns"))){
+if(!(((((key0 === "primitive") || (key0 === "label")) || (key0 === "rows")) || (key0 === "columns")) || (key0 === "empty"))){
 const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err3];
@@ -17435,9 +17470,11 @@ vErrors.push(err17);
 errors++;
 }
 }
-}
-else {
-const err18 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.empty !== undefined){
+let data7 = data.empty;
+if(typeof data7 === "string"){
+if(func1(data7) > 120){
+const err18 = {instancePath:instancePath+"/empty",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label/maxLength",keyword:"maxLength",params:{limit: 120},message:"must NOT have more than 120 characters"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -17446,12 +17483,45 @@ vErrors.push(err18);
 }
 errors++;
 }
+if(func1(data7) < 1){
+const err19 = {instancePath:instancePath+"/empty",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label/minLength",keyword:"minLength",params:{limit: 1},message:"must NOT have fewer than 1 characters"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+else {
+const err20 = {instancePath:instancePath+"/empty",schemaPath:"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+}
+else {
+const err21 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
 validate429.errors = vErrors;
 return errors === 0;
 }
 validate429.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema514 = {"type":"object","additionalProperties":false,"required":["primitive","entries","line"],"properties":{"primitive":{"const":"timeline"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"entries":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per entry, in the order the record gives them (never reordered)."},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry. Without it, the entries are an order with no times (a run's turns)."},"actor":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry: a code through the view's map."},"line":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry."},"evidence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry: usually a list of evidence references (as references), one step away (6.5)."},"group":{"type":"boolean","$comment":"RI13: consecutive entries whose kind and line read the same are drawn as one, with how many and when the last was."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What an empty array says (4.3: every list has its empty state, as data). Without it, the frame's words."}},"examples":[{"primitive":"timeline","label":"What happened, in order","entries":{"pointer":"/timeline"},"at":{"pointer":"/at","as":"date-time"},"actor":{"pointer":"/actor","as":"text"},"kind":{"pointer":"/kind","as":"code","map":"entryKinds"},"line":{"pointer":"/line","as":"text"},"evidence":{"pointer":"/evidence","as":"references","optional":true,"absence":"No evidence named"},"empty":"Nothing has happened yet"},{"primitive":"timeline","label":"Turns, repeats counted","entries":{"pointer":"/turns"},"kind":{"pointer":"/action","as":"code","map":"actions"},"line":{"pointer":"/detail","as":"code","map":"details"},"group":true}]};
+const schema518 = {"type":"object","additionalProperties":false,"required":["primitive","entries","line"],"properties":{"primitive":{"const":"timeline"},"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"entries":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/pointerBinding","$comment":"An array of objects, one per entry, in the order the record gives them (never reordered)."},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry. Without it, the entries are an order with no times (a run's turns)."},"actor":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry."},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry: a code through the view's map."},"line":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry."},"evidence":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/binding","$comment":"Relative to an entry: usually a list of evidence references (as references), one step away (6.5)."},"group":{"type":"boolean","$comment":"RI13: consecutive entries whose kind and line read the same are drawn as one, with how many and when the last was."},"empty":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label","$comment":"What an empty array says (4.3: every list has its empty state, as data). Without it, the frame's words."}},"examples":[{"primitive":"timeline","label":"What happened, in order","entries":{"pointer":"/timeline"},"at":{"pointer":"/at","as":"date-time"},"actor":{"pointer":"/actor","as":"text"},"kind":{"pointer":"/kind","as":"code","map":"entryKinds"},"line":{"pointer":"/line","as":"text"},"evidence":{"pointer":"/evidence","as":"references","optional":true,"absence":"No evidence named"},"empty":"Nothing has happened yet"},{"primitive":"timeline","label":"Turns, repeats counted","entries":{"pointer":"/turns"},"kind":{"pointer":"/action","as":"code","map":"actions"},"line":{"pointer":"/detail","as":"code","map":"details"},"group":true}]};
 
 function validate435(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -18109,7 +18179,7 @@ vErrors.push(err2);
 errors++;
 }
 for(const key0 in data){
-if(!(func52.call(schema514.properties, key0))){
+if(!(func52.call(schema518.properties, key0))){
 const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err3];
@@ -19649,7 +19719,7 @@ vErrors.push(err1);
 errors++;
 }
 if(!((((((((((((((((data0 === "callout") || (data0 === "comparison")) || (data0 === "document")) || (data0 === "evidence")) || (data0 === "facts")) || (data0 === "figure")) || (data0 === "headline")) || (data0 === "list")) || (data0 === "markdown")) || (data0 === "nested")) || (data0 === "relations")) || (data0 === "score")) || (data0 === "section")) || (data0 === "status")) || (data0 === "table")) || (data0 === "timeline"))){
-const err2 = {instancePath:instancePath+"/primitive",schemaPath:"https://www.sidefx.io/contracts/generated/outcome-primitives.json/enum",keyword:"enum",params:{allowedValues: schema524.enum},message:"must be equal to one of the allowed values"};
+const err2 = {instancePath:instancePath+"/primitive",schemaPath:"https://www.sidefx.io/contracts/generated/outcome-primitives.json/enum",keyword:"enum",params:{allowedValues: schema528.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -19676,7 +19746,7 @@ return errors === 0;
 }
 validate126.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema528 = {"type":"object","maxProperties":200,"propertyNames":{"type":"string","minLength":1,"maxLength":64000},"additionalProperties":{"type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"tone":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"}}}};
+const schema532 = {"type":"object","maxProperties":200,"propertyNames":{"type":"string","minLength":1,"maxLength":64000},"additionalProperties":{"type":"object","additionalProperties":false,"required":["label"],"properties":{"label":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/label"},"tone":{"$ref":"https://www.sidefx.io/contracts/workbench/outcome-defs/v2.json#/$defs/tone"}}}};
 
 function validate471(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20924,7 +20994,7 @@ errors++;
 if(data.action !== undefined){
 let data4 = data.action;
 if(!((((data4 === "save") || (data4 === "publish")) || (data4 === "restore")) || (data4 === "archive"))){
-const err8 = {instancePath:instancePath+"/action",schemaPath:"#/$defs/action/enum",keyword:"enum",params:{allowedValues: schema622.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/action",schemaPath:"#/$defs/action/enum",keyword:"enum",params:{allowedValues: schema628.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }

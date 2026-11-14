@@ -271,15 +271,16 @@ function resolveView(view, source, context, depth, syntax) {
       case 'table': {
         const pointer = block.rows.pointer;
         const values = resolvePointer(source, pointer);
-        const columns = block.columns.map(({ label }) => label);
+        // table v2 (docs/incident-operations-plan.md 4.3 rule 1): an empty table carries its view's empty label.
+        const shell = { ...display, columns: block.columns.map(({ label }) => label), ...(block.empty ? { empty: block.empty } : {}) };
         if (!Array.isArray(values)) {
           const absence = invalid(block.rows, pointer, 'an array of objects', typeName(values));
-          return { ...display, columns, rows: [], remaining: 0, absence };
+          return { ...shell, rows: [], remaining: 0, absence };
         }
         const badRow = values.findIndex((value) => !isObject(value));
         if (badRow !== -1) {
           const absence = invalid(block.rows, memberPointer(pointer, badRow), 'an object', typeName(values[badRow]));
-          return { ...display, columns, rows: [], remaining: 0, absence };
+          return { ...shell, rows: [], remaining: 0, absence };
         }
         exact.add(pointer);
         const rows = values.map((row, index) => {
@@ -287,7 +288,7 @@ function resolveView(view, source, context, depth, syntax) {
           exact.add(path);
           return block.columns.map(({ value }) => read(value, row, path));
         });
-        return { ...display, columns, rows: rows.slice(0, bounds.maxTableRows), remaining: Math.max(0, rows.length - bounds.maxTableRows) };
+        return { ...shell, rows: rows.slice(0, bounds.maxTableRows), remaining: Math.max(0, rows.length - bounds.maxTableRows) };
       }
       case 'list': {
         const pointer = block.items.pointer;
@@ -302,7 +303,8 @@ function resolveView(view, source, context, depth, syntax) {
           return { ...display, style: block.style, items: [], absence };
         }
         trees.add(pointer);
-        return { ...display, style: block.style, items };
+        // list v2 (docs/incident-operations-plan.md 4.3 rule 1): an empty list carries its view's empty label.
+        return { ...display, style: block.style, items, ...(block.empty ? { empty: block.empty } : {}) };
       }
       case 'callout':
         return holds(block.when) ? { ...display, tone: block.tone, text: block.text } : undefined;

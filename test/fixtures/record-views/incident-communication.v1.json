@@ -123,7 +123,8 @@
             "as": "references"
           }
         }
-      ]
+      ],
+      "empty": "No statement"
     },
     {
       "primitive": "table",
@@ -153,7 +154,8 @@
             "as": "text"
           }
         }
-      ]
+      ],
+      "empty": "It has reached no one yet"
     },
     {
       "primitive": "evidence",

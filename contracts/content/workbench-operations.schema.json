@@ -3250,6 +3250,9 @@
         "keptRecord",
         "keptRecordNote",
         "openIncident",
+        "sampleEither",
+        "ownSamples",
+        "keptSamples",
         "timeline",
         "relations",
         "comparison",
@@ -3263,6 +3266,15 @@
           "$ref": "#/$defs/text"
         },
         "openIncident": {
+          "$ref": "#/$defs/text"
+        },
+        "sampleEither": {
+          "$ref": "#/$defs/text"
+        },
+        "ownSamples": {
+          "$ref": "#/$defs/text"
+        },
+        "keptSamples": {
           "$ref": "#/$defs/text"
         },
         "timeline": {

@@ -159,7 +159,8 @@
             "absence": "No approval needed"
           }
         }
-      ]
+      ],
+      "empty": "No act is permitted: a person is required"
     },
     {
       "primitive": "table",
@@ -182,7 +183,8 @@
             "as": "text"
           }
         }
-      ]
+      ],
+      "empty": "Nothing is named as not permitted"
     },
     {
       "primitive": "facts",
@@ -233,7 +235,8 @@
       "items": {
         "pointer": "/personRequiredWhen"
       },
-      "style": "bullets"
+      "style": "bullets",
+      "empty": "No condition named"
     },
     {
       "primitive": "facts",

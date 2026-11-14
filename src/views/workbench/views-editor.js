@@ -88,9 +88,17 @@ function actionBar(e, action, token) {
 function sampleControl(e) {
   const kept = opsCopy.views;
   const selected = e.samples.find((/** @type {any} */ sample) => sample.id === e.selectedSample);
+  const own = e.samples.filter((/** @type {any} */ sample) => !sample.incidentId);
+  const records = e.samples.filter((/** @type {any} */ sample) => sample.incidentId);
+  // The control names what it offers: the editor's own runs, a kept incident's records, or both, each in its own group.
+  const label = records.length ? (own.length ? kept.sampleEither : kept.keptRecord) : c.sample;
+  /** @param {any} sample */
+  const option = (sample) => html`<option value="${sample.id}"${sample.id === e.selectedSample ? html` selected` : ''}>${utcText(sample.at)} · ${sample.id}</option>`;
   return e.samples.length ? html`<form class="wv-samples" method="get" action="${paths.view(e.contractId)}">
-    <label for="wv-sample">${c.sample}</label>
-    <select id="wv-sample" name="sample">${e.samples.map((/** @type {any} */ sample) => html`<option value="${sample.id}"${sample.id === e.selectedSample ? html` selected` : ''}>${utcText(sample.at)} · ${sample.incidentId ? html`${kept.keptRecord} · ` : ''}${sample.id}</option>`)}</select>
+    <label for="wv-sample">${label}</label>
+    <select id="wv-sample" name="sample">${own.length && records.length
+      ? html`<optgroup label="${kept.ownSamples}">${own.map(option)}</optgroup><optgroup label="${kept.keptSamples}">${records.map(option)}</optgroup>`
+      : e.samples.map(option)}</select>
     <button class="wb-btn wb-btn-ghost" type="submit">${c.chooseSample}</button>
     ${selected?.incidentId ? html`<a href="${paths.networkIncident(selected.incidentId)}">${kept.openIncident}</a>`
       : selected ? html`<a href="${paths.conversation(selected.conversationId)}#turn-${selected.id}">${c.openRun}</a>` : ''}
