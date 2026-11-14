@@ -2953,12 +2953,60 @@
       "additionalProperties": false,
       "required": [
         "head",
+        "sub",
+        "count",
+        "restsOn",
         "refs",
-        "kept",
-        "readNow"
+        "foot",
+        "data",
+        "noStatement",
+        "withheld",
+        "truncated",
+        "rehearsal",
+        "states",
+        "ended"
       ],
       "properties": {
         "head": {
+          "$ref": "#/$defs/text"
+        },
+        "sub": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "running",
+            "kept",
+            "viewed"
+          ],
+          "properties": {
+            "running": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "viewed": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "count": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "one",
+            "many"
+          ],
+          "properties": {
+            "one": {
+              "$ref": "#/$defs/text"
+            },
+            "many": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "restsOn": {
           "$ref": "#/$defs/text"
         },
         "refs": {
@@ -2981,14 +3029,218 @@
             }
           }
         },
-        "kept": {
+        "foot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "running",
+            "kept",
+            "viewed"
+          ],
+          "properties": {
+            "running": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "viewed": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "data": {
           "$ref": "#/$defs/text"
         },
-        "readNow": {
+        "noStatement": {
           "$ref": "#/$defs/text"
+        },
+        "withheld": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "one",
+            "many"
+          ],
+          "properties": {
+            "one": {
+              "$ref": "#/$defs/text"
+            },
+            "many": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "truncated": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsal": {
+          "$ref": "#/$defs/text"
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unavailable",
+            "lastRead",
+            "none",
+            "not-published"
+          ],
+          "properties": {
+            "unavailable": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "lastRead": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "none": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "not-published": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "ended": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "head",
+            "sub",
+            "request",
+            "requestText",
+            "requestNoTime",
+            "kept",
+            "keptAt",
+            "missing",
+            "startedAt",
+            "steps",
+            "next"
+          ],
+          "properties": {
+            "head": {
+              "$ref": "#/$defs/text"
+            },
+            "sub": {
+              "$ref": "#/$defs/text"
+            },
+            "request": {
+              "$ref": "#/$defs/text"
+            },
+            "requestText": {
+              "$ref": "#/$defs/text"
+            },
+            "requestNoTime": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "keptAt": {
+              "$ref": "#/$defs/text"
+            },
+            "missing": {
+              "$ref": "#/$defs/text"
+            },
+            "startedAt": {
+              "$ref": "#/$defs/text"
+            },
+            "steps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "failed",
+                "unknown",
+                "running",
+                "pending"
+              ],
+              "properties": {
+                "failed": {
+                  "$ref": "#/$defs/text"
+                },
+                "unknown": {
+                  "$ref": "#/$defs/text"
+                },
+                "running": {
+                  "$ref": "#/$defs/text"
+                },
+                "pending": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "next": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "head",
+                "notNamed"
+              ],
+              "properties": {
+                "head": {
+                  "$ref": "#/$defs/text"
+                },
+                "notNamed": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
         }
       },
-      "$comment": "Owned by the person track: its words change here only."
+      "$comment": "Owned by the person track: its words change here only. The advisory's own words (each statement, each fact's label) are the estate's, as answered (X1); these are the frame's around them (screens 14 to 16)."
     },
     "views": {
       "type": "object",
@@ -3416,17 +3668,22 @@
           "$comment": "Who read a kept thing, when, and the SHA-256 of the answer's bytes (6.4 As read; GD10's capturedBy reused)."
         },
         "advisoryRef": {
+          "$comment": "PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the strict advisory read (external/sfx-api/advisory) accepts every record that contract accepts and refuses the rest (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).",
           "oneOf": [
             {
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "kind"
+                "kind",
+                "label"
               ],
               "properties": {
                 "kind": {
                   "const": "run",
                   "$comment": "This run: the person's own, the one the advisory was read for. It has no member for a run id, so it can name no other run."
+                },
+                "label": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryText"
                 }
               }
             },
@@ -3435,13 +3692,17 @@
               "additionalProperties": false,
               "required": [
                 "kind",
-                "digest"
+                "label",
+                "value"
               ],
               "properties": {
                 "kind": {
                   "const": "digest"
                 },
-                "digest": {
+                "label": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryText"
+                },
+                "value": {
                   "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
                   "$comment": "A digest the person's own run kept; shown only when the turn itself kept it (Ring 0)."
                 }
@@ -3452,33 +3713,46 @@
               "additionalProperties": false,
               "required": [
                 "kind",
-                "state"
+                "label",
+                "value"
               ],
               "properties": {
                 "kind": {
                   "const": "state"
                 },
-                "state": {
+                "label": {
+                  "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryText"
+                },
+                "value": {
                   "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
-                  "$comment": "The service's state as answered."
+                  "$comment": "The service's state as answered, shown as answered (never named by the website, V7)."
                 }
               }
             }
           ],
-          "$comment": "RI10: an advisory statement's evidence is this run, a kept digest or the service's state, closed (additionalProperties false), with no member that could hold another run's or an incident's identity. The frame words each kind (content/workbench-operations person.refs).",
           "examples": [
             {
-              "kind": "run"
+              "kind": "run",
+              "label": "Your run"
             },
             {
               "kind": "digest",
-              "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+              "label": "Kept analysis",
+              "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
             },
             {
               "kind": "state",
-              "state": "DEGRADED"
+              "label": "The service",
+              "value": "DEGRADED"
             }
           ]
+        },
+        "advisoryText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+          "$comment": "Words the estate composed for the person (a statement, a fact's label), shown verbatim and never logged (RI16): run-advisory.v1's text. policy/workbench operations.advisoryTextMaxChars bounds what a turn keeps (keptAdvisory truncated)."
         },
         "statement": {
           "type": "object",
@@ -3490,19 +3764,16 @@
           ],
           "properties": {
             "kind": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code"
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/code",
+              "$comment": "The statement's kind as answered; the frame draws the statement, never its kind's meaning."
             },
             "text": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 600,
-              "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
-              "$comment": "The statement as the estate composed it, shown verbatim. Never logged (RI16). policy/workbench operations.advisoryTextMaxChars bounds it further."
+              "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryText"
             },
             "evidence": {
               "type": "array",
               "minItems": 1,
-              "maxItems": 10,
+              "maxItems": 5,
               "items": {
                 "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisoryRef"
               },
@@ -3515,6 +3786,9 @@
           "additionalProperties": false,
           "required": [
             "contractId",
+            "run",
+            "cohort",
+            "sentAt",
             "statements"
           ],
           "properties": {
@@ -3522,13 +3796,25 @@
               "const": "run-advisory.v1",
               "$comment": "The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)."
             },
-            "revision": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 999999
+            "run": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/runId",
+              "$comment": "The run the advisory is about: the one asked for, or the answer is never used (H4)."
             },
-            "at": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
+            "cohort": {
+              "enum": [
+                "SERVICE",
+                "REHEARSAL"
+              ],
+              "$comment": "RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)."
+            },
+            "sentAt": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$",
+              "$comment": "When the estate sent it, as answered (UTC, up to nine fractional digits)."
+            },
+            "digest": {
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+              "$comment": "The record's own digest, when the estate names it."
             },
             "statements": {
               "type": "array",
@@ -3542,15 +3828,17 @@
           "examples": [
             {
               "contractId": "run-advisory.v1",
-              "revision": 1,
-              "at": "2026-12-03T19:16:44.316Z",
+              "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+              "cohort": "SERVICE",
+              "sentAt": "2026-12-03T19:16:44.316Z",
               "statements": [
                 {
                   "kind": "DELAYED",
                   "text": "Your review is delayed.",
                   "evidence": [
                     {
-                      "kind": "run"
+                      "kind": "run",
+                      "label": "Your run"
                     }
                   ]
                 },
@@ -3560,7 +3848,8 @@
                   "evidence": [
                     {
                       "kind": "digest",
-                      "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
+                      "label": "Kept analysis",
+                      "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4"
                     }
                   ]
                 },
@@ -3570,11 +3859,13 @@
                   "evidence": [
                     {
                       "kind": "state",
-                      "state": "DEGRADED"
+                      "label": "The service",
+                      "value": "DEGRADED"
                     }
                   ]
                 }
-              ]
+              ],
+              "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
             }
           ]
         },
@@ -3591,10 +3882,15 @@
               "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/timestamp"
             },
             "digest": {
-              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest"
+              "$ref": "#/$defs/bundled:workbench.defs.v2/$defs/digest",
+              "$comment": "The SHA-256 of the read's answer exactly as received."
             },
             "advisory": {
               "$ref": "#/$defs/bundled:workbench.operations-defs.v1/$defs/advisory"
+            },
+            "truncated": {
+              "const": true,
+              "$comment": "X4: a policy/workbench operations bound (statements, a statement's text, its facts) was reached when it was kept; what was kept says so."
             }
           },
           "$comment": "RD8, W5: the advisory's last state, kept with the person's turn once, at its run's end, with when it was read and the answer's digest. Never rewritten (X6)."
@@ -10647,10 +10943,12 @@
       ]
     },
     "bundled:generated.workbench-action-ids": {
-      "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs The source currently yields no values, so this schema accepts no value: Ajv refuses an empty \"enum\", and \"not\": {} is the schema that matches nothing.",
-      "description": "The declared actions the workbench may admit (src/policy/workbench.json actions, docs/gcp-integration-plan.md 6.8); an action turn may only name these",
+      "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",
+      "description": "The declared actions the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, docs/gcp-integration-plan.md 6.8; the shipped src/policy/workbench.json offers a subset, none yet); an action turn may only name these",
       "type": "string",
-      "not": {}
+      "enum": [
+        "approve-plan"
+      ]
     },
     "bundled:generated.workbench-program-ids": {
       "$comment": "GENERATED by scripts/contracts/generate.mjs. Do not edit; edit the source and run: node scripts/contracts/generate.mjs",

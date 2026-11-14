@@ -74,6 +74,5 @@ import { loadData } from '../lib/data.js';
 
 /** @type {WorkbenchPolicy} */
 export const workbenchPolicy = Object.freeze((({ $schema, ...p }) => p)(loadData('policy/workbench.json')));
-
-/** Every declared action id, in file order: the source of the generated enum workbench-action-ids. */
-export const actionIds = Object.freeze(Object.keys(workbenchPolicy.actions));
+// The generated enum workbench-action-ids is built from the policy's contract (scripts/contracts/sources/actions.mjs):
+// every action the contract permits, of which this file declares the ones offered now (A1, the person track).

@@ -171,46 +171,47 @@
       "$comment": "Who read a kept thing, when, and the SHA-256 of the answer's bytes (6.4 As read; GD10's capturedBy reused)."
     },
     "advisoryRef": {
+      "$comment": "PERSON TRACK (shared edit, this block only: advisoryRef, advisoryText, statement, advisory, keptAdvisory): mirrored from the estate's record run-advisory.v1 (contracts/external/sfx-estate/run-advisory, the evidence build b47b4fb, DS3), so the strict advisory read (external/sfx-api/advisory) accepts every record that contract accepts and refuses the rest (H4). RI10: a statement's fact is this run (a label and no value: the advisory names its run once, at its top), a kept digest or the service's state, each with the label the estate gave it (X1: the words are data), closed (additionalProperties false), with no member that could hold another run's or an incident's identity. A kept digest is shown only when the turn itself kept it (Ring 0, src/server/workbench/advisories.js). The state's value is a code shown as answered: no enum here, so a condition the estate adds needs no website version (invariant G).",
       "oneOf": [
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind"],
-          "properties": { "kind": { "const": "run", "$comment": "This run: the person's own, the one the advisory was read for. It has no member for a run id, so it can name no other run." } }
+          "required": ["kind", "label"],
+          "properties": { "kind": { "const": "run", "$comment": "This run: the person's own, the one the advisory was read for. It has no member for a run id, so it can name no other run." }, "label": { "$ref": "#/$defs/advisoryText" } }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind", "digest"],
-          "properties": { "kind": { "const": "digest" }, "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest", "$comment": "A digest the person's own run kept; shown only when the turn itself kept it (Ring 0)." } }
+          "required": ["kind", "label", "value"],
+          "properties": { "kind": { "const": "digest" }, "label": { "$ref": "#/$defs/advisoryText" }, "value": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest", "$comment": "A digest the person's own run kept; shown only when the turn itself kept it (Ring 0)." } }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["kind", "state"],
-          "properties": { "kind": { "const": "state" }, "state": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code", "$comment": "The service's state as answered." } }
+          "required": ["kind", "label", "value"],
+          "properties": { "kind": { "const": "state" }, "label": { "$ref": "#/$defs/advisoryText" }, "value": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code", "$comment": "The service's state as answered, shown as answered (never named by the website, V7)." } }
         }
       ],
-      "$comment": "RI10: an advisory statement's evidence is this run, a kept digest or the service's state, closed (additionalProperties false), with no member that could hold another run's or an incident's identity. The frame words each kind (content/workbench-operations person.refs).",
-      "examples": [{ "kind": "run" }, { "kind": "digest", "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4" }, { "kind": "state", "state": "DEGRADED" }]
+      "examples": [{ "kind": "run", "label": "Your run" }, { "kind": "digest", "label": "Kept analysis", "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4" }, { "kind": "state", "label": "The service", "value": "DEGRADED" }]
+    },
+    "advisoryText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]+$",
+      "$comment": "Words the estate composed for the person (a statement, a fact's label), shown verbatim and never logged (RI16): run-advisory.v1's text. policy/workbench operations.advisoryTextMaxChars bounds what a turn keeps (keptAdvisory truncated)."
     },
     "statement": {
       "type": "object",
       "additionalProperties": false,
       "required": ["kind", "text", "evidence"],
       "properties": {
-        "kind": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code" },
-        "text": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 600,
-          "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
-          "$comment": "The statement as the estate composed it, shown verbatim. Never logged (RI16). policy/workbench operations.advisoryTextMaxChars bounds it further."
-        },
+        "kind": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/code", "$comment": "The statement's kind as answered; the frame draws the statement, never its kind's meaning." },
+        "text": { "$ref": "#/$defs/advisoryText" },
         "evidence": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 10,
+          "maxItems": 5,
           "items": { "$ref": "#/$defs/advisoryRef" },
           "$comment": "RI10, 4.3 rule 5: a statement appears only with the retained fact it rests on."
         }
@@ -219,11 +220,13 @@
     "advisory": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["contractId", "statements"],
+      "required": ["contractId", "run", "cohort", "sentAt", "statements"],
       "properties": {
         "contractId": { "const": "run-advisory.v1", "$comment": "The person's advisory names its own contract (the design's finding: the communication record names the incident, so the person's advisory is a contract of its own, carried by U21)." },
-        "revision": { "type": "integer", "minimum": 0, "maximum": 999999 },
-        "at": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
+        "run": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId", "$comment": "The run the advisory is about: the one asked for, or the answer is never used (H4)." },
+        "cohort": { "enum": ["SERVICE", "REHEARSAL"], "$comment": "RI15, RD12, as run-advisory.v1 names it: a rehearsal's advisory says it is one (the frame's cohort, operations-defs cohort, drawn from it)." },
+        "sentAt": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "$comment": "When the estate sent it, as answered (UTC, up to nine fractional digits)." },
+        "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest", "$comment": "The record's own digest, when the estate names it." },
         "statements": {
           "type": "array",
           "maxItems": 20,
@@ -234,13 +237,15 @@
       "examples": [
         {
           "contractId": "run-advisory.v1",
-          "revision": 1,
-          "at": "2026-12-03T19:16:44.316Z",
+          "run": "c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845",
+          "cohort": "SERVICE",
+          "sentAt": "2026-12-03T19:16:44.316Z",
           "statements": [
-            { "kind": "DELAYED", "text": "Your review is delayed.", "evidence": [{ "kind": "run" }] },
-            { "kind": "RETAINED", "text": "Your request and completed analysis have been retained.", "evidence": [{ "kind": "digest", "digest": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4" }] },
-            { "kind": "WORKING", "text": "We are working to restore report delivery.", "evidence": [{ "kind": "state", "state": "DEGRADED" }] }
-          ]
+            { "kind": "DELAYED", "text": "Your review is delayed.", "evidence": [{ "kind": "run", "label": "Your run" }] },
+            { "kind": "RETAINED", "text": "Your request and completed analysis have been retained.", "evidence": [{ "kind": "digest", "label": "Kept analysis", "value": "sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4" }] },
+            { "kind": "WORKING", "text": "We are working to restore report delivery.", "evidence": [{ "kind": "state", "label": "The service", "value": "DEGRADED" }] }
+          ],
+          "digest": "sha256:562dc5570de0a4f45ec97196fe901e50698db76824983de9dc2c8efbe5d8a6de"
         }
       ]
     },
@@ -250,8 +255,9 @@
       "required": ["readAt", "digest", "advisory"],
       "properties": {
         "readAt": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp" },
-        "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest" },
-        "advisory": { "$ref": "#/$defs/advisory" }
+        "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest", "$comment": "The SHA-256 of the read's answer exactly as received." },
+        "advisory": { "$ref": "#/$defs/advisory" },
+        "truncated": { "const": true, "$comment": "X4: a policy/workbench operations bound (statements, a statement's text, its facts) was reached when it was kept; what was kept says so." }
       },
       "$comment": "RD8, W5: the advisory's last state, kept with the person's turn once, at its run's end, with when it was read and the answer's digest. Never rewritten (X6)."
     },

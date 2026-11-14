@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/state/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/state/v3.json",
   "title": "Workbench run state",
-  "description": "GET <adminWorkbench>/c/<conversation>/state: what an open conversation polls while one of its turns is admitting or running (docs/workbench-plan.md section 6; docs/gcp-integration-plan.md GD9). Each turn's phase, as the store now holds it after the service read its run (at most once per stateCacheSeconds), whether it is terminal (the page reloads to show the outcome), and for a running turn its progress revision and observation state (the page fetches the running card again when either changes). It carries no objective, reply, label, message or credential: no content (GD9).",
+  "description": "GET <adminWorkbench>/c/<conversation>/state: what an open conversation polls while one of its turns is admitting or running (docs/workbench-plan.md section 6; docs/gcp-integration-plan.md GD9). Each turn's phase, as the store now holds it after the service read its run (at most once per stateCacheSeconds), whether it is terminal (the page reloads to show the outcome), and for a running turn its progress revision and observation state (the page fetches the running card again when either changes), and v3 the revision of the advisory read with its run (the page fetches the card again when SideFX says something new while the progress stands still). It carries no objective, reply, label, message or credential: no content (GD9).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -63,6 +63,12 @@
           "observation": {
             "$ref": "https://www.sidefx.io/contracts/workbench/journey/v1.json#/$defs/observation",
             "$comment": "v2: how the website is following this run (GD9)."
+          },
+          "advisory": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "$comment": "v3 (docs/incident-operations-plan.md RD8, RS4): the running turn's advisory revision (workbench/operations/person read.revision): how many different advisories the person's own run's reads answered. Present only while an advisory is shown on the running card; it changes when SideFX says something new about the run, so the page fetches the running card again even while its progress stands still. A count: no statement, label or code (GD9)."
           }
         }
       }
@@ -94,6 +100,22 @@
           "elapsedSeconds": 12,
           "revision": 4,
           "observation": "following"
+        }
+      ]
+    },
+    {
+      "conversationId": "ck3j2h4g5f6d7",
+      "pollSeconds": 3,
+      "turns": [
+        {
+          "turnId": "t0a1b2c3d4e",
+          "phase": "running",
+          "terminal": false,
+          "runState": "running",
+          "elapsedSeconds": 40,
+          "revision": 4,
+          "observation": "following",
+          "advisory": 2
         }
       ]
     }

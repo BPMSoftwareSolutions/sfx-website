@@ -1323,7 +1323,8 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/action/v1.json",
           "enforcedBy": [
-            "runtime-validator"
+            "runtime-validator",
+            "observed"
           ]
         },
         {
@@ -1481,7 +1482,7 @@
       "carries": "The run state an open workbench conversation polls while a turn is admitting or running: phases, run states and elapsed time, never content or credentials",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/state/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/state/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -1570,6 +1571,13 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/composition-proposal/v1.json",
+          "enforcedBy": [
+            "runtime-validator",
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-approve-plan/v1.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"

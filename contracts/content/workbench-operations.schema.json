@@ -2954,12 +2954,60 @@
       "additionalProperties": false,
       "required": [
         "head",
+        "sub",
+        "count",
+        "restsOn",
         "refs",
-        "kept",
-        "readNow"
+        "foot",
+        "data",
+        "noStatement",
+        "withheld",
+        "truncated",
+        "rehearsal",
+        "states",
+        "ended"
       ],
       "properties": {
         "head": {
+          "$ref": "#/$defs/text"
+        },
+        "sub": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "running",
+            "kept",
+            "viewed"
+          ],
+          "properties": {
+            "running": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "viewed": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "count": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "one",
+            "many"
+          ],
+          "properties": {
+            "one": {
+              "$ref": "#/$defs/text"
+            },
+            "many": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "restsOn": {
           "$ref": "#/$defs/text"
         },
         "refs": {
@@ -2982,14 +3030,218 @@
             }
           }
         },
-        "kept": {
+        "foot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "running",
+            "kept",
+            "viewed"
+          ],
+          "properties": {
+            "running": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "viewed": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "data": {
           "$ref": "#/$defs/text"
         },
-        "readNow": {
+        "noStatement": {
           "$ref": "#/$defs/text"
+        },
+        "withheld": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "one",
+            "many"
+          ],
+          "properties": {
+            "one": {
+              "$ref": "#/$defs/text"
+            },
+            "many": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        "truncated": {
+          "$ref": "#/$defs/text"
+        },
+        "rehearsal": {
+          "$ref": "#/$defs/text"
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unavailable",
+            "lastRead",
+            "none",
+            "not-published"
+          ],
+          "properties": {
+            "unavailable": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "lastRead": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "none": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "not-published": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/text"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        },
+        "ended": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "head",
+            "sub",
+            "request",
+            "requestText",
+            "requestNoTime",
+            "kept",
+            "keptAt",
+            "missing",
+            "startedAt",
+            "steps",
+            "next"
+          ],
+          "properties": {
+            "head": {
+              "$ref": "#/$defs/text"
+            },
+            "sub": {
+              "$ref": "#/$defs/text"
+            },
+            "request": {
+              "$ref": "#/$defs/text"
+            },
+            "requestText": {
+              "$ref": "#/$defs/text"
+            },
+            "requestNoTime": {
+              "$ref": "#/$defs/text"
+            },
+            "kept": {
+              "$ref": "#/$defs/text"
+            },
+            "keptAt": {
+              "$ref": "#/$defs/text"
+            },
+            "missing": {
+              "$ref": "#/$defs/text"
+            },
+            "startedAt": {
+              "$ref": "#/$defs/text"
+            },
+            "steps": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "failed",
+                "unknown",
+                "running",
+                "pending"
+              ],
+              "properties": {
+                "failed": {
+                  "$ref": "#/$defs/text"
+                },
+                "unknown": {
+                  "$ref": "#/$defs/text"
+                },
+                "running": {
+                  "$ref": "#/$defs/text"
+                },
+                "pending": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "next": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "head",
+                "notNamed"
+              ],
+              "properties": {
+                "head": {
+                  "$ref": "#/$defs/text"
+                },
+                "notNamed": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
         }
       },
-      "$comment": "Owned by the person track: its words change here only."
+      "$comment": "Owned by the person track: its words change here only. The advisory's own words (each statement, each fact's label) are the estate's, as answered (X1); these are the frame's around them (screens 14 to 16)."
     },
     "views": {
       "type": "object",
